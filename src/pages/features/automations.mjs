@@ -3,7 +3,7 @@ import { cta, faq, hero, links, pair, photoBand, split, stage, stateTag, steps }
 import * as V from '../../visuals.mjs';
 import * as F from './_visuals.mjs';
 
-const CTAS = [['Get started', LINKS.SIGNUP, 'dark'], ['Self-host for free', '/open-source/', 'line']];
+const CTAS = [['Get started', LINKS.SIGNUP, 'dark'], ['See pricing', '/pricing/', 'line']];
 
 const macroResult = V.app({
   layout: 'two',
@@ -33,7 +33,7 @@ export default {
       title: 'Let rules handle <em>the busywork.</em>',
       lead: 'Rules sort every new conversation. Macros run several steps in one click. Saved replies drop in with a slash.',
       ctas: CTAS,
-      note: ['Open source', 'No code', 'Webhooks'],
+      note: ['On every plan', 'No code', 'Webhooks'],
       visual: stage({ variant: 'blue', content: pair(F.ruleBilling(), F.ruleResult()) }),
     }),
     steps({
@@ -113,8 +113,8 @@ export default {
     }),
     cta({
       title: 'Spend less time <em>sorting</em>',
-      lead: 'Start on our cloud, or run the open source inbox on your own servers.',
-      ctas: [['Get started', LINKS.SIGNUP, 'light'], ['Self-host for free', '/open-source/', 'ghost']],
+      lead: 'Set your first rule in minutes. Rules, macros and webhooks come with the inbox on every plan.',
+      ctas: [['Get started', LINKS.SIGNUP, 'light'], ['Book a demo', LINKS.CONTACT, 'ghost']],
     }),
   ],
 };

@@ -16,10 +16,10 @@ export default {
       items: [
         { href: '/ai-agent/', icon: 'sparkle', title: 'Magpie', text: 'The AI agent that answers, checks its facts and hands off.', cta: 'Meet Magpie' },
         { href: '/inbox/', icon: 'inbox', title: 'Shared inbox', text: 'Every channel in one inbox for your whole team.', cta: 'See the inbox' },
-        { href: '/pricing/', icon: 'dollar', title: 'Pricing', text: 'A free self-hosted inbox, and cloud plans with Magpie from $49 a month.', cta: 'See pricing' },
+        { href: '/pricing/', icon: 'dollar', title: 'Pricing', text: 'The full inbox for every channel, with Magpie from $49 a month.', cta: 'See pricing' },
         { href: '/help-center/', icon: 'book', title: 'Help center', text: 'Articles your customers and Magpie both read.', cta: 'See the help center' },
         { href: '/integrations/', icon: 'plug', title: 'Integrations', text: 'Connect Stripe and Linear in one click. Magpie only reads.', cta: 'See integrations' },
-        { href: '/open-source/', icon: 'code', title: 'Open source', text: 'Run the MIT licensed inbox on your own servers.', cta: 'Self-hosting guide' },
+        { href: '/security/', icon: 'shield', title: 'Security', text: 'How Magpie keeps your customers and your data safe.', cta: 'See security' },
       ],
     }),
   ],

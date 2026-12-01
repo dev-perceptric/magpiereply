@@ -8,14 +8,14 @@ const NOT_STATED = 'Not stated on the pricing pages';
 export default {
   path: '/compare/zendesk/',
   title: 'MagpieReply vs Zendesk',
-  description: 'Compare MagpieReply and Zendesk: AI conversations included in one flat plan versus paying per automated resolution, plus an open source inbox.',
+  description: 'Compare MagpieReply and Zendesk: AI conversations included in one flat plan versus paying per automated resolution, plus a fact check on every reply.',
   sections: [
     hero({
       layout: 'split',
       crumbs: [['Home', '/'], ['Compare'], ['Zendesk']],
       eyebrow: 'Compare',
       title: 'MagpieReply vs <em>Zendesk</em>',
-      lead: 'Both give you a help desk and an AI agent. MagpieReply includes AI conversations in one flat plan, checks every reply against your sources, and its inbox is open source.',
+      lead: 'Both give you a help desk and an AI agent. MagpieReply includes AI conversations in one flat plan and checks every reply against your sources.',
       ctas: [['Get started', LINKS.SIGNUP, 'dark'], ['See pricing', '/pricing/', 'line']],
       visual: stage({
         variant: 'blue',
@@ -45,7 +45,6 @@ export default {
         ['Sources listed on every reply', NOT_STATED, '✓'],
         ['Test before going live', 'Tests against realistic scenarios', 'Replay tests on past conversations'],
         ['See the steps behind a reply', 'Reasoning controls', 'Traces, with time and cost per reply'],
-        ['Open source inbox you can self-host', '–', '✓'],
       ],
     }), 600),
     stats({
@@ -53,7 +52,7 @@ export default {
         ['$1.50', 'Zendesk: per committed automated resolution'],
         ['$2.00', 'Zendesk: per pay-as-you-go resolution'],
         ['$149', 'MagpieReply Growth: 1,000 AI conversations'],
-        ['$0', 'MagpieReply inbox, self-hosted'],
+        ['$0.10', 'MagpieReply: each AI conversation over your plan'],
       ],
       note: 'Example only: Zendesk counts automated resolutions, MagpieReply counts conversations where Magpie replies, so the two units differ.',
     }),
@@ -66,7 +65,6 @@ export default {
         factCheck: NOT_STATED.toLowerCase(),
         traces: 'reasoning controls',
         tests: 'tests against realistic scenarios',
-        openSource: 'no open source inbox to self-host',
       },
     }),
     features({

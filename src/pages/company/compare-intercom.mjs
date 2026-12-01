@@ -9,14 +9,14 @@ const NOT_STATED = 'Not stated on the pricing pages';
 export default {
   path: '/compare/intercom/',
   title: 'MagpieReply vs Intercom',
-  description: 'Compare MagpieReply and Intercom with Fin: flat pricing versus $0.99 per outcome, a fact check on every reply, and an open source inbox.',
+  description: 'Compare MagpieReply and Intercom with Fin: flat pricing versus $0.99 per outcome, plus a fact check on every reply.',
   sections: [
     hero({
       layout: 'split',
       crumbs: [['Home', '/'], ['Compare'], ['Intercom']],
       eyebrow: 'Compare',
       title: 'MagpieReply vs <em>Intercom</em>',
-      lead: 'Both give you an AI agent and a shared inbox. MagpieReply charges one flat price, checks every reply against your sources, and its inbox is open source.',
+      lead: 'Both give you an AI agent and a shared inbox. MagpieReply charges one flat price and checks every reply against your sources.',
       ctas: [['Get started', LINKS.SIGNUP, 'dark'], ['See pricing', '/pricing/', 'line']],
       visual: stage({
         variant: 'blue',
@@ -50,7 +50,6 @@ export default {
         ['Sources listed on every reply', NOT_STATED, '✓'],
         ['Test on past conversations', 'Simulations and regression tests', 'Replay tests on past conversations'],
         ['Every step and its cost in one view', NOT_STATED, 'Traces, with time and cost per reply'],
-        ['Open source inbox you can self-host', '–', '✓'],
       ],
     }), 600),
     stats({
@@ -58,7 +57,7 @@ export default {
         ['$0.99', 'Intercom: per Fin outcome'],
         ['50', 'Intercom: minimum outcomes a month, standalone Fin'],
         ['$149', 'MagpieReply Growth: 1,000 AI conversations'],
-        ['$0', 'MagpieReply inbox, self-hosted'],
+        ['$0.10', 'MagpieReply: each AI conversation over your plan'],
       ],
       note: 'Example only: Intercom counts outcomes, MagpieReply counts conversations where Magpie replies, so the two units differ. Seats are extra on Intercom.',
     }),
@@ -71,7 +70,6 @@ export default {
         factCheck: NOT_STATED.toLowerCase(),
         traces: NOT_STATED.toLowerCase(),
         tests: 'simulations and regression tests',
-        openSource: 'no open source inbox to self-host',
       },
     }),
     features({

@@ -41,8 +41,8 @@ function mega() {
   <div><h5>Products</h5>${products}</div>
   <div class="mega-simple"><h5>Features</h5>${simple(FEATURES)}</div>
   <div class="mega-simple"><h5>Use cases</h5>${simple(USE_CASES)}</div>
-  <div><a class="mega-card" href="/#demo"><img src="/assets/photos/team.webp" alt="A support team working together at laptops" loading="lazy" width="1200" height="927"><div><b>Try Magpie yourself</b><span>Chat as a customer and watch it look things up, write and check a reply.</span></div></a></div>
-  <div class="mega-simple mega-mobile"><h5>Company</h5><a href="/pricing/">Pricing</a><a href="/open-source/">Open source</a><a href="/security/">Security</a><a href="${LOGIN}">Sign in</a></div>
+  <div><a class="mega-card" href="/#demo"><img src="/assets/photos/support-team.webp" alt="A smiling customer support team wearing headsets" loading="lazy" width="1600" height="1067"><div><b>Try Magpie yourself</b><span>Chat as a customer and watch it look things up, write and check a reply.</span></div></a></div>
+  <div class="mega-simple mega-mobile"><h5>Company</h5><a href="/pricing/">Pricing</a><a href="/security/">Security</a><a href="${LOGIN}">Sign in</a></div>
 </div></div>`;
 }
 
@@ -50,7 +50,7 @@ function nav(path) {
   const link = (href, label) => `<a href="${href}"${path === href ? ' aria-current="page"' : ''}>${label}</a>`;
   return `<header class="nav" id="nav"><div class="wrap nav-row">
   <a class="logo" href="/" aria-label="MagpieReply home">${mark()}MagpieReply</a>
-  <nav class="nav-links" aria-label="Main"><button type="button" id="prodBtn" aria-expanded="false" aria-controls="mega">Product<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2.5 4.5 6 8l3.5-3.5"/></svg></button>${link('/industries/', 'Use cases')}${link('/integrations/', 'Integrations')}${link('/open-source/', 'Open source')}${link('/pricing/', 'Pricing')}</nav>
+  <nav class="nav-links" aria-label="Main"><button type="button" id="prodBtn" aria-expanded="false" aria-controls="mega">Product<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2.5 4.5 6 8l3.5-3.5"/></svg></button>${link('/industries/', 'Use cases')}${link('/integrations/', 'Integrations')}${link('/security/', 'Security')}${link('/pricing/', 'Pricing')}</nav>
   <div class="nav-act"><a class="signin" href="${LOGIN}">Sign in</a><a class="btn btn-dark btn-sm" href="${SIGNUP}">Get started</a></div>
   <button class="menu-btn" id="menuBtn" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="mega">${icon('list')}</button>
 </div>${mega()}</header>`;
@@ -64,7 +64,7 @@ function footer() {
     ${col('Product', [['/ai-agent/', 'Magpie AI agent'], ['/inbox/', 'Shared inbox'], ['/help-center/', 'Help center'], ['/channels/', 'Channels'], ['/integrations/', 'Integrations'], ['/pricing/', 'Pricing']])}
     ${col('Features', [['/features/fact-check/', 'Fact check'], ['/features/draft-and-auto/', 'Draft and Auto'], ['/features/knowledge/', 'Knowledge'], ['/features/tests-and-traces/', 'Tests and Traces'], ['/features/automations/', 'Automations'], ['/features/reports/', 'Reports']])}
     ${col('Use cases', [['/online-stores/', 'Online stores'], ['/b2b-software/', 'B2B software'], ['/industries/', 'All industries'], ['/compare/intercom/', 'vs Intercom'], ['/compare/zendesk/', 'vs Zendesk']])}
-    ${col('Company', [['/open-source/', 'Open source'], ['/security/', 'Security'], ['mailto:hello@magpiereply.com', 'Contact'], ['/privacy/', 'Privacy'], ['/terms/', 'Terms']])}
+    ${col('Company', [['/security/', 'Security'], ['mailto:hello@magpiereply.com', 'Contact'], ['/privacy/', 'Privacy'], ['/terms/', 'Terms']])}
   </div>
   <div class="ft-word" aria-hidden="true">MagpieReply</div>
   <div class="ft-bottom"><span>© 2026 MagpieReply</span><span><a href="mailto:hello@magpiereply.com">hello@magpiereply.com</a></span></div>
@@ -80,7 +80,7 @@ export function page({ path, title, description, body, announce = true, scripts 
     `<meta property="og:title" content="${esc(fullTitle)}">\n<meta property="og:description" content="${esc(description)}">\n<meta property="og:image" content="https://magpiereply.com/assets/og.png">\n<meta property="og:type" content="website">\n<meta name="twitter:card" content="summary_large_image">\n`,
     '<link rel="icon" href="/assets/logo_thumbnail.svg" type="image/svg+xml">\n',
     '<link rel="preconnect" href="https://fonts.googleapis.com">\n<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>\n',
-    '<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&family=Instrument+Serif:ital@1&display=swap" rel="stylesheet">\n',
+    '<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">\n',
     '<link rel="stylesheet" href="/assets/site.css">\n</head>\n<body>\n',
     announce && `<div class="announce">Magpie, our AI agent, is in early access. Watch it answer a customer.<a href="/#demo">Try the demo</a></div>\n`,
     nav(path),

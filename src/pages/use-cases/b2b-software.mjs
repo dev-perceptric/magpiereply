@@ -166,7 +166,7 @@ export default useCasePage({
         { title: 'Docs in every language', text: 'A version of your help center for each language, each on its own address.' },
         { title: 'Your support email', text: 'Sign in with Google or Microsoft, or connect any mail server.' },
         { title: 'Reports by label', text: 'See which topics and features bring in the most questions.' },
-        { title: 'Self-host the inbox', text: 'Run the open source inbox on your own servers if your customers need it.' },
+        { title: 'Slack threads', text: 'Each new conversation opens a thread in the Slack channel you pick. Reply there, and the user gets your answer.' },
       ],
     }),
     comingNext(['Jira and GitHub lookups', 'Copilot in the reply box', 'Conversation summaries']),

@@ -1,5 +1,5 @@
 // Product screens used only by the product pages (inbox, help center, channels, integrations,
-// open source, security). Built from the shared .ui-* kit, in the same look as src/visuals.mjs.
+// security). Built from the shared .ui-* kit, in the same look as src/visuals.mjs.
 import { esc, icon, logo } from '../../kit.mjs';
 import { avatar, card, channelMark, msgIn, msgOut, note, pill, sys, terminal, thread, win } from '../../visuals.mjs';
 
@@ -227,7 +227,7 @@ export function toolAccess() {
   return card({ title: 'What Magpie can use', iconName: 'shield', body: `<div class="ui-lines">${rows.map(([app, name, right]) => `<div>${ico(logo(app))}<span>${name}</span><span class="r">${right}</span></div>`).join('')}</div>` });
 }
 
-// Slack thread created for a conversation (Slack integration from the open source core).
+// Slack thread created for a conversation (Slack integration that comes with the inbox).
 export function slackThread() {
   const msg = (name, color, text, time, bot = false) => `<div style="display:grid;grid-template-columns:32px 1fr;gap:10px;padding:8px 14px">${bot ? `<span class="ui-av" style="background:#2450ff;border-radius:7px">${icon('chat', 16)}</span>` : `<span class="ui-av" style="background:${color};border-radius:7px">${esc(name.split(' ').map(part => part[0]).join(''))}</span>`}<div><div style="display:flex;gap:8px;align-items:baseline"><b>${name}</b>${bot ? pill('APP') : ''}<small style="color:var(--ink-3);font-size:11px">${time}</small></div><div style="font-size:12.5px;margin-top:2px">${text}</div></div></div>`;
   const body = `<div style="padding:6px 0">${msg('MagpieReply', '', '<b>Priya Nair</b> on Website chat: "Third late order this month. I want a manager."', '10:41', true)}<div style="margin-left:56px;border-left:2px solid #ecebe6">${msg('Keren Ito', '#c2255c', 'Hi Priya, I am sorry about this. I am sending a free reship of order #5110 today.', '10:44')}</div></div><div class="ui-quote">Replies in the Slack thread go back to the customer.</div>`;
@@ -247,29 +247,6 @@ export function dialogflowCard() {
 export function dashboardApp() {
   const body = `<div class="ui-card-b" style="font-size:12.5px"><div class="ui-field" style="${mono}">https://admin.tidewell.dev/orders</div><div class="ui-kv" style="margin-top:12px"><span>Customer</span><b>Maya Chen</b><span>Open orders</span><b>FG-10411</b><span>Subscription</span><b>Monthly beans</b></div></div><div class="ui-quote">Your own page in a tab beside every conversation.</div>`;
   return card({ title: 'Dashboard app · Orders', iconName: 'layers', body });
-}
-
-// ---------- open source ----------
-
-export function stackServices() {
-  const rows = [
-    [ico(logo('docker')), 'web', 'Rails app and dashboard', pill('Running', 'green', 'dot')],
-    [ico(logo('docker')), 'worker', 'Sidekiq jobs', pill('Running', 'green', 'dot')],
-    [ico(logo('postgresql')), 'postgres', 'With pgvector', pill('Healthy', 'green', 'dot')],
-    [ico(logo('redis')), 'redis', 'Queues and cache', pill('Healthy', 'green', 'dot')],
-  ];
-  return card({ title: 'docker compose ps', iconName: 'server', right: '<span class="ui-label">4 services</span>', body: `<div class="ui-lines">${rows.map(([lead, title, sub, right]) => line(lead, `<code style="${mono};font-size:12.5px">${title}</code>`, sub, right)).join('')}</div>` });
-}
-
-export function repoFiles() {
-  const rows = [
-    [icon('layers'), 'app/', 'Inbox, channels, help center, reports'],
-    [icon('code'), 'app/javascript/', 'Dashboard, chat widget, help center'],
-    [icon('file'), 'docker-compose.production.yaml', 'Builds the image from this repo'],
-    [icon('file'), '.env.example', 'Your secrets go here'],
-    [icon('file'), 'LICENSE', 'MIT'],
-  ];
-  return card({ title: 'dev-perceptric/magpiereply', logoName: 'github', right: pill('MIT'), body: `<div class="ui-lines">${rows.map(([mark, name, sub]) => line(ico(mark), `<code style="${mono};font-size:12.5px;word-break:break-all">${name}</code>`, sub)).join('')}</div>` });
 }
 
 // ---------- security ----------

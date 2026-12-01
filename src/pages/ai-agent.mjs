@@ -1,5 +1,5 @@
 import { LINKS } from '../layout.mjs';
-import { bento, cta, faq, hero, links, pair, section, split, stage, stats } from '../sections.mjs';
+import { bento, cta, faq, hero, links, pair, section, split, stage } from '../sections.mjs';
 import * as V from '../visuals.mjs';
 
 const lookupThread = V.app({
@@ -35,15 +35,6 @@ export default {
         variant: 'blue',
         content: pair(V.widget({ messages: [['in', 'Can I change my billing date?'], ['out', 'Yes, once a month from Settings, Billing. It starts with your next invoice.']], title: 'Ledgerly', sub: 'Magpie answers right away' }), V.factCheck({ claims: [['Once a month from Settings, Billing', true], ['Starts with the next invoice', true]] })),
       }),
-    }),
-    stats({
-      items: [
-        ['Every reply', 'checked against its sources'],
-        ['10 of 10', 'rule and prompt attack tests handled'],
-        ['about 4 s', 'typical time to a reply'],
-        ['$0.004', 'Claude cost of one reply'],
-      ],
-      note: 'From our latest test: 40 real support questions on the live server, November 2026.',
     }),
     split({
       id: 'knowledge',

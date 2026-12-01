@@ -3,7 +3,7 @@ import { cta, duo, faq, hero, links, pair, photoBand, section, split, stage, sta
 import * as V from '../../visuals.mjs';
 import * as F from './_visuals.mjs';
 
-const CTAS = [['Get started', LINKS.SIGNUP, 'dark'], ['Self-host for free', '/open-source/', 'line']];
+const CTAS = [['Get started', LINKS.SIGNUP, 'dark'], ['See pricing', '/pricing/', 'line']];
 
 const ratedThread = V.app({
   layout: 'two',
@@ -40,7 +40,7 @@ export default {
       title: 'Ask customers <em>how it went.</em>',
       lead: 'When a conversation is resolved, customers get a quick rating and a comment box. You see the scores by agent, inbox and team.',
       ctas: CTAS,
-      note: ['Open source', 'On for each inbox', 'Every comment kept'],
+      note: ['Sent when a chat ends', 'On for each inbox', 'Every comment kept'],
       visual: stage({ variant: 'blue', content: pair(F.surveyWidget(), V.survey()) }),
     }),
     split({
@@ -98,13 +98,13 @@ export default {
       items: [
         ['Do surveys go out after Magpie solves a chat?', 'Yes. Any resolved conversation can get a survey, whoever answered it.'],
         ['Can we turn surveys off for one inbox?', 'Yes. Surveys are set for each inbox.'],
-        ['Are surveys in the open source version?', 'Yes. Surveys and the satisfaction report are part of the open source inbox.'],
+        ['Do surveys cost extra?', 'No. Surveys and the satisfaction report come with the inbox on every plan.'],
       ],
     }),
     cta({
       title: 'Hear it from <em>your customers</em>',
-      lead: 'Start on our cloud, or run the open source inbox on your own servers.',
-      ctas: [['Get started', LINKS.SIGNUP, 'light'], ['Self-host for free', '/open-source/', 'ghost']],
+      lead: 'Ask customers to rate each chat when it ends. Surveys come with the inbox on every plan.',
+      ctas: [['Get started', LINKS.SIGNUP, 'light'], ['Book a demo', LINKS.CONTACT, 'ghost']],
     }),
   ],
 };

@@ -1,5 +1,5 @@
 import { LINKS } from '../../layout.mjs';
-import { bento, compare, cta, faq, hero, links, pair, split, stage, stateTag, stats } from '../../sections.mjs';
+import { bento, compare, cta, faq, hero, links, pair, split, stage, stateTag } from '../../sections.mjs';
 import * as V from '../../visuals.mjs';
 
 const chargeDraft = V.draft({
@@ -39,15 +39,6 @@ export default {
           V.factCheck({ claims: [['5 to 10 business days', true], ['Counted from when the return arrives', true]] }),
         ),
       }),
-    }),
-    stats({
-      items: [
-        ['Every reply', 'checked against its sources'],
-        ['0.5 s', 'about what the fact check adds'],
-        ['10 of 10', 'rule and prompt attack tests handled'],
-        ['about 4 s', 'typical time to a reply, check included'],
-      ],
-      note: 'From our latest test: 40 real support questions on the live server, November 2026.',
     }),
     split({
       id: 'sources',
