@@ -39,8 +39,6 @@ const everyInbox = inboxScene({
   minHeight: 520,
 });
 
-const terminal = V.terminal('<span class="p">$</span> docker compose up -d\n<span class="g">✓</span> web and worker\n<span class="g">✓</span> postgres and redis', 'magpiereply');
-
 const CARDS = [
   {
     span: 3,
@@ -83,7 +81,7 @@ const CARDS = [
     visual: convoCard({ name: 'Jamie Park', ch: 'chat', messages: [['c', 'When does spring enrollment close?', 'Jamie · 11:48 pm'], ['m', 'March 15 at midnight. You can finish your application in your student portal.', 'Magpie · Key dates']] }),
   },
   {
-    span: 2,
+    span: 3,
     title: 'Marketplaces',
     text: 'Buyers and sellers, each answered from the right content.',
     href: '/industries/marketplaces/',
@@ -91,21 +89,12 @@ const CARDS = [
     visual: convoCard({ name: 'Hugo Lambert', ch: 'chat', right: V.pill('Seller', 'dark'), messages: [['c', "When do I get paid for last week's orders?"], ['m', 'Payouts go out every Monday for orders delivered by Friday.', 'Magpie · Seller help center']] }),
   },
   {
-    span: 2,
+    span: 3,
     title: 'Health and wellness',
     text: 'Calm, quick answers for gyms, studios and wellness brands.',
     href: '/industries/wellness/',
     linkText: 'Magpie for wellness',
     visual: convoCard({ name: 'Nina Alvarez', ch: 'instagram', messages: [['c', 'Can I freeze my membership for a month?'], ['m', 'Yes, up to two months a year. Freeze it in the app under Membership.', 'Magpie · Membership freezes']] }),
-  },
-  {
-    span: 2,
-    title: 'Self-hosted teams',
-    text: 'Run the open source inbox on your own servers.',
-    href: '/open-source/',
-    linkText: 'Read the self-hosting guide',
-    dark: true,
-    visual: terminal,
   },
 ];
 
@@ -125,7 +114,7 @@ export default {
       eyebrow: 'Pick yours',
       title: 'What Magpie says to <em>your customers</em>',
       lead: 'A typical question from each kind of team, answered from that team\'s own help content.',
-      cards: CARDS.map(card => ({ ...card, visual: card.dark ? stage({ variant: 'ink', content: card.visual, pad: 20 }) : stage({ variant: card.span === 3 ? 'warm' : '', content: card.visual, pad: 20 }) })),
+      cards: CARDS.map(card => ({ ...card, visual: stage({ variant: card.span === 3 ? 'warm' : '', content: card.visual, pad: 20 }) })),
     }),
     stats({
       eyebrow: 'In every industry',

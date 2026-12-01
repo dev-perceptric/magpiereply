@@ -109,7 +109,7 @@ export function faq({ id = 'faq', title = 'Questions', lead = 'Something else? W
 }
 
 // cta({ eyebrow, title, lead, ctas, photo })
-export function cta({ eyebrow = 'Get started', title = 'Let Magpie take the <em>first reply</em>', lead = 'Connect your channels, point Magpie at your help center and watch the drafts come in.', ctas = [['Get started', LINKS.SIGNUP, 'light'], ['Book a demo', LINKS.CONTACT, 'ghost']], photo = 'team' } = {}) {
+export function cta({ eyebrow = 'Get started', title = 'Let Magpie take the <em>first reply</em>', lead = 'Connect your channels, point Magpie at your help center and watch the drafts come in.', ctas = [['Get started', LINKS.SIGNUP, 'light'], ['Book a demo', LINKS.CONTACT, 'ghost']], photo = 'agent-smile' } = {}) {
   return `<section class="sec"><div class="wrap"><div class="cta-block rv"><img src="/assets/photos/${photo}.webp" alt="" loading="lazy"><span class="eyebrow">${eyebrow}</span><h2>${title}</h2><p class="lead">${lead}</p>${buttons(ctas)}</div></div></section>`;
 }
 

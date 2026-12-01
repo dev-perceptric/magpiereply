@@ -26,7 +26,7 @@ The build writes plain HTML next to the other files (`/pricing/` → `pricing/in
 
 Features carry a state tag that matches the build plan in `docs/ai-agent-plan.md`:
 
-- `live`: works in the app today (the inbox and everything from the open source core)
+- `live`: works in the app today (the inbox, channels, help center, automations and reports)
 - `beta`, "Early access": phases 1 to 3 of Magpie AI
 - `soon`, "Coming": phases 4 to 9
 
@@ -81,4 +81,4 @@ magpiereply.com is registered elsewhere, so add the DNS records or nameservers h
 
 ## Running cost
 
-Hostinger web hosting: $0 extra a month at Beta (50 teams) and Growth (500 teams) if it shares a plan already paid for. On its own, a Premium Web Hosting plan is about $3 to $12 a month depending on the term (check). Fonts (Geist, Geist Mono and Instrument Serif) load from Google Fonts at no cost.
+Hostinger web hosting: $0 extra a month at Beta (50 teams) and Growth (500 teams) if it shares a plan already paid for. On its own, a Premium Web Hosting plan is about $3 to $12 a month depending on the term (check). Fonts (Geist and Geist Mono) load from Google Fonts at no cost.

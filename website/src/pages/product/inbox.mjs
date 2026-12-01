@@ -3,7 +3,7 @@ import { bento, cta, duo, faq, hero, links, logos, pair, section, split, stage, 
 import * as V from '../../visuals.mjs';
 import * as P from './_visuals.mjs';
 
-const CTAS = [['Get started', LINKS.SIGNUP, 'dark'], ['Self-host for free', '/open-source/', 'line']];
+const CTAS = [['Get started', LINKS.SIGNUP, 'dark'], ['See pricing', '/pricing/', 'line']];
 
 const CHANNEL_CHIPS = [
   { icon: 'chat', name: 'Website chat' },
@@ -63,7 +63,7 @@ export default {
       title: 'Every customer conversation in <em>one inbox.</em>',
       lead: "Chat, email, WhatsApp and social messages land in one shared list. Your team sees who owns each one, and Magpie's draft is waiting beside it.",
       ctas: CTAS,
-      note: ['11 channels', 'Open source core', 'Magpie built in'],
+      note: ['11 channels', 'Rules and macros', 'Magpie built in'],
       visual: stage({ variant: 'blue', content: heroApp, pad: 48 }),
     }),
     logos({ text: 'Every channel your customers use, in one list', items: CHANNEL_CHIPS }),
@@ -125,8 +125,8 @@ export default {
       dark: true,
       items: [
         ['11', 'channels in one inbox'],
-        ['MIT', 'licensed open source core'],
-        ['Cloud', 'or on your own servers'],
+        ['4', 'statuses: open, pending, snoozed and resolved'],
+        ['1 click', 'to label, assign, reply and resolve with a macro'],
         ['API', 'and webhooks for everything else'],
       ],
     }),
@@ -160,10 +160,9 @@ export default {
       items: [
         ['Can I bring my existing support email?', 'Yes. Sign in with Google or Microsoft, or connect any mail server with IMAP and SMTP. You can also forward your support address to a MagpieReply inbox.'],
         ['Do I need Magpie to use the inbox?', "No. The inbox works on its own. Turn Magpie on for the inboxes you choose, whenever you're ready."],
-        ['Can I host it myself?', 'Yes. The inbox, channels, help center and reports are open source under the MIT license. See the <a href="/open-source/">self-hosting guide</a>.'],
         ['How many inboxes can I have?', 'As many as you need, each with its own team, hours and away message.'],
       ],
     }),
-    cta({ eyebrow: 'Shared inbox', title: 'Bring every channel into <em>one inbox</em>', lead: 'Connect your channels in minutes, then let Magpie take the first reply when you are ready.', ctas: [['Get started', LINKS.SIGNUP, 'light'], ['Self-host for free', '/open-source/', 'ghost']] }),
+    cta({ eyebrow: 'Shared inbox', title: 'Bring every channel into <em>one inbox</em>', lead: 'Connect your channels in minutes, then let Magpie take the first reply when you are ready.', ctas: [['Get started', LINKS.SIGNUP, 'light'], ['Book a demo', LINKS.CONTACT, 'ghost']] }),
   ],
 };

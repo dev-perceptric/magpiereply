@@ -1,14 +1,10 @@
 // Sections shared by the compare pages (/compare/intercom/, /compare/zendesk/).
-import { logo } from '../../kit.mjs';
 import { bento, stage, steps } from '../../sections.mjs';
 import * as V from '../../visuals.mjs';
 import { knowledgeMove, theirSide } from './_visuals.mjs';
 
-const selfHost = V.terminal('<span class="c"># the open source inbox</span>\n<span class="p">$</span> docker compose up -d\n<span class="g">✓</span> web and worker\n<span class="g">✓</span> postgres and redis', 'magpiereply')
-  + `<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;justify-content:center"><span class="chip">${logo('docker')}Docker</span><span class="chip">${logo('postgresql')}Postgres</span><span class="chip">${logo('redis')}Redis</span></div>`;
-
 // What Magpie shows on every reply, each next to what the other tool's own pages say.
-// their: { sources, factCheck, traces, tests, openSource } as short phrases.
+// their: { sources, factCheck, traces, tests } as short phrases.
 export function magpieSideBySide({ name, logoName, readFrom, their }) {
   const line = text => theirSide(logoName, name, text);
   return bento({
@@ -29,22 +25,16 @@ export function magpieSideBySide({ name, logoName, readFrom, their }) {
         visual: stage({ variant: 'warm', content: V.factCheck({ claims: [['Arrives in 4 to 7 business days', true], ['Roasted Monday to Thursday', true], ['Free express shipping', false]], passed: false }), pad: 24 }),
       },
       {
-        span: 2,
+        span: 3,
         title: 'Traces',
         text: `Every step behind a reply, with its time and cost.${line(their.traces)}`,
-        visual: stage({ content: V.trace(), pad: 20 }),
+        visual: stage({ variant: 'warm', content: V.trace(), pad: 24 }),
       },
       {
-        span: 2,
+        span: 3,
         title: 'Replay tests',
         text: `Magpie answers your own past conversations again, graded against what your team sent.${line(their.tests)}`,
-        visual: stage({ variant: 'warm', content: V.replay(), pad: 20 }),
-      },
-      {
-        span: 2,
-        title: 'Open source inbox',
-        text: `The inbox is MIT licensed. Run it on your own servers, or let us run it for you.${line(their.openSource)}`,
-        visual: stage({ variant: 'ink', content: selfHost, pad: 20 }),
+        visual: stage({ content: V.replay(), pad: 24 }),
       },
     ],
   });

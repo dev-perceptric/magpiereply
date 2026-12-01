@@ -24,9 +24,28 @@ export function channelMark(ch) {
 
 const initials = name => name.split(' ').map(part => part[0]).join('').slice(0, 2);
 
+// Real portraits (Pexels, free to use) in assets/faces/, picked by first name so a person keeps one face.
+const FACES = {
+  female: ['1036623', '1065084', '1130626', '1181686', '2381069', '3763188', '415829', '733872', '774909'],
+  male: ['1043471', '1222271', '1516680', '220453', '2379004', '3785079', '614810', '91227'],
+};
+const FEMALE = new Set(['Maya', 'Hana', 'Nina', 'Dana', 'Ana', 'Priya', 'Lena', 'Ava', 'Aisha', 'Sofia', 'Ruth', 'Rosa', 'Mei', 'Lina', 'Keren', 'Ines', 'Elena', 'Morgan', 'Lea', 'Léa', 'Emma', 'Sara', 'Olivia', 'Zoe']);
+const MALE = new Set(['Alex', 'Sam', 'Leo', 'Jordan', 'Hugo', 'Marco', 'Jonah', 'Jamie', 'Ravi', 'Luis', 'Jonas', 'Chris', 'Tomas', 'Tom', 'Owen', 'Omar', 'Noah', 'Kofi', 'Kenji', 'Diego', 'Ben', 'Daniel', 'Lucas', 'Mateo', 'Ethan']);
+
+function faceFor(name) {
+  const first = name.split(' ')[0];
+  const pool = FEMALE.has(first) ? FACES.female : MALE.has(first) ? FACES.male : null;
+  if (!pool) return null;
+  const hash = [...name].reduce((sum, char) => (sum * 31 + char.charCodeAt(0)) >>> 0, 7);
+  return pool[hash % pool.length];
+}
+
 export function avatar(name, { color = '#5f3dc4', ch, size = '', bot = false } = {}) {
   if (bot) return `<span class="ui-av bot ${size}">${mark('#fff')}</span>`;
-  return `<span class="ui-av ${size}" style="background:${color}">${esc(initials(name))}${ch ? `<span class="ch">${channelMark(ch)}</span>` : ''}</span>`;
+  const badge = ch ? `<span class="ch">${channelMark(ch)}</span>` : '';
+  const face = faceFor(name);
+  if (face) return `<span class="ui-av ${size}" style="background-color:${color};background-image:url(/assets/faces/${face}.webp)" role="img" aria-label="${esc(name)}">${badge}</span>`;
+  return `<span class="ui-av ${size}" style="background:${color}">${esc(initials(name))}${badge}</span>`;
 }
 
 export const pill = (text, tone = '', extra = '') => `<span class="ui-pill ${tone} ${extra}">${text}</span>`;

@@ -7,6 +7,9 @@ RewriteEngine On
 RewriteCond %{HTTPS} !=on
 RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
 
+# Pages that were removed.
+RedirectMatch 301 ^/open-source/?$ /
+
 # Editing files that aren't part of the public site.
 RedirectMatch 404 ^/(src|tools)(/|$)
 RedirectMatch 404 ^/README\.md$

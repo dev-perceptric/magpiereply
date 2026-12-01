@@ -1,5 +1,5 @@
 import { LINKS } from '../../layout.mjs';
-import { bento, cta, faq, hero, links, pair, split, stage, stateTag, stats } from '../../sections.mjs';
+import { bento, cta, faq, hero, links, pair, split, stage, stateTag } from '../../sections.mjs';
 import * as V from '../../visuals.mjs';
 import * as F from './_visuals.mjs';
 
@@ -82,18 +82,6 @@ export default {
           visual: stage({ variant: 'warm', content: F.spendCap(), pad: 24 }),
         },
       ],
-    }),
-    stats({
-      dark: true,
-      eyebrow: 'Measured, not promised',
-      title: 'What a reply <em>costs</em>, and how long it takes',
-      items: [
-        ['$0.004', 'Claude cost of a typical reply, fact check included'],
-        ['about 4 s', 'typical time to a reply'],
-        ['up to 30', 'past conversations in each replay test'],
-        ['90%', 'of a replay test must pass to unlock Auto'],
-      ],
-      note: 'From our latest test: 40 real support questions on the live server, November 2026.',
     }),
     links({
       title: 'More in <em>MagpieReply</em>',

@@ -3,7 +3,7 @@ import { bento, cta, faq, hero, links, pair, split, stage, stateTag } from '../.
 import * as V from '../../visuals.mjs';
 import * as F from './_visuals.mjs';
 
-const CTAS = [['Get started', LINKS.SIGNUP, 'dark'], ['Self-host for free', '/open-source/', 'line']];
+const CTAS = [['Get started', LINKS.SIGNUP, 'dark'], ['See pricing', '/pricing/', 'line']];
 
 export default {
   path: '/features/reports/',
@@ -17,7 +17,7 @@ export default {
       title: 'See how fast you reply, <em>and how it went.</em>',
       lead: 'Live views for right now, and reports for any date range, by agent, inbox, team and label. Plus what Magpie solved on its own.',
       ctas: CTAS,
-      note: ['Open source', 'CSV download', 'Business hours aware'],
+      note: ['Live and historical', 'CSV download', 'Business hours aware'],
       visual: stage({ variant: 'blue', content: F.reportsApp(), pad: 32 }),
     }),
     split({
@@ -63,7 +63,7 @@ export default {
       state: 'beta',
       eyebrow: '04 / Magpie',
       title: 'What Magpie solved <em>on its own</em>',
-      lead: 'See drafts sent, edited and discarded, chats Magpie solved alone, and chats it handed off. Magpie\'s numbers appear on MagpieReply Cloud.',
+      lead: 'See drafts sent, edited and discarded, chats Magpie solved alone, and chats it handed off.',
       ticks: [
         '<b>Drafts</b> sent as written or edited',
         '<b>Solved by Magpie</b>, and reopened',
@@ -86,13 +86,13 @@ export default {
       items: [
         ['Do reports respect our business hours?', 'Yes. Reply times can be counted only during the business hours you set for each inbox.'],
         ['Can we export the data?', 'Yes. Download reports as CSV files, or pull them from the API.'],
-        ['Are reports in the open source version?', "Yes. Reports are part of the open source inbox. Magpie's numbers appear on MagpieReply Cloud."],
+        ['Do reports cost extra?', 'No. Reports come with the inbox on every plan.'],
       ],
     }),
     cta({
       title: 'Know how your support <em>is doing</em>',
-      lead: 'Start on our cloud, or run the open source inbox on your own servers.',
-      ctas: [['Get started', LINKS.SIGNUP, 'light'], ['Self-host for free', '/open-source/', 'ghost']],
+      lead: "Reply times, volume and Magpie's results in one place. Reports come with the inbox on every plan.",
+      ctas: [['Get started', LINKS.SIGNUP, 'light'], ['Book a demo', LINKS.CONTACT, 'ghost']],
     }),
   ],
 };

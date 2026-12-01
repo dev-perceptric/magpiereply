@@ -33,7 +33,7 @@ export default {
         ['15 min', 'until Magpie knows a new article'],
         ['Your domain', 'like help.yourcompany.com'],
         ['Any language', 'with a version of each article'],
-        ['Included', 'with every plan, and in the open source core'],
+        ['Included', 'with every plan, at no extra cost'],
       ],
     }),
     split({
@@ -117,7 +117,7 @@ export default {
         ['Can I use my own domain?', "Yes. Point an address like help.yourcompany.com at your help center and it's served there."],
         ['Does Magpie read draft articles?', 'No. Magpie only reads published articles, so you can work on a draft without it reaching customers.'],
         ['Can Magpie learn from things outside the help center?', 'Yes. Add websites and files in Settings, AI agent, Knowledge. See <a href="/features/knowledge/">how Magpie learns</a>.'],
-        ['Does the help center cost extra?', "No. It's part of every plan, and part of the open source core if you host it yourself."],
+        ['Does the help center cost extra?', "No. It's part of every plan."],
       ],
     }),
     cta({ eyebrow: 'Help center', title: 'Write it once. <em>Let it answer for you.</em>', lead: 'Publish your first articles today, and Magpie starts answering from them within 15 minutes.', ctas: [['Get started', LINKS.SIGNUP, 'light'], ['Try the demo', LINKS.DEMO, 'ghost']] }),

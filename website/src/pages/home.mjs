@@ -1,6 +1,5 @@
-import { logo } from '../kit.mjs';
 import { LINKS } from '../layout.mjs';
-import { bento, compare, cta, duo, faq, hero, logos, pair, photoBand, section, split, stage, stats, steps } from '../sections.mjs';
+import { bento, compare, cta, faq, hero, logos, pair, photoBand, section, split, stage, steps } from '../sections.mjs';
 import * as V from '../visuals.mjs';
 
 const CHANNEL_CHIPS = [
@@ -33,32 +32,24 @@ const demo = `<section class="demo" id="demo"><div class="wrap">
   <div class="demo-foot" id="tryRow"></div>
 </div></section>`;
 
-const phoneChat = V.phone({
-  kind: 'whatsapp',
-  messages: [
-    ['them', 'Hi, where do you ship and what does it cost?', '10:12'],
-    ['me', 'We ship from Portland to the US, Canada and the UK. Canada Standard is $14 and takes 5 to 10 business days. UK Standard is $18.', '10:12'],
-    ['them', 'Perfect, ordering now 🙌', '10:13'],
-  ],
-});
 
 const pricingTeaser = `<div class="plans three">
   <div class="plan"><span class="kind">Cloud</span><h3>Starter</h3><p>For small teams that want Magpie to take the first reply.</p><div class="amt"><b>$49</b><small>a month</small></div><ul><li>3 seats</li><li>300 AI conversations a month</li><li>Draft and Auto modes</li><li>Every channel in one inbox</li></ul><a class="btn btn-line" href="${LINKS.SIGNUP}">Get started</a></div>
   <div class="plan hot"><span class="flag">Most teams</span><span class="kind">Cloud</span><h3>Growth</h3><p>For teams that want Magpie to look things up.</p><div class="amt"><b>$149</b><small>a month</small></div><ul><li>10 seats</li><li>1,000 AI conversations a month</li><li>Stripe and Linear lookups</li><li>Replay tests and spending caps</li></ul><a class="btn btn-dark" href="${LINKS.SIGNUP}">Get started</a></div>
-  <div class="plan"><span class="kind">Open source</span><h3>Self-hosted</h3><p>Run the open source inbox on your own servers.</p><div class="amt"><b>$0</b><small>forever</small></div><ul><li>Unlimited seats</li><li>All channels and the help center</li><li>MIT license</li><li class="no">No AI agent</li></ul><a class="btn btn-line" href="/open-source/">Read the guide</a></div>
+  <div class="plan"><span class="kind">Cloud</span><h3>Scale</h3><p>For larger teams with their own tools and higher volume.</p><div class="amt"><b>Custom</b></div><ul><li>Custom seats and AI volume</li><li>Everything in Growth</li><li>Onboarding help</li><li>Volume pricing</li></ul><a class="btn btn-line" href="${LINKS.CONTACT}">Talk to us</a></div>
 </div><p class="fine">Early access prices. Extra seats are $15 a month and extra AI conversations are $0.10 each. <a class="textlink" href="/pricing/">Compare plans</a></p>`;
 
 export default {
   path: '/',
   title: 'MagpieReply: the support inbox with an AI agent that checks its facts',
-  description: 'MagpieReply puts every channel in one inbox, and Magpie, its AI agent, answers from your help center with every reply checked against its sources. Open source core.',
+  description: 'MagpieReply puts every channel in one inbox, and Magpie, its AI agent, answers from your help center with every reply checked against its sources.',
   scripts: ['/assets/demo.js'],
   sections: [
     hero({
       eyebrow: 'The agentic support platform',
       title: 'Support that answers <em>itself.</em>',
       lead: 'Magpie reads your help center, website and files, then answers customers on chat, email and WhatsApp. Every reply is checked against your sources before anyone sees it.',
-      note: ['Every reply fact checked', 'Open source core', 'Built on Claude'],
+      note: ['Every reply fact checked', 'Every channel in one inbox', 'Built on Claude'],
       visual: stage({ variant: 'blue', content: V.inboxWithDraft(), pad: 48 }),
     }),
     logos({ text: 'Answer customers on every channel they use, and check their accounts in the apps you already have', items: CHANNEL_CHIPS }),
@@ -73,8 +64,12 @@ export default {
       ],
       link: ['See the shared inbox', '/inbox/'],
       visual: stage({
-        variant: 'warm',
-        content: duo(V.card({ title: 'All open', iconName: 'inbox', right: '<span class="ui-label">7 open</span>', body: `<div>${V.STORE_ROWS.slice(0, 5).map((row, index) => V.convRow({ ...row, on: index === 2 })).join('')}</div>`, cls: 'wide' }), phoneChat),
+        variant: 'photo',
+        photo: 'agent-laptop',
+        alt: 'A support agent smiling at her laptop',
+        pad: 28,
+        center: false,
+        content: `<div style="display:flex;align-items:flex-end;min-height:500px"><div style="width:330px;max-width:100%">${V.card({ title: 'All open', iconName: 'inbox', right: '<span class="ui-label">7 open</span>', body: `<div>${V.STORE_ROWS.slice(0, 4).map((row, index) => V.convRow({ ...row, on: index === 2 })).join('')}</div>` })}</div></div>`,
       }),
     }),
     bento({
@@ -116,8 +111,8 @@ export default {
       ],
     }),
     photoBand({
-      photo: 'team',
-      alt: 'Three teammates laughing while they work at laptops',
+      photo: 'team-laptop',
+      alt: 'A support team laughing together over a laptop',
       eyebrow: 'Reports',
       title: 'Know what it <em>solved</em>, and what it cost',
       lead: 'Track drafts sent as written, drafts your team edited, chats Magpie solved alone and chats it handed off. Open any reply to see every step and its cost.',
@@ -135,18 +130,6 @@ export default {
         { span: 3, title: 'Only their own records', text: 'Before an account lookup, Magpie can email a 6-digit code to confirm who it is talking to.', visual: stage({ variant: 'warm', content: V.verifyCode(), pad: 24 }) },
       ],
     }),
-    stats({
-      dark: true,
-      eyebrow: 'Measured, not promised',
-      title: 'How Magpie did in our <em>trial</em>',
-      items: [
-        ['39 of 40', 'test conversations answered correctly'],
-        ['10 of 10', 'rule and prompt attack tests passed'],
-        ['$0.004', 'average Claude cost of one reply'],
-        ['under 7 s', 'for the slowest 5% of replies'],
-      ],
-      note: 'From the 40-conversation trial on the live server, November 12, 2026, with Stripe connected over MCP.',
-    }),
     compare({
       eyebrow: 'Why MagpieReply',
       title: 'A better deal than <em>AI add-ons</em>',
@@ -156,19 +139,16 @@ export default {
         ['Checks its answers', 'Sometimes', 'Every reply, against your sources'],
         ['Shows its work', 'Hidden', 'Every step and cost in Traces'],
         ['Test before launch', 'Limited', 'Replay your past chats'],
-        ['Where it runs', 'Their cloud only', 'Our cloud, or the open source core on yours'],
       ],
     }),
-    split({
-      eyebrow: 'Open source',
-      title: 'Own your support. <em>Run it anywhere.</em>',
-      lead: 'Use our cloud, or run the open source core on your own servers with Docker. Your data stays yours either way.',
-      ticks: ['<b>MIT licensed</b> inbox, help center, automations and reports.', '<b>Postgres and Redis</b>, nothing exotic to operate.', '<b>Magpie runs on our cloud</b> today. Talk to us about self-hosted Magpie.'],
-      ctas: [['View on GitHub', 'https://github.com/dev-perceptric/magpiereply', 'dark'], ['Self-hosting guide', '/open-source/', 'line']],
-      visual: stage({
-        variant: 'ink',
-        content: V.terminal('<span class="c"># run MagpieReply on your own server</span>\n<span class="p">$</span> git clone https://github.com/dev-perceptric/magpiereply\n<span class="p">$</span> cd magpiereply\n<span class="p">$</span> docker compose up -d\n<span class="g">✓</span> web, worker, postgres, redis started\n<span class="c"># open http://localhost:3000</span>', 'magpiereply — zsh') + `<div style="display:flex;gap:10px;margin-top:18px;justify-content:center"><span class="chip">${logo('docker')}Docker</span><span class="chip">${logo('postgresql')}Postgres</span><span class="chip">${logo('redis')}Redis</span></div>`,
-      }),
+    photoBand({
+      photo: 'support-team',
+      alt: 'A smiling customer support team wearing headsets',
+      eyebrow: 'Your team',
+      title: 'Your team stays in charge',
+      lead: 'Magpie takes the first reply. Your team sends its drafts, picks up its handoffs and can see every step it took.',
+      ctas: [['See how Draft and Auto work', '/features/draft-and-auto/', 'light']],
+      floats: [{ html: `<div style="width:340px">${V.draft({ text: 'Standard orders arrive in 4 to 7 business days. We roast fresh Monday to Thursday, and orders before noon Pacific ship the next business day.', sources: [{ icon: 'book', name: 'Shipping and delivery' }] })}</div>`, style: 'right:5%;bottom:6%' }],
     }),
     section({ id: 'pricing', eyebrow: 'Pricing', title: 'Pay for the inbox once, and <em>Magpie</em> as it works', lead: 'Every plan has the full inbox. Paid plans add Magpie with a set number of AI conversations a month.', inner: pricingTeaser }),
     faq({
@@ -178,8 +158,7 @@ export default {
         ['How long does setup take?', 'Most teams connect their help center and see first drafts the same afternoon. There are no flows to draw or scripts to write.'],
         ['Which channels does it work on?', 'Website chat, email, WhatsApp, Instagram, Messenger, Telegram, LINE, TikTok and SMS, all in one shared inbox.'],
         ["Can it look up a customer's account?", "Yes. Connect Stripe or Linear in one click. Magpie reads only the records that belong to the customer it's talking to, and it can't change anything."],
-        ['Can I run it on my own servers?', 'Yes. The inbox core is open source. Run it on your own servers, or let us run it for you in our cloud.'],
-        ['What does it cost?', 'Starter is $49 a month and Growth is $149 a month, with a set number of AI conversations. Self-hosting the open source inbox is free. See <a href="/pricing/">pricing</a>.'],
+        ['What does it cost?', 'Starter is $49 a month and Growth is $149 a month, each with a set number of AI conversations. Larger teams can talk to us about Scale. See <a href="/pricing/">pricing</a>.'],
       ],
     }),
     cta(),

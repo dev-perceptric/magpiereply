@@ -3,7 +3,7 @@ import { bento, cta, faq, hero, links, pair, photoBand, split, stage } from '../
 import * as V from '../../visuals.mjs';
 import * as P from './_visuals.mjs';
 
-const CTAS = [['Get started', LINKS.SIGNUP, 'dark'], ['Self-host for free', '/open-source/', 'line']];
+const CTAS = [['Get started', LINKS.SIGNUP, 'dark'], ['See pricing', '/pricing/', 'line']];
 
 const whatsappChat = V.phone({
   kind: 'whatsapp',
@@ -48,7 +48,7 @@ export default {
       title: 'Every channel, <em>one inbox.</em>',
       lead: 'Customers write wherever they like. Every message lands in one shared inbox, and every reply goes back on the channel they used.',
       ctas: CTAS,
-      note: ['11 channels', 'Magpie on any of them', 'Open source core'],
+      note: ['11 channels', 'Magpie on any of them', 'Replies go back where they came'],
       visual: stage({ variant: 'blue', content: P.channelPicker(), pad: 28 }),
     }),
     split({
@@ -127,6 +127,6 @@ export default {
         ['Do you support phone calls?', 'Not yet. Voice is on the way.'],
       ],
     }),
-    cta({ eyebrow: 'Channels', title: 'Bring every channel into <em>one inbox</em>', lead: 'Connect chat, email and your messaging apps in minutes. Every reply goes back where the customer wrote.', ctas: [['Get started', LINKS.SIGNUP, 'light'], ['Self-host for free', '/open-source/', 'ghost']] }),
+    cta({ eyebrow: 'Channels', title: 'Bring every channel into <em>one inbox</em>', lead: 'Connect chat, email and your messaging apps in minutes. Every reply goes back where the customer wrote.', ctas: [['Get started', LINKS.SIGNUP, 'light'], ['Book a demo', LINKS.CONTACT, 'ghost']] }),
   ],
 };

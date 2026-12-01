@@ -128,7 +128,7 @@ export default {
       id: 'core',
       eyebrow: 'With the inbox',
       title: 'Apps your team <em>already uses</em>',
-      lead: 'These come with the open source inbox, on every plan and when you host it yourself.',
+      lead: 'These come with the inbox, on every plan.',
       cards: [
         { span: 6, wide: true, state: 'live', title: 'Slack', text: 'Each new conversation opens a thread in the Slack channel you pick. Reply in the thread, and the customer gets your answer on their own channel.', visual: stage({ content: P.slackThread(), pad: 28 }) },
         { span: 2, state: 'live', title: 'Dialogflow', text: 'Connect a Dialogflow bot to an inbox. It answers first and hands the chat to your team.', visual: stage({ variant: 'warm', content: P.dialogflowCard(), pad: 20 }) },

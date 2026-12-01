@@ -3,7 +3,7 @@ import { bento, cta, faq, hero, links, pair, split, stage, stateTag } from '../.
 import * as V from '../../visuals.mjs';
 import * as F from './_visuals.mjs';
 
-const CTAS = [['Get started', LINKS.SIGNUP, 'dark'], ['Self-host for free', '/open-source/', 'line']];
+const CTAS = [['Get started', LINKS.SIGNUP, 'dark'], ['See pricing', '/pricing/', 'line']];
 
 const setUser = F.fit(V.terminal(
   [
@@ -28,7 +28,7 @@ export default {
       title: "Know who you're <em>talking to.</em>",
       lead: 'Everyone who writes in gets a profile with their past conversations. Add custom fields, group them by company, and link signed-in users safely.',
       ctas: CTAS,
-      note: ['Open source', 'Every channel', 'CSV import'],
+      note: ['Custom fields', 'Every channel', 'CSV import'],
       visual: stage({ variant: 'blue', content: `<div style="width:100%;max-width:980px">${F.contactsApp()}</div>`, pad: 48 }),
     }),
     split({
@@ -100,8 +100,8 @@ export default {
     }),
     cta({
       title: 'Know every customer <em>by name</em>',
-      lead: 'Start on our cloud, or run the open source inbox on your own servers.',
-      ctas: [['Get started', LINKS.SIGNUP, 'light'], ['Self-host for free', '/open-source/', 'ghost']],
+      lead: 'Every conversation, on every channel, on one profile. Contacts come with the inbox on every plan.',
+      ctas: [['Get started', LINKS.SIGNUP, 'light'], ['Book a demo', LINKS.CONTACT, 'ghost']],
     }),
   ],
 };

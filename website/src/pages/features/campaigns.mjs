@@ -3,7 +3,7 @@ import { cta, duo, faq, hero, links, pair, photoBand, section, split, stage, sta
 import * as V from '../../visuals.mjs';
 import * as F from './_visuals.mjs';
 
-const CTAS = [['Get started', LINKS.SIGNUP, 'dark'], ['Self-host for free', '/open-source/', 'line']];
+const CTAS = [['Get started', LINKS.SIGNUP, 'dark'], ['See pricing', '/pricing/', 'line']];
 
 const smsPhone = V.phone({
   kind: 'sms',
@@ -34,7 +34,7 @@ export default {
       title: 'Start the conversation <em>first.</em>',
       lead: 'Greet visitors on the pages where they need help, and send one-time SMS messages to a group of contacts.',
       ctas: CTAS,
-      note: ['Website chat', 'SMS', 'Open source'],
+      note: ['Website chat', 'SMS', 'On every plan'],
       visual: stage({ variant: 'warm', content: duo(F.campaignWidget({ reply: false }), smsPhone) }),
     }),
     split({
@@ -97,8 +97,8 @@ export default {
     }),
     cta({
       title: 'Reach customers <em>first</em>',
-      lead: 'Start on our cloud, or run the open source inbox on your own servers.',
-      ctas: [['Get started', LINKS.SIGNUP, 'light'], ['Self-host for free', '/open-source/', 'ghost']],
+      lead: 'Start the conversation on website chat or SMS. Campaigns come with the inbox on every plan.',
+      ctas: [['Get started', LINKS.SIGNUP, 'light'], ['Book a demo', LINKS.CONTACT, 'ghost']],
     }),
   ],
 };
