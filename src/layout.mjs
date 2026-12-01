@@ -1,7 +1,7 @@
 // The page shell: head, nav with the Product menu, footer. Every page goes through page().
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
-import { esc, h, icon, mark } from './kit.mjs';
+import { esc, h, icon, logo, mark } from './kit.mjs';
 
 // Each stylesheet and script URL carries a hash of its contents, so browsers fetch the new file after every change.
 const assetsDir = new URL('../assets/', import.meta.url);
@@ -62,6 +62,27 @@ function nav(path) {
 </div>${mega()}</header>`;
 }
 
+// The footer's big wordmark: letters rise in, a blue shine sweeps across, and real bits of the product float
+// around it (channel logos, customer faces, Magpie's statuses). Decorative only, so hidden from screen readers.
+function footerStage() {
+  const letters = [...'MagpieReply'].map((letter, index) => `<span style="--i:${index}">${letter}</span>`).join('');
+  const face = (id, name) => `<i class="ft-face" style="background-image:url(/assets/faces/${id}.webp)" title="${name}"></i>`;
+  const chip = (html, cls, style) => `<div class="ft-chip ${cls}" style="${style}">${html}</div>`;
+  const check = '<span class="ft-ok">✓</span>';
+  const floats = [
+    chip(`${logo('whatsapp')}WhatsApp`, 'a', 'left:2%;top:6%'),
+    chip(`${face('1065084', 'Maya')}<span>Charged twice?</span>`, 'b', 'left:18%;top:-4%'),
+    chip(`${check}Fact check passed`, 'c', 'left:41%;top:2%'),
+    chip(`${logo('instagram')}Instagram`, 'd', 'right:22%;top:-6%'),
+    chip(`${face('2379004', 'Sam')}<span>Solved by Magpie</span>`, 'e', 'right:2%;top:8%'),
+    chip(`${logo('gmail')}Email`, 'f', 'left:8%;bottom:4%'),
+    chip(`${logo('stripe')}Stripe lookup`, 'g', 'left:34%;bottom:-2%'),
+    chip(`${face('774909', 'Priya')}<span>Handed to Keren</span>`, 'h', 'right:26%;bottom:2%'),
+    chip(`${logo('telegram')}Telegram`, 'i', 'right:4%;bottom:6%'),
+  ].join('');
+  return `<div class="ft-stage rv" aria-hidden="true"><div class="ft-glow"></div><div class="ft-floats">${floats}</div><div class="ft-word"><span class="ft-letters">${letters}</span><span class="ft-shine">MagpieReply</span></div></div>`;
+}
+
 function footer() {
   const col = (title, links) => `<div class="ft-col"><h5>${title}</h5>${links.map(([href, label]) => `<a href="${href}">${label}</a>`).join('')}</div>`;
   return `<footer class="footer"><div class="wrap">
@@ -72,7 +93,7 @@ function footer() {
     ${col('Use cases', [['/online-stores/', 'Online stores'], ['/b2b-software/', 'B2B software'], ['/industries/', 'All industries'], ['/compare/intercom/', 'vs Intercom'], ['/compare/zendesk/', 'vs Zendesk']])}
     ${col('Company', [['/security/', 'Security'], ['mailto:hello@magpiereply.com', 'Contact'], ['/privacy/', 'Privacy'], ['/terms/', 'Terms']])}
   </div>
-  <div class="ft-word" aria-hidden="true">MagpieReply</div>
+  ${footerStage()}
   <div class="ft-bottom"><span>© 2026 MagpieReply</span><span><a href="mailto:hello@magpiereply.com">hello@magpiereply.com</a></span></div>
 </div></footer>`;
 }
