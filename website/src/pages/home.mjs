@@ -41,13 +41,13 @@ const pricingTeaser = `<div class="plans three">
 
 export default {
   path: '/',
-  title: 'MagpieReply: the support inbox with an AI agent that checks its facts',
+  title: 'MagpieReply: The Agentic Way To Run Customer Support',
   description: 'MagpieReply puts every channel in one inbox, and Magpie, its AI agent, answers from your help center with every reply checked against its sources.',
   scripts: ['/assets/demo.js'],
   sections: [
     hero({
-      eyebrow: 'The agentic support platform',
-      title: 'Support that answers <em>itself.</em>',
+      eyebrow: 'AI agent and shared inbox',
+      title: 'The Agentic Way To Run Customer Support',
       lead: 'Magpie reads your help center, website and files, then answers customers on chat, email and WhatsApp. Every reply is checked against your sources before anyone sees it.',
       note: ['Every reply fact checked', 'Every channel in one inbox', 'Built on Claude'],
       visual: stage({ variant: 'blue', content: V.inboxWithDraft(), pad: 48 }),

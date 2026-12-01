@@ -130,7 +130,8 @@ h1 em, h2 em, h3 em { font: inherit; color: inherit; letter-spacing: inherit; }
 
 /* hero */
 .hero { padding: 72px 0 0; position: relative; }
-.hero-copy { max-width: 900px; }
+.hero-copy { max-width: 1080px; }
+.hero h1 { text-wrap: balance; }
 .hero-copy h1 { margin-top: 22px; }
 .hero-copy .lead { margin-top: 24px; }
 .hero-copy .ctas { margin-top: 32px; }
@@ -806,3 +807,4 @@ h1 em, h2 em, h3 em { font: inherit; color: inherit; letter-spacing: inherit; }
 .ui-widget-b { min-height: 0; }
 .ui-draft, .ui-card, .ui-win, .ui-widget, .ui-phone { color: var(--ink); }
 .stage.photo > img { object-position: center 30%; }
+.hero-center .hero-note { justify-content: center; }
