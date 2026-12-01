@@ -808,3 +808,12 @@ h1 em, h2 em, h3 em { font: inherit; color: inherit; letter-spacing: inherit; }
 .ui-draft, .ui-card, .ui-win, .ui-widget, .ui-phone { color: var(--ink); }
 .stage.photo > img { object-position: center 30%; }
 .hero-center .hero-note { justify-content: center; }
+.logo-row, .hero-note, .ctas { margin-left: auto; margin-right: auto; }
+.hero-split .hero-note, .hero-split .ctas, .split-copy .ctas, .faq .ctas, .sec-head .ctas, .pb-copy .ctas, .ft-brand .ctas, .card-copy .ctas, .logo-row[style*="flex-start"] { margin-left: 0; }
+.stacked { flex-direction: column; align-items: var(--stack-align, center); }
+.hero-split .stacked, .split-copy .stacked, .pb-copy .stacked, .ui-draft-src.stacked, .demo-foot.stacked, .logo-row.stacked[style*="flex-start"] { --stack-align: flex-start; }
+.ctas.stacked > .btn { min-width: 200px; }
+@media (max-width: 960px) {
+  .grid3:has(> :nth-child(3):last-child) { grid-template-columns: 1fr; }
+  .grid3 > :last-child:nth-child(odd) { grid-column: 1 / -1; }
+}
