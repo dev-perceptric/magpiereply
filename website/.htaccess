@@ -17,8 +17,16 @@ RedirectMatch 404 ^/README\.md$
 
 <IfModule mod_expires.c>
   ExpiresActive On
+  # Pages: browsers check for a new version on every visit, so updates show at once.
+  ExpiresByType text/html "access plus 0 seconds"
   ExpiresByType text/css "access plus 1 hour"
   ExpiresByType application/javascript "access plus 1 hour"
   ExpiresByType image/svg+xml "access plus 1 hour"
   ExpiresByType image/webp "access plus 1 week"
+</IfModule>
+
+<IfModule mod_headers.c>
+  <FilesMatch "\.html$">
+    Header set Cache-Control "no-cache"
+  </FilesMatch>
 </IfModule>
