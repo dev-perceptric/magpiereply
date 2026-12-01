@@ -786,3 +786,20 @@ h1 em, h2 em, h3 em { font: italic 400 1.08em/1 var(--serif); letter-spacing: -.
 .stage > div, .stage .stack > div { min-width: 0; max-width: 100%; }
 .term { width: 100%; max-width: 560px; }
 .hero-center .crumbs { justify-content: center; }
+.ui-url { min-width: 0; }
+.ui-lines > div > svg { width: 16px; height: 16px; flex: none; }
+.duo > :first-child { min-width: 0; flex: 0 1 auto; }
+@media (max-width: 1200px) {
+  .duo > :last-child { margin-left: -40px; }
+  .duo .ui-phone { width: 236px; }
+  .duo .ui-phone-in { height: 440px; }
+}
+@media (max-width: 640px) {
+  .photo-band .stage.photo { min-height: 0; padding: 220px 16px 16px; }
+}
+.faq-list summary::after { flex: none; }
+.chip { height: auto; min-height: 40px; padding-top: 6px; padding-bottom: 6px; }
+@media (max-width: 640px) {
+  .term pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+  .ui-portal-body { grid-template-columns: 1fr; }
+}

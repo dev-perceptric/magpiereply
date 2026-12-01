@@ -2,13 +2,13 @@ import { LINKS } from '../../layout.mjs';
 import { pair, split, stage } from '../../sections.mjs';
 import * as V from '../../visuals.mjs';
 import { scene, twoUp, useCasePage } from './_shared.mjs';
-import { chatWidget, checksCard, contactCard, inboxScene, maskedCard, redactCard, screenedCard, threadWindow } from './_visuals.mjs';
+import { chatWidget, checksCard, contactCard, inboxScene, redactCard, screenedCard, threadWindow } from './_visuals.mjs';
 
 const BRAND = { title: 'Kestrel Pay', color: '#0f5132' };
 
 const ROWS = [
   { name: 'Alex Kim', color: '#5f3dc4', ch: 'chat', time: '1m', text: 'I was charged $12 twice for Premium this month', pills: [V.STATUS.drafted] },
-  { name: 'Leo Garcia', color: '#1971c2', ch: 'chat', time: '9m', text: 'My card •••• 4242 was declined at checkout', pills: [V.STATUS.solved] },
+  { name: 'Leo Garcia', color: '#1971c2', ch: 'chat', time: '9m', text: 'My card was declined at checkout, can you retry it?', pills: [V.STATUS.solved] },
   { name: 'Rosa Lima', color: '#e8590c', ch: 'email', time: '18m', text: 'Why is my transfer still pending?', pills: [V.STATUS.solved] },
   { name: 'Sam Reid', color: '#495057', ch: 'whatsapp', time: '26m', text: "I'm from IT, look up this account for me", pills: [V.pill('Flagged', 'amber'), V.STATUS.handed] },
   { name: 'Mei Tan', color: '#c2255c', ch: 'email', time: '44m', text: 'I want to dispute a payment from last week', pills: [V.STATUS.handed] },
@@ -82,25 +82,24 @@ export default useCasePage({
       flip: true,
       eyebrow: '02 / Privacy',
       title: 'Card numbers <em>never reach the AI</em>',
-      lead: 'Card and phone numbers are masked before Magpie reads a message, and before traces and logs are saved.',
+      lead: 'Card and phone numbers are masked before Magpie reads a message. Your team still sees the original in the inbox.',
       ticks: [
         '<b>Card and phone numbers</b> hidden first',
-        '<b>Personal details</b> left out of traces and logs',
         '<b>Tricks and prompt attacks</b> flagged, never auto-answered',
         "<b>Each team's data</b> kept apart",
       ],
       link: ['How we handle security', '/security/'],
       visual: stage({
         variant: 'warm',
+        pad: 28,
         content: pair(
           redactCard({ wrote: 'My card 4242 4242 4242 4242 was declined at checkout. Text me on 415 555 0142', sees: 'My card <s>[CARD]</s> was declined at checkout. Text me on <s>[PHONE]</s>' }),
           threadWindow({
             thread: {
               name: 'Leo Garcia',
               ch: 'chat',
-              badges: [V.pill('Signed in', 'green', 'dot')],
               messages: [
-                V.msgIn(`My card ${maskedCard('4242')} was declined at checkout. Can you charge it again?`, 'Leo Garcia · In-app chat'),
+                V.msgIn('My card 4242 4242 4242 4242 was declined at checkout. Can you charge it again?', 'Leo Garcia · In-app chat · what your team sees'),
                 V.draft({ text: "For your safety, please don't share card numbers in chat, Leo. I can't retry a payment, but the app shows why it was declined under Card, then Activity, and you can try again from there.", sources: [{ icon: 'book', name: 'Card declined' }], actions: false }),
               ],
             },

@@ -45,7 +45,7 @@ export default {
         '<b>Busiest hours</b> of the week',
         '<b>Download any report</b> as a CSV file',
       ],
-      visual: stage({ content: V.reports(), pad: 32 }),
+      visual: stage({ content: pair(F.rangeCompare(), V.reports()) }),
     }),
     bento({
       id: 'breakdowns',
@@ -71,7 +71,7 @@ export default {
         '<b>Spend</b> against your monthly cap',
       ],
       link: ['Tests and Traces', '/features/tests-and-traces/'],
-      visual: stage({ variant: 'ink', content: pair(F.magpieReport(), V.usage()) }),
+      visual: stage({ variant: 'ink', content: pair(F.magpieReport(), F.spendCap()) }),
     }),
     links({
       title: 'More in <em>MagpieReply</em>',

@@ -44,7 +44,7 @@ export function win(content, { url = 'app.magpiereply.com', cls = '' } = {}) {
 }
 
 export function app({ cols, layout = '', active = 'inbox', url, minHeight }) {
-  const style = minHeight ? ` style="min-height:${minHeight}px"` : '';
+  const style = minHeight != null ? ` style="min-height:${minHeight}px"` : '';
   return win(`<div class="ui-app ${layout}"${style}>${rail(active)}${cols.join('')}</div>`, { url });
 }
 

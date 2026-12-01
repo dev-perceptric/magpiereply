@@ -1,7 +1,7 @@
 import { duo, pair, photoBand, split, stage } from '../../sections.mjs';
 import * as V from '../../visuals.mjs';
 import { comingNext, scene, useCasePage } from './_shared.mjs';
-import { chatWidget, contactCard, handoffCard, inboxCard, inboxScene, languagesCard, pageCard, phoneChat, threadWindow } from './_visuals.mjs';
+import { channelsCard, chatWidget, contactCard, handoffCard, inboxCard, inboxScene, languagesCard, narrow, pageCard, phoneChat, threadWindow } from './_visuals.mjs';
 
 const HOTEL = { name: 'Alder Bay Hotel', color: '#0b7285' };
 
@@ -16,6 +16,7 @@ const ROWS = [
 
 const lateCheckIn = phoneChat({
   kind: 'whatsapp',
+  width: 240,
   ...HOTEL,
   messages: [
     ['me', 'Hi! Our flight lands at 1:40. Can we still check in tonight?', '2:03'],
@@ -61,7 +62,8 @@ export default useCasePage({
     note: ['Any hour', 'WhatsApp, chat and email', 'A person for urgent trips'],
     visual: stage({
       variant: 'blue',
-      content: duo(lateCheckIn, V.sources([{ icon: 'book', name: 'Check-in and arrival', sub: 'Help center', tag: 'Article' }, { icon: 'globe', name: 'alderbayhotel.com/faq', sub: 'Website', tag: 'Page' }])),
+      pad: 24,
+      content: duo(lateCheckIn, narrow(V.sources([{ icon: 'book', name: 'Check-in and arrival', sub: 'Help center', tag: 'Article' }]))),
     }),
   },
   body: [
@@ -98,7 +100,7 @@ export default useCasePage({
       visual: stage({
         content: pair(
           inboxCard({ title: 'All conversations', rows: [ROWS[0], ROWS[3], ROWS[4], ROWS[5]], active: 1 }),
-          V.channelsGrid(['whatsapp', 'instagram', 'email']),
+          channelsCard(['whatsapp', 'instagram', 'chat', 'email']),
         ),
       }),
     }),
@@ -146,7 +148,7 @@ export default useCasePage({
       eyebrow: '04 / Languages',
       title: 'A help center in <em>every language</em> you serve',
       lead: 'Publish a version of each article in every language, each on its own address. Magpie reads every published version, and popular articles show in the chat widget.',
-      floats: [{ html: languagesCard([['English', 'help.alderbayhotel.com/en', 'Default'], ['Français', 'help.alderbayhotel.com/fr', 'Published'], ['Italiano', 'help.alderbayhotel.com/it', 'Published'], ['Deutsch', 'help.alderbayhotel.com/de', 'Published']]), style: 'right:5%;bottom:6%;width:min(340px,88%)' }],
+      floats: [{ html: languagesCard([['English', 'help.alderbayhotel.com/en', 'Default'], ['Français', 'help.alderbayhotel.com/fr', 'Published'], ['Italiano', 'help.alderbayhotel.com/it', 'Published'], ['Deutsch', 'help.alderbayhotel.com/de', 'Published']], { quote: false }), style: 'left:5%;bottom:5%;width:min(300px,88%)' }],
     }),
     comingNext(['Booking changes with approval', 'Phone calls']),
   ],

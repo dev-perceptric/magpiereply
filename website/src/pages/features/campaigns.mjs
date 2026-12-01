@@ -35,7 +35,7 @@ export default {
       lead: 'Greet visitors on the pages where they need help, and send one-time SMS messages to a group of contacts.',
       ctas: CTAS,
       note: ['Website chat', 'SMS', 'Open source'],
-      visual: stage({ variant: 'warm', content: duo(F.campaignWidget(), smsPhone) }),
+      visual: stage({ variant: 'warm', content: duo(F.campaignWidget({ reply: false }), smsPhone) }),
     }),
     split({
       id: 'website',
@@ -62,7 +62,7 @@ export default {
         '<b>Each campaign</b> on its own inbox',
         '<b>Visitors reply</b> straight into the chat',
       ],
-      visual: stage({ variant: 'warm', content: pair(V.campaign(), F.campaignTiming()) }),
+      visual: stage({ variant: 'warm', content: pair(F.campaignPage(), F.campaignTiming()) }),
     }),
     photoBand({
       photo: 'phone',
@@ -70,14 +70,14 @@ export default {
       eyebrow: '03 / SMS campaigns',
       title: 'One message to a <em>group of contacts</em>',
       lead: 'Pick contacts by label, write the message and schedule it for later. It goes out from your SMS inbox, and each reply comes back as a conversation.',
-      floats: [{ html: F.smsCampaign(), style: 'right:6%;bottom:8%' }],
+      floats: [{ html: F.smsCampaign(), style: 'left:6%;right:6%;bottom:6%;display:flex;justify-content:center' }],
     }),
     section({
       id: 'replies',
       eyebrow: '04 / Replies',
       title: 'Every reply <em>lands in the inbox</em>',
       lead: 'Campaign replies arrive like any other conversation, so your team or Magpie can answer them.',
-      inner: `<div class="rv">${stage({ variant: 'blue', content: F.campaignReplies(), pad: 40 })}</div><div class="grid3 grid4 rv" style="margin-top:28px">${repliesTicks.map(([title, text]) => `<div><h4>${title}</h4><p>${text}</p></div>`).join('')}</div>`,
+      inner: `<div class="rv">${stage({ variant: 'blue', content: `<div style="width:100%;max-width:980px">${F.campaignReplies()}</div>`, pad: 40 })}</div><div class="grid3 grid4 rv" style="margin-top:28px">${repliesTicks.map(([title, text]) => `<div><h4>${title}</h4><p>${text}</p></div>`).join('')}</div>`,
     }),
     links({
       title: 'More in <em>MagpieReply</em>',

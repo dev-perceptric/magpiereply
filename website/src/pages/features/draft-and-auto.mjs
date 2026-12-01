@@ -10,7 +10,7 @@ const canadaDraft = V.draft({
 
 const draftThread = V.app({
   layout: 'two',
-  minHeight: 0,
+  minHeight: 1,
   cols: [V.thread({
     name: 'Sam Patel',
     ch: 'chat',
@@ -91,9 +91,8 @@ export default {
       title: 'Spending caps and a <em>kill switch</em>',
       lead: 'Set a monthly spending limit for Magpie. Turn it off for one inbox or for your whole team in one click.',
       cards: [
-        { span: 2, title: 'A cap for each team', text: 'This month\'s usage sits on the settings page. When the cap is reached, new chats go to your team.', visual: stage({ content: F.spendCap(), pad: 20 }) },
-        { span: 2, title: 'Off in one click', text: 'Turn Magpie off for one inbox, or everywhere at once.', visual: stage({ variant: 'warm', content: F.killSwitch(), pad: 20 }) },
-        { span: 2, title: 'Off, Draft or Auto', text: 'Pick the mode and the inboxes Magpie works in, from Settings, AI agent.', visual: stage({ content: V.modes({ active: 'draft' }), pad: 20 }) },
+        { span: 3, title: 'A cap for each team', text: 'This month\'s usage always sits on the settings page. When the cap is reached, new chats go to your team.', visual: stage({ content: F.spendCap(), pad: 24 }) },
+        { span: 3, title: 'Off in one click', text: 'Turn Magpie off for one inbox, or everywhere at once, from Settings, AI agent.', visual: stage({ variant: 'warm', content: F.killSwitch(), pad: 24 }) },
       ],
     }),
     links({

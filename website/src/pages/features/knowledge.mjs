@@ -49,7 +49,7 @@ export default {
         '<b>Each reply names</b> the articles behind it',
       ],
       link: ['See the help center', '/help-center/'],
-      visual: stage({ variant: 'warm', content: pair(F.helpCenterSync(), V.article()) }),
+      visual: stage({ variant: 'warm', content: pair(F.helpCenterSync(), F.fit(V.article())) }),
     }),
     bento({
       id: 'websites',

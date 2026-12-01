@@ -56,7 +56,7 @@ export default {
       lead: 'Add a language and publish a version of each article in it. Customers pick their language on the help site.',
       cards: [
         { span: 3, title: 'One help center, many languages', text: 'Track which articles have a version in each language, and publish them as they are ready.', visual: stage({ content: P.languages(), pad: 24 }) },
-        { span: 3, title: 'Each language has its own address', text: 'Spanish readers land on the Spanish help site, with the same categories and search.', visual: stage({ variant: 'warm', content: P.portalSpanish(), pad: 24 }) },
+        { span: 3, title: 'Each language has its own address', text: 'Spanish readers land on the Spanish help site, with the same categories and search.', visual: stage({ variant: 'warm', content: P.portalSpanish(), pad: 16 }) },
       ],
     }),
     split({
@@ -101,7 +101,7 @@ export default {
       eyebrow: 'Coming next',
       title: 'What the help center <em>learns next</em>',
       lead: 'These are on the way and turn on for your plan when they ship.',
-      inner: `<div class="logo-row" style="justify-content:flex-start">${['Articles suggested from solved chats', 'Knowledge health: questions with no article'].map(name => `<span class="chip soon">${name}<em>Coming</em></span>`).join('')}</div>`,
+      inner: P.comingChips(['Articles suggested from solved chats', 'Knowledge health: questions with no article']),
     }),
     links({
       title: 'More in <em>MagpieReply</em>',

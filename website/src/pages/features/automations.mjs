@@ -7,7 +7,7 @@ const CTAS = [['Get started', LINKS.SIGNUP, 'dark'], ['Self-host for free', '/op
 
 const macroResult = V.app({
   layout: 'two',
-  minHeight: 0,
+  minHeight: 1,
   cols: [V.thread({
     name: 'Maya Alvarez',
     ch: 'chat',
@@ -34,7 +34,7 @@ export default {
       lead: 'Rules sort every new conversation. Macros run several steps in one click. Saved replies drop in with a slash.',
       ctas: CTAS,
       note: ['Open source', 'No code', 'Webhooks'],
-      visual: stage({ variant: 'blue', content: pair(F.ruleBilling(), F.cannedPreview()) }),
+      visual: stage({ variant: 'blue', content: pair(F.ruleBilling(), F.ruleResult()) }),
     }),
     steps({
       id: 'rules',

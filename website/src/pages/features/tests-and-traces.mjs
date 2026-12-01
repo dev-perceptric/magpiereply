@@ -5,7 +5,7 @@ import * as F from './_visuals.mjs';
 
 const mayaThread = V.app({
   layout: 'two',
-  minHeight: 0,
+  minHeight: 1,
   cols: [V.thread({
     name: 'Maya Chen',
     ch: 'whatsapp',

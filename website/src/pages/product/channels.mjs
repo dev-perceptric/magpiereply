@@ -23,8 +23,16 @@ const instagramChat = V.phone({
   ],
 });
 
-const apiCall = V.terminal(
-  '<span class="c"># a message from your own app</span>\n<span class="p">$</span> curl -X POST \\\n  $MAGPIE/api/v1/accounts/1/conversations \\\n  -H "api_access_token: $TOKEN" \\\n  -d @message.json\n<span class="g">✓</span> 200 conversation 2384 created\n<span class="c"># replies arrive at your webhook</span>',
+const apiCall = P.term(
+  [
+    '<span class="c"># a message from your own app</span>',
+    '<span class="p">$</span> API=$MAGPIE/api/v1/accounts/1',
+    '<span class="p">$</span> curl -X POST $API/conversations \\',
+    '  -H "api_access_token: $TOKEN" \\',
+    '  -d @message.json',
+    '<span class="g">✓</span> 200 conversation 2384 created',
+    '<span class="c"># replies arrive at your webhook</span>',
+  ].join('\n'),
   'in-app chat — zsh',
 );
 
@@ -41,7 +49,7 @@ export default {
       lead: 'Customers write wherever they like. Every message lands in one shared inbox, and every reply goes back on the channel they used.',
       ctas: CTAS,
       note: ['11 channels', 'Magpie on any of them', 'Open source core'],
-      visual: stage({ variant: 'blue', content: P.allChannels({ cols: 3 }), pad: 32 }),
+      visual: stage({ variant: 'blue', content: P.channelPicker(), pad: 28 }),
     }),
     split({
       id: 'website-chat',
@@ -78,7 +86,7 @@ export default {
       cards: [
         { span: 3, title: 'WhatsApp', text: 'Answer from the shared inbox, and the customer gets the reply in WhatsApp.', visual: stage({ variant: 'warm', content: whatsappChat, pad: 24 }) },
         { span: 3, title: 'Instagram and Messenger', text: 'Direct messages from Instagram and Facebook Messenger, each in its own inbox.', visual: stage({ content: instagramChat, pad: 24 }) },
-        { span: 6, wide: true, title: 'Telegram, LINE, SMS, TikTok and X', text: 'The rest of the apps your customers write from, all in the same list as your chat and email.', visual: stage({ content: P.allChannels({ cols: 3, only: ['Telegram', 'LINE', 'SMS', 'TikTok', 'X', 'Messenger'] }), pad: 28 }) },
+        { span: 6, wide: true, title: 'Telegram, LINE, SMS, TikTok and X', text: 'The rest of the apps your customers write from, all in the same list as your chat and email.', visual: stage({ content: P.allChannels({ cols: 3, gutter: 150, only: ['Telegram', 'LINE', 'SMS', 'TikTok', 'X', 'Messenger'] }), pad: 28 }) },
       ],
     }),
     photoBand({

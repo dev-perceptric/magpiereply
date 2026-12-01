@@ -145,7 +145,7 @@ export default {
       eyebrow: 'Coming next',
       title: 'What the inbox <em>learns next</em>',
       lead: 'These are on the way and turn on for your plan when they ship.',
-      inner: `<div class="logo-row" style="justify-content:flex-start">${['Auto-sort by topic', 'Copilot in the reply box', 'Conversation summaries', 'Out-of-office replies'].map(name => `<span class="chip soon">${name}<em>Coming</em></span>`).join('')}</div>`,
+      inner: P.comingChips(['Auto-sort by topic', 'Copilot in the reply box', 'Conversation summaries', 'Out-of-office replies']),
     }),
     links({
       title: 'More in <em>MagpieReply</em>',

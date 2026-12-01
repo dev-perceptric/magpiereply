@@ -1,13 +1,15 @@
 // Product screens used only by the product pages (inbox, help center, channels, integrations,
 // open source, security). Built from the shared .ui-* kit, in the same look as src/visuals.mjs.
 import { esc, icon, logo } from '../../kit.mjs';
-import { avatar, card, channelMark, msgIn, msgOut, note, pill, sys, thread, win } from '../../visuals.mjs';
+import { avatar, card, channelMark, msgIn, msgOut, note, pill, sys, terminal, thread, win } from '../../visuals.mjs';
 
 const mono = 'font:400 11.5px/1.5 var(--mono)';
 
 // A row in a .ui-lines list: leading mark, title and subtitle, right side.
 const line = (lead, title, sub, right = '') => `<div>${lead}<div style="min-width:0"><b>${title}</b>${sub ? `<small>${sub}</small>` : ''}</div>${right ? `<span class="r">${right}</span>` : ''}</div>`;
 const ico = inner => `<span class="ico">${inner}</span>`;
+// A brand logo at a fixed size, for places outside .ui-lines and card headers.
+const sized = (name, px) => logo(name).replace('<svg ', `<svg width="${px}" height="${px}" `);
 
 // ---------- inbox ----------
 
@@ -35,11 +37,6 @@ export function teamThread() {
       msgOut('Thanks Owen, we are on it. I will write back within the hour.', 'Sam Ruiz · Email'),
     ],
   }), { url: 'app.magpiereply.com' });
-}
-
-export function conversationInfo() {
-  const body = `<div class="ui-card-b"><div class="ui-kv"><span>Status</span><b>${pill('Open', '', 'dot')}</b><span>Owner</span><b style="display:flex;gap:6px;align-items:center;justify-content:flex-end">${avatar('Sam Ruiz', { color: '#0b7285', size: 'sm' })}Sam Ruiz</b><span>Team</span><b>Billing</b><span>Priority</span><b>${pill('High', 'red', 'dot')}</b><span>Labels</span><b>${pill('sso')} ${pill('enterprise')}</b></div></div><div class="ui-quote">Only Sam replies here. Everyone else sees who owns it.</div>`;
-  return card({ title: 'Conversation #2381', iconName: 'chat', body });
 }
 
 export function teamCard() {
@@ -117,8 +114,8 @@ export function languages() {
 }
 
 export function portalSpanish() {
-  const articles = [['Envíos y entregas', '8 artículos'], ['Devoluciones', '6 artículos'], ['Suscripciones', '9 artículos'], ['Guías de preparación', '12 artículos']];
-  return win(`<div class="ui ui-portal"><div class="ui-portal-hero"><b>¿Cómo podemos ayudarte?</b><div class="ui-field">${icon('search', 14)}&nbsp; Buscar en la ayuda de Tidewell</div></div><div class="ui-portal-body">${articles.map(([title, count]) => `<div><b>${title}</b><small>${count}</small></div>`).join('')}</div></div>`, { url: 'help.tidewellcoffee.com/es' });
+  const articles = [['Envíos', '8 artículos'], ['Devoluciones', '6 artículos'], ['Suscripciones', '9 artículos'], ['Recetas', '12 artículos']];
+  return win(`<div class="ui ui-portal"><div class="ui-portal-hero"><b>¿Cómo podemos ayudarte?</b><div class="ui-field">${icon('search', 14)}&nbsp; Buscar en la ayuda</div></div><div class="ui-portal-body" style="grid-template-columns:repeat(auto-fit,minmax(120px,1fr))">${articles.map(([title, count]) => `<div><b>${title}</b><small>${count}</small></div>`).join('')}</div></div>`, { url: 'help.tidewellcoffee.com' });
 }
 
 export function searchResults() {
@@ -153,9 +150,10 @@ const ALL_CHANNELS = [
 ];
 
 // Channels as tiles, including X and the API channel. Pass names to show only some.
-export function allChannels({ cols = 4, only } = {}) {
+// gutter: the space around the grid on a phone, so it never grows wider than the screen.
+export function allChannels({ cols = 4, only, gutter = 100 } = {}) {
   const list = only ? ALL_CHANNELS.filter(([, name]) => only.includes(name)) : ALL_CHANNELS;
-  return `<div class="ui ui-chans" style="grid-template-columns:repeat(auto-fill,minmax(120px,1fr));max-width:${cols * 150}px;width:100%;margin:0 auto">${list.map(([mark, name]) => `<div class="ui-chan"><span class="lg">${mark}</span><b>${name}</b>${pill('Connected', 'green', 'dot')}</div>`).join('')}</div>`;
+  return `<div class="ui ui-chans" style="grid-template-columns:repeat(auto-fill,minmax(110px,1fr));width:min(${cols * 150}px,calc(100vw - ${gutter}px));margin:0 auto">${list.map(([mark, name]) => `<div class="ui-chan"><span class="lg">${mark}</span><b>${name}</b>${pill('Connected', 'green', 'dot')}</div>`).join('')}</div>`;
 }
 
 export function widgetSettings() {
@@ -215,7 +213,7 @@ export function connectFlow() {
 }
 
 export function connected() {
-  const body = `<div class="ui-card-b" style="display:flex;gap:12px;align-items:center"><span class="ico" style="width:40px;height:40px;border-radius:10px;background:#f3f2ee;display:grid;place-items:center">${logo('linear')}</span><div><b style="font-size:14px">Linear</b><div class="muted" style="font-size:12px">Ledgerly workspace</div></div><span style="margin-left:auto">${pill('Connected', 'green', 'dot')}</span></div><div class="ui-lines">${line(ico(icon('lock')), 'Keys', 'Encrypted, refreshed before they expire', '')}${line(ico(icon('eye')), 'Access', 'Read-only tools only', '')}</div><div class="ui-card-b" style="padding-top:4px"><span class="ui-btn">Disconnect</span></div>`;
+  const body = `<div class="ui-card-b" style="display:flex;gap:12px;align-items:center"><span style="width:40px;height:40px;border-radius:10px;background:#f3f2ee;display:grid;place-items:center;flex:none">${sized('linear', 20)}</span><div><b style="font-size:14px">Linear</b><div class="muted" style="font-size:12px">Ledgerly workspace</div></div><span style="margin-left:auto">${pill('Connected', 'green', 'dot')}</span></div><div class="ui-lines">${line(ico(icon('lock')), 'Keys', 'Encrypted, refreshed before they expire', '')}${line(ico(icon('eye')), 'Access', 'Read-only tools only', '')}</div><div class="ui-card-b" style="padding-top:4px"><span class="ui-btn">Disconnect</span></div>`;
   return card({ title: 'Apps · Linear', iconName: 'plug', body });
 }
 
@@ -226,7 +224,7 @@ export function toolAccess() {
     ['stripe', 'Create refund', pill('Never offered', 'dark')],
     ['linear', 'Update issue', pill('Never offered', 'dark')],
   ];
-  return card({ title: 'What Magpie can use', iconName: 'shield', right: '<span class="ui-label">Stripe and Linear</span>', body: `<div class="ui-lines">${rows.map(([app, name, right]) => `<div>${ico(logo(app))}<span>${name}</span><span class="r">${right}</span></div>`).join('')}</div>` });
+  return card({ title: 'What Magpie can use', iconName: 'shield', body: `<div class="ui-lines">${rows.map(([app, name, right]) => `<div>${ico(logo(app))}<span>${name}</span><span class="r">${right}</span></div>`).join('')}</div>` });
 }
 
 // Slack thread created for a conversation (Slack integration from the open source core).
@@ -237,7 +235,7 @@ export function slackThread() {
 }
 
 export function translateCard() {
-  const body = `<div class="ui-card-b"><div class="ui-msg in" style="max-width:none;box-shadow:none">¿Hacen envíos a México?</div><div style="display:flex;align-items:center;gap:6px;margin:10px 0 6px">${logo('googletranslate')}<span class="ui-label">Translated</span></div><div class="ui-msg in" style="max-width:none;box-shadow:none;background:#f8f9ff">Do you ship to Mexico?</div></div>`;
+  const body = `<div class="ui-card-b"><div class="ui-msg in" style="max-width:none;box-shadow:none">¿Hacen envíos a México?</div><div style="display:flex;align-items:center;gap:6px;margin:10px 0 6px">${sized('googletranslate', 14)}<span class="ui-label">Translated</span></div><div class="ui-msg in" style="max-width:none;box-shadow:none;background:#f8f9ff">Do you ship to Mexico?</div></div>`;
   return card({ title: 'Translate message', logoName: 'googletranslate', body });
 }
 
@@ -271,7 +269,7 @@ export function repoFiles() {
     [icon('file'), '.env.example', 'Your secrets go here'],
     [icon('file'), 'LICENSE', 'MIT'],
   ];
-  return card({ title: 'dev-perceptric/magpiereply', logoName: 'github', right: pill('MIT'), body: `<div class="ui-lines">${rows.map(([mark, name, sub]) => line(ico(mark), `<code style="${mono};font-size:12.5px">${name}</code>`, sub)).join('')}</div>` });
+  return card({ title: 'dev-perceptric/magpiereply', logoName: 'github', right: pill('MIT'), body: `<div class="ui-lines">${rows.map(([mark, name, sub]) => line(ico(mark), `<code style="${mono};font-size:12.5px;word-break:break-all">${name}</code>`, sub)).join('')}</div>` });
 }
 
 // ---------- security ----------
@@ -317,3 +315,24 @@ export function contactCard() {
   const body = `<div class="ui-card-b" style="display:flex;gap:12px;align-items:center">${avatar('Maya Chen', { color: '#e8590c', size: 'lg', ch: 'whatsapp' })}<div><b style="font-size:15px">Maya Chen</b><div class="muted" style="font-size:12px">maya.chen@hey.com · Portland, OR</div></div></div><div class="ui-card-b" style="padding-top:0"><div class="ui-kv"><span>Plan</span><b>Monthly beans</b><span>Lifetime value</span><b>$612</b><span>Company</span><b>Fernhill Cafe</b><span>Last order</span><b>FG-10411</b></div></div><div class="ui-lines" style="border-top:1px solid #f0eee8">${past.map(([ch, title, when]) => `<div>${ico(channelMark(ch))}<span>${title}</span><span class="r muted">${when}</span></div>`).join('')}</div>`;
   return card({ title: 'Contact', iconName: 'user', right: pill('VIP', 'dark'), body });
 }
+
+// A Linear issue that has been fixed, as Magpie sees it.
+export function linearFixed() {
+  const body = `<div class="ui-card-b"><div style="display:flex;gap:8px;align-items:center;margin-bottom:10px"><span class="ui-label">LED-398</span>${pill('Done', 'green', 'dot')}</div><b style="font-size:14px">CSV export fails</b><div class="ui-kv" style="margin-top:12px"><span>Team</span><b>Platform</b><span>Fixed</span><b>Tuesday</b></div></div><div class="ui-quote">Magpie shares the status, never the issue link or internal comments.</div>`;
+  return card({ title: 'Known issue', logoName: 'linear', right: '<span class="ui-label">Linear</span>', body });
+}
+
+// Settings, Inboxes, Add inbox: the channel picker, one tile per channel.
+export function channelPicker() {
+  const tiles = ALL_CHANNELS.map(([mark, name]) => `<div class="ui-chan" style="padding:12px 10px;gap:8px;align-items:flex-start"><span class="lg">${mark}</span><b style="font-size:12.5px">${name}</b></div>`).join('');
+  const body = `<div class="ui-card-b"><div class="ui-chans" style="grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:8px">${tiles}</div></div>`;
+  return card({ title: 'Inboxes · Add an inbox', iconName: 'inbox', right: '<span class="ui-label">Pick a channel</span>', body, cls: 'wide' });
+}
+
+// A terminal whose long lines wrap on a phone instead of being cut off.
+export function term(lines, title) {
+  return terminal(lines, title).replace('class="term"', 'class="term" style="width:100%;font-size:12.5px"').replace('<pre>', '<pre style="white-space:pre-wrap;overflow-wrap:anywhere">');
+}
+
+// A row of "Coming" chips whose text can wrap on a phone.
+export const comingChips = names => `<div class="logo-row" style="justify-content:flex-start">${names.map(name => `<span class="chip soon" style="height:auto;min-height:40px;padding-block:8px">${name}<em>Coming</em></span>`).join('')}</div>`;

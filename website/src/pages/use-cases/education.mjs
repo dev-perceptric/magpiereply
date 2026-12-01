@@ -76,7 +76,6 @@ export default useCasePage({
             thread: {
               name: 'Luis Ortega',
               ch: 'chat',
-              badges: [V.STATUS.solved],
               messages: [
                 V.msgIn('Do I need a recommendation letter?', 'Luis Ortega · Website chat'),
                 V.msgOut('Yes, one letter from a teacher or employer. Upload it in your portal under Documents.', 'Magpie · Auto mode'),

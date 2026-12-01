@@ -5,17 +5,17 @@ import * as F from './_visuals.mjs';
 
 const CTAS = [['Get started', LINKS.SIGNUP, 'dark'], ['Self-host for free', '/open-source/', 'line']];
 
-const setUser = V.terminal(
+const setUser = F.fit(V.terminal(
   [
     '<span class="c">// after your user signs in</span>',
     'window.$chatwoot.setUser(user.id, {',
     '  email: <span class="g">"maya@brightline.example"</span>,',
     '  name: <span class="g">"Maya Alvarez"</span>,',
-    '  identifier_hash: hmac(user.id), <span class="c">// signed on your server</span>',
+    '  identifier_hash: hash, <span class="c">// from your server</span>',
     '});',
   ].join('\n'),
   'app.js',
-);
+).replace('class="term"', 'class="term" style="font-size:12.5px"'));
 
 export default {
   path: '/features/contacts/',
@@ -23,14 +23,13 @@ export default {
   description: 'A profile for every customer and company, with past conversations, custom fields, notes, merging, CSV import and signed identity checks for known visitors.',
   sections: [
     hero({
-      layout: 'split',
       crumbs: [['Home', '/'], ['Product'], ['Platform'], ['Contacts']],
       eyebrow: `Contacts ${stateTag('live')}`,
       title: "Know who you're <em>talking to.</em>",
       lead: 'Everyone who writes in gets a profile with their past conversations. Add custom fields, group them by company, and link signed-in users safely.',
       ctas: CTAS,
       note: ['Open source', 'Every channel', 'CSV import'],
-      visual: stage({ variant: 'blue', content: F.contactsApp(), pad: 32 }),
+      visual: stage({ variant: 'blue', content: `<div style="width:100%;max-width:980px">${F.contactsApp()}</div>`, pad: 48 }),
     }),
     split({
       id: 'profiles',
@@ -43,7 +42,7 @@ export default {
         '<b>Labels</b> like VIP or Beta',
         '<b>Custom fields</b> like plan or region',
       ],
-      visual: stage({ variant: 'warm', content: pair(F.contactFields(), F.contactNote()) }),
+      visual: stage({ variant: 'warm', content: pair(F.customFields(), F.contactNote()) }),
     }),
     split({
       flip: true,

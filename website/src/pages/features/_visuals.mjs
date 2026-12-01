@@ -1,7 +1,7 @@
 // Product screens for the feature pages that visuals.mjs doesn't have yet.
 // Built from the shared .ui-* kit, with the same demo companies (Tidewell Coffee, Ledgerly).
 import { esc, icon } from '../../kit.mjs';
-import { app, avatar, card, channelMark, channelName, convRow, msgIn, msgOut, pill, sys, thread } from '../../visuals.mjs';
+import { app, avatar, card, channelMark, channelName, convRow, msgIn, msgOut, pill, sys, thread, win } from '../../visuals.mjs';
 
 const label = text => `<span class="ui-label">${text}</span>`;
 const meter = (percent, tone = '') => `<div class="ui-meter"><i class="${tone}" style="width:${percent}%"></i></div>`;
@@ -11,6 +11,9 @@ const iconBox = name => `<span class="ico">${icon(name)}</span>`;
 const chBox = ch => `<span class="ico">${channelMark(ch)}</span>`;
 const named = (title, sub) => `<div style="min-width:0"><b>${title}</b>${sub ? `<small>${sub}</small>` : ''}</div>`;
 const right = html => `<span class="r">${html}</span>`;
+// Lets a browser window shrink to its column on phones; its address bar otherwise keeps the full URL width.
+export const fit = html => `<div style="width:0;min-width:100%">${html}</div>`;
+
 const toggle = (on = true) => `<span class="ui-switch ${on ? 'on' : ''}" style="display:inline-block;vertical-align:middle"></span>`;
 
 // ---------- Magpie: Draft and Auto ----------
@@ -46,7 +49,7 @@ export function handoffThread() {
     msgOut("I'm sorry, Priya. I've passed this to our support team, and a teammate will reply here shortly.", 'Magpie'),
     sys('Handed to Support · note added'),
   ];
-  return app({ layout: 'two', minHeight: 0, cols: [thread({ name: 'Conversation #5110', ch: 'chat', messages, badges: [pill('Handed off', 'amber')] })] });
+  return app({ layout: 'two', minHeight: 1, cols: [thread({ name: 'Conversation #5110', ch: 'chat', messages, badges: [pill('Handed off', 'amber')] })] });
 }
 
 // ---------- Magpie: Knowledge ----------
@@ -120,7 +123,7 @@ export function replayCompare() {
 
 export function tracesTable() {
   const turns = [
-    ['#2381', 'Maya Chen', pill('Sent as written', 'green'), '4.1 s', '$0.004'],
+    ['#2381', 'Maya Chen', pill('Sent as written', 'green'), '2.1 s', '$0.004'],
     ['#2379', 'Jordan Lee', pill('Solved by Magpie', 'blue'), '3.6 s', '$0.004'],
     ['#2376', 'Priya Nair', pill('Handed off', 'amber'), '2.9 s', '$0.003'],
     ['#2372', 'Sam Patel', pill('Edited'), '4.4 s', '$0.005'],
@@ -158,8 +161,9 @@ const PEOPLE = [
 
 export function contactsApp() {
   const list = `<div class="ui-col"><div class="ui-colhead"><b>Contacts</b><small>1,284</small></div><div class="ui-tabs"><span class="on">All</span><span>Companies</span><span>Saved</span></div><div class="ui-list">${PEOPLE.map(([name, color, email, company, ch], index) => `<div class="ui-row ${index === 0 ? 'on' : ''}">${avatar(name, { color, ch })}<div style="min-width:0"><div class="top"><b>${name}</b></div><p>${company} · ${email}</p></div></div>`).join('')}</div></div>`;
-  const profile = `<div class="ui-col" style="background:#fbfbf9"><div class="ui-colhead"><b>Maya Alvarez</b>${pill(`${icon('check')}Verified visitor`, 'green')}</div><div style="padding:14px;display:grid;gap:12px">${contactFields().replace('ui-card', 'ui-card full')}${history().replace('ui-card', 'ui-card full')}</div></div>`;
-  return app({ cols: [list, profile], active: 'users', minHeight: 0 });
+  const full = html => html.replace('ui-card', 'ui-card full');
+  const profile = `<div class="ui-col" style="background:#fbfbf9;min-width:0"><div class="ui-colhead"><b>Maya Alvarez</b>${pill(`${icon('check')}Verified visitor`, 'green')}</div><div style="padding:14px;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;align-items:start">${full(contactFields())}${full(history())}</div></div>`;
+  return app({ cols: [list, profile], active: 'users', minHeight: 1 });
 }
 
 export function contactFields() {
@@ -174,6 +178,18 @@ export function history() {
     ['whatsapp', 'Adding a second admin', 'Sep 12'],
   ];
   return card({ title: 'Conversations', iconName: 'inbox', right: label('All channels'), body: lines(items.map(([ch, text, when]) => row(`${chBox(ch)}<span>${text}</span>${right(`<span class="muted">${when}</span>`)}`))) });
+}
+
+export function customFields() {
+  const fields = [
+    ['Plan', 'List', 'Team'],
+    ['Region', 'List', 'EU'],
+    ['Account manager', 'Text', 'Dana Kim'],
+    ['Renewal date', 'Date', 'Mar 1, 2027'],
+  ];
+  const body = lines(fields.map(([name, type, value]) => row(`${named(name, type)}${right(`<b>${value}</b>`)}`)));
+  const labels = `<div class="ui-card-b" style="border-top:1px solid #f0eee8;display:flex;gap:6px;align-items:center">${label('Labels')}${pill('VIP', 'dark')}${pill('Beta', 'blue')}<span class="ui-pill">+ Add</span></div>`;
+  return card({ title: 'Custom fields · Maya Alvarez', iconName: 'list', body: body + labels });
 }
 
 export function contactNote() {
@@ -220,8 +236,9 @@ export function mergeContacts() {
 }
 
 export function csvImport() {
-  const body = `<div class="ui-card-b"><div style="display:flex;gap:10px;align-items:center;font-size:12.5px">${icon('file', 18)}${named('contacts-2026.csv', '1,212 rows · name, email, phone, plan')}</div><div style="margin-top:14px">${meter(100, 'green')}</div><div style="display:flex;justify-content:space-between;margin-top:8px;font-size:12px"><span class="muted">Imported</span><b>1,212 contacts</b></div></div>`;
-  return card({ title: 'Import contacts', iconName: 'file', right: pill('Done', 'green'), body });
+  const fileRow = lines([row(`${iconBox('file')}${named('contacts-2026.csv', '1,212 rows · name, email, phone, plan')}`)]);
+  const progress = `<div class="ui-card-b" style="border-top:1px solid #f0eee8">${meter(100, 'green')}<div style="display:flex;justify-content:space-between;margin-top:8px;font-size:12px"><span class="muted">Imported</span><b>1,212 contacts</b></div></div>`;
+  return card({ title: 'Import contacts', iconName: 'file', right: pill('Done', 'green'), body: fileRow + progress });
 }
 
 // ---------- Automations ----------
@@ -244,7 +261,7 @@ export function ruleResult() {
     sys('Rule "billing questions" assigned this to Billing'),
     sys('Label billing added'),
   ];
-  return app({ layout: 'two', minHeight: 0, cols: [thread({ name: 'Jonah Okafor', ch: 'email', messages, badges: [pill('Billing', 'blue')] })] });
+  return app({ layout: 'two', minHeight: 1, cols: [thread({ name: 'Jonah Okafor', ch: 'email', messages, badges: [pill('Billing', 'blue')] })] });
 }
 
 export function macro() {
@@ -268,7 +285,7 @@ export function cannedPicker() {
   const composer = `<div class="ui-composer"><span style="color:var(--ink);font-family:var(--mono)">/refund</span><span class="send">Send</span></div>`;
   const messages = [msgIn('Hi, I sent my return back last week. When do I get my money?', 'Maya Chen · Email')];
   const col = `<div class="ui-col ui-thread"><div class="ui-thead"><b>Maya Chen</b>${pill(`${channelMark('email')}Email`)}</div><div class="ui-msgs">${messages.join('')}</div>${menu}${composer}</div>`;
-  return app({ layout: 'two', minHeight: 0, cols: [col] });
+  return app({ layout: 'two', minHeight: 1, cols: [col] });
 }
 
 export function cannedPreview() {
@@ -289,27 +306,33 @@ export function autoAssign() {
 // ---------- Campaigns ----------
 
 export function webCampaign() {
-  const body = `<div class="ui-card-b"><div class="ui-kv"><span>Page</span><b style="font-family:var(--mono);font-weight:500">/products/*</b><span>Show after</span><b>20 seconds</b><span>Sender</span><b>Dana from Tidewell</b><span>Inbox</span><b>Website chat</b></div></div><div class="ui-lines" style="border-top:1px solid #f0eee8"><div><span>Business hours only</span>${right(toggle(true))}</div></div><div class="ui-card-b" style="border-top:1px solid #f0eee8">${label('Message')}<div style="font-size:12.5px;margin-top:6px">Not sure which roast to pick? Ask us here.</div></div>`;
+  const body = `<div class="ui-card-b"><div class="ui-kv"><span>Page</span><b style="font-family:var(--mono);font-weight:500">/products/*</b><span>Show after</span><b>20 seconds</b><span>Sender</span><b>Dana Kim</b><span>Inbox</span><b>Website chat</b></div></div><div class="ui-lines" style="border-top:1px solid #f0eee8"><div><span>Business hours only</span>${right(toggle(true))}</div></div><div class="ui-card-b" style="border-top:1px solid #f0eee8">${label('Message')}<div style="font-size:12.5px;margin-top:6px">Not sure which roast to pick? Ask us here.</div></div>`;
   return card({ title: 'Campaign: roast help', iconName: 'megaphone', right: toggle(true), body });
 }
 
-export function campaignWidget() {
-  return `<div class="ui ui-widget" style="width:300px"><div class="ui-widget-h">${avatar('Dana Kim', { color: '#5f3dc4' })}<div><b>Dana from Tidewell</b><small>Usually replies in a few minutes</small></div></div><div class="ui-widget-b" style="min-height:0">${msgIn('Not sure which roast to pick? Ask us here.', 'On /products/ridgeline')}${msgOut('Which one is best for a French press?')}</div><div class="ui-widget-f">Write a message...</div></div>`;
+export function campaignWidget({ reply = true } = {}) {
+  const answer = reply ? msgOut('Which one is best for a French press?') : '';
+  return `<div class="ui ui-widget" style="width:300px"><div class="ui-widget-h">${avatar('Dana Kim', { color: '#5f3dc4' })}<div><b>Dana Kim</b><small>Tidewell Coffee</small></div></div><div class="ui-widget-b" style="min-height:0">${msgIn('Not sure which roast to pick? Ask us here.', 'Campaign')}${answer}</div><div class="ui-widget-f">Write a message...</div></div>`;
+}
+
+export function campaignPage() {
+  const product = `<div style="display:grid;grid-template-columns:1fr 1fr;gap:18px;padding:22px"><div style="aspect-ratio:1;border-radius:10px;background:linear-gradient(135deg,#f3e6d8,#e2c9ad);display:grid;place-items:end start;padding:12px">${pill('Whole bean')}</div><div style="display:flex;flex-direction:column;gap:8px">${label('Single origin')}<b style="font-size:18px;letter-spacing:-.02em">Ridgeline blend</b><span class="muted" style="font-size:12.5px;line-height:1.5">Dark chocolate, cherry and a long, sweet finish.</span><b style="font-size:15px">$18.00</b><span class="ui-btn dark" style="align-self:flex-start">Add to cart</span></div></div>`;
+  const bubble = `<div style="display:flex;flex-direction:column;align-items:flex-end;gap:8px;padding:0 18px 18px"><div class="ui-msg in" style="max-width:220px;align-self:flex-end"><span class="meta">Dana Kim · Tidewell</span>Not sure which roast to pick? Ask us here.</div><span class="ui-launcher" style="color:#fff">${icon('chat')}</span></div>`;
+  return fit(win(`<div class="ui" style="background:#fff">${product}${bubble}</div>`, { url: 'tidewellcoffee.com/products/ridgeline' }));
+}
+
+export function smsCampaign() {
+  const body = `<div class="ui-card-b" style="display:flex;gap:6px;flex-wrap:wrap">${pill('Label vip', 'blue')}${pill('186 contacts')}${pill('Fri, 10:00')}</div><div class="ui-card-b" style="padding-top:0;font-size:12.5px;line-height:1.5">Our winter sale starts Friday. VIPs get early access: reply YES for the link.</div>`;
+  return card({ title: 'SMS campaign', iconName: 'sms', right: pill('Scheduled', 'blue'), body });
 }
 
 export function campaignTiming() {
   const body = lines([
-    row(`<span>Show after</span>${right('<span class="ui-field" style="width:84px">20 seconds</span>')}`),
+    row(`<span>Show after</span>${right('<span class="ui-field" style="white-space:nowrap">20 seconds</span>')}`),
     row(`<span>Business hours only</span>${right(toggle(true))}`),
     row(`<span>Inbox</span>${right(pill('Website chat'))}`),
-    row(`<span>Visitors</span>${right(pill('Returning'))}`),
   ]);
   return card({ title: 'Timing', iconName: 'clock', right: toggle(true), body });
-}
-
-export function smsCampaign() {
-  const body = `<div class="ui-card-b"><div class="ui-kv"><span>Audience</span><b>${pill('vip', 'blue')}</b><span>Contacts</span><b>186</b><span>Send at</span><b>Fri, 10:00</b><span>From</span><b>SMS inbox</b></div></div><div class="ui-card-b" style="border-top:1px solid #f0eee8">${label('Message')}<div style="font-size:12.5px;margin-top:6px;line-height:1.5">Our winter sale starts Friday. VIPs get early access: reply YES for the link.</div></div>`;
-  return card({ title: 'SMS campaign', iconName: 'sms', right: pill('Scheduled', 'blue'), body });
 }
 
 export function campaignReplies() {
@@ -325,7 +348,7 @@ export function campaignReplies() {
     msgOut('Our winter sale starts Friday. VIPs get early access: reply YES for the link.', 'Campaign · Fri 10:00'),
     msgIn('Which sizes does the sale cover?', 'Lena Petrova · SMS'),
   ];
-  return app({ cols: [list, thread({ name: 'Lena Petrova', ch: 'sms', messages, badges: [pill('vip', 'blue')] })], minHeight: 0 });
+  return app({ cols: [list, thread({ name: 'Lena Petrova', ch: 'sms', messages, badges: [pill('vip', 'blue')] })], minHeight: 1 });
 }
 
 // ---------- Reports ----------
@@ -333,11 +356,26 @@ export function campaignReplies() {
 const REPORTS_NAV = ['Overview', 'Conversations', 'Agents', 'Labels', 'Inboxes', 'Teams', 'CSAT', 'Magpie'];
 
 export function reportsApp() {
-  const nav = `<div class="ui-col"><div class="ui-colhead"><b>Reports</b></div><div style="padding:8px">${REPORTS_NAV.map((name, index) => `<div style="padding:8px 10px;border-radius:7px;font-size:12.5px;${index === 0 ? 'background:var(--brand-tint);color:var(--brand);font-weight:500' : 'color:var(--ink-2)'}">${name}</div>`).join('')}</div></div>`;
+  const tabs = `<div class="ui-tabs" style="overflow:hidden;white-space:nowrap">${REPORTS_NAV.map((name, index) => `<span class="${index === 0 ? 'on' : ''}">${name}</span>`).join('')}</div>`;
   const metrics = `<div class="ui-metrics"><div><small>First reply</small><b>3m 40s</b><em>-41%</em></div><div><small>Resolution</small><b>2h 05m</b><em>-18%</em></div><div><small>Conversations</small><b>412</b><em>+9%</em></div></div>`;
-  const chart = `<div class="ui-chart" style="height:150px;padding-top:16px">${[38, 52, 46, 64, 58, 30, 24, 44, 60, 55, 70, 62, 34, 28].map(height => `<div><i style="height:${height}%"></i></div>`).join('')}</div><div class="ui-legend"><span>Conversations per day, last 14 days</span></div>`;
-  const main = `<div class="ui-col" style="min-width:0"><div class="ui-colhead"><b>Overview</b><span style="display:flex;gap:6px">${pill('Last 14 days')}<span class="ui-btn" style="height:24px">${icon('file', 12)}CSV</span></span></div>${metrics}${chart}</div>`;
-  return app({ cols: [nav, main], active: 'chart', minHeight: 0 });
+  const chart = `<div class="ui-chart" style="height:150px;padding-top:16px">${[38, 52, 46, 64, 58, 30, 24, 44, 60, 55, 70, 62, 34, 28].map(height => `<div><i style="height:${height}%"></i></div>`).join('')}</div><div class="ui-legend"><span>Conversations per day</span></div>`;
+  const head = `<div class="ui-colhead"><b>Reports</b><span style="display:flex;gap:6px">${pill('Last 14 days')}<span class="ui-btn" style="height:24px">${icon('file', 12)}CSV</span></span></div>`;
+  return app({ layout: 'two', active: 'chart', minHeight: 1, cols: [`<div class="ui-col" style="min-width:0">${head}${tabs}${metrics}${chart}</div>`] });
+}
+
+export function rangeCompare() {
+  const metrics = [
+    ['First reply time', '3m 40s', '6m 12s'],
+    ['Resolution time', '2h 05m', '2h 32m'],
+    ['Conversations', '412', '378'],
+    ['Resolutions', '398', '360'],
+  ];
+  const grid = 'display:grid;grid-template-columns:minmax(0,1fr) 64px 64px;gap:10px;align-items:center';
+  const head = `<div style="${grid};padding:8px 14px;border-bottom:1px solid #f0eee8">${label('Metric')}${label('Nov')}${label('Oct')}</div>`;
+  const body = metrics.map(([name, now, before]) => `<div style="${grid};padding:9px 14px;font-size:12.5px;border-bottom:1px solid #f3f1ec"><span>${name}</span><b>${now}</b><span class="muted">${before}</span></div>`).join('');
+  const picker = `<div class="ui-card-b" style="display:flex;gap:8px;align-items:center"><span class="ui-field" style="flex:1;white-space:nowrap">${icon('clock', 14)}&nbsp; Nov 1 to Nov 30, 2026</span>${pill('vs previous', 'blue')}</div>`;
+  const download = `<div class="ui-card-b"><span class="ui-btn">${icon('file', 12)}Download CSV</span></div>`;
+  return card({ title: 'Conversations report', iconName: 'chart', body: picker + head + body + download });
 }
 
 export function liveView() {
@@ -411,7 +449,18 @@ export function surveyWidget() {
 }
 
 export function surveyLink() {
-  return `<div class="ui ui-phone"><div class="ui-phone-in" style="background:#efeae2"><div class="ui-phone-top">${avatar('Tidewell Coffee', { color: '#8a5a2b', size: 'sm' })}<div><b>Tidewell Coffee</b><small>online</small></div></div><div class="ui-phone-msgs"><div class="ui-bub">Glad we could help, Ana! How did we do? Rate this conversation: <span style="color:#1971c2;text-decoration:underline">tidewell.magpiereply.com/survey/r/8f2c</span><small>16:02</small></div><div class="ui-bub me">Done, 5 stars ☕<small>16:03</small></div></div></div></div>`;
+  return `<div class="ui ui-phone"><div class="ui-phone-in" style="background:#efeae2"><div class="ui-phone-top">${avatar('Tidewell Coffee', { color: '#8a5a2b', size: 'sm' })}<div><b>Tidewell Coffee</b><small>online</small></div></div><div class="ui-phone-msgs"><div class="ui-bub">Glad we could help, Ana! How did we do? Rate this conversation: <span style="color:#1971c2;text-decoration:underline;word-break:break-all">tidewell.magpiereply.com/survey/r/8f2c</span><small>16:02</small></div><div class="ui-bub me">Done, 5 stars ☕<small>16:03</small></div></div></div></div>`;
+}
+
+export function surveySettings() {
+  const inboxes = [
+    ['chat', 'In the chat widget', true],
+    ['email', 'As a link', true],
+    ['whatsapp', 'As a link', true],
+    ['instagram', 'Off', false],
+  ];
+  const body = lines(inboxes.map(([ch, sub, on]) => row(`${chBox(ch)}${named(channelName(ch), sub)}${right(toggle(on))}`)));
+  return card({ title: 'Satisfaction survey', iconName: 'star', right: label('For each inbox'), body: `${body}<div class="ui-quote">Sent once, when the conversation is resolved.</div>` });
 }
 
 export function rating() {
@@ -430,7 +479,8 @@ export function csatReport() {
   const grid = 'display:grid;grid-template-columns:minmax(0,1.1fr) 26px minmax(0,1.6fr) minmax(0,.8fr);gap:10px;align-items:center';
   const head = `<div style="${grid};padding:8px 14px;border-bottom:1px solid #f0eee8">${label('Contact')}${label('')}${label('Comment')}${label('Agent')}</div>`;
   const body = responses.map(([name, color, score, comment, agent]) => `<div style="${grid};padding:9px 14px;font-size:12.5px;border-bottom:1px solid #f3f1ec;${score < 2 ? 'background:#fff9e8' : ''}"><span style="display:flex;gap:8px;align-items:center;min-width:0">${avatar(name, { color, size: 'sm' })}<span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${name}</span></span><span style="font-size:16px">${FACES[score]}</span><span class="muted" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${comment || '—'}</span><span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${agent}</span></div>`).join('');
-  return card({ title: 'Reports · CSAT', iconName: 'star', right: pill('Last 30 days'), body: metrics + head + body, cls: 'full' });
+  const filters = `<div class="ui-card-b" style="display:flex;gap:6px;flex-wrap:wrap;border-bottom:1px solid #f0eee8">${pill('Agent: All')}${pill('Inbox: Website chat', 'blue')}${pill('Team: All')}${pill('Rating: All')}</div>`;
+  return card({ title: 'Reports · CSAT', iconName: 'star', right: pill('Last 30 days'), body: metrics + filters + head + body, cls: 'full' });
 }
 
 export function lowRatings() {

@@ -88,6 +88,7 @@ export default useCasePage({
       ],
       visual: stage({
         variant: 'warm',
+        pad: 28,
         content: pair(
           V.stripeCharges({ customer: 'sam@example.com', rows: [['Order #9921', 'Nov 3, 14:20', '$64.00', 'Paid', false], ['Order #9921', 'Nov 3, 14:20', '$64.00', 'Duplicate', true]] }),
           threadWindow({

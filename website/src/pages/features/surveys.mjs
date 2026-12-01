@@ -7,7 +7,7 @@ const CTAS = [['Get started', LINKS.SIGNUP, 'dark'], ['Self-host for free', '/op
 
 const ratedThread = V.app({
   layout: 'two',
-  minHeight: 0,
+  minHeight: 1,
   cols: [V.thread({
     name: 'Conversation #2381',
     ch: 'chat',
@@ -54,7 +54,7 @@ export default {
         '<b>A link</b> for other channels',
         '<b>Only once</b> per conversation',
       ],
-      visual: stage({ variant: 'warm', content: duo(F.surveyWidget(), F.surveyLink()) }),
+      visual: stage({ variant: 'warm', content: duo(F.surveyLink(), F.surveySettings()) }),
     }),
     split({
       flip: true,

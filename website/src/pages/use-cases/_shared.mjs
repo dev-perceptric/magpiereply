@@ -1,7 +1,7 @@
 // The page skeleton for the use case pages: hero, a full-width inbox scene, related pages,
 // questions and the closing call to action. The sections in between come from each page.
 import { LINKS } from '../../layout.mjs';
-import { bento, cta, faq, hero, links, section, stage } from '../../sections.mjs';
+import { bento, cta, faq, hero, links, section, stage, stateTag } from '../../sections.mjs';
 import { soonChips } from './_visuals.mjs';
 
 export const RELATED = {
@@ -25,8 +25,8 @@ export const related = keys => links({ title: 'More in <em>MagpieReply</em>', it
 export const captions = (items, cols = 3) => `<div class="grid3 ${cols === 4 ? 'grid4' : ''} rv" style="margin-top:20px">${items.map(([title, text]) => `<div><h4>${title}</h4><p>${text}</p></div>`).join('')}</div>`;
 
 // A wide product screen on a stage, with captions below.
-export function scene({ id, eyebrow, title, lead, screen, items, cols, variant = 'warm', pad }) {
-  return section({ id, eyebrow, title, lead, inner: `<div class="rv">${stage({ variant, content: screen, pad })}</div>${items ? captions(items, cols) : ''}` });
+export function scene({ id, eyebrow, title, lead, state, screen, items, cols, variant = 'warm', pad }) {
+  return section({ id, eyebrow, title, lead: state ? `${stateTag(state)} ${lead}` : lead, inner: `<div class="rv">${stage({ variant, content: screen, pad })}</div>${items ? captions(items, cols) : ''}` });
 }
 
 // Two numbered parts side by side, each with its own screen.
