@@ -106,7 +106,7 @@ export default {
         {
           span: 3,
           title: 'Card and phone numbers hidden first',
-          text: 'Card numbers, phone numbers and emails are masked before Magpie reads a message, and before traces and logs are saved. Your team still sees the original in the inbox.',
+          text: 'Card numbers, phone numbers and emails are masked before Magpie reads a message. Your team still sees the original in the inbox.',
           visual: stage({ variant: 'warm', content: V.redact(), pad: 24 }),
         },
       ],

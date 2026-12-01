@@ -803,3 +803,6 @@ h1 em, h2 em, h3 em { font: italic 400 1.08em/1 var(--serif); letter-spacing: -.
   .term pre { white-space: pre-wrap; overflow-wrap: anywhere; }
   .ui-portal-body { grid-template-columns: 1fr; }
 }
+.ui-switch { display: inline-block; vertical-align: middle; }
+.ui-bar .ui-url { flex: 1 1 0; width: 0; }
+.ui-widget-b { min-height: 0; }

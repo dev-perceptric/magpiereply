@@ -216,7 +216,7 @@ export function reports() {
 }
 
 export function campaign() {
-  return `<div class="ui ui-widget" style="width:300px"><div class="ui-widget-h">${avatar('Tidewell', { color: '#8a5a2b' })}<div><b>Tidewell Coffee</b><small>Replies in a few minutes</small></div></div><div class="ui-widget-b" style="min-height:0">${msgIn('Back for more beans? The Ridgeline blend is 15% off this week for subscribers.', 'Campaign · returning visitors')}<span class="ui-btn blue" style="align-self:flex-start">Show me</span></div></div>`;
+  return `<div class="ui ui-widget" style="width:300px"><div class="ui-widget-h">${avatar('Tidewell', { color: '#8a5a2b' })}<div><b>Tidewell Coffee</b><small>Replies in a few minutes</small></div></div><div class="ui-widget-b" style="min-height:0">${msgIn('Back for more beans? The Ridgeline blend is 15% off this week for subscribers.', 'Campaign')}<span class="ui-btn blue" style="align-self:flex-start">Show me</span></div></div>`;
 }
 
 export function channelsGrid(list = ['whatsapp', 'instagram', 'messenger', 'email', 'telegram', 'line', 'tiktok', 'chat', 'sms']) {
