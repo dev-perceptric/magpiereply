@@ -67,7 +67,7 @@ Webhook endpoint: `https://app.magpiereply.com/webhooks/magpie_billing` with `ch
    - `BILLING_STRIPE_WEBHOOK_SECRET`: the endpoint's signing secret (`whsec_...`).
 3. Give every existing account its trial: `docker compose exec web bundle exec rails magpiereply:billing:start_trials`. New accounts get theirs on sign-up.
 4. In Super Admin → Accounts, open Perceptric's own accounts and tick "Free account".
-5. Upload the updated pricing page (`website/pricing/index.html`), whose FAQ now describes the trial.
+5. On the website, change the "Can we try it first?" answer in `website/src/pages/company/pricing.mjs` to describe the 14-day trial, rebuild (`node website/src/build.mjs`) and upload the site.
 6. Run one Checkout in test mode end to end, then switch the keys to live.
 
 To turn billing off again, remove `BILLING_STRIPE_SECRET_KEY` and restart. Locks and seat limits stop at once; the billing records stay for when it comes back.

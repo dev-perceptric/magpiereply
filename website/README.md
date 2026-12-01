@@ -1,57 +1,41 @@
 # MagpieReply website
 
-The marketing site: plain HTML, CSS and a small script, with no build step. It's served from the domain root, so links start with `/`.
+The marketing site: plain HTML built from small page files, one stylesheet and two small scripts. It's served from the domain root, so links start with `/`.
 
-## Pages
+## How it's built
 
-| Address | File |
-|---|---|
-| `/` | `index.html` |
-| `/inbox/` | `inbox/index.html` |
-| `/ai-agent/` | `ai-agent/index.html` |
-| `/help-center/` | `help-center/index.html` |
-| `/integrations/` | `integrations/index.html` |
-| `/pricing/` | `pricing/index.html` |
-| `/security/` | `security/index.html` |
-| `/open-source/` | `open-source/index.html` |
-| `/terms/`, `/privacy/` | `terms/index.html`, `privacy/index.html` |
-| not found | `404.html` |
-
-## Shared parts
-
-- `styles.css`: all styles (brand blue `#0943b0`, Inter)
-- `script.js`: pixel mosaics, tab groups, the phone menu, the pricing period switch and the integrations filter
-- `assets/icons.svg`: every icon, used as `<svg><use href="/assets/icons.svg#i-NAME"/></svg>`
-- `partials/nav.html` and `partials/footer.html`: the nav and footer on every page
-- `partials/page-template.html`: start a new page from this
-- `partials/product-template.html`: start a product page from this (hero, capability index, four showcases, proof, coming next, more, FAQ, CTA)
-- The Product menu lives in `partials/nav.html`; its links point at product pages and their section ids
-- `.htaccess`: Hostinger server settings
-
-The homepage (`index.html`) has its own styles, nav and footer (Geist, square corners, thin black frames, `#2450ff` accent); it doesn't load `styles.css`. Its working copy is `samples/homepage-full/`. Its Product menu matches `partials/nav.html` (the black nav on every other page, styled by the `.bn-*` rules at the end of `styles.css`); keep the two in step by hand. The "Try Magpie yourself" demo runs on prepared answers in the page's script (`WS`), so it never calls the real Magpie. Every page uses inline SVG line drawings in place of photos: thin brand-blue lines on a streaked lavender ground (blue in the homepage hero), drawn in with CSS and with moving dots in SMIL. The homepage keeps its own styles; the other pages share the `.drawn`, `.ground` and `.art` rules at the end of `assets/v2.css`, and `assets/v2.js` starts the dots. To change a drawing, edit its `<svg class="art">` markup in the page. Drawings beside a step list follow it: `data-on` on the `<svg>` lights up the matching part.
-
-After editing the nav or footer, copy them into every other page:
+Every page is a file in `src/pages/` that lists its sections. Build them all with:
 
 ```bash
-node tools/sync-chrome.mjs
+cd website && node src/build.mjs
 ```
 
-The script also marks the current page's nav link.
+The build writes plain HTML next to the other files (`/pricing/` → `pricing/index.html`), so commit the page file and the built HTML together. `src/README.md` explains the builder, the section builders and the product screens kit, and the rules for visuals: every visual is a product screen in the app's own look, a real photo or a real brand logo.
+
+| Path | What it holds |
+|---|---|
+| `src/` | page builder: `build.mjs`, `layout.mjs` (head, nav, footer), `sections.mjs`, `visuals.mjs` (product screens), `kit.mjs` (icons, logos) and `pages/` |
+| `assets/site.css` | every style |
+| `assets/site.js` | nav, Product menu, reveal on scroll, pricing period switch |
+| `assets/demo.js` | the homepage's live demo, which runs on prepared answers and never calls the real Magpie |
+| `assets/logos/` | brand logos from Simple Icons (CC0) |
+| `assets/photos/` | photos, as `.webp` |
+| `.htaccess` | Hostinger server settings |
 
 ## Keeping the site in step with the app
 
 Features carry a state tag that matches the build plan in `docs/ai-agent-plan.md`:
 
-- `state live`: works in the app today (the inbox and everything from the open source core)
-- `state beta`, "Early access": phases 1 to 3 of Magpie AI
-- `state soon`, "Coming": phases 4 to 9
+- `live`: works in the app today (the inbox and everything from the open source core)
+- `beta`, "Early access": phases 1 to 3 of Magpie AI
+- `soon`, "Coming": phases 4 to 9
 
-When a phase ships, change its tags on `/ai-agent/`, `/integrations/` and `/pricing/`, and move it out of the "Coming next" row on each product page.
+When a phase ships, change its tags in the page files and rebuild. When billing is switched on (`docs/billing.md`), change the "Can we try it first?" answer on `/pricing/` to describe the 14-day trial.
 
 ## Preview
 
 ```bash
-cd website && python3 -m http.server 8080
+cd website && node src/build.mjs && python3 -m http.server 8080
 ```
 
 Then open http://localhost:8080.
@@ -86,7 +70,7 @@ The build only copies the public files into `dist/` (`tools/build.mjs`); there's
 
 magpiereply.com is registered elsewhere, so add the DNS records or nameservers hPanel shows at the domain's registrar, then turn on SSL in hPanel.
 
-`.htaccess` sets the 404 page, forces HTTPS and hides the `partials/` and `tools/` folders.
+`.htaccess` sets the 404 page, forces HTTPS and hides the `src/` and `tools/` folders.
 
 ## Before launch
 
@@ -97,8 +81,4 @@ magpiereply.com is registered elsewhere, so add the DNS records or nameservers h
 
 ## Running cost
 
-Hostinger web hosting: $0 extra a month at Beta (50 teams) and Growth (500 teams) if it shares a plan already paid for. On its own, a Premium Web Hosting plan is about $3 to $12 a month depending on the term (check). Fonts load from Google Fonts at no cost.
-
-## Product pages
-
-The four product pages (`ai-agent/`, `inbox/`, `help-center/`, `integrations/`) use the homepage's look: `assets/v2.css` for the page and `assets/v2.js` for the scroll reveal, the step captions, the line drawing dots and the FAQ. The black nav and footer styles live in `assets/chrome.css`, which `styles.css` imports for the older pages.
+Hostinger web hosting: $0 extra a month at Beta (50 teams) and Growth (500 teams) if it shares a plan already paid for. On its own, a Premium Web Hosting plan is about $3 to $12 a month depending on the term (check). Fonts (Geist, Geist Mono and Instrument Serif) load from Google Fonts at no cost.

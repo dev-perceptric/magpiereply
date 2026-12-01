@@ -8,7 +8,7 @@ RewriteCond %{HTTPS} !=on
 RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
 
 # Editing files that aren't part of the public site.
-RedirectMatch 404 ^/(partials|tools)(/|$)
+RedirectMatch 404 ^/(src|tools)(/|$)
 RedirectMatch 404 ^/README\.md$
 
 <IfModule mod_deflate.c>
@@ -20,4 +20,5 @@ RedirectMatch 404 ^/README\.md$
   ExpiresByType text/css "access plus 1 hour"
   ExpiresByType application/javascript "access plus 1 hour"
   ExpiresByType image/svg+xml "access plus 1 hour"
+  ExpiresByType image/webp "access plus 1 week"
 </IfModule>

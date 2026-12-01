@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const out = join(root, 'dist');
-const privateNames = new Set(['dist', 'partials', 'tools', 'node_modules', 'README.md', 'package.json', 'package-lock.json', '.gitignore']);
+const privateNames = new Set(['dist', 'src', 'tools', 'node_modules', 'README.md', 'package.json', 'package-lock.json', '.gitignore']);
 
 rmSync(out, { recursive: true, force: true });
 mkdirSync(out);
