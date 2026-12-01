@@ -43,7 +43,7 @@ export default {
     stats({
       items: [
         ['Every reply', 'checked against its sources'],
-        ['about 0.5 s', 'added by the fact check'],
+        ['0.5 s', 'about what the fact check adds'],
         ['10 of 10', 'rule and prompt attack tests handled'],
         ['about 4 s', 'typical time to a reply, check included'],
       ],

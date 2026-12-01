@@ -61,7 +61,7 @@ export default {
       id: 'rate',
       eyebrow: '02 / Rate',
       title: 'A score and <em>a comment</em>',
-      lead: 'Customers pick a rating and can add a comment in their own words. It takes a few seconds, and it is saved on the conversation.',
+      lead: 'Customers pick a rating and can add a comment in their own words.',
       ticks: [
         '<b>A rating</b> from 1 to 5',
         '<b>An optional comment</b>',
