@@ -1,29 +1,23 @@
 import { frontendURL } from '../../../../helper/URLHelper';
-import { INSTALLATION_TYPES } from 'dashboard/constants/installationTypes';
 import SettingsWrapper from '../SettingsWrapper.vue';
-import ProviderIndex from './ProviderIndex.vue';
+import Billing from './Index.vue';
 
+// MagpieReply Cloud billing. The page shows "unavailable" on installs without Stripe keys; the sidebar link only
+// appears when the account has billing (docs/billing.md).
 export default {
   routes: [
     {
       path: frontendURL('accounts/:accountId/settings/billing'),
       meta: {
         permissions: ['administrator'],
-        installationTypes: [INSTALLATION_TYPES.CLOUD],
       },
       component: SettingsWrapper,
-      props: {
-        headerTitle: 'BILLING_SETTINGS.TITLE',
-        icon: 'credit-card-person',
-        showNewButton: false,
-      },
       children: [
         {
           path: '',
           name: 'billing_settings_index',
-          component: ProviderIndex,
+          component: Billing,
           meta: {
-            installationTypes: [INSTALLATION_TYPES.CLOUD],
             permissions: ['administrator'],
           },
         },

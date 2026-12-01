@@ -32,6 +32,13 @@ describe AgentBotListener do
         listener.message_created(event)
       end
 
+      it 'does not send message to agent bot while the account is locked by billing' do
+        create(:agent_bot_inbox, inbox: inbox, agent_bot: agent_bot)
+        AccountBilling.create!(account: account, trial_ends_at: 1.day.ago)
+        expect(AgentBots::WebhookJob).not_to receive(:perform_later)
+        with_modified_env(BILLING_STRIPE_SECRET_KEY: 'sk_test_magpie') { listener.message_created(event) }
+      end
+
       it 'does not send message to agent bot if url is empty' do
         agent_bot = create(:agent_bot, outgoing_url: '')
         create(:agent_bot_inbox, inbox: inbox, agent_bot: agent_bot)

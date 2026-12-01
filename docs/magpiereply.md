@@ -59,6 +59,8 @@ After each sync:
 
 ## Still to do
 
+- **Billing:** built but off until the MagpieReply Stripe account's keys are added (`docs/billing.md`).
+
 - **Domain and email:** `https://www.magpiereply.com` and `hello@magpiereply.com` are placeholders in `config/installation_config.yml` and `website/`. The domain is registered, but check that you own it before launch.
 - **Other languages:** only English was renamed. The other locale files still say Chatwoot in places.
 - **Help links:** some help links still point to Chatwoot's docs (`chwt.app`). They're hidden for custom-branded installs, but MagpieReply needs its own docs to link to.

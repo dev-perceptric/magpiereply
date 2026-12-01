@@ -32,6 +32,7 @@ class Account < ApplicationRecord
   include CaptainFeaturable
   include AccountEmailRateLimitable
   include AccountSettingsSchema
+  include AccountBillable
 
   DEFAULT_QUERY_SETTING = {
     flag_query_mode: :bit_operator,
@@ -159,13 +160,6 @@ class Account < ApplicationRecord
 
   def support_email
     super.presence || ENV.fetch('MAILER_SENDER_EMAIL') { GlobalConfig.get('MAILER_SUPPORT_EMAIL')['MAILER_SUPPORT_EMAIL'] }
-  end
-
-  def usage_limits
-    {
-      agents: ChatwootApp.max_limit.to_i,
-      inboxes: ChatwootApp.max_limit.to_i
-    }
   end
 
   def api_and_webhooks_enabled?

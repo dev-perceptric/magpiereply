@@ -269,6 +269,10 @@
       "MESSAGE": "You are impersonating {name} ({email}). Any action you take will appear as this user.",
       "STOP": "Stop impersonating"
     },
+    "ACCOUNT_BILLING_LOCKED": {
+      "TITLE": "Your trial has ended",
+      "MESSAGE": "Ask an administrator on your team to choose a plan in Settings → Billing. Customer messages are still being saved."
+    },
     "ACCOUNT_SUSPENDED": {
       "TITLE": "Account Suspended",
       "MESSAGE": "Your account has been suspended due to activity that may violate our policies. If you believe this is a mistake, please contact our support team.",
@@ -591,105 +595,70 @@
     }
   },
   "BILLING_SETTINGS": {
-    "PAYMENT_RECOVERY": {
-      "DESCRIPTION": "Your payment is past due. Update your payment method or pay the outstanding invoice in the billing portal to keep your subscription active.",
-      "ACTION": "Resolve payment"
-    },
     "TITLE": "Billing",
-    "DESCRIPTION": "Manage your subscription here, upgrade your plan and get more for your team.",
-    "CURRENT_PLAN": {
-      "TITLE": "Current Plan",
-      "PLAN_NOTE": "You are currently subscribed to the **{plan}** plan with **{quantity}** licenses",
-      "SEAT_COUNT": "Number of seats",
-      "RENEWS_ON": "Renews on",
-      "CANCELS_ON": "Cancels on",
-      "CURRENCY": "Currency"
+    "DESCRIPTION": "Your plan, seats and AI conversations. Payments are handled by Stripe.",
+    "LOADING": "Loading billing...",
+    "UNAVAILABLE": "Billing isn't set up on this installation.",
+    "ERROR": "Something went wrong. Try again in a minute.",
+    "CHECKOUT_WAITING": "Thanks! Your payment went through. Turning on your plan...",
+    "MANAGE": "Invoices and payment",
+    "CURRENT": {
+      "TITLE": "Your plan"
+    },
+    "STATUS": {
+      "TRIALING": "Your free trial of Starter has {count} day left, until {date}. Choose a plan to keep using MagpieReply after that. | Your free trial of Starter has {count} days left, until {date}. Choose a plan to keep using MagpieReply after that.",
+      "LOCKED": "Your trial has ended. Choose a plan to open your account again. Customer messages are still being saved.",
+      "EXEMPT": "Your account is on a custom plan. To change it, write to hello@magpiereply.com.",
+      "RENEWS": "{plan}, billed {interval}. Renews on {date}.",
+      "CANCELS": "{plan} ends on {date} and won't renew. Choose a plan in the billing portal to keep it.",
+      "PAST_DUE": "Your last payment didn't go through. Update your card in Invoices and payment to keep your plan."
+    },
+    "INTERVAL": {
+      "MONTH": "monthly",
+      "YEAR": "yearly",
+      "MONTHLY": "Monthly",
+      "YEARLY": "Yearly, save 10%"
+    },
+    "USAGE": {
+      "SEATS": "Seats",
+      "AI_CONVERSATIONS": "AI conversations",
+      "AI_NOTE": "Conversations where Magpie sent a reply itself, this billing period. Past your plan's amount, each one costs {price}."
+    },
+    "PLANS": {
+      "TITLE": "Plans",
+      "STARTER": "Starter",
+      "GROWTH": "Growth",
+      "CURRENT": "Current",
+      "PER_MONTH": "a month",
+      "SEATS": "{count} seats",
+      "AI_CONVERSATIONS": "{count} AI conversations a month",
+      "CHOOSE": "Choose {plan}",
+      "SWITCH": "Switch to {plan}",
+      "CURRENT_PLAN": "Your plan",
+      "SWITCHED": "You're now on {plan}.",
+      "FOOTNOTE": "Prices are in US dollars. Need more seats or AI conversations than Growth? Write to hello@magpiereply.com about Scale."
+    },
+    "SEATS": {
+      "TITLE": "Extra seats",
+      "PRICE_MONTH": "Add people beyond your plan's seats for {price} a seat a month.",
+      "PRICE_YEAR": "Add people beyond your plan's seats for {price} a seat a year.",
+      "EXTRA": "Extra seats",
+      "SAVE": "Save seats",
+      "SAVED": "Seats updated."
+    },
+    "SWITCH_DIALOG": {
+      "TITLE": "Switch plans?",
+      "DESCRIPTION": "Stripe charges or credits the difference for the rest of this billing period on your next invoice. Moving to yearly is charged right away.",
+      "CONFIRM": "Switch plan"
+    },
+    "TRIAL_BANNER": {
+      "MESSAGE": "Your free trial ends in {count} day. | Your free trial ends in {count} days.",
+      "ACTION": "Choose a plan"
     },
     "CURRENCY": {
-      "SELECT": {
-        "TITLE": "Choose your billing currency",
-        "DESCRIPTION": "Select the currency you'd like to be billed in. This can't be changed once your subscription is created."
-      },
       "OPTIONS": {
         "USD": "US Dollar (USD)",
         "BRL": "Brazilian Real (BRL)"
-      }
-    },
-    "VIEW_PRICING": "View Pricing",
-    "MANAGE_SUBSCRIPTION": {
-      "TITLE": "Manage your subscription",
-      "DESCRIPTION": "View your previous invoices, edit your billing details, or cancel your subscription.",
-      "BUTTON_TXT": "Go to the billing portal"
-    },
-    "CAPTAIN": {
-      "TITLE": "Captain",
-      "DESCRIPTION": "Manage usage and credits for Captain AI.",
-      "BUTTON_TXT": "Buy more credits",
-      "DOCUMENTS": "Documents",
-      "RESPONSES": "Credits",
-      "UPGRADE": "Captain is not available on the free plan, upgrade now to get access to assistants, copilot and more.",
-      "REFRESH_CREDITS": "Refresh"
-    },
-    "CHAT_WITH_US": {
-      "TITLE": "Need help?",
-      "DESCRIPTION": "Do you face any issues in billing? We are here to help.",
-      "BUTTON_TXT": "Chat with us"
-    },
-    "NO_BILLING_USER": "Your billing account is being configured. Please refresh the page and try again.",
-    "SHOPIFY": {
-      "TITLE": "Billing through Shopify",
-      "DESCRIPTION": "Your MagpieReply subscription is billed and managed securely through Shopify.",
-      "UNAVAILABLE": "Shopify billing is unavailable right now. Please contact support if this continues.",
-      "LOADING": "Checking your Shopify subscription...",
-      "PLAN_TITLE": "Shopify subscription",
-      "PLAN_DESCRIPTION": "Choose or manage your MagpieReply plan securely in Shopify.",
-      "CURRENT_PLAN": "Current plan",
-      "SUBSCRIPTION_STATUS": "Status",
-      "PRICE": "Price",
-      "PER_MONTH": "{price} / month",
-      "PER_YEAR": "{price} / year",
-      "TRIAL_ENDS_ON": "Trial ends on",
-      "RENEWS_ON": "Renews on",
-      "ACCESS_UNTIL": "Access until",
-      "LAST_VERIFIED": "Last verified",
-      "VIEW_PLANS": "View plans in Shopify",
-      "MANAGE_PLAN": "Manage in Shopify",
-      "RETRY": "Try again",
-      "ERROR_TITLE": "We could not verify your Shopify subscription",
-      "ERROR_DESCRIPTION": "Try again in a moment. Your last verified access has not been changed.",
-      "STALE_TITLE": "Showing your last verified subscription",
-      "STALE_DESCRIPTION": "Shopify could not be reached. Your access has not been changed.",
-      "STATUS": {
-        "PENDING": "Pending",
-        "ACTIVE": "Active",
-        "TRIALING": "Trial",
-        "CANCELLED": "Cancellation scheduled",
-        "EXPIRED": "Expired",
-        "MISSING": "No active plan"
-      }
-    },
-    "TOPUP": {
-      "BUY_CREDITS": "Buy more credits",
-      "MODAL_TITLE": "Buy AI Credits",
-      "MODAL_DESCRIPTION": "Purchase additional credits for Captain AI.",
-      "CREDITS": "CREDITS",
-      "ONE_TIME": "one-time",
-      "POPULAR": "Most Popular",
-      "NOTE_TITLE": "Note:",
-      "NOTE_DESCRIPTION": "Credits are added immediately and expire in 6 months. An active subscription is required to use credits. Purchased credits are consumed after your monthly plan credits.",
-      "CANCEL": "Cancel",
-      "PURCHASE": "Purchase Credits",
-      "LOADING": "Loading options...",
-      "FETCH_ERROR": "Failed to load credit options. Please try again.",
-      "RETRY": "Retry",
-      "PURCHASE_ERROR": "Failed to process purchase. Please try again.",
-      "PURCHASE_SUCCESS": "Successfully added {credits} credits to your account",
-      "CONFIRM": {
-        "TITLE": "Confirm Purchase",
-        "DESCRIPTION": "You are about to purchase {credits} credits for {amount}.",
-        "INSTANT_DEDUCTION_NOTE": "Your saved card will be charged immediately upon confirmation.",
-        "GO_BACK": "Go Back",
-        "CONFIRM_PURCHASE": "Confirm Purchase"
       }
     }
   },

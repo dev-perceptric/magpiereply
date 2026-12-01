@@ -63,6 +63,8 @@ class AgentBotListener < BaseListener
   private
 
   def agent_bots_for(inbox, conversation = nil)
+    return [] if inbox.account.billing_locked?
+
     bots = [active_inbox_agent_bot(inbox)]
     bots << conversation.ai_assignee if conversation&.assignee_type == 'AgentBot'
 

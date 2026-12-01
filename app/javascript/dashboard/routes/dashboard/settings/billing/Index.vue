@@ -1,349 +1,379 @@
 <script setup>
 import { computed, onMounted, ref } from 'vue';
-import { useRouter } from 'vue-router';
-import { useMapGetter, useStore } from 'dashboard/composables/store.js';
-import { useAccount } from 'dashboard/composables/useAccount';
-import { useCaptain } from 'dashboard/composables/useCaptain';
-import { usePaymentStatus } from 'dashboard/composables/usePaymentStatus';
-import { format } from 'date-fns';
-import sessionStorage from 'shared/helpers/sessionStorage';
-
-import BillingMeter from './components/BillingMeter.vue';
-import BillingCard from './components/BillingCard.vue';
-import BillingHeader from './components/BillingHeader.vue';
-import DetailItem from './components/DetailItem.vue';
-import PurchaseCreditsModal from './components/PurchaseCreditsModal.vue';
-import BaseSettingsHeader from '../components/BaseSettingsHeader.vue';
-import SettingsLayout from '../SettingsLayout.vue';
-import ButtonV4 from 'next/button/Button.vue';
-import Banner from 'next/banner/Banner.vue';
-import { getCurrencyConfig } from 'dashboard/constants/billing';
+import { useRoute, useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
+import { useAlert } from 'dashboard/composables';
+import { useStore } from 'dashboard/composables/store';
+import billingAPI from 'dashboard/api/billing';
+import { formatCurrencyAmount } from 'dashboard/constants/billing';
 
-const router = useRouter();
-const { currentAccount, isOnChatwootCloud } = useAccount();
-const { isPastDue } = usePaymentStatus();
-const {
-  captainEnabled,
-  captainLimits,
-  documentLimits,
-  responseLimits,
-  fetchLimits,
-  isFetchingLimits,
-} = useCaptain();
+import SettingsLayout from '../SettingsLayout.vue';
+import BaseSettingsHeader from '../components/BaseSettingsHeader.vue';
+import BillingCard from './components/BillingCard.vue';
+import BillingMeter from './components/BillingMeter.vue';
+import DetailItem from './components/DetailItem.vue';
+import PlanCard from './components/PlanCard.vue';
+import Banner from 'dashboard/components-next/banner/Banner.vue';
+import Button from 'dashboard/components-next/button/Button.vue';
+import Dialog from 'dashboard/components-next/dialog/Dialog.vue';
+import Input from 'dashboard/components-next/input/Input.vue';
 
-const uiFlags = useMapGetter('accounts/getUIFlags');
-const store = useStore();
+// After Checkout, Stripe's webhook can land a few seconds after the person comes back.
+const CHECKOUT_POLL_ATTEMPTS = 10;
+const CHECKOUT_POLL_INTERVAL_MS = 2000;
+const DAY_IN_MS = 24 * 60 * 60 * 1000;
+
 const { t } = useI18n();
+const route = useRoute();
+const router = useRouter();
+const store = useStore();
 
-const BILLING_REFRESH_ATTEMPTED = 'billing_refresh_attempted';
+const isLoading = ref(true);
+const billing = ref(null);
+const interval = ref('month');
+const pendingAction = ref('');
+const isWaitingForCheckout = ref(false);
+const extraSeats = ref(0);
+const planToSwitch = ref(null);
+const switchDialogRef = ref(null);
 
-// State for handling refresh attempts and loading
-const isWaitingForBilling = ref(false);
-const purchaseCreditsModalRef = ref(null);
+const state = computed(() => billing.value?.state);
+const isSubscribed = computed(() => state.value === 'subscribed');
+const isExempt = computed(() => state.value === 'exempt');
 
-// Currency selection shown to new accounts whose locale supports a non-USD currency.
-const currencySelectionRequired = ref(false);
-const currencyOptions = ref([]);
+const formatDate = seconds =>
+  new Date(seconds * 1000).toLocaleDateString(undefined, {
+    year: 'numeric',
+    month: 'long',
+    day: 'numeric',
+  });
 
-const customAttributes = computed(() => {
-  return currentAccount.value.custom_attributes || {};
+const trialDaysLeft = computed(() => {
+  const endsAt = billing.value?.trial_ends_at;
+  if (!endsAt) return 0;
+  return Math.max(0, Math.ceil((endsAt * 1000 - Date.now()) / DAY_IN_MS));
 });
 
-/**
- * Computed property for plan name
- * @returns {string|undefined}
- */
-const planName = computed(() => {
-  return customAttributes.value.plan_name;
-});
+const planLabel = name => t(`BILLING_SETTINGS.PLANS.${name.toUpperCase()}`);
 
-const canPurchaseCredits = computed(() => {
-  const plan = planName.value?.toLowerCase();
-  return plan && plan !== 'hacker';
-});
-
-/**
- * Computed property for subscribed quantity
- * @returns {number|undefined}
- */
-const subscribedQuantity = computed(() => {
-  return customAttributes.value.subscribed_quantity;
-});
-
-const billingCurrency = computed(() => {
-  if (!customAttributes.value.billing_currency) return '';
-  return t(
-    getCurrencyConfig(customAttributes.value.billing_currency).i18nLabelKey
-  );
-});
-
-const subscriptionRenewsOn = computed(() => {
-  if (!customAttributes.value.subscription_ends_on) return '';
-  const endDate = new Date(customAttributes.value.subscription_ends_on);
-  // return date as 12 Jan, 2034
-  return format(endDate, 'dd MMM, yyyy');
-});
-
-// Set only while a cancellation is scheduled; the plan stays active until this date.
-const subscriptionCancelsOn = computed(() => {
-  if (!customAttributes.value.subscription_cancels_on) return '';
-  const cancelDate = new Date(customAttributes.value.subscription_cancels_on);
-  return format(cancelDate, 'dd MMM, yyyy');
-});
-
-/**
- * Computed property indicating if user has a billing plan
- * @returns {boolean}
- */
-const hasABillingPlan = computed(() => {
-  return !!planName.value;
-});
-
-const fetchAccountDetails = async () => {
-  if (!hasABillingPlan.value) {
-    const data = await store.dispatch('accounts/subscription');
-    currencySelectionRequired.value = !!data?.currency_selection_required;
-    currencyOptions.value = data?.currency_options || [];
+const statusMessage = computed(() => {
+  const value = billing.value;
+  if (!value) return '';
+  if (state.value === 'trialing') {
+    return t(
+      'BILLING_SETTINGS.STATUS.TRIALING',
+      { count: trialDaysLeft.value, date: formatDate(value.trial_ends_at) },
+      trialDaysLeft.value
+    );
   }
-  // Always fetch limits for billing page to show credit usage
-  fetchLimits();
+  if (state.value === 'locked') return t('BILLING_SETTINGS.STATUS.LOCKED');
+  if (isExempt.value) return t('BILLING_SETTINGS.STATUS.EXEMPT');
+  if (value.cancel_at_period_end) {
+    return t('BILLING_SETTINGS.STATUS.CANCELS', {
+      plan: planLabel(value.plan),
+      date: formatDate(value.current_period_end),
+    });
+  }
+  return t('BILLING_SETTINGS.STATUS.RENEWS', {
+    plan: planLabel(value.plan),
+    interval: t(`BILLING_SETTINGS.INTERVAL.${value.interval.toUpperCase()}`),
+    date: formatDate(value.current_period_end),
+  });
+});
+
+const isPastDue = computed(
+  () => billing.value?.subscription_status === 'past_due'
+);
+
+const errorMessage = error =>
+  error?.response?.data?.error || t('BILLING_SETTINGS.ERROR');
+
+const applyBilling = data => {
+  billing.value = data;
+  extraSeats.value = data.seats.extra;
+  if (data.state === 'subscribed') interval.value = data.interval;
 };
 
-const handleBillingPageLogic = async () => {
-  // If self-hosted, redirect to dashboard
-  if (!isOnChatwootCloud.value) {
-    router.push({ name: 'home' });
+const load = async () => {
+  const { data } = await billingAPI.show();
+  applyBilling(data);
+  return data;
+};
+
+// The lock, the trial banner and the sidebar read the account and the profile, so refresh both.
+const refreshAccount = () =>
+  Promise.all([
+    store.dispatch('accounts/get', { silent: true }),
+    store.dispatch('setUser'),
+  ]);
+
+const waitForCheckout = async () => {
+  isWaitingForCheckout.value = true;
+  for (let attempt = 0; attempt < CHECKOUT_POLL_ATTEMPTS; attempt += 1) {
+    // eslint-disable-next-line no-await-in-loop
+    const data = await load();
+    if (data.state === 'subscribed') break;
+    // eslint-disable-next-line no-await-in-loop
+    await new Promise(resolve => {
+      setTimeout(resolve, CHECKOUT_POLL_INTERVAL_MS);
+    });
+  }
+  isWaitingForCheckout.value = false;
+  await refreshAccount();
+  router.replace({ query: {} });
+};
+
+const goTo = url => {
+  window.location.assign(url);
+};
+
+const startCheckout = async plan => {
+  pendingAction.value = plan;
+  try {
+    const { data } = await billingAPI.checkout({
+      plan,
+      interval: interval.value,
+    });
+    goTo(data.url);
+  } catch (error) {
+    useAlert(errorMessage(error));
+    pendingAction.value = '';
+  }
+};
+
+const openPortal = async () => {
+  pendingAction.value = 'portal';
+  try {
+    const { data } = await billingAPI.portal();
+    goTo(data.url);
+  } catch (error) {
+    useAlert(errorMessage(error));
+    pendingAction.value = '';
+  }
+};
+
+const updateSubscription = async ({ plan, successMessage }) => {
+  pendingAction.value = plan;
+  try {
+    const { data } = await billingAPI.update({
+      plan,
+      interval: interval.value,
+      extraSeats: Number(extraSeats.value),
+    });
+    applyBilling(data);
+    useAlert(successMessage);
+  } catch (error) {
+    useAlert(errorMessage(error));
+  } finally {
+    pendingAction.value = '';
+  }
+};
+
+const isCurrentPlan = name =>
+  isSubscribed.value &&
+  billing.value.plan === name &&
+  billing.value.interval === interval.value;
+
+const actionLabel = name => {
+  if (isCurrentPlan(name)) return t('BILLING_SETTINGS.PLANS.CURRENT_PLAN');
+  if (isSubscribed.value) {
+    return t('BILLING_SETTINGS.PLANS.SWITCH', { plan: planLabel(name) });
+  }
+  return t('BILLING_SETTINGS.PLANS.CHOOSE', { plan: planLabel(name) });
+};
+
+const choosePlan = name => {
+  if (!isSubscribed.value) {
+    startCheckout(name);
     return;
   }
+  planToSwitch.value = name;
+  switchDialogRef.value?.open();
+};
 
-  // Check if we've already attempted a refresh for billing setup
-  const billingRefreshAttempted = sessionStorage.get(BILLING_REFRESH_ATTEMPTED);
+const confirmSwitch = async () => {
+  const plan = planToSwitch.value;
+  switchDialogRef.value?.close();
+  await updateSubscription({
+    plan,
+    successMessage: t('BILLING_SETTINGS.PLANS.SWITCHED', {
+      plan: planLabel(plan),
+    }),
+  });
+};
 
-  // If cloud user, fetch account details first
-  await fetchAccountDetails();
+const saveSeats = () =>
+  updateSubscription({
+    plan: billing.value.plan,
+    successMessage: t('BILLING_SETTINGS.SEATS.SAVED'),
+  });
 
-  // Waiting on the user to pick a billing currency — don't auto-refresh.
-  if (currencySelectionRequired.value) return;
+const extraSeatPrice = computed(() => {
+  const price = billing.value?.extra_seat_price?.[interval.value];
+  return t(`BILLING_SETTINGS.SEATS.PRICE_${interval.value.toUpperCase()}`, {
+    price: formatCurrencyAmount(price, 'usd'),
+  });
+});
 
-  // If still no billing plan after fetch
-  if (!hasABillingPlan.value) {
-    // If we haven't attempted refresh yet, do it once
-    if (!billingRefreshAttempted) {
-      isWaitingForBilling.value = true;
-      sessionStorage.set(BILLING_REFRESH_ATTEMPTED, true);
+const aiConversationsNote = computed(() =>
+  t('BILLING_SETTINGS.USAGE.AI_NOTE', {
+    price: formatCurrencyAmount(
+      billing.value?.ai_conversation_overage_price,
+      'usd'
+    ),
+  })
+);
 
-      setTimeout(() => {
-        window.location.reload();
-      }, 5000);
+onMounted(async () => {
+  try {
+    if (route.query.checkout === 'success') {
+      await waitForCheckout();
     } else {
-      // We've already tried refreshing, so just show the no billing message
-      // Clear the flag for future visits
-      sessionStorage.remove(BILLING_REFRESH_ATTEMPTED);
+      await load();
     }
-  } else {
-    // Billing plan found, clear any existing refresh flag
-    sessionStorage.remove(BILLING_REFRESH_ATTEMPTED);
+  } catch (error) {
+    useAlert(errorMessage(error));
+  } finally {
+    isLoading.value = false;
   }
-};
-
-const onSelectCurrency = async code => {
-  await store.dispatch('accounts/selectBillingCurrency', code);
-  currencySelectionRequired.value = false;
-  // Currency stored and customer creation kicked off — resume the standard wait flow.
-  await handleBillingPageLogic();
-};
-
-const onClickBillingPortal = () => {
-  store.dispatch('accounts/checkout');
-};
-
-const onToggleChatWindow = () => {
-  if (window.$chatwoot) {
-    window.$chatwoot.toggle();
-  }
-};
-
-const openPurchaseCreditsModal = () => {
-  purchaseCreditsModalRef.value?.open();
-};
-
-const handleTopupSuccess = () => {
-  // Refresh limits to show updated credit balance
-  fetchLimits();
-};
-
-onMounted(handleBillingPageLogic);
+});
 </script>
 
 <template>
   <SettingsLayout
-    :is-loading="uiFlags.isFetchingItem || isWaitingForBilling"
-    :loading-message="
-      isWaitingForBilling
-        ? $t('BILLING_SETTINGS.NO_BILLING_USER')
-        : $t('ATTRIBUTES_MGMT.LOADING')
-    "
-    :no-records-found="
-      !hasABillingPlan && !isWaitingForBilling && !currencySelectionRequired
-    "
-    :no-records-message="$t('BILLING_SETTINGS.NO_BILLING_USER')"
+    :is-loading="isLoading"
+    :loading-message="t('BILLING_SETTINGS.LOADING')"
+    :no-records-found="!billing"
+    :no-records-message="t('BILLING_SETTINGS.UNAVAILABLE')"
   >
     <template #header>
       <BaseSettingsHeader
-        :title="$t('BILLING_SETTINGS.TITLE')"
-        :description="$t('BILLING_SETTINGS.DESCRIPTION')"
-        :link-text="$t('BILLING_SETTINGS.VIEW_PRICING')"
-        feature-name="billing"
+        :title="t('BILLING_SETTINGS.TITLE')"
+        :description="t('BILLING_SETTINGS.DESCRIPTION')"
       />
     </template>
     <template #body>
-      <section v-if="currencySelectionRequired" class="grid gap-4">
-        <BillingCard
-          :title="$t('BILLING_SETTINGS.CURRENCY.SELECT.TITLE')"
-          :description="$t('BILLING_SETTINGS.CURRENCY.SELECT.DESCRIPTION')"
-        >
-          <template #action>
-            <div class="flex gap-2">
-              <ButtonV4
-                v-for="code in currencyOptions"
-                :key="code"
-                sm
-                solid
-                blue
-                :is-loading="uiFlags.isCheckoutInProcess"
-                :disabled="uiFlags.isCheckoutInProcess"
-                @click="onSelectCurrency(code)"
-              >
-                {{ $t(getCurrencyConfig(code).i18nLabelKey) }}
-              </ButtonV4>
-            </div>
-          </template>
-        </BillingCard>
-      </section>
-      <section v-else class="grid gap-4">
-        <Banner
-          v-if="isPastDue"
-          color="ruby"
-          role="alert"
-          class="flex-wrap"
-          :action-label="$t('BILLING_SETTINGS.PAYMENT_RECOVERY.ACTION')"
-          :is-loading="uiFlags.isCheckoutInProcess"
-          @action="onClickBillingPortal"
-        >
-          {{ $t('BILLING_SETTINGS.PAYMENT_RECOVERY.DESCRIPTION') }}
+      <div v-if="billing" class="flex flex-col gap-6 max-w-3xl">
+        <Banner v-if="isWaitingForCheckout" color="blue">
+          {{ t('BILLING_SETTINGS.CHECKOUT_WAITING') }}
         </Banner>
+        <Banner v-else-if="state === 'locked'" color="ruby">
+          {{ statusMessage }}
+        </Banner>
+        <Banner v-if="isPastDue" color="amber">
+          {{ t('BILLING_SETTINGS.STATUS.PAST_DUE') }}
+        </Banner>
+
         <BillingCard
-          :title="$t('BILLING_SETTINGS.MANAGE_SUBSCRIPTION.TITLE')"
-          :description="$t('BILLING_SETTINGS.MANAGE_SUBSCRIPTION.DESCRIPTION')"
+          :title="t('BILLING_SETTINGS.CURRENT.TITLE')"
+          :description="state === 'locked' ? '' : statusMessage"
         >
           <template #action>
-            <ButtonV4 sm solid blue @click="onClickBillingPortal">
-              {{ $t('BILLING_SETTINGS.MANAGE_SUBSCRIPTION.BUTTON_TXT') }}
-            </ButtonV4>
+            <Button
+              v-if="billing.has_customer"
+              :label="t('BILLING_SETTINGS.MANAGE')"
+              variant="outline"
+              color="slate"
+              :is-loading="pendingAction === 'portal'"
+              @click="openPortal"
+            />
           </template>
-          <div
-            v-if="planName || subscribedQuantity || subscriptionRenewsOn"
-            class="grid lg:grid-cols-4 sm:grid-cols-3 grid-cols-1 gap-2 divide-x divide-n-weak"
-          >
-            <DetailItem
-              :label="$t('BILLING_SETTINGS.CURRENT_PLAN.TITLE')"
-              :value="planName"
-            />
-            <DetailItem
-              v-if="subscribedQuantity"
-              :label="$t('BILLING_SETTINGS.CURRENT_PLAN.SEAT_COUNT')"
-              :value="subscribedQuantity"
-            />
-            <DetailItem
-              v-if="subscriptionCancelsOn"
-              :label="$t('BILLING_SETTINGS.CURRENT_PLAN.CANCELS_ON')"
-              :value="subscriptionCancelsOn"
-            />
-            <DetailItem
-              v-else-if="subscriptionRenewsOn && !isPastDue"
-              :label="$t('BILLING_SETTINGS.CURRENT_PLAN.RENEWS_ON')"
-              :value="subscriptionRenewsOn"
-            />
-            <DetailItem
-              v-if="billingCurrency"
-              :label="$t('BILLING_SETTINGS.CURRENT_PLAN.CURRENCY')"
-              :value="billingCurrency"
-            />
-          </div>
-        </BillingCard>
-        <BillingCard
-          v-if="captainEnabled"
-          :title="$t('BILLING_SETTINGS.CAPTAIN.TITLE')"
-          :description="$t('BILLING_SETTINGS.CAPTAIN.DESCRIPTION')"
-        >
-          <template #action>
-            <div class="flex gap-2">
-              <ButtonV4
-                sm
-                flushed
-                slate
-                icon="i-lucide-refresh-cw"
-                :is-loading="isFetchingLimits"
-                @click="fetchLimits"
-              >
-                {{ $t('BILLING_SETTINGS.CAPTAIN.REFRESH_CREDITS') }}
-              </ButtonV4>
-              <ButtonV4
-                v-if="canPurchaseCredits"
-                sm
-                solid
-                blue
-                @click="openPurchaseCreditsModal"
-              >
-                {{ $t('BILLING_SETTINGS.TOPUP.BUY_CREDITS') }}
-              </ButtonV4>
+          <div class="grid grid-cols-1 gap-5 px-5 sm:grid-cols-2">
+            <div>
+              <BillingMeter
+                :title="t('BILLING_SETTINGS.USAGE.SEATS')"
+                :consumed="billing.seats.used"
+                :total-count="billing.seats.limit"
+              />
             </div>
-          </template>
-          <div v-if="captainLimits && responseLimits" class="px-5">
-            <BillingMeter
-              :title="$t('BILLING_SETTINGS.CAPTAIN.RESPONSES')"
-              v-bind="responseLimits"
-            />
+            <div>
+              <BillingMeter
+                :title="t('BILLING_SETTINGS.USAGE.AI_CONVERSATIONS')"
+                :consumed="billing.ai_conversations.used"
+                :total-count="billing.ai_conversations.included"
+              />
+              <p class="mt-2 text-xs text-n-slate-11">
+                {{ aiConversationsNote }}
+              </p>
+            </div>
           </div>
-          <div v-if="captainLimits && documentLimits" class="px-5">
-            <BillingMeter
-              :title="$t('BILLING_SETTINGS.CAPTAIN.DOCUMENTS')"
-              v-bind="documentLimits"
-            />
-          </div>
-        </BillingCard>
-        <BillingCard
-          v-else
-          :title="$t('BILLING_SETTINGS.CAPTAIN.TITLE')"
-          :description="$t('BILLING_SETTINGS.CAPTAIN.UPGRADE')"
-        >
-          <template #action>
-            <ButtonV4 sm solid slate @click="onClickBillingPortal">
-              {{ $t('CAPTAIN.PAYWALL.UPGRADE_NOW') }}
-            </ButtonV4>
-          </template>
+          <DetailItem
+            v-if="isSubscribed && billing.seats.extra"
+            :label="t('BILLING_SETTINGS.SEATS.EXTRA')"
+            :value="String(billing.seats.extra)"
+          />
         </BillingCard>
 
-        <BillingHeader
-          class="px-1 mt-5"
-          :title="$t('BILLING_SETTINGS.CHAT_WITH_US.TITLE')"
-          :description="$t('BILLING_SETTINGS.CHAT_WITH_US.DESCRIPTION')"
-        >
-          <ButtonV4
-            sm
-            solid
-            slate
-            icon="i-lucide-life-buoy"
-            @click="onToggleChatWindow"
+        <template v-if="!isExempt">
+          <div class="flex items-center justify-between gap-4">
+            <span class="text-heading-3 text-n-slate-12">
+              {{ t('BILLING_SETTINGS.PLANS.TITLE') }}
+            </span>
+            <div class="flex gap-1 p-1 rounded-lg bg-n-alpha-1">
+              <Button
+                :label="t('BILLING_SETTINGS.INTERVAL.MONTHLY')"
+                size="sm"
+                :variant="interval === 'month' ? 'solid' : 'ghost'"
+                color="slate"
+                @click="interval = 'month'"
+              />
+              <Button
+                :label="t('BILLING_SETTINGS.INTERVAL.YEARLY')"
+                size="sm"
+                :variant="interval === 'year' ? 'solid' : 'ghost'"
+                color="slate"
+                @click="interval = 'year'"
+              />
+            </div>
+          </div>
+          <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <PlanCard
+              v-for="plan in billing.plans"
+              :key="plan.name"
+              :plan="plan"
+              :interval="interval"
+              :is-current="isCurrentPlan(plan.name)"
+              :action-label="actionLabel(plan.name)"
+              :is-loading="pendingAction === plan.name"
+              :disabled="isCurrentPlan(plan.name) || Boolean(pendingAction)"
+              @choose="choosePlan"
+            />
+          </div>
+          <p class="text-sm text-n-slate-11">
+            {{ t('BILLING_SETTINGS.PLANS.FOOTNOTE') }}
+          </p>
+
+          <BillingCard
+            v-if="isSubscribed"
+            :title="t('BILLING_SETTINGS.SEATS.TITLE')"
+            :description="extraSeatPrice"
           >
-            {{ $t('BILLING_SETTINGS.CHAT_WITH_US.BUTTON_TXT') }}
-          </ButtonV4>
-        </BillingHeader>
-      </section>
-      <PurchaseCreditsModal
-        ref="purchaseCreditsModalRef"
-        @success="handleTopupSuccess"
+            <div class="flex items-end gap-3 px-5">
+              <Input
+                v-model="extraSeats"
+                type="number"
+                min="0"
+                class="w-32"
+                :label="t('BILLING_SETTINGS.SEATS.EXTRA')"
+              />
+              <Button
+                :label="t('BILLING_SETTINGS.SEATS.SAVE')"
+                :is-loading="pendingAction === billing.plan"
+                :disabled="Number(extraSeats) === billing.seats.extra"
+                @click="saveSeats"
+              />
+            </div>
+          </BillingCard>
+        </template>
+      </div>
+
+      <Dialog
+        ref="switchDialogRef"
+        type="alert"
+        :title="t('BILLING_SETTINGS.SWITCH_DIALOG.TITLE')"
+        :description="t('BILLING_SETTINGS.SWITCH_DIALOG.DESCRIPTION')"
+        :confirm-button-label="t('BILLING_SETTINGS.SWITCH_DIALOG.CONFIRM')"
+        @confirm="confirmSwitch"
       />
     </template>
   </SettingsLayout>

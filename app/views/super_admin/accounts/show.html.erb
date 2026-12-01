@@ -38,6 +38,8 @@
       <%= render "attributes", page: page, attributes: fields.values_at("id", "name", "locale", "status", "created_at", "updated_at") %>
     <% end %>
 
+    <%= render "billing", page: page if Magpie::Billing.enabled? && page.resource.billing.present? %>
+
     <div class="grid grid-cols-1 items-start gap-6 lg:grid-cols-[repeat(auto-fit,minmax(20rem,1fr))]">
       <% if fields["limits"] %>
         <%= render "card", title: t("super_admin.accounts.limits") do %>

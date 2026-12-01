@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.1].define(version: 2026_11_03_142055) do
+ActiveRecord::Schema[7.1].define(version: 2026_12_01_085941) do
   # These extensions should be enabled to support this database
   enable_extension "pg_stat_statements"
   enable_extension "pg_trgm"
@@ -26,6 +26,26 @@ ActiveRecord::Schema[7.1].define(version: 2026_11_03_142055) do
     t.datetime "updated_at", null: false
     t.index ["owner_type", "owner_id"], name: "index_access_tokens_on_owner_type_and_owner_id"
     t.index ["token"], name: "index_access_tokens_on_token", unique: true
+  end
+
+  create_table "account_billings", force: :cascade do |t|
+    t.bigint "account_id", null: false
+    t.datetime "trial_ends_at"
+    t.string "plan"
+    t.string "interval"
+    t.string "stripe_customer_id"
+    t.string "stripe_subscription_id"
+    t.string "subscription_status"
+    t.integer "extra_seats", default: 0, null: false
+    t.datetime "current_period_start"
+    t.datetime "current_period_end"
+    t.boolean "cancel_at_period_end", default: false, null: false
+    t.boolean "exempt", default: false, null: false
+    t.integer "seat_limit_override"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id"], name: "index_account_billings_on_account_id", unique: true
+    t.index ["stripe_customer_id"], name: "index_account_billings_on_stripe_customer_id", unique: true
   end
 
   create_table "account_saml_settings", force: :cascade do |t|
@@ -178,6 +198,16 @@ ActiveRecord::Schema[7.1].define(version: 2026_11_03_142055) do
     t.index ["document_ids"], name: "index_agent_sessions_on_document_ids", using: :gin
     t.index ["used_faq_ids"], name: "index_agent_sessions_on_used_faq_ids", using: :gin
     t.index ["user_id"], name: "index_agent_sessions_on_user_id"
+  end
+
+  create_table "ai_conversation_usages", force: :cascade do |t|
+    t.bigint "account_id", null: false
+    t.bigint "conversation_id", null: false
+    t.datetime "reported_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id", "created_at"], name: "index_ai_conversation_usages_on_account_id_and_created_at"
+    t.index ["conversation_id"], name: "index_ai_conversation_usages_on_conversation_id", unique: true
   end
 
   create_table "applied_slas", force: :cascade do |t|

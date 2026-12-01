@@ -15,8 +15,9 @@ const props = defineProps({
   },
 });
 
+// Usage can pass what the plan includes (extra AI conversations are billed), so the bar stops at full.
 const percent = computed(() =>
-  Math.round((props.consumed / props.totalCount) * 100)
+  Math.min(100, Math.round((props.consumed / props.totalCount) * 100))
 );
 
 const colorClass = computed(() => {

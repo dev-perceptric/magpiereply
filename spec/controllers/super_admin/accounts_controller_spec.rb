@@ -275,4 +275,35 @@ RSpec.describe 'Super Admin accounts API', type: :request do
       end
     end
   end
+
+  describe 'PATCH /super_admin/accounts/{account_id}/billing' do
+    let(:billing_env) { { BILLING_STRIPE_SECRET_KEY: 'sk_test_magpie' } }
+    let(:billed_account) { with_modified_env(**billing_env) { create(:account) } }
+
+    it 'needs a super admin' do
+      patch "/super_admin/accounts/#{billed_account.id}/billing", params: { billing: { exempt: '1' } }
+
+      expect(response).to have_http_status(:redirect)
+      expect(billed_account.billing.reload.exempt).to be(false)
+    end
+
+    it 'extends the trial, sets a seat limit and makes the account free' do
+      sign_in(super_admin, scope: :super_admin)
+
+      patch "/super_admin/accounts/#{billed_account.id}/billing",
+            params: { billing: { trial_ends_at: '2027-01-31', seat_limit_override: '25', exempt: '1' } }
+
+      expect(flash[:notice]).to eq('Billing updated')
+      expect(billed_account.billing.reload).to have_attributes(exempt: true, seat_limit_override: 25)
+      expect(billed_account.billing.trial_ends_at.to_date).to eq(Date.new(2027, 1, 31))
+    end
+
+    it 'shows the billing card on the account page' do
+      sign_in(super_admin, scope: :super_admin)
+
+      with_modified_env(**billing_env) { get "/super_admin/accounts/#{billed_account.id}" }
+
+      expect(response.body).to include('Trial ends on', 'trialing')
+    end
+  end
 end

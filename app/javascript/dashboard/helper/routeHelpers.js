@@ -63,7 +63,8 @@ export const validateLoggedInRoutes = (to, user) => {
   }
 
   const userPermissions = getUserPermissions(user, to.params.accountId);
-  if (requiresShopifyBilling(currentAccount)) {
+  // A trial that ended without a plan: administrators pick one, everyone else waits on the suspended screen
+  if (requiresShopifyBilling(currentAccount) || currentAccount.billing_locked) {
     if (userPermissions.includes('administrator')) {
       return to.name === 'billing_settings_index'
         ? null

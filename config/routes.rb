@@ -193,6 +193,10 @@ Rails.application.routes.draw do
             end
           end
           resources :dashboard_apps, only: [:index, :show, :create, :update, :destroy]
+          resource :billing, only: [:show, :update] do
+            post :checkout
+            post :portal
+          end
           resource :ai_agent, only: [:show, :update] do
             resources :sources, only: [:index, :create, :destroy], controller: 'ai_agents/sources' do
               post :read, on: :member
@@ -754,6 +758,7 @@ Rails.application.routes.draw do
   post 'webhooks/tiktok', to: 'webhooks/tiktok#events'
   post 'webhooks/shopify/accounts/:account_id', to: 'webhooks/shopify#events'
   post 'webhooks/stripe_app', to: 'webhooks/stripe_app#events'
+  post 'webhooks/magpie_billing', to: 'webhooks/magpie_billing#events'
   post 'webhooks/shopify', to: 'webhooks/shopify#events'
 
   namespace :twitter do
@@ -820,6 +825,7 @@ Rails.application.routes.draw do
       resources :accounts, only: [:index, :new, :create, :show, :edit, :update, :destroy] do
         post :seed, on: :member
         post :reset_cache, on: :member
+        patch :billing, on: :member
       end
       resources :users, only: [:index, :new, :create, :show, :edit, :update, :destroy] do
         delete :avatar, on: :member, action: :destroy_avatar

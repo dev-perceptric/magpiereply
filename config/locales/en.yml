@@ -32,6 +32,15 @@
 en:
   hello: 'Hello world'
   magpie:
+    billing:
+      locked: 'Your trial has ended. An administrator can choose a plan in Settings → Billing.'
+      stripe_error: 'Billing is unreachable right now. Try again in a minute.'
+      already_subscribed: 'This account already has a plan. Change it from the Billing page.'
+      not_subscribed: 'Choose a plan first.'
+      no_customer: 'There is no billing account yet. Choose a plan first.'
+      invalid_plan: 'Choose Starter or Growth, billed monthly or yearly.'
+      invalid_seats: 'Extra seats must be a whole number.'
+      seats_in_use: 'That plan has %{seats} seats, but %{in_use} people are on this account. Remove people or add seats first.'
     ai_agent:
       bot_description: 'Drafts replies from your help center, websites and files for your team to send.'
       unreachable: 'Magpie AI is unreachable right now. Try again in a minute.'
@@ -854,6 +863,18 @@ en:
       captain_models: 'Captain models'
       add_user: 'Add a user to this account'
       seed_data: 'Generate seed data'
+      billing:
+        title: 'Billing'
+        state: 'State'
+        plan: 'Plan'
+        subscription_status: 'Stripe status'
+        seats: 'Seats used'
+        ai_conversations: 'AI conversations this period'
+        stripe_customer_id: 'Stripe customer'
+        trial_ends_at: 'Trial ends on'
+        seat_limit_override: 'Seat limit (overrides the plan)'
+        exempt: 'Free account: never locked or charged'
+        saved: 'Billing updated'
       reset_cache: 'Reset frontend cache'
       reset_cache_description: 'This will clear the IndexedDB cache keys from redis. The next load will fetch the data from backend.'
       reset_cache_button: 'Reset Frontend Cache'

@@ -128,6 +128,45 @@ describe('#validateLoggedInRoutes', () => {
         });
       });
 
+      describe('when the trial ended without a plan', () => {
+        const lockedAccount = role => ({
+          id: 1,
+          role,
+          permissions: [role],
+          status: 'active',
+          billing_locked: true,
+        });
+
+        it('sends an administrator to billing and lets the billing page open', () => {
+          const user = { accounts: [lockedAccount('administrator')] };
+          const route = name => ({
+            name,
+            params: { accountId: 1 },
+            meta: { permissions: ['administrator'] },
+          });
+
+          expect(validateLoggedInRoutes(route('conversations'), user)).toEqual(
+            'accounts/1/settings/billing'
+          );
+          expect(
+            validateLoggedInRoutes(route('billing_settings_index'), user)
+          ).toBeNull();
+        });
+
+        it('sends an agent to the suspended screen', () => {
+          expect(
+            validateLoggedInRoutes(
+              {
+                name: 'conversations',
+                params: { accountId: 1 },
+                meta: { permissions: ['agent'] },
+              },
+              { accounts: [lockedAccount('agent')] }
+            )
+          ).toEqual('accounts/1/suspended');
+        });
+      });
+
       describe('when route is accessible', () => {
         it('returns null (no action required)', () => {
           expect(

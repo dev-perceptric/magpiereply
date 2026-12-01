@@ -62,6 +62,17 @@ class SuperAdmin::AccountsController < SuperAdmin::ApplicationController
     # rubocop:enable Rails/I18nLocaleTexts
   end
 
+  # MagpieReply Cloud billing exceptions: a longer trial, a free account or a custom seat limit (docs/billing.md).
+  def billing
+    billing_params = params.require(:billing).permit(:trial_ends_at, :seat_limit_override, :exempt)
+    requested_resource.billing.update!(
+      trial_ends_at: billing_params[:trial_ends_at].presence&.then { |date| Time.zone.parse(date).end_of_day },
+      seat_limit_override: billing_params[:seat_limit_override].presence,
+      exempt: ActiveModel::Type::Boolean.new.cast(billing_params[:exempt]) || false
+    )
+    redirect_back(fallback_location: [namespace, requested_resource], notice: I18n.t('super_admin.accounts.billing.saved'))
+  end
+
   def reset_cache
     requested_resource.reset_cache_keys
     # rubocop:disable Rails/I18nLocaleTexts
