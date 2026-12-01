@@ -32,9 +32,9 @@ class Api::V1::Accounts::OnboardingsController < Api::V1::Accounts::BaseControll
     @account.assign_attributes(account_params)
     @account.custom_attributes.merge!(custom_attributes_params)
 
-    # inbox_setup is a cloud-only step (DEPLOYMENT_ENV config, not a hardcoded
-    # environment check); self-hosted finishes onboarding here.
-    if ChatwootApp.chatwoot_cloud?
+    # inbox_setup runs on Chatwoot Cloud (DEPLOYMENT_ENV) and on MagpieReply Cloud, where the Magpie agent is
+    # configured; other installs finish onboarding here.
+    if ChatwootApp.chatwoot_cloud? || Magpie::AgentClient.configured?
       move_to_step(STEP_INBOX_SETUP)
       create_onboarding_inboxes
     else
@@ -65,7 +65,10 @@ class Api::V1::Accounts::OnboardingsController < Api::V1::Accounts::BaseControll
   end
 
   def create_onboarding_inboxes
-    Onboarding::WebWidgetCreationService.new(@account, Current.user).perform
+    inbox = Onboarding::WebWidgetCreationService.new(@account, Current.user).perform
+    return unless inbox && Magpie::AgentClient.configured?
+
+    Magpie::OnboardingSetupJob.perform_later(@account.id, Current.user.id, inbox.id)
   end
 
   def account_params

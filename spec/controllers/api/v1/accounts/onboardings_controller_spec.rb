@@ -90,6 +90,26 @@ RSpec.describe 'Onboarding API', type: :request do
         end
       end
 
+      context 'when the Magpie agent is configured (MagpieReply Cloud)' do
+        let(:magpie_env) { { MAGPIE_AGENT_URL: 'http://agent-api:8080', MAGPIE_AGENT_KEY: 'k' * 40 } }
+
+        before { allow(ChatwootApp).to receive(:chatwoot_cloud?).and_return(false) }
+
+        it 'advances to inbox_setup, creates the chat widget and sets up Magpie for it' do
+          with_modified_env(**magpie_env) do
+            expect do
+              patch "/api/v1/accounts/#{account.id}/onboarding",
+                    params: { onboarding_step: 'account_details', name: 'Tidewell', website: 'tidewellcoffee.com' },
+                    headers: admin.create_new_auth_token, as: :json
+            end.to have_enqueued_job(Magpie::OnboardingSetupJob)
+          end
+
+          inbox = account.reload.inboxes.find_by!(channel_type: 'Channel::WebWidget')
+          expect(account.custom_attributes['onboarding_step']).to eq('inbox_setup')
+          expect(Magpie::OnboardingSetupJob).to have_been_enqueued.with(account.id, admin.id, inbox.id)
+        end
+      end
+
       context 'when off cloud (inbox setup is skipped)' do
         before { allow(ChatwootApp).to receive(:chatwoot_cloud?).and_return(false) }
 

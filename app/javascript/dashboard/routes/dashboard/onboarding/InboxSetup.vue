@@ -15,6 +15,7 @@ import InboxChannelsFooter from './inbox-setup/InboxChannelsFooter.vue';
 import ChannelRow from './inbox-setup/ChannelRow.vue';
 import WebWidgetCreationStatus from './inbox-setup/WebWidgetCreationStatus.vue';
 import HelpCenterCreationStatus from './inbox-setup/HelpCenterCreationStatus.vue';
+import MagpieSetupStatus from './inbox-setup/MagpieSetupStatus.vue';
 import { CHANNEL_TYPES } from 'dashboard/helper/inbox';
 import { useChannelConnect } from './inbox-setup/useChannelConnect';
 import { useDetectedChannels } from './inbox-setup/useDetectedChannels';
@@ -124,6 +125,7 @@ const connectChannel = channel => {
       >
         <div class="divide-y divide-n-weak">
           <WebWidgetCreationStatus />
+          <MagpieSetupStatus />
           <HelpCenterCreationStatus
             v-if="isEnterprise && helpCenterGenerationId"
           />
