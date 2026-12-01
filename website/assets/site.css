@@ -109,7 +109,7 @@ h1 em, h2 em, h3 em { font: inherit; color: inherit; letter-spacing: inherit; }
 .mega-simple a { display: block; padding: 7px 0; font-size: 15px; color: var(--ink-2); }
 .mega-simple a:hover { color: var(--brand); }
 .mega-card { border-radius: 12px; overflow: hidden; background: var(--ink); color: #fff; display: flex; flex-direction: column; }
-.mega-card img { aspect-ratio: 16 / 9; object-fit: cover; }
+.mega-card img { width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: cover; object-position: center 25%; }
 .mega-card div { padding: 16px; }
 .mega-card b { display: block; font-weight: 500; }
 .mega-card span { font-size: 14px; color: #c3c8d6; }
