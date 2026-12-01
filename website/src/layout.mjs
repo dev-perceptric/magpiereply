@@ -1,5 +1,11 @@
 // The page shell: head, nav with the Product menu, footer. Every page goes through page().
+import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
 import { esc, h, icon, mark } from './kit.mjs';
+
+// Each stylesheet and script URL carries a hash of its contents, so browsers fetch the new file after every change.
+const assetsDir = new URL('../assets/', import.meta.url);
+const versioned = name => `/assets/${name}?v=${createHash('sha1').update(readFileSync(new URL(name, assetsDir))).digest('hex').slice(0, 10)}`;
 
 const SIGNUP = 'https://app.magpiereply.com/app/auth/signup';
 const LOGIN = 'https://app.magpiereply.com/app/login';
@@ -81,13 +87,13 @@ export function page({ path, title, description, body, announce = true, scripts 
     '<link rel="icon" href="/assets/logo_thumbnail.svg" type="image/svg+xml">\n',
     '<link rel="preconnect" href="https://fonts.googleapis.com">\n<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>\n',
     '<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">\n',
-    '<link rel="stylesheet" href="/assets/site.css">\n</head>\n<body>\n',
+    `<link rel="stylesheet" href="${versioned('site.css')}">\n</head>\n<body>\n`,
     announce && `<div class="announce">Magpie, our AI agent, is in early access. Watch it answer a customer.<a href="/#demo">Try the demo</a></div>\n`,
     nav(path),
     `\n<main>\n${body}\n</main>\n`,
     footer(),
-    '\n<script src="/assets/site.js" defer></script>\n',
-    scripts.map(src => `<script src="${src}" defer></script>\n`),
+    `\n<script src="${versioned('site.js')}" defer></script>\n`,
+    scripts.map(src => `<script src="${src.startsWith('/assets/') ? versioned(src.slice(8)) : src}" defer></script>\n`),
     '</body>\n</html>\n',
   );
 }

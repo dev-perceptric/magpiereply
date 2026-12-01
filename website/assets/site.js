@@ -42,3 +42,45 @@
     }));
   });
 })();
+
+// Rows of chips, notes and buttons wrap evenly: the last row never holds a single item.
+(() => {
+  const SELECTOR = '.logo-row, .hero-note, .ctas, .ui-draft-src, .demo-foot';
+  const lines = row => {
+    const tops = [];
+    [...row.children].forEach(child => {
+      const top = child.offsetTop;
+      if (!tops.includes(top)) tops.push(top);
+    });
+    const perLine = tops.map(top => [...row.children].filter(child => child.offsetTop === top).length);
+    return { count: tops.length, last: Math.min(...perLine) };
+  };
+  const balance = row => {
+    row.style.maxWidth = '';
+    row.classList.remove('stacked');
+    const items = row.children.length;
+    let { count, last } = lines(row);
+    if (count < 2 || items < 3) return;
+    const wanted = Math.floor(items / count);
+    let width = row.getBoundingClientRect().width;
+    for (let step = 0; step < 80 && last < wanted; step += 1) {
+      width -= 8;
+      row.style.maxWidth = `${width}px`;
+      ({ count, last } = lines(row));
+    }
+    if (last < 2) {
+      // Can't split evenly (three items on two lines): one item per line instead.
+      row.style.maxWidth = '';
+      row.classList.add('stacked');
+    }
+  };
+  const run = () => document.querySelectorAll(SELECTOR).forEach(balance);
+  let timer;
+  window.addEventListener('resize', () => {
+    clearTimeout(timer);
+    timer = setTimeout(run, 120);
+  });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(run);
+  window.addEventListener('load', run);
+  run();
+})();
