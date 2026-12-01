@@ -2,6 +2,12 @@
 import { esc, icon, logo } from '../../kit.mjs';
 import { card, pill } from '../../visuals.mjs';
 
+// A compare() section whose table keeps a minimum width, so on a phone it scrolls sideways inside its frame
+// instead of squeezing every column into a few letters.
+export function scrollable(sectionHtml, minWidth) {
+  return sectionHtml.replace('<table class="cmp">', `<table class="cmp" style="min-width:${minWidth}px">`);
+}
+
 // A brand logo sized to sit inline with text, such as a table heading.
 export function brand(name, size = 16) {
   return logo(name).replace('<svg ', `<svg style="display:inline-block;width:${size}px;height:${size}px;vertical-align:-3px;margin-right:6px" `);
@@ -33,6 +39,7 @@ export function theirSide(name, label, text) {
 export function knowledgeMove(site) {
   const rows = [
     ['globe', site, 'Website, up to 50 pages', pill('Read daily', 'green')],
+    ['file', 'returns-policy.pdf', 'File, up to 20 MB', pill('Ready', 'green')],
     ['book', 'Help center', 'Rebuild it on your own domain', pill('Optional')],
   ];
   const body = `<div class="ui-lines">${rows.map(([ic, name, sub, tag]) => `<div><span class="ico">${icon(ic)}</span><div><b>${esc(name)}</b><small>${sub}</small></div><span class="r">${tag}</span></div>`).join('')}</div>`;

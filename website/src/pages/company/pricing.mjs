@@ -1,7 +1,7 @@
 import { LINKS } from '../../layout.mjs';
 import { compare, cta, faq, hero, pair, section, split, stage, stateTag } from '../../sections.mjs';
 import * as V from '../../visuals.mjs';
-import { billing } from './_visuals.mjs';
+import { billing, scrollable } from './_visuals.mjs';
 
 const EARLY = stateTag('beta');
 const COMING = stateTag('soon');
@@ -11,7 +11,7 @@ function plan({ kind, name, text, price, per, items, button, hot = false }) {
   const amount = typeof price === 'string'
     ? `<b>${price}</b>${per ? `<small>${per}</small>` : ''}`
     : `<b data-monthly="${price.monthly}" data-yearly="${price.yearly}">${price.monthly}</b><small data-monthly="a month" data-yearly="a month, billed yearly">a month</small>`;
-  const list = items.map(item => (item.startsWith('!') ? `<li class="no">${item.slice(1)}</li>` : `<li>${item.replace(' (coming)', '<em>Coming</em>')}</li>`)).join('');
+  const list = items.map(item => (item.startsWith('!') ? `<li class="no">${item.slice(1)}</li>` : `<li><span>${item.replace(' (coming)', ' <em>Coming</em>')}</span></li>`)).join('');
   const [label, href, style] = button;
   return `<div class="plan${hot ? ' hot' : ''}">${hot ? '<span class="flag">Most teams</span>' : ''}<span class="kind">${kind}</span><h3>${name}</h3><p>${text}</p><div class="amt">${amount}</div><ul>${list}</ul><a class="btn btn-${style}" href="${href}">${label}</a></div>`;
 }
@@ -73,7 +73,6 @@ export default {
   sections: [
     hero({
       layout: 'center',
-      crumbs: [['Home', '/'], ['Pricing']],
       eyebrow: 'Pricing',
       title: 'Pay for the inbox once, and <em>Magpie as it works.</em>',
       lead: 'Every plan includes the full inbox for every channel. Paid plans add Magpie, with a set number of AI conversations each month.',
@@ -105,7 +104,7 @@ export default {
       link: ['Tests and Traces', '/features/tests-and-traces/'],
       visual: stage({ variant: 'ink', content: pair(V.usage(), V.trace()) }),
     }),
-    compare({
+    scrollable(compare({
       id: 'compare',
       eyebrow: 'Compare plans',
       title: 'What each plan <em>includes</em>',
@@ -144,7 +143,7 @@ export default {
         row('Email support', NO, YES, YES, YES),
         row('Onboarding help', NO, NO, NO, YES),
       ],
-    }),
+    }), 760),
     faq({
       title: 'Pricing questions',
       items: [

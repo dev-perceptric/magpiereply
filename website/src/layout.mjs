@@ -71,12 +71,12 @@ function footer() {
 </div></footer>`;
 }
 
-export function page({ path, title, description, body, announce = true, scripts = [] }) {
+export function page({ path, title, description, body, announce = true, scripts = [], noindex = false }) {
   const fullTitle = path === '/' ? title : `${title} | MagpieReply`;
   return h(
     '<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n',
     `<title>${esc(fullTitle)}</title>\n<meta name="description" content="${esc(description)}">\n`,
-    `<link rel="canonical" href="https://magpiereply.com${path}">\n`,
+    noindex ? '<meta name="robots" content="noindex">\n' : `<link rel="canonical" href="https://magpiereply.com${path}">\n`,
     `<meta property="og:title" content="${esc(fullTitle)}">\n<meta property="og:description" content="${esc(description)}">\n<meta property="og:image" content="https://magpiereply.com/assets/og.png">\n<meta property="og:type" content="website">\n<meta name="twitter:card" content="summary_large_image">\n`,
     '<link rel="icon" href="/assets/logo_thumbnail.svg" type="image/svg+xml">\n',
     '<link rel="preconnect" href="https://fonts.googleapis.com">\n<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>\n',

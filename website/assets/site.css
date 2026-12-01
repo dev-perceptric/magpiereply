@@ -785,3 +785,4 @@ h1 em, h2 em, h3 em { font: italic 400 1.08em/1 var(--serif); letter-spacing: -.
 .split > *, .hero-split > *, .photo-band > *, .faq > *, .card.wide > * { min-width: 0; }
 .stage > div, .stage .stack > div { min-width: 0; max-width: 100%; }
 .term { width: 100%; max-width: 560px; }
+.hero-center .crumbs { justify-content: center; }
