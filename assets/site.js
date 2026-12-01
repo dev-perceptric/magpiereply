@@ -11,8 +11,13 @@
     mega.classList.toggle('open', open);
     toggles.forEach(button => button.setAttribute('aria-expanded', String(open)));
   };
+  const hoverMenu = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
   toggles.forEach(button => button.addEventListener('click', event => {
     event.stopPropagation();
+    if (hoverMenu && button.id === 'prodBtn') {
+      setOpen(true);
+      return;
+    }
     setOpen(!mega.classList.contains('open'));
   }));
   document.addEventListener('click', event => {
@@ -21,6 +26,24 @@
   document.addEventListener('keydown', event => {
     if (event.key === 'Escape') setOpen(false);
   });
+
+  // On screens with a mouse, the Product menu opens on hover and closes a moment after the pointer leaves the nav.
+  const productButton = document.getElementById('prodBtn');
+  if (productButton && window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+    let closeTimer;
+    const openNow = () => {
+      clearTimeout(closeTimer);
+      setOpen(true);
+    };
+    const closeSoon = () => {
+      clearTimeout(closeTimer);
+      closeTimer = setTimeout(() => setOpen(false), 180);
+    };
+    productButton.addEventListener('mouseenter', openNow);
+    mega.addEventListener('mouseenter', openNow);
+    nav.addEventListener('mouseleave', closeSoon);
+    nav.querySelectorAll('.nav-links > a, .nav-act a').forEach(link => link.addEventListener('mouseenter', closeSoon));
+  }
 
   const reveal = new IntersectionObserver(entries => {
     entries.forEach(entry => {
