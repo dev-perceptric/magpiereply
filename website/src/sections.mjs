@@ -72,10 +72,10 @@ export function features({ id, eyebrow, title, lead, items, cols = 3, dark = fal
   return section({ id, eyebrow, title, lead, dark, center, inner: grid });
 }
 
-// steps({ eyebrow, title, lead, items: [{ title, text, visual, variant }] })
-export function steps({ id, eyebrow, title, lead, ctas, items }) {
+// steps({ eyebrow, title, lead, cols: 2|3, items: [{ title, text, visual, variant }] })
+export function steps({ id, eyebrow, title, lead, ctas, items, cols = 3 }) {
   const html = items.map(item => `<div class="step rv"><div class="stage ${item.variant || ''}">${item.visual}</div><div class="step-copy"><h4>${item.title}</h4><p>${item.text}</p></div></div>`).join('');
-  return section({ id, eyebrow, title, lead, ctas, inner: `<div class="steps">${html}</div>` });
+  return section({ id, eyebrow, title, lead, ctas, inner: `<div class="steps ${cols === 2 ? 'two' : ''}">${html}</div>` });
 }
 
 // stats({ eyebrow, title, items: [['39 of 40', 'trial questions answered right']], note, dark })

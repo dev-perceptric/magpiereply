@@ -236,6 +236,7 @@ h1 em, h2 em, h3 em { font: inherit; color: inherit; letter-spacing: inherit; }
 
 /* steps */
 .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; counter-reset: step; }
+.steps.two { grid-template-columns: repeat(2, 1fr); }
 .step { background: var(--white); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; display: flex; flex-direction: column; }
 .step .stage { border-radius: 0; --pad: 24px; min-height: 240px; display: grid; place-items: center; }
 .step-copy { padding: 24px 26px 28px; counter-increment: step; }
