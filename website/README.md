@@ -42,15 +42,13 @@ Then open http://localhost:8080.
 
 ## Deploy
 
-The site is hosted on Hostinger. Hostinger's Git deploy copies a whole branch into `public_html`, so the site's files are published to their own branch, `hostinger-site`, with `website/` as its top level.
+The site runs on the OVH server (149.56.19.140), next to the app. Every push to `claude/brave-mayer-66phgz` that changes
+`website/` runs `.github/workflows/website-image.yml`: it builds the image (`website/Dockerfile`, Caddy with the rules in
+`website/Caddyfile`), publishes `ghcr.io/dev-perceptric/magpiereply-site`, and the server's autodeploy container restarts
+the site within 5 minutes. The run then checks the server shows the new commit at `/version.json`. On the server the site
+lives in `/docker/magpiereply-site/` (`website/deploy/docker-compose.yml`), behind Traefik.
 
-After the site changes, publish the branch:
-
-```bash
-bash website/tools/publish-hostinger.sh
-```
-
-Hostinger's Git auto-deploy isn't turned on for magpiereply.com today (hPanel, Websites, magpiereply.com, Git), so the push alone doesn't change the live site. Until it is, upload the built files with Hostinger's file upload API: run `npm run build`, then send each file in `dist/` to `public_html` (`POST /api/hosting/v1/files/upload-urls`, then a TUS upload per file with `?override=true`), and purge the CDN cache.
+The Hostinger notes below are the old setup, kept until the Hostinger plan ends.
 
 ### First-time setup in hPanel
 

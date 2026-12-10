@@ -1,0 +1,42 @@
+# magpiereply.com on the OVH server (Dec 2026), in place of Hostinger's .htaccess (kept for reference): the same rules,
+# served by Caddy behind Traefik (which handles HTTPS). Built by website/Dockerfile, published by
+# .github/workflows/website-image.yml.
+{
+	auto_https off
+	admin off
+}
+
+:8080 {
+	root * /srv
+	encode zstd gzip
+
+	# One host: www goes to the bare domain.
+	@www host www.magpiereply.com
+	redir @www https://magpiereply.com{uri} 301
+
+	# Pages that were removed.
+	@gone path_regexp ^/open-source/?$
+	redir @gone / 301
+
+	# Editing files that aren't part of the public site.
+	@hidden path_regexp ^/(src|tools|deploy|node_modules)(/|$)|^/(README\.md|package(-lock)?\.json|\.gitignore|\.htaccess|Dockerfile)$
+	respond @hidden 404
+
+	# Pages: checked on every visit so updates show at once; styles, scripts and drawings an hour; photos a week.
+	@html path *.html */
+	header @html Cache-Control "no-cache"
+	@hour path *.css *.js *.svg
+	header @hour Cache-Control "public, max-age=3600"
+	@week path *.webp *.png *.jpg *.jpeg
+	header @week Cache-Control "public, max-age=604800"
+	header /version.json Cache-Control "no-store"
+
+	file_server
+	handle_errors {
+		@missing expression {err.status_code} == 404
+		rewrite @missing /404.html
+		file_server {
+			status 404
+		}
+	}
+}

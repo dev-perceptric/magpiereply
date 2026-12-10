@@ -1,0 +1,17 @@
+# magpiereply.com on the OVH server, in /docker/magpiereply-site/. Started once by hand:
+#   docker compose -f /docker/magpiereply-site/docker-compose.yml up -d
+# After that every push to the deploy branch that changes website/ publishes a new :latest image and the server's autodeploy container restarts this one
+# within 5 minutes. Caddy inside listens on 8080 without HTTPS; Traefik handles HTTPS (Let's Encrypt) from the labels.
+services:
+  site:
+    image: ghcr.io/dev-perceptric/magpiereply-site:latest
+    container_name: magpiereply-site
+    restart: unless-stopped
+    mem_limit: 128m
+    labels:
+      - traefik.enable=true
+      - traefik.http.routers.magpiereply-site.rule=Host(`magpiereply.com`) || Host(`www.magpiereply.com`)
+      - traefik.http.routers.magpiereply-site.entrypoints=websecure
+      - traefik.http.routers.magpiereply-site.tls=true
+      - traefik.http.routers.magpiereply-site.tls.certresolver=letsencrypt
+      - traefik.http.services.magpiereply-site.loadbalancer.server.port=8080
