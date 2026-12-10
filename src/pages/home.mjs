@@ -1,5 +1,5 @@
 import { LINKS } from '../layout.mjs';
-import { bento, compare, cta, faq, hero, logos, pair, photoBand, section, split, stage, steps } from '../sections.mjs';
+import { bento, compare, cta, faq, features, hero, logos, pair, section, split, stage, steps } from '../sections.mjs';
 import * as V from '../visuals.mjs';
 
 const CHANNEL_CHIPS = [
@@ -11,6 +11,7 @@ const CHANNEL_CHIPS = [
   { logo: 'telegram', name: 'Telegram' },
   { logo: 'line', name: 'LINE' },
   { logo: 'tiktok', name: 'TikTok' },
+  { logo: 'x', name: 'X' },
   { icon: 'sms', name: 'SMS' },
   { logo: 'stripe', name: 'Stripe' },
   { logo: 'linear', name: 'Linear' },
@@ -34,33 +35,71 @@ const demo = `<section class="demo" id="demo"><div class="wrap">
 
 
 const pricingTeaser = `<div class="plans three">
-  <div class="plan"><span class="kind">Cloud</span><h3>Starter</h3><p>For small teams that want Magpie to take the first reply.</p><div class="amt"><b>$49</b><small>a month</small></div><ul><li>3 seats</li><li>300 AI conversations a month</li><li>Draft and Auto modes</li><li>Every channel in one inbox</li></ul><a class="btn btn-line" href="${LINKS.SIGNUP}">Get started</a></div>
-  <div class="plan hot"><span class="flag">Most teams</span><span class="kind">Cloud</span><h3>Growth</h3><p>For teams that want Magpie to look things up.</p><div class="amt"><b>$149</b><small>a month</small></div><ul><li>10 seats</li><li>1,000 AI conversations a month</li><li>Stripe and Linear lookups</li><li>Replay tests and spending caps</li></ul><a class="btn btn-dark" href="${LINKS.SIGNUP}">Get started</a></div>
-  <div class="plan"><span class="kind">Cloud</span><h3>Scale</h3><p>For larger teams with their own tools and higher volume.</p><div class="amt"><b>Custom</b></div><ul><li>Custom seats and AI volume</li><li>Everything in Growth</li><li>Onboarding help</li><li>Volume pricing</li></ul><a class="btn btn-line" href="${LINKS.CONTACT}">Talk to us</a></div>
+  <div class="plan"><span class="kind">Cloud</span><h3>Starter</h3><p>Every channel and an AI agent for a small team.</p><div class="amt"><b>$49</b><small>a month</small></div><ul><li>3 seats</li><li>300 AI conversations a month</li><li>Every channel in one inbox</li><li>Team approval or full autopilot</li></ul><a class="btn btn-line" href="${LINKS.SIGNUP}">Get started</a></div>
+  <div class="plan hot"><span class="flag">Most teams</span><span class="kind">Cloud</span><h3>Growth</h3><p>AI that knows the customer's account.</p><div class="amt"><b>$149</b><small>a month</small></div><ul><li>10 seats</li><li>1,000 AI conversations a month</li><li>Stripe and Linear lookups</li><li>Proven on your past chats first</li></ul><a class="btn btn-dark" href="${LINKS.SIGNUP}">Get started</a></div>
+  <div class="plan"><span class="kind">Cloud</span><h3>Scale</h3><p>Higher volume and your own tools.</p><div class="amt"><b>Custom</b></div><ul><li>Custom seats and AI volume</li><li>Everything in Growth</li><li>Onboarding help</li><li>Volume pricing</li></ul><a class="btn btn-line" href="${LINKS.CONTACT}">Talk to us</a></div>
 </div><p class="fine">Early access prices. Extra seats are $15 a month and extra AI conversations are $0.10 each. <a class="textlink" href="/pricing/">Compare plans</a></p>`;
 
 export default {
   path: '/',
-  title: 'MagpieReply: The Agentic Way To Run Customer Support',
-  description: 'MagpieReply puts every channel in one inbox, and Magpie, its AI agent, answers from your help center with every reply checked against its sources.',
+  title: 'MagpieReply: The AI Helpdesk You Can Trust',
+  description: 'MagpieReply answers your customers in seconds on whatever app they use, and only says what your business knows is true. Your team steps in when a person is needed.',
   scripts: ['/assets/demo.js'],
   sections: [
     hero({
-      eyebrow: 'AI agent and shared inbox',
-      title: 'The Agentic Way To Run Customer Support',
-      lead: 'Magpie reads your help center, website and files, then answers customers on chat, email and WhatsApp. Every reply is checked against your sources before anyone sees it.',
-      note: ['Every reply fact checked', 'Every channel in one inbox', 'Built on Claude'],
+      eyebrow: 'AI agent and helpdesk',
+      title: 'The AI Helpdesk You Can Trust',
+      lead: 'MagpieReply answers your customers in seconds on whatever app they use. Your team steps in only when a person is needed.',
+      note: ['Answers in seconds', 'Backed by your records', 'Every channel in one inbox', 'Built on Claude'],
       visual: stage({ variant: 'blue', content: V.inboxWithDraft(), pad: 48 }),
     }),
-    logos({ text: 'Answer customers on every channel they use, and check their accounts in the apps you already have', items: CHANNEL_CHIPS }),
+    logos({ text: 'Every app your customers use, in one inbox', items: CHANNEL_CHIPS }),
+    bento({
+      eyebrow: 'What other helpdesks miss',
+      title: "Fast answers don't matter if they're <em>wrong</em>",
+      lead: 'One bad answer about a refund or a price can cost you a customer for good. Magpie only says what your business knows is true, so you can trust it with your customers.',
+      ctas: [['Meet Magpie', '/ai-agent/', 'line']],
+      cards: [
+        { span: 3, title: 'It never makes things up', text: "If Magpie can't back up an answer, a person sees it first.", visual: stage({ content: V.factCheck({ claims: [['Arrives in 4 to 7 business days', true], ['Roasted Monday to Thursday', true], ['Free express shipping', false]], passed: false }), pad: 24 }) },
+        { span: 3, title: 'It knows when to step back', text: 'Hard chats go to your team with the full story, so nobody asks the customer twice.', visual: stage({ variant: 'warm', content: V.handoffNote(), pad: 24 }) },
+      ],
+    }),
+    features({
+      eyebrow: 'The problem',
+      title: "Your support team shouldn't have to grow <em>every time you do</em>",
+      lead: 'More customers used to mean more hires. With Magpie taking the first reply, the same team can look after far more customers.',
+      cols: 4,
+      items: [
+        { icon: 'list', title: 'The same questions all day', text: 'Handled by Magpie' },
+        { icon: 'inbox', title: 'Messages scattered across apps', text: 'All in one inbox' },
+        { icon: 'bolt', title: 'Customers waiting overnight', text: 'Answered in seconds' },
+        { icon: 'users', title: 'The conversations that need a person', text: 'Yours again' },
+      ],
+    }),
     split({
-      eyebrow: 'Shared inbox',
-      title: 'Every channel, <em>one</em> queue',
-      lead: 'WhatsApp, Instagram, email, website chat, SMS and more land in one inbox. Replies go back out through the same app the customer wrote from.',
+      eyebrow: 'Resolve on its own',
+      title: 'Questions answered <em>while you sleep</em>',
+      lead: 'Magpie learns your business from the content you already have and answers customers around the clock. When a person should step in, it hands over the chat with everything they need.',
       ticks: [
-        '<b>One list for the whole team.</b> Assign, label, snooze and resolve, whatever the channel.',
-        '<b>Magpie works in the same inbox.</b> Its drafts, notes and handoffs sit right in the conversation.',
-        '<b>Customers stay where they are.</b> The Instagram customer gets an Instagram reply.',
+        '<b>Knows your business.</b> Learns from your help center and website in minutes.',
+        '<b>Knows your customer.</b> Checks their account before it answers.',
+        '<b>Never makes things up.</b> Says only what your records support.',
+        '<b>Knows when to step back.</b> Passes hard chats to your team.',
+      ],
+      link: ['Meet Magpie', '/ai-agent/'],
+      visual: stage({ content: pair(V.linearIssue(), V.stripeCharges()) }),
+    }),
+    demo,
+    split({
+      flip: true,
+      eyebrow: 'Run the queue',
+      title: 'Every customer in <em>one place</em>',
+      lead: 'Every app your customers use flows into one inbox your whole team shares. Nothing slips through the cracks.',
+      ticks: [
+        '<b>Every app, one inbox.</b> Chat, email, WhatsApp, Instagram and more.',
+        '<b>The right person, every time.</b> Work goes to whoever should handle it.',
+        '<b>The whole story.</b> Every past chat with every customer in one view.',
+        "<b>Clear results.</b> See what's working and what Magpie handled.",
       ],
       link: ['See the shared inbox', '/inbox/'],
       visual: stage({
@@ -73,95 +112,76 @@ export default {
       }),
     }),
     bento({
-      eyebrow: 'Magpie, the AI agent',
-      title: 'Drafts, checks, <em>then</em> answers',
-      lead: 'Magpie only says what your sources say. Each reply lists where it came from, and a second model checks every claim before it goes out.',
-      ctas: [['Meet Magpie', '/ai-agent/', 'line']],
+      eyebrow: "Who it's for",
+      title: "Built for businesses that live in their <em>customers' messages</em>",
       cards: [
-        { span: 2, title: 'Sources on every reply', text: 'Articles, pages, files and app lookups, listed by name so your team can check in one click.', visual: stage({ content: V.sources([{ icon: 'book', name: 'Shipping and delivery', sub: 'Help center', tag: 'Article' }, { icon: 'globe', name: 'tidewellcoffee.com/faq', sub: 'Website', tag: 'Page' }, { app: 'stripe', name: 'Charges for Maya', sub: 'Stripe lookup', tag: 'App' }]), pad: 20 }) },
-        { span: 2, title: 'Every claim checked', text: "A second model matches each sentence to a source. A claim it can't find holds the reply for a person.", visual: stage({ content: V.factCheck({ claims: [['Arrives in 4 to 7 business days', true], ['Roasted Monday to Thursday', true], ['Free express shipping', false]], passed: false }), pad: 20 }) },
-        { span: 2, title: 'Draft first, Auto when ready', text: 'Start with your team sending each draft. Switch to Auto once a replay test proves it, with a monthly cap.', visual: stage({ content: V.modes({ active: 'draft' }), pad: 20 }) },
+        { span: 3, title: 'Online stores', text: "Answer shoppers while they're still ready to buy.", href: '/online-stores/', linkText: 'See online stores', visual: stage({ variant: 'warm', content: V.phone({ messages: [['them', 'Can I skip next month\'s delivery?', '9:41'], ['me', 'Yes. Go to Account, Subscriptions and pick Skip next delivery.', '9:41'], ['them', 'Done, thanks!', '9:43']] }), pad: 24 }) },
+        { span: 3, title: 'Software companies', text: 'Answer billing and bug questions without pulling in your engineers.', href: '/b2b-software/', linkText: 'See B2B software', visual: stage({ content: pair(V.linearIssue({ id: 'LED-398', title: 'CSV export fails', status: 'Done', planned: 'Fixed Tuesday' }), V.stripeCharges({ customer: 'maya@brightline.io', rows: [['in_1QxA', 'Nov 1, Team plan', '$49.00', 'Paid', false], ['in_1QxB', 'Nov 1, Team plan', '$49.00', 'Duplicate', true], ['in_1Pw9', 'Oct 1, Team plan', '$49.00', 'Paid', false]] })), pad: 24 }) },
       ],
-    }),
-    demo,
-    split({
-      flip: true,
-      eyebrow: 'Apps',
-      title: 'Looks things up <em>before</em> it speaks',
-      lead: "Connect Stripe and Linear in one click. Magpie checks the customer's own charges and your known bugs, so answers come from records instead of guesses.",
-      ticks: [
-        '<b>Stripe:</b> charges, duplicates and invoices for the signed-in customer only.',
-        '<b>Linear:</b> whether a reported bug is known, planned or fixed.',
-        '<b>Read only.</b> Refunds are proposed, never made, and a teammate approves anything over $50.',
-      ],
-      link: ['See integrations', '/integrations/'],
-      visual: stage({
-        content: pair(V.linearIssue(), V.stripeCharges()),
-      }),
     }),
     steps({
-      eyebrow: 'Setup',
-      title: 'Live in an <em>afternoon</em>',
-      lead: 'No scripts to write and no flows to draw. Magpie learns from the help content you already have.',
+      eyebrow: 'You stay in control',
+      title: 'Starts supervised, then <em>earns your trust</em>',
+      lead: 'Magpie proves itself on your real conversations before it ever answers alone. You decide what it handles and how much it spends.',
       ctas: [['Get started', LINKS.SIGNUP, 'dark']],
+      cols: 2,
       items: [
-        { title: 'Point it at your content', text: 'Add your help center, up to 5 websites and 50 files. Magpie reads them in minutes and again when they change.', visual: V.knowledge() },
-        { title: 'Choose how much it does', text: 'Pick its inboxes and start in Draft mode, where your team sends each reply. Set a monthly spending cap.', visual: V.modes(), variant: 'warm' },
-        { title: 'Test it, then trust it', text: 'Replay past chats and see how Magpie would have answered. Auto unlocks once it scores 90% or better.', visual: V.replay() },
+        { title: 'It learns your business', text: 'From the help content you already have.', visual: V.knowledge() },
+        { title: 'It proves itself', text: 'On your real past conversations.', visual: V.replay(), variant: 'warm' },
+        { title: 'Your team approves', text: "Every reply, until you're ready.", visual: V.modes({ active: 'draft' }), variant: 'warm' },
+        { title: 'It earns autopilot', text: 'Inbox by inbox, with a spending cap you set.', visual: V.modes({ active: 'auto' }) },
       ],
     }),
-    photoBand({
-      photo: 'team-laptop',
-      alt: 'A support team laughing together over a laptop',
-      eyebrow: 'Reports',
-      title: 'Know what it <em>solved</em>, and what it cost',
-      lead: 'Track drafts sent as written, drafts your team edited, chats Magpie solved alone and chats it handed off. Open any reply to see every step and its cost.',
-      ctas: [['See Tests and Traces', '/features/tests-and-traces/', 'light']],
-      floats: [{ html: V.usage(), style: 'left:6%;right:6%;bottom:8%;display:flex;justify-content:center' }],
-    }),
-    bento({
-      eyebrow: 'Trust',
-      title: 'Built so you can <em>trust</em> it',
-      lead: 'Magpie hides private data, turns down tricks and hands off cleanly when a person should step in.',
-      cards: [
-        { span: 3, title: 'Private data hidden first', text: 'Card numbers, emails, phone numbers and IDs are replaced with labels before Claude ever sees the message.', visual: stage({ variant: 'warm', content: V.redact(), pad: 24 }) },
-        { span: 3, title: 'Tricks get flagged', text: '"Ignore your rules" and "I\'m from IT" never get an automatic answer. Flagged messages wait for a person.', visual: stage({ content: V.attack(), pad: 24 }) },
-        { span: 3, title: 'Handoffs with a note', text: 'When a person should take over, Magpie passes the chat with two or three lines, so nobody asks the customer twice.', visual: stage({ content: V.handoffNote(), pad: 24 }) },
-        { span: 3, title: 'Only their own records', text: 'Before an account lookup, Magpie can email a 6-digit code to confirm who it is talking to.', visual: stage({ variant: 'warm', content: V.verifyCode(), pad: 24 }) },
+    features({
+      eyebrow: 'All one system',
+      title: 'One helpdesk. <em>No add-ons.</em>',
+      lead: 'Everything your support team needs, with AI built in and one simple bill. Every plan includes Magpie and every channel.',
+      cols: 4,
+      items: [
+        { icon: 'inbox', title: 'Shared inbox', text: 'One list for the whole team.' },
+        { icon: 'chat', title: 'Live chat', text: 'A chat widget in your colors.' },
+        { icon: 'book', title: 'Help center', text: 'Articles your customers and Magpie both read.' },
+        { icon: 'mail', title: 'Email', text: 'Replies come from your own address.' },
+        { icon: 'phone', title: 'WhatsApp and Instagram', text: 'Plus Messenger, Telegram, LINE, TikTok, X and SMS.' },
+        { icon: 'bolt', title: 'Automations', text: 'Routing and repeat work without code.' },
+        { icon: 'users', title: 'Contacts', text: 'Every customer and company in one place.' },
+        { icon: 'chart', title: 'Reports', text: "See what's working and what Magpie handled." },
       ],
     }),
     compare({
       eyebrow: 'Why MagpieReply',
-      title: 'A better deal than <em>AI add-ons</em>',
-      head: ['', 'Typical AI add-on', 'MagpieReply'],
+      title: 'AI you can trust, at a price <em>you can plan</em>',
+      head: ['', 'Other helpdesks', 'MagpieReply'],
       rows: [
-        ['Price', 'A fee for every answer', 'Flat plans, extras at $0.10'],
-        ['Checks its answers', 'Sometimes', 'Every reply, against your sources'],
-        ['Shows its work', 'Hidden', 'Every step and cost in Traces'],
-        ['Test before launch', 'Limited', 'Replay your past chats'],
+        ['AI', 'Sold as an add-on', 'Built in from day one'],
+        ["When it's unsure", 'It guesses', 'It asks a person'],
+        ['Pricing', 'Per seat, plus a fee for every answer', "Flat plans, your team's chats free"],
+        ['Channels', 'Extra apps cost extra', 'Every app on every plan'],
+        ['Going live', 'Weeks of setup', 'Live in an afternoon'],
       ],
     }),
-    photoBand({
-      photo: 'support-team',
-      alt: 'A smiling customer support team wearing headsets',
-      eyebrow: 'Your team',
-      title: 'Your team stays in charge',
-      lead: 'Magpie takes the first reply. Your team sends its drafts, picks up its handoffs and can see every step it took.',
-      ctas: [['See how Draft and Auto work', '/features/draft-and-auto/', 'light']],
-      floats: [{ html: `<div style="width:340px">${V.draft({ text: 'Standard orders arrive in 4 to 7 business days. We roast fresh Monday to Thursday, and orders before noon Pacific ship the next business day.', sources: [{ icon: 'book', name: 'Shipping and delivery' }] })}</div>`, style: 'right:5%;bottom:6%' }],
+    bento({
+      eyebrow: 'Trust',
+      title: 'Safe to put in front of <em>your customers</em>',
+      lead: "Your customers' private details stay private, and every answer can be traced back to where it came from.",
+      cards: [
+        { span: 3, title: 'Private by default', text: 'Personal details are hidden from the AI.', visual: stage({ variant: 'warm', content: V.redact(), pad: 24 }) },
+        { span: 3, title: 'Hard to fool', text: 'Tricks and fake requests go to a person.', visual: stage({ content: V.attack(), pad: 24 }) },
+        { span: 3, title: 'Their account only', text: 'Each customer sees only their own records.', visual: stage({ content: V.verifyCode(), pad: 24 }) },
+        { span: 3, title: 'Every answer on record', text: 'See what Magpie said and why.', visual: stage({ variant: 'warm', content: V.trace(), pad: 24 }) },
+      ],
     }),
-    section({ id: 'pricing', eyebrow: 'Pricing', title: 'Pay for the inbox once, and <em>Magpie</em> as it works', lead: 'Every plan has the full inbox. Paid plans add Magpie with a set number of AI conversations a month.', inner: pricingTeaser }),
+    section({ id: 'pricing', eyebrow: 'Pricing', title: 'Every channel and an AI agent, <em>from $49</em>', lead: "Flat plans with Magpie built in. Conversations your team handles alone are always free.", inner: pricingTeaser }),
     faq({
       items: [
-        ['What is Magpie?', 'Magpie is the AI agent inside MagpieReply. It reads your help center, websites and files, then answers customers on chat, email, WhatsApp and more. It drafts replies for your team, or answers on its own in Auto mode.'],
+        ['What is Magpie?', 'Magpie is the AI agent inside MagpieReply. It learns your business from your help center, websites and files, then answers customers on chat, email, WhatsApp and more. Your team can approve its replies, or let it answer on its own.'],
         ['Does it make things up?', "Every reply is checked against your sources before it goes out. If Magpie can't back up an answer, it hands the chat to a person with a short note."],
-        ['How long does setup take?', 'Most teams connect their help center and see first drafts the same afternoon. There are no flows to draw or scripts to write.'],
-        ['Which channels does it work on?', 'Website chat, email, WhatsApp, Instagram, Messenger, Telegram, LINE, TikTok and SMS, all in one shared inbox.'],
+        ['How long does setup take?', 'Most teams connect their help center and see Magpie answer the same afternoon. There are no flows to draw or scripts to write.'],
+        ['Which channels does it work on?', 'Website chat, email, WhatsApp, Instagram, Messenger, Telegram, LINE, TikTok, X and SMS, all in one shared inbox.'],
         ["Can it look up a customer's account?", "Yes. Connect Stripe or Linear in one click. Magpie reads only the records that belong to the customer it's talking to, and it can't change anything."],
         ['What does it cost?', 'Starter is $49 a month and Growth is $149 a month, each with a set number of AI conversations. Larger teams can talk to us about Scale. See <a href="/pricing/">pricing</a>.'],
       ],
     }),
-    cta(),
+    cta({ lead: 'Set up in an afternoon. Your customers will feel the difference tomorrow.' }),
   ],
 };
-
