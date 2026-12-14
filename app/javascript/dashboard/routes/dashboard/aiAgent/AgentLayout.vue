@@ -8,6 +8,8 @@ import Button from 'dashboard/components-next/button/Button.vue';
 import Spinner from 'dashboard/components-next/spinner/Spinner.vue';
 import AgentNav from './components/AgentNav.vue';
 import PublishBar from './components/PublishBar.vue';
+import TryPanel from './components/TryPanel.vue';
+import SidePanel from 'dashboard/components-next/side-panel/SidePanel.vue';
 
 const { t } = useI18n();
 const route = useRoute();
@@ -19,6 +21,7 @@ const needs = ref([]);
 // Goes up each time behavior is published, so the Behavior page reloads.
 const published = ref(0);
 const isPublishing = ref(false);
+const trySheet = ref(null);
 
 // The pages under the tab read whether Magpie is connected, and ask for fresh badges after a change.
 const loadNeeds = async () => {
@@ -86,14 +89,14 @@ onMounted(loadAgent);
 
 <template>
   <div
-    class="flex flex-col w-full h-full overflow-auto bg-n-surface-1 lg:flex-row"
+    class="flex flex-col w-full h-full overflow-auto bg-n-surface-1 lg:flex-row lg:overflow-hidden"
   >
     <aside
       class="shrink-0 px-4 pt-4 lg:w-52 lg:py-6 lg:border-e lg:border-n-weak"
     >
       <AgentNav :badges="badges" />
     </aside>
-    <main class="flex-1 min-w-0 px-4 py-6 lg:px-8">
+    <main class="flex-1 min-w-0 px-4 py-6 lg:px-8 lg:overflow-y-auto">
       <div v-if="isLoading" class="flex justify-center py-20">
         <Spinner />
       </div>
@@ -119,6 +122,16 @@ onMounted(loadAgent);
         />
       </section>
       <template v-else>
+        <div class="flex justify-end mb-4 xl:hidden">
+          <Button
+            :label="t('AI_AGENT.TRY.OPEN')"
+            icon="i-lucide-message-square-text"
+            variant="outline"
+            color="slate"
+            size="sm"
+            @click="trySheet.open()"
+          />
+        </div>
         <PublishBar
           :unpublished="badges.behavior > 0"
           :failing-tests="badges.tests"
@@ -128,5 +141,14 @@ onMounted(loadAgent);
         <router-view />
       </template>
     </main>
+    <aside
+      v-if="agent?.available && agent.connected"
+      class="hidden xl:flex w-80 shrink-0 border-s border-n-weak"
+    >
+      <TryPanel class="w-full" />
+    </aside>
+    <SidePanel ref="trySheet" :title="t('AI_AGENT.TRY.TITLE')" width="md">
+      <TryPanel class="-mx-6 -my-5" />
+    </SidePanel>
   </div>
 </template>

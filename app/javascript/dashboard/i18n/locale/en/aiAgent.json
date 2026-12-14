@@ -180,6 +180,24 @@
         "REMOVE": "Remove \"{rule}\"",
         "FULL": "You can have up to {max} rules."
       }
+    },
+    "TRY": {
+      "TITLE": "Try Magpie",
+      "OPEN": "Try Magpie",
+      "START_OVER": "Start over",
+      "CHAT_AS": "Chat as",
+      "SIGNED_IN": "A signed-in customer",
+      "EMAIL": "Customer's email",
+      "VISITOR": "A new visitor",
+      "USE_DRAFT": "Include my unpublished changes",
+      "EMPTY": "Ask like a customer would. Nothing you try here reaches a customer, Stripe or Linear.",
+      "STEPS": "What Magpie did",
+      "SOURCES": "Sources",
+      "HANDOFF": "Magpie would hand this chat to a person.",
+      "THINKING": "Magpie is writing…",
+      "MESSAGE": "Ask like a customer would",
+      "SEND": "Send",
+      "ERROR": "Magpie couldn't answer. Try again."
     }
   }
 }
