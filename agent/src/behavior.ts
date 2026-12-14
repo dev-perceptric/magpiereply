@@ -39,6 +39,12 @@ export async function getBehavior(db: Db, teamId: number, state: BehaviorState):
 }
 
 // Saves the draft only if nobody else saved it since this admin loaded it; otherwise answers 'stale'.
+// The behavior as the brain reads it on every turn: a customer's turn, a replay test or a preview.
+export async function behaviorForBrain(db: Db, teamId: number, state: BehaviorState) {
+  const behavior = await getBehavior(db, teamId, state);
+  return { name: behavior.name, tone: behavior.tone, instructions: behavior.instructions, handoff_rules: behavior.handoffRules };
+}
+
 export async function saveDraft(
   db: Db,
   teamId: number,

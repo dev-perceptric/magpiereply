@@ -1,5 +1,5 @@
 <script setup>
-import { computed, inject, onMounted, ref, watch } from 'vue';
+import { computed, inject, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useDebounceFn } from '@vueuse/core';
 import aiAgentAPI from 'dashboard/api/aiAgent';
@@ -23,7 +23,7 @@ const PRESET_KEYS = [
 ];
 
 const { t, locale } = useI18n();
-const { reloadNeeds, published } = inject('aiAgent');
+const { reloadNeeds, published, onBeforePublish } = inject('aiAgent');
 
 const presets = computed(() =>
   PRESET_KEYS.map(key => t(`AI_AGENT.BEHAVIOR.HANDOFF.PRESETS.${key}`))
@@ -84,9 +84,10 @@ const load = async () => {
   }
 };
 
-const save = async () => {
+// Sends the form if it differs from what the server has. Answers whether the server now has the form.
+const saveOnce = async () => {
   const sending = JSON.stringify(form.value);
-  if (sending === savedCopy) return;
+  if (sending === savedCopy) return true;
   isSaving.value = true;
   try {
     const { data } = await aiAgentAPI.updateBehavior({
@@ -98,12 +99,21 @@ const save = async () => {
     live.value = data.live;
     error.value = '';
     reloadNeeds();
+    return true;
   } catch (failure) {
     error.value =
       failure?.response?.data?.error || t('AI_AGENT.BEHAVIOR.ERROR');
+    return false;
   } finally {
     isSaving.value = false;
   }
+};
+
+// One save at a time: a save asked for while another is running waits for it, so it sends the newest version.
+let saving = Promise.resolve(true);
+const save = () => {
+  saving = saving.then(saveOnce);
+  return saving;
 };
 
 const saveSoon = useDebounceFn(save, SAVE_DELAY_MS);
@@ -132,9 +142,25 @@ const removeRule = rule => {
   setRule(rule, false);
 };
 
-// Publishing happens in the layout's bar; reload so the Changed tags clear.
-watch(published, load);
-onMounted(load);
+// Publishing happens in the layout's bar. It saves any edit still waiting first, and stops if that save fails.
+// Afterwards only the live copy is fetched again, so the Changed tags clear and the form keeps what was typed.
+const refreshLive = async () => {
+  try {
+    const { data } = await aiAgentAPI.behavior();
+    live.value = data.live;
+  } catch (failure) {
+    error.value =
+      failure?.response?.data?.error || t('AI_AGENT.BEHAVIOR.ERROR');
+  }
+};
+watch(published, refreshLive);
+
+let stopFlushing = () => {};
+onMounted(() => {
+  stopFlushing = onBeforePublish(save);
+  load();
+});
+onBeforeUnmount(() => stopFlushing());
 </script>
 
 <template>

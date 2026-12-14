@@ -14,7 +14,7 @@ import {
   upsertTeam,
 } from './repo.js';
 import { evalCases, listEvalRuns, startReplay } from './jobs/replay.js';
-import { autoGate, getFlag, listRuns, runSteps, setMonthlyCap, summaryFor } from './trust.js';
+import { autoGate, getFlag, listRuns, monthSpend, runSteps, setMonthlyCap, summaryFor } from './trust.js';
 import {
   getBehavior,
   MAX_HANDOFF_RULE,
@@ -29,7 +29,7 @@ import {
 import { AppError, connectionsForTurn, disconnect, isProvider, listConnections, startConnect, type AppsDeps } from './apps.js';
 import type { BrainClient } from './brain.js';
 import { overviewFor } from './overview.js';
-import { PREVIEW_LIMIT_MESSAGE, PREVIEWS_PER_HOUR, previewsThisHour, runPreview } from './preview.js';
+import { PREVIEW_LIMIT_MESSAGE, reservePreview, runPreview } from './preview.js';
 import {
   addFile,
   addWebsite,
@@ -278,10 +278,15 @@ export function createInternalRoutes(deps: InternalDeps): Hono {
     if (!deps.brain) return c.json({ error: 'Magpie is not set up on this server.' }, 503);
     const state = await getAccountState(deps.db, accountId.data);
     if (!state) return c.json({ error: 'not connected' }, 409);
-    if ((await previewsThisHour(deps.db, state.teamId)) >= PREVIEWS_PER_HOUR) return c.json({ error: PREVIEW_LIMIT_MESSAGE }, 429);
+    const team = await findTeam(deps.db, state.teamId);
+    if (team && (await monthSpend(deps.db, team.id)) >= team.monthlyCapUsd) {
+      return c.json({ error: `Magpie reached this month's spending limit of $${team.monthlyCapUsd}. Raise the limit to keep trying it out.` }, 429);
+    }
+    const usageId = await reservePreview(deps.db, state.teamId);
+    if (usageId === null) return c.json({ error: PREVIEW_LIMIT_MESSAGE }, 429);
     const connections = deps.apps ? await connectionsForTurn(appsDeps(), state.teamId) : [];
     return c.json(
-      await runPreview(deps.db, deps.brain, state.teamId, {
+      await runPreview(deps.db, deps.brain, state.teamId, usageId, {
         messages: body.data.messages,
         customer: body.data.customer,
         useDraft: body.data.use_draft,

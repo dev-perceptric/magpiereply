@@ -25,13 +25,21 @@ const mountPage = async () => {
     data: { draft, live, unpublished: false },
   });
   const reloadNeeds = vi.fn();
+  const published = ref(0);
+  const flushers = [];
+  const onBeforePublish = flush => {
+    flushers.push(flush);
+    return () => flushers.splice(flushers.indexOf(flush), 1);
+  };
   const wrapper = mount(Behavior, {
     global: {
-      provide: { aiAgent: { reloadNeeds, published: ref(0) } },
+      provide: {
+        aiAgent: { reloadNeeds, published, onBeforePublish },
+      },
     },
   });
   await flushPromises();
-  return { wrapper, reloadNeeds };
+  return { wrapper, reloadNeeds, published, flushers };
 };
 
 describe('Behavior page', () => {
@@ -112,5 +120,79 @@ describe('Behavior page', () => {
     expect(wrapper.find('[role="alert"]').text()).toContain(
       'Someone else changed this. Reload to see their changes.'
     );
+  });
+
+  it('waits for a save in flight, then saves the next edit with its new version', async () => {
+    aiAgentAPI.updateBehavior.mockReset();
+    let finishFirst;
+    aiAgentAPI.updateBehavior
+      .mockImplementationOnce(
+        () =>
+          new Promise(resolve => {
+            finishFirst = resolve;
+          })
+      )
+      .mockResolvedValueOnce({
+        data: {
+          draft: { ...draft, updated_at: 'third' },
+          live,
+          unpublished: true,
+        },
+      });
+    const { wrapper } = await mountPage();
+    await wrapper.find('textarea').setValue('One.');
+    vi.advanceTimersByTime(SAVE_DELAY_MS);
+    await flushPromises();
+    await wrapper.find('textarea').setValue('One. Two.');
+    vi.advanceTimersByTime(SAVE_DELAY_MS);
+    await flushPromises();
+    expect(aiAgentAPI.updateBehavior).toHaveBeenCalledTimes(1);
+    finishFirst({
+      data: {
+        draft: { ...draft, updated_at: 'second' },
+        live,
+        unpublished: true,
+      },
+    });
+    await flushPromises();
+    expect(aiAgentAPI.updateBehavior).toHaveBeenCalledTimes(2);
+    expect(aiAgentAPI.updateBehavior.mock.calls[1][0]).toMatchObject({
+      instructions: 'One. Two.',
+      updatedAt: 'second',
+    });
+  });
+
+  it('saves pending edits before a publish and keeps them after it', async () => {
+    aiAgentAPI.updateBehavior.mockReset();
+    aiAgentAPI.updateBehavior.mockResolvedValue({
+      data: {
+        draft: { ...draft, instructions: 'Say we.', updated_at: 'next' },
+        live,
+        unpublished: true,
+      },
+    });
+    const { wrapper, published, flushers } = await mountPage();
+    await wrapper.find('textarea').setValue('Say we.');
+    expect(flushers).toHaveLength(1);
+    const ok = await flushers[0]();
+    expect(ok).toBe(true);
+    expect(aiAgentAPI.updateBehavior).toHaveBeenCalledTimes(1);
+    published.value += 1;
+    await flushPromises();
+    expect(wrapper.find('textarea').element.value).toBe('Say we.');
+  });
+
+  it('tells the publish to stop when the pending save fails', async () => {
+    aiAgentAPI.updateBehavior.mockReset();
+    aiAgentAPI.updateBehavior.mockRejectedValue({
+      response: {
+        data: {
+          error: 'Someone else changed this. Reload to see their changes.',
+        },
+      },
+    });
+    const { wrapper, flushers } = await mountPage();
+    await wrapper.find('textarea').setValue('Say we.');
+    expect(await flushers[0]()).toBe(false);
   });
 });

@@ -116,4 +116,35 @@ describe('TryPanel', () => {
     expect(wrapper.text()).toContain('Start over');
     expect(wrapper.find('section').attributes('aria-label')).toBe('Try Magpie');
   });
+
+  it('keeps a long chat going by sending only the latest 20 messages', async () => {
+    const EXCHANGES = 12;
+    const MAX_MESSAGES = 20;
+    aiAgentAPI.preview.mockResolvedValue(answer('Sure.'));
+    const wrapper = mount(TryPanel);
+    for (let turn = 1; turn <= EXCHANGES; turn += 1) {
+      // eslint-disable-next-line no-await-in-loop
+      await send(wrapper, `Question ${turn}`);
+    }
+    const sent = aiAgentAPI.preview.mock.calls.at(-1)[0].messages;
+    expect(sent.length).toBeLessThanOrEqual(MAX_MESSAGES);
+    expect(sent[0].role).toBe('customer');
+    expect(sent.at(-1)).toEqual({
+      role: 'customer',
+      content: `Question ${EXCHANGES}`,
+    });
+  });
+
+  it('leaves out an empty reply so later messages still send', async () => {
+    aiAgentAPI.preview
+      .mockResolvedValueOnce(answer(''))
+      .mockResolvedValueOnce(answer('Hi.'));
+    const wrapper = mount(TryPanel);
+    await send(wrapper, 'Hello');
+    await send(wrapper, 'Anyone there?');
+    expect(aiAgentAPI.preview.mock.calls[1][0].messages).toEqual([
+      { role: 'customer', content: 'Hello' },
+      { role: 'customer', content: 'Anyone there?' },
+    ]);
+  });
 });

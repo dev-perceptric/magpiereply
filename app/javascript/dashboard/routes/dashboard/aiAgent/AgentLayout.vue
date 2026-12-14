@@ -46,11 +46,19 @@ const loadAgent = async () => {
   await loadNeeds();
 };
 
+// Pages with edits still waiting to save (Behavior) register here, so a publish saves them first.
+const beforePublish = new Set();
+const onBeforePublish = flush => {
+  beforePublish.add(flush);
+  return () => beforePublish.delete(flush);
+};
+
 provide('aiAgent', {
   agent,
   reload: loadAgent,
   reloadNeeds: loadNeeds,
   published,
+  onBeforePublish,
 });
 
 const countOf = kinds =>
@@ -64,6 +72,8 @@ const badges = computed(() => ({
 const publish = async () => {
   isPublishing.value = true;
   try {
+    const saved = await Promise.all([...beforePublish].map(flush => flush()));
+    if (saved.includes(false)) return;
     await aiAgentAPI.publishBehavior();
     published.value += 1;
     useAlert(t('AI_AGENT.PUBLISH.PUBLISHED'));

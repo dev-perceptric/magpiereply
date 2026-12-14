@@ -28,6 +28,18 @@ const customer = () =>
     ? { email: email.value.trim(), verified: true }
     : { verified: false };
 
+// The preview API takes at most this many messages, so a long chat sends only its latest part.
+const MAX_MESSAGES = 20;
+
+const chatForPreview = () => {
+  const recent = turns.value
+    .filter(turn => turn.content.trim())
+    .map(({ role, content }) => ({ role, content }))
+    .slice(-MAX_MESSAGES);
+  const firstCustomer = recent.findIndex(turn => turn.role === 'customer');
+  return recent.slice(firstCustomer);
+};
+
 const scrollDown = async () => {
   await nextTick();
   thread.value?.scrollTo?.({ top: thread.value.scrollHeight });
@@ -45,7 +57,7 @@ const send = async () => {
   scrollDown();
   try {
     const { data } = await aiAgentAPI.preview({
-      messages: turns.value.map(({ role, content }) => ({ role, content })),
+      messages: chatForPreview(),
       customer: customer(),
       useDraft: useDraft.value,
     });

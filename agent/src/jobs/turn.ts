@@ -16,7 +16,7 @@ import {
   type InboxMode,
   type Team,
 } from '../repo.js';
-import { getBehavior } from '../behavior.js';
+import { behaviorForBrain } from '../behavior.js';
 import type { TurnJob } from '../queue.js';
 import { addRunCost, countAutoReply, getFlag, MAX_AUTO_REPLIES, monthSpend } from '../trust.js';
 import { connectionsForTurn, type AppsDeps } from '../apps.js';
@@ -141,10 +141,10 @@ async function answerWithBrain(
   const verification = await checkCode(deps.db, team.id, conversationId, fresh.map(message => message.content ?? ''));
   const verify = await verificationState(deps.db, team.id, conversationId);
   const customer = verify.verifiedEmail ? { ...customerOf(conversation), email: verify.verifiedEmail, verified: true } : customerOf(conversation);
-  const live = await getBehavior(deps.db, team.id, 'live');
+  const behavior = await behaviorForBrain(deps.db, team.id, 'live');
   const brainStart = Date.now();
   const result = await brain.runTurn({
-    behavior: { name: live.name, tone: live.tone, instructions: live.instructions, handoff_rules: live.handoffRules },
+    behavior,
     team_id: String(team.id),
     customer,
     history: historyOf(messages),
