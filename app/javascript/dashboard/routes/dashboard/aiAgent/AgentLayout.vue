@@ -3,9 +3,11 @@ import { computed, onMounted, provide, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useRoute, useRouter } from 'vue-router';
 import aiAgentAPI from 'dashboard/api/aiAgent';
+import { useAlert } from 'dashboard/composables';
 import Button from 'dashboard/components-next/button/Button.vue';
 import Spinner from 'dashboard/components-next/spinner/Spinner.vue';
 import AgentNav from './components/AgentNav.vue';
+import PublishBar from './components/PublishBar.vue';
 
 const { t } = useI18n();
 const route = useRoute();
@@ -14,6 +16,9 @@ const router = useRouter();
 const isLoading = ref(true);
 const agent = ref(null);
 const needs = ref([]);
+// Goes up each time behavior is published, so the Behavior page reloads.
+const published = ref(0);
+const isPublishing = ref(false);
 
 // The pages under the tab read whether Magpie is connected, and ask for fresh badges after a change.
 const loadNeeds = async () => {
@@ -38,7 +43,12 @@ const loadAgent = async () => {
   await loadNeeds();
 };
 
-provide('aiAgent', { agent, reload: loadAgent, reloadNeeds: loadNeeds });
+provide('aiAgent', {
+  agent,
+  reload: loadAgent,
+  reloadNeeds: loadNeeds,
+  published,
+});
 
 const countOf = kinds =>
   needs.value.filter(need => kinds.includes(need.kind)).length;
@@ -47,6 +57,20 @@ const badges = computed(() => ({
   behavior: countOf(['unpublished']),
   tests: countOf(['test_failing']),
 }));
+
+const publish = async () => {
+  isPublishing.value = true;
+  try {
+    await aiAgentAPI.publishBehavior();
+    published.value += 1;
+    useAlert(t('AI_AGENT.PUBLISH.PUBLISHED'));
+    await loadNeeds();
+  } catch (error) {
+    useAlert(error?.response?.data?.error || t('AI_AGENT.PUBLISH.ERROR'));
+  } finally {
+    isPublishing.value = false;
+  }
+};
 
 // Until a channel is on, every page but Channels points there.
 const needsSetup = computed(
@@ -94,7 +118,15 @@ onMounted(loadAgent);
           @click="router.push({ name: 'ai_agent_channels' })"
         />
       </section>
-      <router-view v-else />
+      <template v-else>
+        <PublishBar
+          :unpublished="badges.behavior > 0"
+          :failing-tests="badges.tests"
+          :is-publishing="isPublishing"
+          @publish="publish"
+        />
+        <router-view />
+      </template>
     </main>
   </div>
 </template>

@@ -1,6 +1,7 @@
 import { frontendURL } from '../../../helper/URLHelper';
 import AgentLayout from './AgentLayout.vue';
 import Knowledge from './pages/Knowledge.vue';
+import Behavior from './pages/Behavior.vue';
 import Tests from './pages/Tests.vue';
 import Traces from './pages/Traces.vue';
 
@@ -22,6 +23,12 @@ export const routes = [
         path: 'knowledge',
         name: 'ai_agent_knowledge',
         component: Knowledge,
+        meta,
+      },
+      {
+        path: 'behavior',
+        name: 'ai_agent_behavior',
+        component: Behavior,
         meta,
       },
       { path: 'tests', name: 'ai_agent_tests', component: Tests, meta },

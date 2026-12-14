@@ -135,6 +135,51 @@
       "TITLE": "Tests",
       "DESCRIPTION": "Replay past conversations to see how Magpie would have answered before you let it reply on its own.",
       "SEE_TRACES": "See traces"
+    },
+    "PUBLISH": {
+      "UNPUBLISHED": "Your behavior changes aren't live yet.",
+      "FAILING": "{count} test is failing. | {count} tests are failing.",
+      "ACTION": "Publish",
+      "ANYWAY": "Publish anyway",
+      "PUBLISHED": "Published. Customers get the new behavior from their next message.",
+      "ERROR": "Couldn't publish. Try again."
+    },
+    "BEHAVIOR": {
+      "TITLE": "Behavior",
+      "DESCRIPTION": "How Magpie sounds, what it must always do, and when it hands the chat to a person. Changes save as a draft and reach customers when you publish them.",
+      "SAVING": "Saving…",
+      "CHANGED": "Changed",
+      "ERROR": "Couldn't save your changes. Try again.",
+      "RELOAD": "Reload",
+      "NAME": {
+        "LABEL": "Name customers see"
+      },
+      "TONE": {
+        "LABEL": "Tone",
+        "WARM": "Warm",
+        "NEUTRAL": "Neutral",
+        "FORMAL": "Formal"
+      },
+      "INSTRUCTIONS": {
+        "LABEL": "Instructions",
+        "HELP": "Write it like you'd brief a new teammate. Magpie follows these in every chat, unless they break its safety rules.",
+        "PLACEHOLDER": "Keep replies under 4 sentences.",
+        "COUNT": "{count} / {max}"
+      },
+      "HANDOFF": {
+        "TITLE": "Hand off to a person when",
+        "PRESETS": {
+          "ASKS_FOR_PERSON": "The customer asks for a person",
+          "UPSET": "The customer seems upset after two replies",
+          "BIG_REFUND": "A refund is over $50",
+          "NOT_SURE": "Magpie isn't sure of the answer",
+          "LEGAL": "The chat mentions a lawyer, chargeback or the police"
+        },
+        "NEW_PLACEHOLDER": "Add your own rule",
+        "ADD": "Add",
+        "REMOVE": "Remove \"{rule}\"",
+        "FULL": "You can have up to {max} rules."
+      }
     }
   }
 }
