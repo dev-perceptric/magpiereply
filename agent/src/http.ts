@@ -128,7 +128,7 @@ export function createHttpApp(deps: HttpDeps): Hono {
         async (provider: Provider, token: string) => (await listTools(PROVIDERS[provider].mcpUrl, token, appsDeps.fetch)).length,
       );
       if (outcome.accountId === null) return c.text(outcome.message, 400);
-      const back = new URL(`/app/accounts/${outcome.accountId}/settings/ai-agent`, deps.apps!.publicAppUrl);
+      const back = new URL(`/app/accounts/${outcome.accountId}/ai-agent/knowledge`, deps.apps!.publicAppUrl);
       back.search = new URLSearchParams({ app: outcome.provider ?? '', result: outcome.ok ? 'connected' : 'failed', message: outcome.message }).toString();
       return c.redirect(back.toString());
     });

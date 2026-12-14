@@ -2,7 +2,7 @@ import { flushPromises, mount } from '@vue/test-utils';
 import aiAgentAPI from 'dashboard/api/aiAgent';
 import UsageSummary from '../components/UsageSummary.vue';
 import ReplayTests from '../components/ReplayTests.vue';
-import Traces from '../Traces.vue';
+import Traces from '../pages/Traces.vue';
 
 vi.mock('vue-router', async importOriginal => ({
   ...(await importOriginal()),

@@ -1,7 +1,7 @@
 /* global axios */
 import ApiClient from './ApiClient';
 
-// Settings → AI agent: Magpie AI's on/off switch and inboxes for the account.
+// The AI Agent tab: Magpie's knowledge, behavior, tests, channels and how it's doing.
 class AiAgentAPI extends ApiClient {
   constructor() {
     super('ai_agent', { accountScoped: true });
@@ -75,6 +75,41 @@ class AiAgentAPI extends ApiClient {
 
   removeSource(id) {
     return axios.delete(`${this.url}/sources/${id}`);
+  }
+
+  behavior() {
+    return axios.get(`${this.url}/behavior`);
+  }
+
+  // updatedAt is the draft's updated_at as it was loaded, so a save never overwrites someone else's.
+  updateBehavior({ name, tone, instructions, handoffRules, updatedAt }) {
+    return axios.put(`${this.url}/behavior`, {
+      name,
+      tone,
+      instructions,
+      handoff_rules: handoffRules,
+      updated_at: updatedAt,
+    });
+  }
+
+  publishBehavior() {
+    return axios.post(`${this.url}/behavior/publish`);
+  }
+
+  updateInboxMode(inboxId, mode) {
+    return axios.put(`${this.url}/inboxes/${inboxId}`, { mode });
+  }
+
+  preview({ messages, customer, useDraft }) {
+    return axios.post(`${this.url}/preview`, {
+      messages,
+      customer,
+      use_draft: useDraft,
+    });
+  }
+
+  overview() {
+    return axios.get(`${this.url}/overview`);
   }
 }
 

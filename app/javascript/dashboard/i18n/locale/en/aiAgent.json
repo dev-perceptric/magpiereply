@@ -1,17 +1,6 @@
 {
   "AI_AGENT_SETTINGS": {
-    "HEADER": "AI agent",
-    "DESCRIPTION": "Magpie AI reads each new customer message and writes a draft reply in the Magpie side panel. A teammate checks it and sends it.",
     "LOADING": "Loading Magpie AI",
-    "UNAVAILABLE": "Magpie AI isn't set up on this installation yet.",
-    "TOGGLE": {
-      "HEADER": "Magpie AI",
-      "DESCRIPTION": "Write a draft for every new customer message in the inboxes below."
-    },
-    "INBOXES": {
-      "HEADER": "Inboxes",
-      "EMPTY": "Add an inbox first."
-    },
     "MODE": {
       "HEADER": "Mode",
       "DRAFT": "Draft",
@@ -21,9 +10,6 @@
       "LOCKED": "Locked",
       "PAUSED": "Auto is paused for every team right now. Magpie writes drafts until it's back."
     },
-    "SAVE": "Save",
-    "SAVED": "Saved.",
-    "ERROR": "Couldn't save. Try again.",
     "KNOWLEDGE": {
       "HEADER": "Knowledge",
       "DESCRIPTION": "Magpie answers from your published help center articles, plus the websites and files you add here.",
@@ -117,6 +103,38 @@
         "shopify": "The customer's orders and tracking."
       },
       "ERROR": "Something went wrong. Try again."
+    }
+  },
+  "AI_AGENT": {
+    "NAV": {
+      "LABEL": "AI Agent pages",
+      "OVERVIEW": "Overview",
+      "KNOWLEDGE": "Knowledge",
+      "BEHAVIOR": "Behavior",
+      "TESTS": "Tests",
+      "CHANNELS": "Channels",
+      "PERFORMANCE": "Performance",
+      "BADGES": {
+        "KNOWLEDGE": "{count} source needs attention | {count} sources need attention",
+        "BEHAVIOR": "{count} unpublished change | {count} unpublished changes",
+        "TESTS": "{count} failing test | {count} failing tests"
+      }
+    },
+    "LAYOUT": {
+      "UNAVAILABLE": "Magpie isn't set up on this MagpieReply server yet.",
+      "SETUP_TITLE": "Magpie isn't on for any channel yet",
+      "SETUP_BODY": "Pick the channels Magpie should help with. You can start with drafts that a person checks before they're sent.",
+      "SETUP_ACTION": "Choose channels"
+    },
+    "KNOWLEDGE": {
+      "TITLE": "Knowledge",
+      "DESCRIPTION": "What Magpie reads before it answers: your help center, websites, files and the apps it can look things up in.",
+      "APPS_TITLE": "Connected apps"
+    },
+    "TESTS": {
+      "TITLE": "Tests",
+      "DESCRIPTION": "Replay past conversations to see how Magpie would have answered before you let it reply on its own.",
+      "SEE_TRACES": "See traces"
     }
   }
 }
