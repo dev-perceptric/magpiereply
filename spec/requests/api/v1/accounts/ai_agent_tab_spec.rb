@@ -73,13 +73,52 @@ RSpec.describe 'AI Agent tab API', type: :request do
   end
 
   describe 'channel modes' do
-    it "sets one inbox's mode" do
-      answer = { inbox_id: inbox.id, mode: 'draft' }
-      stub = stub_request(:put, "#{internal}/inboxes/#{inbox.id}").with(body: { mode: 'draft' }.to_json)
-                                                                  .to_return(status: 200, headers: json, body: answer.to_json)
+    let(:bot) { create(:agent_bot, account: account, name: 'Magpie AI') }
+    let(:connected) { true }
+    let!(:connect) do
+      stub_request(:post, "#{internal}/connect")
+        .to_return(status: 200, headers: json,
+                   body: { hook_url: 'https://agent.example.com/hooks/chatwoot/h', panel_url: 'https://agent.example.com/panel/p' }.to_json)
+    end
+
+    before do
+      stub_request(:get, internal)
+        .to_return(status: 200, headers: json, body: { connected: connected, mode: 'draft', inbox_ids: [], inboxes: [] }.to_json)
+    end
+
+    def stub_mode(mode)
+      answer = { inbox_id: inbox.id, mode: mode }
+      stub_request(:put, "#{internal}/inboxes/#{inbox.id}")
+        .with(body: { mode: mode }.to_json)
+        .to_return(status: 200, headers: json, body: answer.to_json)
+    end
+
+    it "sets one inbox's mode and attaches Magpie's bot to it" do
+      bot
+      stub = stub_mode('draft')
       call(:put, "/inboxes/#{inbox.id}", params: { mode: 'draft' })
       expect(stub).to have_been_requested
       expect(response.parsed_body).to eq('inbox_id' => inbox.id, 'mode' => 'draft')
+      expect(inbox.reload.agent_bot).to eq(bot)
+      expect(connect).not_to have_been_requested
+    end
+
+    it 'takes the bot off the inbox when it is set to off' do
+      create(:agent_bot_inbox, inbox: inbox, agent_bot: bot)
+      stub_mode('off')
+      call(:put, "/inboxes/#{inbox.id}", params: { mode: 'off' })
+      expect(inbox.reload.agent_bot).to be_nil
+    end
+
+    context 'when Magpie was never turned on' do
+      let(:connected) { false }
+
+      it 'connects the account first' do
+        stub_mode('draft')
+        call(:put, "/inboxes/#{inbox.id}", params: { mode: 'draft' })
+        expect(connect).to have_been_requested
+        expect(inbox.reload.agent_bot.name).to eq('Magpie AI')
+      end
     end
 
     it "answers 404 for another account's inbox" do
