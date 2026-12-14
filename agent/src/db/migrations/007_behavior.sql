@@ -13,3 +13,14 @@ create table agent.behaviors (
 
 -- Each channel gets its own mode. The team's mode stays as the master switch: off silences every channel.
 alter table agent.inbox_settings add column mode text not null default 'draft' check (mode in ('off', 'draft', 'auto'));
+
+-- Spending that isn't a customer conversation: try-outs from the AI Agent tab. It counts toward the monthly cap,
+-- never toward what a team is billed, and also limits how many try-outs a team can run in an hour.
+create table agent.usage (
+  id bigserial primary key,
+  team_id bigint not null references agent.teams (id) on delete cascade,
+  kind text not null check (kind in ('preview')),
+  cost_usd numeric(12, 5) not null default 0,
+  created_at timestamptz not null default now()
+);
+create index usage_team_created on agent.usage (team_id, created_at);

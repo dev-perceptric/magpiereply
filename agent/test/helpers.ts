@@ -3,6 +3,8 @@ import { createDb, migrate, type Db } from '../src/db.js';
 import { encrypt, hashHookId, newHookId } from '../src/crypto.js';
 import { enableInbox, upsertTeam } from '../src/repo.js';
 import { TEST_DATABASE_URL } from './global-setup.js';
+import { createHttpApp } from '../src/http.js';
+import type { InternalDeps } from '../src/internal.js';
 
 export const ENCRYPTION_KEY = randomBytes(32).toString('base64');
 
@@ -50,3 +52,29 @@ export function customerMessageEvent(overrides: Record<string, unknown> = {}) {
     ...overrides,
   };
 }
+
+export const INTERNAL_KEY = 'internal-key-that-is-at-least-32-chars';
+
+// The HTTP app with only the internal routes' dependencies filled in.
+export function internalApp(db: Db, extra: Partial<InternalDeps> = {}) {
+  return createHttpApp({
+    db,
+    encryptionKey: ENCRYPTION_KEY,
+    enqueueTurn: async () => true,
+    healthCheck: async () => undefined,
+    internal: {
+      internalApiKey: INTERNAL_KEY,
+      publicUrl: 'https://agent.example.com',
+      enqueueRead: async () => undefined,
+      enqueueSync: async () => undefined,
+      enqueueReplay: async () => undefined,
+      ...extra,
+    },
+  });
+}
+
+export const internalCall = (method: string, body?: unknown) => ({
+  method,
+  headers: { authorization: `Bearer ${INTERNAL_KEY}`, 'content-type': 'application/json' },
+  body: body === undefined ? undefined : JSON.stringify(body),
+});

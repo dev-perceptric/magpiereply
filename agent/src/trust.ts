@@ -29,6 +29,7 @@ export async function monthSpend(db: Db, teamId: number): Promise<number> {
   const result = await db.query<{ total: string }>(
     `select coalesce((select sum(cost_usd) from agent.runs where team_id = $1 and started_at >= date_trunc('month', now())), 0)
           + coalesce((select sum(cost_usd) from agent.eval_runs where team_id = $1 and started_at >= date_trunc('month', now())), 0)
+          + coalesce((select sum(cost_usd) from agent.usage where team_id = $1 and created_at >= date_trunc('month', now())), 0)
           as total`,
     [teamId],
   );

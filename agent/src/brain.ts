@@ -48,7 +48,8 @@ export interface BrainTurnResult {
   masked_messages?: number;
   // The address Magpie offered to send a verification code to; the agent sends it with the reply.
   verification_email?: string | null;
-  tools: Array<{ name: string; arguments: Record<string, unknown> }>;
+  // In a preview, a tool that would have changed something says so, with what it would have done.
+  tools: Array<{ name: string; arguments: Record<string, unknown>; preview?: boolean; would?: Record<string, unknown> }>;
   proposals: BrainProposal[];
   handoff: { team: string; reason: string } | null;
   seconds: number;

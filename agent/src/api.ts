@@ -2,6 +2,7 @@ import { serve } from '@hono/node-server';
 import { loadConfig } from './config.js';
 import { createDb, migrate } from './db.js';
 import { createAppClient } from './chatwoot.js';
+import { createBrainClient } from './brain.js';
 import { createHttpApp } from './http.js';
 import { enqueueRead, enqueueReplay, enqueueSync, enqueueTurn, startQueue } from './queue.js';
 
@@ -25,6 +26,7 @@ const app = createHttpApp({
         enqueueSync: teamId => enqueueSync(boss, { teamId }),
         enqueueReplay: evalRunId => enqueueReplay(boss, { evalRunId }),
         apps: { publicUrl: config.PUBLIC_URL, env: process.env },
+        brain: config.BRAIN_URL && config.BRAIN_API_KEY ? createBrainClient(config.BRAIN_URL, config.BRAIN_API_KEY) : undefined,
       }
     : undefined,
   apps: { publicUrl: config.PUBLIC_URL, env: process.env, publicAppUrl: config.APP_PUBLIC_URL ?? config.APP_URL },

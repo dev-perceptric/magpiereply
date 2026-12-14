@@ -26,7 +26,10 @@ import {
   saveDraft,
   type Behavior,
 } from './behavior.js';
-import { AppError, disconnect, isProvider, listConnections, startConnect, type AppsDeps } from './apps.js';
+import { AppError, connectionsForTurn, disconnect, isProvider, listConnections, startConnect, type AppsDeps } from './apps.js';
+import type { BrainClient } from './brain.js';
+import { overviewFor } from './overview.js';
+import { PREVIEW_LIMIT_MESSAGE, PREVIEWS_PER_HOUR, previewsThisHour, runPreview } from './preview.js';
 import {
   addFile,
   addWebsite,
@@ -55,6 +58,8 @@ export interface InternalDeps {
   enqueueReplay: (evalRunId: number) => Promise<void>;
   // The team's apps (Stripe, Linear, HubSpot, Shopify); left out where they aren't needed.
   apps?: Omit<AppsDeps, 'db' | 'encryptionKey'>;
+  // For the AI Agent tab's try-outs; without it, previews answer 503.
+  brain?: BrainClient;
 }
 
 // What a file can be: the formats Docling reads, plus plain text and Markdown.
@@ -124,6 +129,17 @@ async function behaviorPair(db: Db, teamId: number) {
   const live = await getBehavior(db, teamId, 'live');
   return { draft: behaviorJson(draft), live: behaviorJson(live), unpublished: !sameBehavior(draft, live) };
 }
+
+const MAX_PREVIEW_MESSAGES = 20;
+const MAX_PREVIEW_MESSAGE = 4000;
+const PreviewBody = z.object({
+  messages: z
+    .array(z.object({ role: z.enum(['customer', 'magpie']), content: z.string().trim().min(1).max(MAX_PREVIEW_MESSAGE) }))
+    .min(1)
+    .max(MAX_PREVIEW_MESSAGES),
+  customer: z.object({ email: z.string().email().max(320).optional(), verified: z.boolean() }),
+  use_draft: z.boolean(),
+});
 
 const InboxModeBody = z.object({ mode: z.enum(['off', 'draft', 'auto']) });
 
@@ -253,6 +269,33 @@ export function createInternalRoutes(deps: InternalDeps): Hono {
     if (!state) return c.json({ error: 'not connected' }, 409);
     await publishBehavior(deps.db, state.teamId);
     return c.json(await behaviorPair(deps.db, state.teamId));
+  });
+
+  internal.post('/accounts/:accountId/preview', async c => {
+    const accountId = AccountId.safeParse(c.req.param('accountId'));
+    const body = PreviewBody.safeParse(await c.req.json().catch(() => null));
+    if (!accountId.success || !body.success) return c.json({ error: 'invalid request' }, 422);
+    if (!deps.brain) return c.json({ error: 'Magpie is not set up on this server.' }, 503);
+    const state = await getAccountState(deps.db, accountId.data);
+    if (!state) return c.json({ error: 'not connected' }, 409);
+    if ((await previewsThisHour(deps.db, state.teamId)) >= PREVIEWS_PER_HOUR) return c.json({ error: PREVIEW_LIMIT_MESSAGE }, 429);
+    const connections = deps.apps ? await connectionsForTurn(appsDeps(), state.teamId) : [];
+    return c.json(
+      await runPreview(deps.db, deps.brain, state.teamId, {
+        messages: body.data.messages,
+        customer: body.data.customer,
+        useDraft: body.data.use_draft,
+        connections,
+      }),
+    );
+  });
+
+  internal.get('/accounts/:accountId/overview', async c => {
+    const accountId = AccountId.safeParse(c.req.param('accountId'));
+    if (!accountId.success) return c.json({ error: 'invalid account' }, 422);
+    const state = await getAccountState(deps.db, accountId.data);
+    if (!state) return c.json({ error: 'not connected' }, 409);
+    return c.json(await overviewFor(deps.db, state.teamId));
   });
 
   const appsDeps = (): AppsDeps => ({ db: deps.db, encryptionKey: deps.encryptionKey, ...deps.apps! });
