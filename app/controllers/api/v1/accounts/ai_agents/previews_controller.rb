@@ -1,0 +1,18 @@
+# The Try Magpie panel: Magpie answers a made-up conversation without writing anything anywhere.
+class Api::V1::Accounts::AiAgents::PreviewsController < Api::V1::Accounts::AiAgents::BaseController
+  def create
+    permitted = params.permit(:use_draft, messages: [:role, :content], customer: [:email, :verified])
+    render json: client.preview(
+      Current.account.id,
+      messages: permitted.fetch(:messages, []).map(&:to_h),
+      customer: customer(permitted.fetch(:customer, {})),
+      use_draft: ActiveModel::Type::Boolean.new.cast(permitted[:use_draft]) || false
+    )
+  end
+
+  private
+
+  def customer(permitted)
+    { email: permitted[:email].presence, verified: ActiveModel::Type::Boolean.new.cast(permitted[:verified]) || false }.compact
+  end
+end

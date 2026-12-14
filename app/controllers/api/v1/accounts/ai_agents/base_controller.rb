@@ -1,4 +1,4 @@
-# Shared by the Settings → AI agent screens that read from the agent service. Administrators only.
+# Shared by the AI Agent tab's screens that read from the agent service. Administrators only.
 class Api::V1::Accounts::AiAgents::BaseController < Api::V1::Accounts::BaseController
   before_action :check_admin_authorization?
   before_action :ensure_configured
@@ -9,7 +9,7 @@ class Api::V1::Accounts::AiAgents::BaseController < Api::V1::Accounts::BaseContr
   end
 
   rescue_from Magpie::AgentClient::Rejected do |error|
-    render json: { error: error.message }, status: :unprocessable_entity
+    render json: { error: error.message }, status: error.status
   end
 
   private

@@ -2,8 +2,17 @@
 # MAGPIE_AGENT_URL is the agent's internal address and MAGPIE_AGENT_KEY its INTERNAL_API_KEY.
 class Magpie::AgentClient
   class Error < StandardError; end
+
   # The agent refused the request with a reason the person can act on ("That website is already added.").
-  class Rejected < Error; end
+  # It carries the status to answer with: 422, 409 when someone else saved first, or 429 after too many try-outs.
+  class Rejected < Error
+    attr_reader :status
+
+    def initialize(message, status = :unprocessable_entity)
+      super(message)
+      @status = status
+    end
+  end
 
   TIMEOUT_SECONDS = 10
   UPLOAD_TIMEOUT_SECONDS = 60
@@ -91,6 +100,30 @@ class Magpie::AgentClient
     request(:delete, "/internal/accounts/#{account_id}/sources/#{source_id}")
   end
 
+  def behavior(account_id)
+    request(:get, "/internal/accounts/#{account_id}/behavior")
+  end
+
+  def update_behavior(account_id, params)
+    request(:put, "/internal/accounts/#{account_id}/behavior", params)
+  end
+
+  def publish_behavior(account_id)
+    request(:post, "/internal/accounts/#{account_id}/behavior/publish")
+  end
+
+  def update_inbox_mode(account_id, inbox_id, mode)
+    request(:put, "/internal/accounts/#{account_id}/inboxes/#{inbox_id.to_i}", { mode: mode })
+  end
+
+  def preview(account_id, messages:, customer:, use_draft:)
+    request(:post, "/internal/accounts/#{account_id}/preview", { messages: messages, customer: customer, use_draft: use_draft })
+  end
+
+  def overview(account_id)
+    request(:get, "/internal/accounts/#{account_id}/overview")
+  end
+
   private
 
   def address(path)
@@ -102,10 +135,16 @@ class Magpie::AgentClient
   end
 
   def parsed(response)
+    raise Rejected.new(response.parsed_response['error'], :conflict) if response.code == 409 && error_text?(response)
+    raise Rejected.new(response.parsed_response['error'], :too_many_requests) if response.code == 429 && error_text?(response)
     raise Rejected, rejection_message(response) if response.code.in?([404, 422])
     raise Error, "Magpie agent answered #{response.code}" unless response.success?
 
     response.parsed_response
+  end
+
+  def error_text?(response)
+    response.parsed_response.is_a?(Hash) && response.parsed_response['error'].present?
   end
 
   def rejection_message(response)
