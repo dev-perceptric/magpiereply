@@ -1,4 +1,5 @@
-import { mount, RouterLinkStub } from '@vue/test-utils';
+import { mount, flushPromises, RouterLinkStub } from '@vue/test-utils';
+import { createRouter, createMemoryHistory } from 'vue-router';
 import { withFullI18n } from 'test-i18n';
 import AgentNav from '../components/AgentNav.vue';
 
@@ -42,5 +43,40 @@ describe('AgentNav', () => {
     expect(mountNav({ tests: 0 }).find('span[aria-label]').exists()).toBe(
       false
     );
+  });
+
+  it('marks only the page you are on, never Overview as well', async () => {
+    const page = { template: '<div />' };
+    const names = [
+      ['', 'ai_agent_overview'],
+      ['knowledge', 'ai_agent_knowledge'],
+      ['behavior', 'ai_agent_behavior'],
+      ['tests', 'ai_agent_tests'],
+      ['channels', 'ai_agent_channels'],
+      ['performance', 'ai_agent_performance'],
+    ];
+    const router = createRouter({
+      history: createMemoryHistory(),
+      routes: [
+        {
+          path: '/ai-agent',
+          component: { template: '<router-view />' },
+          children: names.map(([path, name]) => ({
+            path,
+            name,
+            component: page,
+          })),
+        },
+      ],
+    });
+    router.push('/ai-agent/channels');
+    await router.isReady();
+    const wrapper = mount(AgentNav, { global: { plugins: [router] } });
+    await flushPromises();
+    const marked = wrapper
+      .findAll('a')
+      .filter(link => link.classes().includes('font-medium'))
+      .map(link => link.text());
+    expect(marked).toEqual(['Channels']);
   });
 });

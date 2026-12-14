@@ -202,6 +202,7 @@
       },
       "SEE_PERFORMANCE": "See week by week",
       "EMPTY": "No chats yet. Turn Magpie on for a channel to get started.",
+      "EMPTY_ON": "No chats yet. Magpie is on, so they'll show up here.",
       "EMPTY_ACTION": "Choose channels",
       "NEEDS": {
         "TITLE": "Needs you",

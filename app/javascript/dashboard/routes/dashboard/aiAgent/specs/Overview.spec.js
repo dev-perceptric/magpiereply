@@ -16,12 +16,12 @@ const overview = (overrides = {}) => ({
   ...overrides,
 });
 
-const mountPage = async data => {
+const mountPage = async (data, inboxes = []) => {
   aiAgentAPI.overview.mockResolvedValue({ data });
   const wrapper = mount(Overview, {
     global: {
       stubs: { RouterLink: RouterLinkStub },
-      provide: { aiAgent: { agent: ref({ connected: true, inboxes: [] }) } },
+      provide: { aiAgent: { agent: ref({ connected: true, inboxes }) } },
     },
   });
   await flushPromises();
@@ -70,6 +70,19 @@ describe('Overview page', () => {
       .findAllComponents(RouterLinkStub)
       .map(link => link.props('to').name);
     expect(links).toContain('ai_agent_channels');
+  });
+
+  it('empty state with a channel already on says chats will show up', async () => {
+    const wrapper = await mountPage(
+      overview({
+        last_30_days: { conversations: 0, solved_by_magpie: 0, handed_off: 0 },
+      }),
+      [{ inbox_id: 1, mode: 'draft' }]
+    );
+    expect(wrapper.text()).toContain(
+      "No chats yet. Magpie is on, so they'll show up here."
+    );
+    expect(wrapper.text()).not.toContain('Turn Magpie on');
   });
 
   it('links each need', async () => {

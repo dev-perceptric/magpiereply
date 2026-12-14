@@ -4,6 +4,11 @@ import { useI18n } from 'vue-i18n';
 import aiAgentAPI from 'dashboard/api/aiAgent';
 import Button from 'dashboard/components-next/button/Button.vue';
 
+defineProps({
+  // Off inside a side panel that shows the same title in its own header.
+  showTitle: { type: Boolean, default: true },
+});
+
 const { t } = useI18n();
 
 // The chat so far: customer messages and Magpie's answers, with what Magpie did for each answer.
@@ -72,12 +77,13 @@ const startOver = () => {
 <template>
   <section
     class="flex flex-col h-full min-h-0 bg-n-solid-1"
-    aria-labelledby="try-magpie-title"
+    :aria-label="t('AI_AGENT.TRY.TITLE')"
   >
     <header
-      class="flex items-center justify-between gap-2 px-4 h-14 border-b border-n-weak"
+      class="flex items-center gap-2 px-4 border-b border-n-weak"
+      :class="showTitle ? 'justify-between h-14' : 'justify-end py-2'"
     >
-      <h2 id="try-magpie-title" class="text-heading-3 text-n-slate-12">
+      <h2 v-if="showTitle" class="text-heading-3 text-n-slate-12">
         {{ t('AI_AGENT.TRY.TITLE') }}
       </h2>
       <Button
@@ -162,7 +168,7 @@ const startOver = () => {
             <span class="text-label-small text-n-slate-11">{{
               t('AI_AGENT.TRY.STEPS')
             }}</span>
-            <ul class="flex flex-col gap-1">
+            <ul class="reset-base list-none flex flex-col gap-1">
               <li
                 v-for="step in turn.steps"
                 :key="step.label"

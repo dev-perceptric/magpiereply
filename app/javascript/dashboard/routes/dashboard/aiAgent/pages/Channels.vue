@@ -66,7 +66,7 @@ const change = async (inbox, mode) => {
         }}
       </p>
       <ul
-        class="flex flex-col rounded-md outline outline-1 outline-n-weak divide-y divide-n-weak"
+        class="reset-base list-none flex flex-col rounded-md outline outline-1 outline-n-weak divide-y divide-n-weak"
       >
         <ChannelModeRow
           v-for="inbox in inboxes"

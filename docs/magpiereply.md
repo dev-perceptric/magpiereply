@@ -55,6 +55,7 @@ After each sync:
 ## Where new work goes
 
 - **AI agent:** build it as its own service, connected through the agent bot hook (`AgentBot` with an outgoing URL). Chatwoot sends each new customer message there, and the agent replies or hands off through the API. This keeps the agent out of the Rails app and makes upstream syncs easier.
+- **AI Agent tab:** Magpie has its own main tab, **AI Agent** (`app/javascript/dashboard/routes/dashboard/aiAgent/`), in place of Settings → AI agent. Old `settings/ai-agent` links redirect to it. It has Overview, Knowledge, Behavior, Tests, Channels and Performance pages, plus a Try Magpie panel on every page. Behavior (name, tone, instructions and handoff rules) saves as a draft and reaches customers only when an admin publishes it. Channels sets Off, Draft or Auto for each inbox. Only administrators can open the tab. The plan is `docs/superpowers/plans/2026-12-14-ai-agent-tab.md`.
 - **Changes inside the app:** `prepend_mod_with` already looks for a `Custom::` module when a `custom/` folder exists (`ChatwootApp.extensions`). Only `enterprise/` is on the load path in `config/application.rb`, so add `custom/` there the same way before putting MagpieReply-only overrides in it. That keeps core files close to upstream.
 
 ## Still to do

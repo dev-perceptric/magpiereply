@@ -274,7 +274,7 @@ onMounted(load);
           </span>
         </h2>
         <ul
-          class="flex flex-col rounded-md outline outline-1 outline-n-weak divide-y divide-n-weak"
+          class="reset-base list-none flex flex-col rounded-md outline outline-1 outline-n-weak divide-y divide-n-weak"
         >
           <li v-for="rule in presets" :key="rule">
             <label

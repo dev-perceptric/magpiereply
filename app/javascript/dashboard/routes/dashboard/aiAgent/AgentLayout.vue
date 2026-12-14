@@ -148,7 +148,7 @@ onMounted(loadAgent);
       <TryPanel class="w-full" />
     </aside>
     <SidePanel ref="trySheet" :title="t('AI_AGENT.TRY.TITLE')" width="md">
-      <TryPanel class="-mx-6 -my-5" />
+      <TryPanel class="-mx-6 -my-5" :show-title="false" />
     </SidePanel>
   </div>
 </template>

@@ -50,12 +50,12 @@ const BADGE_COLORS = {
 
 <template>
   <nav :aria-label="t('AI_AGENT.NAV.LABEL')">
-    <ul class="flex gap-1 overflow-x-auto lg:flex-col">
+    <ul class="reset-base list-none flex gap-1 overflow-x-auto lg:flex-col">
       <li v-for="link in LINKS" :key="link.name" class="shrink-0">
         <router-link
           :to="{ name: link.name }"
           class="flex items-center gap-2 px-2.5 h-8 rounded-md text-body-main text-n-slate-11 hover:bg-n-alpha-2 hover:text-n-slate-12 focus-visible:outline focus-visible:outline-2 focus-visible:outline-n-brand"
-          active-class="bg-n-alpha-2 !text-n-slate-12 font-medium"
+          exact-active-class="bg-n-alpha-2 !text-n-slate-12 font-medium"
         >
           <span :class="link.icon" class="size-4 shrink-0" aria-hidden="true" />
           <span class="flex-1 whitespace-nowrap">

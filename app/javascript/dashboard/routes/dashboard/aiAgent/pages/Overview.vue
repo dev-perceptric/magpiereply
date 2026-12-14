@@ -1,14 +1,19 @@
 <script setup>
-import { computed, onMounted, ref } from 'vue';
+import { computed, inject, onMounted, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import aiAgentAPI from 'dashboard/api/aiAgent';
 import Spinner from 'dashboard/components-next/spinner/Spinner.vue';
 import NeedsYouList from '../components/NeedsYouList.vue';
 
 const { t, locale } = useI18n();
+const { agent } = inject('aiAgent');
 
 const overview = ref(null);
 const error = ref('');
+
+const anyChannelOn = computed(() =>
+  (agent.value?.inboxes || []).some(inbox => inbox.mode !== 'off')
+);
 
 const percent = (solved, total) => Math.round((solved / total) * 100);
 const formatNumber = value => new Intl.NumberFormat(locale.value).format(value);
@@ -66,6 +71,9 @@ onMounted(async () => {
             {{ t('AI_AGENT.OVERVIEW.SEE_PERFORMANCE') }}
           </router-link>
         </template>
+        <p v-else-if="anyChannelOn" class="text-heading-2 text-n-slate-12">
+          {{ t('AI_AGENT.OVERVIEW.EMPTY_ON') }}
+        </p>
         <template v-else>
           <p class="text-heading-2 text-n-slate-12">
             {{ t('AI_AGENT.OVERVIEW.EMPTY') }}

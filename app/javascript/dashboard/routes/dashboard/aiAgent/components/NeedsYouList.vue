@@ -31,7 +31,7 @@ const ICONS = {
     </p>
     <ul
       v-else
-      class="flex flex-col rounded-md outline outline-1 outline-n-weak divide-y divide-n-weak"
+      class="reset-base list-none flex flex-col rounded-md outline outline-1 outline-n-weak divide-y divide-n-weak"
     >
       <li v-for="need in needs" :key="`${need.kind}-${need.title}`">
         <router-link

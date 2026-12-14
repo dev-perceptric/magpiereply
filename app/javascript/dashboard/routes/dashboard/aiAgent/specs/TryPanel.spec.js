@@ -109,4 +109,11 @@ describe('TryPanel', () => {
       .trigger('click');
     expect(wrapper.text()).not.toContain('Hi.');
   });
+
+  it('leaves out its own title inside a panel that already has one', () => {
+    const wrapper = mount(TryPanel, { props: { showTitle: false } });
+    expect(wrapper.find('h2').exists()).toBe(false);
+    expect(wrapper.text()).toContain('Start over');
+    expect(wrapper.find('section').attributes('aria-label')).toBe('Try Magpie');
+  });
 });
