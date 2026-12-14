@@ -1,15 +1,6 @@
 {
   "AI_AGENT_SETTINGS": {
     "LOADING": "Loading Magpie AI",
-    "MODE": {
-      "HEADER": "Mode",
-      "DRAFT": "Draft",
-      "DRAFT_DESCRIPTION": "Magpie writes the reply, a teammate sends it.",
-      "AUTO": "Auto",
-      "AUTO_DESCRIPTION": "Magpie sends replies that pass its fact check. Refunds, flagged messages and handoffs still go to your team.",
-      "LOCKED": "Locked",
-      "PAUSED": "Auto is paused for every team right now. Magpie writes drafts until it's back."
-    },
     "KNOWLEDGE": {
       "HEADER": "Knowledge",
       "DESCRIPTION": "Magpie answers from your published help center articles, plus the websites and files you add here.",
@@ -198,6 +189,56 @@
       "MESSAGE": "Ask like a customer would",
       "SEND": "Send",
       "ERROR": "Magpie couldn't answer. Try again."
+    },
+    "OVERVIEW": {
+      "TITLE": "Overview",
+      "ERROR": "Couldn't load the overview. Try again.",
+      "SUMMARY": {
+        "SOLVED": "Magpie solved {solved} of {total} chats on its own.",
+        "SHARE": "That's {share}%.",
+        "UP": "That's {share}%, up {points} point from last month. | That's {share}%, up {points} points from last month.",
+        "DOWN": "That's {share}%, down {points} point from last month. | That's {share}%, down {points} points from last month.",
+        "SAME": "That's {share}%, the same as last month."
+      },
+      "SEE_PERFORMANCE": "See week by week",
+      "EMPTY": "No chats yet. Turn Magpie on for a channel to get started.",
+      "EMPTY_ACTION": "Choose channels",
+      "NEEDS": {
+        "TITLE": "Needs you",
+        "NONE": "Nothing needs you right now."
+      }
+    },
+    "CHANNELS": {
+      "TITLE": "Channels",
+      "DESCRIPTION": "Choose how Magpie works in each channel. Start with Draft: Magpie writes replies and a person sends them.",
+      "EMPTY": "This account has no channels yet. Add one in Settings, then come back.",
+      "LIVE": "Magpie is on for {live} of {total} channels.",
+      "MODE_LABEL": "Magpie in {inbox}",
+      "MODES": {
+        "OFF": "Off",
+        "DRAFT": "Draft",
+        "AUTO": "Auto"
+      },
+      "MODE_HINT": {
+        "OFF": "Magpie doesn't read this channel.",
+        "DRAFT": "Magpie writes drafts. A person sends every reply.",
+        "AUTO": "Magpie replies on its own when its checks pass."
+      },
+      "ERROR": "Couldn't change this channel. Try again."
+    },
+    "PERFORMANCE": {
+      "TITLE": "Performance",
+      "DESCRIPTION": "How many chats Magpie solved on its own each week, and what it cost this month.",
+      "ERROR": "Couldn't load performance. Try again.",
+      "CHART": {
+        "TITLE": "Who solved each week's chats",
+        "SOLVED": "Solved by Magpie",
+        "PEOPLE": "Needed a person",
+        "NO_CHATS": "no chats",
+        "BAR": "Week of {week}: Magpie solved {solved} of {total} ({percent}%)",
+        "BAR_EMPTY": "Week of {week}: no chats",
+        "DESCRIPTION": "Share of chats Magpie solved on its own, by week: {weeks}"
+      }
     }
   }
 }
