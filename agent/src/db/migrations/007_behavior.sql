@@ -10,3 +10,6 @@ create table agent.behaviors (
   updated_at timestamptz not null default now(),
   primary key (team_id, state)
 );
+
+-- Each channel gets its own mode. The team's mode stays as the master switch: off silences every channel.
+alter table agent.inbox_settings add column mode text not null default 'draft' check (mode in ('off', 'draft', 'auto'));

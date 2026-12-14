@@ -45,7 +45,7 @@ describe('POST /hooks/chatwoot/:hookId', () => {
 
     expect(response.status).toBe(200);
     expect(await response.json()).toEqual({ status: 'queued' });
-    expect(queued).toEqual([{ teamId, conversationId: 55 }]);
+    expect(queued).toEqual([{ teamId, conversationId: 55, inboxId: 3 }]);
     const events = await db.query('select kind, message_id, conversation_id from agent.events');
     expect(events.rows).toEqual([{ kind: 'message_created', message_id: '101', conversation_id: '55' }]);
   });

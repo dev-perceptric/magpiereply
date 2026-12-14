@@ -3,7 +3,16 @@ import { Hono } from 'hono';
 import { z } from 'zod';
 import { encrypt, hashHookId, newHookId } from './crypto.js';
 import type { Db } from './db.js';
-import { findTeam, getAccountState, setAccountSettings, setPanelKeyHash, upsertTeam } from './repo.js';
+import {
+  findTeam,
+  getAccountState,
+  inboxMode,
+  listInboxModes,
+  setAccountSettings,
+  setInboxMode,
+  setPanelKeyHash,
+  upsertTeam,
+} from './repo.js';
 import { evalCases, listEvalRuns, startReplay } from './jobs/replay.js';
 import { autoGate, getFlag, listRuns, runSteps, setMonthlyCap, summaryFor } from './trust.js';
 import {
@@ -116,6 +125,18 @@ async function behaviorPair(db: Db, teamId: number) {
   return { draft: behaviorJson(draft), live: behaviorJson(live), unpublished: !sameBehavior(draft, live) };
 }
 
+const InboxModeBody = z.object({ mode: z.enum(['off', 'draft', 'auto']) });
+
+async function accountJson(db: Db, state: { teamId: number; mode: string; inboxIds: number[] }) {
+  const inboxes = await listInboxModes(db, state.teamId);
+  return {
+    connected: true,
+    mode: state.mode,
+    inbox_ids: state.inboxIds,
+    inboxes: inboxes.map(inbox => ({ inbox_id: inbox.inboxId, mode: inbox.mode })),
+  };
+}
+
 const CapBody = z.object({ monthly_cap_usd: z.number().min(0).max(100_000) });
 
 function sameKey(given: string, expected: string): boolean {
@@ -136,8 +157,8 @@ export function createInternalRoutes(deps: InternalDeps): Hono {
     const accountId = AccountId.safeParse(c.req.param('accountId'));
     if (!accountId.success) return c.json({ error: 'invalid account' }, 422);
     const state = await getAccountState(deps.db, accountId.data);
-    if (!state) return c.json({ connected: false, mode: 'off', inbox_ids: [] });
-    return c.json({ connected: true, mode: state.mode, inbox_ids: state.inboxIds });
+    if (!state) return c.json({ connected: false, mode: 'off', inbox_ids: [], inboxes: [] });
+    return c.json(await accountJson(deps.db, state));
   });
 
   // Stores the account's agent bot and gives back fresh webhook and panel addresses for the app to save.
@@ -177,7 +198,23 @@ export function createInternalRoutes(deps: InternalDeps): Hono {
     }
     await setAccountSettings(deps.db, state.teamId, { mode: body.data.mode, inboxIds: body.data.inbox_ids });
     const updated = await getAccountState(deps.db, accountId.data);
-    return c.json({ connected: true, mode: updated!.mode, inbox_ids: updated!.inboxIds });
+    return c.json(await accountJson(deps.db, updated!));
+  });
+
+  // One channel's mode: Off, Draft or Auto. Auto stays behind the same replay-test gate as the whole account.
+  internal.put('/accounts/:accountId/inboxes/:inboxId', async c => {
+    const accountId = AccountId.safeParse(c.req.param('accountId'));
+    const inboxId = AccountId.safeParse(c.req.param('inboxId'));
+    const body = InboxModeBody.safeParse(await c.req.json().catch(() => null));
+    if (!accountId.success || !inboxId.success || !body.success) return c.json({ error: 'invalid request' }, 422);
+    const state = await getAccountState(deps.db, accountId.data);
+    if (!state) return c.json({ error: 'not connected' }, 409);
+    if (body.data.mode === 'auto' && (await inboxMode(deps.db, state.teamId, inboxId.data)) !== 'auto') {
+      const gate = await autoGate(deps.db, state.teamId);
+      if (!gate.allowed) return c.json({ error: gate.reason }, 422);
+    }
+    await setInboxMode(deps.db, state.teamId, inboxId.data, body.data.mode);
+    return c.json({ inbox_id: inboxId.data, mode: body.data.mode });
   });
 
   internal.get('/accounts/:accountId/behavior', async c => {

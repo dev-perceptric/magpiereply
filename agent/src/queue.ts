@@ -29,6 +29,8 @@ export interface ReadJob {
 export interface TurnJob {
   teamId: number;
   conversationId: number;
+  // The channel the message came in on, for its mode. Jobs queued before channels had modes have none.
+  inboxId?: number;
 }
 
 export async function startQueue(databaseUrl: string): Promise<PgBoss> {
