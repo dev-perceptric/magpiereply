@@ -173,6 +173,50 @@ describe('Data page', () => {
     expect(wrapper.text()).toContain('Canada');
   });
 
+  it('reloads the preview only after the toggle is saved', async () => {
+    aiAgentAPI.previewCustomer.mockResolvedValue({
+      data: { facts: [{ label: 'Name', value: 'Ada' }] },
+    });
+    const wrapper = await mountPage();
+    vi.useFakeTimers();
+    await wrapper.find('input').setValue('ad');
+    vi.advanceTimersByTime(300);
+    await flushPromises();
+    await wrapper.findAll('li button')[0].trigger('click');
+    await flushPromises();
+    vi.useRealTimers();
+    aiAgentAPI.previewCustomer.mockClear();
+
+    let finish;
+    aiAgentAPI.updateTrainSection.mockImplementation(
+      (s, value) =>
+        new Promise(resolve => {
+          finish = () => resolve(reply(value.enabled));
+        })
+    );
+    await rowFor(wrapper, 'Plan')
+      .find('button[role="switch"]')
+      .trigger('click');
+    await flushPromises();
+    expect(aiAgentAPI.previewCustomer).not.toHaveBeenCalled();
+    finish();
+    await flushPromises();
+    expect(aiAgentAPI.previewCustomer).toHaveBeenCalledWith(5, true);
+  });
+
+  it('ignores enabled keys that no longer exist', async () => {
+    const wrapper = await mountPage([...DEFAULT_ENABLED, 'custom:gone']);
+    expect(wrapper.text()).toContain('5 of 30 in use');
+    await rowFor(wrapper, 'Plan')
+      .find('button[role="switch"]')
+      .trigger('click');
+    expect(aiAgentAPI.updateTrainSection).toHaveBeenCalledWith(
+      'customer_data',
+      { enabled: [...DEFAULT_ENABLED, 'custom:plan'] },
+      expect.anything()
+    );
+  });
+
   it('marks browser fields as shown in real chats', async () => {
     const wrapper = await mountPage([...DEFAULT_ENABLED, 'browser']);
     aiAgentAPI.previewCustomer.mockResolvedValue({

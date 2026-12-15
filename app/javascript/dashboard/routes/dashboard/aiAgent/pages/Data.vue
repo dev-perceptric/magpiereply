@@ -32,11 +32,15 @@ const changeTab = ({ key }) => {
   router.replace({ query: key === 'customer' ? rest : { ...rest, tab: key } });
 };
 
-const enabled = computed(() => section.draft.value?.enabled ?? []);
 const rows = computed(() => [
   ...section.fields.value.map(field => ({ ...field, custom: false })),
   ...section.customFields.value.map(field => ({ ...field, custom: true })),
 ]);
+// Keys that match no row (a deleted custom attribute) are not counted and are dropped on the next save.
+const enabled = computed(() => {
+  const known = new Set(rows.value.map(row => row.key));
+  return (section.draft.value?.enabled ?? []).filter(key => known.has(key));
+});
 const atLimit = computed(() => enabled.value.length >= MAX_CUSTOMER_FIELDS);
 const browserFields = computed(() =>
   rows.value
@@ -46,13 +50,6 @@ const browserFields = computed(() =>
     )
     .map(row => row.label)
 );
-
-const toggle = (key, on) => {
-  const next = on
-    ? [...enabled.value, key]
-    : enabled.value.filter(k => k !== key);
-  return section.save({ enabled: next });
-};
 
 // What Magpie sees: the facts for one contact, read with the draft settings.
 const contact = ref(null);
@@ -85,13 +82,14 @@ const loadPreview = async () => {
 };
 
 watch(contact, loadPreview);
-// A saved change to the enabled fields changes what the contact shows.
-watch(
-  () => section.draft.value?.enabled?.join(','),
-  (now, before) => {
-    if (before !== undefined && contact.value) loadPreview();
-  }
-);
+
+const toggle = async (key, on) => {
+  const next = on
+    ? [...enabled.value, key]
+    : enabled.value.filter(k => k !== key);
+  // The preview reads the saved draft, so it reloads once the save is accepted.
+  if ((await section.save({ enabled: next })) && contact.value) loadPreview();
+};
 </script>
 
 <template>
