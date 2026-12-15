@@ -109,6 +109,48 @@ describe('prepareTurn', () => {
     expect(prepared.detection).toEqual({ costUsd: 0, error: 'timeout' });
   });
 
+  it('a failed detection hands off nothing: a rule on an attribute is skipped, not matched', async () => {
+    await saveAndPublish('attributes', { items: [{ ...URGENCY, key: 'sentiment', name: 'Sentiment' }] });
+    await saveAndPublish('escalation', {
+      rules: [
+        {
+          id: 'r1',
+          name: 'unhappy',
+          enabled: true,
+          conditions: [{ field: 'attribute:sentiment', op: 'is_not', value: 'Positive' }],
+          action: { kind: 'stay_silent' },
+        },
+      ],
+      guidance: [],
+    });
+    const brain = fakeBrain();
+    brain.detect.mockRejectedValue(new Error('timeout'));
+    const prepared = await prepareTurn({ db, brain, app }, input());
+    expect(prepared.rule).toBeNull();
+    expect(prepared.skipped).toEqual([{ id: 'r1', name: 'unhappy', unknownFields: ['attribute:sentiment'] }]);
+  });
+
+  it('a detection that finds no value still lets an is-not rule match', async () => {
+    await saveAndPublish('attributes', { items: [{ ...URGENCY, key: 'sentiment', name: 'Sentiment' }] });
+    await saveAndPublish('escalation', {
+      rules: [
+        {
+          id: 'r1',
+          name: 'unhappy',
+          enabled: true,
+          conditions: [{ field: 'attribute:sentiment', op: 'is_not', value: 'Positive' }],
+          action: { kind: 'stay_silent' },
+        },
+      ],
+      guidance: [],
+    });
+    const brain = fakeBrain();
+    brain.detect.mockResolvedValue({ values: {}, cost_usd: '0' });
+    const prepared = await prepareTurn({ db, brain, app }, input());
+    expect(prepared.rule?.id).toBe('r1');
+    expect(prepared.skipped).toEqual([]);
+  });
+
   it('matches a rule on a detected attribute, with the attribute name in the reason', async () => {
     await saveAndPublish('attributes', { items: [URGENCY] });
     await saveAndPublish('escalation', {

@@ -60,7 +60,8 @@ export async function prepareTurn(
   }
 
   const turnFacts: TurnFacts = {
-    ...Object.fromEntries(on.map(item => [`attribute:${item.key}`, attributes[item.key] ?? null])),
+    // After a failed detection nothing is known about the attributes, so rules on them are skipped, never matched.
+    ...(detection?.error ? {} : Object.fromEntries(on.map(item => [`attribute:${item.key}`, attributes[item.key] ?? null]))),
     ...customerValues(sections.customer_data.enabled, input.contact, input.conversation),
     channel: input.conversation.meta.channel ?? null,
   };
