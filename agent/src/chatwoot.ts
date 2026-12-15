@@ -77,6 +77,10 @@ export interface AppClient {
   // A reply the customer sees. Only ever called when a teammate clicks Send in the side panel.
   sendReply(accountId: number, conversationId: number, content: string): Promise<void>;
   getContact(accountId: number, contactId: number): Promise<AppContact>;
+  listTeams(accountId: number): Promise<Array<{ id: number; name: string }>>;
+  // Assigns the conversation to a team.
+  assignTeam(accountId: number, conversationId: number, teamId: number): Promise<void>;
+  setPriority(accountId: number, conversationId: number, priority: 'low' | 'medium' | 'high' | 'urgent'): Promise<void>;
   listPortals(accountId: number): Promise<AppPortal[]>;
   listPublishedArticles(accountId: number, portalSlug: string, page: number): Promise<AppArticle[]>;
 }
@@ -109,6 +113,16 @@ export function createAppClient(baseUrl: string, botToken: string): AppClient {
     async getContact(accountId, contactId) {
       const data = await request<{ payload: AppContact }>(baseUrl, botToken, 'GET', `/api/v1/accounts/${accountId}/contacts/${contactId}`);
       return data.payload;
+    },
+    async listTeams(accountId) {
+      const teams = await request<Array<{ id: number; name: string }>>(baseUrl, botToken, 'GET', `/api/v1/accounts/${accountId}/teams`);
+      return teams.map(({ id, name }) => ({ id, name }));
+    },
+    async assignTeam(accountId, conversationId, teamId) {
+      await request(baseUrl, botToken, 'POST', `/api/v1/accounts/${accountId}/conversations/${conversationId}/assignments`, { team_id: teamId });
+    },
+    async setPriority(accountId, conversationId, priority) {
+      await request(baseUrl, botToken, 'POST', `/api/v1/accounts/${accountId}/conversations/${conversationId}/toggle_priority`, { priority });
     },
     async listMessages(accountId, conversationId, before) {
       const query = before === undefined ? '' : `?before=${before}`;

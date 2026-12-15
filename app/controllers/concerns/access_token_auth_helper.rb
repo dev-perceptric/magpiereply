@@ -8,6 +8,8 @@ module AccessTokenAuthHelper
     'api/v1/accounts/contacts' => ['show'],
     'api/v1/accounts/portals' => ['index'],
     'api/v1/accounts/articles' => %w[index show],
+    # Magpie lists the account's teams, to route hand-offs.
+    'api/v1/accounts/teams' => ['index'],
     # The Magpie AI agent bot asks the app to email a customer their verification code.
     'api/v1/accounts/ai_agents/verification_emails' => ['create']
   }.freeze

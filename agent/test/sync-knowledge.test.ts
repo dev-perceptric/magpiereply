@@ -24,6 +24,9 @@ function fakeApp(portals: AppPortal[], pages: Record<string, AppArticle[][]>): A
     getContact: async () => ({ id: 9 }),
     listPortals: async () => portals,
     listPublishedArticles: async (_account, slug, page) => pages[slug]?.[page - 1] ?? [],
+    listTeams: async () => [],
+    assignTeam: async () => undefined,
+    setPriority: async () => undefined,
   };
 }
 

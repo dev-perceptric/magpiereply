@@ -333,3 +333,12 @@ async def test_preview_does_not_call_stripe_writes(knowledge):
     assert used["propose_refund"]["would"] == {"charge_id": "pi_trial_maya_2", "amount": "34.00 USD"}
     assert used["send_verification_code"]["preview"] is True
     assert "preview" not in used["list_recent_charges"]
+
+
+def test_handoff_rules_name_no_fixed_team():
+    from magpie_brain.engine import NO_STRIPE
+
+    for text in (RULES, NO_STRIPE):
+        assert "team Billing" not in text
+        assert "team Support" not in text
+    assert "from the tool's list" in RULES

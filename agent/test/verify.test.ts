@@ -22,6 +22,9 @@ function fakeApp(messages: AppMessage[]) {
     getContact: async () => ({ id: 9 }),
     listPortals: async () => [],
     listPublishedArticles: async () => [],
+    listTeams: async () => [],
+    assignTeam: async () => undefined,
+    setPriority: async () => undefined,
   };
   return { app, codes, sent };
 }

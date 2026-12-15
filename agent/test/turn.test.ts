@@ -6,12 +6,13 @@ import { customerOf, handleTurn, historyOf } from '../src/jobs/turn.js';
 import { createTestTeam, ENCRYPTION_KEY, freshDb } from './helpers.js';
 import { latestDraft } from '../src/repo.js';
 import { publishTrain, saveSection } from '../src/train/sections.js';
-import type { ConversationAttribute } from '../src/train/types.js';
+import type { ConversationAttribute, EscalationRule, RuleAction } from '../src/train/types.js';
 
 let db: Db;
 
-function fakeApp(options: { messages?: AppMessage[]; failNote?: boolean; conversation?: AppConversation; getContact?: AppClient['getContact'] } = {}) {
-  const calls = { tokens: [] as string[], notes: [] as Array<{ accountId: number; conversationId: number; content: string }>, opened: [] as number[] };
+function fakeApp(options: { messages?: AppMessage[]; teams?: Array<{ id: number; name: string }>; failNote?: boolean; conversation?: AppConversation; getContact?: AppClient['getContact'] } = {}) {
+  const calls = { tokens: [] as string[], notes: [] as Array<{ accountId: number; conversationId: number; content: string }>, opened: [] as number[],
+    assigned: [] as Array<{ conversationId: number; teamId: number }>, priorities: [] as string[] };
   const appClientFor = (token: string): AppClient => {
     calls.tokens.push(token);
     return {
@@ -42,6 +43,13 @@ function fakeApp(options: { messages?: AppMessage[]; failNote?: boolean; convers
       getContact: options.getContact ?? (async () => ({ id: 9 })),
       listPortals: async () => [],
       listPublishedArticles: async () => [],
+      listTeams: async () => options.teams ?? [],
+      assignTeam: async (_accountId, conversationId, teamId) => {
+        calls.assigned.push({ conversationId, teamId });
+      },
+      setPriority: async (_accountId, _conversationId, priority) => {
+        calls.priorities.push(priority);
+      },
     };
   };
   return { appClientFor, calls };
@@ -416,5 +424,132 @@ describe('handleTurn with attributes', () => {
     await db.query('update agent.conversations set last_message_id = 0');
     await run('a2');
     expect(written).toHaveLength(1);
+  });
+});
+
+const URGENCY: ConversationAttribute = {
+  key: 'urgency',
+  name: 'Urgency',
+  description: 'How soon the customer needs help',
+  purpose: 'routing',
+  values: [
+    { name: 'Urgent', description: 'Now' },
+    { name: 'Low', description: 'Later' },
+  ],
+  enabled: true,
+};
+
+function urgentRule(action: RuleAction, field = 'attribute:urgency'): EscalationRule {
+  return { id: 'r1', name: 'urgent', enabled: true, conditions: [{ field, op: 'is', value: 'Urgent' }], action };
+}
+
+async function publishRules(teamId: number, rules: EscalationRule[]) {
+  await saveSection(db, teamId, 'attributes', { items: [URGENCY] }, null);
+  await saveSection(db, teamId, 'escalation', { rules, guidance: [] }, null);
+  await publishTrain(db, teamId);
+}
+
+function urgentBrain(result: Partial<BrainTurnResult> = {}) {
+  const made = fakeBrain(result);
+  made.brain.detect = async () => ({ values: { urgency: 'Urgent' }, cost_usd: '0' });
+  return made;
+}
+
+describe('handleTurn with escalation rules', () => {
+  it('a matching rule hands off to its team with a priority and skips the brain', async () => {
+    const { teamId } = await createTestTeam(db);
+    await publishRules(teamId, [urgentRule({ kind: 'hand_off', team_id: 3, priority: 'urgent' })]);
+    const { appClientFor, calls } = fakeApp({ teams: [{ id: 3, name: 'Billing' }] });
+    const { brain, requests } = urgentBrain();
+    await handleTurn({ db, encryptionKey: ENCRYPTION_KEY, appClientFor, brain }, { id: 'e1', data: { teamId, conversationId: 55 } });
+
+    expect(calls.assigned).toEqual([{ conversationId: 55, teamId: 3 }]);
+    expect(calls.priorities).toEqual(['urgent']);
+    expect(calls.notes.map(note => note.content)).toEqual(['Magpie handed this to Billing: rule "urgent" matched (Urgency is Urgent).']);
+    expect(calls.opened).toEqual([55]);
+    expect(requests).toHaveLength(0);
+    expect((await db.query('select count(*)::int as n from agent.drafts')).rows[0].n).toBe(0);
+    const state = (await db.query('select last_message_id, handed_off from agent.conversations')).rows[0];
+    expect(state).toEqual({ last_message_id: '3', handed_off: true });
+    const step = (await db.query("select output from agent.run_steps where name = 'escalation'")).rows[0];
+    expect(step.output).toEqual({ rule: { id: 'r1', name: 'urgent', because: 'Urgency is Urgent' }, skipped: [] });
+  });
+
+  it('hands off without a team when the team is gone', async () => {
+    const { teamId } = await createTestTeam(db);
+    await publishRules(teamId, [urgentRule({ kind: 'hand_off', team_id: 3, priority: null })]);
+    const { appClientFor, calls } = fakeApp({ teams: [] });
+    const { brain, requests } = urgentBrain();
+    await handleTurn({ db, encryptionKey: ENCRYPTION_KEY, appClientFor, brain }, { id: 'e2', data: { teamId, conversationId: 55 } });
+
+    expect(calls.assigned).toEqual([]);
+    expect(calls.priorities).toEqual([]);
+    expect(calls.notes.map(note => note.content)).toEqual([
+      'Magpie handed this over: rule "urgent" matched (Urgency is Urgent). The team in this rule no longer exists, so no team was assigned.',
+    ]);
+    expect(requests).toHaveLength(0);
+  });
+
+  it('hands off with no team set in the rule', async () => {
+    const { teamId } = await createTestTeam(db);
+    await publishRules(teamId, [urgentRule({ kind: 'hand_off', team_id: null, priority: 'high' })]);
+    const { appClientFor, calls } = fakeApp();
+    await handleTurn({ db, encryptionKey: ENCRYPTION_KEY, appClientFor, brain: urgentBrain().brain }, { id: 'e3', data: { teamId, conversationId: 55 } });
+
+    expect(calls.priorities).toEqual(['high']);
+    expect(calls.notes.map(note => note.content)).toEqual(['Magpie handed this over: rule "urgent" matched (Urgency is Urgent).']);
+  });
+
+  it('stay_silent posts a note and leaves the conversation as it is', async () => {
+    const { teamId } = await createTestTeam(db);
+    await publishRules(teamId, [urgentRule({ kind: 'stay_silent' })]);
+    const { appClientFor, calls } = fakeApp();
+    const { brain, requests } = urgentBrain();
+    await handleTurn({ db, encryptionKey: ENCRYPTION_KEY, appClientFor, brain }, { id: 'e4', data: { teamId, conversationId: 55 } });
+
+    expect(calls.notes.map(note => note.content)).toEqual(['Magpie stayed out of this chat: rule "urgent" matched (Urgency is Urgent).']);
+    expect(calls.opened).toEqual([]);
+    expect(calls.assigned).toEqual([]);
+    expect(requests).toHaveLength(0);
+    expect((await db.query('select handed_off from agent.conversations')).rows[0].handed_off).toBe(true);
+  });
+
+  it('rules with unknown fields are listed in the step and the turn goes on to the brain', async () => {
+    const { teamId } = await createTestTeam(db);
+    await publishRules(teamId, [urgentRule({ kind: 'stay_silent' }, 'attribute:gone')]);
+    const { appClientFor } = fakeApp();
+    const { brain, requests } = urgentBrain();
+    await handleTurn({ db, encryptionKey: ENCRYPTION_KEY, appClientFor, brain }, { id: 'e5', data: { teamId, conversationId: 55 } });
+
+    expect(requests).toHaveLength(1);
+    const step = (await db.query("select output from agent.run_steps where name = 'escalation'")).rows[0];
+    expect(step.output).toEqual({ rule: null, skipped: [{ id: 'r1', name: 'urgent', unknownFields: ['attribute:gone'] }] });
+  });
+
+  it('a rule on the channel matches the inbox channel type', async () => {
+    const { teamId } = await createTestTeam(db);
+    await saveSection(db, teamId, 'escalation', { rules: [urgentRule({ kind: 'stay_silent' }, 'channel')].map(r => ({ ...r, conditions: [{ field: 'channel', op: 'is' as const, value: 'Channel::WebWidget' }] })), guidance: [] }, null);
+    await publishTrain(db, teamId);
+    const { appClientFor, calls } = fakeApp();
+    await handleTurn({ db, encryptionKey: ENCRYPTION_KEY, appClientFor, brain: fakeBrain().brain }, { id: 'e6', data: { teamId, conversationId: 55 } });
+    expect(calls.notes[0]!.content).toBe('Magpie stayed out of this chat: rule "urgent" matched (Channel is Website).');
+  });
+
+  it('Magpie hands off to the team it named, in Auto mode only', async () => {
+    const handoff = { reason: 'refund', team: 'Billing' };
+    const teams = [{ id: 3, name: 'Billing' }];
+    const draftTeam = (await createTestTeam(db)).teamId;
+    const draft = fakeApp({ teams });
+    const first = fakeBrain({ handoff });
+    await handleTurn({ db, encryptionKey: ENCRYPTION_KEY, appClientFor: draft.appClientFor, brain: first.brain }, { id: 'e7', data: { teamId: draftTeam, conversationId: 55 } });
+    expect(draft.calls.assigned).toEqual([]);
+    expect(first.requests[0]?.train?.handoff_teams).toEqual(['Billing']);
+
+    await db.query("update agent.teams set mode = 'auto' where id = $1", [draftTeam]);
+    await db.query('truncate agent.conversations');
+    const auto = fakeApp({ teams });
+    const second = fakeBrain({ handoff, reply: null, proposals: [] });
+    await handleTurn({ db, encryptionKey: ENCRYPTION_KEY, appClientFor: auto.appClientFor, brain: second.brain }, { id: 'e8', data: { teamId: draftTeam, conversationId: 55 } });
+    expect(auto.calls.assigned).toEqual([{ conversationId: 55, teamId: 3 }]);
   });
 });

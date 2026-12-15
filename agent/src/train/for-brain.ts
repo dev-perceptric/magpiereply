@@ -8,6 +8,7 @@ export type BrainTrain = {
   length: Basics['length'];
   guidance: Array<{ category: GuidanceCategory; title: string; text: string }>; // enabled only
   escalation_guidance: string[]; // enabled only
+  handoff_teams?: string[]; // the account's team names Magpie may hand off to; left out where no turn is running (replay, preview)
 };
 
 export type TrainSections = Pick<SectionValues, 'basics' | 'guidance' | 'customer_data' | 'attributes' | 'escalation'>;
@@ -30,7 +31,7 @@ export async function readTrainSections(db: Db, teamId: number, state: TrainStat
   };
 }
 
-export function brainTrainFrom(sections: TrainSections): BrainTrain {
+export function brainTrainFrom(sections: TrainSections, teamNames?: string[]): BrainTrain {
   return {
     name: sections.basics.name,
     tone: sections.basics.tone,
@@ -39,6 +40,7 @@ export function brainTrainFrom(sections: TrainSections): BrainTrain {
       .filter(item => item.enabled)
       .map(({ category, title, text }) => ({ category, title, text })),
     escalation_guidance: sections.escalation.guidance.filter(item => item.enabled).map(item => item.text),
+    ...(teamNames ? { handoff_teams: teamNames } : {}),
   };
 }
 

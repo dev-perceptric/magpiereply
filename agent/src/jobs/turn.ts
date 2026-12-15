@@ -19,7 +19,8 @@ import {
   type Team,
 } from '../repo.js';
 import { recordGap } from '../content.js';
-import type { PreparedTurn } from '../train/pipeline.js';
+import type { MatchedRule } from '../train/escalation.js';
+import type { PreparedTurn, Team as AppTeam } from '../train/pipeline.js';
 import type { TurnJob } from '../queue.js';
 import { addRunCost, countAutoReply, getFlag, MAX_AUTO_REPLIES, monthSpend } from '../trust.js';
 import { connectionsForTurn, type AppsDeps } from '../apps.js';
@@ -146,13 +147,26 @@ async function answerWithBrain(
   const base = customerOf(conversation);
   const contact = await contactOf(app, team.accountId, conversation);
   const prepared = await prepareTurn(
-    { db: deps.db, brain },
-    { teamId: team.id, state: 'live', inboxId: ctx.inboxId, history: historyOf(messages), contact, conversation },
+    { db: deps.db, brain, app },
+    { teamId: team.id, accountId: team.accountId, state: 'live', inboxId: ctx.inboxId, history: historyOf(messages), contact, conversation },
   );
   const { train, facts } = prepared;
   const customer = { ...(verify.verifiedEmail ? { ...base, email: verify.verifiedEmail, verified: true } : base), facts };
   if (prepared.detection) {
     state = await recordAttributes(deps, app, { ...ids, conversationId }, state, conversation, prepared);
+  }
+  await recordStep(deps.db, {
+    runId,
+    name: 'escalation',
+    output: {
+      rule: prepared.rule ? { id: prepared.rule.id, name: prepared.rule.name, because: prepared.rule.because } : null,
+      skipped: prepared.skipped,
+    },
+    durationMs: 0,
+  });
+  if (prepared.rule) {
+    await actOnRule(deps, app, { ...ids, conversationId }, { state, lastMessageId }, prepared.rule, prepared.teams);
+    return;
   }
   const brainStart = Date.now();
   const result = await brain.runTurn({
@@ -197,6 +211,9 @@ async function answerWithBrain(
     await recordGap(deps.db, team.id, { conversationId, runId, question: newest.content ?? '' });
   }
 
+  const named = result.handoff ? prepared.teams.find(candidate => candidate.name === result.handoff!.team) : undefined;
+  if (auto && named) await assignNamedTeam(deps, app, { ...ids, conversationId }, named);
+
   // Save first, so a retry never sends these messages to the brain twice.
   const draftId = await saveDraft(deps.db, {
     teamId: team.id,
@@ -235,6 +252,55 @@ async function answerWithBrain(
   }
   // People answer drafts and handoffs, so those belong in their Open view. An answer Magpie sent stays where it is.
   if ((!sends || result.handoff) && conversation.status === 'pending') await app.openConversation(team.accountId, conversationId);
+}
+
+// A rule that matched decides the turn, in Draft and Auto mode alike: the brain is not asked and nothing is drafted.
+async function actOnRule(
+  deps: TurnDeps,
+  app: AppClient,
+  ids: { teamId: number; accountId: number; runId: number; conversationId: number },
+  from: { state: ConversationState; lastMessageId: number },
+  rule: MatchedRule,
+  teams: AppTeam[],
+): Promise<void> {
+  const { action } = rule;
+  const matched = `rule "${rule.name}" matched (${rule.because})`;
+  let note = `Magpie stayed out of this chat: ${matched}.`;
+  if (action.kind === 'hand_off') {
+    const target = action.team_id === null ? undefined : teams.find(candidate => candidate.id === action.team_id);
+    if (target) await app.assignTeam(ids.accountId, ids.conversationId, target.id);
+    if (action.priority) await app.setPriority(ids.accountId, ids.conversationId, action.priority);
+    if (target) note = `Magpie handed this to ${target.name}: ${matched}.`;
+    else if (action.team_id === null) note = `Magpie handed this over: ${matched}.`;
+    else note = `Magpie handed this over: ${matched}. The team in this rule no longer exists, so no team was assigned.`;
+  }
+  // The note is saved with the state, so a retry posts it once.
+  await saveConversationState(deps.db, ids.teamId, ids.conversationId, { ...from.state, lastMessageId: from.lastMessageId, handedOff: true, pendingNote: note });
+  await postNote(deps, app, ids, ids.conversationId, note);
+  await saveConversationState(deps.db, ids.teamId, ids.conversationId, { ...from.state, lastMessageId: from.lastMessageId, handedOff: true, pendingNote: null });
+  if (action.kind === 'hand_off') await app.openConversation(ids.accountId, ids.conversationId);
+}
+
+// Magpie named a team in its own hand-off. A failure is recorded; the hand-off note still goes out.
+async function assignNamedTeam(
+  deps: TurnDeps,
+  app: AppClient,
+  ids: { accountId: number; runId: number; conversationId: number },
+  target: AppTeam,
+): Promise<void> {
+  const start = Date.now();
+  let error: string | null = null;
+  try {
+    await app.assignTeam(ids.accountId, ids.conversationId, target.id);
+  } catch (failure) {
+    error = (failure as Error).message;
+  }
+  await recordStep(deps.db, {
+    runId: ids.runId,
+    name: 'assign_team',
+    output: { team: target.name, ...(error ? { error } : {}) },
+    durationMs: Date.now() - start,
+  });
 }
 
 // Saves what Magpie detected and writes it to the conversation's custom attributes in the app. A failure writing

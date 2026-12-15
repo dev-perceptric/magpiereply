@@ -34,6 +34,9 @@ function turnDeps(result: Partial<BrainTurnResult>, messages: Array<{ id: number
     getContact: async () => ({ id: 9 }),
     listPortals: async () => [],
     listPublishedArticles: async () => [],
+    listTeams: async () => [],
+    assignTeam: async () => undefined,
+    setPriority: async () => undefined,
   });
   const brain: BrainClient = {
     runTurn: async () => ({

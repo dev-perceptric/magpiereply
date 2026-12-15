@@ -25,6 +25,9 @@ function setup(options: { failSend?: boolean } = {}) {
     getContact: async () => ({ id: 9 }),
     listPortals: async () => [],
     listPublishedArticles: async () => [],
+    listTeams: async () => [],
+    assignTeam: async () => undefined,
+    setPriority: async () => undefined,
   };
   const http = createHttpApp({
     db,

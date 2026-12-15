@@ -63,6 +63,9 @@ function fakeApp(): (token: string) => AppClient {
     getContact: async () => ({ id: 9 }),
     listPortals: async () => [],
     listPublishedArticles: async () => [],
+    listTeams: async () => [],
+    assignTeam: async () => undefined,
+    setPriority: async () => undefined,
   });
 }
 
@@ -161,6 +164,7 @@ describe('a mode for each channel', () => {
       length: 'standard',
       guidance: [{ category: 'other', title: 'Text', text: 'Published text.' }],
       escalation_guidance: [],
+      handoff_teams: [],
     });
   });
 });

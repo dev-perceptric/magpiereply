@@ -1,8 +1,9 @@
 import type { BrainClient, BrainDetectRequest } from '../brain.js';
-import type { AppConversation } from '../chatwoot.js';
+import type { AppClient, AppConversation } from '../chatwoot.js';
 import type { Db } from '../db.js';
-import { customerFacts, type AppContact } from './customer-data.js';
+import { CUSTOMER_FIELDS, customerFacts, customerValues, type AppContact } from './customer-data.js';
 import { brainTrainFrom, readTrainSections, type BrainTrain } from './for-brain.js';
+import { firstMatch, type MatchedRule, type SkippedRule, type TurnFacts } from './escalation.js';
 import type { TrainState } from './types.js';
 
 // The most spam guidelines the brain's detect accepts.
@@ -13,14 +14,20 @@ export type PreparedTurn = {
   facts: Array<{ label: string; value: string }>;
   attributes: Record<string, string>;
   detection: { costUsd: number; error: string | null } | null; // null when no attribute is on
+  rule: MatchedRule | null; // the first escalation rule that matches, if any
+  skipped: SkippedRule[]; // rules left out because a field they use is gone
+  teams: Team[]; // the account's teams, for rule and hand-off assignment
 };
+
+export type Team = { id: number; name: string };
 
 // Everything Magpie works out about a turn before the brain answers: the Train settings (read once), what the
 // customer's data says, and the values of the team's attributes. A failed detection never stops the turn.
 export async function prepareTurn(
-  deps: { db: Db; brain: BrainClient },
+  deps: { db: Db; brain: BrainClient; app: Pick<AppClient, 'listTeams'> },
   input: {
     teamId: number;
+    accountId: number;
     state: TrainState;
     inboxId: number | null;
     history: BrainDetectRequest['history'];
@@ -29,20 +36,38 @@ export async function prepareTurn(
   },
 ): Promise<PreparedTurn> {
   const sections = await readTrainSections(deps.db, input.teamId, input.state);
-  const train = brainTrainFrom(sections);
+  const teams = await deps.app.listTeams(input.accountId);
+  const train = brainTrainFrom(sections, teams.map(team => team.name));
   const facts = customerFacts(sections.customer_data.enabled, input.contact, input.conversation, sections.customer_data.labels);
 
   const on = sections.attributes.items.filter(item => item.enabled);
-  if (on.length === 0) return { train, facts, attributes: {}, detection: null };
-
-  try {
-    const result = await deps.brain.detect({
-      history: input.history,
-      attributes: on.map(({ key, name, description, values }) => ({ key, name, description, values })),
-      spam_guidance: sections.guidance.items.filter(item => item.enabled && item.category === 'spam').map(item => item.text).slice(0, MAX_SPAM_GUIDANCE),
-    });
-    return { train, facts, attributes: result.values, detection: { costUsd: Number(result.cost_usd ?? 0), error: null } };
-  } catch (error) {
-    return { train, facts, attributes: {}, detection: { costUsd: 0, error: (error as Error).message } };
+  let attributes: Record<string, string> = {};
+  let detection: PreparedTurn['detection'] = null;
+  if (on.length > 0) {
+    try {
+      const result = await deps.brain.detect({
+        history: input.history,
+        attributes: on.map(({ key, name, description, values }) => ({ key, name, description, values })),
+        spam_guidance: sections.guidance.items.filter(item => item.enabled && item.category === 'spam').map(item => item.text).slice(0, MAX_SPAM_GUIDANCE),
+      });
+      attributes = result.values;
+      detection = { costUsd: Number(result.cost_usd ?? 0), error: null };
+    } catch (error) {
+      detection = { costUsd: 0, error: (error as Error).message };
+    }
   }
+
+  const turnFacts: TurnFacts = {
+    ...Object.fromEntries(on.map(item => [`attribute:${item.key}`, attributes[item.key] ?? null])),
+    ...customerValues(sections.customer_data.enabled, input.contact, input.conversation),
+    channel: input.conversation.meta.channel ?? null,
+  };
+  const labels: Record<string, string> = {
+    channel: 'Channel',
+    ...Object.fromEntries(on.map(item => [`attribute:${item.key}`, item.name])),
+    ...Object.fromEntries(CUSTOMER_FIELDS.map(field => [`customer:${field.key}`, field.label])),
+    ...Object.fromEntries(Object.entries(sections.customer_data.labels).map(([key, label]) => [`customer:custom:${key}`, label])),
+  };
+  const { rule, skipped } = firstMatch(sections.escalation.rules, turnFacts, labels);
+  return { train, facts, attributes, detection, rule, skipped, teams };
 }

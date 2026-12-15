@@ -1,6 +1,6 @@
 import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { BrainClient } from '../src/brain.js';
-import type { AppConversation } from '../src/chatwoot.js';
+import type { AppClient, AppConversation } from '../src/chatwoot.js';
 import type { Db } from '../src/db.js';
 import { prepareTurn } from '../src/train/pipeline.js';
 import { publishTrain, saveSection } from '../src/train/sections.js';
@@ -35,7 +35,9 @@ function fakeBrain() {
   return { detect: vi.fn() } as unknown as BrainClient & { detect: ReturnType<typeof vi.fn> };
 }
 
-const input = () => ({ teamId, state: 'live' as const, inboxId: 3, history: HISTORY, contact: { id: 9, name: 'Maya' }, conversation: CONVERSATION });
+const app = { listTeams: vi.fn().mockResolvedValue([{ id: 3, name: 'Billing' }]) } as unknown as Pick<AppClient, 'listTeams'>;
+
+const input = () => ({ teamId, accountId: 1, state: 'live' as const, inboxId: 3, history: HISTORY, contact: { id: 9, name: 'Maya' }, conversation: CONVERSATION });
 
 beforeEach(async () => {
   db ??= await freshDb();
@@ -50,7 +52,7 @@ afterAll(async () => {
 describe('prepareTurn', () => {
   it('skips detection when no attribute is on', async () => {
     const brain = fakeBrain();
-    const prepared = await prepareTurn({ db, brain }, input());
+    const prepared = await prepareTurn({ db, brain, app }, input());
     expect(brain.detect).not.toHaveBeenCalled();
     expect(prepared.detection).toBeNull();
     expect(prepared.attributes).toEqual({});
@@ -60,7 +62,7 @@ describe('prepareTurn', () => {
   it('skips detection when every attribute is switched off', async () => {
     await saveAndPublish('attributes', { items: [{ ...URGENCY, enabled: false }] });
     const brain = fakeBrain();
-    const prepared = await prepareTurn({ db, brain }, input());
+    const prepared = await prepareTurn({ db, brain, app }, input());
     expect(brain.detect).not.toHaveBeenCalled();
     expect(prepared.detection).toBeNull();
   });
@@ -70,7 +72,7 @@ describe('prepareTurn', () => {
     await saveAndPublish('guidance', { items: [GUIDELINE, { ...GUIDELINE, id: 'g2', text: 'Off', enabled: false }, { ...GUIDELINE, id: 'g3', category: 'other', text: 'Be kind' }] });
     const brain = fakeBrain();
     brain.detect.mockResolvedValue({ values: { urgency: 'High' }, cost_usd: '0.0002' });
-    const prepared = await prepareTurn({ db, brain }, input());
+    const prepared = await prepareTurn({ db, brain, app }, input());
     expect(brain.detect.mock.calls[0]![0]).toEqual({
       history: HISTORY,
       attributes: [{ key: 'urgency', name: 'Urgency', description: URGENCY.description, values: URGENCY.values }],
@@ -86,7 +88,7 @@ describe('prepareTurn', () => {
     await saveAndPublish('guidance', { items });
     const brain = fakeBrain();
     brain.detect.mockResolvedValue({ values: {}, cost_usd: '0' });
-    await prepareTurn({ db, brain }, input());
+    await prepareTurn({ db, brain, app }, input());
     const sent = brain.detect.mock.calls[0]![0].spam_guidance;
     expect(sent).toHaveLength(20);
     expect(sent[0]).toBe('Spam 0');
@@ -94,7 +96,7 @@ describe('prepareTurn', () => {
 
   it('builds the customer facts from the live customer data', async () => {
     await saveAndPublish('customer_data', { enabled: ['name', 'email'], labels: {} });
-    const prepared = await prepareTurn({ db, brain: fakeBrain() }, input());
+    const prepared = await prepareTurn({ db, brain: fakeBrain(), app }, input());
     expect(prepared.facts).toEqual([{ label: 'Name', value: 'Maya' }]);
   });
 
@@ -102,8 +104,38 @@ describe('prepareTurn', () => {
     await saveAndPublish('attributes', { items: [URGENCY] });
     const brain = fakeBrain();
     brain.detect.mockRejectedValue(new Error('timeout'));
-    const prepared = await prepareTurn({ db, brain }, input());
+    const prepared = await prepareTurn({ db, brain, app }, input());
     expect(prepared.attributes).toEqual({});
     expect(prepared.detection).toEqual({ costUsd: 0, error: 'timeout' });
+  });
+
+  it('matches a rule on a detected attribute, with the attribute name in the reason', async () => {
+    await saveAndPublish('attributes', { items: [URGENCY] });
+    await saveAndPublish('escalation', {
+      rules: [{ id: 'r1', name: 'urgent', enabled: true, conditions: [{ field: 'attribute:urgency', op: 'is', value: 'High' }], action: { kind: 'stay_silent' } }],
+      guidance: [],
+    });
+    const brain = fakeBrain();
+    brain.detect.mockResolvedValue({ values: { urgency: 'High' }, cost_usd: '0' });
+    const prepared = await prepareTurn({ db, brain, app }, input());
+    expect(prepared.rule).toEqual({ id: 'r1', name: 'urgent', action: { kind: 'stay_silent' }, because: 'Urgency is High' });
+    expect(prepared.teams).toEqual([{ id: 3, name: 'Billing' }]);
+    expect(prepared.train.handoff_teams).toEqual(['Billing']);
+  });
+
+  it('matches customer data and channel, and reports rules on fields that are gone', async () => {
+    await saveAndPublish('customer_data', { enabled: ['city'], labels: {} });
+    await saveAndPublish('escalation', {
+      rules: [
+        { id: 'a', name: 'gone', enabled: true, conditions: [{ field: 'customer:country', op: 'is', value: 'US' }], action: { kind: 'stay_silent' } },
+        { id: 'b', name: 'paris', enabled: true, conditions: [{ field: 'customer:city', op: 'is', value: 'Paris' }, { field: 'channel', op: 'is', value: 'Channel::Email' }], action: { kind: 'stay_silent' } },
+      ],
+      guidance: [],
+    });
+    const conversation = { ...CONVERSATION, meta: { ...CONVERSATION.meta, channel: 'Channel::Email' } };
+    const contact = { id: 9, additional_attributes: { city: 'Paris' } };
+    const prepared = await prepareTurn({ db, brain: fakeBrain(), app }, { ...input(), conversation, contact });
+    expect(prepared.skipped).toEqual([{ id: 'a', name: 'gone', unknownFields: ['customer:country'] }]);
+    expect(prepared.rule?.because).toBe('City is Paris and Channel is Email');
   });
 });

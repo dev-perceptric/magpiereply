@@ -59,6 +59,9 @@ describe('replay tests', () => {
       getContact: async () => ({ id: 9 }),
       listPortals: async () => [],
       listPublishedArticles: async () => [],
+      listTeams: async () => [],
+      assignTeam: async () => undefined,
+      setPriority: async () => undefined,
     };
     const histories: string[][] = [];
     const brain: BrainClient = {
