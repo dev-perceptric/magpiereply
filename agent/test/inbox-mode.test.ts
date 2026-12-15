@@ -1,0 +1,154 @@
+import { afterAll, beforeEach, describe, expect, it } from 'vitest';
+import type { AppClient } from '../src/chatwoot.js';
+import type { BrainClient, BrainTurnRequest } from '../src/brain.js';
+import type { Db } from '../src/db.js';
+import { createHttpApp } from '../src/http.js';
+import { handleTurn } from '../src/jobs/turn.js';
+import { latestDraft } from '../src/repo.js';
+import { ENCRYPTION_KEY, freshDb } from './helpers.js';
+
+let db: Db;
+const KEY = 'internal-key-that-is-at-least-32-chars';
+const ACCOUNT_ID = 4;
+const INBOX_ID = 3;
+const CONVERSATION_ID = 55;
+const BOT_ID = 7;
+const OK = 200;
+const INVALID = 422;
+
+function app() {
+  return createHttpApp({
+    db,
+    encryptionKey: ENCRYPTION_KEY,
+    enqueueTurn: async () => true,
+    healthCheck: async () => undefined,
+    internal: {
+      internalApiKey: KEY,
+      publicUrl: 'https://agent.example.com',
+      enqueueRead: async () => undefined,
+      enqueueSync: async () => undefined,
+      enqueueReplay: async () => undefined,
+    },
+  });
+}
+
+const call = (method: string, body?: unknown) => ({
+  method,
+  headers: { authorization: `Bearer ${KEY}`, 'content-type': 'application/json' },
+  body: body === undefined ? undefined : JSON.stringify(body),
+});
+
+const setInboxMode = (mode: string) => app().request(`/internal/accounts/${ACCOUNT_ID}/inboxes/${INBOX_ID}`, call('PUT', { mode }));
+
+async function teamId(): Promise<number> {
+  return Number((await db.query('select id from agent.teams where account_id = $1', [ACCOUNT_ID])).rows[0].id);
+}
+
+function fakeApp(): (token: string) => AppClient {
+  return () => ({
+    getConversation: async () => ({
+      id: CONVERSATION_ID,
+      status: 'open',
+      meta: { sender: { id: 9, name: 'Maya', email: 'maya@example.com' }, channel: 'Channel::WebWidget', hmac_verified: true },
+    }),
+    listMessages: async () => [{ id: 3, content: 'Do you ship to Canada?', message_type: 0, private: false, created_at: 3 }],
+    createPrivateNote: async () => undefined,
+    openConversation: async () => undefined,
+    sendReply: async () => {
+      throw new Error('a draft-mode turn never sends to the customer');
+    },
+    sendVerificationEmail: async () => undefined,
+    listPortals: async () => [],
+    listPublishedArticles: async () => [],
+  });
+}
+
+function fakeBrain() {
+  const requests: BrainTurnRequest[] = [];
+  const brain: BrainClient = {
+    runTurn: async request => {
+      requests.push(request);
+      return {
+        reply: 'Yes, in 5 business days.',
+        sources: [],
+        check: { passed: true, unsupported: [] },
+        handoff_note: null,
+        guard: { flagged: false },
+        tools: [],
+        proposals: [],
+        handoff: null,
+        seconds: 1,
+        cost_usd: '0.00100',
+        tokens: {},
+      };
+    },
+    grade: async () => ({ verdict: 'same', reason: '', cost_usd: '0' }),
+    putKnowledge: async () => ({ articles: 0, pieces: 0 }),
+  };
+  return { brain, requests };
+}
+
+const turn = async (brain: BrainClient) =>
+  handleTurn(
+    { db, encryptionKey: ENCRYPTION_KEY, appClientFor: fakeApp(), brain },
+    { id: 'j1', data: { teamId: await teamId(), conversationId: CONVERSATION_ID, inboxId: INBOX_ID } },
+  );
+
+beforeEach(async () => {
+  db ??= await freshDb();
+  await db.query('truncate agent.teams restart identity cascade');
+  await app().request(`/internal/accounts/${ACCOUNT_ID}/connect`, call('POST', { name: 'Acme', bot_id: BOT_ID, bot_token: 't', bot_secret: 's' }));
+});
+
+afterAll(async () => {
+  await db?.end();
+});
+
+describe('a mode for each channel', () => {
+  it('sets draft on one inbox', async () => {
+    const response = await setInboxMode('draft');
+    expect(response.status).toBe(OK);
+    expect(await response.json()).toEqual({ inbox_id: INBOX_ID, mode: 'draft' });
+    const account = (await (await app().request(`/internal/accounts/${ACCOUNT_ID}`, call('GET'))).json()) as { inboxes: unknown };
+    expect(account.inboxes).toEqual([{ inbox_id: INBOX_ID, mode: 'draft' }]);
+  });
+
+  it('refuses auto for an inbox until the gate passes', async () => {
+    await setInboxMode('draft');
+    const response = await setInboxMode('auto');
+    expect(response.status).toBe(INVALID);
+    expect(((await response.json()) as { error: string }).error).toMatch(/replay test/i);
+  });
+
+  it('worker uses the inbox mode', async () => {
+    await setInboxMode('off');
+    const off = fakeBrain();
+    await turn(off.brain);
+    expect(off.requests).toHaveLength(0);
+    expect((await db.query('select count(*)::int as n from agent.runs')).rows[0].n).toBe(0);
+
+    await setInboxMode('draft');
+    await turn(fakeBrain().brain);
+    expect(await latestDraft(db, await teamId(), CONVERSATION_ID)).toMatchObject({ reply: 'Yes, in 5 business days.', status: 'pending' });
+  });
+
+  it('keeps an inbox on draft even when the account was on auto', async () => {
+    await setInboxMode('draft');
+    await db.query("update agent.teams set mode = 'auto'");
+    await turn(fakeBrain().brain);
+    expect(await latestDraft(db, await teamId(), CONVERSATION_ID)).toMatchObject({ status: 'pending' });
+  });
+
+  it('worker sends live behavior', async () => {
+    await setInboxMode('draft');
+    const save = (instructions: string, updated_at: string | null) =>
+      app().request(`/internal/accounts/${ACCOUNT_ID}/behavior`, call('PUT', { name: 'Pip', tone: 'warm', instructions, handoff_rules: [], updated_at }));
+    const first = (await (await save('Published text.', null)).json()) as { draft: { updated_at: string } };
+    await app().request(`/internal/accounts/${ACCOUNT_ID}/behavior/publish`, call('POST'));
+    await save('Draft text.', first.draft.updated_at);
+
+    const { brain, requests } = fakeBrain();
+    await turn(brain);
+    expect(requests[0]!.behavior).toEqual({ name: 'Pip', tone: 'warm', instructions: 'Published text.', handoff_rules: [] });
+  });
+});

@@ -58,7 +58,7 @@ describe('the internal API for the settings page', () => {
 
   it('reports an account that was never connected as off', async () => {
     const response = await app().request('/internal/accounts/4', call('GET'));
-    expect(await response.json()).toEqual({ connected: false, mode: 'off', inbox_ids: [] });
+    expect(await response.json()).toEqual({ connected: false, mode: 'off', inbox_ids: [], inboxes: [] });
   });
 
   it('connects an account with its bot and hands back working webhook and panel addresses', async () => {
@@ -87,10 +87,10 @@ describe('the internal API for the settings page', () => {
     await app().request('/internal/accounts/4/connect', call('POST', connect));
     await app().request('/internal/accounts/4', call('PUT', { mode: 'draft', inbox_ids: [1, 2, 3] }));
     const response = await app().request('/internal/accounts/4', call('PUT', { mode: 'draft', inbox_ids: [2, 5] }));
-    expect(await response.json()).toEqual({ connected: true, mode: 'draft', inbox_ids: [2, 5] });
+    expect(await response.json()).toEqual({ connected: true, mode: 'draft', inbox_ids: [2, 5], inboxes: [{ inbox_id: 2, mode: 'draft' }, { inbox_id: 5, mode: 'draft' }] });
 
     const off = await app().request('/internal/accounts/4', call('PUT', { mode: 'off', inbox_ids: [] }));
-    expect(await off.json()).toEqual({ connected: true, mode: 'off', inbox_ids: [] });
+    expect(await off.json()).toEqual({ connected: true, mode: 'off', inbox_ids: [], inboxes: [] });
   });
 
   it("won't set Auto mode yet or settings for an account that isn't connected", async () => {
@@ -181,7 +181,7 @@ describe('phase 2 routes', () => {
 
     await db.query("insert into agent.eval_runs (team_id, status, cases, passed) values ($1, 'done', 20, 19)", [teamId]);
     const allowed = await app().request('/internal/accounts/4', call('PUT', { mode: 'auto', inbox_ids: [3] }));
-    expect(await allowed.json()).toEqual({ connected: true, mode: 'auto', inbox_ids: [3] });
+    expect(await allowed.json()).toEqual({ connected: true, mode: 'auto', inbox_ids: [3], inboxes: [{ inbox_id: 3, mode: 'auto' }] });
   });
 
   it('reports usage this month, the last 30 days and the cap', async () => {

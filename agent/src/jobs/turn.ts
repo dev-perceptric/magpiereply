@@ -7,13 +7,16 @@ import {
   finishRun,
   findTeam,
   getConversationState,
+  modeForTurn,
   recordStep,
   saveConversationState,
   saveDraft,
   startRun,
   type ConversationState,
+  type InboxMode,
   type Team,
 } from '../repo.js';
+import { behaviorForBrain } from '../behavior.js';
 import type { TurnJob } from '../queue.js';
 import { addRunCost, countAutoReply, getFlag, MAX_AUTO_REPLIES, monthSpend } from '../trust.js';
 import { connectionsForTurn, type AppsDeps } from '../apps.js';
@@ -39,7 +42,9 @@ export interface TurnDeps {
 // looked like an attack and no money is involved; everything else stays a draft and goes to people.
 export async function handleTurn(deps: TurnDeps, job: { id: string; data: TurnJob; retryCount?: number }): Promise<void> {
   const team = await findTeam(deps.db, job.data.teamId);
-  if (!team || team.mode === 'off') return;
+  if (!team) return;
+  const mode = await modeForTurn(deps.db, team, job.data.inboxId);
+  if (mode === 'off') return;
 
   const runId = await startRun(deps.db, {
     teamId: team.id,
@@ -65,9 +70,9 @@ export async function handleTurn(deps: TurnDeps, job: { id: string; data: TurnJo
     if (await getFlag(deps.db, 'all_paused')) {
       await recordStep(deps.db, { runId, name: 'skip', output: { reason: 'paused' }, durationMs: 0 });
       // In Auto mode the conversation may be waiting in Pending; people need to see it.
-      if (team.mode === 'auto') await app.openConversation(team.accountId, job.data.conversationId);
+      if (mode === 'auto') await app.openConversation(team.accountId, job.data.conversationId);
     } else if (deps.brain) {
-      await answerWithBrain(deps, deps.brain, app, { team, runId }, job.data.conversationId, messages);
+      await answerWithBrain(deps, deps.brain, app, { team, runId, mode }, job.data.conversationId, messages);
     } else {
       const noteStart = Date.now();
       await app.createPrivateNote(team.accountId, job.data.conversationId, `Magpie received this (run #${runId}).`);
@@ -85,11 +90,11 @@ async function answerWithBrain(
   deps: TurnDeps,
   brain: BrainClient,
   app: AppClient,
-  ctx: { team: Team; runId: number },
+  ctx: { team: Team; runId: number; mode: InboxMode },
   conversationId: number,
   messages: AppMessage[],
 ): Promise<void> {
-  const { team, runId } = ctx;
+  const { team, runId, mode } = ctx;
   const ids = { teamId: team.id, accountId: team.accountId, runId };
   let state = await getConversationState(deps.db, team.id, conversationId);
 
@@ -111,12 +116,12 @@ async function answerWithBrain(
     return;
   }
   const lastMessageId = Math.max(...fresh.map(message => message.id));
-  const auto = team.mode === 'auto' && !(await getFlag(deps.db, 'auto_paused'));
+  const auto = mode === 'auto' && !(await getFlag(deps.db, 'auto_paused'));
 
   if ((await monthSpend(deps.db, team.id)) >= team.monthlyCapUsd) {
     await recordStep(deps.db, { runId, name: 'skip', output: { reason: 'monthly_limit', capUsd: team.monthlyCapUsd }, durationMs: 0 });
     await saveConversationState(deps.db, team.id, conversationId, { ...state, lastMessageId });
-    if (team.mode === 'auto') {
+    if (mode === 'auto') {
       await handToPeople(deps, app, ids, conversationId, `Magpie reached this month's limit of $${team.monthlyCapUsd}, so a person needs to answer.`);
     }
     return;
@@ -136,8 +141,10 @@ async function answerWithBrain(
   const verification = await checkCode(deps.db, team.id, conversationId, fresh.map(message => message.content ?? ''));
   const verify = await verificationState(deps.db, team.id, conversationId);
   const customer = verify.verifiedEmail ? { ...customerOf(conversation), email: verify.verifiedEmail, verified: true } : customerOf(conversation);
+  const behavior = await behaviorForBrain(deps.db, team.id, 'live');
   const brainStart = Date.now();
   const result = await brain.runTurn({
+    behavior,
     team_id: String(team.id),
     customer,
     history: historyOf(messages),

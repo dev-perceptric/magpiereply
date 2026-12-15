@@ -10,6 +10,10 @@ export interface BrainTurnRequest {
   // Whether Magpie may offer an email verification code (the app can send email), and how the last one went.
   can_verify_email?: boolean;
   verification?: 'passed' | 'failed' | null;
+  // The team's published behavior (or the draft, in a preview).
+  behavior?: { name: string; tone: 'warm' | 'neutral' | 'formal'; instructions: string; handoff_rules: string[] };
+  // A try-out from the AI Agent tab: the brain only describes what it would do.
+  preview?: boolean;
 }
 
 export interface BrainProposal {
@@ -44,7 +48,8 @@ export interface BrainTurnResult {
   masked_messages?: number;
   // The address Magpie offered to send a verification code to; the agent sends it with the reply.
   verification_email?: string | null;
-  tools: Array<{ name: string; arguments: Record<string, unknown> }>;
+  // In a preview, a tool that would have changed something says so, with what it would have done.
+  tools: Array<{ name: string; arguments: Record<string, unknown>; preview?: boolean; would?: Record<string, unknown> }>;
   proposals: BrainProposal[];
   handoff: { team: string; reason: string } | null;
   seconds: number;

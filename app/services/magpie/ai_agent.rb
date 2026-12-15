@@ -1,4 +1,4 @@
-# Turns Magpie AI on or off for an account from Settings → AI agent.
+# Turns Magpie AI on or off for an account, and sets each channel's mode from the AI Agent tab.
 #
 # Turning it on the first time creates the account's "Magpie AI" agent bot, connects it to the agent service,
 # points the bot's webhook at the address the service hands back and adds the "Magpie" dashboard app (the drafts
@@ -16,11 +16,14 @@ class Magpie::AiAgent
 
   def state
     remote = @client.state(@account.id)
+    inbox_ids = @account.inboxes.pluck(:id)
     {
       available: true,
+      connected: remote['connected'] && bot.present?,
       enabled: remote['connected'] && remote['mode'] != 'off' && bot.present?,
       mode: remote['mode'],
-      inbox_ids: remote['inbox_ids'] & @account.inboxes.pluck(:id)
+      inbox_ids: remote['inbox_ids'] & inbox_ids,
+      inboxes: Array(remote['inboxes']).select { |inbox| inbox_ids.include?(inbox['inbox_id']) }
     }
   end
 
@@ -34,6 +37,18 @@ class Magpie::AiAgent
     @client.update(@account.id, mode: enabled ? mode : 'off', inbox_ids: chosen)
     attach_bot(chosen)
     state
+  end
+
+  # Off, Draft or Auto for one channel, from the AI Agent tab. The first channel turned on connects the account.
+  def set_inbox_mode(inbox, mode)
+    connect unless bot.present? && @client.state(@account.id)['connected']
+    result = @client.update_inbox_mode(@account.id, inbox.id, mode)
+    if mode == 'off'
+      AgentBotInbox.where(account: @account, agent_bot: bot, inbox: inbox).destroy_all
+    else
+      attach_to(inbox)
+    end
+    result
   end
 
   private
@@ -58,9 +73,11 @@ class Magpie::AiAgent
 
   def attach_bot(inbox_ids)
     AgentBotInbox.where(account: @account, agent_bot: bot).where.not(inbox_id: inbox_ids).destroy_all
-    @account.inboxes.where(id: inbox_ids).find_each do |inbox|
-      agent_bot_inbox = inbox.agent_bot_inbox || AgentBotInbox.new(inbox: inbox)
-      agent_bot_inbox.update!(agent_bot: bot, status: :active)
-    end
+    @account.inboxes.where(id: inbox_ids).find_each { |inbox| attach_to(inbox) }
+  end
+
+  def attach_to(inbox)
+    agent_bot_inbox = inbox.agent_bot_inbox || AgentBotInbox.new(inbox: inbox)
+    agent_bot_inbox.update!(agent_bot: bot, status: :active)
   end
 end

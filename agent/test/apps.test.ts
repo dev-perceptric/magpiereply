@@ -156,7 +156,7 @@ describe('the sign-in callback', () => {
     const response = await http.request(`/connect/callback?error=access_denied&state=${url.searchParams.get('state')}`);
     expect(response.status).toBe(302);
     const back = new URL(response.headers.get('location')!);
-    expect(back.origin + back.pathname).toBe('https://app.example.com/app/accounts/4/settings/ai-agent');
+    expect(back.origin + back.pathname).toBe('https://app.example.com/app/accounts/4/ai-agent/knowledge');
     expect(Object.fromEntries(back.searchParams)).toEqual({ app: 'stripe', result: 'failed', message: 'The sign-in was cancelled.' });
   });
 });

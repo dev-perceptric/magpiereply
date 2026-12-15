@@ -5,6 +5,7 @@ import { findTeamByHookHash, isInboxEnabled, saveEvent } from './repo.js';
 import { markPersonReplied, markReopened, markResolved } from './trust.js';
 import { finishConnect, PROVIDERS, type AppsDeps, type Provider } from './apps.js';
 import { listTools } from './mcp.js';
+import type { TurnJob } from './queue.js';
 import { createPanelRoutes, type PanelDeps } from './panel.js';
 import { createInternalRoutes, type InternalDeps } from './internal.js';
 
@@ -24,7 +25,7 @@ export interface HttpDeps {
   db: Db;
   encryptionKey: string;
   // Queues a turn; returns false when one is already waiting for this conversation.
-  enqueueTurn: (job: { teamId: number; conversationId: number }) => Promise<boolean>;
+  enqueueTurn: (job: TurnJob) => Promise<boolean>;
   healthCheck: () => Promise<void>;
   // The drafts side panel; left out where it isn't needed (the webhook tests).
   panel?: Omit<PanelDeps, 'db' | 'encryptionKey'>;
@@ -113,7 +114,7 @@ export function createHttpApp(deps: HttpDeps): Hono {
     });
     if (!isNew) return c.json({ status: 'duplicate' });
 
-    const queued = await deps.enqueueTurn({ teamId: team.id, conversationId });
+    const queued = await deps.enqueueTurn({ teamId: team.id, conversationId, inboxId: event.inbox!.id! });
     return c.json({ status: queued ? 'queued' : 'already queued' });
   });
 
@@ -127,7 +128,7 @@ export function createHttpApp(deps: HttpDeps): Hono {
         async (provider: Provider, token: string) => (await listTools(PROVIDERS[provider].mcpUrl, token, appsDeps.fetch)).length,
       );
       if (outcome.accountId === null) return c.text(outcome.message, 400);
-      const back = new URL(`/app/accounts/${outcome.accountId}/settings/ai-agent`, deps.apps!.publicAppUrl);
+      const back = new URL(`/app/accounts/${outcome.accountId}/ai-agent/knowledge`, deps.apps!.publicAppUrl);
       back.search = new URLSearchParams({ app: outcome.provider ?? '', result: outcome.ok ? 'connected' : 'failed', message: outcome.message }).toString();
       return c.redirect(back.toString());
     });

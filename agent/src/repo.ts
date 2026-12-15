@@ -71,8 +71,54 @@ export async function enableInbox(db: Db, teamId: number, inboxId: number): Prom
   );
 }
 
+export type InboxMode = 'off' | 'draft' | 'auto';
+
+// The mode a turn runs in: the team's master switch first, then the channel's own mode. A job queued before
+// channels had modes carries no inbox, so it follows the team's mode.
+export async function modeForTurn(db: Db, team: Pick<Team, 'id' | 'mode'>, inboxId: number | undefined): Promise<InboxMode> {
+  if (team.mode === 'off') return 'off';
+  if (inboxId === undefined) return team.mode;
+  return inboxMode(db, team.id, inboxId);
+}
+
+export async function listInboxModes(db: Db, teamId: number): Promise<Array<{ inboxId: number; mode: InboxMode }>> {
+  const result = await db.query<{ inbox_id: string; mode: InboxMode }>(
+    'select inbox_id, mode from agent.inbox_settings where team_id = $1 and enabled order by inbox_id',
+    [teamId],
+  );
+  return result.rows.map(row => ({ inboxId: Number(row.inbox_id), mode: row.mode }));
+}
+
+export async function inboxMode(db: Db, teamId: number, inboxId: number): Promise<InboxMode> {
+  const result = await db.query<{ mode: InboxMode }>(
+    'select mode from agent.inbox_settings where team_id = $1 and inbox_id = $2 and enabled',
+    [teamId, inboxId],
+  );
+  return result.rows[0]?.mode ?? 'off';
+}
+
+// Sets one channel's mode. Turning a channel on also turns on the team's master switch.
+export async function setInboxMode(db: Db, teamId: number, inboxId: number, mode: InboxMode): Promise<void> {
+  const client = await db.connect();
+  try {
+    await client.query('begin');
+    await client.query(
+      `insert into agent.inbox_settings (team_id, inbox_id, enabled, mode) values ($1, $2, $3, $4)
+       on conflict (team_id, inbox_id) do update set enabled = excluded.enabled, mode = excluded.mode`,
+      [teamId, inboxId, mode !== 'off', mode],
+    );
+    if (mode !== 'off') await client.query("update agent.teams set mode = 'draft', updated_at = now() where id = $1 and mode = 'off'", [teamId]);
+    await client.query('commit');
+  } catch (error) {
+    await client.query('rollback');
+    throw error;
+  } finally {
+    client.release();
+  }
+}
+
 export async function isInboxEnabled(db: Db, teamId: number, inboxId: number): Promise<boolean> {
-  const result = await db.query('select 1 from agent.inbox_settings where team_id = $1 and inbox_id = $2 and enabled', [
+  const result = await db.query("select 1 from agent.inbox_settings where team_id = $1 and inbox_id = $2 and enabled and mode <> 'off'", [
     teamId,
     inboxId,
   ]);
@@ -390,11 +436,13 @@ export async function setAccountSettings(db: Db, teamId: number, settings: { mod
       teamId,
       settings.inboxIds,
     ]);
+    // The account-wide screen sets every chosen channel to the account's mode.
+    const channelMode = settings.mode === 'off' ? 'draft' : settings.mode;
     for (const inboxId of settings.inboxIds) {
       await client.query(
-        `insert into agent.inbox_settings (team_id, inbox_id, enabled) values ($1, $2, true)
-         on conflict (team_id, inbox_id) do update set enabled = true`,
-        [teamId, inboxId],
+        `insert into agent.inbox_settings (team_id, inbox_id, enabled, mode) values ($1, $2, true, $3)
+         on conflict (team_id, inbox_id) do update set enabled = true, mode = excluded.mode`,
+        [teamId, inboxId, channelMode],
       );
     }
     await client.query('commit');

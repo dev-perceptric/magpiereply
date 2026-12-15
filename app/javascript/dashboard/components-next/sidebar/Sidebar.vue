@@ -524,6 +524,21 @@ const menuItems = computed(() => {
       ],
     },
     {
+      name: 'AI Agent',
+      label: t('SIDEBAR.AI_AGENT'),
+      icon: 'i-lucide-sparkles',
+      to: accountScopedRoute('ai_agent_overview'),
+      activeOn: [
+        'ai_agent_overview',
+        'ai_agent_knowledge',
+        'ai_agent_behavior',
+        'ai_agent_tests',
+        'ai_agent_channels',
+        'ai_agent_performance',
+        'ai_agent_traces',
+      ],
+    },
+    {
       name: 'Captain',
       icon: 'i-woot-captain',
       label: t('SIDEBAR.CAPTAIN'),
@@ -919,12 +934,6 @@ const menuItems = computed(() => {
           label: t('SIDEBAR.AGENT_BOTS'),
           icon: 'i-lucide-bot',
           to: accountScopedRoute('agent_bots'),
-        },
-        {
-          name: 'Settings AI Agent',
-          label: t('SIDEBAR.AI_AGENT'),
-          icon: 'i-lucide-sparkles',
-          to: accountScopedRoute('settings_ai_agent'),
         },
         {
           name: 'Settings Macros',

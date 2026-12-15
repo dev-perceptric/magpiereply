@@ -1,29 +1,6 @@
 {
   "AI_AGENT_SETTINGS": {
-    "HEADER": "AI agent",
-    "DESCRIPTION": "Magpie AI reads each new customer message and writes a draft reply in the Magpie side panel. A teammate checks it and sends it.",
     "LOADING": "Loading Magpie AI",
-    "UNAVAILABLE": "Magpie AI isn't set up on this installation yet.",
-    "TOGGLE": {
-      "HEADER": "Magpie AI",
-      "DESCRIPTION": "Write a draft for every new customer message in the inboxes below."
-    },
-    "INBOXES": {
-      "HEADER": "Inboxes",
-      "EMPTY": "Add an inbox first."
-    },
-    "MODE": {
-      "HEADER": "Mode",
-      "DRAFT": "Draft",
-      "DRAFT_DESCRIPTION": "Magpie writes the reply, a teammate sends it.",
-      "AUTO": "Auto",
-      "AUTO_DESCRIPTION": "Magpie sends replies that pass its fact check. Refunds, flagged messages and handoffs still go to your team.",
-      "LOCKED": "Locked",
-      "PAUSED": "Auto is paused for every team right now. Magpie writes drafts until it's back."
-    },
-    "SAVE": "Save",
-    "SAVED": "Saved.",
-    "ERROR": "Couldn't save. Try again.",
     "KNOWLEDGE": {
       "HEADER": "Knowledge",
       "DESCRIPTION": "Magpie answers from your published help center articles, plus the websites and files you add here.",
@@ -117,6 +94,152 @@
         "shopify": "The customer's orders and tracking."
       },
       "ERROR": "Something went wrong. Try again."
+    }
+  },
+  "AI_AGENT": {
+    "NAV": {
+      "LABEL": "AI Agent pages",
+      "OVERVIEW": "Overview",
+      "KNOWLEDGE": "Knowledge",
+      "BEHAVIOR": "Behavior",
+      "TESTS": "Tests",
+      "CHANNELS": "Channels",
+      "PERFORMANCE": "Performance",
+      "BADGES": {
+        "KNOWLEDGE": "{count} source needs attention | {count} sources need attention",
+        "BEHAVIOR": "{count} unpublished change | {count} unpublished changes",
+        "TESTS": "{count} failing test | {count} failing tests"
+      }
+    },
+    "LAYOUT": {
+      "UNAVAILABLE": "Magpie isn't set up on this MagpieReply server yet.",
+      "SETUP_TITLE": "Magpie isn't on for any channel yet",
+      "SETUP_BODY": "Pick the channels Magpie should help with. You can start with drafts that a person checks before they're sent.",
+      "SETUP_ACTION": "Choose channels"
+    },
+    "KNOWLEDGE": {
+      "TITLE": "Knowledge",
+      "DESCRIPTION": "What Magpie reads before it answers: your help center, websites, files and the apps it can look things up in.",
+      "APPS_TITLE": "Connected apps"
+    },
+    "TESTS": {
+      "TITLE": "Tests",
+      "DESCRIPTION": "Replay past conversations to see how Magpie would have answered before you let it reply on its own.",
+      "SEE_TRACES": "See traces"
+    },
+    "PUBLISH": {
+      "UNPUBLISHED": "Your behavior changes aren't live yet.",
+      "FAILING": "{count} test is failing. | {count} tests are failing.",
+      "ACTION": "Publish",
+      "ANYWAY": "Publish anyway",
+      "PUBLISHED": "Published. Customers get the new behavior from their next message.",
+      "ERROR": "Couldn't publish. Try again."
+    },
+    "BEHAVIOR": {
+      "TITLE": "Behavior",
+      "DESCRIPTION": "How Magpie sounds, what it must always do, and when it hands the chat to a person. Changes save as a draft and reach customers when you publish them.",
+      "SAVING": "Saving…",
+      "CHANGED": "Changed",
+      "ERROR": "Couldn't save your changes. Try again.",
+      "RELOAD": "Reload",
+      "NAME": {
+        "LABEL": "Name customers see"
+      },
+      "TONE": {
+        "LABEL": "Tone",
+        "WARM": "Warm",
+        "NEUTRAL": "Neutral",
+        "FORMAL": "Formal"
+      },
+      "INSTRUCTIONS": {
+        "LABEL": "Instructions",
+        "HELP": "Write it like you'd brief a new teammate. Magpie follows these in every chat, unless they break its safety rules.",
+        "PLACEHOLDER": "Keep replies under 4 sentences.",
+        "COUNT": "{count} / {max}"
+      },
+      "HANDOFF": {
+        "TITLE": "Hand off to a person when",
+        "PRESETS": {
+          "ASKS_FOR_PERSON": "The customer asks for a person",
+          "UPSET": "The customer seems upset after two replies",
+          "BIG_REFUND": "A refund is over $50",
+          "NOT_SURE": "Magpie isn't sure of the answer",
+          "LEGAL": "The chat mentions a lawyer, chargeback or the police"
+        },
+        "NEW_PLACEHOLDER": "Add your own rule",
+        "ADD": "Add",
+        "REMOVE": "Remove \"{rule}\"",
+        "FULL": "You can have up to {max} rules."
+      }
+    },
+    "TRY": {
+      "TITLE": "Try Magpie",
+      "OPEN": "Try Magpie",
+      "START_OVER": "Start over",
+      "CHAT_AS": "Chat as",
+      "SIGNED_IN": "A signed-in customer",
+      "EMAIL": "Customer's email",
+      "VISITOR": "A new visitor",
+      "USE_DRAFT": "Include my unpublished changes",
+      "EMPTY": "Ask like a customer would. Nothing you try here reaches a customer, Stripe or Linear.",
+      "STEPS": "What Magpie did",
+      "SOURCES": "Sources",
+      "HANDOFF": "Magpie would hand this chat to a person.",
+      "THINKING": "Magpie is writing…",
+      "MESSAGE": "Ask like a customer would",
+      "SEND": "Send",
+      "ERROR": "Magpie couldn't answer. Try again."
+    },
+    "OVERVIEW": {
+      "TITLE": "Overview",
+      "ERROR": "Couldn't load the overview. Try again.",
+      "SUMMARY": {
+        "SOLVED": "Magpie solved {solved} of {total} chats on its own.",
+        "SHARE": "That's {share}%.",
+        "UP": "That's {share}%, up {points} point from last month. | That's {share}%, up {points} points from last month.",
+        "DOWN": "That's {share}%, down {points} point from last month. | That's {share}%, down {points} points from last month.",
+        "SAME": "That's {share}%, the same as last month."
+      },
+      "SEE_PERFORMANCE": "See week by week",
+      "EMPTY": "No chats yet. Turn Magpie on for a channel to get started.",
+      "EMPTY_ON": "No chats yet. Magpie is on, so they'll show up here.",
+      "EMPTY_ACTION": "Choose channels",
+      "NEEDS": {
+        "TITLE": "Needs you",
+        "NONE": "Nothing needs you right now."
+      }
+    },
+    "CHANNELS": {
+      "TITLE": "Channels",
+      "DESCRIPTION": "Choose how Magpie works in each channel. Start with Draft: Magpie writes replies and a person sends them.",
+      "EMPTY": "This account has no channels yet. Add one in Settings, then come back.",
+      "LIVE": "Magpie is on for {live} of {total} channels.",
+      "MODE_LABEL": "Magpie in {inbox}",
+      "MODES": {
+        "OFF": "Off",
+        "DRAFT": "Draft",
+        "AUTO": "Auto"
+      },
+      "MODE_HINT": {
+        "OFF": "Magpie doesn't read this channel.",
+        "DRAFT": "Magpie writes drafts. A person sends every reply.",
+        "AUTO": "Magpie replies on its own when its checks pass."
+      },
+      "ERROR": "Couldn't change this channel. Try again."
+    },
+    "PERFORMANCE": {
+      "TITLE": "Performance",
+      "DESCRIPTION": "How many chats Magpie solved on its own each week, and what it cost this month.",
+      "ERROR": "Couldn't load performance. Try again.",
+      "CHART": {
+        "TITLE": "Who solved each week's chats",
+        "SOLVED": "Solved by Magpie",
+        "PEOPLE": "Needed a person",
+        "NO_CHATS": "no chats",
+        "BAR": "Week of {week}: Magpie solved {solved} of {total} ({percent}%)",
+        "BAR_EMPTY": "Week of {week}: no chats",
+        "DESCRIPTION": "Share of chats Magpie solved on its own, by week: {weeks}"
+      }
     }
   }
 }

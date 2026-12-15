@@ -5,6 +5,7 @@ import type { Db } from '../db.js';
 import { findTeam } from '../repo.js';
 import { connectionsForTurn, type AppsDeps } from '../apps.js';
 import { customerOf, historyOf } from './turn.js';
+import { behaviorForBrain } from '../behavior.js';
 
 // How many past replies one replay test reads again. About $0.006 each.
 export const REPLAY_CASES = 30;
@@ -57,6 +58,8 @@ export async function runReplay(deps: ReplayDeps, evalRunId: number): Promise<vo
   try {
     const app = deps.appClientFor(decrypt(team.botTokenEnc, deps.encryptionKey));
     const connections = deps.apps ? await connectionsForTurn({ db: deps.db, encryptionKey: deps.encryptionKey, ...deps.apps }, team.id) : [];
+    // Replays use the draft: the version a publish would send live, so a failing test warns before it ships.
+    const behavior = await behaviorForBrain(deps.db, team.id, 'draft');
     let cases = 0;
     let passed = 0;
     let cost = 0;
@@ -65,7 +68,7 @@ export async function runReplay(deps: ReplayDeps, evalRunId: number): Promise<vo
       const history = historyOf(messages);
       if (history.length === 0) continue;
       const conversation = await app.getConversation(team.accountId, past.conversationId);
-      const now = await deps.brain.runTurn({ team_id: String(team.id), customer: customerOf(conversation), history, connections });
+      const now = await deps.brain.runTurn({ behavior, team_id: String(team.id), customer: customerOf(conversation), history, connections });
       const grade = await deps.brain.grade({ history, candidate: now.reply ?? '', reference: past.reference });
       cost += Number(now.cost_usd ?? 0) + Number(grade.cost_usd ?? 0);
       cases += 1;
