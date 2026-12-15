@@ -31,3 +31,5 @@ export const MAX_BRANCH_STEPS = 10;
 export const MAX_STEP_TEXT = 500;
 // The agent refuses a team name longer than this.
 export const MAX_TEAM_NAME = 40;
+export const MAX_QUESTION = 500;
+export const MAX_EXPECTED = 1000;

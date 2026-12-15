@@ -18,7 +18,7 @@
       "TRACES": "View traces"
     },
     "TESTS": {
-      "HEADER": "Replay tests",
+      "HEADER": "Replay past chats",
       "DESCRIPTION": "Magpie answers up to 30 past conversations again and is checked against what your team sent.",
       "RUN": "Run replay test",
       "NONE": "No replay test yet.",
@@ -110,7 +110,28 @@
     "TESTS": {
       "TITLE": "Tests",
       "DESCRIPTION": "Replay past conversations to see how Magpie would have answered before you let it reply on its own.",
-      "SEE_TRACES": "See traces"
+      "SEE_TRACES": "See traces",
+      "QUESTIONS": {
+        "TITLE": "Question sets",
+        "DESCRIPTION": "Write questions customers ask and what a good answer says. Magpie answers them with your unpublished changes, so you can check before you publish.",
+        "QUESTION": "Question",
+        "EXPECTED": "A good answer says…",
+        "ADD": "Add",
+        "NONE": "No questions yet.",
+        "DELETE": "Delete",
+        "DELETE_LABEL": "Delete question: {question}",
+        "RUN": "Run {n} question | Run {n} questions",
+        "RUNNING": "Running…",
+        "RESULT": "{passed} of {cases} passed",
+        "FAILED": "Couldn't finish",
+        "LATEST": "Latest run",
+        "MAGPIE_SAID": "Magpie said",
+        "VERDICT": {
+          "same": "Same",
+          "fine": "Fine",
+          "wrong": "Wrong"
+        }
+      }
     },
     "PUBLISH": {
       "UNPUBLISHED": "Changes in {sections} aren't live yet.",

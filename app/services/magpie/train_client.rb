@@ -45,4 +45,25 @@ class Magpie::TrainClient < Magpie::AgentClient
   def dismiss_gap(account_id, gap_id)
     request(:post, "/internal/accounts/#{account_id}/gaps/#{gap_id.to_i}/dismiss")
   end
+
+  def questions(account_id)
+    request(:get, "/internal/accounts/#{account_id}/questions")
+  end
+
+  def add_question(account_id, question:, expected:)
+    request(:post, "/internal/accounts/#{account_id}/questions", { question: question, expected: expected })
+  end
+
+  # The agent answers 204. Its 404 is rewritten so the person never reads "That website or file was already removed."
+  def remove_question(account_id, question_id)
+    request(:delete, "/internal/accounts/#{account_id}/questions/#{question_id.to_i}", keep_not_found: true)
+  rescue Rejected => e
+    raise unless e.status == :not_found
+
+    raise Rejected.new(I18n.t('magpie.ai_agent.question_missing'), :not_found)
+  end
+
+  def run_questions(account_id)
+    request(:post, "/internal/accounts/#{account_id}/questions/run")
+  end
 end

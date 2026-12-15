@@ -55,6 +55,7 @@ describe('Settings → AI agent, phase 2', () => {
         tests: [
           {
             id: 3,
+            kind: 'replay',
             status: 'done',
             cases: 10,
             passed: 9,

@@ -41,6 +41,22 @@ class AiAgentAPI extends ApiClient {
     return axios.get(`${this.url}/tests/${id}`);
   }
 
+  questions() {
+    return axios.get(`${this.url}/questions`);
+  }
+
+  addQuestion({ question, expected }) {
+    return axios.post(`${this.url}/questions`, { question, expected });
+  }
+
+  removeQuestion(id) {
+    return axios.delete(`${this.url}/questions/${id}`);
+  }
+
+  runQuestions() {
+    return axios.post(`${this.url}/questions/run`);
+  }
+
   apps() {
     return axios.get(`${this.url}/apps`);
   }

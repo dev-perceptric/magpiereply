@@ -32,7 +32,7 @@ const load = async () => {
   const wasRunning = tests.value.some(test => test.status === 'running');
   try {
     const { data } = await aiAgentAPI.tests();
-    tests.value = data.tests;
+    tests.value = data.tests.filter(test => test.kind === 'replay');
   } catch (error) {
     useAlert(errorMessage(error));
     return;
