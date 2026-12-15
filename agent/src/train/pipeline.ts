@@ -5,6 +5,9 @@ import { customerFacts, type AppContact } from './customer-data.js';
 import { brainTrainFrom, readTrainSections, type BrainTrain } from './for-brain.js';
 import type { TrainState } from './types.js';
 
+// The most spam guidelines the brain's detect accepts.
+export const MAX_SPAM_GUIDANCE = 20;
+
 export type PreparedTurn = {
   train: BrainTrain;
   facts: Array<{ label: string; value: string }>;
@@ -36,7 +39,7 @@ export async function prepareTurn(
     const result = await deps.brain.detect({
       history: input.history,
       attributes: on.map(({ key, name, description, values }) => ({ key, name, description, values })),
-      spam_guidance: sections.guidance.items.filter(item => item.enabled && item.category === 'spam').map(item => item.text),
+      spam_guidance: sections.guidance.items.filter(item => item.enabled && item.category === 'spam').map(item => item.text).slice(0, MAX_SPAM_GUIDANCE),
     });
     return { train, facts, attributes: result.values, detection: { costUsd: Number(result.cost_usd ?? 0), error: null } };
   } catch (error) {

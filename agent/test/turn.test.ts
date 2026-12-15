@@ -339,6 +339,7 @@ describe('handleTurn with attributes', () => {
     const { teamId } = await createTestTeam(db, { accountId: 4 });
     await saveSection(db, teamId, 'attributes', { items: [URGENCY] }, null);
     await publishTrain(db, teamId);
+    let failing = false;
     const written: Array<{ accountId: number; conversationId: number; attributes: Record<string, unknown> }> = [];
     const base = fakeApp({
       conversation: {
@@ -351,7 +352,7 @@ describe('handleTurn with attributes', () => {
     const appClientFor = (token: string): AppClient => ({
       ...base.appClientFor(token),
       setConversationAttributes: async (accountId, conversationId, attributes) => {
-        if (options.failWrite) throw new Error('app down');
+        if (options.failWrite || failing) throw new Error('app down');
         written.push({ accountId, conversationId, attributes });
       },
     });
@@ -359,7 +360,7 @@ describe('handleTurn with attributes', () => {
     const detect = options.detect ?? (async () => ({ values: { urgency: 'High' }, cost_usd: '0.0002' }));
     const detecting: BrainClient = { ...brain, detect };
     const run = (id = 'a1') => handleTurn({ db, encryptionKey: ENCRYPTION_KEY, appClientFor, brain: detecting }, { id, data: { teamId, conversationId: 55 } });
-    return { teamId, written, requests, run };
+    return { teamId, written, requests, run, failNext: (value: boolean) => (failing = value) };
   }
 
   const stepOutput = async (name: string) => (await db.query('select output from agent.run_steps where name = $1', [name])).rows[0]?.output;
@@ -400,9 +401,18 @@ describe('handleTurn with attributes', () => {
     expect(await stepOutput('attributes')).toEqual({ values: { urgency: 'High' }, error: null, writeError: 'app down' });
   });
 
-  it('does not write again when the values did not change', async () => {
-    const { written, run } = await setup();
+  it('does not write again when the inbox already has the values', async () => {
+    const { written, run } = await setup({ custom: { magpie_urgency: 'High' } });
+    await run();
+    expect(written).toHaveLength(0);
+  });
+
+  it('writes again on the next turn after a failed write', async () => {
+    const { written, run, failNext } = await setup();
+    failNext(true);
     await run('a1');
+    expect(written).toHaveLength(0);
+    failNext(false);
     await db.query('update agent.conversations set last_message_id = 0');
     await run('a2');
     expect(written).toHaveLength(1);

@@ -80,6 +80,18 @@ describe('prepareTurn', () => {
     expect(prepared.detection).toEqual({ costUsd: 0.0002, error: null });
   });
 
+  it('sends at most 20 spam guidelines, the most the brain accepts', async () => {
+    const items = Array.from({ length: 25 }, (_, n) => ({ ...GUIDELINE, id: `g${n}`, text: `Spam ${n}` }));
+    await saveAndPublish('attributes', { items: [URGENCY] });
+    await saveAndPublish('guidance', { items });
+    const brain = fakeBrain();
+    brain.detect.mockResolvedValue({ values: {}, cost_usd: '0' });
+    await prepareTurn({ db, brain }, input());
+    const sent = brain.detect.mock.calls[0]![0].spam_guidance;
+    expect(sent).toHaveLength(20);
+    expect(sent[0]).toBe('Spam 0');
+  });
+
   it('builds the customer facts from the live customer data', async () => {
     await saveAndPublish('customer_data', { enabled: ['name', 'email'], labels: {} });
     const prepared = await prepareTurn({ db, brain: fakeBrain() }, input());

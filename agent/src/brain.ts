@@ -104,6 +104,9 @@ export class BrainError extends Error {
 // A reply with tool calls takes a few seconds; anything past a minute is treated as a failure and retried.
 const BRAIN_TIMEOUT_MS = 60_000;
 
+// Detection is a small call that runs before the answer, so a hung one must not hold the customer up.
+export const DETECT_TIMEOUT_MS = 15_000;
+
 export function createBrainClient(baseUrl: string, apiKey: string): BrainClient {
   return {
     async runTurn(request) {
@@ -135,7 +138,7 @@ export function createBrainClient(baseUrl: string, apiKey: string): BrainClient 
         method: 'POST',
         headers: { authorization: `Bearer ${apiKey}`, 'content-type': 'application/json' },
         body: JSON.stringify(request),
-        signal: AbortSignal.timeout(BRAIN_TIMEOUT_MS),
+        signal: AbortSignal.timeout(DETECT_TIMEOUT_MS),
       });
       if (!response.ok) {
         throw new BrainError(`brain detect failed with ${response.status}`, response.status);

@@ -251,7 +251,9 @@ async function recordAttributes(
   const detection = prepared.detection!;
   const before = state.attributes ?? {};
   const merged = { ...before, ...prepared.attributes };
-  const changed = Object.entries(prepared.attributes).some(([key, value]) => before[key] !== value);
+  const current = conversation.custom_attributes ?? {};
+  // Compared with what the inbox has, so a write that failed is tried again on the next turn.
+  const changed = Object.entries(prepared.attributes).some(([key, value]) => current[`magpie_${key}`] !== value);
   let writeError: string | null = null;
   let next = state;
   if (changed) {
