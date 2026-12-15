@@ -7,3 +7,13 @@ export const MAX_AGENT_NAME = 40;
 export const MAX_SNIPPET_TITLE = 120;
 export const MAX_SNIPPET_BODY = 5000;
 export const MAX_CUSTOMER_FIELDS = 30;
+export const MAX_ATTRIBUTES = 10;
+export const MIN_VALUES = 2;
+export const MAX_VALUES = 12;
+export const MAX_ATTRIBUTE_NAME = 40;
+export const MAX_ATTRIBUTE_KEY = 30;
+export const MAX_ATTRIBUTE_DESCRIPTION = 300;
+export const MAX_VALUE_NAME = 40;
+export const MAX_VALUE_DESCRIPTION = 200;
+// Same pattern the agent checks.
+export const ATTRIBUTE_KEY = /^[a-z][a-z0-9_]{1,29}$/;

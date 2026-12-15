@@ -360,6 +360,175 @@
       },
       "CONFIRM_DELETE": "Delete this guideline?"
     },
+    "ATTRIBUTES": {
+      "CREATE": "Create attribute",
+      "COUNT": "{count} of {max}",
+      "YOURS": "Your attributes",
+      "EMPTY": "No attributes yet. Start from a template below or create your own.",
+      "TEMPLATES_TITLE": "Start from a template",
+      "ADD": "Add",
+      "ADDED": "Added",
+      "NOTE": "After you publish, each one shows in the chat sidebar as '{name} (Magpie)', and you can filter and report on it.",
+      "EDIT": "Edit",
+      "DELETE": "Delete",
+      "CONFIRM_DELETE": "Delete this attribute?",
+      "ON_LABEL": "Use {name}",
+      "PURPOSES": {
+        "ESCALATION": "Escalation",
+        "ROUTING": "Routing",
+        "FILTERING": "Filtering",
+        "REPORTING": "Reporting"
+      },
+      "EDITOR": {
+        "NEW_TITLE": "New attribute",
+        "EDIT_TITLE": "Edit attribute",
+        "NAME": "Name",
+        "KEY": "Key",
+        "PURPOSE": "Purpose",
+        "DESCRIPTION": "Description",
+        "VALUES": "Values",
+        "VALUE_NAME": "Value name",
+        "VALUE_DESCRIPTION": "Value description",
+        "ADD_VALUE": "Add value",
+        "REMOVE_VALUE": "Remove value {name}",
+        "ON": "On",
+        "SAVE": "Save",
+        "REASONS": {
+          "NAME": "Give the attribute a name.",
+          "KEY": "The name needs to start with a letter and have at least 2 letters or numbers.",
+          "KEY_TAKEN": "Another attribute already has this key. Change the name.",
+          "MIN_VALUES": "Add at least {min} values.",
+          "VALUE_NAME": "Give each value a name.",
+          "DUPLICATE_VALUES": "Give each value a different name."
+        }
+      },
+      "TEMPLATES": {
+        "SENTIMENT": {
+          "NAME": "Sentiment",
+          "DESCRIPTION": "How happy or frustrated the customer is.",
+          "VALUES": {
+            "POSITIVE": {
+              "NAME": "Positive",
+              "DESCRIPTION": "pleased or thankful"
+            },
+            "NEUTRAL": {
+              "NAME": "Neutral",
+              "DESCRIPTION": "calm, just asking"
+            },
+            "FRUSTRATED": {
+              "NAME": "Frustrated",
+              "DESCRIPTION": "annoyed or let down"
+            },
+            "ANGRY": {
+              "NAME": "Angry",
+              "DESCRIPTION": "upset, uses strong words or threatens to leave"
+            }
+          }
+        },
+        "ISSUE_TYPE": {
+          "NAME": "Issue type",
+          "DESCRIPTION": "What the customer needs help with.",
+          "VALUES": {
+            "QUESTION": {
+              "NAME": "Question",
+              "DESCRIPTION": "wants to know how something works"
+            },
+            "BUG": {
+              "NAME": "Bug",
+              "DESCRIPTION": "something is broken"
+            },
+            "BILLING": {
+              "NAME": "Billing",
+              "DESCRIPTION": "payments, invoices or refunds"
+            },
+            "ACCOUNT_ACCESS": {
+              "NAME": "Account access",
+              "DESCRIPTION": "can't sign in or lost access"
+            },
+            "FEATURE_REQUEST": {
+              "NAME": "Feature request",
+              "DESCRIPTION": "asks for something new"
+            },
+            "OTHER": {
+              "NAME": "Other",
+              "DESCRIPTION": "none of these"
+            }
+          }
+        },
+        "URGENCY": {
+          "NAME": "Urgency",
+          "DESCRIPTION": "How quickly the customer needs a response.",
+          "VALUES": {
+            "LOW": {
+              "NAME": "Low",
+              "DESCRIPTION": "no time pressure"
+            },
+            "NORMAL": {
+              "NAME": "Normal",
+              "DESCRIPTION": "a usual question"
+            },
+            "HIGH": {
+              "NAME": "High",
+              "DESCRIPTION": "blocks their work today"
+            },
+            "URGENT": {
+              "NAME": "Urgent",
+              "DESCRIPTION": "money, safety or a full outage right now"
+            }
+          }
+        },
+        "SPAM": {
+          "NAME": "Spam",
+          "DESCRIPTION": "Whether the chat is spam.",
+          "VALUES": {
+            "SPAM": {
+              "NAME": "Spam",
+              "DESCRIPTION": "ads, scams or messages that have nothing to do with your product"
+            },
+            "NOT_SPAM": {
+              "NAME": "Not spam",
+              "DESCRIPTION": "a real customer message"
+            }
+          }
+        },
+        "PRODUCT_AREA": {
+          "NAME": "Product area",
+          "DESCRIPTION": "The part of your product the customer is asking about.",
+          "VALUES": {
+            "BILLING": {
+              "NAME": "Billing",
+              "DESCRIPTION": "plans and payments"
+            },
+            "ACCOUNT": {
+              "NAME": "Account",
+              "DESCRIPTION": "sign-in and settings"
+            },
+            "OTHER": {
+              "NAME": "Other",
+              "DESCRIPTION": "anything else (rename these to match your product)"
+            }
+          }
+        },
+        "COMPLEXITY": {
+          "NAME": "Complexity",
+          "DESCRIPTION": "How complex the customer's question is.",
+          "VALUES": {
+            "SIMPLE": {
+              "NAME": "Simple",
+              "DESCRIPTION": "one short answer"
+            },
+            "MODERATE": {
+              "NAME": "Moderate",
+              "DESCRIPTION": "a few steps"
+            },
+            "COMPLEX": {
+              "NAME": "Complex",
+              "DESCRIPTION": "needs a specialist or several systems"
+            }
+          }
+        }
+      }
+    },
     "EMPTY": {
       "GUIDANCE": {
         "TITLE": "Guidance",
