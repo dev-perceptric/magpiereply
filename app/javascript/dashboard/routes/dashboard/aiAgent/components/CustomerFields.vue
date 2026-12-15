@@ -12,7 +12,8 @@ defineProps({
 const emit = defineEmits(['toggle']);
 const { t } = useI18n();
 
-const COLUMNS = ['NAME', 'DESCRIPTION', 'SOURCE', 'USE'];
+// The description sits under each name, so the table fits beside the preview.
+const COLUMNS = ['NAME', 'SOURCE', 'USE'];
 </script>
 
 <template>
@@ -25,7 +26,8 @@ const COLUMNS = ['NAME', 'DESCRIPTION', 'SOURCE', 'USE'];
           <th
             v-for="column in COLUMNS"
             :key="column"
-            class="px-4 py-3 text-start text-label-small font-medium text-n-slate-11"
+            scope="col"
+            class="px-4 py-3 text-start text-label-small font-medium text-n-slate-11 whitespace-nowrap"
           >
             {{ t(`AI_AGENT.DATA.COLUMNS.${column}`) }}
           </th>
@@ -33,9 +35,15 @@ const COLUMNS = ['NAME', 'DESCRIPTION', 'SOURCE', 'USE'];
       </thead>
       <tbody class="divide-y divide-n-weak">
         <tr v-for="row in rows" :key="row.key">
-          <td class="px-4 py-3 font-medium text-n-slate-12">{{ row.label }}</td>
-          <td class="px-4 py-3 text-n-slate-11">{{ row.description }}</td>
-          <td class="px-4 py-3 text-n-slate-11">
+          <td class="px-4 py-3">
+            <span class="block font-medium text-n-slate-12">
+              {{ row.label }}
+            </span>
+            <span v-if="row.description" class="block text-n-slate-11">
+              {{ row.description }}
+            </span>
+          </td>
+          <td class="px-4 py-3 text-n-slate-11 whitespace-nowrap">
             {{
               row.custom
                 ? t('AI_AGENT.DATA.SOURCES.CUSTOM')

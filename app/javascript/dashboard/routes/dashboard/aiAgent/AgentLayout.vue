@@ -2,6 +2,7 @@
 import { computed, onMounted, provide, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useRoute, useRouter } from 'vue-router';
+import { useMediaQuery } from '@vueuse/core';
 import aiAgentAPI from 'dashboard/api/aiAgent';
 import { useAlert } from 'dashboard/composables';
 import Button from 'dashboard/components-next/button/Button.vue';
@@ -24,6 +25,22 @@ const unpublished = ref([]);
 const published = ref(0);
 const isPublishing = ref(false);
 const trySheet = ref(null);
+// Try Magpie sits beside the page on wide screens once opened, and stays open or closed between visits.
+// Narrower screens open it as a sheet over the page.
+const isWide = useMediaQuery('(min-width: 1280px)');
+const TRY_OPEN_KEY = 'magpie-try-open';
+const isTryDocked = ref(localStorage.getItem(TRY_OPEN_KEY) === 'true');
+watch(isTryDocked, isOpen =>
+  localStorage.setItem(TRY_OPEN_KEY, String(isOpen))
+);
+const showTryDocked = computed(() => isWide.value && isTryDocked.value);
+const openTry = () => {
+  if (isWide.value) {
+    isTryDocked.value = true;
+  } else {
+    trySheet.value.open();
+  }
+};
 
 // The pages under the tab read whether Magpie is connected, and ask for fresh badges after a change.
 const loadNeeds = async () => {
@@ -117,6 +134,16 @@ onMounted(loadAgent);
       class="shrink-0 px-4 pt-4 lg:w-52 lg:py-6 lg:border-e lg:border-n-weak"
     >
       <AgentNav :badges="badges" :unpublished-sections="unpublishedSections" />
+      <Button
+        v-if="agent?.connected && !showTryDocked"
+        :label="t('AI_AGENT.TRY.OPEN')"
+        icon="i-lucide-message-square-text"
+        variant="outline"
+        color="slate"
+        size="sm"
+        class="hidden lg:flex w-full mt-6"
+        @click="openTry"
+      />
     </aside>
     <main
       class="flex-1 min-w-0 px-4 pt-6 pb-24 md:pb-6 lg:px-8 lg:overflow-y-auto"
@@ -146,14 +173,14 @@ onMounted(loadAgent);
         />
       </section>
       <template v-else>
-        <div class="flex justify-end mb-4 xl:hidden">
+        <div v-if="agent.connected" class="flex justify-end mb-4 lg:hidden">
           <Button
             :label="t('AI_AGENT.TRY.OPEN')"
             icon="i-lucide-message-square-text"
             variant="outline"
             color="slate"
             size="sm"
-            @click="trySheet.open()"
+            @click="openTry"
           />
         </div>
         <PublishBar
@@ -167,9 +194,10 @@ onMounted(loadAgent);
     </main>
     <aside
       v-if="agent?.available && agent.connected"
-      class="hidden xl:flex w-80 shrink-0 border-s border-n-weak"
+      v-show="showTryDocked"
+      class="w-80 shrink-0 border-s border-n-weak lg:flex"
     >
-      <TryPanel class="w-full" />
+      <TryPanel class="w-full" closable @close="isTryDocked = false" />
     </aside>
     <SidePanel ref="trySheet" :title="t('AI_AGENT.TRY.TITLE')" width="md">
       <TryPanel class="-mx-6 -my-5" :show-title="false" />

@@ -6,8 +6,7 @@ import { useAlert } from 'dashboard/composables';
 import aiAgentAPI from 'dashboard/api/aiAgent';
 import { frontendURL, conversationUrl } from 'dashboard/helper/URLHelper';
 
-import SettingsLayout from 'dashboard/routes/dashboard/settings/SettingsLayout.vue';
-import BaseSettingsHeader from 'dashboard/routes/dashboard/settings/components/BaseSettingsHeader.vue';
+import Spinner from 'dashboard/components-next/spinner/Spinner.vue';
 import Button from 'dashboard/components-next/button/Button.vue';
 import Label from 'dashboard/components-next/label/Label.vue';
 
@@ -99,21 +98,30 @@ onMounted(loadFirst);
 </script>
 
 <template>
-  <SettingsLayout
-    :is-loading="isLoading"
-    :loading-message="t('AI_AGENT_SETTINGS.LOADING')"
-    :no-records-found="!runs.length"
-    :no-records-message="t('AI_AGENT_SETTINGS.TRACES.EMPTY')"
-  >
-    <template #header>
-      <BaseSettingsHeader
-        :title="t('AI_AGENT_SETTINGS.TRACES.HEADER')"
-        :description="t('AI_AGENT_SETTINGS.TRACES.DESCRIPTION')"
-        :back-button-label="t('AI_AGENT_SETTINGS.TRACES.BACK')"
-      />
-    </template>
-    <template #body>
-      <div class="flex flex-col max-w-4xl">
+  <div class="flex flex-col gap-6 max-w-4xl">
+    <header class="flex flex-col gap-1">
+      <router-link
+        :to="{ name: 'ai_agent_performance' }"
+        class="flex items-center gap-1 mb-2 text-body-main text-n-slate-11 hover:text-n-slate-12 w-fit"
+      >
+        <span class="i-lucide-chevron-left size-4" aria-hidden="true" />
+        {{ t('AI_AGENT_SETTINGS.TRACES.BACK') }}
+      </router-link>
+      <h1 class="text-heading-1 text-n-slate-12">
+        {{ t('AI_AGENT_SETTINGS.TRACES.HEADER') }}
+      </h1>
+      <p class="mb-0 text-body-para text-n-slate-11">
+        {{ t('AI_AGENT_SETTINGS.TRACES.DESCRIPTION') }}
+      </p>
+    </header>
+    <div v-if="isLoading" class="flex justify-center py-20">
+      <Spinner />
+    </div>
+    <p v-else-if="!runs.length" class="mb-0 text-body-main text-n-slate-11">
+      {{ t('AI_AGENT_SETTINGS.TRACES.EMPTY') }}
+    </p>
+    <template v-else>
+      <div class="flex flex-col">
         <div
           v-for="run in runs"
           :key="run.id"
@@ -187,5 +195,5 @@ onMounted(loadFirst);
         </div>
       </div>
     </template>
-  </SettingsLayout>
+  </div>
 </template>

@@ -114,8 +114,8 @@ const toggle = async (key, on) => {
           {{ t('AI_AGENT.DATA.CUSTOMER_DESCRIPTION') }}
         </p>
       </div>
-      <div class="flex flex-col gap-6 xl:flex-row xl:items-start">
-        <div class="flex flex-col flex-1 min-w-0 gap-2">
+      <div class="flex flex-wrap items-start gap-6">
+        <div class="flex flex-col grow-[3] basis-[36rem] min-w-0 gap-2">
           <template v-if="section.draft.value">
             <CustomerFields
               :rows="rows"
@@ -144,7 +144,7 @@ const toggle = async (key, on) => {
             {{ section.error.value }}
           </p>
         </div>
-        <div class="xl:w-96 xl:shrink-0">
+        <div class="grow basis-[20rem] min-w-0">
           <CustomerPreview
             v-model:contact="contact"
             :facts="facts"

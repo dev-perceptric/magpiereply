@@ -1,5 +1,9 @@
 import { mount, flushPromises, RouterLinkStub } from '@vue/test-utils';
-import { createRouter, createMemoryHistory } from 'vue-router';
+import {
+  createRouter,
+  createMemoryHistory,
+  routeLocationKey,
+} from 'vue-router';
 import { withFullI18n } from 'test-i18n';
 import AgentNav from '../components/AgentNav.vue';
 
@@ -8,7 +12,10 @@ withFullI18n();
 const mountNav = (badges, unpublishedSections = []) =>
   mount(AgentNav, {
     props: { badges, unpublishedSections },
-    global: { stubs: { RouterLink: RouterLinkStub } },
+    global: {
+      stubs: { RouterLink: RouterLinkStub },
+      provide: { [routeLocationKey]: { name: 'ai_agent_overview' } },
+    },
   });
 
 describe('AgentNav', () => {
@@ -88,6 +95,8 @@ describe('AgentNav', () => {
       ['tests', 'ai_agent_tests'],
       ['channels', 'ai_agent_channels'],
       ['performance', 'ai_agent_performance'],
+      ['traces', 'ai_agent_traces'],
+      ['procedures/:procedureId', 'ai_agent_procedure'],
     ];
     const router = createRouter({
       history: createMemoryHistory(),
@@ -112,5 +121,21 @@ describe('AgentNav', () => {
       .filter(link => link.classes().includes('font-medium'))
       .map(link => link.text());
     expect(marked).toEqual(['Channels']);
+
+    await router.push('/ai-agent/traces');
+    await flushPromises();
+    const onTraces = wrapper
+      .findAll('a')
+      .filter(link => link.classes().includes('font-medium'));
+    expect(onTraces.map(link => link.text())).toEqual(['Performance']);
+    expect(onTraces[0].attributes('aria-current')).toBe('page');
+
+    await router.push('/ai-agent/procedures/abc');
+    await flushPromises();
+    const onProcedure = wrapper
+      .findAll('a')
+      .filter(link => link.classes().includes('font-medium'))
+      .map(link => link.text());
+    expect(onProcedure).toEqual(['Procedures']);
   });
 });
