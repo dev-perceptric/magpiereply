@@ -37,7 +37,7 @@ RSpec.describe 'AI Agent content API', type: :request do
 
   it 'adds a snippet without a gap' do
     stub = stub_request(:post, "#{internal}/snippets")
-           .with(body: { title: 'Returns', body: '30 days', gap_id: nil }.to_json)
+           .with(body: { title: 'Returns', body: '30 days' }.to_json)
            .to_return(status: 201, headers: json, body: { source: source }.to_json)
     call(:post, '/snippets', params: { title: 'Returns', body: '30 days' })
     expect(stub).to have_been_requested

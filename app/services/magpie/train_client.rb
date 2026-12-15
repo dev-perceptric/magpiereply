@@ -17,7 +17,7 @@ class Magpie::TrainClient < Magpie::AgentClient
   end
 
   def add_snippet(account_id, title:, body:, gap_id: nil)
-    request(:post, "/internal/accounts/#{account_id}/snippets", { title: title, body: body, gap_id: gap_id })
+    request(:post, "/internal/accounts/#{account_id}/snippets", { title: title, body: body, gap_id: gap_id }.compact)
   end
 
   def update_snippet(account_id, source_id, title:, body:)
