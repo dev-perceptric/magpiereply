@@ -57,6 +57,7 @@ const setBranch = (index, branch, steps) =>
         :teams="teams"
         :can-move-up="index > 0"
         :can-move-down="index < steps.length - 1"
+        :can-remove="depth > 0 || steps.length > 1"
         @update:step="replace(index, $event)"
         @move="move(index, $event)"
         @remove="remove(index)"

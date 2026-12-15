@@ -40,22 +40,27 @@ const mountPage = async ({ procedure = base(), problems = {} } = {}) => {
       ],
     },
   });
-  aiAgentAPI.trainSection.mockResolvedValue({
+  // Like the server: a section read answers with what was saved last.
+  let stored = { items: [procedure] };
+  aiAgentAPI.trainSection.mockImplementation(async () => ({
     data: {
-      draft: { value: { items: [procedure] }, updated_at: 't1' },
+      draft: { value: stored, updated_at: 't1' },
       live: { value: { items: [] }, updated_at: null },
       unpublished: true,
       teams: ['billing', 'support'],
       problems,
     },
-  });
-  aiAgentAPI.updateTrainSection.mockImplementation(async (name, saved) => ({
-    data: {
-      draft: { value: saved, updated_at: 't2' },
-      live: { value: { items: [] }, updated_at: null },
-      unpublished: true,
-    },
   }));
+  aiAgentAPI.updateTrainSection.mockImplementation(async (name, saved) => {
+    stored = saved;
+    return {
+      data: {
+        draft: { value: saved, updated_at: 't2' },
+        live: { value: { items: [] }, updated_at: null },
+        unpublished: true,
+      },
+    };
+  });
   const router = createRouter({
     history: createMemoryHistory(),
     routes: [
@@ -228,6 +233,45 @@ describe('Procedure editor', () => {
     const { router } = await mountPage();
     await router.push('/');
     expect(router.currentRoute.value.name).toBe('ai_agent_procedures');
+  });
+
+  it('does not save discarded edits on a later publish', async () => {
+    const { wrapper, router } = await mountPage();
+    await wrapper.find('input[aria-label="Title"]').setValue('Discarded');
+    router.push('/');
+    await flushPromises();
+    const leave = [...document.querySelectorAll('button')].find(
+      b => b.textContent.trim() === 'Leave'
+    );
+    leave.click();
+    await flushPromises();
+    expect(router.currentRoute.value.name).toBe('ai_agent_procedures');
+    expect(flushers.size).toBe(0);
+    aiAgentAPI.updateTrainSection.mockClear();
+    await Promise.all([...flushers].map(flush => flush()));
+    expect(aiAgentAPI.updateTrainSection).not.toHaveBeenCalled();
+  });
+
+  it('cannot delete the only top-level step', async () => {
+    const { wrapper } = await mountPage();
+    const remove = wrapper.find('button[aria-label="Delete step 1"]');
+    expect(remove.attributes('disabled')).toBeDefined();
+    await button(wrapper, 'Add step').trigger('click');
+    expect(
+      wrapper.find('button[aria-label="Delete step 1"]').attributes('disabled')
+    ).toBeUndefined();
+  });
+
+  it('is not dirty after saving a title with a trailing space', async () => {
+    const { wrapper } = await mountPage();
+    await wrapper.find('input[aria-label="Title"]').setValue('Refund ');
+    await button(wrapper, 'Save').trigger('click');
+    await flushPromises();
+    expect(savedItem().title).toBe('Refund');
+    expect(button(wrapper, 'Save').attributes('disabled')).toBeDefined();
+    expect(
+      button(wrapper, 'Discard changes').attributes('disabled')
+    ).toBeDefined();
   });
 
   it('saves its edits when the page is published', async () => {

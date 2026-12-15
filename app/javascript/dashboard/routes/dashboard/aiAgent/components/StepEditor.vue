@@ -19,6 +19,7 @@ const props = defineProps({
   teams: { type: Array, default: () => [] },
   canMoveUp: { type: Boolean, default: false },
   canMoveDown: { type: Boolean, default: false },
+  canRemove: { type: Boolean, default: true },
 });
 
 const emit = defineEmits(['update:step', 'move', 'remove']);
@@ -123,6 +124,7 @@ const change = patch => emit('update:step', { ...props.step, ...patch });
           size="xs"
           variant="ghost"
           color="ruby"
+          :disabled="!canRemove"
           :aria-label="t('AI_AGENT.PROCEDURES.DELETE_STEP', { number })"
           @click="emit('remove')"
         />

@@ -3,7 +3,8 @@ import { useI18n } from 'vue-i18n';
 import aiAgentAPI from 'dashboard/api/aiAgent';
 
 // One Train section: the draft being edited, the live copy, and a save that runs one at a time.
-export function useTrainSection(section) {
+// A page that edits a copy of its own passes `flush`: what a publish runs first, in place of saving the draft.
+export function useTrainSection(section, { flush } = {}) {
   const { t } = useI18n();
   const { reloadNeeds, published, onBeforePublish } = inject('aiAgent');
 
@@ -104,7 +105,7 @@ export function useTrainSection(section) {
 
   let stopFlushing = () => {};
   onMounted(() => {
-    stopFlushing = onBeforePublish(() => save(draft.value));
+    stopFlushing = onBeforePublish(flush ?? (() => save(draft.value)));
     load();
   });
   onBeforeUnmount(() => stopFlushing());

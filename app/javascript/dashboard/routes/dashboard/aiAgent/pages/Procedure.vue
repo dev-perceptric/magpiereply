@@ -1,5 +1,5 @@
 <script setup>
-import { computed, inject, onMounted, ref, watch } from 'vue';
+import { computed, onMounted, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { onBeforeRouteLeave, useRoute } from 'vue-router';
 import { useMapGetter } from 'dashboard/composables/store';
@@ -20,9 +20,13 @@ import StepList from '../components/StepList.vue';
 
 const { t } = useI18n();
 const route = useRoute();
-const section = useTrainSection('procedures');
+// A publish saves what is typed here first, not the stored draft.
+// `save` needs the section, so the flusher reaches it through this holder.
+const flushEdits = ref(() => true);
+const section = useTrainSection('procedures', {
+  flush: () => flushEdits.value(),
+});
 const inboxes = useMapGetter('inboxes/getInboxes');
-const { onBeforePublish } = inject('aiAgent');
 
 const procedureId = computed(() => route.params.procedureId);
 const items = computed(() => section.draft.value?.items ?? []);
@@ -111,17 +115,17 @@ const save = async () => {
   const ok = await section.save({
     items: items.value.map(item => (item.id === next.id ? next : item)),
   });
-  // The save answer carries no checker results, so ask for them.
-  if (ok) await section.load();
-  return ok;
+  if (!ok) return false;
+  // What is on screen is now what was saved (the title is trimmed), and the checker results are asked for again.
+  local.value = copyOf(next);
+  await section.load();
+  return true;
 };
+flushEdits.value = save;
 const discard = () => {
   section.discardError();
   local.value = copyOf(saved.value);
 };
-
-// A publish saves what is typed first.
-onBeforePublish(save);
 
 // Leaving with unsaved changes asks first.
 const leaveDialog = ref(null);
