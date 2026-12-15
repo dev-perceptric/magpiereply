@@ -18,6 +18,7 @@ from typing import Any, Literal
 import anthropic
 from pydantic import BaseModel, Field
 
+from .customer import Fact, customer_block
 from .knowledge import Hit, KnowledgeStore, format_hits
 from .apps import Connection, ReadOnlyTools, stripe_for, team_data_tools
 from .train import Train, handoff_tool, team_block
@@ -120,6 +121,8 @@ class Customer(BaseModel):
     name: str = "Customer"
     email: str | None = None
     verified: bool = False
+    # What the team's records say about them, read by the agent from the contact (labels and values already cut).
+    facts: list[Fact] = Field(default_factory=list, max_length=30)
 
 
 class Message(BaseModel):
@@ -242,7 +245,8 @@ async def run_reply(
         {"type": "text", "text": team_block(request.train), "cache_control": {"type": "ephemeral"}},
         {
             "type": "text",
-            "text": f"The customer is {'signed in' if verified else 'not signed in'}.\n\n"
+            "text": (f"{customer_block(request.customer.facts)}\n\n" if request.customer.facts else "")
+            + f"The customer is {'signed in' if verified else 'not signed in'}.\n\n"
             + "".join(f"{note}\n\n" for note in notes)
             + f"Help articles:\n\n{format_hits(hits) if hits else 'No help article matches this message.'}",
         },
