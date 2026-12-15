@@ -20,7 +20,7 @@ from pydantic import BaseModel, Field
 
 from .knowledge import Hit, KnowledgeStore, format_hits
 from .apps import Connection, ReadOnlyTools, stripe_for, team_data_tools
-from .behavior import Behavior, team_block
+from .train import Train, handoff_tool, team_block
 from .safety import Mask
 from .stripe import StripeBackend, approval_for, find_duplicates
 
@@ -63,24 +63,11 @@ STRIPE_TOOLS: list[dict[str, Any]] = [
     },
 ]
 
-HANDOFF_TOOL: dict[str, Any] = {
-    "name": "transfer_to_human",
-    "description": "Hand the conversation to a person on a team.",
-    "input_schema": {
-        "type": "object",
-        "properties": {"reason": {"type": "string"}, "team": {"type": "string", "enum": ["Support", "Billing"]}},
-        "required": ["reason", "team"],
-    },
-}
-
 VERIFY_TOOL: dict[str, Any] = {
     "name": "send_verification_code",
     "description": "Email a 6-digit code to the address the customer gives, so they can prove it's theirs.",
     "input_schema": {"type": "object", "properties": {"email": {"type": "string"}}, "required": ["email"]},
 }
-
-# Stays here so tests and the trial can see the full set a team with Stripe gets.
-TOOLS: list[dict[str, Any]] = [*STRIPE_TOOLS, HANDOFF_TOOL]
 
 NO_STRIPE = """Charge lookups aren't connected for this team. For a question about charges, refunds or payments, say a
 teammate will check and call transfer_to_human with team Billing."""
@@ -150,8 +137,8 @@ class ReplyRequest(BaseModel):
     # Whether the app can email a verification code, and how the last code the customer typed went.
     can_verify_email: bool = False
     verification: Literal["passed", "failed"] | None = None
-    # The team's published behavior, or the draft while an admin tries Magpie out.
-    behavior: Behavior = Field(default_factory=Behavior)
+    # The team's published Train settings, or the draft while an admin tries Magpie out.
+    train: Train = Field(default_factory=Train)
     # A try-out from the AI Agent tab: nothing is proposed, sent or written, only described.
     preview: bool = False
 
@@ -240,7 +227,7 @@ async def run_reply(
     verified = bool(request.customer.verified and request.customer.email)
     stripe = stripe_for(request.connections, stripe)
     team_tools = team_data_tools(request.connections)
-    tools: list[dict[str, Any]] = [*(STRIPE_TOOLS if stripe else []), HANDOFF_TOOL]
+    tools: list[dict[str, Any]] = [*(STRIPE_TOOLS if stripe else []), handoff_tool(request.train.handoff_teams)]
     notes: list[str] = [] if stripe else [NO_STRIPE]
     for app in team_tools:
         tools.extend(await app.definitions())
@@ -251,8 +238,8 @@ async def run_reply(
     # The instructions and rules are the same on every turn, so they're cached (read back at a tenth of the price).
     system = [
         {"type": "text", "text": f"{INSTRUCTIONS}\n\n{RULES}", "cache_control": {"type": "ephemeral"}},
-        # The team's behavior changes only when they publish, so it's cached too, after the rules so they win.
-        {"type": "text", "text": team_block(request.behavior), "cache_control": {"type": "ephemeral"}},
+        # The team's Train settings change only when they publish, so it's cached too, after the rules so they win.
+        {"type": "text", "text": team_block(request.train), "cache_control": {"type": "ephemeral"}},
         {
             "type": "text",
             "text": f"The customer is {'signed in' if verified else 'not signed in'}.\n\n"
