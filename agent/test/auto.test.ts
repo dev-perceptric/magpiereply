@@ -27,6 +27,7 @@ function fakeApp(options: { messages?: AppMessage[]; failSend?: boolean } = {}) 
       calls.sent.push(content);
     },
     sendVerificationEmail: async () => undefined,
+    getContact: async () => ({ id: 9 }),
     listPortals: async () => [],
     listPublishedArticles: async () => [],
   });

@@ -18,6 +18,7 @@ function fakeApp(messages: AppMessage[]) {
     openConversation: async () => undefined,
     sendReply: async (_a, _c, content) => void sent.push(content),
     sendVerificationEmail: async (_account, email, code) => void codes.push({ email, code }),
+    getContact: async () => ({ id: 9 }),
     listPortals: async () => [],
     listPublishedArticles: async () => [],
   };

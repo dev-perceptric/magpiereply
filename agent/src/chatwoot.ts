@@ -1,6 +1,8 @@
 // A small client for the MagpieReply app API (the Chatwoot fork). The agent uses its bot key for
 // day-to-day work, and an admin key only once, when a team is set up.
 
+import type { AppContact } from './train/customer-data.js';
+
 export class AppApiError extends Error {
   constructor(
     message: string,
@@ -22,8 +24,16 @@ export interface AppMessage {
 export interface AppConversation {
   id: number;
   status?: string;
+  inbox_id?: number;
+  additional_attributes?: Record<string, unknown> | null;
   meta: {
-    sender?: { id?: number; name?: string | null; email?: string | null } | null;
+    sender?: {
+      id?: number;
+      name?: string | null;
+      email?: string | null;
+      identifier?: string | null;
+      phone_number?: string | null;
+    } | null;
     channel?: string | null;
     hmac_verified?: boolean | null;
   };
@@ -63,6 +73,7 @@ export interface AppClient {
   openConversation(accountId: number, conversationId: number): Promise<void>;
   // A reply the customer sees. Only ever called when a teammate clicks Send in the side panel.
   sendReply(accountId: number, conversationId: number, content: string): Promise<void>;
+  getContact(accountId: number, contactId: number): Promise<AppContact>;
   listPortals(accountId: number): Promise<AppPortal[]>;
   listPublishedArticles(accountId: number, portalSlug: string, page: number): Promise<AppArticle[]>;
 }
@@ -91,6 +102,10 @@ export function createAppClient(baseUrl: string, botToken: string): AppClient {
   return {
     async getConversation(accountId, conversationId) {
       return request<AppConversation>(baseUrl, botToken, 'GET', `/api/v1/accounts/${accountId}/conversations/${conversationId}`);
+    },
+    async getContact(accountId, contactId) {
+      const data = await request<{ payload: AppContact }>(baseUrl, botToken, 'GET', `/api/v1/accounts/${accountId}/contacts/${contactId}`);
+      return data.payload;
     },
     async listMessages(accountId, conversationId, before) {
       const query = before === undefined ? '' : `?before=${before}`;

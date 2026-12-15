@@ -2,6 +2,8 @@ import type { Db } from '../db.js';
 import type { AppClient, AppConversation, AppMessage } from '../chatwoot.js';
 import type { BrainClient, BrainTurnResult } from '../brain.js';
 import { decrypt } from '../crypto.js';
+import { contactOf, customerFacts } from '../train/customer-data.js';
+import { getSection } from '../train/sections.js';
 import {
   closeDraft,
   finishRun,
@@ -141,7 +143,11 @@ async function answerWithBrain(
   // A 6-digit code the customer typed back proves the email is theirs, for this conversation.
   const verification = await checkCode(deps.db, team.id, conversationId, fresh.map(message => message.content ?? ''));
   const verify = await verificationState(deps.db, team.id, conversationId);
-  const customer = verify.verifiedEmail ? { ...customerOf(conversation), email: verify.verifiedEmail, verified: true } : customerOf(conversation);
+  const base = customerOf(conversation);
+  const contact = await contactOf(app, team.accountId, conversation);
+  const { value: customerData } = await getSection(deps.db, team.id, 'live', 'customer_data');
+  const facts = customerFacts(customerData.enabled, contact, conversation, customerData.labels);
+  const customer = { ...(verify.verifiedEmail ? { ...base, email: verify.verifiedEmail, verified: true } : base), facts };
   const train = await trainForBrain(deps.db, team.id, 'live');
   const brainStart = Date.now();
   const result = await brain.runTurn({
@@ -160,6 +166,7 @@ async function answerWithBrain(
       messageIds: fresh.map(message => message.id),
       apps: connections.map(connection => connection.provider),
       verified: customer.verified,
+      facts: facts.length,
       verification,
     },
     output: {

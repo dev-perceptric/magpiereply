@@ -3,7 +3,7 @@ import type { BrainTrain } from './train/for-brain.js';
 
 export interface BrainTurnRequest {
   team_id: string;
-  customer: { id: string; name: string; email: string | null; verified: boolean };
+  customer: { id: string; name: string; email: string | null; verified: boolean; facts?: Array<{ label: string; value: string }> };
   // The conversation so far, oldest first, ending with the customer's newest message(s).
   history: Array<{ role: 'customer' | 'agent'; content: string }>;
   // The team's connected apps for this turn: the MCP server and a fresh key for each.

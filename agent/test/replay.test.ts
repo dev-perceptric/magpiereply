@@ -55,6 +55,7 @@ describe('replay tests', () => {
         throw new Error('replay never sends');
       },
       sendVerificationEmail: async () => undefined,
+      getContact: async () => ({ id: 9 }),
       listPortals: async () => [],
       listPublishedArticles: async () => [],
     };

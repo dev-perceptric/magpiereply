@@ -30,6 +30,7 @@ function turnDeps(result: Partial<BrainTurnResult>, messages: Array<{ id: number
     openConversation: async () => undefined,
     sendReply: async () => undefined,
     sendVerificationEmail: async () => undefined,
+    getContact: async () => ({ id: 9 }),
     listPortals: async () => [],
     listPublishedArticles: async () => [],
   });

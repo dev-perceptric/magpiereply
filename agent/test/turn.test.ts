@@ -1,5 +1,5 @@
 import { afterAll, beforeEach, describe, expect, it } from 'vitest';
-import type { AppClient, AppConversation, AppMessage } from '../src/chatwoot.js';
+import { AppApiError, type AppClient, type AppConversation, type AppMessage } from '../src/chatwoot.js';
 import type { BrainClient, BrainTurnRequest, BrainTurnResult } from '../src/brain.js';
 import type { Db } from '../src/db.js';
 import { customerOf, handleTurn, historyOf } from '../src/jobs/turn.js';
@@ -8,7 +8,7 @@ import { latestDraft } from '../src/repo.js';
 
 let db: Db;
 
-function fakeApp(options: { messages?: AppMessage[]; failNote?: boolean; conversation?: AppConversation } = {}) {
+function fakeApp(options: { messages?: AppMessage[]; failNote?: boolean; conversation?: AppConversation; getContact?: AppClient['getContact'] } = {}) {
   const calls = { tokens: [] as string[], notes: [] as Array<{ accountId: number; conversationId: number; content: string }>, opened: [] as number[] };
   const appClientFor = (token: string): AppClient => {
     calls.tokens.push(token);
@@ -36,6 +36,7 @@ function fakeApp(options: { messages?: AppMessage[]; failNote?: boolean; convers
         throw new Error('a turn never sends to the customer');
       },
       sendVerificationEmail: async () => undefined,
+      getContact: options.getContact ?? (async () => ({ id: 9 })),
       listPortals: async () => [],
       listPublishedArticles: async () => [],
     };
@@ -132,7 +133,7 @@ describe('handleTurn with the brain', () => {
       { role: 'agent', content: 'Looking into it' },
       { role: 'customer', content: 'I was charged twice' },
     ]);
-    expect(requests[0]!.customer).toEqual({ id: '9', name: 'Maya', email: 'maya@example.com', verified: true });
+    expect(requests[0]!.customer).toEqual({ id: '9', name: 'Maya', email: 'maya@example.com', verified: true, facts: [] });
     expect(calls.notes).toHaveLength(1);
     expect(calls.notes[0]!.content).toContain('Shall I refund the duplicate?');
     expect(calls.notes[0]!.content).toContain('Proposed refund: 34.00 USD for pi_2, needs the customer to confirm.');
@@ -216,6 +217,46 @@ describe('handleTurn with the brain', () => {
     await handleTurn({ db, encryptionKey: ENCRYPTION_KEY, appClientFor: later.appClientFor, brain }, { id: 'j2', data: { teamId, conversationId: 55 } });
     expect(requests).toHaveLength(1);
     expect(later.calls.notes).toHaveLength(0);
+  });
+});
+
+describe('customer facts in a turn', () => {
+  const contact = {
+    id: 9,
+    name: 'Ada',
+    email: 'ada@example.com',
+    additional_attributes: { country: 'Canada', city: 'Toronto' },
+  };
+
+  it('sends the customer facts to the brain', async () => {
+    const { teamId } = await createTestTeam(db);
+    await db.query(
+      `insert into agent.train_sections (team_id, state, section, value) values ($1, 'live', 'customer_data', $2::jsonb)`,
+      [teamId, JSON.stringify({ enabled: ['name', 'email', 'country'], labels: {} })],
+    );
+    const { appClientFor } = fakeApp({ getContact: async () => contact });
+    const { brain, requests } = fakeBrain();
+    await handleTurn({ db, encryptionKey: ENCRYPTION_KEY, appClientFor, brain }, { id: 'f1', data: { teamId, conversationId: 55 } });
+    expect(requests[0]!.customer.facts).toEqual([
+      { label: 'Name', value: 'Ada' },
+      { label: 'Email', value: 'ada@example.com' },
+      { label: 'Country', value: 'Canada' },
+    ]);
+    const step = (await db.query("select input from agent.run_steps where name = 'brain'")).rows[0];
+    expect(step.input.facts).toBe(3);
+  });
+
+  it('a missing contact still answers with no facts', async () => {
+    const { teamId } = await createTestTeam(db);
+    const { appClientFor } = fakeApp({
+      getContact: async () => {
+        throw new AppApiError('Not Found', 404);
+      },
+    });
+    const { brain, requests } = fakeBrain();
+    await handleTurn({ db, encryptionKey: ENCRYPTION_KEY, appClientFor, brain }, { id: 'f2', data: { teamId, conversationId: 55 } });
+    expect(requests).toHaveLength(1);
+    expect(requests[0]!.customer.facts).toEqual([]);
   });
 });
 

@@ -59,6 +59,7 @@ function fakeApp(): (token: string) => AppClient {
       throw new Error('a draft-mode turn never sends to the customer');
     },
     sendVerificationEmail: async () => undefined,
+    getContact: async () => ({ id: 9 }),
     listPortals: async () => [],
     listPublishedArticles: async () => [],
   });

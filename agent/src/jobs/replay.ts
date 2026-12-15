@@ -1,11 +1,14 @@
 import type { AppClient } from '../chatwoot.js';
 import type { BrainClient } from '../brain.js';
+import type { AppContact } from '../train/customer-data.js';
 import { decrypt } from '../crypto.js';
 import type { Db } from '../db.js';
 import { findTeam } from '../repo.js';
 import { connectionsForTurn, type AppsDeps } from '../apps.js';
 import { customerOf, historyOf } from './turn.js';
 import { trainForBrain } from '../train/for-brain.js';
+import { contactOf, customerFacts } from '../train/customer-data.js';
+import { getSection } from '../train/sections.js';
 
 // How many past replies one replay test reads again. About $0.006 each.
 export const REPLAY_CASES = 30;
@@ -60,6 +63,9 @@ export async function runReplay(deps: ReplayDeps, evalRunId: number): Promise<vo
     const connections = deps.apps ? await connectionsForTurn({ db: deps.db, encryptionKey: deps.encryptionKey, ...deps.apps }, team.id) : [];
     // Replays use the draft: the version a publish would send live, so a failing test warns before it ships.
     const train = await trainForBrain(deps.db, team.id, 'draft');
+    const { value: customerData } = await getSection(deps.db, team.id, 'draft', 'customer_data');
+    // Fetched once per run: the same contact asks many past questions.
+    const contacts = new Map<number, AppContact | null>();
     let cases = 0;
     let passed = 0;
     let cost = 0;
@@ -68,7 +74,11 @@ export async function runReplay(deps: ReplayDeps, evalRunId: number): Promise<vo
       const history = historyOf(messages);
       if (history.length === 0) continue;
       const conversation = await app.getConversation(team.accountId, past.conversationId);
-      const now = await deps.brain.runTurn({ train, team_id: String(team.id), customer: customerOf(conversation), history, connections });
+      const senderId = conversation.meta.sender?.id;
+      if (senderId !== undefined && !contacts.has(senderId)) contacts.set(senderId, await contactOf(app, team.accountId, conversation));
+      const contact = senderId === undefined ? null : (contacts.get(senderId) ?? null);
+      const facts = customerFacts(customerData.enabled, contact, conversation, customerData.labels);
+      const now = await deps.brain.runTurn({ train, team_id: String(team.id), customer: { ...customerOf(conversation), facts }, history, connections });
       const grade = await deps.brain.grade({ history, candidate: now.reply ?? '', reference: past.reference });
       cost += Number(now.cost_usd ?? 0) + Number(grade.cost_usd ?? 0);
       cases += 1;
