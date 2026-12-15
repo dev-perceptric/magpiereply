@@ -94,6 +94,15 @@ describe('sources and portals', () => {
     expect(body.portals).toEqual([{ slug: 'help', name: 'Help', articles: 3, use_for_magpie: true }]);
   });
 
+  it('GET /sources carries the body of snippets and of nothing else', async () => {
+    await call('POST', '/snippets', SNIPPET);
+    await call('POST', '/snippets', { title: 'Refunds', body: 'Thirty days.' });
+    await db.query("insert into agent.knowledge_sources (team_id, kind, url, status) values ($1, 'website', 'https://a.example', 'ready')", [teamId]);
+    const { sources } = await (await call('GET', '/sources')).json();
+    expect(sources.map((s: { body?: string }) => s.body)).toEqual(['Card only.', 'Thirty days.', undefined]);
+    expect('body' in sources[2]).toBe(false);
+  });
+
   it('PUT /portals/:slug switches a help center and queues a sync', async () => {
     await savePortals(db, teamId, [{ slug: 'help', name: 'Help', articles: 3 }]);
     const res = await call('PUT', '/portals/help', { use_for_magpie: false });

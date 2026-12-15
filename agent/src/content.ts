@@ -155,3 +155,13 @@ export async function closeGap(db: Db, teamId: number, gapId: number, status: 'd
   const result = await db.query("update agent.gaps set status = $3 where id = $1 and team_id = $2 and status = 'open'", [gapId, teamId, status]);
   return (result.rowCount ?? 0) > 0;
 }
+
+// The stored text of each of the team's snippets, by source id, in one query.
+export async function snippetBodies(db: Db, teamId: number): Promise<Map<number, string>> {
+  const result = await db.query<{ source_id: number; body: string }>(
+    `select d.source_id, d.body from agent.knowledge_documents d join agent.knowledge_sources s on s.id = d.source_id
+     where s.team_id = $1 and s.kind = 'snippet' order by d.id`,
+    [teamId],
+  );
+  return new Map(result.rows.map(row => [Number(row.source_id), row.body]));
+}

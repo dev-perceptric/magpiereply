@@ -51,7 +51,6 @@ onMounted(() => dialogRef.value?.open());
         ? t('AI_AGENT.CONTENT.SNIPPET_EDITOR.EDIT_TITLE')
         : t('AI_AGENT.CONTENT.SNIPPET_EDITOR.NEW_TITLE')
     "
-    :description="isEdit ? t('AI_AGENT.CONTENT.SNIPPET_EDITOR.EDIT_HINT') : ''"
     :confirm-button-label="t('AI_AGENT.CONTENT.SNIPPET_EDITOR.SAVE')"
     :disable-confirm-button="invalid"
     :is-loading="isSaving"

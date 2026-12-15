@@ -109,7 +109,11 @@ const addFromGap = gap =>
     gapId: gap.id,
   });
 const editSnippet = source =>
-  openSnippetEditor({ source, title: source.title || source.name });
+  openSnippetEditor({
+    source,
+    title: source.title || source.name,
+    body: source.body ?? '',
+  });
 
 const saveSnippet = async ({ title, body }) => {
   const { source, gapId } = editing.value;

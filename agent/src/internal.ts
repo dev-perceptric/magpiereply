@@ -17,7 +17,7 @@ import { evalCases, listEvalRuns, startReplay } from './jobs/replay.js';
 import { autoGate, getFlag, listRuns, monthSpend, runSteps, setMonthlyCap, summaryFor } from './trust.js';
 import { AppError, connectionsForTurn, disconnect, isProvider, listConnections, startConnect, type AppsDeps } from './apps.js';
 import type { BrainClient } from './brain.js';
-import { listPortals } from './content.js';
+import { listPortals, snippetBodies } from './content.js';
 import { contentRoutes, portalJson, sourceJson, trainRoutes } from './train/routes.js';
 import { overviewFor } from './overview.js';
 import { PREVIEW_LIMIT_MESSAGE, reservePreview, runPreview } from './preview.js';
@@ -339,7 +339,8 @@ export function createInternalRoutes(deps: InternalDeps): Hono {
     if (!accountId.success) return c.json({ error: 'invalid account' }, 422);
     const state = await getAccountState(deps.db, accountId.data);
     if (!state) return c.json({ sources: [], portals: [] });
-    const sources = (await listSources(deps.db, state.teamId)).map(sourceJson);
+    const bodies = await snippetBodies(deps.db, state.teamId);
+    const sources = (await listSources(deps.db, state.teamId)).map(source => (source.kind === 'snippet' ? { ...sourceJson(source), body: bodies.get(source.id) ?? '' } : sourceJson(source)));
     return c.json({ sources, portals: (await listPortals(deps.db, state.teamId)).map(portalJson) });
   });
 

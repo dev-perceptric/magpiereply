@@ -258,8 +258,7 @@
         "TITLE": "Title",
         "BODY": "Answer",
         "COUNT": "{count} of {max}",
-        "SAVE": "Save snippet",
-        "EDIT_HINT": "Write the full answer again. Saving replaces the old text."
+        "SAVE": "Save snippet"
       },
       "ERROR": "Something went wrong. Try again."
     },

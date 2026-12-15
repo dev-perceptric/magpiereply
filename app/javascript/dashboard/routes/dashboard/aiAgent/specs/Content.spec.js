@@ -37,7 +37,7 @@ const source = (id, kind, title, over = {}) => ({
 const SOURCES = [
   source(11, 'website', 'example.com'),
   source(12, 'file', 'Refunds.pdf', { pages: 3 }),
-  source(13, 'snippet', 'Refund window', { pages: 1 }),
+  source(13, 'snippet', 'Refund window', { pages: 1, body: 'Thirty days.' }),
 ];
 const PORTALS = [
   { slug: 'docs', name: 'Docs', articles: 9, use_for_magpie: true },
@@ -255,12 +255,13 @@ describe('AI Agent → Content', () => {
       .trigger('click');
     await buttonByText(wrapper, 'Edit').trigger('click');
     await flushPromises();
-    await wrapper.find('textarea').setValue('Thirty days.');
+    expect(wrapper.find('textarea').element.value).toBe('Thirty days.');
+    await wrapper.find('textarea').setValue('Sixty days.');
     await buttonByText(wrapper, 'Save snippet').trigger('click');
     await flushPromises();
     expect(aiAgentAPI.updateSnippet).toHaveBeenCalledWith(13, {
       title: 'Refund window',
-      body: 'Thirty days.',
+      body: 'Sixty days.',
     });
   });
 
