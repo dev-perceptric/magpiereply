@@ -17,7 +17,8 @@ import { evalCases, listEvalRuns, startReplay } from './jobs/replay.js';
 import { autoGate, getFlag, listRuns, monthSpend, runSteps, setMonthlyCap, summaryFor } from './trust.js';
 import { AppError, connectionsForTurn, disconnect, isProvider, listConnections, startConnect, type AppsDeps } from './apps.js';
 import type { BrainClient } from './brain.js';
-import { trainRoutes } from './train/routes.js';
+import { listPortals } from './content.js';
+import { contentRoutes, portalJson, sourceJson, trainRoutes } from './train/routes.js';
 import { overviewFor } from './overview.js';
 import { PREVIEW_LIMIT_MESSAGE, reservePreview, runPreview } from './preview.js';
 import {
@@ -71,18 +72,6 @@ const WebsiteBody = z.object({
     .max(2000)
     .refine(value => URL.canParse(value) && ['http:', 'https:'].includes(new URL(value).protocol), 'must start with http or https'),
 });
-
-function sourceJson(source: KnowledgeSource) {
-  return {
-    id: source.id,
-    kind: source.kind,
-    name: source.kind === 'website' ? source.url : source.kind === 'snippet' ? source.title : source.fileName,
-    status: source.status,
-    error: source.error,
-    pages: source.pages,
-    read_at: source.readAt,
-  };
-}
 
 const AccountId = z.coerce.number().int().positive();
 const ConnectBody = z.object({
@@ -349,8 +338,9 @@ export function createInternalRoutes(deps: InternalDeps): Hono {
     const accountId = AccountId.safeParse(c.req.param('accountId'));
     if (!accountId.success) return c.json({ error: 'invalid account' }, 422);
     const state = await getAccountState(deps.db, accountId.data);
-    if (!state) return c.json({ sources: [] });
-    return c.json({ sources: (await listSources(deps.db, state.teamId)).map(sourceJson) });
+    if (!state) return c.json({ sources: [], portals: [] });
+    const sources = (await listSources(deps.db, state.teamId)).map(sourceJson);
+    return c.json({ sources, portals: (await listPortals(deps.db, state.teamId)).map(portalJson) });
   });
 
   // A website (JSON with a url) or a file (multipart with a file).
@@ -408,6 +398,7 @@ export function createInternalRoutes(deps: InternalDeps): Hono {
   });
 
   internal.route('/accounts/:accountId/train', trainRoutes(deps));
+  internal.route('/accounts/:accountId', contentRoutes(deps));
 
   return internal;
 }

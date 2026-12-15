@@ -110,3 +110,48 @@ export async function savePortals(db: Db, teamId: number, portals: Array<{ slug:
   // A help center that is gone from the app drops out of the list.
   await db.query('delete from agent.portals where team_id = $1 and not (slug = any($2::text[]))', [teamId, portals.map(portal => portal.slug)]);
 }
+
+// Questions Magpie could not answer from what it knows, for the team to fill in.
+
+export const MAX_GAP_QUESTION = 1000;
+const MAX_GAP_ANSWER = MAX_SNIPPET_BODY;
+const MAX_GAPS_LISTED = 50;
+
+export type Gap = { id: number; conversationId: number; question: string; answer: string | null; createdAt: string };
+
+export async function recordGap(db: Db, teamId: number, gap: { conversationId: number; runId: number; question: string }): Promise<void> {
+  await db.query(
+    `insert into agent.gaps (team_id, conversation_id, run_id, question) values ($1, $2, $3, $4)
+     on conflict (team_id, conversation_id) do nothing`,
+    [teamId, gap.conversationId, gap.runId, gap.question.slice(0, MAX_GAP_QUESTION)],
+  );
+}
+
+// The first teammate reply is the answer; later ones don't replace it.
+export async function answerGap(db: Db, teamId: number, conversationId: number, answer: string): Promise<void> {
+  await db.query("update agent.gaps set answer = $3 where team_id = $1 and conversation_id = $2 and answer is null and status = 'open'", [
+    teamId,
+    conversationId,
+    answer.slice(0, MAX_GAP_ANSWER),
+  ]);
+}
+
+export async function listGaps(db: Db, teamId: number): Promise<Gap[]> {
+  const result = await db.query<{ id: string; conversation_id: string; question: string; answer: string | null; created_at: Date }>(
+    "select id, conversation_id, question, answer, created_at from agent.gaps where team_id = $1 and status = 'open' order by id desc limit $2",
+    [teamId, MAX_GAPS_LISTED],
+  );
+  return result.rows.map(row => ({
+    id: Number(row.id),
+    conversationId: Number(row.conversation_id),
+    question: row.question,
+    answer: row.answer,
+    createdAt: row.created_at.toISOString(),
+  }));
+}
+
+// Returns false when the team has no open gap with this id.
+export async function closeGap(db: Db, teamId: number, gapId: number, status: 'dismissed' | 'done'): Promise<boolean> {
+  const result = await db.query("update agent.gaps set status = $3 where id = $1 and team_id = $2 and status = 'open'", [gapId, teamId, status]);
+  return (result.rowCount ?? 0) > 0;
+}

@@ -121,7 +121,17 @@ describe('websites and files', () => {
 
     const listed = (await (await app().request('/internal/accounts/4/sources', call('GET'))).json()) as { sources: unknown[] };
     expect(listed.sources).toEqual([
-      { id: source.id, kind: 'website', name: 'https://tidewell.example.com/help', status: 'reading', error: null, pages: 0, read_at: null },
+      {
+        id: source.id,
+        kind: 'website',
+        name: 'https://tidewell.example.com/help',
+        title: null,
+        use_for_magpie: true,
+        status: 'reading',
+        error: null,
+        pages: 0,
+        read_at: null,
+      },
     ]);
   });
 

@@ -16,6 +16,7 @@ import {
   type InboxMode,
   type Team,
 } from '../repo.js';
+import { recordGap } from '../content.js';
 import { trainForBrain } from '../train/for-brain.js';
 import type { TurnJob } from '../queue.js';
 import { addRunCost, countAutoReply, getFlag, MAX_AUTO_REPLIES, monthSpend } from '../trust.js';
@@ -178,6 +179,11 @@ async function answerWithBrain(
     tokensOut: result.tokens.output_tokens ?? 0,
   });
   await addRunCost(deps.db, runId, Number(result.cost_usd ?? 0));
+  // Nothing in the knowledge backed this answer, and it went to people or went unanswered: the team can fill it in.
+  if ((result.sources ?? []).length === 0 && (result.handoff || !result.reply)) {
+    const newest = fresh.reduce((latest, message) => (message.id > latest.id ? message : latest));
+    await recordGap(deps.db, team.id, { conversationId, runId, question: newest.content ?? '' });
+  }
 
   // Save first, so a retry never sends these messages to the brain twice.
   const draftId = await saveDraft(deps.db, {
