@@ -29,7 +29,7 @@ export const MAX_BRANCH_STEPS = 10;
 export const MAX_STEP_TEXT = 500;
 const MAX_INBOXES = 500;
 const ID = /^[A-Za-z0-9_-]{1,40}$/;
-const FIELD = /^(?:channel|(?:attribute|customer):[A-Za-z0-9_:.-]{1,80})$/;
+const FIELD = /^(?:channel|(?:attribute|customer):[\p{L}\p{N}_:.-]{1,80})$/u;
 
 const id = z
   .string()

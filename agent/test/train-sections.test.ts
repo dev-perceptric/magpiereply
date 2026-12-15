@@ -272,6 +272,23 @@ describe('parseSection', () => {
     expect(parseSection('escalation', rule([condition])).ok).toBe(true);
   });
 
+  it('accepts a condition on a custom field with a non-ASCII key and refuses a space', () => {
+    const on = (field: string) => ({
+      rules: [
+        {
+          id: 'r1',
+          name: 'Rule',
+          enabled: true,
+          conditions: [{ field, op: 'is', value: 'x' }],
+          action: { kind: 'stay_silent' },
+        },
+      ],
+      guidance: [],
+    });
+    expect(parseSection('escalation', on('customer:custom:país')).ok).toBe(true);
+    expect(parseSection('escalation', on('customer:bad key')).ok).toBe(false);
+  });
+
   it('checks attribute keys, value counts and repeated names', () => {
     const attribute = (over: Record<string, unknown>) => ({
       items: [
