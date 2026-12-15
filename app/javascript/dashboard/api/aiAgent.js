@@ -149,8 +149,9 @@ class AiAgentAPI extends ApiClient {
     return axios.post(`${this.url}/train/publish`);
   }
 
-  updateInboxMode(inboxId, mode) {
-    return axios.put(`${this.url}/inboxes/${inboxId}`, { mode });
+  // Send only what changes: { mode }, { audience }, or both.
+  updateInbox(inboxId, { mode, audience }) {
+    return axios.put(`${this.url}/inboxes/${inboxId}`, { mode, audience });
   }
 
   preview({ messages, customer, useDraft }) {

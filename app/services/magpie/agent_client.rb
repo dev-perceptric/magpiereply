@@ -108,8 +108,8 @@ class Magpie::AgentClient
     request(:delete, "/internal/accounts/#{account_id}/sources/#{source_id}")
   end
 
-  def update_inbox_mode(account_id, inbox_id, mode)
-    request(:put, "/internal/accounts/#{account_id}/inboxes/#{inbox_id.to_i}", { mode: mode })
+  def update_inbox(account_id, inbox_id, mode: nil, audience: nil)
+    request(:put, "/internal/accounts/#{account_id}/inboxes/#{inbox_id.to_i}", { mode: mode, audience: audience }.compact)
   end
 
   def preview(account_id, messages:, customer:, use_draft:)

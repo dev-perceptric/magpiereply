@@ -15,21 +15,31 @@ const modes = ref(
     (agent.value?.inboxes || []).map(inbox => [inbox.inbox_id, inbox.mode])
   )
 );
+const audiences = ref(
+  Object.fromEntries(
+    (agent.value?.inboxes || []).map(inbox => [inbox.inbox_id, inbox.audience])
+  )
+);
 const errors = ref({});
 const saving = ref({});
 
 const modeOf = inboxId => modes.value[inboxId] || 'off';
+const audienceOf = inboxId => audiences.value[inboxId] || 'everyone';
 const liveCount = computed(
   () => inboxes.value.filter(inbox => modeOf(inbox.id) !== 'off').length
 );
 
-const change = async (inbox, mode) => {
+// `changes` is { mode } or { audience }; only what changed goes to the server.
+const change = async (inbox, changes) => {
   saving.value = { ...saving.value, [inbox.id]: true };
   errors.value = { ...errors.value, [inbox.id]: '' };
   const wasConnected = agent.value?.connected;
   try {
-    const { data } = await aiAgentAPI.updateInboxMode(inbox.id, mode);
-    modes.value = { ...modes.value, [inbox.id]: data.mode };
+    const { data } = await aiAgentAPI.updateInbox(inbox.id, changes);
+    if (data.mode) modes.value = { ...modes.value, [inbox.id]: data.mode };
+    if (data.audience) {
+      audiences.value = { ...audiences.value, [inbox.id]: data.audience };
+    }
     reload();
   } catch (error) {
     errors.value = {
@@ -73,9 +83,11 @@ const change = async (inbox, mode) => {
           :key="inbox.id"
           :inbox="inbox"
           :mode="modeOf(inbox.id)"
+          :audience="audienceOf(inbox.id)"
           :error="errors[inbox.id]"
           :is-saving="saving[inbox.id]"
-          @change="mode => change(inbox, mode)"
+          @change="mode => change(inbox, { mode })"
+          @change-audience="audience => change(inbox, { audience })"
         />
       </ul>
     </template>

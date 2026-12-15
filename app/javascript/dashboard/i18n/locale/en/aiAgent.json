@@ -194,6 +194,21 @@
         "DRAFT": "Magpie writes drafts. A person sends every reply.",
         "AUTO": "Magpie replies on its own when its checks pass."
       },
+      "AUDIENCE_LABEL": "Who Magpie answers in {inbox}",
+      "AUDIENCES": {
+        "EVERYONE": "Everyone",
+        "SIGNED_IN": "Signed-in customers",
+        "VISITORS": "Visitors"
+      },
+      "SIGNED_IN_HELP": "Customers count as signed in when your site sends their identity. Set it up in the inbox's settings.",
+      "INBOX_SETTINGS": "Open inbox settings",
+      "INSTALL": {
+        "TOGGLE": "Install on your site",
+        "HELP": "Paste this code into every page of your website, just before the closing body tag.",
+        "CODE_LABEL": "Website install code",
+        "COPY": "Copy code",
+        "COPIED": "Code copied"
+      },
       "ERROR": "Couldn't change this channel. Try again."
     },
     "PERFORMANCE": {

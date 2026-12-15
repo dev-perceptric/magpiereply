@@ -43,6 +43,7 @@ en:
       seats_in_use: 'That plan has %{seats} seats, but %{in_use} people are on this account. Remove people or add seats first.'
     ai_agent:
       bot_description: 'Drafts replies from your help center, websites and files for your team to send.'
+      inbox_change_missing: 'Send a mode or an audience.'
       unreachable: 'Magpie AI is unreachable right now. Try again in a minute.'
       source_missing: 'That website or file was already removed.'
       contact_missing: "We couldn't find that contact."

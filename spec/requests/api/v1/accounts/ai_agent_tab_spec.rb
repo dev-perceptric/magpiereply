@@ -80,6 +80,31 @@ RSpec.describe 'AI Agent tab API', type: :request do
       end
     end
 
+    it 'sends only the audience when only the audience changes' do
+      answer = { inbox_id: inbox.id, audience: 'signed_in' }
+      stub = stub_request(:put, "#{internal}/inboxes/#{inbox.id}").with(body: { audience: 'signed_in' }.to_json)
+                                                                  .to_return(status: 200, body: answer.to_json, headers: json)
+      call(:put, "/inboxes/#{inbox.id}", params: { audience: 'signed_in' })
+      expect(stub).to have_been_requested
+      expect(connect).not_to have_been_requested
+      expect(inbox.reload.agent_bot).to be_nil
+    end
+
+    it 'sends the audience along with a mode' do
+      bot
+      stub = stub_request(:put, "#{internal}/inboxes/#{inbox.id}").with(body: { mode: 'draft', audience: 'visitors' }.to_json)
+                                                                  .to_return(status: 200, body: { inbox_id: inbox.id }.to_json, headers: json)
+      call(:put, "/inboxes/#{inbox.id}", params: { mode: 'draft', audience: 'visitors' })
+      expect(stub).to have_been_requested
+      expect(inbox.reload.agent_bot).to eq(bot)
+    end
+
+    it 'answers 422 when neither a mode nor an audience is sent' do
+      call(:put, "/inboxes/#{inbox.id}", params: {})
+      expect(response).to have_http_status(:unprocessable_entity)
+      expect(response.parsed_body['error']).to eq('Send a mode or an audience.')
+    end
+
     it "answers 404 for another account's inbox" do
       other = create(:inbox)
       call(:put, "/inboxes/#{other.id}", params: { mode: 'draft' })

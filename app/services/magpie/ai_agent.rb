@@ -39,10 +39,15 @@ class Magpie::AiAgent
     state
   end
 
+  # Who Magpie answers on one channel. Needs no connection or bot change, since only the agent service keeps it.
+  def set_inbox_audience(inbox, audience)
+    @client.update_inbox(@account.id, inbox.id, audience: audience)
+  end
+
   # Off, Draft or Auto for one channel, from the AI Agent tab. The first channel turned on connects the account.
-  def set_inbox_mode(inbox, mode)
+  def set_inbox_mode(inbox, mode, audience: nil)
     connect unless bot.present? && @client.state(@account.id)['connected']
-    result = @client.update_inbox_mode(@account.id, inbox.id, mode)
+    result = @client.update_inbox(@account.id, inbox.id, mode: mode, audience: audience)
     if mode == 'off'
       AgentBotInbox.where(account: @account, agent_bot: bot, inbox: inbox).destroy_all
     else
