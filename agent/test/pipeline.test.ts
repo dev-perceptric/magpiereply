@@ -138,4 +138,12 @@ describe('prepareTurn', () => {
     expect(prepared.skipped).toEqual([{ id: 'a', name: 'gone', unknownFields: ['customer:country'] }]);
     expect(prepared.rule?.because).toBe('City is Paris and Channel is Email');
   });
+
+  it('sends at most 50 team names, the most the brain accepts', async () => {
+    const many = Array.from({ length: 60 }, (_, n) => ({ id: n + 1, name: `Team ${n}` }));
+    const big = { listTeams: vi.fn().mockResolvedValue(many) } as unknown as Pick<AppClient, 'listTeams'>;
+    const prepared = await prepareTurn({ db, brain: fakeBrain(), app: big }, input());
+    expect(prepared.train.handoff_teams).toHaveLength(50);
+    expect(prepared.teams).toHaveLength(60);
+  });
 });

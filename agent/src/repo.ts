@@ -279,7 +279,7 @@ export interface Draft {
   conversationId: number;
   reply: string | null;
   proposals: unknown[];
-  handoff: { team: string; reason: string } | null;
+  handoff: { team: string | null; reason: string } | null;
   sources: Array<{ id: string; title: string; url: string | null }>;
   factCheck: { passed: boolean; unsupported: string[] } | null;
   handoffNote: string | null;
@@ -296,7 +296,7 @@ interface DraftRow {
   conversation_id: string;
   reply: string | null;
   proposals: unknown[];
-  handoff: { team: string; reason: string } | null;
+  handoff: { team: string | null; reason: string } | null;
   sources: Draft['sources'];
   fact_check: Draft['factCheck'];
   handoff_note: string | null;

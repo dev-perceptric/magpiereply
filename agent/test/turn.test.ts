@@ -552,4 +552,14 @@ describe('handleTurn with escalation rules', () => {
     await handleTurn({ db, encryptionKey: ENCRYPTION_KEY, appClientFor: auto.appClientFor, brain: second.brain }, { id: 'e8', data: { teamId: draftTeam, conversationId: 55 } });
     expect(auto.calls.assigned).toEqual([{ conversationId: 55, teamId: 3 }]);
   });
+
+  it('a hand-off with no team posts a note without a team and assigns nothing', async () => {
+    const { teamId } = await createTestTeam(db);
+    const { appClientFor, calls } = fakeApp();
+    const { brain } = fakeBrain({ handoff: { reason: 'refund', team: null } });
+    await handleTurn({ db, encryptionKey: ENCRYPTION_KEY, appClientFor, brain }, { id: 'n1', data: { teamId, conversationId: 55 } });
+    expect(calls.assigned).toEqual([]);
+    expect(calls.notes[0]!.content).not.toContain('null');
+    expect(calls.notes[0]!.content).toContain('Suggested handoff: refund');
+  });
 });

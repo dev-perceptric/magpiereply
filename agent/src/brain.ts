@@ -52,7 +52,7 @@ export interface BrainTurnResult {
   // In a preview, a tool that would have changed something says so, with what it would have done.
   tools: Array<{ name: string; arguments: Record<string, unknown>; preview?: boolean; would?: Record<string, unknown> }>;
   proposals: BrainProposal[];
-  handoff: { team: string; reason: string } | null;
+  handoff: { team: string | null; reason: string } | null;
   seconds: number;
   cost_usd: string | null;
   tokens: { input_tokens?: number; cached_input_tokens?: number; output_tokens?: number };

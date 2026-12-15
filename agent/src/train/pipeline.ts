@@ -8,6 +8,8 @@ import type { TrainState } from './types.js';
 
 // The most spam guidelines the brain's detect accepts.
 export const MAX_SPAM_GUIDANCE = 20;
+// The most team names the brain's hand-off tool accepts.
+export const MAX_HANDOFF_TEAMS = 50;
 
 export type PreparedTurn = {
   train: BrainTrain;
@@ -37,7 +39,7 @@ export async function prepareTurn(
 ): Promise<PreparedTurn> {
   const sections = await readTrainSections(deps.db, input.teamId, input.state);
   const teams = await deps.app.listTeams(input.accountId);
-  const train = brainTrainFrom(sections, teams.map(team => team.name));
+  const train = brainTrainFrom(sections, teams.slice(0, MAX_HANDOFF_TEAMS).map(team => team.name));
   const facts = customerFacts(sections.customer_data.enabled, input.contact, input.conversation, sections.customer_data.labels);
 
   const on = sections.attributes.items.filter(item => item.enabled);

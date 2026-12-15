@@ -397,8 +397,13 @@ async function handToPeople(
   await app.openConversation(ids.accountId, conversationId);
 }
 
+// " to Billing", or nothing when the account has no team to name.
+function toTeam(team: string | null): string {
+  return team ? ` to ${team}` : '';
+}
+
 function handoffNote(result: BrainTurnResult): string {
-  const lines = [`Magpie answered and suggests handing off to ${result.handoff!.team}: ${result.handoff!.reason}`];
+  const lines = [`Magpie answered and suggests handing off${toTeam(result.handoff!.team)}: ${result.handoff!.reason}`];
   if (result.handoff_note) lines.push('', `For the person taking over: ${result.handoff_note}`);
   return lines.join('\n');
 }
@@ -443,7 +448,7 @@ export function draftNote(result: BrainTurnResult, runId: number, heldBack: stri
     lines.push('', `Proposed refund: ${proposal.amount} for ${proposal.charge_id}, ${who}.`);
   }
   if (result.handoff) {
-    lines.push('', `Suggested handoff to ${result.handoff.team}: ${result.handoff.reason}`);
+    lines.push('', `Suggested handoff${toTeam(result.handoff.team)}: ${result.handoff.reason}`);
     if (result.handoff_note) lines.push('', `For the person taking over: ${result.handoff_note}`);
   }
   return lines.join('\n');
