@@ -18,6 +18,11 @@ class Api::V1::Accounts::AiAgents::SourcesController < Api::V1::Accounts::AiAgen
     head :ok
   end
 
+  def update
+    use = ActiveModel::Type::Boolean.new.cast(params.permit(:use_for_magpie)[:use_for_magpie])
+    render json: train_client.set_source_use(Current.account.id, params[:id], use)
+  end
+
   def destroy
     client.remove_source(Current.account.id, params[:id])
     head :ok

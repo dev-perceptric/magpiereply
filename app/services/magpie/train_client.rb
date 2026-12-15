@@ -15,4 +15,28 @@ class Magpie::TrainClient < Magpie::AgentClient
   def publish_train(account_id)
     request(:post, "/internal/accounts/#{account_id}/train/publish")
   end
+
+  def add_snippet(account_id, title:, body:, gap_id: nil)
+    request(:post, "/internal/accounts/#{account_id}/snippets", { title: title, body: body, gap_id: gap_id })
+  end
+
+  def update_snippet(account_id, source_id, title:, body:)
+    request(:put, "/internal/accounts/#{account_id}/snippets/#{source_id.to_i}", { title: title, body: body })
+  end
+
+  def set_source_use(account_id, source_id, use)
+    request(:patch, "/internal/accounts/#{account_id}/sources/#{source_id.to_i}", { use_for_magpie: use })
+  end
+
+  def set_portal_use(account_id, slug, use)
+    request(:put, "/internal/accounts/#{account_id}/portals/#{ERB::Util.url_encode(slug)}", { use_for_magpie: use })
+  end
+
+  def gaps(account_id)
+    request(:get, "/internal/accounts/#{account_id}/gaps")
+  end
+
+  def dismiss_gap(account_id, gap_id)
+    request(:post, "/internal/accounts/#{account_id}/gaps/#{gap_id.to_i}/dismiss")
+  end
 end
