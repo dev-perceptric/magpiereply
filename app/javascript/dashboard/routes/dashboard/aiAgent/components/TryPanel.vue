@@ -3,6 +3,7 @@ import { computed, nextTick, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import aiAgentAPI from 'dashboard/api/aiAgent';
 import Button from 'dashboard/components-next/button/Button.vue';
+import ContactPicker from './ContactPicker.vue';
 
 defineProps({
   // Off inside a side panel that shows the same title in its own header.
@@ -17,6 +18,8 @@ const message = ref('');
 const chatAs = ref('customer');
 const email = ref('');
 const useDraft = ref(true);
+// The contact Magpie is tried out as; empty means an anonymous visitor.
+const contact = ref(null);
 const isSending = ref(false);
 const error = ref('');
 const thread = ref(null);
@@ -60,6 +63,7 @@ const send = async () => {
       messages: chatForPreview(),
       customer: customer(),
       useDraft: useDraft.value,
+      contactId: contact.value?.id ?? null,
     });
     turns.value = [
       ...turns.value,
@@ -69,6 +73,8 @@ const send = async () => {
         steps: data.steps,
         sources: data.sources,
         handoff: data.handoff,
+        attributes: data.attributes ?? {},
+        rule: data.rule ?? null,
       },
     ];
   } catch (failure) {
@@ -83,6 +89,11 @@ const startOver = () => {
   turns.value = [];
   error.value = '';
   message.value = '';
+};
+
+const changeContact = picked => {
+  contact.value = picked;
+  startOver();
 };
 </script>
 
@@ -109,6 +120,15 @@ const startOver = () => {
     </header>
 
     <div class="flex flex-col gap-3 px-4 py-3 border-b border-n-weak">
+      <div class="flex flex-col gap-1">
+        <span class="text-label-small text-n-slate-11">
+          {{ t('AI_AGENT.TRY.TESTING_AS') }}
+        </span>
+        <ContactPicker
+          :model-value="contact"
+          @update:model-value="changeContact"
+        />
+      </div>
       <fieldset class="flex flex-col gap-2">
         <legend class="mb-1 text-label-small text-n-slate-11">
           {{ t('AI_AGENT.TRY.CHAT_AS') }}
@@ -203,6 +223,31 @@ const startOver = () => {
           </p>
           <p v-if="turn.handoff" class="text-label-small text-n-amber-11">
             {{ t('AI_AGENT.TRY.HANDOFF') }}
+          </p>
+          <ul
+            v-if="Object.keys(turn.attributes).length"
+            class="reset-base list-none flex flex-wrap gap-1.5"
+          >
+            <li
+              v-for="(value, name) in turn.attributes"
+              :key="name"
+              data-attribute
+              class="px-2 py-0.5 rounded-full bg-n-alpha-2 text-label-small text-n-slate-11"
+            >
+              {{ name }}: {{ value }}
+            </li>
+          </ul>
+          <p
+            v-if="turn.rule"
+            data-rule
+            class="text-label-small text-n-slate-11"
+          >
+            {{
+              t('AI_AGENT.TRY.RULE', {
+                name: turn.rule.name,
+                because: turn.rule.because,
+              })
+            }}
           </p>
           <div
             v-if="turn.sources.length"

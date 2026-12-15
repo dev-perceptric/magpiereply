@@ -112,8 +112,9 @@ class Magpie::AgentClient
     request(:put, "/internal/accounts/#{account_id}/inboxes/#{inbox_id.to_i}", { mode: mode, audience: audience }.compact)
   end
 
-  def preview(account_id, messages:, customer:, use_draft:)
-    request(:post, "/internal/accounts/#{account_id}/preview", { messages: messages, customer: customer, use_draft: use_draft })
+  def preview(account_id, messages:, customer:, use_draft:, contact_id: nil)
+    request(:post, "/internal/accounts/#{account_id}/preview",
+            { messages: messages, customer: customer, use_draft: use_draft, contact_id: contact_id })
   end
 
   def overview(account_id)

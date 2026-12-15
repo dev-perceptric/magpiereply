@@ -145,6 +145,8 @@
       "TITLE": "Try Magpie",
       "OPEN": "Try Magpie",
       "START_OVER": "Start over",
+      "TESTING_AS": "Testing as",
+      "RULE": "Rule: {name} ({because})",
       "CHAT_AS": "Chat as",
       "SIGNED_IN": "A signed-in customer",
       "EMAIL": "Customer's email",

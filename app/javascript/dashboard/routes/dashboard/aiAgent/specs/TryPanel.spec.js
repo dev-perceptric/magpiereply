@@ -7,14 +7,29 @@ withFullI18n();
 
 vi.mock('dashboard/api/aiAgent', () => ({ default: { preview: vi.fn() } }));
 
-const answer = (reply, steps = []) => ({
+const answer = (reply, steps = [], extra = {}) => ({
   data: {
     reply,
     steps: steps.map(label => ({ label })),
     sources: [],
     handoff: false,
+    attributes: {},
+    rule: null,
+    procedure: null,
+    ...extra,
   },
 });
+
+const ADA = { id: 5, name: 'Ada', email: 'ada@example.com' };
+// Stands in for the contact search: one button that picks Ada.
+const ContactPicker = {
+  props: ['modelValue'],
+  emits: ['update:modelValue'],
+  template:
+    "<button type=\"button\" data-pick @click=\"$emit('update:modelValue', modelValue ? null : { id: 5, name: 'Ada', email: 'ada@example.com' })\">pick</button>",
+};
+const mountPanel = () =>
+  mount(TryPanel, { global: { stubs: { ContactPicker } } });
 
 const send = async (wrapper, text) => {
   await wrapper.find('input[name="message"]').setValue(text);
@@ -146,5 +161,41 @@ describe('TryPanel', () => {
       { role: 'customer', content: 'Hello' },
       { role: 'customer', content: 'Anyone there?' },
     ]);
+  });
+
+  it('sends the picked contact with each message', async () => {
+    aiAgentAPI.preview.mockResolvedValue(answer('Hi.'));
+    const wrapper = mountPanel();
+    await send(wrapper, 'Hello');
+    expect(aiAgentAPI.preview.mock.calls.at(-1)[0].contactId).toBeNull();
+    await wrapper.find('[data-pick]').trigger('click');
+    await send(wrapper, 'Hello again');
+    expect(aiAgentAPI.preview.mock.calls.at(-1)[0].contactId).toBe(ADA.id);
+  });
+
+  it('shows tags and the rule under an answer', async () => {
+    aiAgentAPI.preview.mockResolvedValue(
+      answer('', ['Would hand this to Billing (rule: urgent)'], {
+        handoff: true,
+        attributes: { Urgency: 'High' },
+        rule: { name: 'urgent', because: 'Urgency is Urgent' },
+      })
+    );
+    const wrapper = mountPanel();
+    await send(wrapper, 'Help now');
+    expect(wrapper.find('[data-attribute]').text()).toBe('Urgency: High');
+    expect(wrapper.find('[data-rule]').text()).toBe(
+      'Rule: urgent (Urgency is Urgent)'
+    );
+  });
+
+  it('clears the chat when the contact changes', async () => {
+    aiAgentAPI.preview.mockResolvedValue(answer('Hi there.'));
+    const wrapper = mountPanel();
+    await send(wrapper, 'Hello');
+    expect(wrapper.text()).toContain('Hi there.');
+    await wrapper.find('[data-pick]').trigger('click');
+    expect(wrapper.text()).not.toContain('Hi there.');
+    expect(wrapper.text()).not.toContain('Hello');
   });
 });

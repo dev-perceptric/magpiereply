@@ -127,11 +127,24 @@ RSpec.describe 'AI Agent tab API', type: :request do
 
     it 'passes the conversation through and returns the reply' do
       answer = { reply: 'Hi', steps: [{ label: 'Looked up recent charges' }], sources: [], handoff: false }
-      stub = stub_request(:post, "#{internal}/preview").with(body: preview.to_json)
+      stub = stub_request(:post, "#{internal}/preview").with(body: preview.merge(contact_id: nil).to_json)
                                                        .to_return(status: 200, headers: json, body: answer.to_json)
       call(:post, '/preview', params: preview)
       expect(stub).to have_been_requested
       expect(response.parsed_body).to eq(answer.deep_stringify_keys)
+    end
+
+    it 'sends the contact when it belongs to the account' do
+      contact = create(:contact, account: account)
+      stub = stub_request(:post, "#{internal}/preview").with(body: preview.merge(contact_id: contact.id).to_json)
+                                                       .to_return(status: 200, headers: json, body: { reply: 'Hi' }.to_json)
+      call(:post, '/preview', params: preview.merge(contact_id: contact.id))
+      expect(stub).to have_been_requested
+    end
+
+    it 'refuses a contact from another account in a preview' do
+      call(:post, '/preview', params: preview.merge(contact_id: create(:contact).id))
+      expect(response).to have_http_status(:not_found)
     end
 
     it 'answers 429 over the hourly limit' do

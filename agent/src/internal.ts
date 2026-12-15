@@ -2,7 +2,7 @@ import type { AppClient } from './chatwoot.js';
 import { timingSafeEqual } from 'node:crypto';
 import { Hono } from 'hono';
 import { z } from 'zod';
-import { encrypt, hashHookId, newHookId } from './crypto.js';
+import { decrypt, encrypt, hashHookId, newHookId } from './crypto.js';
 import type { Db } from './db.js';
 import {
   findTeam,
@@ -23,7 +23,7 @@ import type { BrainClient } from './brain.js';
 import { listPortals, snippetBodies } from './content.js';
 import { contentRoutes, portalJson, questionRoutes, sourceJson, trainRoutes } from './train/routes.js';
 import { overviewFor } from './overview.js';
-import { PREVIEW_LIMIT_MESSAGE, reservePreview, runPreview } from './preview.js';
+import { PREVIEW_LIMIT_MESSAGE, PreviewUnavailable, reservePreview, runPreview } from './preview.js';
 import {
   addFile,
   addWebsite,
@@ -100,6 +100,7 @@ const PreviewBody = z.object({
     .max(MAX_PREVIEW_MESSAGES),
   customer: z.object({ email: z.string().email().max(320).optional(), verified: z.boolean() }),
   use_draft: z.boolean(),
+  contact_id: z.number().int().positive().nullable().optional(),
 });
 
 const InboxBody = z
@@ -206,7 +207,7 @@ export function createInternalRoutes(deps: InternalDeps): Hono {
     const accountId = AccountId.safeParse(c.req.param('accountId'));
     const body = PreviewBody.safeParse(await c.req.json().catch(() => null));
     if (!accountId.success || !body.success) return c.json({ error: 'invalid request' }, 422);
-    if (!deps.brain) return c.json({ error: 'Magpie is not set up on this server.' }, 503);
+    if (!deps.brain || !deps.appClientFor) return c.json({ error: 'Magpie is not set up on this server.' }, 503);
     const state = await getAccountState(deps.db, accountId.data);
     if (!state) return c.json({ error: 'not connected' }, 409);
     const team = await findTeam(deps.db, state.teamId);
@@ -216,14 +217,22 @@ export function createInternalRoutes(deps: InternalDeps): Hono {
     const usageId = await reservePreview(deps.db, state.teamId);
     if (usageId === null) return c.json({ error: PREVIEW_LIMIT_MESSAGE }, 429);
     const connections = deps.apps ? await connectionsForTurn(appsDeps(), state.teamId) : [];
-    return c.json(
-      await runPreview(deps.db, deps.brain, state.teamId, usageId, {
-        messages: body.data.messages,
-        customer: body.data.customer,
-        useDraft: body.data.use_draft,
-        connections,
-      }),
-    );
+    const app = deps.appClientFor(decrypt(team!.botTokenEnc, deps.encryptionKey));
+    try {
+      return c.json(
+        await runPreview(deps.db, deps.brain, app, state.teamId, usageId, {
+          messages: body.data.messages,
+          customer: body.data.customer,
+          useDraft: body.data.use_draft,
+          connections,
+          accountId: accountId.data,
+          contactId: body.data.contact_id ?? null,
+        }),
+      );
+    } catch (error) {
+      if (error instanceof PreviewUnavailable) return c.json({ error: 'Magpie could not read your teams. Try again in a minute.' }, 503);
+      throw error;
+    }
   });
 
   internal.get('/accounts/:accountId/overview', async c => {
