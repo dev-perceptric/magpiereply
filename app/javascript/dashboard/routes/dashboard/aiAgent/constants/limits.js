@@ -23,3 +23,11 @@ export const MAX_RULE_NAME = 60;
 export const MAX_CONDITION_VALUE = 200;
 export const MAX_ESCALATION_GUIDELINES = 20;
 export const MAX_ESCALATION_GUIDELINE = 500;
+export const MAX_PROCEDURES = 20;
+export const MAX_PROCEDURE_TITLE = 80;
+export const MAX_PROCEDURE_WHEN = 300;
+export const MAX_STEPS = 30;
+export const MAX_BRANCH_STEPS = 10;
+export const MAX_STEP_TEXT = 500;
+// The agent refuses a team name longer than this.
+export const MAX_TEAM_NAME = 40;

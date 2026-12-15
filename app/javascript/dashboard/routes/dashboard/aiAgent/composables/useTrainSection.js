@@ -18,6 +18,8 @@ export function useTrainSection(section) {
   const customFields = ref([]);
   // Teams of this account, for the sections that hand a chat to one.
   const teams = ref([]);
+  // What the checker found wrong, by procedure id (the procedures section only).
+  const problems = ref({});
 
   let updatedAt = null;
   // The value as the server last had it; only a different value gets sent.
@@ -33,6 +35,7 @@ export function useTrainSection(section) {
     fields.value = data.fields ?? [];
     customFields.value = data.custom_fields ?? [];
     teams.value = data.teams ?? [];
+    problems.value = data.problems ?? {};
     // A kept draft stays tied to the version it came from, so a save made after someone else's still gets a 409.
     if (keepDraft) return;
     updatedAt = data.draft.updated_at;
@@ -113,6 +116,7 @@ export function useTrainSection(section) {
     fields,
     customFields,
     teams,
+    problems,
     loading,
     saving,
     error,

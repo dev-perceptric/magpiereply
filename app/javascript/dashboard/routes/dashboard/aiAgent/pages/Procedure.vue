@@ -1,0 +1,316 @@
+<script setup>
+import { computed, inject, onMounted, ref, watch } from 'vue';
+import { useI18n } from 'vue-i18n';
+import { onBeforeRouteLeave, useRoute } from 'vue-router';
+import { useMapGetter } from 'dashboard/composables/store';
+import aiAgentAPI from 'dashboard/api/aiAgent';
+import Button from 'dashboard/components-next/button/Button.vue';
+import Dialog from 'dashboard/components-next/dialog/Dialog.vue';
+import Input from 'dashboard/components-next/input/Input.vue';
+import Switch from 'dashboard/components-next/switch/Switch.vue';
+import TextArea from 'dashboard/components-next/textarea/TextArea.vue';
+import { useTrainSection } from '../composables/useTrainSection';
+import {
+  MAX_PROCEDURE_TITLE,
+  MAX_PROCEDURE_WHEN,
+  MAX_TEAM_NAME,
+} from '../constants/limits';
+import { cleanProcedure } from '../constants/procedures';
+import StepList from '../components/StepList.vue';
+
+const { t } = useI18n();
+const route = useRoute();
+const section = useTrainSection('procedures');
+const inboxes = useMapGetter('inboxes/getInboxes');
+const { onBeforePublish } = inject('aiAgent');
+
+const procedureId = computed(() => route.params.procedureId);
+const items = computed(() => section.draft.value?.items ?? []);
+// The procedure as the server has it; `local` is what is on screen.
+const saved = computed(() =>
+  items.value.find(item => item.id === procedureId.value)
+);
+const local = ref(null);
+const copyOf = procedure =>
+  JSON.parse(JSON.stringify(cleanProcedure(procedure)));
+
+watch(
+  saved,
+  procedure => {
+    if (procedure && !local.value) local.value = copyOf(procedure);
+  },
+  { immediate: true }
+);
+
+const notFound = computed(
+  () => !section.loading.value && !!section.draft.value && !saved.value
+);
+const dirty = computed(
+  () =>
+    !!local.value &&
+    !!saved.value &&
+    JSON.stringify(cleanProcedure(local.value)) !==
+      JSON.stringify(cleanProcedure(saved.value))
+);
+
+// Connected apps for the app select.
+const apps = ref([]);
+onMounted(async () => {
+  try {
+    const { data } = await aiAgentAPI.apps();
+    apps.value = data.apps.filter(app => app.status === 'connected');
+  } catch {
+    apps.value = [];
+  }
+});
+// The agent refuses a team name that is too long, so those are not offered.
+const teams = computed(() =>
+  section.teams.value.filter(name => name.length <= MAX_TEAM_NAME)
+);
+
+const problemList = computed(
+  () => section.problems.value[procedureId.value] ?? []
+);
+const messagesByStep = computed(() => {
+  const byStep = {};
+  problemList.value.forEach(({ stepId, message }) => {
+    if (stepId) byStep[stepId] = [...(byStep[stepId] ?? []), message];
+  });
+  return byStep;
+});
+const goToStep = stepId =>
+  document
+    .getElementById(`step-${stepId}`)
+    ?.scrollIntoView?.({ behavior: 'smooth', block: 'center' });
+
+// Channels: every channel, or the ones ticked.
+const allChannels = computed({
+  get: () => local.value.inbox_ids === 'all',
+  set: all => {
+    local.value.inbox_ids = all ? 'all' : [];
+  },
+});
+const toggleInbox = (id, on) => {
+  const ids = local.value.inbox_ids.filter(existing => existing !== id);
+  local.value.inbox_ids = on ? [...ids, id] : ids;
+};
+
+const reason = computed(() => {
+  if (!local.value.title.trim()) return 'TITLE';
+  if (!allChannels.value && !local.value.inbox_ids.length) return 'CHANNELS';
+  return '';
+});
+
+const save = async () => {
+  if (!dirty.value) return true;
+  if (reason.value) return false;
+  const next = cleanProcedure({
+    ...local.value,
+    title: local.value.title.trim(),
+  });
+  const ok = await section.save({
+    items: items.value.map(item => (item.id === next.id ? next : item)),
+  });
+  // The save answer carries no checker results, so ask for them.
+  if (ok) await section.load();
+  return ok;
+};
+const discard = () => {
+  section.discardError();
+  local.value = copyOf(saved.value);
+};
+
+// A publish saves what is typed first.
+onBeforePublish(save);
+
+// Leaving with unsaved changes asks first.
+const leaveDialog = ref(null);
+let answerLeave = null;
+const settle = answer => {
+  answerLeave?.(answer);
+  answerLeave = null;
+};
+onBeforeRouteLeave(() => {
+  if (!dirty.value) return true;
+  return new Promise(resolve => {
+    answerLeave = resolve;
+    leaveDialog.value?.open();
+  });
+});
+const confirmLeave = () => {
+  settle(true);
+  leaveDialog.value?.close();
+};
+</script>
+
+<template>
+  <div class="flex flex-col gap-6 max-w-3xl">
+    <router-link
+      :to="{ name: 'ai_agent_procedures' }"
+      class="flex items-center gap-1 text-body-main text-n-slate-11"
+    >
+      <span class="i-lucide-chevron-left size-4" aria-hidden="true" />
+      {{ t('AI_AGENT.PROCEDURES.BACK') }}
+    </router-link>
+
+    <p
+      v-if="section.error.value && !local"
+      role="alert"
+      class="mb-0 text-body-main text-n-ruby-11"
+    >
+      {{ section.error.value }}
+    </p>
+    <p v-else-if="notFound" class="mb-0 text-body-main text-n-slate-11">
+      {{ t('AI_AGENT.PROCEDURES.NOT_FOUND') }}
+    </p>
+
+    <template v-if="local">
+      <section
+        v-if="problemList.length"
+        data-test="problems"
+        class="flex flex-col gap-2 p-4 rounded-xl bg-n-ruby-2 outline outline-1 outline-n-ruby-6"
+      >
+        <h2 class="m-0 text-heading-3 text-n-ruby-11">
+          {{ t('AI_AGENT.PROCEDURES.PROBLEMS_TITLE') }}
+        </h2>
+        <ul class="reset-base list-none m-0 p-0 flex flex-col gap-1">
+          <li
+            v-for="problem in problemList"
+            :key="`${problem.stepId}-${problem.message}`"
+            class="flex items-center gap-2 text-body-main text-n-slate-12"
+          >
+            <span class="flex-1">{{ problem.message }}</span>
+            <Button
+              v-if="problem.stepId"
+              type="button"
+              :label="t('AI_AGENT.PROCEDURES.GO_TO_STEP')"
+              size="xs"
+              variant="ghost"
+              color="ruby"
+              @click="goToStep(problem.stepId)"
+            />
+          </li>
+        </ul>
+      </section>
+
+      <section class="flex flex-col gap-4">
+        <Input
+          v-model="local.title"
+          :label="t('AI_AGENT.PROCEDURES.TITLE')"
+          :aria-label="t('AI_AGENT.PROCEDURES.TITLE')"
+          :maxlength="MAX_PROCEDURE_TITLE"
+        />
+        <TextArea
+          v-model="local.when"
+          auto-height
+          show-character-count
+          :label="t('AI_AGENT.PROCEDURES.WHEN')"
+          :message="t('AI_AGENT.PROCEDURES.WHEN_HINT')"
+          :max-length="MAX_PROCEDURE_WHEN"
+        />
+        <fieldset class="flex flex-col gap-2 m-0 p-0 border-0">
+          <legend class="mb-1 p-0 text-heading-3 text-n-slate-12">
+            {{ t('AI_AGENT.PROCEDURES.CHANNELS') }}
+          </legend>
+          <label class="flex items-center gap-2 text-body-main text-n-slate-12">
+            <input
+              v-model="allChannels"
+              type="radio"
+              :value="true"
+              class="m-0"
+            />
+            {{ t('AI_AGENT.PROCEDURES.ALL_CHANNELS') }}
+          </label>
+          <label class="flex items-center gap-2 text-body-main text-n-slate-12">
+            <input
+              v-model="allChannels"
+              type="radio"
+              :value="false"
+              class="m-0"
+            />
+            {{ t('AI_AGENT.PROCEDURES.SPECIFIC_CHANNELS') }}
+          </label>
+          <ul
+            v-if="!allChannels"
+            class="reset-base list-none m-0 p-0 flex flex-col gap-1 ms-6"
+          >
+            <li v-if="!inboxes.length" class="text-body-main text-n-slate-11">
+              {{ t('AI_AGENT.PROCEDURES.NO_INBOXES') }}
+            </li>
+            <li v-for="inbox in inboxes" :key="inbox.id">
+              <label
+                class="flex items-center gap-2 text-body-main text-n-slate-12"
+              >
+                <input
+                  type="checkbox"
+                  class="m-0"
+                  :checked="local.inbox_ids.includes(inbox.id)"
+                  @change="toggleInbox(inbox.id, $event.target.checked)"
+                />
+                {{ inbox.name }}
+              </label>
+            </li>
+          </ul>
+        </fieldset>
+        <label class="flex items-center gap-2 text-body-main text-n-slate-12">
+          <Switch v-model="local.enabled" />
+          {{ t('AI_AGENT.PROCEDURES.ON') }}
+        </label>
+      </section>
+
+      <section class="flex flex-col gap-3">
+        <h2 class="m-0 text-heading-2 text-n-slate-12">
+          {{ t('AI_AGENT.PROCEDURES.STEPS') }}
+        </h2>
+        <StepList
+          v-model:steps="local.steps"
+          :problems="messagesByStep"
+          :apps="apps"
+          :teams="teams"
+        />
+      </section>
+
+      <div class="flex flex-col gap-2 pt-4 border-t border-n-weak">
+        <p
+          v-if="section.error.value"
+          role="alert"
+          class="mb-0 text-body-main text-n-ruby-11"
+        >
+          {{ section.error.value }}
+        </p>
+        <p
+          v-else-if="dirty && reason"
+          class="mb-0 text-label-small text-n-slate-11"
+        >
+          {{ t(`AI_AGENT.PROCEDURES.REASONS.${reason}`) }}
+        </p>
+        <div class="flex items-center gap-2">
+          <Button
+            :label="t('AI_AGENT.PROCEDURES.SAVE')"
+            :disabled="!dirty || !!reason"
+            :is-loading="section.saving.value"
+            @click="save"
+          />
+          <Button
+            :label="t('AI_AGENT.PROCEDURES.DISCARD')"
+            variant="ghost"
+            color="slate"
+            :disabled="!dirty || section.saving.value"
+            @click="discard"
+          />
+        </div>
+      </div>
+    </template>
+
+    <Dialog
+      ref="leaveDialog"
+      type="alert"
+      :title="t('AI_AGENT.PROCEDURES.LEAVE_TITLE')"
+      :description="t('AI_AGENT.PROCEDURES.LEAVE_BODY')"
+      :confirm-button-label="t('AI_AGENT.PROCEDURES.LEAVE')"
+      :cancel-button-label="t('AI_AGENT.PROCEDURES.STAY')"
+      @confirm="confirmLeave"
+      @close="settle(false)"
+    />
+  </div>
+</template>

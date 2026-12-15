@@ -7,6 +7,7 @@ import Guidance from './pages/Guidance.vue';
 import Attributes from './pages/Attributes.vue';
 import Escalation from './pages/Escalation.vue';
 import Procedures from './pages/Procedures.vue';
+import Procedure from './pages/Procedure.vue';
 import Tests from './pages/Tests.vue';
 import Channels from './pages/Channels.vue';
 import Performance from './pages/Performance.vue';
@@ -50,6 +51,12 @@ export const routes = [
         path: 'procedures',
         name: 'ai_agent_procedures',
         component: Procedures,
+        meta,
+      },
+      {
+        path: 'procedures/:procedureId',
+        name: 'ai_agent_procedure',
+        component: Procedure,
         meta,
       },
       { path: 'tests', name: 'ai_agent_tests', component: Tests, meta },

@@ -638,6 +638,78 @@
         "BODY": "Write the steps in plain words and add rules where they must be exact. Magpie can look things up in your connected apps along the way."
       }
     },
-    "GENERIC_ERROR": "Something went wrong. Try again."
+    "GENERIC_ERROR": "Something went wrong. Try again.",
+    "PROCEDURES": {
+      "DATA_CONNECTORS": "Data connectors",
+      "NEW": "New procedure",
+      "UNTITLED": "Untitled procedure",
+      "SEARCH": "Search procedures",
+      "STATUS_FILTER": "Status",
+      "CHANNEL_FILTER": "Channel",
+      "STATUS": {
+        "ALL": "All",
+        "LIVE": "Live",
+        "CHANGED": "Changed",
+        "NOT_PUBLISHED": "Not published",
+        "OFF": "Off"
+      },
+      "ALL_CHANNELS": "All channels",
+      "PROBLEMS": "{count} problem | {count} problems",
+      "COUNT": "{count} of {max}",
+      "NO_MATCH": "No procedures match.",
+      "EMPTY_TITLE": "Get started with Procedures",
+      "EMPTY_BODY": "Write the steps in plain words and add rules where they must be exact. Magpie can look things up in your connected apps along the way.",
+      "BACK": "Procedures",
+      "NOT_FOUND": "That procedure doesn't exist anymore.",
+      "TITLE": "Title",
+      "WHEN": "When should Magpie use this?",
+      "WHEN_HINT": "Describe the customer's request, e.g. The customer asks for a refund.",
+      "CHANNELS": "Channels",
+      "SPECIFIC_CHANNELS": "Only these channels",
+      "NO_INBOXES": "There are no channels yet.",
+      "ON": "On",
+      "STEPS": "Steps",
+      "STEP_NUMBER": "Step {number}",
+      "STEP_TYPE": "Step type",
+      "STEP_TEXT": "Step text",
+      "KINDS": {
+        "INSTRUCTION": "Instruction",
+        "TOOL": "Look it up in an app",
+        "CONDITION": "If…",
+        "HAND_OFF": "Hand off",
+        "END": "End"
+      },
+      "PLACEHOLDERS": {
+        "INSTRUCTION": "Tell Magpie what to do, e.g. Ask for the order number.",
+        "TOOL": "What to look up, e.g. Find the customer's latest charge.",
+        "CONDITION": "The condition, e.g. the charge is older than 30 days",
+        "HAND_OFF": "What to tell the customer, e.g. I'm passing you to our billing team.",
+        "END": "Optional: what to say before ending."
+      },
+      "APP": "App",
+      "PICK_APP": "Pick an app",
+      "CONNECT_APP": "Connect an app",
+      "TEAM": "Team",
+      "ANY_TEAM": "Any team",
+      "THEN": "Then",
+      "OTHERWISE": "Otherwise",
+      "ADD_STEP": "Add step",
+      "MOVE_UP": "Move step {number} up",
+      "MOVE_DOWN": "Move step {number} down",
+      "DELETE_STEP": "Delete step {number}",
+      "PROBLEMS_TITLE": "Fix these before you publish",
+      "GO_TO_STEP": "Go to step",
+      "SAVE": "Save",
+      "DISCARD": "Discard changes",
+      "SAVED": "Saved.",
+      "REASONS": {
+        "TITLE": "Give the procedure a title.",
+        "CHANNELS": "Pick at least one channel."
+      },
+      "LEAVE_TITLE": "Leave without saving?",
+      "LEAVE_BODY": "Your changes to this procedure will be lost.",
+      "LEAVE": "Leave",
+      "STAY": "Keep editing"
+    }
   }
 }
