@@ -8,7 +8,11 @@ import ContactPicker from './ContactPicker.vue';
 defineProps({
   // Off inside a side panel that shows the same title in its own header.
   showTitle: { type: Boolean, default: true },
+  // On when the panel sits beside the page and can be put away.
+  closable: { type: Boolean, default: false },
 });
+
+const emit = defineEmits(['close']);
 
 const { t } = useI18n();
 
@@ -106,7 +110,7 @@ const changeContact = picked => {
       class="flex items-center gap-2 px-4 border-b border-n-weak"
       :class="showTitle ? 'justify-between h-14' : 'justify-end py-2'"
     >
-      <h2 v-if="showTitle" class="text-heading-3 text-n-slate-12">
+      <h2 v-if="showTitle" class="flex-1 text-heading-3 text-n-slate-12">
         {{ t('AI_AGENT.TRY.TITLE') }}
       </h2>
       <Button
@@ -116,6 +120,15 @@ const changeContact = picked => {
         color="slate"
         :disabled="!turns.length && !error"
         @click="startOver"
+      />
+      <Button
+        v-if="closable"
+        icon="i-lucide-x"
+        size="sm"
+        variant="ghost"
+        color="slate"
+        :aria-label="t('AI_AGENT.TRY.CLOSE')"
+        @click="emit('close')"
       />
     </header>
 

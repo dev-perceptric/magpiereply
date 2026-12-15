@@ -39,8 +39,8 @@
     "TRACES": {
       "HEADER": "Traces",
       "DESCRIPTION": "Every turn Magpie took, step by step: what it read, what it called, what it decided and what it cost.",
-      "BACK": "AI agent",
-      "EMPTY": "No turns yet.",
+      "BACK": "Performance",
+      "EMPTY": "No turns yet. Each chat Magpie works on shows up here.",
       "CONVERSATION": "Conversation #{id}",
       "LOAD_MORE": "Load more",
       "OUTCOME": {
@@ -144,6 +144,7 @@
     "TRY": {
       "TITLE": "Try Magpie",
       "OPEN": "Try Magpie",
+      "CLOSE": "Close Try Magpie",
       "START_OVER": "Start over",
       "TESTING_AS": "Testing as",
       "RULE": "Rule: {name} ({because})",
@@ -312,7 +313,6 @@
       "CONNECTORS_DESCRIPTION": "Let Magpie look things up in your other apps while it answers.",
       "COLUMNS": {
         "NAME": "Name",
-        "DESCRIPTION": "Description",
         "SOURCE": "Source",
         "USE": "Use for Magpie"
       },

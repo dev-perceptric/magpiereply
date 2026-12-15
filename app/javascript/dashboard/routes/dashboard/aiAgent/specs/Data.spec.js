@@ -80,8 +80,8 @@ const mountPage = async (enabled = DEFAULT_ENABLED, extras = {}) => {
 
 const rows = wrapper => wrapper.findAll('tbody tr');
 const rowFor = (wrapper, name) =>
-  rows(wrapper).find(r => r.find('td').text() === name);
-const rowNames = wrapper => rows(wrapper).map(r => r.find('td').text());
+  rows(wrapper).find(r => r.find('td span').text() === name);
+const rowNames = wrapper => rows(wrapper).map(r => r.find('td span').text());
 
 describe('Data page', () => {
   beforeEach(() => {
@@ -96,8 +96,8 @@ describe('Data page', () => {
     const wrapper = await mountPage();
     expect(rowNames(wrapper).slice(0, 2)).toEqual(['Name', 'Email']);
     expect(rowNames(wrapper).at(-1)).toBe('Plan');
-    expect(rowFor(wrapper, 'Name').findAll('td')[2].text()).toBe('Built in');
-    expect(rowFor(wrapper, 'Plan').findAll('td')[2].text()).toBe(
+    expect(rowFor(wrapper, 'Name').findAll('td')[1].text()).toBe('Built in');
+    expect(rowFor(wrapper, 'Plan').findAll('td')[1].text()).toBe(
       'Custom attribute'
     );
   });

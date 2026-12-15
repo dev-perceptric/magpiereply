@@ -1,5 +1,6 @@
 <script setup>
 import { useI18n } from 'vue-i18n';
+import { useRoute } from 'vue-router';
 
 defineProps({
   // How many things on each page need a person: failed sources, failing tests.
@@ -9,6 +10,7 @@ defineProps({
 });
 
 const { t } = useI18n();
+const route = useRoute();
 
 const OVERVIEW = {
   name: 'ai_agent_overview',
@@ -56,6 +58,7 @@ const GROUPS = [
         key: 'PROCEDURES',
         icon: 'i-lucide-list-checks',
         section: 'procedures',
+        subpages: ['ai_agent_procedure'],
       },
     ],
   },
@@ -87,6 +90,7 @@ const GROUPS = [
         name: 'ai_agent_performance',
         key: 'PERFORMANCE',
         icon: 'i-lucide-chart-no-axes-column',
+        subpages: ['ai_agent_traces'],
       },
     ],
   },
@@ -97,6 +101,11 @@ const BADGE_COLORS = {
   content: 'bg-n-ruby-9 text-white',
   tests: 'bg-n-ruby-9 text-white',
 };
+
+const ACTIVE_CLASSES = 'bg-n-alpha-2 !text-n-slate-12 font-medium';
+
+// A page reached from a link, such as one procedure, keeps that link marked as the current one.
+const isOnSubpage = link => Boolean(link.subpages?.includes(route.name));
 
 const LINK_CLASSES =
   'flex items-center gap-2 px-2.5 h-8 rounded-md text-body-main text-n-slate-11 hover:bg-n-alpha-2 hover:text-n-slate-12 focus-visible:outline focus-visible:outline-2 focus-visible:outline-n-brand';
@@ -112,7 +121,7 @@ const LINK_CLASSES =
         <router-link
           :to="{ name: OVERVIEW.name }"
           :class="LINK_CLASSES"
-          exact-active-class="bg-n-alpha-2 !text-n-slate-12 font-medium"
+          :exact-active-class="ACTIVE_CLASSES"
         >
           <span
             :class="OVERVIEW.icon"
@@ -137,13 +146,14 @@ const LINK_CLASSES =
         <li v-for="link in group.links" :key="link.name" class="shrink-0">
           <router-link
             :to="{ name: link.name }"
-            :class="LINK_CLASSES"
+            :class="[LINK_CLASSES, isOnSubpage(link) && ACTIVE_CLASSES]"
+            :aria-current="isOnSubpage(link) ? 'page' : undefined"
             :aria-label="
               unpublishedSections.includes(link.section)
                 ? `${t(`AI_AGENT.NAV.${link.key}`)}, ${t('AI_AGENT.NAV.BADGES.TRAIN')}`
                 : undefined
             "
-            exact-active-class="bg-n-alpha-2 !text-n-slate-12 font-medium"
+            :exact-active-class="ACTIVE_CLASSES"
           >
             <span
               :class="link.icon"

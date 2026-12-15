@@ -105,16 +105,20 @@ const openTraces = () => router.push({ name: 'ai_agent_traces' });
       <span class="text-body-main font-medium text-n-slate-12">
         {{ t('AI_AGENT_SETTINGS.USAGE.LAST_30_DAYS') }}
       </span>
-      <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+      <dl class="grid mb-0 sm:grid-cols-2 sm:gap-x-8">
         <div
           v-for="stat in stats"
           :key="stat.key"
-          class="flex flex-col gap-0.5 p-3 rounded-lg bg-n-alpha-1"
+          class="flex items-baseline justify-between gap-3 py-2 border-b border-n-weak"
         >
-          <span class="text-heading-2 text-n-slate-12">{{ stat.value }}</span>
-          <span class="text-body-main text-n-slate-11">{{ stat.label }}</span>
+          <dt class="text-body-main text-n-slate-11">{{ stat.label }}</dt>
+          <dd
+            class="mb-0 text-body-main font-medium text-n-slate-12 tabular-nums"
+          >
+            {{ stat.value }}
+          </dd>
         </div>
-      </div>
+      </dl>
     </div>
   </div>
 </template>

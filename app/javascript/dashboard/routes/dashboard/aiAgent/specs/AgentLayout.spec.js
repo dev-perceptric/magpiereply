@@ -114,6 +114,61 @@ describe('AgentLayout on a phone', () => {
   });
 });
 
+describe('AgentLayout Try Magpie on a wide screen', () => {
+  const tryButton = wrapper =>
+    wrapper
+      .findAll('aside button')
+      .find(button => button.text() === 'Try Magpie');
+  // v-show hides the panel with an inline style; the test page isn't attached, so isVisible can't tell.
+  const isShown = aside =>
+    !(aside.attributes('style') || '').includes('display: none');
+  const dockedPanel = wrapper =>
+    wrapper
+      .findAll('aside')
+      .find(aside => aside.find('try-panel-stub').exists());
+
+  beforeEach(() => {
+    localStorage.clear();
+    window.matchMedia = vi.fn(query => ({
+      matches: query === '(min-width: 1280px)',
+      media: query,
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+    }));
+  });
+
+  afterEach(() => {
+    delete window.matchMedia;
+  });
+
+  it('starts closed, so the page keeps its width', async () => {
+    const wrapper = await mountLayout(pageWhoseSave(true));
+    expect(isShown(dockedPanel(wrapper))).toBe(false);
+    expect(tryButton(wrapper).exists()).toBe(true);
+  });
+
+  it('opens beside the page and closes again', async () => {
+    const wrapper = await mountLayout(pageWhoseSave(true));
+    await tryButton(wrapper).trigger('click');
+    await flushPromises();
+    expect(isShown(dockedPanel(wrapper))).toBe(true);
+    expect(tryButton(wrapper)).toBeUndefined();
+
+    wrapper.findComponent({ name: 'TryPanel' }).vm.$emit('close');
+    await flushPromises();
+    expect(isShown(dockedPanel(wrapper))).toBe(false);
+  });
+
+  it('stays open on the next visit once opened', async () => {
+    const first = await mountLayout(pageWhoseSave(true));
+    await tryButton(first).trigger('click');
+    await flushPromises();
+    first.unmount();
+    const wrapper = await mountLayout(pageWhoseSave(true));
+    expect(isShown(dockedPanel(wrapper))).toBe(true);
+  });
+});
+
 describe('AgentLayout publishing', () => {
   it('names the unpublished sections in the bar', async () => {
     const wrapper = await mountLayout(pageWhoseSave(true));
