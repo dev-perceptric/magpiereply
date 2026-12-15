@@ -98,5 +98,5 @@ def test_detect_endpoint_needs_the_key(monkeypatch, tmp_path):
         monkeypatch.setenv(name, value)
     monkeypatch.setattr(main, "flashrank_reranker", lambda model, cache: None)
     client = TestClient(main.create_app())
-    assert client.post("/detect", json=REQUEST_JSON).status_code == 401
-    assert client.post("/detect", json=REQUEST_JSON, headers={"authorization": "Bearer wrong"}).status_code == 401
+    assert client.post("/magpie/detect", json=REQUEST_JSON).status_code == 401
+    assert client.post("/magpie/detect", json=REQUEST_JSON, headers={"authorization": "Bearer wrong"}).status_code == 401

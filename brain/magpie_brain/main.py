@@ -6,7 +6,7 @@ Routes (all need "Authorization: Bearer <BRAIN_API_KEY>" except health):
 - POST /magpie/reply                  one reply: the conversation so far in; the reply, its sources, the fact check,
                                       the attack check, tools, proposals, handoff and handoff note out
 - POST /magpie/grade                  replay tests: Magpie's reply now against the one a teammate sent
-- POST /detect                        tags a conversation with the team's attributes (one small call)
+- POST /magpie/detect                tags a conversation with the team's attributes (one small call)
 """
 
 import hmac
@@ -70,7 +70,7 @@ def create_app() -> FastAPI:
     async def post_grade(body: GradeRequest) -> dict:
         return await grade_reply(body, claude, config.review_model)
 
-    @api.post("/detect", dependencies=[Depends(require_key)])
+    @api.post("/magpie/detect", dependencies=[Depends(require_key)])
     async def post_detect(body: DetectRequest) -> dict:
         return await detect_attributes(body, claude, config.review_model)
 
