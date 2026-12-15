@@ -88,7 +88,7 @@ describe('migration 008', () => {
         section: 'guidance',
         value: {
           items: [
-            { id: 'migrated-instructions', category: 'other', title: 'Your instructions', text: 'Say hi', enabled: true },
+            { id: 'migrated-instructions-1', category: 'other', title: 'Your instructions', text: 'Say hi', enabled: true },
           ],
         },
       },
@@ -98,6 +98,88 @@ describe('migration 008', () => {
     ]);
     const old = await db!.query("select to_regclass('agent.behaviors') as t");
     expect(old.rows[0].t).toBeNull();
+  });
+
+  const migrateInstructions = async (instructions: string, handoffRules: string[] = []) => {
+    await db!.query(
+      "insert into agent.behaviors (team_id, state, name, tone, instructions, handoff_rules) values (1, 'live', 'Pip', 'warm', $1, $2)",
+      [instructions, JSON.stringify(handoffRules)],
+    );
+    await applyMigration(TRAIN_MIGRATION);
+    const rows = await db!.query("select section, value from agent.train_sections where team_id = 1 and state = 'live'");
+    const value = (section: string) => rows.rows.find(row => row.section === section).value;
+    return { guidance: value('guidance').items as { id: string; title: string; text: string; enabled: boolean }[], escalation: value('escalation') };
+  };
+
+  it('keeps instructions of exactly 1,000 characters as one guideline', async () => {
+    const { guidance } = await migrateInstructions('a'.repeat(1000));
+    expect(guidance).toHaveLength(1);
+    expect(guidance[0].text).toHaveLength(1000);
+  });
+
+  it('splits instructions over 1,000 characters at paragraph breaks', async () => {
+    const first = `${'First paragraph. '.repeat(40)}`.trim();
+    const second = `${'Second paragraph. '.repeat(40)}`.trim();
+    const { guidance } = await migrateInstructions(`${first}\n\n${second}`);
+    expect(guidance.map(item => item.text)).toEqual([first, second]);
+    expect(guidance.map(item => item.id)).toEqual(['migrated-instructions-1', 'migrated-instructions-2']);
+    expect(guidance.map(item => item.title)).toEqual(['Your instructions', 'Your instructions (2)']);
+  });
+
+  it('splits long instructions without paragraphs at the end of a sentence', async () => {
+    const text = 'Be kind to every customer. '.repeat(100).trim();
+    const { guidance } = await migrateInstructions(text);
+    expect(guidance.length).toBeGreaterThan(1);
+    for (const item of guidance) {
+      expect(item.text.length).toBeLessThanOrEqual(1000);
+      expect(item.text.endsWith('.')).toBe(true);
+    }
+    expect(guidance.map(item => item.text).join(' ')).toBe(text);
+  });
+
+  it('splits 4,000 characters with no break at all into 1,000-character guidelines and loses nothing', async () => {
+    const text = 'x'.repeat(4000);
+    const { guidance } = await migrateInstructions(text);
+    expect(guidance.map(item => item.text.length)).toEqual([1000, 1000, 1000, 1000]);
+    expect(guidance.map(item => item.text).join('')).toBe(text);
+  });
+
+  it('cuts at a space when a long text has no sentence end', async () => {
+    const text = 'word '.repeat(600).trim();
+    const { guidance } = await migrateInstructions(text);
+    expect(guidance.length).toBeGreaterThan(1);
+    expect(guidance.every(item => item.text.length <= 1000 && !item.text.endsWith(' ') && item.text.endsWith('word'))).toBe(true);
+    expect(guidance.map(item => item.text).join(' ')).toBe(text);
+  });
+
+  it('counts emoji as one character each', async () => {
+    const { guidance } = await migrateInstructions('😀'.repeat(2500));
+    expect(guidance.map(item => [...item.text].length)).toEqual([1000, 1000, 500]);
+  });
+
+  it('migrates whitespace-only instructions as no guidance', async () => {
+    const { guidance } = await migrateInstructions('  \n\n \t ');
+    expect(guidance).toEqual([]);
+  });
+
+  it('stays within the guidance caps for the largest text it can meet', async () => {
+    const { guidance } = await migrateInstructions('y'.repeat(30000));
+    expect(guidance.length).toBeLessThanOrEqual(40);
+    expect(guidance.reduce((sum, item) => sum + item.text.length, 0)).toBeLessThanOrEqual(8000);
+  });
+
+  it('skips blank hand-off rules and keeps the numbering of the others', async () => {
+    const { escalation } = await migrateInstructions('Hi', ['Legal', '   ', 'Refunds']);
+    expect(escalation.guidance).toEqual([
+      { id: 'migrated-1', text: 'Legal', enabled: true },
+      { id: 'migrated-3', text: 'Refunds', enabled: true },
+    ]);
+  });
+
+  it('migrates a team with no behavior rows to no sections', async () => {
+    await applyMigration(TRAIN_MIGRATION);
+    const rows = await db!.query('select 1 from agent.train_sections');
+    expect(rows.rows).toEqual([]);
   });
 
   it('rejects an unknown section name', async () => {
