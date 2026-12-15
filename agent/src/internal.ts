@@ -1,3 +1,4 @@
+import type { AppClient } from './chatwoot.js';
 import { timingSafeEqual } from 'node:crypto';
 import { Hono } from 'hono';
 import { z } from 'zod';
@@ -51,6 +52,8 @@ export interface InternalDeps {
   apps?: Omit<AppsDeps, 'db' | 'encryptionKey'>;
   // For the AI Agent tab's try-outs; without it, previews answer 503.
   brain?: BrainClient;
+  // Reads from the app as the team's bot, for the "What Magpie sees" preview; without it, that preview answers 503.
+  appClientFor?: (botToken: string) => AppClient;
 }
 
 // What a file can be: the formats Docling reads, plus plain text and Markdown.

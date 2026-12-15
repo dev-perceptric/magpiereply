@@ -145,7 +145,8 @@ class Magpie::AgentClient
     body.is_a?(Hash) && body['error'].present? && response.code == 422 ? body['error'] : I18n.t('magpie.ai_agent.source_missing')
   end
 
-  def request(method, path, body = nil)
+  # keep_not_found: a 404 carries a sentence the person should read, not "that source is gone".
+  def request(method, path, body = nil, keep_not_found: false)
     response = HTTParty.public_send(
       method,
       address(path),
@@ -153,6 +154,8 @@ class Magpie::AgentClient
       body: body&.to_json,
       timeout: TIMEOUT_SECONDS
     )
+    raise Rejected.new(response.parsed_response['error'], :not_found) if keep_not_found && response.code == 404 && error_text?(response)
+
     parsed(response)
   rescue HTTParty::Error, SocketError, SystemCallError, Net::OpenTimeout, Net::ReadTimeout => e
     raise Error, "Magpie agent unreachable: #{e.class}"

@@ -213,6 +213,7 @@ Rails.application.routes.draw do
             resources :apps, only: [:index, :destroy], controller: 'ai_agents/apps', param: :provider do
               post :connect, on: :member
             end
+            post 'train/customer_data/preview', to: 'ai_agents/train_sections#preview_customer'
             resources :train, only: [:index, :show, :update], controller: 'ai_agents/train_sections', param: :section do
               post :publish, on: :collection
             end

@@ -1,7 +1,9 @@
 import { Hono } from 'hono';
 import { z } from 'zod';
+import { AppApiError, type AppConversation } from '../chatwoot.js';
+import { decrypt } from '../crypto.js';
 import type { InternalDeps } from '../internal.js';
-import { getAccountState } from '../repo.js';
+import { findTeam, getAccountState } from '../repo.js';
 import {
   addSnippet,
   closeGap,
@@ -16,6 +18,7 @@ import {
   type Portal,
 } from '../content.js';
 import type { KnowledgeSource } from '../sources.js';
+import { CUSTOMER_FIELDS, customerFacts } from './customer-data.js';
 import { parseSection } from './schemas.js';
 import { publishTrain, saveSection, sectionPair, unpublishedSections, type SectionRow } from './sections.js';
 import { SECTIONS, type SectionName } from './types.js';
@@ -40,6 +43,10 @@ export const portalJson = (portal: Portal) => ({ slug: portal.slug, name: portal
 
 const AccountId = z.coerce.number().int().positive();
 const SaveBody = z.object({ value: z.unknown().refine(value => value !== undefined), updated_at: z.string().nullable() });
+
+const PreviewBody = z.object({ contact_id: z.number().int().positive(), use_draft: z.boolean() });
+const NO_CONTACT = "We couldn't find that contact.";
+const NO_CONVERSATION: AppConversation = { id: 0, meta: {} };
 
 const isSection = (name: string): name is SectionName => (SECTIONS as readonly string[]).includes(name);
 const rowJson = (row: SectionRow<SectionName>) => ({ value: row.value, updated_at: row.updatedAt });
@@ -75,13 +82,35 @@ export function trainRoutes(deps: InternalDeps): Hono {
     return c.json({ published: await publishTrain(deps.db, teamId), unpublished: [] });
   });
 
+  // What Magpie would read about a contact, with the draft or the live customer data. Conversation-only fields show as missing.
+  train.post('/customer_data/preview', async c => {
+    const teamId = await teamIdFor(c.req.param('accountId') ?? '');
+    if (teamId === 'invalid') return c.json({ error: 'invalid account' }, 422);
+    if (teamId === 'missing') return c.json({ error: 'not found' }, 404);
+    const body = PreviewBody.safeParse(await c.req.json().catch(() => null));
+    if (!body.success) return c.json({ error: 'invalid request' }, 422);
+    const team = await findTeam(deps.db, teamId);
+    if (!deps.appClientFor || !team) return c.json({ error: 'Magpie is not set up on this server.' }, 503);
+    const app = deps.appClientFor(decrypt(team.botTokenEnc, deps.encryptionKey));
+    try {
+      const contact = await app.getContact(team.accountId, body.data.contact_id);
+      const pair = await sectionPair(deps.db, teamId, 'customer_data');
+      const { enabled, labels } = (body.data.use_draft ? pair.draft : pair.live).value;
+      return c.json({ facts: customerFacts(enabled, contact, NO_CONVERSATION, labels) });
+    } catch (error) {
+      if (error instanceof AppApiError && error.status === 404) return c.json({ error: NO_CONTACT }, 404);
+      throw error;
+    }
+  });
+
   train.get('/:section', async c => {
     const section = c.req.param('section');
     if (!isSection(section)) return c.json({ error: 'Unknown section.' }, 404);
     const teamId = await teamIdFor(c.req.param('accountId') ?? '');
     if (teamId === 'invalid') return c.json({ error: 'invalid account' }, 422);
     if (teamId === 'missing') return c.json({ error: 'not found' }, 404);
-    return c.json(await pairJson(teamId, section));
+    const pair = await pairJson(teamId, section);
+    return c.json(section === 'customer_data' ? { ...pair, fields: CUSTOMER_FIELDS.map(({ key, label, description }) => ({ key, label, description })) } : pair);
   });
 
   train.put('/:section', async c => {

@@ -1,5 +1,7 @@
 import { afterAll, beforeEach, describe, expect, it } from 'vitest';
 import type { Db } from '../src/db.js';
+import { AppApiError, type AppClient } from '../src/chatwoot.js';
+import type { AppContact } from '../src/train/customer-data.js';
 import { createTestTeam, freshDb, internalApp, internalCall } from './helpers.js';
 
 const ACCOUNT = 42;
@@ -66,6 +68,48 @@ describe('train routes', () => {
     expect(await res.json()).toEqual({ published: ['basics'], unpublished: [] });
     expect(await (await call('GET', base)).json()).toEqual({ unpublished: [] });
     expect((await (await call('GET', basicsPath)).json()).unpublished).toBe(false);
+  });
+
+  describe('customer data', () => {
+    const CONTACT: AppContact = { id: 9, name: 'Ada', email: 'ada@example.com', additional_attributes: { city: 'Toronto' }, custom_attributes: { plan: 'Pro' } };
+    const previewPath = `${base}/customer_data/preview`;
+    const withContact = (getContact: AppClient['getContact']) => {
+      app = internalApp(db, { appClientFor: () => ({ getContact }) as unknown as AppClient });
+    };
+
+    it('GET customer_data lists the built-in fields', async () => {
+      const body = await (await call('GET', `${base}/customer_data`)).json();
+      expect(body.fields.map((f: { key: string }) => f.key)).toContain('browser_language');
+      expect(body.draft.value.enabled).toEqual(['name', 'email', 'city', 'country', 'browser_language']);
+    });
+
+    it('other sections have no fields key', async () => {
+      expect(await (await call('GET', basicsPath)).json()).not.toHaveProperty('fields');
+    });
+
+    it('preview answers the facts for a contact, from the draft or the live copy', async () => {
+      withContact(async () => CONTACT);
+      await call('PUT', `${base}/customer_data`, { value: { enabled: ['name', 'custom:plan'], labels: { plan: 'Plan' } }, updated_at: null });
+      const draft = await call('POST', previewPath, { contact_id: 9, use_draft: true });
+      expect(await draft.json()).toEqual({ facts: [{ label: 'Name', value: 'Ada' }, { label: 'Plan', value: 'Pro' }] });
+      const live = await call('POST', previewPath, { contact_id: 9, use_draft: false });
+      expect((await live.json()).facts.map((f: { label: string }) => f.label)).toEqual(['Name', 'Email', 'City']);
+    });
+
+    it('preview answers 404 for a missing contact', async () => {
+      withContact(async () => {
+        throw new AppApiError('Not Found', 404);
+      });
+      const res = await call('POST', previewPath, { contact_id: 9, use_draft: true });
+      expect(res.status).toBe(404);
+      expect(await res.json()).toEqual({ error: "We couldn't find that contact." });
+    });
+
+    it('preview rejects a bad body and an account without a team', async () => {
+      withContact(async () => CONTACT);
+      expect((await call('POST', previewPath, { contact_id: 'x', use_draft: true })).status).toBe(422);
+      expect((await call('POST', `/internal/accounts/999/train/customer_data/preview`, { contact_id: 9, use_draft: true })).status).toBe(404);
+    });
   });
 
   it('the old behavior route is gone', async () => {

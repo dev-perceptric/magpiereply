@@ -85,4 +85,60 @@ RSpec.describe 'AI Agent Train API', type: :request do
     expect(stub).to have_been_requested
     expect(response.parsed_body).to eq('published' => ['basics'], 'unpublished' => [])
   end
+
+  describe 'customer data' do
+    let(:customer_internal) { "#{internal}/customer_data" }
+
+    before do
+      create(:custom_attribute_definition, account: account, attribute_model: 'contact_attribute', attribute_key: 'plan',
+                                           attribute_display_name: 'Plan')
+      create(:custom_attribute_definition, account: account, attribute_model: 'conversation_attribute', attribute_key: 'order',
+                                           attribute_display_name: 'Order')
+    end
+
+    it 'adds the account contact attributes to customer_data' do
+      stub_request(:get, customer_internal).to_return(status: 200, headers: json,
+                                                      body: { draft: {}, live: {}, unpublished: false, fields: [] }.to_json)
+      call(:get, '/customer_data')
+      expect(response.parsed_body['custom_fields']).to eq([{ 'key' => 'custom:plan', 'label' => 'Plan', 'description' => nil }])
+    end
+
+    it 'sends labels for custom fields on save' do
+      value = { enabled: ['name', 'custom:plan', 'custom:gone'] }
+      stub = stub_request(:put, customer_internal)
+             .with(body: { value: value.merge(labels: { 'plan' => 'Plan' }), updated_at: 'v1' }.to_json)
+             .to_return(status: 200, headers: json, body: {}.to_json)
+      call(:put, '/customer_data', params: { value: value, updated_at: 'v1' })
+      expect(stub).to have_been_requested
+    end
+
+    it 'previews what Magpie sees for a contact of this account' do
+      contact = create(:contact, account: account)
+      stub = stub_request(:post, "#{customer_internal}/preview").with(body: { contact_id: contact.id, use_draft: true }.to_json)
+                                                                .to_return(status: 200, headers: json, body: { facts: [] }.to_json)
+      call(:post, '/customer_data/preview', params: { contact_id: contact.id, use_draft: true })
+      expect(stub).to have_been_requested
+      expect(response.parsed_body).to eq('facts' => [])
+    end
+
+    it 'refuses a contact from another account' do
+      call(:post, '/customer_data/preview', params: { contact_id: create(:contact).id })
+      expect(response).to have_http_status(:not_found)
+      expect(a_request(:any, /agent-api/)).not_to have_been_made
+    end
+
+    it "passes the agent's missing-contact sentence through as a 404" do
+      contact = create(:contact, account: account)
+      stub_request(:post, "#{customer_internal}/preview").to_return(status: 404, headers: json,
+                                                                    body: { error: "We couldn't find that contact." }.to_json)
+      call(:post, '/customer_data/preview', params: { contact_id: contact.id, use_draft: false })
+      expect(response).to have_http_status(:not_found)
+      expect(response.parsed_body['error']).to eq("We couldn't find that contact.")
+    end
+
+    it 'refuses the preview for agents who are not administrators' do
+      call(:post, '/customer_data/preview', user: agent_user, params: { contact_id: 1 })
+      expect(response).to have_http_status(:unauthorized)
+    end
+  end
 end

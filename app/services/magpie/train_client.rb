@@ -12,6 +12,12 @@ class Magpie::TrainClient < Magpie::AgentClient
     request(:put, "/internal/accounts/#{account_id}/train/#{section}", { value: value, updated_at: updated_at })
   end
 
+  # What Magpie reads about one contact. The agent's 404 ("We couldn't find that contact.") reaches the person as written.
+  def preview_customer(account_id, contact_id:, use_draft:)
+    request(:post, "/internal/accounts/#{account_id}/train/customer_data/preview",
+            { contact_id: contact_id, use_draft: use_draft }, keep_not_found: true)
+  end
+
   def publish_train(account_id)
     request(:post, "/internal/accounts/#{account_id}/train/publish")
   end

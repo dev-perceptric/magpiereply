@@ -20,11 +20,14 @@ class Api::V1::Accounts::AiAgents::TrainSectionsController < Api::V1::Accounts::
   end
 
   def show
-    render json: train_client.train_section(Current.account.id, params[:section])
+    section = train_client.train_section(Current.account.id, params[:section])
+    section = section.merge('custom_fields' => custom_field_choices) if params[:section] == 'customer_data'
+    render json: section
   end
 
   def update
     value = params.require(:value).permit(*PERMITTED.fetch(params[:section])).to_h
+    value['labels'] = custom_field_labels(value['enabled']) if params[:section] == 'customer_data'
     render json: train_client.update_train_section(Current.account.id, params[:section], value, params[:updated_at])
   end
 
@@ -32,7 +35,32 @@ class Api::V1::Accounts::AiAgents::TrainSectionsController < Api::V1::Accounts::
     render json: train_client.publish_train(Current.account.id)
   end
 
+  # What Magpie reads about one of this account's contacts, with the draft or the live customer data.
+  def preview_customer
+    contact = Current.account.contacts.find_by(id: params[:contact_id])
+    return render json: { error: I18n.t('magpie.ai_agent.contact_missing') }, status: :not_found unless contact
+
+    render json: train_client.preview_customer(Current.account.id, contact_id: contact.id,
+                                                                   use_draft: ActiveModel::Type::Boolean.new.cast(params[:use_draft]) || false)
+  end
+
   private
+
+  def contact_attribute_definitions
+    Current.account.custom_attribute_definitions.where(attribute_model: 'contact_attribute').order(:attribute_display_name)
+  end
+
+  def custom_field_choices
+    contact_attribute_definitions.map do |definition|
+      { key: "custom:#{definition.attribute_key}", label: definition.attribute_display_name, description: definition.attribute_description }
+    end
+  end
+
+  # Names for the custom fields a team switched on, so the agent never reads the definitions itself.
+  def custom_field_labels(enabled)
+    keys = Array(enabled).filter_map { |field| field.delete_prefix('custom:') if field.to_s.start_with?('custom:') }
+    contact_attribute_definitions.where(attribute_key: keys).to_h { |definition| [definition.attribute_key, definition.attribute_display_name] }
+  end
 
   def ensure_known_section
     head :not_found unless SECTIONS.include?(params[:section])

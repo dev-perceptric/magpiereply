@@ -26,6 +26,7 @@ const app = createHttpApp({
         enqueueSync: teamId => enqueueSync(boss, { teamId }),
         enqueueReplay: evalRunId => enqueueReplay(boss, { evalRunId }),
         apps: { publicUrl: config.PUBLIC_URL, env: process.env },
+        appClientFor: token => createAppClient(config.APP_URL, token),
         brain: config.BRAIN_URL && config.BRAIN_API_KEY ? createBrainClient(config.BRAIN_URL, config.BRAIN_API_KEY) : undefined,
       }
     : undefined,
