@@ -46,7 +46,8 @@ export const newProcedure = title => ({
   title,
   when: '',
   steps: [blankStep()],
-  enabled: true,
+  // Off until the team turns it on, so a blank one never blocks a publish.
+  enabled: false,
   inbox_ids: 'all',
 });
 

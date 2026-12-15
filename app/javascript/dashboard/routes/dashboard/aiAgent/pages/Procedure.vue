@@ -1,7 +1,7 @@
 <script setup>
 import { computed, onMounted, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { onBeforeRouteLeave, useRoute } from 'vue-router';
+import { onBeforeRouteLeave, useRoute, useRouter } from 'vue-router';
 import { useMapGetter } from 'dashboard/composables/store';
 import aiAgentAPI from 'dashboard/api/aiAgent';
 import Button from 'dashboard/components-next/button/Button.vue';
@@ -20,6 +20,7 @@ import StepList from '../components/StepList.vue';
 
 const { t } = useI18n();
 const route = useRoute();
+const router = useRouter();
 // A publish saves what is typed here first, not the stored draft.
 // `save` needs the section, so the flusher reaches it through this holder.
 const flushEdits = ref(() => true);
@@ -125,6 +126,21 @@ flushEdits.value = save;
 const discard = () => {
   section.discardError();
   local.value = copyOf(saved.value);
+};
+
+// Deleting removes the procedure from the section as the server has it, then goes back to the list.
+const deleteDialog = ref(null);
+const askDelete = () => {
+  section.discardError();
+  deleteDialog.value?.open();
+};
+const confirmDelete = async () => {
+  const ok = await section.save({
+    items: items.value.filter(item => item.id !== procedureId.value),
+  });
+  if (!ok) return;
+  deleteDialog.value?.close();
+  router.push({ name: 'ai_agent_procedures' });
 };
 
 // Leaving with unsaved changes asks first.
@@ -302,10 +318,27 @@ const confirmLeave = () => {
             :disabled="!dirty || section.saving.value"
             @click="discard"
           />
+          <Button
+            :label="t('AI_AGENT.PROCEDURES.DELETE')"
+            variant="ghost"
+            color="ruby"
+            class="ms-auto"
+            :disabled="section.saving.value"
+            @click="askDelete"
+          />
         </div>
       </div>
     </template>
 
+    <Dialog
+      ref="deleteDialog"
+      type="alert"
+      :title="t('AI_AGENT.PROCEDURES.CONFIRM_DELETE')"
+      :description="t('AI_AGENT.PROCEDURES.DELETE_BODY')"
+      :confirm-button-label="t('AI_AGENT.PROCEDURES.DELETE_CONFIRM')"
+      :is-loading="section.saving.value"
+      @confirm="confirmDelete"
+    />
     <Dialog
       ref="leaveDialog"
       type="alert"

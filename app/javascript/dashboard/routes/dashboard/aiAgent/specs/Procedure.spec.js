@@ -229,6 +229,38 @@ describe('Procedure editor', () => {
     expect(router.currentRoute.value.name).toBe('ai_agent_procedure');
   });
 
+  it('deletes the procedure after confirming and goes back to the list', async () => {
+    const { wrapper, router } = await mountPage();
+    await button(wrapper, 'Delete procedure').trigger('click');
+    expect(document.body.textContent).toContain('Delete this procedure?');
+    expect(aiAgentAPI.updateTrainSection).not.toHaveBeenCalled();
+    const confirm = Array.from(document.body.querySelectorAll('button'))
+      .filter(b => b.textContent.trim() === 'Delete')
+      .pop();
+    confirm.click();
+    await flushPromises();
+    expect(aiAgentAPI.updateTrainSection).toHaveBeenCalledWith(
+      'procedures',
+      { items: [] },
+      't1'
+    );
+    expect(router.currentRoute.value.name).toBe('ai_agent_procedures');
+  });
+
+  it('stays on the page when the delete is refused', async () => {
+    const { wrapper, router } = await mountPage();
+    aiAgentAPI.updateTrainSection.mockRejectedValue({
+      response: { data: { error: 'Someone else changed this.' } },
+    });
+    await button(wrapper, 'Delete procedure').trigger('click');
+    Array.from(document.body.querySelectorAll('button'))
+      .filter(b => b.textContent.trim() === 'Delete')
+      .pop()
+      .click();
+    await flushPromises();
+    expect(router.currentRoute.value.name).toBe('ai_agent_procedure');
+  });
+
   it('leaves without asking when nothing changed', async () => {
     const { router } = await mountPage();
     await router.push('/');

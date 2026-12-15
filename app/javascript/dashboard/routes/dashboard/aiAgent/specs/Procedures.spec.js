@@ -161,7 +161,7 @@ describe('Procedures page', () => {
         items: [
           expect.objectContaining({
             title: 'Untitled procedure',
-            enabled: true,
+            enabled: false,
             inbox_ids: 'all',
             steps: [expect.objectContaining({ kind: 'instruction', text: '' })],
           }),
@@ -170,6 +170,17 @@ describe('Procedures page', () => {
       expect.anything()
     );
     expect(router.currentRoute.value.name).toBe('ai_agent_procedure');
+  });
+
+  it('asks for the checker results again after New, so the problem count shows without a reload', async () => {
+    const { wrapper } = await mountPage([], []);
+    aiAgentAPI.trainSection.mockClear();
+    await wrapper
+      .findAll('button')
+      .find(b => b.text() === 'New procedure')
+      .trigger('click');
+    await flushPromises();
+    expect(aiAgentAPI.trainSection).toHaveBeenCalledWith('procedures');
   });
 
   it('shows the error when the procedures cannot be checked', async () => {

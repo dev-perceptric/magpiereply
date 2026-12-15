@@ -84,7 +84,10 @@ const openConnectors = () =>
 const create = async () => {
   const procedure = newProcedure(t('AI_AGENT.PROCEDURES.UNTITLED'));
   const saved = await section.save({ items: [...items.value, procedure] });
-  if (saved) open(procedure.id);
+  if (!saved) return;
+  // The checker has not seen the new procedure yet; ask again so its problems show up in the list.
+  await section.load();
+  open(procedure.id);
 };
 
 const canCreate = computed(

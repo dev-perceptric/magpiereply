@@ -739,6 +739,10 @@
       "GO_TO_STEP": "Go to step",
       "SAVE": "Save",
       "DISCARD": "Discard changes",
+      "DELETE": "Delete procedure",
+      "DELETE_CONFIRM": "Delete",
+      "CONFIRM_DELETE": "Delete this procedure?",
+      "DELETE_BODY": "Magpie stops using it once you publish. This cannot be undone.",
       "SAVED": "Saved.",
       "REASONS": {
         "TITLE": "Give the procedure a title.",
