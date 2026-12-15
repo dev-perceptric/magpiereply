@@ -5,6 +5,7 @@ import Dialog from 'dashboard/components-next/dialog/Dialog.vue';
 import Input from 'dashboard/components-next/input/Input.vue';
 import TextArea from 'dashboard/components-next/textarea/TextArea.vue';
 import Switch from 'dashboard/components-next/switch/Switch.vue';
+import { newId } from '../constants/ids';
 import { MAX_GUIDELINE_TEXT, MAX_GUIDELINE_TITLE } from '../constants/limits';
 
 const props = defineProps({
@@ -40,7 +41,7 @@ const invalid = computed(
 const submit = () => {
   if (invalid.value) return;
   emit('save', {
-    id: props.item?.id ?? crypto.randomUUID().slice(0, 12),
+    id: props.item?.id ?? newId(),
     category: props.item?.category ?? props.category,
     title: title.value.trim(),
     text: text.value.trim(),

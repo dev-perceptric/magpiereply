@@ -67,6 +67,7 @@ const toggle = (id, enabled) =>
 const deleteDialog = ref(null);
 const pendingDelete = ref(null);
 const askDelete = item => {
+  guidance.discardError();
   pendingDelete.value = item;
   deleteDialog.value?.open();
 };
@@ -132,7 +133,7 @@ const confirmDelete = async () => {
       </p>
     </template>
     <p
-      v-if="guidance.error.value && !editing"
+      v-if="guidance.error.value && !editing && !pendingDelete"
       role="alert"
       class="mb-0 text-body-main text-n-ruby-11"
     >
@@ -155,6 +156,15 @@ const confirmDelete = async () => {
       :confirm-button-label="t('AI_AGENT.GUIDANCE.DELETE')"
       :is-loading="guidance.saving.value"
       @confirm="confirmDelete"
-    />
+      @close="pendingDelete = null"
+    >
+      <p
+        v-if="guidance.error.value"
+        role="alert"
+        class="mb-0 text-body-main text-n-ruby-11"
+      >
+        {{ guidance.error.value }}
+      </p>
+    </Dialog>
   </div>
 </template>

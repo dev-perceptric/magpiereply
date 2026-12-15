@@ -121,6 +121,17 @@ describe('useTrainSection', () => {
     expect(section().error.value).toBe('');
   });
 
+  it('restores the last accepted draft when a save is rejected', async () => {
+    const { section } = mountSection();
+    await flushPromises();
+    aiAgentAPI.updateTrainSection.mockRejectedValue({
+      response: { status: 422, data: { error: 'Too long.' } },
+    });
+    expect(await section().save('A')).toBe(false);
+    expect(section().draft.value).toBe('first');
+    expect(section().error.value).toBe('Too long.');
+  });
+
   it('flushes pending edits before a publish and stops when that fails', async () => {
     const { section, flushers } = mountSection();
     await flushPromises();

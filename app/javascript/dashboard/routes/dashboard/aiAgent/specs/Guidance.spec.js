@@ -148,6 +148,35 @@ describe('Guidance page', () => {
     );
   });
 
+  it('does not list a rejected guideline after the editor is cancelled', async () => {
+    const wrapper = await mountPage();
+    aiAgentAPI.updateTrainSection.mockRejectedValue({
+      response: { status: 422, data: { error: 'Too long.' } },
+    });
+    await buttonByText(wrapper.findAll('section')[1], 'New').trigger('click');
+    await wrapper.find('input[aria-label="Title"]').setValue('Ghost');
+    await wrapper.find('textarea').setValue('Boo');
+    await wrapper.find('form').trigger('submit');
+    await flushPromises();
+    expect(wrapper.find('form textarea').element.value).toBe('Boo');
+    await buttonByText(wrapper, 'Cancel').trigger('click');
+    expect(wrapper.text()).not.toContain('Ghost');
+    expect(wrapper.text()).toContain('0 of 8,000 characters used');
+  });
+
+  it('shows a failed delete inside the confirm dialog and keeps the row', async () => {
+    const wrapper = await mountPage({ items: [item()] });
+    aiAgentAPI.updateTrainSection.mockRejectedValue({
+      response: { status: 409, data: { error: 'Reload please.' } },
+    });
+    await buttonByText(wrapper, 'Delete').trigger('click');
+    await wrapper.find('form').trigger('submit');
+    await flushPromises();
+    expect(wrapper.find('form').text()).toContain('Reload please.');
+    expect(wrapper.text()).toContain('Crypto');
+    expect(HTMLDialogElement.prototype.close).not.toHaveBeenCalled();
+  });
+
   it('deletes a guideline after confirming', async () => {
     const wrapper = await mountPage({ items: [item()] });
     await buttonByText(wrapper, 'Delete').trigger('click');

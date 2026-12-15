@@ -65,6 +65,10 @@ export function useTrainSection(section) {
       return true;
     } catch (caught) {
       error.value = failure(caught);
+      // Nothing newer is waiting, so go back to what the server accepted.
+      if (JSON.stringify(newest) === sending) {
+        draft.value = JSON.parse(savedCopy);
+      }
       return false;
     } finally {
       saving.value = false;
