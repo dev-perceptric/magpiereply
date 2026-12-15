@@ -221,6 +221,63 @@
     "TRAIN": {
       "ERROR": "Couldn't save your changes. Try again."
     },
+    "GUIDANCE": {
+      "BASICS": {
+        "TITLE": "Basics",
+        "SUMMARY": "{tone} tone, {length} length",
+        "NAME": "Name",
+        "TONE": "Tone",
+        "LENGTH": "Length",
+        "TONES": {
+          "WARM": "Warm",
+          "NEUTRAL": "Neutral",
+          "FORMAL": "Formal"
+        },
+        "LENGTHS": {
+          "SHORT": "Short",
+          "STANDARD": "Standard",
+          "LONG": "Long"
+        }
+      },
+      "CATEGORIES": {
+        "COMMUNICATION_STYLE": {
+          "TITLE": "Communication style",
+          "DESCRIPTION": "Words, terms and phrasing Magpie should use or avoid."
+        },
+        "CLARIFICATION": {
+          "TITLE": "Context and clarification",
+          "DESCRIPTION": "Follow-up questions Magpie should ask before it answers."
+        },
+        "CONTENT_SOURCES": {
+          "TITLE": "Content and sources",
+          "DESCRIPTION": "When and how Magpie should use certain articles or sources."
+        },
+        "SPAM": {
+          "TITLE": "Spam",
+          "DESCRIPTION": "How Magpie should spot and handle spam."
+        },
+        "OTHER": {
+          "TITLE": "Other",
+          "DESCRIPTION": "Anything else."
+        }
+      },
+      "NEW": "New",
+      "EDIT": "Edit",
+      "DELETE": "Delete",
+      "EMPTY": "No guidelines yet. Select New to add one.",
+      "ON_LABEL": "Use \"{title}\"",
+      "USAGE": "{used} of {max} characters used",
+      "EDITOR": {
+        "NEW_TITLE": "New guideline",
+        "EDIT_TITLE": "Edit guideline",
+        "TITLE": "Title",
+        "TEXT": "Text",
+        "COUNT": "{count} / {max}",
+        "ON": "On",
+        "SAVE": "Save"
+      },
+      "CONFIRM_DELETE": "Delete this guideline?"
+    },
     "EMPTY": {
       "GUIDANCE": {
         "TITLE": "Guidance",

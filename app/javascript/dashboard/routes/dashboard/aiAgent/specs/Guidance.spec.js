@@ -1,0 +1,172 @@
+import { ref } from 'vue';
+import { flushPromises, mount } from '@vue/test-utils';
+import { withFullI18n } from 'test-i18n';
+import aiAgentAPI from 'dashboard/api/aiAgent';
+import Guidance from '../pages/Guidance.vue';
+
+withFullI18n();
+
+vi.mock('dashboard/api/aiAgent', () => ({
+  default: { trainSection: vi.fn(), updateTrainSection: vi.fn() },
+}));
+
+const BASICS = { name: 'Magpie', tone: 'neutral', length: 'standard' };
+const reply = value => ({
+  data: {
+    draft: { value, updated_at: 't1' },
+    live: { value, updated_at: 't0' },
+    unpublished: false,
+  },
+});
+
+const mountPage = async (guidance = { items: [] }) => {
+  aiAgentAPI.trainSection.mockImplementation(async section =>
+    reply(section === 'basics' ? BASICS : guidance)
+  );
+  aiAgentAPI.updateTrainSection.mockImplementation(async (section, value) =>
+    reply(value)
+  );
+  const wrapper = mount(Guidance, {
+    attachTo: document.body,
+    global: {
+      stubs: {
+        OnClickOutside: { template: '<div><slot /></div>' },
+        TeleportWithDirection: { template: '<div><slot /></div>' },
+      },
+      provide: {
+        aiAgent: {
+          published: ref(0),
+          reloadNeeds: vi.fn(),
+          onBeforePublish: () => () => {},
+        },
+      },
+    },
+  });
+  await flushPromises();
+  return wrapper;
+};
+
+const item = (over = {}) => ({
+  id: 'abc',
+  category: 'spam',
+  title: 'Crypto',
+  text: 'Treat crypto offers as spam.',
+  enabled: true,
+  ...over,
+});
+
+const buttonByText = (wrapper, text) =>
+  wrapper.findAll('button').find(b => b.text() === text);
+
+describe('Guidance page', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    HTMLDialogElement.prototype.showModal = vi.fn();
+    HTMLDialogElement.prototype.close = vi.fn();
+  });
+
+  it('shows the five categories in order with their empty states', async () => {
+    const wrapper = await mountPage();
+    expect(wrapper.findAll('h2').map(h => h.text())).toEqual([
+      'Basics',
+      'Communication style',
+      'Context and clarification',
+      'Content and sources',
+      'Spam',
+      'Other',
+    ]);
+    expect(wrapper.text()).toContain(
+      'No guidelines yet. Select New to add one.'
+    );
+    expect(wrapper.text()).toContain('Neutral tone, Standard length');
+    expect(wrapper.text()).toContain('0 of 8,000 characters used');
+  });
+
+  it('adds a guideline to its category and saves the whole list', async () => {
+    const wrapper = await mountPage();
+    const spamSection = wrapper.findAll('section')[4];
+    await buttonByText(spamSection, 'New').trigger('click');
+    await wrapper.find('input[aria-label="Title"]').setValue('Crypto');
+    await wrapper.find('textarea').setValue('Treat crypto offers as spam.');
+    await wrapper.find('form').trigger('submit');
+    await flushPromises();
+    expect(aiAgentAPI.updateTrainSection).toHaveBeenCalledWith(
+      'guidance',
+      {
+        items: [
+          expect.objectContaining({
+            category: 'spam',
+            title: 'Crypto',
+            text: 'Treat crypto offers as spam.',
+            enabled: true,
+          }),
+        ],
+      },
+      't1'
+    );
+    expect(wrapper.text()).toContain('Crypto');
+  });
+
+  it('switching a guideline off saves enabled false', async () => {
+    const wrapper = await mountPage({ items: [item()] });
+    await wrapper.find('[role="switch"]').trigger('click');
+    await flushPromises();
+    expect(aiAgentAPI.updateTrainSection).toHaveBeenCalledWith(
+      'guidance',
+      { items: [item({ enabled: false })] },
+      't1'
+    );
+  });
+
+  it('changing the length saves basics', async () => {
+    const wrapper = await mountPage();
+    await buttonByText(wrapper, 'Short').trigger('click');
+    await flushPromises();
+    expect(aiAgentAPI.updateTrainSection).toHaveBeenCalledWith(
+      'basics',
+      { name: 'Magpie', tone: 'neutral', length: 'short' },
+      't1'
+    );
+  });
+
+  it('keeps the editor open and shows the error when the save fails', async () => {
+    const wrapper = await mountPage();
+    aiAgentAPI.updateTrainSection.mockRejectedValue({
+      response: {
+        status: 422,
+        data: { error: 'Guidance can hold 8,000 characters in all.' },
+      },
+    });
+    await buttonByText(wrapper.findAll('section')[1], 'New').trigger('click');
+    await wrapper.find('input[aria-label="Title"]').setValue('A');
+    await wrapper.find('textarea').setValue('B');
+    await wrapper.find('form').trigger('submit');
+    await flushPromises();
+    expect(wrapper.find('form').exists()).toBe(true);
+    expect(wrapper.find('form').text()).toContain(
+      'Guidance can hold 8,000 characters in all.'
+    );
+  });
+
+  it('deletes a guideline after confirming', async () => {
+    const wrapper = await mountPage({ items: [item()] });
+    await buttonByText(wrapper, 'Delete').trigger('click');
+    await wrapper.find('form').trigger('submit');
+    await flushPromises();
+    expect(aiAgentAPI.updateTrainSection).toHaveBeenCalledWith(
+      'guidance',
+      { items: [] },
+      't1'
+    );
+  });
+
+  it('disables Save over 1,000 characters', async () => {
+    const wrapper = await mountPage();
+    await buttonByText(wrapper.findAll('section')[1], 'New').trigger('click');
+    await wrapper.find('input[aria-label="Title"]').setValue('A');
+    await wrapper.find('textarea').setValue('x'.repeat(1001));
+    expect(wrapper.text()).toContain('1,001 / 1,000');
+    const save = wrapper.find('form button[type="submit"]');
+    expect(save.attributes('disabled')).toBeDefined();
+  });
+});
