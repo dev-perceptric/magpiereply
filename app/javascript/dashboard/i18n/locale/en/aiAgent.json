@@ -264,8 +264,41 @@
     },
     "DATA": {
       "TITLE": "Data",
-      "DESCRIPTION": "The apps Magpie can look things up in while it answers.",
-      "CONNECTORS_TITLE": "Data connectors"
+      "TABS": {
+        "CUSTOMER": "Customer data",
+        "CONNECTORS": "Data connectors"
+      },
+      "CUSTOMER_TITLE": "Customer data",
+      "CUSTOMER_DESCRIPTION": "Pick what Magpie reads about a customer at the start of every chat.",
+      "CONNECTORS_TITLE": "Data connectors",
+      "CONNECTORS_DESCRIPTION": "Let Magpie look things up in your other apps while it answers.",
+      "COLUMNS": {
+        "NAME": "Name",
+        "DESCRIPTION": "Description",
+        "SOURCE": "Source",
+        "USE": "Use for Magpie"
+      },
+      "SOURCES": {
+        "BUILT_IN": "Built in",
+        "CUSTOM": "Custom attribute"
+      },
+      "USE_LABEL": "Use {name} for Magpie",
+      "COUNT": "{n} of {max} in use",
+      "AT_LIMIT": "Magpie reads {max} fields at most.",
+      "PREVIEW": {
+        "TITLE": "What Magpie sees",
+        "TESTING_AS": "Testing as",
+        "EMPTY": "Pick a contact to see what Magpie reads about them.",
+        "NO_FACTS": "Magpie finds nothing to read for this contact.",
+        "BROWSER_FIELDS": "Browser fields",
+        "IN_REAL_CHATS": "Shows in real chats",
+        "LOADING": "Loading…"
+      },
+      "PICKER": {
+        "PLACEHOLDER": "Search contacts by name or email",
+        "CLEAR": "Clear",
+        "NO_RESULTS": "No contacts found."
+      }
     },
     "TRAIN": {
       "ERROR": "Couldn't save your changes. Try again."

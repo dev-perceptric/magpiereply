@@ -6,3 +6,4 @@ export const MAX_GUIDANCE_TOTAL = 8000;
 export const MAX_AGENT_NAME = 40;
 export const MAX_SNIPPET_TITLE = 120;
 export const MAX_SNIPPET_BODY = 5000;
+export const MAX_CUSTOMER_FIELDS = 30;

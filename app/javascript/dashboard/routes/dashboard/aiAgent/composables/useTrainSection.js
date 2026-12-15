@@ -13,6 +13,9 @@ export function useTrainSection(section) {
   const loading = ref(true);
   const saving = ref(false);
   const error = ref('');
+  // Extra lists some sections answer with, such as the customer fields.
+  const fields = ref([]);
+  const customFields = ref([]);
 
   let updatedAt = null;
   // The value as the server last had it; only a different value gets sent.
@@ -25,6 +28,8 @@ export function useTrainSection(section) {
   const apply = ({ data }, { keepDraft }) => {
     live.value = data.live.value;
     unpublished.value = data.unpublished;
+    fields.value = data.fields ?? [];
+    customFields.value = data.custom_fields ?? [];
     // A kept draft stays tied to the version it came from, so a save made after someone else's still gets a 409.
     if (keepDraft) return;
     updatedAt = data.draft.updated_at;
@@ -102,6 +107,8 @@ export function useTrainSection(section) {
     draft,
     live,
     unpublished,
+    fields,
+    customFields,
     loading,
     saving,
     error,

@@ -121,6 +121,14 @@ class AiAgentAPI extends ApiClient {
     });
   }
 
+  // What Magpie reads about one contact, from the draft or the live customer data settings.
+  previewCustomer(contactId, useDraft) {
+    return axios.post(`${this.url}/train/customer_data/preview`, {
+      contact_id: contactId,
+      use_draft: useDraft,
+    });
+  }
+
   publishTrain() {
     return axios.post(`${this.url}/train/publish`);
   }
