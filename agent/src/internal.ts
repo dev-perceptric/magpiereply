@@ -15,17 +15,6 @@ import {
 } from './repo.js';
 import { evalCases, listEvalRuns, startReplay } from './jobs/replay.js';
 import { autoGate, getFlag, listRuns, monthSpend, runSteps, setMonthlyCap, summaryFor } from './trust.js';
-import {
-  getBehavior,
-  MAX_HANDOFF_RULE,
-  MAX_HANDOFF_RULES,
-  MAX_INSTRUCTIONS,
-  MAX_NAME,
-  publishBehavior,
-  sameBehavior,
-  saveDraft,
-  type Behavior,
-} from './behavior.js';
 import { AppError, connectionsForTurn, disconnect, isProvider, listConnections, startConnect, type AppsDeps } from './apps.js';
 import type { BrainClient } from './brain.js';
 import { overviewFor } from './overview.js';
@@ -105,30 +94,6 @@ const SettingsBody = z.object({
   mode: z.enum(['off', 'draft', 'auto']),
   inbox_ids: z.array(z.number().int().positive()).max(500),
 });
-const BehaviorBody = z.object({
-  name: z.string().trim().min(1).max(MAX_NAME),
-  tone: z.enum(['warm', 'neutral', 'formal']),
-  instructions: z.string().max(MAX_INSTRUCTIONS, 'Instructions can be at most 4,000 characters.'),
-  handoff_rules: z.array(z.string().trim().min(1).max(MAX_HANDOFF_RULE)).max(MAX_HANDOFF_RULES),
-  updated_at: z.string().nullable(),
-});
-const STALE_MESSAGE = 'Someone else changed this. Reload to see their changes.';
-
-function behaviorJson(behavior: Behavior) {
-  return {
-    name: behavior.name,
-    tone: behavior.tone,
-    instructions: behavior.instructions,
-    handoff_rules: behavior.handoffRules,
-    updated_at: behavior.updatedAt,
-  };
-}
-
-async function behaviorPair(db: Db, teamId: number) {
-  const draft = await getBehavior(db, teamId, 'draft');
-  const live = await getBehavior(db, teamId, 'live');
-  return { draft: behaviorJson(draft), live: behaviorJson(live), unpublished: !sameBehavior(draft, live) };
-}
 
 const MAX_PREVIEW_MESSAGES = 20;
 const MAX_PREVIEW_MESSAGE = 4000;
@@ -231,44 +196,6 @@ export function createInternalRoutes(deps: InternalDeps): Hono {
     }
     await setInboxMode(deps.db, state.teamId, inboxId.data, body.data.mode);
     return c.json({ inbox_id: inboxId.data, mode: body.data.mode });
-  });
-
-  internal.get('/accounts/:accountId/behavior', async c => {
-    const accountId = AccountId.safeParse(c.req.param('accountId'));
-    if (!accountId.success) return c.json({ error: 'invalid account' }, 422);
-    const state = await getAccountState(deps.db, accountId.data);
-    if (!state) return c.json({ error: 'not connected' }, 409);
-    return c.json(await behaviorPair(deps.db, state.teamId));
-  });
-
-  internal.put('/accounts/:accountId/behavior', async c => {
-    const accountId = AccountId.safeParse(c.req.param('accountId'));
-    if (!accountId.success) return c.json({ error: 'invalid account' }, 422);
-    const body = BehaviorBody.safeParse(await c.req.json().catch(() => null));
-    if (!body.success) {
-      const tooLong = body.error.issues.some(issue => issue.path[0] === 'instructions' && issue.code === 'too_big');
-      return c.json({ error: tooLong ? 'Instructions can be at most 4,000 characters.' : 'invalid request' }, 422);
-    }
-    const state = await getAccountState(deps.db, accountId.data);
-    if (!state) return c.json({ error: 'not connected' }, 409);
-    const input = {
-      name: body.data.name,
-      tone: body.data.tone,
-      instructions: body.data.instructions,
-      handoffRules: body.data.handoff_rules,
-    };
-    const saved = await saveDraft(deps.db, state.teamId, input, body.data.updated_at);
-    if (saved === 'stale') return c.json({ error: STALE_MESSAGE }, 409);
-    return c.json(await behaviorPair(deps.db, state.teamId));
-  });
-
-  internal.post('/accounts/:accountId/behavior/publish', async c => {
-    const accountId = AccountId.safeParse(c.req.param('accountId'));
-    if (!accountId.success) return c.json({ error: 'invalid account' }, 422);
-    const state = await getAccountState(deps.db, accountId.data);
-    if (!state) return c.json({ error: 'not connected' }, 409);
-    await publishBehavior(deps.db, state.teamId);
-    return c.json(await behaviorPair(deps.db, state.teamId));
   });
 
   internal.post('/accounts/:accountId/preview', async c => {

@@ -1,6 +1,6 @@
 import type { BrainClient, BrainTurnResult } from './brain.js';
 import type { Db } from './db.js';
-import { behaviorForBrain } from './behavior.js';
+import { trainForBrain } from './train/for-brain.js';
 
 // A try-out from the AI Agent tab: the brain answers as it would for a customer, but nothing is written to a
 // conversation, Stripe or Linear. It never touches agent.events, agent.runs or the app.
@@ -53,13 +53,13 @@ export async function runPreview(
   usageId: number,
   input: PreviewInput,
 ): Promise<PreviewResult> {
-  const behavior = await behaviorForBrain(db, teamId, input.useDraft ? 'draft' : 'live');
+  const train = await trainForBrain(db, teamId, input.useDraft ? 'draft' : 'live');
   const result = await brain.runTurn({
     team_id: String(teamId),
     customer: { id: 'preview', name: 'Preview customer', email: input.customer.email ?? null, verified: input.customer.verified },
     history: input.messages.map(message => ({ role: message.role === 'magpie' ? 'agent' : 'customer', content: message.content })),
     connections: input.connections,
-    behavior,
+    train,
     preview: true,
   });
   await db.query('update agent.usage set cost_usd = $2 where id = $1', [usageId, Number(result.cost_usd ?? 0)]);

@@ -1,4 +1,5 @@
 // The client for the brain (brain/ in this repo): one reply from the Magpie engine.
+import type { BrainTrain } from './train/for-brain.js';
 
 export interface BrainTurnRequest {
   team_id: string;
@@ -10,8 +11,8 @@ export interface BrainTurnRequest {
   // Whether Magpie may offer an email verification code (the app can send email), and how the last one went.
   can_verify_email?: boolean;
   verification?: 'passed' | 'failed' | null;
-  // The team's published behavior (or the draft, in a preview).
-  behavior?: { name: string; tone: 'warm' | 'neutral' | 'formal'; instructions: string; handoff_rules: string[] };
+  // The team's published Train settings (or the draft, in a preview).
+  train?: BrainTrain;
   // A try-out from the AI Agent tab: the brain only describes what it would do.
   preview?: boolean;
 }

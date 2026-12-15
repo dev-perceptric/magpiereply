@@ -1,5 +1,6 @@
 import { afterAll, beforeEach, describe, expect, it } from 'vitest';
 import type { Db } from '../src/db.js';
+import { saveSection } from '../src/train/sections.js';
 import { freshDb, internalApp, internalCall } from './helpers.js';
 
 let db: Db;
@@ -41,13 +42,11 @@ describe('the overview', () => {
     });
   });
 
-  it('overview lists unpublished behavior', async () => {
-    await internalApp(db).request(
-      `/internal/accounts/${ACCOUNT_ID}/behavior`,
-      internalCall('PUT', { name: 'Pip', tone: 'warm', instructions: '', handoff_rules: [], updated_at: null }),
-    );
+  it('overview lists unpublished Train changes', async () => {
+    const teamId = (await db.query('select id from agent.teams')).rows[0].id as number;
+    await saveSection(db, teamId, 'basics', { name: 'Pip', tone: 'warm', length: 'standard' }, null);
     const body = await overview();
-    expect(body.needs).toContainEqual(expect.objectContaining({ kind: 'unpublished', link: 'behavior' }));
+    expect(body.needs).toContainEqual(expect.objectContaining({ kind: 'unpublished', link: 'train' }));
   });
 
   it('overview has 8 weeks', async () => {

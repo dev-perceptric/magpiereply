@@ -2,6 +2,7 @@ import { afterAll, beforeEach, describe, expect, it } from 'vitest';
 import type { BrainClient, BrainTurnRequest, BrainTurnResult } from '../src/brain.js';
 import type { Db } from '../src/db.js';
 import { monthSpend, setMonthlyCap } from '../src/trust.js';
+import { saveSection } from '../src/train/sections.js';
 import { freshDb, internalApp, internalCall } from './helpers.js';
 
 let db: Db;
@@ -56,10 +57,8 @@ beforeEach(async () => {
   db ??= await freshDb();
   await db.query('truncate agent.teams restart identity cascade');
   await internalApp(db).request(`/internal/accounts/${ACCOUNT_ID}/connect`, internalCall('POST', { name: 'Acme', bot_id: BOT_ID, bot_token: 't', bot_secret: 's' }));
-  await internalApp(db).request(
-    `/internal/accounts/${ACCOUNT_ID}/behavior`,
-    internalCall('PUT', { name: 'Pip', tone: 'formal', instructions: 'Draft text.', handoff_rules: [], updated_at: null }),
-  );
+  await saveSection(db, 1, 'basics', { name: 'Pip', tone: 'formal', length: 'standard' }, null);
+  await saveSection(db, 1, 'guidance', { items: [{ id: 'g1', category: 'other', title: 'Text', text: 'Draft text.', enabled: true }] }, null);
 });
 
 afterAll(async () => {
@@ -72,7 +71,7 @@ describe('trying Magpie out', () => {
     const response = await ask(brain);
     expect(response.status).toBe(OK);
     expect(requests[0]!.preview).toBe(true);
-    expect(requests[0]!.behavior).toMatchObject({ name: 'Pip', instructions: 'Draft text.' });
+    expect(requests[0]!.train).toMatchObject({ name: 'Pip', guidance: [{ text: 'Draft text.' }] });
     expect(requests[0]!.history).toEqual([{ role: 'customer', content: 'I was charged twice' }]);
     expect(await response.json()).toEqual({
       reply: 'I found a duplicate $34.00 charge.',
@@ -82,10 +81,10 @@ describe('trying Magpie out', () => {
     });
   });
 
-  it('uses the live behavior when the draft is not asked for', async () => {
+  it('uses the live Train settings when the draft is not asked for', async () => {
     const { brain, requests } = fakeBrain();
     await ask(brain, false);
-    expect(requests[0]!.behavior).toMatchObject({ name: 'Magpie', instructions: '' });
+    expect(requests[0]!.train).toMatchObject({ name: 'Magpie', guidance: [] });
   });
 
   it('preview counts toward the spending cap but not billing', async () => {

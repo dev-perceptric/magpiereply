@@ -5,6 +5,7 @@ import type { Db } from '../src/db.js';
 import { createHttpApp } from '../src/http.js';
 import { handleTurn } from '../src/jobs/turn.js';
 import { latestDraft } from '../src/repo.js';
+import { publishTrain, saveSection } from '../src/train/sections.js';
 import { ENCRYPTION_KEY, freshDb } from './helpers.js';
 
 let db: Db;
@@ -139,16 +140,24 @@ describe('a mode for each channel', () => {
     expect(await latestDraft(db, await teamId(), CONVERSATION_ID)).toMatchObject({ status: 'pending' });
   });
 
-  it('worker sends live behavior', async () => {
+  it('worker sends live Train settings', async () => {
     await setInboxMode('draft');
-    const save = (instructions: string, updated_at: string | null) =>
-      app().request(`/internal/accounts/${ACCOUNT_ID}/behavior`, call('PUT', { name: 'Pip', tone: 'warm', instructions, handoff_rules: [], updated_at }));
-    const first = (await (await save('Published text.', null)).json()) as { draft: { updated_at: string } };
-    await app().request(`/internal/accounts/${ACCOUNT_ID}/behavior/publish`, call('POST'));
-    await save('Draft text.', first.draft.updated_at);
+    const team = await teamId();
+    const guidance = (text: string) => ({ items: [{ id: 'g1', category: 'other' as const, title: 'Text', text, enabled: true }] });
+    await saveSection(db, team, 'basics', { name: 'Pip', tone: 'warm', length: 'standard' }, null);
+    const first = await saveSection(db, team, 'guidance', guidance('Published text.'), null);
+    await publishTrain(db, team);
+    if (first === 'stale') throw new Error('first save was stale');
+    await saveSection(db, team, 'guidance', guidance('Draft text.'), first.updatedAt);
 
     const { brain, requests } = fakeBrain();
     await turn(brain);
-    expect(requests[0]!.behavior).toEqual({ name: 'Pip', tone: 'warm', instructions: 'Published text.', handoff_rules: [] });
+    expect(requests[0]!.train).toEqual({
+      name: 'Pip',
+      tone: 'warm',
+      length: 'standard',
+      guidance: [{ category: 'other', title: 'Text', text: 'Published text.' }],
+      escalation_guidance: [],
+    });
   });
 });
