@@ -18,6 +18,7 @@ import {
   updateSnippet,
   type Portal,
 } from '../content.js';
+import { addQuestion, listQuestions, MAX_EXPECTED, MAX_QUESTION, MAX_QUESTIONS, removeQuestion, startQuestionRun, type TestQuestion } from '../questions.js';
 import type { KnowledgeSource } from '../sources.js';
 import { CUSTOMER_FIELDS, customerFacts } from './customer-data.js';
 import { checkProcedure, type ProcedureProblem } from './procedures.js';
@@ -250,4 +251,59 @@ export function contentRoutes(deps: InternalDeps): Hono {
   });
 
   return content;
+}
+
+const QuestionBody = z.object({ question: z.string(), expected: z.string() });
+const EMPTY_QUESTION = 'Write a question and what a good answer says.';
+const questionJson = (item: TestQuestion) => ({ id: item.id, question: item.question, expected: item.expected, created_at: item.createdAt });
+
+// Question sets for the Test page, mounted at /internal/accounts/:accountId like contentRoutes.
+export function questionRoutes(deps: InternalDeps): Hono {
+  const questions = new Hono();
+
+  async function teamIdFor(accountParam: string): Promise<number | null> {
+    const accountId = AccountId.safeParse(accountParam);
+    return accountId.success ? ((await getAccountState(deps.db, accountId.data))?.teamId ?? null) : null;
+  }
+
+  questions.get('/questions', async c => {
+    const teamId = await teamIdFor(c.req.param('accountId') ?? '');
+    if (teamId === null) return c.json({ questions: [] });
+    return c.json({ questions: (await listQuestions(deps.db, teamId)).map(questionJson) });
+  });
+
+  questions.post('/questions', async c => {
+    const teamId = await teamIdFor(c.req.param('accountId') ?? '');
+    if (teamId === null) return c.json({ error: 'not found' }, 404);
+    const body = QuestionBody.safeParse(await c.req.json().catch(() => null));
+    if (!body.success) return c.json({ error: EMPTY_QUESTION }, 422);
+    const question = body.data.question.trim();
+    const expected = body.data.expected.trim();
+    if (!question || !expected) return c.json({ error: EMPTY_QUESTION }, 422);
+    if (question.length > MAX_QUESTION) return c.json({ error: `Questions can be ${MAX_QUESTION} characters at most.` }, 422);
+    if (expected.length > MAX_EXPECTED) return c.json({ error: `Good answers can be ${MAX_EXPECTED} characters at most.` }, 422);
+    const added = await addQuestion(deps.db, teamId, { question, expected });
+    if (added === 'full') return c.json({ error: `You can keep ${MAX_QUESTIONS} questions. Delete one to add another.` }, 409);
+    return c.json(questionJson(added), 201);
+  });
+
+  // Registered before :id so "run" is never read as an id.
+  questions.post('/questions/run', async c => {
+    const teamId = await teamIdFor(c.req.param('accountId') ?? '');
+    if (teamId === null) return c.json({ error: 'not found' }, 404);
+    const started = await startQuestionRun(deps.db, teamId);
+    if (started === 'empty') return c.json({ error: 'Add a question first.' }, 422);
+    if (started === 'running') return c.json({ error: 'A test is already running.' }, 409);
+    await deps.enqueueQuestions(started);
+    return c.json({ id: started }, 202);
+  });
+
+  questions.delete('/questions/:id', async c => {
+    const teamId = await teamIdFor(c.req.param('accountId') ?? '');
+    const id = AccountId.safeParse(c.req.param('id'));
+    if (teamId === null || !id.success || !(await removeQuestion(deps.db, teamId, id.data))) return c.json({ error: 'not found' }, 404);
+    return c.body(null, 204);
+  });
+
+  return questions;
 }

@@ -29,6 +29,7 @@ function app() {
       enqueueRead: async () => undefined,
       enqueueSync: async () => undefined,
       enqueueReplay: async () => undefined,
+      enqueueQuestions: async () => undefined,
     },
   });
 }

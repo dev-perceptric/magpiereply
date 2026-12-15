@@ -19,7 +19,7 @@ import { autoGate, getFlag, listRuns, monthSpend, runSteps, setMonthlyCap, summa
 import { AppError, connectionsForTurn, disconnect, isProvider, listConnections, startConnect, type AppsDeps } from './apps.js';
 import type { BrainClient } from './brain.js';
 import { listPortals, snippetBodies } from './content.js';
-import { contentRoutes, portalJson, sourceJson, trainRoutes } from './train/routes.js';
+import { contentRoutes, portalJson, questionRoutes, sourceJson, trainRoutes } from './train/routes.js';
 import { overviewFor } from './overview.js';
 import { PREVIEW_LIMIT_MESSAGE, reservePreview, runPreview } from './preview.js';
 import {
@@ -48,6 +48,7 @@ export interface InternalDeps {
   enqueueRead: (sourceId: number) => Promise<void>;
   enqueueSync: (teamId: number) => Promise<void>;
   enqueueReplay: (evalRunId: number) => Promise<void>;
+  enqueueQuestions: (evalRunId: number) => Promise<void>;
   // The team's apps (Stripe, Linear, HubSpot, Shopify); left out where they aren't needed.
   apps?: Omit<AppsDeps, 'db' | 'encryptionKey'>;
   // For the AI Agent tab's try-outs; without it, previews answer 503.
@@ -403,6 +404,7 @@ export function createInternalRoutes(deps: InternalDeps): Hono {
 
   internal.route('/accounts/:accountId/train', trainRoutes(deps));
   internal.route('/accounts/:accountId', contentRoutes(deps));
+  internal.route('/accounts/:accountId', questionRoutes(deps));
 
   return internal;
 }

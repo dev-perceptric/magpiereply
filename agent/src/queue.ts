@@ -12,8 +12,13 @@ export const READ_RETRY_LIMIT = 2;
 export const REFRESH_SCHEDULE = '17 3 * * *';
 
 export const REPLAY_QUEUE = 'replay_test';
+export const QUESTIONS_QUEUE = 'question_test';
 
 export interface ReplayJob {
+  evalRunId: number;
+}
+
+export interface QuestionsJob {
   evalRunId: number;
 }
 
@@ -53,6 +58,7 @@ export async function startQueue(databaseUrl: string): Promise<PgBoss> {
   await boss.createQueue(REFRESH_QUEUE, { policy: 'singleton', retryLimit: 1, expireInSeconds: 300 });
   // A replay test reads up to 30 past replies again; no retry, a failed run just shows as failed.
   await boss.createQueue(REPLAY_QUEUE, { policy: 'standard', retryLimit: 0, expireInSeconds: 1800 });
+  await boss.createQueue(QUESTIONS_QUEUE, { policy: 'standard', retryLimit: 0, expireInSeconds: 1800 });
   return boss;
 }
 
@@ -76,4 +82,8 @@ export async function enqueueSync(boss: PgBoss, job: SyncJob): Promise<void> {
 
 export async function enqueueReplay(boss: PgBoss, job: ReplayJob): Promise<void> {
   await boss.send(REPLAY_QUEUE, job);
+}
+
+export async function enqueueQuestions(boss: PgBoss, job: QuestionsJob): Promise<void> {
+  await boss.send(QUESTIONS_QUEUE, job);
 }

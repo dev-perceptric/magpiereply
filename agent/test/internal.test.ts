@@ -27,6 +27,7 @@ function app() {
       enqueueReplay: async evalRunId => {
         queued.replays.push(evalRunId);
       },
+      enqueueQuestions: async () => undefined,
     },
   });
 }

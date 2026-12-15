@@ -102,6 +102,7 @@ export async function runReplay(deps: ReplayDeps, evalRunId: number): Promise<vo
 
 export interface EvalRunRow {
   id: number;
+  kind: 'replay' | 'questions';
   status: 'running' | 'done' | 'failed';
   cases: number;
   passed: number;
@@ -114,6 +115,7 @@ export interface EvalRunRow {
 export async function listEvalRuns(db: Db, teamId: number): Promise<EvalRunRow[]> {
   const result = await db.query<{
     id: string;
+    kind: EvalRunRow['kind'];
     status: EvalRunRow['status'];
     cases: number;
     passed: number;
@@ -121,11 +123,12 @@ export async function listEvalRuns(db: Db, teamId: number): Promise<EvalRunRow[]
     error: string | null;
     started_at: Date;
     finished_at: Date | null;
-  }>('select id, status, cases, passed, cost_usd, error, started_at, finished_at from agent.eval_runs where team_id = $1 order by id desc limit 20', [
+  }>('select id, kind, status, cases, passed, cost_usd, error, started_at, finished_at from agent.eval_runs where team_id = $1 order by id desc limit 20', [
     teamId,
   ]);
   return result.rows.map(row => ({
     id: Number(row.id),
+    kind: row.kind,
     status: row.status,
     cases: row.cases,
     passed: row.passed,
@@ -138,7 +141,7 @@ export async function listEvalRuns(db: Db, teamId: number): Promise<EvalRunRow[]
 
 export async function evalCases(db: Db, teamId: number, evalRunId: number) {
   const result = await db.query<{
-    conversation_id: string;
+    conversation_id: string | null;
     question: string;
     reference: string;
     candidate: string | null;
@@ -151,7 +154,7 @@ export async function evalCases(db: Db, teamId: number, evalRunId: number) {
     [evalRunId, teamId],
   );
   return result.rows.map(row => ({
-    conversationId: Number(row.conversation_id),
+    conversationId: row.conversation_id === null ? null : Number(row.conversation_id),
     question: row.question,
     reference: row.reference,
     candidate: row.candidate,
