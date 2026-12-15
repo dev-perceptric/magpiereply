@@ -1,26 +1,6 @@
 {
   "AI_AGENT_SETTINGS": {
     "LOADING": "Loading Magpie AI",
-    "KNOWLEDGE": {
-      "HEADER": "Knowledge",
-      "DESCRIPTION": "Magpie answers from your published help center articles, plus the websites and files you add here.",
-      "HELP_CENTER": "Help center",
-      "HELP_CENTER_DESCRIPTION": "Published articles, read every 15 minutes.",
-      "WEBSITES": "Websites",
-      "WEBSITES_DESCRIPTION": "Up to 50 pages each, read again every day.",
-      "WEBSITE_PLACEHOLDER": "https://example.com/help",
-      "ADD_WEBSITE": "Add website",
-      "FILES": "Files",
-      "FILES_DESCRIPTION": "PDF, Word, PowerPoint, Excel, HTML, Markdown or text, up to 20 MB.",
-      "UPLOAD_FILE": "Upload file",
-      "EMPTY": "None yet.",
-      "READING": "Reading",
-      "READY": "{n} page | {n} pages",
-      "FAILED": "Couldn't read",
-      "READ_AGAIN": "Read again",
-      "REMOVE": "Remove",
-      "ERROR": "Something went wrong. Try again."
-    },
     "USAGE": {
       "HEADER": "Usage",
       "MONTH": "This month: {spent} of {cap}",
@@ -211,7 +191,77 @@
     },
     "CONTENT": {
       "TITLE": "Content",
-      "DESCRIPTION": "What Magpie reads before it answers: your help center, websites, files and the apps it can look things up in."
+      "DESCRIPTION": "What Magpie reads before it answers: your help center, websites, files and snippets.",
+      "ADD": {
+        "TITLE": "Add content",
+        "WEBSITE": {
+          "TITLE": "Website",
+          "BODY": "Sync pages from your site"
+        },
+        "FILE": {
+          "TITLE": "File",
+          "BODY": "Upload PDF, Word or text files"
+        },
+        "SNIPPET": {
+          "TITLE": "Snippet",
+          "BODY": "Write a short answer Magpie can use"
+        }
+      },
+      "WEBSITE_DIALOG": {
+        "TITLE": "Add a website",
+        "PLACEHOLDER": "https://example.com/help",
+        "ADD": "Add website",
+        "HINT": "Up to 50 pages, read again every day."
+      },
+      "RECOMMENDATIONS": {
+        "TITLE": "Recommendations ({count})",
+        "DESCRIPTION": "Questions Magpie couldn't answer from your content.",
+        "NO_REPLY": "No reply from your team yet",
+        "ADD": "Add as snippet",
+        "DISMISS": "Dismiss",
+        "SHOW_ALL": "Show all"
+      },
+      "SOURCES": {
+        "TITLE": "Content sources",
+        "SUMMARY": "{live} used by Magpie · {off} switched off",
+        "SEARCH": "Search sources",
+        "EMPTY": "No content yet. Add a website, a file or a snippet above.",
+        "NO_MATCH": "Nothing matches your search.",
+        "COLUMNS": {
+          "TITLE": "Title",
+          "TYPE": "Type",
+          "STATUS": "Status",
+          "USE": "Use for Magpie"
+        },
+        "TYPES": {
+          "ALL": "All types",
+          "PORTAL": "Help center",
+          "WEBSITE": "Website",
+          "FILE": "File",
+          "SNIPPET": "Snippet"
+        },
+        "READY": "Ready · {n} page | Ready · {n} pages",
+        "READY_SHORT": "Ready",
+        "PORTAL_ARTICLES": "Help center · {n} article | Help center · {n} articles",
+        "READING": "Reading…",
+        "FAILED": "Failed: {error}",
+        "FAILED_UNKNOWN": "Failed",
+        "USE_LABEL": "Use {title} for Magpie",
+        "ACTIONS": "Actions for {title}",
+        "READ_AGAIN": "Read again",
+        "EDIT": "Edit",
+        "DELETE": "Delete"
+      },
+      "SNIPPET_EDITOR": {
+        "NEW_TITLE": "New snippet",
+        "EDIT_TITLE": "Edit snippet",
+        "TITLE": "Title",
+        "BODY": "Answer",
+        "COUNT": "{count} of {max}",
+        "SAVE": "Save snippet",
+        "EDIT_HINT": "Write the full answer again. Saving replaces the old text."
+      },
+      "ERROR": "Something went wrong. Try again."
     },
     "DATA": {
       "TITLE": "Data",

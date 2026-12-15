@@ -77,6 +77,34 @@ class AiAgentAPI extends ApiClient {
     return axios.delete(`${this.url}/sources/${id}`);
   }
 
+  addSnippet({ title, body, gapId }) {
+    return axios.post(`${this.url}/snippets`, {
+      title,
+      body,
+      ...(gapId ? { gap_id: gapId } : {}),
+    });
+  }
+
+  updateSnippet(id, { title, body }) {
+    return axios.put(`${this.url}/snippets/${id}`, { title, body });
+  }
+
+  setSourceUse(id, use) {
+    return axios.patch(`${this.url}/sources/${id}`, { use_for_magpie: use });
+  }
+
+  setPortalUse(slug, use) {
+    return axios.put(`${this.url}/portals/${slug}`, { use_for_magpie: use });
+  }
+
+  gaps() {
+    return axios.get(`${this.url}/gaps`);
+  }
+
+  dismissGap(id) {
+    return axios.post(`${this.url}/gaps/${id}/dismiss`);
+  }
+
   train() {
     return axios.get(`${this.url}/train`);
   }
