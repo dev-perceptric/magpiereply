@@ -1,7 +1,7 @@
 /* global axios */
 import ApiClient from './ApiClient';
 
-// The AI Agent tab: Magpie's knowledge, behavior, tests, channels and how it's doing.
+// The AI Agent tab: Magpie's training, tests, channels and how it's doing.
 class AiAgentAPI extends ApiClient {
   constructor() {
     super('ai_agent', { accountScoped: true });
@@ -77,23 +77,24 @@ class AiAgentAPI extends ApiClient {
     return axios.delete(`${this.url}/sources/${id}`);
   }
 
-  behavior() {
-    return axios.get(`${this.url}/behavior`);
+  train() {
+    return axios.get(`${this.url}/train`);
+  }
+
+  trainSection(section) {
+    return axios.get(`${this.url}/train/${section}`);
   }
 
   // updatedAt is the draft's updated_at as it was loaded, so a save never overwrites someone else's.
-  updateBehavior({ name, tone, instructions, handoffRules, updatedAt }) {
-    return axios.put(`${this.url}/behavior`, {
-      name,
-      tone,
-      instructions,
-      handoff_rules: handoffRules,
+  updateTrainSection(section, value, updatedAt) {
+    return axios.put(`${this.url}/train/${section}`, {
+      value,
       updated_at: updatedAt,
     });
   }
 
-  publishBehavior() {
-    return axios.post(`${this.url}/behavior/publish`);
+  publishTrain() {
+    return axios.post(`${this.url}/train/publish`);
   }
 
   updateInboxMode(inboxId, mode) {

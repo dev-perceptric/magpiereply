@@ -7,23 +7,32 @@ withFullI18n();
 describe('PublishBar', () => {
   it('stays hidden when everything is live', () => {
     const wrapper = mount(PublishBar, {
-      props: { unpublished: false, failingTests: 0 },
+      props: { sections: [], failingTests: 0 },
     });
     expect(wrapper.find('button').exists()).toBe(false);
   });
 
   it('publishes when asked', async () => {
     const wrapper = mount(PublishBar, {
-      props: { unpublished: true, failingTests: 0 },
+      props: { sections: ['guidance'], failingTests: 0 },
     });
-    expect(wrapper.text()).toContain("Your behavior changes aren't live yet.");
+    expect(wrapper.text()).toContain("Changes in Guidance aren't live yet.");
     await wrapper.find('button').trigger('click');
     expect(wrapper.emitted('publish')).toHaveLength(1);
   });
 
+  it('names the changed sections', () => {
+    const wrapper = mount(PublishBar, {
+      props: { sections: ['guidance', 'procedures'], failingTests: 0 },
+    });
+    expect(wrapper.text()).toContain(
+      "Changes in Guidance and Procedures aren't live yet."
+    );
+  });
+
   it('warns before publishing with a failing test', () => {
     const wrapper = mount(PublishBar, {
-      props: { unpublished: true, failingTests: 1 },
+      props: { sections: ['guidance'], failingTests: 1 },
     });
     expect(wrapper.find('button').text()).toBe('Publish anyway');
     expect(wrapper.text()).toContain('1 test is failing.');

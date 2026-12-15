@@ -100,15 +100,25 @@
     "NAV": {
       "LABEL": "AI Agent pages",
       "OVERVIEW": "Overview",
-      "KNOWLEDGE": "Knowledge",
-      "BEHAVIOR": "Behavior",
+      "CONTENT": "Content",
+      "DATA": "Data",
+      "GUIDANCE": "Guidance",
+      "ATTRIBUTES": "Attributes",
+      "ESCALATION": "Escalation",
+      "PROCEDURES": "Procedures",
       "TESTS": "Tests",
       "CHANNELS": "Channels",
       "PERFORMANCE": "Performance",
       "BADGES": {
-        "KNOWLEDGE": "{count} source needs attention | {count} sources need attention",
-        "BEHAVIOR": "{count} unpublished change | {count} unpublished changes",
+        "CONTENT": "{count} source needs attention | {count} sources need attention",
+        "TRAIN": "Not published",
         "TESTS": "{count} failing test | {count} failing tests"
+      },
+      "GROUPS": {
+        "TRAIN": "Train",
+        "TEST": "Test",
+        "DEPLOY": "Deploy",
+        "ANALYZE": "Analyze"
       }
     },
     "LAYOUT": {
@@ -117,60 +127,18 @@
       "SETUP_BODY": "Pick the channels Magpie should help with. You can start with drafts that a person checks before they're sent.",
       "SETUP_ACTION": "Choose channels"
     },
-    "KNOWLEDGE": {
-      "TITLE": "Knowledge",
-      "DESCRIPTION": "What Magpie reads before it answers: your help center, websites, files and the apps it can look things up in.",
-      "APPS_TITLE": "Connected apps"
-    },
     "TESTS": {
       "TITLE": "Tests",
       "DESCRIPTION": "Replay past conversations to see how Magpie would have answered before you let it reply on its own.",
       "SEE_TRACES": "See traces"
     },
     "PUBLISH": {
-      "UNPUBLISHED": "Your behavior changes aren't live yet.",
+      "UNPUBLISHED": "Changes in {sections} aren't live yet.",
       "FAILING": "{count} test is failing. | {count} tests are failing.",
       "ACTION": "Publish",
       "ANYWAY": "Publish anyway",
-      "PUBLISHED": "Published. Customers get the new behavior from their next message.",
+      "PUBLISHED": "Published. Customers get the new version now.",
       "ERROR": "Couldn't publish. Try again."
-    },
-    "BEHAVIOR": {
-      "TITLE": "Behavior",
-      "DESCRIPTION": "How Magpie sounds, what it must always do, and when it hands the chat to a person. Changes save as a draft and reach customers when you publish them.",
-      "SAVING": "Saving…",
-      "CHANGED": "Changed",
-      "ERROR": "Couldn't save your changes. Try again.",
-      "RELOAD": "Reload",
-      "NAME": {
-        "LABEL": "Name customers see"
-      },
-      "TONE": {
-        "LABEL": "Tone",
-        "WARM": "Warm",
-        "NEUTRAL": "Neutral",
-        "FORMAL": "Formal"
-      },
-      "INSTRUCTIONS": {
-        "LABEL": "Instructions",
-        "HELP": "Write it like you'd brief a new teammate. Magpie follows these in every chat, unless they break its safety rules.",
-        "PLACEHOLDER": "Keep replies under 4 sentences.",
-        "COUNT": "{count} / {max}"
-      },
-      "HANDOFF": {
-        "TITLE": "Hand off to a person when",
-        "PRESETS": {
-          "ASKS_FOR_PERSON": "The customer asks for a person",
-          "UPSET": "The customer seems upset after two replies",
-          "BIG_REFUND": "A refund is over $50",
-          "NOT_SURE": "Magpie isn't sure of the answer",
-          "LEGAL": "The chat mentions a lawyer, chargeback or the police"
-        },
-        "NEW_PLACEHOLDER": "Add your own rule",
-        "ADD": "Add",
-        "REMOVE": "Remove \"{rule}\"",
-        "FULL": "You can have up to {max} rules."
-      }
     },
     "TRY": {
       "TITLE": "Try Magpie",
@@ -239,6 +207,36 @@
         "BAR": "Week of {week}: Magpie solved {solved} of {total} ({percent}%)",
         "BAR_EMPTY": "Week of {week}: no chats",
         "DESCRIPTION": "Share of chats Magpie solved on its own, by week: {weeks}"
+      }
+    },
+    "CONTENT": {
+      "TITLE": "Content",
+      "DESCRIPTION": "What Magpie reads before it answers: your help center, websites, files and the apps it can look things up in."
+    },
+    "DATA": {
+      "TITLE": "Data",
+      "DESCRIPTION": "The apps Magpie can look things up in while it answers.",
+      "CONNECTORS_TITLE": "Data connectors"
+    },
+    "TRAIN": {
+      "ERROR": "Couldn't save your changes. Try again."
+    },
+    "EMPTY": {
+      "GUIDANCE": {
+        "TITLE": "Guidance",
+        "BODY": "Tell Magpie how to write and when to ask, in plain words."
+      },
+      "ATTRIBUTES": {
+        "TITLE": "Attributes",
+        "BODY": "Let Magpie tag each chat, so you can route, escalate and report on it."
+      },
+      "ESCALATION": {
+        "TITLE": "Escalation",
+        "BODY": "Decide when Magpie hands a chat to your team."
+      },
+      "PROCEDURES": {
+        "TITLE": "Procedures",
+        "BODY": "Write the steps in plain words and add rules where they must be exact. Magpie can look things up in your connected apps along the way."
       }
     }
   }

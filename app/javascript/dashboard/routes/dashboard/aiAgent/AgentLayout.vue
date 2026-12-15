@@ -18,7 +18,9 @@ const router = useRouter();
 const isLoading = ref(true);
 const agent = ref(null);
 const needs = ref([]);
-// Goes up each time behavior is published, so the Behavior page reloads.
+// Train sections with changes that aren't live, as the server names them.
+const unpublished = ref([]);
+// Goes up each time Train is published, so the Train pages reload their live copy.
 const published = ref(0);
 const isPublishing = ref(false);
 const trySheet = ref(null);
@@ -26,12 +28,14 @@ const trySheet = ref(null);
 // The pages under the tab read whether Magpie is connected, and ask for fresh badges after a change.
 const loadNeeds = async () => {
   if (!agent.value?.connected) return;
-  try {
-    const { data } = await aiAgentAPI.overview();
-    needs.value = data.needs;
-  } catch {
-    needs.value = [];
-  }
+  const [overview, train] = await Promise.allSettled([
+    aiAgentAPI.overview(),
+    aiAgentAPI.train(),
+  ]);
+  needs.value =
+    overview.status === 'fulfilled' ? overview.value.data.needs : [];
+  unpublished.value =
+    train.status === 'fulfilled' ? train.value.data.unpublished : [];
 };
 
 const loadAgent = async () => {
@@ -46,7 +50,7 @@ const loadAgent = async () => {
   await loadNeeds();
 };
 
-// Pages with edits still waiting to save (Behavior) register here, so a publish saves them first.
+// Pages with edits still waiting to save (the Train pages) register here, so a publish saves them first.
 const beforePublish = new Set();
 const onBeforePublish = flush => {
   beforePublish.add(flush);
@@ -64,17 +68,25 @@ provide('aiAgent', {
 const countOf = kinds =>
   needs.value.filter(need => kinds.includes(need.kind)).length;
 const badges = computed(() => ({
-  knowledge: countOf(['source_failed', 'app_failed']),
-  behavior: countOf(['unpublished']),
+  content: countOf(['source_failed', 'app_failed']),
+  train: unpublished.value.length,
   tests: countOf(['test_failing']),
 }));
+
+// Name, tone and length are edited on the Guidance page, so they count as Guidance.
+const PAGE_OF_SECTION = { basics: 'guidance', customer_data: 'data' };
+const unpublishedSections = computed(() => [
+  ...new Set(
+    unpublished.value.map(section => PAGE_OF_SECTION[section] || section)
+  ),
+]);
 
 const publish = async () => {
   isPublishing.value = true;
   try {
     const saved = await Promise.all([...beforePublish].map(flush => flush()));
     if (saved.includes(false)) return;
-    await aiAgentAPI.publishBehavior();
+    await aiAgentAPI.publishTrain();
     published.value += 1;
     useAlert(t('AI_AGENT.PUBLISH.PUBLISHED'));
     await loadNeeds();
@@ -104,7 +116,7 @@ onMounted(loadAgent);
     <aside
       class="shrink-0 px-4 pt-4 lg:w-52 lg:py-6 lg:border-e lg:border-n-weak"
     >
-      <AgentNav :badges="badges" />
+      <AgentNav :badges="badges" :unpublished-sections="unpublishedSections" />
     </aside>
     <main class="flex-1 min-w-0 px-4 py-6 lg:px-8 lg:overflow-y-auto">
       <div v-if="isLoading" class="flex justify-center py-20">
@@ -143,7 +155,7 @@ onMounted(loadAgent);
           />
         </div>
         <PublishBar
-          :unpublished="badges.behavior > 0"
+          :sections="unpublishedSections"
           :failing-tests="badges.tests"
           :is-publishing="isPublishing"
           @publish="publish"

@@ -1,0 +1,107 @@
+import { inject, onBeforeUnmount, onMounted, ref, watch } from 'vue';
+import { useI18n } from 'vue-i18n';
+import aiAgentAPI from 'dashboard/api/aiAgent';
+
+// One Train section: the draft being edited, the live copy, and a save that runs one at a time.
+export function useTrainSection(section) {
+  const { t } = useI18n();
+  const { reloadNeeds, published, onBeforePublish } = inject('aiAgent');
+
+  const draft = ref(null);
+  const live = ref(null);
+  const unpublished = ref(false);
+  const loading = ref(true);
+  const saving = ref(false);
+  const error = ref('');
+
+  let updatedAt = null;
+  // The value as the server last had it; only a different value gets sent.
+  let savedCopy = '';
+  let newest = null;
+
+  const failure = caught =>
+    caught?.response?.data?.error || t('AI_AGENT.TRAIN.ERROR');
+
+  const apply = ({ data }, { keepDraft }) => {
+    live.value = data.live.value;
+    unpublished.value = data.unpublished;
+    updatedAt = data.draft.updated_at;
+    if (keepDraft) return;
+    draft.value = data.draft.value;
+    savedCopy = JSON.stringify(data.draft.value);
+  };
+
+  const fetchSection = async ({ keepDraft = false } = {}) => {
+    error.value = '';
+    try {
+      apply(await aiAgentAPI.trainSection(section), { keepDraft });
+    } catch (caught) {
+      error.value = failure(caught);
+    } finally {
+      loading.value = false;
+    }
+  };
+
+  const load = () => fetchSection();
+
+  // Sends the newest value if the server doesn't already have it. Answers whether the server now has it.
+  const saveOnce = async () => {
+    const sending = JSON.stringify(newest);
+    if (sending === savedCopy) return true;
+    saving.value = true;
+    try {
+      const { data } = await aiAgentAPI.updateTrainSection(
+        section,
+        newest,
+        updatedAt
+      );
+      savedCopy = sending;
+      updatedAt = data.draft.updated_at;
+      live.value = data.live.value;
+      unpublished.value = data.unpublished;
+      error.value = '';
+      reloadNeeds();
+      return true;
+    } catch (caught) {
+      error.value = failure(caught);
+      return false;
+    } finally {
+      saving.value = false;
+    }
+  };
+
+  // One save at a time: a save asked for while another runs waits for it, then sends the newest value.
+  let queue = Promise.resolve(true);
+  const save = value => {
+    newest = value;
+    draft.value = value;
+    queue = queue.then(saveOnce);
+    return queue;
+  };
+
+  const discardError = () => {
+    error.value = '';
+  };
+
+  // After a publish only the live copy is fetched again, so the form keeps what was typed.
+  watch(published, () => fetchSection({ keepDraft: true }));
+
+  let stopFlushing = () => {};
+  onMounted(() => {
+    stopFlushing = onBeforePublish(() => save(draft.value));
+    load();
+  });
+  onBeforeUnmount(() => stopFlushing());
+
+  return {
+    draft,
+    live,
+    unpublished,
+    loading,
+    saving,
+    error,
+    load,
+    save,
+    discardError,
+  };
+}

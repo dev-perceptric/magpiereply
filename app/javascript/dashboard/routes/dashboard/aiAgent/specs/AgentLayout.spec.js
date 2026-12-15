@@ -3,6 +3,7 @@ import { flushPromises, mount } from '@vue/test-utils';
 import { createRouter, createMemoryHistory } from 'vue-router';
 import { withFullI18n } from 'test-i18n';
 import aiAgentAPI from 'dashboard/api/aiAgent';
+import { routes } from '../aiAgent.routes';
 import AgentLayout from '../AgentLayout.vue';
 import PublishBar from '../components/PublishBar.vue';
 
@@ -12,9 +13,30 @@ vi.mock('dashboard/api/aiAgent', () => ({
   default: {
     show: vi.fn(),
     overview: vi.fn(),
-    publishBehavior: vi.fn(),
+    train: vi.fn(),
+    publishTrain: vi.fn(),
   },
 }));
+// The routes table imports every page; the pages aren't what these tests are about.
+vi.mock('../pages/Overview.vue', () => ({ default: { template: '<div />' } }));
+vi.mock('../pages/Content.vue', () => ({ default: { template: '<div />' } }));
+vi.mock('../pages/Data.vue', () => ({ default: { template: '<div />' } }));
+vi.mock('../pages/Guidance.vue', () => ({ default: { template: '<div />' } }));
+vi.mock('../pages/Attributes.vue', () => ({
+  default: { template: '<div />' },
+}));
+vi.mock('../pages/Escalation.vue', () => ({
+  default: { template: '<div />' },
+}));
+vi.mock('../pages/Procedures.vue', () => ({
+  default: { template: '<div />' },
+}));
+vi.mock('../pages/Tests.vue', () => ({ default: { template: '<div />' } }));
+vi.mock('../pages/Channels.vue', () => ({ default: { template: '<div />' } }));
+vi.mock('../pages/Performance.vue', () => ({
+  default: { template: '<div />' },
+}));
+vi.mock('../pages/Traces.vue', () => ({ default: { template: '<div />' } }));
 vi.mock('dashboard/composables', () => ({ useAlert: vi.fn() }));
 
 // A page with an edit still waiting: it answers the publish with whether its save worked.
@@ -35,15 +57,18 @@ const mountLayout = async page => {
       needs: [
         {
           kind: 'unpublished',
-          title: "Behavior changes aren't live yet",
+          title: "Changes aren't live yet",
           detail: '',
-          link: 'behavior',
+          link: 'train',
         },
       ],
     },
   });
-  aiAgentAPI.publishBehavior.mockReset();
-  aiAgentAPI.publishBehavior.mockResolvedValue({ data: {} });
+  aiAgentAPI.train.mockResolvedValue({ data: { unpublished: ['guidance'] } });
+  aiAgentAPI.publishTrain.mockReset();
+  aiAgentAPI.publishTrain.mockResolvedValue({
+    data: { published: ['guidance'], unpublished: [] },
+  });
   const router = createRouter({
     history: createMemoryHistory(),
     routes: [
@@ -52,8 +77,12 @@ const mountLayout = async page => {
         component: AgentLayout,
         children: [
           ['', 'ai_agent_overview'],
-          ['knowledge', 'ai_agent_knowledge'],
-          ['behavior', 'ai_agent_behavior'],
+          ['content', 'ai_agent_content'],
+          ['data', 'ai_agent_data'],
+          ['guidance', 'ai_agent_guidance'],
+          ['attributes', 'ai_agent_attributes'],
+          ['escalation', 'ai_agent_escalation'],
+          ['procedures', 'ai_agent_procedures'],
           ['tests', 'ai_agent_tests'],
           ['channels', 'ai_agent_channels'],
           ['performance', 'ai_agent_performance'],
@@ -61,7 +90,7 @@ const mountLayout = async page => {
       },
     ],
   });
-  router.push('/ai-agent/behavior');
+  router.push('/ai-agent/guidance');
   await router.isReady();
   const wrapper = mount(
     { template: '<router-view />' },
@@ -77,17 +106,42 @@ const mountLayout = async page => {
 };
 
 describe('AgentLayout publishing', () => {
+  it('names the unpublished sections in the bar', async () => {
+    const wrapper = await mountLayout(pageWhoseSave(true));
+    expect(wrapper.findComponent(PublishBar).text()).toContain(
+      "Changes in Guidance aren't live yet."
+    );
+  });
+
   it('publishes after the page has saved its waiting edits', async () => {
     const wrapper = await mountLayout(pageWhoseSave(true));
     wrapper.findComponent(PublishBar).vm.$emit('publish');
     await flushPromises();
-    expect(aiAgentAPI.publishBehavior).toHaveBeenCalledTimes(1);
+    expect(aiAgentAPI.publishTrain).toHaveBeenCalledTimes(1);
   });
 
   it('does not publish when the waiting edits failed to save', async () => {
     const wrapper = await mountLayout(pageWhoseSave(false));
     wrapper.findComponent(PublishBar).vm.$emit('publish');
     await flushPromises();
-    expect(aiAgentAPI.publishBehavior).not.toHaveBeenCalled();
+    expect(aiAgentAPI.publishTrain).not.toHaveBeenCalled();
+  });
+});
+
+describe('AI Agent routes', () => {
+  const makeRouter = () =>
+    createRouter({ history: createMemoryHistory(), routes });
+
+  it('redirects /ai-agent/behavior to guidance', async () => {
+    const router = makeRouter();
+    await router.push('/app/accounts/1/ai-agent/behavior');
+    expect(router.currentRoute.value.name).toBe('ai_agent_guidance');
+  });
+
+  it('redirects /ai-agent/knowledge to content and keeps the query', async () => {
+    const router = makeRouter();
+    await router.push('/app/accounts/1/ai-agent/knowledge?source=3');
+    expect(router.currentRoute.value.name).toBe('ai_agent_content');
+    expect(router.currentRoute.value.query).toEqual({ source: '3' });
   });
 });

@@ -1,8 +1,12 @@
 import { frontendURL } from '../../../helper/URLHelper';
 import AgentLayout from './AgentLayout.vue';
 import Overview from './pages/Overview.vue';
-import Knowledge from './pages/Knowledge.vue';
-import Behavior from './pages/Behavior.vue';
+import Content from './pages/Content.vue';
+import Data from './pages/Data.vue';
+import Guidance from './pages/Guidance.vue';
+import Attributes from './pages/Attributes.vue';
+import Escalation from './pages/Escalation.vue';
+import Procedures from './pages/Procedures.vue';
 import Tests from './pages/Tests.vue';
 import Channels from './pages/Channels.vue';
 import Performance from './pages/Performance.vue';
@@ -22,16 +26,30 @@ export const routes = [
         component: Overview,
         meta,
       },
+      { path: 'content', name: 'ai_agent_content', component: Content, meta },
+      { path: 'data', name: 'ai_agent_data', component: Data, meta },
       {
-        path: 'knowledge',
-        name: 'ai_agent_knowledge',
-        component: Knowledge,
+        path: 'guidance',
+        name: 'ai_agent_guidance',
+        component: Guidance,
         meta,
       },
       {
-        path: 'behavior',
-        name: 'ai_agent_behavior',
-        component: Behavior,
+        path: 'attributes',
+        name: 'ai_agent_attributes',
+        component: Attributes,
+        meta,
+      },
+      {
+        path: 'escalation',
+        name: 'ai_agent_escalation',
+        component: Escalation,
+        meta,
+      },
+      {
+        path: 'procedures',
+        name: 'ai_agent_procedures',
+        component: Procedures,
         meta,
       },
       { path: 'tests', name: 'ai_agent_tests', component: Tests, meta },
@@ -48,6 +66,15 @@ export const routes = [
         meta,
       },
       { path: 'traces', name: 'ai_agent_traces', component: Traces, meta },
+      // The old pages moved; bookmarks and links keep working.
+      {
+        path: 'knowledge',
+        redirect: to => ({ name: 'ai_agent_content', query: to.query }),
+      },
+      {
+        path: 'behavior',
+        redirect: to => ({ name: 'ai_agent_guidance', query: to.query }),
+      },
     ],
   },
 ];

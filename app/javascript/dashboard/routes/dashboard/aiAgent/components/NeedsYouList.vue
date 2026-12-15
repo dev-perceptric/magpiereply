@@ -9,9 +9,9 @@ defineProps({
 const { t } = useI18n();
 
 const ROUTES = {
-  knowledge: 'ai_agent_knowledge',
+  knowledge: 'ai_agent_content',
   tests: 'ai_agent_tests',
-  behavior: 'ai_agent_behavior',
+  train: 'ai_agent_guidance',
 };
 const ICONS = {
   source_failed: 'i-lucide-file-warning text-n-ruby-11',
