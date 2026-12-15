@@ -5,31 +5,61 @@ import AgentNav from '../components/AgentNav.vue';
 
 withFullI18n();
 
-const mountNav = badges =>
+const mountNav = (badges, unpublishedSections = []) =>
   mount(AgentNav, {
-    props: { badges },
+    props: { badges, unpublishedSections },
     global: { stubs: { RouterLink: RouterLinkStub } },
   });
 
 describe('AgentNav', () => {
-  it('links to the six AI Agent pages in order', () => {
+  it('links to every AI Agent page in order', () => {
     const links = mountNav({}).findAllComponents(RouterLinkStub);
-    expect(links.map(link => link.text())).toEqual([
-      'Overview',
-      'Knowledge',
-      'Behavior',
-      'Tests',
-      'Channels',
-      'Performance',
-    ]);
     expect(links.map(link => link.props('to').name)).toEqual([
       'ai_agent_overview',
-      'ai_agent_knowledge',
-      'ai_agent_behavior',
+      'ai_agent_content',
+      'ai_agent_data',
+      'ai_agent_guidance',
+      'ai_agent_attributes',
+      'ai_agent_escalation',
+      'ai_agent_procedures',
       'ai_agent_tests',
       'ai_agent_channels',
       'ai_agent_performance',
     ]);
+  });
+
+  it('shows the Train group with six links in order', () => {
+    const wrapper = mountNav({});
+    const headings = wrapper.findAll('h3').map(heading => heading.text());
+    expect(headings).toEqual(['Train', 'Test', 'Deploy', 'Analyze']);
+    const trainLinks = wrapper
+      .findAll('ul')[1]
+      .findAllComponents(RouterLinkStub);
+    expect(trainLinks.map(link => link.text())).toEqual([
+      'Content',
+      'Data',
+      'Guidance',
+      'Attributes',
+      'Escalation',
+      'Procedures',
+    ]);
+  });
+
+  it('hides the group headings below the lg breakpoint', () => {
+    const heading = mountNav({}).find('h3');
+    expect(heading.classes()).toEqual(
+      expect.arrayContaining(['hidden', 'lg:block'])
+    );
+  });
+
+  it('marks unpublished Train pages', () => {
+    const wrapper = mountNav({}, ['guidance']);
+    const links = wrapper.findAllComponents(RouterLinkStub);
+    const byName = name => links.find(link => link.props('to').name === name);
+    expect(byName('ai_agent_guidance').attributes('aria-label')).toContain(
+      'Not published'
+    );
+    expect(byName('ai_agent_data').attributes('aria-label')).toBeUndefined();
   });
 
   it('names what a badge counts', () => {
@@ -49,8 +79,12 @@ describe('AgentNav', () => {
     const page = { template: '<div />' };
     const names = [
       ['', 'ai_agent_overview'],
-      ['knowledge', 'ai_agent_knowledge'],
-      ['behavior', 'ai_agent_behavior'],
+      ['content', 'ai_agent_content'],
+      ['data', 'ai_agent_data'],
+      ['guidance', 'ai_agent_guidance'],
+      ['attributes', 'ai_agent_attributes'],
+      ['escalation', 'ai_agent_escalation'],
+      ['procedures', 'ai_agent_procedures'],
       ['tests', 'ai_agent_tests'],
       ['channels', 'ai_agent_channels'],
       ['performance', 'ai_agent_performance'],

@@ -2,6 +2,7 @@ import { Hono } from 'hono';
 import type { Db } from './db.js';
 import { decrypt, hashHookId, verifyWebhookSignature } from './crypto.js';
 import { findTeamByHookHash, isInboxEnabled, saveEvent } from './repo.js';
+import { answerGap } from './content.js';
 import { markPersonReplied, markReopened, markResolved } from './trust.js';
 import { finishConnect, PROVIDERS, type AppsDeps, type Provider } from './apps.js';
 import { listTools } from './mcp.js';
@@ -13,6 +14,7 @@ import { createInternalRoutes, type InternalDeps } from './internal.js';
 interface MessageEvent {
   event?: string;
   id?: number;
+  content?: string;
   message_type?: string;
   private?: boolean;
   sender?: { type?: string };
@@ -61,6 +63,7 @@ async function recordOutcome(db: Db, teamId: number, event: MessageEvent): Promi
   const byPerson = event.message_type === 'outgoing' && event.private !== true && event.sender?.type === 'user';
   if (event.event === 'message_created' && byPerson && typeof event.conversation?.id === 'number') {
     await markPersonReplied(db, teamId, event.conversation.id);
+    if (typeof event.content === 'string' && event.content.trim()) await answerGap(db, teamId, event.conversation.id, event.content);
     return true;
   }
   return false;

@@ -68,6 +68,7 @@ export function internalApp(db: Db, extra: Partial<InternalDeps> = {}) {
       enqueueRead: async () => undefined,
       enqueueSync: async () => undefined,
       enqueueReplay: async () => undefined,
+      enqueueQuestions: async () => undefined,
       ...extra,
     },
   });

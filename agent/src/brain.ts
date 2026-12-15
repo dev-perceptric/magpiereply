@@ -1,8 +1,9 @@
 // The client for the brain (brain/ in this repo): one reply from the Magpie engine.
+import type { BrainTrain } from './train/for-brain.js';
 
 export interface BrainTurnRequest {
   team_id: string;
-  customer: { id: string; name: string; email: string | null; verified: boolean };
+  customer: { id: string; name: string; email: string | null; verified: boolean; facts?: Array<{ label: string; value: string }> };
   // The conversation so far, oldest first, ending with the customer's newest message(s).
   history: Array<{ role: 'customer' | 'agent'; content: string }>;
   // The team's connected apps for this turn: the MCP server and a fresh key for each.
@@ -10,8 +11,8 @@ export interface BrainTurnRequest {
   // Whether Magpie may offer an email verification code (the app can send email), and how the last one went.
   can_verify_email?: boolean;
   verification?: 'passed' | 'failed' | null;
-  // The team's published behavior (or the draft, in a preview).
-  behavior?: { name: string; tone: 'warm' | 'neutral' | 'formal'; instructions: string; handoff_rules: string[] };
+  // The team's published Train settings (or the draft, in a preview).
+  train?: BrainTrain;
   // A try-out from the AI Agent tab: the brain only describes what it would do.
   preview?: boolean;
 }
@@ -51,7 +52,9 @@ export interface BrainTurnResult {
   // In a preview, a tool that would have changed something says so, with what it would have done.
   tools: Array<{ name: string; arguments: Record<string, unknown>; preview?: boolean; would?: Record<string, unknown> }>;
   proposals: BrainProposal[];
-  handoff: { team: string; reason: string } | null;
+  handoff: { team: string | null; reason: string } | null;
+  // The procedure Magpie followed for this reply, if any.
+  procedure?: { id: string; title: string } | null;
   seconds: number;
   cost_usd: string | null;
   tokens: { input_tokens?: number; cached_input_tokens?: number; output_tokens?: number };
@@ -70,10 +73,23 @@ export interface BrainGrade {
   cost_usd: string;
 }
 
+export interface BrainDetectRequest {
+  history: BrainTurnRequest['history'];
+  attributes: Array<{ key: string; name: string; description: string; values: Array<{ name: string; description: string }> }>;
+  spam_guidance: string[];
+}
+
+export interface BrainDetectResult {
+  values: Record<string, string>;
+  cost_usd: string;
+}
+
 export interface BrainClient {
   runTurn(request: BrainTurnRequest): Promise<BrainTurnResult>;
   // Replay tests: Magpie's reply now against the one a teammate sent.
   grade(request: { history: BrainTurnRequest['history']; candidate: string; reference: string }): Promise<BrainGrade>;
+  // One small call: the value of each of the team's attributes for this conversation.
+  detect(request: BrainDetectRequest): Promise<BrainDetectResult>;
   // Replaces everything the brain knows for this team.
   putKnowledge(teamId: string, articles: BrainArticle[]): Promise<{ articles: number; pieces: number }>;
 }
@@ -89,6 +105,9 @@ export class BrainError extends Error {
 
 // A reply with tool calls takes a few seconds; anything past a minute is treated as a failure and retried.
 const BRAIN_TIMEOUT_MS = 60_000;
+
+// Detection is a small call that runs before the answer, so a hung one must not hold the customer up.
+export const DETECT_TIMEOUT_MS = 15_000;
 
 export function createBrainClient(baseUrl: string, apiKey: string): BrainClient {
   return {
@@ -115,6 +134,18 @@ export function createBrainClient(baseUrl: string, apiKey: string): BrainClient 
         throw new BrainError(`brain grade failed with ${response.status}`, response.status);
       }
       return (await response.json()) as BrainGrade;
+    },
+    async detect(request) {
+      const response = await fetch(new URL('/magpie/detect', baseUrl), {
+        method: 'POST',
+        headers: { authorization: `Bearer ${apiKey}`, 'content-type': 'application/json' },
+        body: JSON.stringify(request),
+        signal: AbortSignal.timeout(DETECT_TIMEOUT_MS),
+      });
+      if (!response.ok) {
+        throw new BrainError(`brain detect failed with ${response.status}`, response.status);
+      }
+      return (await response.json()) as BrainDetectResult;
     },
     async putKnowledge(teamId, articles) {
       const response = await fetch(new URL(`/magpie/knowledge/${encodeURIComponent(teamId)}`, baseUrl), {

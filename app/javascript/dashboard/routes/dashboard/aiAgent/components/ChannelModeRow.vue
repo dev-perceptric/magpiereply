@@ -1,16 +1,29 @@
 <script setup>
+import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
+import Select from 'dashboard/components-next/select/Select.vue';
+import WidgetInstall from './WidgetInstall.vue';
 
-defineProps({
+const props = defineProps({
   inbox: { type: Object, required: true },
   mode: { type: String, required: true },
+  audience: { type: String, default: 'everyone' },
   error: { type: String, default: '' },
   isSaving: { type: Boolean, default: false },
 });
 
-const emit = defineEmits(['change']);
+const emit = defineEmits(['change', 'changeAudience']);
 const { t } = useI18n();
 const MODES = ['off', 'draft', 'auto'];
+const AUDIENCES = ['everyone', 'signed_in', 'visitors'];
+
+const audienceOptions = AUDIENCES.map(value => ({
+  value,
+  label: t(`AI_AGENT.CHANNELS.AUDIENCES.${value.toUpperCase()}`),
+}));
+const isWebsite = computed(
+  () => props.inbox.channel_type === 'Channel::WebWidget'
+);
 </script>
 
 <template>
@@ -47,7 +60,31 @@ const MODES = ['off', 'draft', 'auto'];
           {{ t(`AI_AGENT.CHANNELS.MODES.${option.toUpperCase()}`) }}
         </button>
       </div>
+      <Select
+        :model-value="audience"
+        :options="audienceOptions"
+        :disabled="mode === 'off' || isSaving"
+        :aria-label="
+          t('AI_AGENT.CHANNELS.AUDIENCE_LABEL', { inbox: inbox.name })
+        "
+        @update:model-value="
+          value => value !== audience && emit('changeAudience', value)
+        "
+      />
     </div>
+    <p
+      v-if="isWebsite && audience === 'signed_in'"
+      class="text-body-main text-n-slate-11"
+    >
+      {{ t('AI_AGENT.CHANNELS.SIGNED_IN_HELP') }}
+      <router-link
+        :to="{ name: 'settings_inbox_show', params: { inboxId: inbox.id } }"
+        class="text-n-blue-11"
+      >
+        {{ t('AI_AGENT.CHANNELS.INBOX_SETTINGS') }}
+      </router-link>
+    </p>
+    <WidgetInstall v-if="isWebsite" :inbox="inbox" />
     <p v-if="error" role="alert" class="text-body-main text-n-ruby-11">
       {{ error }}
     </p>

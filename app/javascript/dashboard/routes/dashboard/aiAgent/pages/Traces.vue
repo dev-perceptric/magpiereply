@@ -30,7 +30,7 @@ const openRunId = ref(null);
 const steps = ref([]);
 
 const errorMessage = error =>
-  error?.response?.data?.error || t('AI_AGENT_SETTINGS.KNOWLEDGE.ERROR');
+  error?.response?.data?.error || t('AI_AGENT.GENERIC_ERROR');
 
 const loadPage = async before => {
   const { data } = await aiAgentAPI.runs(before);

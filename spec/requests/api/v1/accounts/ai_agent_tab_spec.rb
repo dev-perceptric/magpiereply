@@ -10,7 +10,6 @@ RSpec.describe 'AI Agent tab API', type: :request do
   let(:json) { { 'Content-Type' => 'application/json' } }
   let(:base) { "/api/v1/accounts/#{account.id}/ai_agent" }
   let(:internal) { "#{agent_url}/internal/accounts/#{account.id}" }
-  let(:behavior) { { name: 'Pip', tone: 'warm', instructions: 'Say we.', handoff_rules: ['a lawyer is mentioned'], updated_at: nil } }
 
   def call(method, path, user: admin, params: nil)
     with_modified_env(**env) do
@@ -19,7 +18,7 @@ RSpec.describe 'AI Agent tab API', type: :request do
   end
 
   describe 'for someone who is not an administrator' do
-    [[:get, '/behavior'], [:put, '/behavior'], [:post, '/behavior/publish'], [:post, '/preview'], [:get, '/overview']].each do |method, path|
+    [[:post, '/preview'], [:get, '/overview']].each do |method, path|
       it "refuses #{method.upcase} #{path}" do
         call(method, path, user: agent_user)
         expect(response).to have_http_status(:unauthorized)
@@ -29,46 +28,6 @@ RSpec.describe 'AI Agent tab API', type: :request do
     it 'refuses a channel mode change' do
       call(:put, "/inboxes/#{inbox.id}", user: agent_user, params: { mode: 'draft' })
       expect(response).to have_http_status(:unauthorized)
-    end
-  end
-
-  describe 'behavior' do
-    it 'passes the draft and live copies through' do
-      body = { draft: behavior, live: behavior, unpublished: false }
-      stub_request(:get, "#{internal}/behavior").to_return(status: 200, headers: json, body: body.to_json)
-      call(:get, '/behavior')
-      expect(response.parsed_body).to eq(body.deep_stringify_keys)
-    end
-
-    it 'saves the draft with only the known fields' do
-      stub = stub_request(:put, "#{internal}/behavior").with(body: behavior.to_json)
-                                                       .to_return(status: 200, headers: json, body: { unpublished: true }.to_json)
-      call(:put, '/behavior', params: behavior.merge(extra: 'dropped'))
-      expect(stub).to have_been_requested
-      expect(response).to have_http_status(:ok)
-    end
-
-    it "shows the agent's 422 reason" do
-      stub_request(:put, "#{internal}/behavior")
-        .to_return(status: 422, headers: json, body: { error: 'Instructions can be at most 4,000 characters.' }.to_json)
-      call(:put, '/behavior', params: behavior)
-      expect(response).to have_http_status(:unprocessable_entity)
-      expect(response.parsed_body['error']).to eq('Instructions can be at most 4,000 characters.')
-    end
-
-    it 'answers 409 when someone else saved first' do
-      stub_request(:put, "#{internal}/behavior")
-        .to_return(status: 409, headers: json, body: { error: 'Someone else changed this. Reload to see their changes.' }.to_json)
-      call(:put, '/behavior', params: behavior)
-      expect(response).to have_http_status(:conflict)
-      expect(response.parsed_body['error']).to eq('Someone else changed this. Reload to see their changes.')
-    end
-
-    it 'publishes' do
-      stub = stub_request(:post, "#{internal}/behavior/publish").to_return(status: 200, headers: json, body: { unpublished: false }.to_json)
-      call(:post, '/behavior/publish')
-      expect(stub).to have_been_requested
-      expect(response.parsed_body).to eq('unpublished' => false)
     end
   end
 
@@ -121,6 +80,31 @@ RSpec.describe 'AI Agent tab API', type: :request do
       end
     end
 
+    it 'sends only the audience when only the audience changes' do
+      answer = { inbox_id: inbox.id, audience: 'signed_in' }
+      stub = stub_request(:put, "#{internal}/inboxes/#{inbox.id}").with(body: { audience: 'signed_in' }.to_json)
+                                                                  .to_return(status: 200, body: answer.to_json, headers: json)
+      call(:put, "/inboxes/#{inbox.id}", params: { audience: 'signed_in' })
+      expect(stub).to have_been_requested
+      expect(connect).not_to have_been_requested
+      expect(inbox.reload.agent_bot).to be_nil
+    end
+
+    it 'sends the audience along with a mode' do
+      bot
+      stub = stub_request(:put, "#{internal}/inboxes/#{inbox.id}").with(body: { mode: 'draft', audience: 'visitors' }.to_json)
+                                                                  .to_return(status: 200, body: { inbox_id: inbox.id }.to_json, headers: json)
+      call(:put, "/inboxes/#{inbox.id}", params: { mode: 'draft', audience: 'visitors' })
+      expect(stub).to have_been_requested
+      expect(inbox.reload.agent_bot).to eq(bot)
+    end
+
+    it 'answers 422 when neither a mode nor an audience is sent' do
+      call(:put, "/inboxes/#{inbox.id}", params: {})
+      expect(response).to have_http_status(:unprocessable_entity)
+      expect(response.parsed_body['error']).to eq('Send a mode or an audience.')
+    end
+
     it "answers 404 for another account's inbox" do
       other = create(:inbox)
       call(:put, "/inboxes/#{other.id}", params: { mode: 'draft' })
@@ -143,11 +127,24 @@ RSpec.describe 'AI Agent tab API', type: :request do
 
     it 'passes the conversation through and returns the reply' do
       answer = { reply: 'Hi', steps: [{ label: 'Looked up recent charges' }], sources: [], handoff: false }
-      stub = stub_request(:post, "#{internal}/preview").with(body: preview.to_json)
+      stub = stub_request(:post, "#{internal}/preview").with(body: preview.merge(contact_id: nil).to_json)
                                                        .to_return(status: 200, headers: json, body: answer.to_json)
       call(:post, '/preview', params: preview)
       expect(stub).to have_been_requested
       expect(response.parsed_body).to eq(answer.deep_stringify_keys)
+    end
+
+    it 'sends the contact when it belongs to the account' do
+      contact = create(:contact, account: account)
+      stub = stub_request(:post, "#{internal}/preview").with(body: preview.merge(contact_id: contact.id).to_json)
+                                                       .to_return(status: 200, headers: json, body: { reply: 'Hi' }.to_json)
+      call(:post, '/preview', params: preview.merge(contact_id: contact.id))
+      expect(stub).to have_been_requested
+    end
+
+    it 'refuses a contact from another account in a preview' do
+      call(:post, '/preview', params: preview.merge(contact_id: create(:contact).id))
+      expect(response).to have_http_status(:not_found)
     end
 
     it 'answers 429 over the hourly limit' do

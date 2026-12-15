@@ -2,6 +2,7 @@
 import { inject } from 'vue';
 import { useI18n } from 'vue-i18n';
 import ReplayTests from '../components/ReplayTests.vue';
+import QuestionTests from '../components/QuestionTests.vue';
 
 const { t } = useI18n();
 const { reloadNeeds } = inject('aiAgent');
@@ -26,5 +27,6 @@ const { reloadNeeds } = inject('aiAgent');
       </router-link>
     </header>
     <ReplayTests @finished="reloadNeeds" />
+    <QuestionTests @finished="reloadNeeds" />
   </div>
 </template>

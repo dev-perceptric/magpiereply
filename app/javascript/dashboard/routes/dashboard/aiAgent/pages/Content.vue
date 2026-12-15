@@ -1,0 +1,272 @@
+<script setup>
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
+import { useI18n } from 'vue-i18n';
+import { useAlert } from 'dashboard/composables';
+import aiAgentAPI from 'dashboard/api/aiAgent';
+import Dialog from 'dashboard/components-next/dialog/Dialog.vue';
+import Icon from 'dashboard/components-next/icon/Icon.vue';
+import Input from 'dashboard/components-next/input/Input.vue';
+import Recommendations from '../components/Recommendations.vue';
+import SnippetEditor from '../components/SnippetEditor.vue';
+import SourcesTable from '../components/SourcesTable.vue';
+import { MAX_SNIPPET_TITLE } from '../constants/limits';
+
+const POLL_MS = 5000;
+const FILE_TYPES = '.pdf,.docx,.pptx,.xlsx,.html,.htm,.md,.txt';
+
+const { t } = useI18n();
+
+const sources = ref([]);
+const portals = ref([]);
+const gaps = ref([]);
+let timer = null;
+
+const errorMessage = error =>
+  error?.response?.data?.error || t('AI_AGENT.CONTENT.ERROR');
+
+const stopPolling = () => {
+  clearTimeout(timer);
+  timer = null;
+};
+
+const loadSources = async () => {
+  stopPolling();
+  try {
+    const { data } = await aiAgentAPI.sources();
+    sources.value = data.sources;
+    portals.value = data.portals ?? [];
+  } catch (error) {
+    useAlert(errorMessage(error));
+    return;
+  }
+  if (sources.value.some(source => source.status === 'reading')) {
+    timer = setTimeout(loadSources, POLL_MS);
+  }
+};
+
+const loadGaps = async () => {
+  try {
+    const { data } = await aiAgentAPI.gaps();
+    gaps.value = data.gaps;
+  } catch (error) {
+    useAlert(errorMessage(error));
+  }
+};
+
+// Runs an API call, reports a failure, and says whether it worked.
+const attempt = async call => {
+  try {
+    await call();
+    return true;
+  } catch (error) {
+    useAlert(errorMessage(error));
+    return false;
+  }
+};
+
+// Website
+const websiteDialog = ref(null);
+const websiteUrl = ref('');
+const isAddingWebsite = ref(false);
+const openWebsiteDialog = () => {
+  websiteUrl.value = '';
+  websiteDialog.value?.open();
+};
+const addWebsite = async () => {
+  if (!websiteUrl.value.trim()) return;
+  isAddingWebsite.value = true;
+  const added = await attempt(() =>
+    aiAgentAPI.addWebsite(websiteUrl.value.trim())
+  );
+  isAddingWebsite.value = false;
+  if (!added) return;
+  websiteDialog.value?.close();
+  await loadSources();
+};
+
+// File
+const fileInputRef = ref(null);
+const openFileDialog = () => fileInputRef.value?.click();
+const uploadFile = async event => {
+  const [file] = event.target.files || [];
+  event.target.value = '';
+  if (!file) return;
+  if (await attempt(() => aiAgentAPI.addFile(file))) await loadSources();
+};
+
+// Snippet: `editing` is { source, title, body, gapId } while the editor is open.
+const editing = ref(null);
+const snippetError = ref('');
+const isSavingSnippet = ref(false);
+const openSnippetEditor = form => {
+  snippetError.value = '';
+  editing.value = { source: null, title: '', body: '', gapId: null, ...form };
+};
+const addFromGap = gap =>
+  openSnippetEditor({
+    title: gap.question.slice(0, MAX_SNIPPET_TITLE),
+    body: gap.answer ?? '',
+    gapId: gap.id,
+  });
+const editSnippet = source =>
+  openSnippetEditor({
+    source,
+    title: source.title || source.name,
+    body: source.body ?? '',
+  });
+
+const saveSnippet = async ({ title, body }) => {
+  const { source, gapId } = editing.value;
+  isSavingSnippet.value = true;
+  snippetError.value = '';
+  try {
+    if (source) await aiAgentAPI.updateSnippet(source.id, { title, body });
+    else await aiAgentAPI.addSnippet({ title, body, gapId });
+  } catch (error) {
+    snippetError.value = errorMessage(error);
+    return;
+  } finally {
+    isSavingSnippet.value = false;
+  }
+  editing.value = null;
+  await Promise.all([loadSources(), gapId ? loadGaps() : null]);
+};
+
+const dismissGap = async gap => {
+  if (!(await attempt(() => aiAgentAPI.dismissGap(gap.id)))) return;
+  gaps.value = gaps.value.filter(item => item.id !== gap.id);
+};
+
+// Table actions
+const toggleUse = async (record, kind, use) => {
+  const isPortal = kind === 'portal';
+  const list = isPortal ? portals : sources;
+  const same = item =>
+    isPortal ? item.slug === record.slug : item.id === record.id;
+  const mark = value => {
+    list.value = list.value.map(item =>
+      same(item) ? { ...item, use_for_magpie: value } : item
+    );
+  };
+  const previous = record.use_for_magpie;
+  mark(use);
+  const saved = await attempt(() =>
+    isPortal
+      ? aiAgentAPI.setPortalUse(record.slug, use)
+      : aiAgentAPI.setSourceUse(record.id, use)
+  );
+  if (!saved) mark(previous);
+};
+const readAgain = async source => {
+  if (await attempt(() => aiAgentAPI.readSource(source.id)))
+    await loadSources();
+};
+const remove = async source => {
+  if (await attempt(() => aiAgentAPI.removeSource(source.id)))
+    await loadSources();
+};
+
+const addCards = computed(() => [
+  { key: 'WEBSITE', icon: 'i-lucide-globe', onClick: openWebsiteDialog },
+  { key: 'FILE', icon: 'i-lucide-file-up', onClick: openFileDialog },
+  {
+    key: 'SNIPPET',
+    icon: 'i-lucide-text-quote',
+    onClick: () => openSnippetEditor({}),
+  },
+]);
+
+onMounted(() => {
+  loadSources();
+  loadGaps();
+});
+onBeforeUnmount(stopPolling);
+</script>
+
+<template>
+  <div class="flex flex-col gap-8 max-w-4xl">
+    <header class="flex flex-col gap-1">
+      <h1 class="text-heading-1 text-n-slate-12">
+        {{ t('AI_AGENT.CONTENT.TITLE') }}
+      </h1>
+      <p class="text-body-para text-n-slate-11">
+        {{ t('AI_AGENT.CONTENT.DESCRIPTION') }}
+      </p>
+    </header>
+
+    <section class="flex flex-col gap-3">
+      <h2 class="text-heading-2 text-n-slate-12">
+        {{ t('AI_AGENT.CONTENT.ADD.TITLE') }}
+      </h2>
+      <input
+        ref="fileInputRef"
+        type="file"
+        :accept="FILE_TYPES"
+        class="hidden"
+        @change="uploadFile"
+      />
+      <div class="grid grid-cols-1 gap-3 md:grid-cols-3">
+        <button
+          v-for="card in addCards"
+          :key="card.key"
+          type="button"
+          class="flex flex-col items-start gap-2 p-4 text-start rounded-xl outline outline-1 outline-n-weak bg-n-solid-1 hover:bg-n-alpha-1 transition-colors"
+          @click="card.onClick"
+        >
+          <Icon :icon="card.icon" class="size-5 text-n-slate-11" />
+          <span class="text-body-main font-medium text-n-slate-12">
+            {{ t(`AI_AGENT.CONTENT.ADD.${card.key}.TITLE`) }}
+          </span>
+          <span class="text-body-main text-n-slate-11">
+            {{ t(`AI_AGENT.CONTENT.ADD.${card.key}.BODY`) }}
+          </span>
+        </button>
+      </div>
+    </section>
+
+    <Recommendations
+      v-if="gaps.length"
+      :gaps="gaps"
+      @add="addFromGap"
+      @dismiss="dismissGap"
+    />
+
+    <SourcesTable
+      :sources="sources"
+      :portals="portals"
+      @toggle="toggleUse"
+      @read="readAgain"
+      @edit="editSnippet"
+      @delete="remove"
+    />
+
+    <Dialog
+      ref="websiteDialog"
+      :title="t('AI_AGENT.CONTENT.WEBSITE_DIALOG.TITLE')"
+      :description="t('AI_AGENT.CONTENT.WEBSITE_DIALOG.HINT')"
+      :confirm-button-label="t('AI_AGENT.CONTENT.WEBSITE_DIALOG.ADD')"
+      :disable-confirm-button="!websiteUrl.trim()"
+      :is-loading="isAddingWebsite"
+      @confirm="addWebsite"
+    >
+      <Input
+        v-model="websiteUrl"
+        type="url"
+        :aria-label="t('AI_AGENT.CONTENT.ADD.WEBSITE.TITLE')"
+        :placeholder="t('AI_AGENT.CONTENT.WEBSITE_DIALOG.PLACEHOLDER')"
+      />
+    </Dialog>
+
+    <SnippetEditor
+      v-if="editing"
+      :key="editing.source?.id ?? editing.gapId ?? 'new'"
+      :initial-title="editing.title"
+      :initial-body="editing.body"
+      :is-edit="!!editing.source"
+      :error="snippetError"
+      :is-saving="isSavingSnippet"
+      @save="saveSnippet"
+      @close="editing = null"
+    />
+  </div>
+</template>

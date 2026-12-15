@@ -1,7 +1,7 @@
 /* global axios */
 import ApiClient from './ApiClient';
 
-// The AI Agent tab: Magpie's knowledge, behavior, tests, channels and how it's doing.
+// The AI Agent tab: Magpie's training, tests, channels and how it's doing.
 class AiAgentAPI extends ApiClient {
   constructor() {
     super('ai_agent', { accountScoped: true });
@@ -41,6 +41,22 @@ class AiAgentAPI extends ApiClient {
     return axios.get(`${this.url}/tests/${id}`);
   }
 
+  questions() {
+    return axios.get(`${this.url}/questions`);
+  }
+
+  addQuestion({ question, expected }) {
+    return axios.post(`${this.url}/questions`, { question, expected });
+  }
+
+  removeQuestion(id) {
+    return axios.delete(`${this.url}/questions/${id}`);
+  }
+
+  runQuestions() {
+    return axios.post(`${this.url}/questions/run`);
+  }
+
   apps() {
     return axios.get(`${this.url}/apps`);
   }
@@ -77,34 +93,73 @@ class AiAgentAPI extends ApiClient {
     return axios.delete(`${this.url}/sources/${id}`);
   }
 
-  behavior() {
-    return axios.get(`${this.url}/behavior`);
+  addSnippet({ title, body, gapId }) {
+    return axios.post(`${this.url}/snippets`, {
+      title,
+      body,
+      ...(gapId ? { gap_id: gapId } : {}),
+    });
+  }
+
+  updateSnippet(id, { title, body }) {
+    return axios.put(`${this.url}/snippets/${id}`, { title, body });
+  }
+
+  setSourceUse(id, use) {
+    return axios.patch(`${this.url}/sources/${id}`, { use_for_magpie: use });
+  }
+
+  setPortalUse(slug, use) {
+    return axios.put(`${this.url}/portals/${slug}`, { use_for_magpie: use });
+  }
+
+  gaps() {
+    return axios.get(`${this.url}/gaps`);
+  }
+
+  dismissGap(id) {
+    return axios.post(`${this.url}/gaps/${id}/dismiss`);
+  }
+
+  train() {
+    return axios.get(`${this.url}/train`);
+  }
+
+  trainSection(section) {
+    return axios.get(`${this.url}/train/${section}`);
   }
 
   // updatedAt is the draft's updated_at as it was loaded, so a save never overwrites someone else's.
-  updateBehavior({ name, tone, instructions, handoffRules, updatedAt }) {
-    return axios.put(`${this.url}/behavior`, {
-      name,
-      tone,
-      instructions,
-      handoff_rules: handoffRules,
+  updateTrainSection(section, value, updatedAt) {
+    return axios.put(`${this.url}/train/${section}`, {
+      value,
       updated_at: updatedAt,
     });
   }
 
-  publishBehavior() {
-    return axios.post(`${this.url}/behavior/publish`);
+  // What Magpie reads about one contact, from the draft or the live customer data settings.
+  previewCustomer(contactId, useDraft) {
+    return axios.post(`${this.url}/train/customer_data/preview`, {
+      contact_id: contactId,
+      use_draft: useDraft,
+    });
   }
 
-  updateInboxMode(inboxId, mode) {
-    return axios.put(`${this.url}/inboxes/${inboxId}`, { mode });
+  publishTrain() {
+    return axios.post(`${this.url}/train/publish`);
   }
 
-  preview({ messages, customer, useDraft }) {
+  // Send only what changes: { mode }, { audience }, or both.
+  updateInbox(inboxId, { mode, audience }) {
+    return axios.put(`${this.url}/inboxes/${inboxId}`, { mode, audience });
+  }
+
+  preview({ messages, customer, useDraft, contactId }) {
     return axios.post(`${this.url}/preview`, {
       messages,
       customer,
       use_draft: useDraft,
+      contact_id: contactId,
     });
   }
 

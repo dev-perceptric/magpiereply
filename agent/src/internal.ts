@@ -1,35 +1,29 @@
+import type { AppClient } from './chatwoot.js';
 import { timingSafeEqual } from 'node:crypto';
 import { Hono } from 'hono';
 import { z } from 'zod';
-import { encrypt, hashHookId, newHookId } from './crypto.js';
+import { decrypt, encrypt, hashHookId, newHookId } from './crypto.js';
 import type { Db } from './db.js';
 import {
   findTeam,
   getAccountState,
+  inboxAudience,
   inboxMode,
   listInboxModes,
   setAccountSettings,
+  setInboxAudience,
   setInboxMode,
   setPanelKeyHash,
   upsertTeam,
 } from './repo.js';
 import { evalCases, listEvalRuns, startReplay } from './jobs/replay.js';
 import { autoGate, getFlag, listRuns, monthSpend, runSteps, setMonthlyCap, summaryFor } from './trust.js';
-import {
-  getBehavior,
-  MAX_HANDOFF_RULE,
-  MAX_HANDOFF_RULES,
-  MAX_INSTRUCTIONS,
-  MAX_NAME,
-  publishBehavior,
-  sameBehavior,
-  saveDraft,
-  type Behavior,
-} from './behavior.js';
 import { AppError, connectionsForTurn, disconnect, isProvider, listConnections, startConnect, type AppsDeps } from './apps.js';
 import type { BrainClient } from './brain.js';
+import { listPortals, snippetBodies } from './content.js';
+import { contentRoutes, portalJson, questionRoutes, sourceJson, trainRoutes } from './train/routes.js';
 import { overviewFor } from './overview.js';
-import { PREVIEW_LIMIT_MESSAGE, reservePreview, runPreview } from './preview.js';
+import { PREVIEW_LIMIT_MESSAGE, PreviewUnavailable, reservePreview, runPreview } from './preview.js';
 import {
   addFile,
   addWebsite,
@@ -56,10 +50,13 @@ export interface InternalDeps {
   enqueueRead: (sourceId: number) => Promise<void>;
   enqueueSync: (teamId: number) => Promise<void>;
   enqueueReplay: (evalRunId: number) => Promise<void>;
+  enqueueQuestions: (evalRunId: number) => Promise<void>;
   // The team's apps (Stripe, Linear, HubSpot, Shopify); left out where they aren't needed.
   apps?: Omit<AppsDeps, 'db' | 'encryptionKey'>;
   // For the AI Agent tab's try-outs; without it, previews answer 503.
   brain?: BrainClient;
+  // Reads from the app as the team's bot, for the "What Magpie sees" preview; without it, that preview answers 503.
+  appClientFor?: (botToken: string) => AppClient;
 }
 
 // What a file can be: the formats Docling reads, plus plain text and Markdown.
@@ -82,18 +79,6 @@ const WebsiteBody = z.object({
     .refine(value => URL.canParse(value) && ['http:', 'https:'].includes(new URL(value).protocol), 'must start with http or https'),
 });
 
-function sourceJson(source: KnowledgeSource) {
-  return {
-    id: source.id,
-    kind: source.kind,
-    name: source.kind === 'website' ? source.url : source.fileName,
-    status: source.status,
-    error: source.error,
-    pages: source.pages,
-    read_at: source.readAt,
-  };
-}
-
 const AccountId = z.coerce.number().int().positive();
 const ConnectBody = z.object({
   name: z.string().trim().min(1).max(200),
@@ -105,30 +90,6 @@ const SettingsBody = z.object({
   mode: z.enum(['off', 'draft', 'auto']),
   inbox_ids: z.array(z.number().int().positive()).max(500),
 });
-const BehaviorBody = z.object({
-  name: z.string().trim().min(1).max(MAX_NAME),
-  tone: z.enum(['warm', 'neutral', 'formal']),
-  instructions: z.string().max(MAX_INSTRUCTIONS, 'Instructions can be at most 4,000 characters.'),
-  handoff_rules: z.array(z.string().trim().min(1).max(MAX_HANDOFF_RULE)).max(MAX_HANDOFF_RULES),
-  updated_at: z.string().nullable(),
-});
-const STALE_MESSAGE = 'Someone else changed this. Reload to see their changes.';
-
-function behaviorJson(behavior: Behavior) {
-  return {
-    name: behavior.name,
-    tone: behavior.tone,
-    instructions: behavior.instructions,
-    handoff_rules: behavior.handoffRules,
-    updated_at: behavior.updatedAt,
-  };
-}
-
-async function behaviorPair(db: Db, teamId: number) {
-  const draft = await getBehavior(db, teamId, 'draft');
-  const live = await getBehavior(db, teamId, 'live');
-  return { draft: behaviorJson(draft), live: behaviorJson(live), unpublished: !sameBehavior(draft, live) };
-}
 
 const MAX_PREVIEW_MESSAGES = 20;
 const MAX_PREVIEW_MESSAGE = 4000;
@@ -139,9 +100,12 @@ const PreviewBody = z.object({
     .max(MAX_PREVIEW_MESSAGES),
   customer: z.object({ email: z.string().email().max(320).optional(), verified: z.boolean() }),
   use_draft: z.boolean(),
+  contact_id: z.number().int().positive().nullable().optional(),
 });
 
-const InboxModeBody = z.object({ mode: z.enum(['off', 'draft', 'auto']) });
+const InboxBody = z
+  .object({ mode: z.enum(['off', 'draft', 'auto']).optional(), audience: z.enum(['everyone', 'signed_in', 'visitors']).optional() })
+  .refine(body => body.mode !== undefined || body.audience !== undefined, { message: 'Pick a mode or an audience.' });
 
 async function accountJson(db: Db, state: { teamId: number; mode: string; inboxIds: number[] }) {
   const inboxes = await listInboxModes(db, state.teamId);
@@ -149,7 +113,7 @@ async function accountJson(db: Db, state: { teamId: number; mode: string; inboxI
     connected: true,
     mode: state.mode,
     inbox_ids: state.inboxIds,
-    inboxes: inboxes.map(inbox => ({ inbox_id: inbox.inboxId, mode: inbox.mode })),
+    inboxes: inboxes.map(inbox => ({ inbox_id: inbox.inboxId, mode: inbox.mode, audience: inbox.audience })),
   };
 }
 
@@ -221,61 +185,29 @@ export function createInternalRoutes(deps: InternalDeps): Hono {
   internal.put('/accounts/:accountId/inboxes/:inboxId', async c => {
     const accountId = AccountId.safeParse(c.req.param('accountId'));
     const inboxId = AccountId.safeParse(c.req.param('inboxId'));
-    const body = InboxModeBody.safeParse(await c.req.json().catch(() => null));
-    if (!accountId.success || !inboxId.success || !body.success) return c.json({ error: 'invalid request' }, 422);
+    const body = InboxBody.safeParse(await c.req.json().catch(() => null));
+    if (!accountId.success || !inboxId.success) return c.json({ error: 'invalid request' }, 422);
+    if (!body.success) return c.json({ error: body.error.issues[0]?.message ?? 'invalid request' }, 422);
     const state = await getAccountState(deps.db, accountId.data);
     if (!state) return c.json({ error: 'not connected' }, 409);
     if (body.data.mode === 'auto' && (await inboxMode(deps.db, state.teamId, inboxId.data)) !== 'auto') {
       const gate = await autoGate(deps.db, state.teamId);
       if (!gate.allowed) return c.json({ error: gate.reason }, 422);
     }
-    await setInboxMode(deps.db, state.teamId, inboxId.data, body.data.mode);
-    return c.json({ inbox_id: inboxId.data, mode: body.data.mode });
-  });
-
-  internal.get('/accounts/:accountId/behavior', async c => {
-    const accountId = AccountId.safeParse(c.req.param('accountId'));
-    if (!accountId.success) return c.json({ error: 'invalid account' }, 422);
-    const state = await getAccountState(deps.db, accountId.data);
-    if (!state) return c.json({ error: 'not connected' }, 409);
-    return c.json(await behaviorPair(deps.db, state.teamId));
-  });
-
-  internal.put('/accounts/:accountId/behavior', async c => {
-    const accountId = AccountId.safeParse(c.req.param('accountId'));
-    if (!accountId.success) return c.json({ error: 'invalid account' }, 422);
-    const body = BehaviorBody.safeParse(await c.req.json().catch(() => null));
-    if (!body.success) {
-      const tooLong = body.error.issues.some(issue => issue.path[0] === 'instructions' && issue.code === 'too_big');
-      return c.json({ error: tooLong ? 'Instructions can be at most 4,000 characters.' : 'invalid request' }, 422);
-    }
-    const state = await getAccountState(deps.db, accountId.data);
-    if (!state) return c.json({ error: 'not connected' }, 409);
-    const input = {
-      name: body.data.name,
-      tone: body.data.tone,
-      instructions: body.data.instructions,
-      handoffRules: body.data.handoff_rules,
-    };
-    const saved = await saveDraft(deps.db, state.teamId, input, body.data.updated_at);
-    if (saved === 'stale') return c.json({ error: STALE_MESSAGE }, 409);
-    return c.json(await behaviorPair(deps.db, state.teamId));
-  });
-
-  internal.post('/accounts/:accountId/behavior/publish', async c => {
-    const accountId = AccountId.safeParse(c.req.param('accountId'));
-    if (!accountId.success) return c.json({ error: 'invalid account' }, 422);
-    const state = await getAccountState(deps.db, accountId.data);
-    if (!state) return c.json({ error: 'not connected' }, 409);
-    await publishBehavior(deps.db, state.teamId);
-    return c.json(await behaviorPair(deps.db, state.teamId));
+    if (body.data.mode !== undefined) await setInboxMode(deps.db, state.teamId, inboxId.data, body.data.mode);
+    if (body.data.audience !== undefined) await setInboxAudience(deps.db, state.teamId, inboxId.data, body.data.audience);
+    return c.json({
+      inbox_id: inboxId.data,
+      mode: await inboxMode(deps.db, state.teamId, inboxId.data),
+      audience: await inboxAudience(deps.db, state.teamId, inboxId.data),
+    });
   });
 
   internal.post('/accounts/:accountId/preview', async c => {
     const accountId = AccountId.safeParse(c.req.param('accountId'));
     const body = PreviewBody.safeParse(await c.req.json().catch(() => null));
     if (!accountId.success || !body.success) return c.json({ error: 'invalid request' }, 422);
-    if (!deps.brain) return c.json({ error: 'Magpie is not set up on this server.' }, 503);
+    if (!deps.brain || !deps.appClientFor) return c.json({ error: 'Magpie is not set up on this server.' }, 503);
     const state = await getAccountState(deps.db, accountId.data);
     if (!state) return c.json({ error: 'not connected' }, 409);
     const team = await findTeam(deps.db, state.teamId);
@@ -285,14 +217,22 @@ export function createInternalRoutes(deps: InternalDeps): Hono {
     const usageId = await reservePreview(deps.db, state.teamId);
     if (usageId === null) return c.json({ error: PREVIEW_LIMIT_MESSAGE }, 429);
     const connections = deps.apps ? await connectionsForTurn(appsDeps(), state.teamId) : [];
-    return c.json(
-      await runPreview(deps.db, deps.brain, state.teamId, usageId, {
-        messages: body.data.messages,
-        customer: body.data.customer,
-        useDraft: body.data.use_draft,
-        connections,
-      }),
-    );
+    const app = deps.appClientFor(decrypt(team!.botTokenEnc, deps.encryptionKey));
+    try {
+      return c.json(
+        await runPreview(deps.db, deps.brain, app, state.teamId, usageId, {
+          messages: body.data.messages,
+          customer: body.data.customer,
+          useDraft: body.data.use_draft,
+          connections,
+          accountId: accountId.data,
+          contactId: body.data.contact_id ?? null,
+        }),
+      );
+    } catch (error) {
+      if (error instanceof PreviewUnavailable) return c.json({ error: 'Magpie could not read your teams. Try again in a minute.' }, 503);
+      throw error;
+    }
   });
 
   internal.get('/accounts/:accountId/overview', async c => {
@@ -421,8 +361,10 @@ export function createInternalRoutes(deps: InternalDeps): Hono {
     const accountId = AccountId.safeParse(c.req.param('accountId'));
     if (!accountId.success) return c.json({ error: 'invalid account' }, 422);
     const state = await getAccountState(deps.db, accountId.data);
-    if (!state) return c.json({ sources: [] });
-    return c.json({ sources: (await listSources(deps.db, state.teamId)).map(sourceJson) });
+    if (!state) return c.json({ sources: [], portals: [] });
+    const bodies = await snippetBodies(deps.db, state.teamId);
+    const sources = (await listSources(deps.db, state.teamId)).map(source => (source.kind === 'snippet' ? { ...sourceJson(source), body: bodies.get(source.id) ?? '' } : sourceJson(source)));
+    return c.json({ sources, portals: (await listPortals(deps.db, state.teamId)).map(portalJson) });
   });
 
   // A website (JSON with a url) or a file (multipart with a file).
@@ -478,6 +420,10 @@ export function createInternalRoutes(deps: InternalDeps): Hono {
     await deps.enqueueSync(state.teamId);
     return c.json({ status: 'removed' });
   });
+
+  internal.route('/accounts/:accountId/train', trainRoutes(deps));
+  internal.route('/accounts/:accountId', contentRoutes(deps));
+  internal.route('/accounts/:accountId', questionRoutes(deps));
 
   return internal;
 }

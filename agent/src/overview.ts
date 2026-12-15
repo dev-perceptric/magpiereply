@@ -1,5 +1,5 @@
 import type { Db } from './db.js';
-import { getBehavior, sameBehavior } from './behavior.js';
+import { unpublishedSections } from './train/sections.js';
 import { listEvalRuns } from './jobs/replay.js';
 import { AUTO_MIN_PASS_RATE } from './trust.js';
 
@@ -11,7 +11,7 @@ type Need = {
   kind: 'source_failed' | 'app_failed' | 'test_failing' | 'unpublished';
   title: string;
   detail: string;
-  link: 'knowledge' | 'tests' | 'behavior';
+  link: 'knowledge' | 'tests' | 'train';
 };
 
 // Solved by Magpie: resolved after Magpie answered, with no person replying and no handoff.
@@ -70,8 +70,8 @@ async function needs(db: Db, teamId: number): Promise<Need[]> {
       link: 'tests',
     });
   }
-  if (!sameBehavior(await getBehavior(db, teamId, 'draft'), await getBehavior(db, teamId, 'live'))) {
-    found.push({ kind: 'unpublished', title: "Behavior changes aren't live yet", detail: 'Publish them so customers get them.', link: 'behavior' });
+  if ((await unpublishedSections(db, teamId)).length > 0) {
+    found.push({ kind: 'unpublished', title: "Changes aren't live yet", detail: 'Publish them so customers get them.', link: 'train' });
   }
   return found;
 }

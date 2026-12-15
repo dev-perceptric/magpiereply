@@ -198,18 +198,27 @@ Rails.application.routes.draw do
             post :portal
           end
           resource :ai_agent, only: [:show, :update] do
-            resources :sources, only: [:index, :create, :destroy], controller: 'ai_agents/sources' do
+            resources :sources, only: [:index, :create, :update, :destroy], controller: 'ai_agents/sources' do
               post :read, on: :member
+            end
+            resources :snippets, only: [:create, :update], controller: 'ai_agents/snippets'
+            resources :portals, only: [:update], controller: 'ai_agents/portals', param: :slug
+            resources :gaps, only: [:index], controller: 'ai_agents/gaps' do
+              post :dismiss, on: :member
             end
             resource :summary, only: [:show], controller: 'ai_agents/summaries'
             resources :runs, only: [:index, :show], controller: 'ai_agents/runs'
             resources :tests, only: [:index, :show, :create], controller: 'ai_agents/tests'
+            resources :questions, only: [:index, :create, :destroy], controller: 'ai_agents/questions' do
+              post :run, on: :collection
+            end
             resources :verification_emails, only: [:create], controller: 'ai_agents/verification_emails'
             resources :apps, only: [:index, :destroy], controller: 'ai_agents/apps', param: :provider do
               post :connect, on: :member
             end
-            resource :behavior, only: [:show, :update], controller: 'ai_agents/behaviors' do
-              post :publish
+            post 'train/customer_data/preview', to: 'ai_agents/train_sections#preview_customer'
+            resources :train, only: [:index, :show, :update], controller: 'ai_agents/train_sections', param: :section do
+              post :publish, on: :collection
             end
             resources :inboxes, only: [:update], controller: 'ai_agents/inboxes', param: :inbox_id
             resource :preview, only: [:create], controller: 'ai_agents/previews'

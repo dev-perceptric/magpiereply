@@ -167,7 +167,7 @@ function panelPage(appOrigin: string): string {
       card.appendChild(check);
     }
     if (draft.guard && draft.guard.flagged) card.appendChild(el('div', { class: 'tag warn' }, 'This message looks like an attempt to steer Magpie. Check it before sending.'));
-    if (draft.handoff) card.appendChild(el('div', { class: 'tag warn' }, 'Suggests handing off to ' + draft.handoff.team + ': ' + draft.handoff.reason));
+    if (draft.handoff) card.appendChild(el('div', { class: 'tag warn' }, 'Suggests handing off' + (draft.handoff.team ? ' to ' + draft.handoff.team : '') + ': ' + draft.handoff.reason));
     if (draft.handoffNote) card.appendChild(el('div', { class: 'tag' }, 'For the person taking over: ' + draft.handoffNote));
     if (draft.verificationEmail) card.appendChild(el('div', { class: 'tag' }, 'Sending this also emails a 6-digit code to ' + draft.verificationEmail + '.'));
     if ((draft.sources || []).length) {

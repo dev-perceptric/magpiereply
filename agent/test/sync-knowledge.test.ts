@@ -20,8 +20,13 @@ function fakeApp(portals: AppPortal[], pages: Record<string, AppArticle[][]>): A
     openConversation: async () => undefined,
     sendReply: async () => undefined,
     sendVerificationEmail: async () => undefined,
+    setConversationAttributes: async () => undefined,
+    getContact: async () => ({ id: 9 }),
     listPortals: async () => portals,
     listPublishedArticles: async (_account, slug, page) => pages[slug]?.[page - 1] ?? [],
+    listTeams: async () => [],
+    assignTeam: async () => undefined,
+    setPriority: async () => undefined,
   };
 }
 
@@ -32,6 +37,7 @@ function fakeBrain() {
       throw new Error('not used');
     },
     grade: async () => ({ verdict: 'same', reason: '', cost_usd: '0' }),
+    detect: async () => ({ values: {}, cost_usd: '0' }),
     putKnowledge: async (teamId, articles) => {
       sent.push({ teamId, articles });
       return { articles: articles.length, pieces: articles.length };

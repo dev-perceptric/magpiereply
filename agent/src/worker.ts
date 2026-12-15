@@ -4,6 +4,7 @@ import { createBrainClient } from './brain.js';
 import { createDb, migrate } from './db.js';
 import { createReaderClient } from './reader.js';
 import { readSource } from './jobs/read-source.js';
+import { runQuestions } from './jobs/questions.js';
 import { runReplay } from './jobs/replay.js';
 import { syncKnowledge } from './jobs/sync-knowledge.js';
 import { handleTurn } from './jobs/turn.js';
@@ -15,12 +16,14 @@ import {
   READ_RETRY_LIMIT,
   REFRESH_QUEUE,
   REFRESH_SCHEDULE,
+  QUESTIONS_QUEUE,
   REPLAY_QUEUE,
   startQueue,
   SYNC_QUEUE,
   SYNC_SCHEDULE,
   TURN_QUEUE,
   type ReadJob,
+  type QuestionsJob,
   type ReplayJob,
   type SyncJob,
   type TurnJob,
@@ -67,6 +70,11 @@ if (brain) {
         { db, encryptionKey: config.ENCRYPTION_KEY, appClientFor, brain, apps: { publicUrl: config.PUBLIC_URL, env: process.env } },
         job.data.evalRunId,
       );
+    }
+  });
+  await boss.work<QuestionsJob>(QUESTIONS_QUEUE, async jobs => {
+    for (const job of jobs) {
+      await runQuestions({ db, encryptionKey: config.ENCRYPTION_KEY, appClientFor, brain }, job.data.evalRunId);
     }
   });
   await boss.send(SYNC_QUEUE, {}); // once now, so a fresh start doesn't wait 15 minutes

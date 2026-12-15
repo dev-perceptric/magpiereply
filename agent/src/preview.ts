@@ -1,6 +1,12 @@
 import type { BrainClient, BrainTurnResult } from './brain.js';
 import type { Db } from './db.js';
-import { behaviorForBrain } from './behavior.js';
+import type { AppClient, AppConversation } from './chatwoot.js';
+import { AppApiError } from './chatwoot.js';
+import { getSection } from './train/sections.js';
+import { prepareTurn } from './train/pipeline.js';
+import type { MatchedRule } from './train/escalation.js';
+import type { PreparedTurn, Team } from './train/pipeline.js';
+import type { AppContact } from './train/customer-data.js';
 
 // A try-out from the AI Agent tab: the brain answers as it would for a customer, but nothing is written to a
 // conversation, Stripe or Linear. It never touches agent.events, agent.runs or the app.
@@ -13,9 +19,19 @@ export type PreviewInput = {
   customer: { email?: string; verified: boolean };
   useDraft: boolean;
   connections: Array<{ provider: string; url: string; token: string }>;
+  accountId: number;
+  contactId: number | null;
 };
 
-export type PreviewResult = { reply: string; steps: Array<{ label: string }>; sources: Array<{ title: string }>; handoff: boolean };
+export type PreviewResult = {
+  reply: string;
+  steps: Array<{ label: string }>;
+  sources: Array<{ title: string }>;
+  handoff: boolean;
+  attributes: Record<string, string>; // keyed by the attribute's name, as the panel shows it
+  rule: { name: string; because: string } | null;
+  procedure: string | null;
+};
 
 // Each try-out first takes one of the hour's 60 places, under a per-team lock so parallel requests can't all
 // pass the count. The place is kept even when the brain fails, so failures can't be retried without limit.
@@ -46,28 +62,107 @@ export async function reservePreview(db: Db, teamId: number): Promise<number | n
   }
 }
 
+// Reading the team's settings or teams failed; the try-out's place in the hour is kept.
+export class PreviewUnavailable extends Error {}
+
 export async function runPreview(
   db: Db,
   brain: BrainClient,
+  app: Pick<AppClient, 'listTeams' | 'getContact'>,
   teamId: number,
   usageId: number,
   input: PreviewInput,
 ): Promise<PreviewResult> {
-  const behavior = await behaviorForBrain(db, teamId, input.useDraft ? 'draft' : 'live');
+  const state = input.useDraft ? 'draft' : 'live';
+  const contact = input.contactId === null ? null : await contactFor(app, input.accountId, input.contactId);
+  const conversation: AppConversation = {
+    id: 0,
+    meta: { channel: null, sender: contact ? { id: contact.id, name: contact.name, email: contact.email } : null },
+  };
+  const history = input.messages.map(message => ({ role: message.role === 'magpie' ? ('agent' as const) : ('customer' as const), content: message.content }));
+  let prepared: PreparedTurn;
+  try {
+    prepared = await prepareTurn(
+      { db, brain, app },
+      { teamId, accountId: input.accountId, state, inboxId: null, history, contact, conversation },
+    );
+  } catch (error) {
+    throw new PreviewUnavailable((error as Error).message);
+  }
+  const detectionCost = prepared.detection?.costUsd ?? 0;
+  const names = await attributeNames(db, teamId, state);
+  const attributes = Object.fromEntries(Object.entries(prepared.attributes).map(([key, value]) => [names[key] ?? key, value]));
+
+  if (prepared.rule) {
+    await saveCost(db, usageId, detectionCost);
+    return ruleResult(prepared.rule, prepared.teams, attributes);
+  }
+
   const result = await brain.runTurn({
     team_id: String(teamId),
-    customer: { id: 'preview', name: 'Preview customer', email: input.customer.email ?? null, verified: input.customer.verified },
-    history: input.messages.map(message => ({ role: message.role === 'magpie' ? 'agent' : 'customer', content: message.content })),
+    customer: {
+      id: 'preview',
+      name: 'Preview customer',
+      email: input.customer.email ?? null,
+      verified: input.customer.verified,
+      facts: prepared.facts,
+    },
+    history,
     connections: input.connections,
-    behavior,
+    train: prepared.train,
     preview: true,
   });
-  await db.query('update agent.usage set cost_usd = $2 where id = $1', [usageId, Number(result.cost_usd ?? 0)]);
+  await saveCost(db, usageId, detectionCost + Number(result.cost_usd ?? 0));
+  const steps = result.tools.map(tool => ({ label: stepLabel(tool) }));
+  if (result.procedure) steps.unshift({ label: `Followed procedure: ${result.procedure.title}` });
+  if (Object.keys(attributes).length > 0) {
+    steps.unshift({ label: `Tagged: ${Object.entries(attributes).map(([name, value]) => `${name} ${value}`).join(', ')}` });
+  }
   return {
     reply: result.reply ?? '',
-    steps: result.tools.map(tool => ({ label: stepLabel(tool) })),
+    steps,
     sources: (result.sources ?? []).map(source => ({ title: source.title })),
     handoff: Boolean(result.handoff),
+    attributes,
+    rule: null,
+    procedure: result.procedure?.title ?? null,
+  };
+}
+
+async function saveCost(db: Db, usageId: number, costUsd: number): Promise<void> {
+  await db.query('update agent.usage set cost_usd = $2 where id = $1', [usageId, costUsd]);
+}
+
+async function contactFor(app: Pick<AppClient, 'getContact'>, accountId: number, contactId: number): Promise<AppContact | null> {
+  try {
+    return await app.getContact(accountId, contactId);
+  } catch (error) {
+    if (error instanceof AppApiError && error.status === 404) return null;
+    throw error;
+  }
+}
+
+async function attributeNames(db: Db, teamId: number, state: 'draft' | 'live'): Promise<Record<string, string>> {
+  const section = await getSection(db, teamId, state, 'attributes');
+  return Object.fromEntries(section.value.items.map(item => [item.key, item.name]));
+}
+
+// A matching rule answers for Magpie: nothing goes to the brain, and the panel says what would have happened.
+function ruleResult(rule: MatchedRule, teams: Team[], attributes: Record<string, string>): PreviewResult {
+  const { action } = rule;
+  let label = `Would stay out of the chat (rule: ${rule.name})`;
+  if (action.kind === 'hand_off') {
+    const team = action.team_id === null ? undefined : teams.find(candidate => candidate.id === action.team_id);
+    label = team ? `Would hand this to ${team.name} (rule: ${rule.name})` : `Would hand this over (rule: ${rule.name})`;
+  }
+  return {
+    reply: '',
+    steps: [{ label }],
+    sources: [],
+    handoff: true,
+    attributes,
+    rule: { name: rule.name, because: rule.because },
+    procedure: null,
   };
 }
 

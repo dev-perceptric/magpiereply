@@ -20,7 +20,7 @@ const cases = ref([]);
 let timer = null;
 
 const errorMessage = error =>
-  error?.response?.data?.error || t('AI_AGENT_SETTINGS.KNOWLEDGE.ERROR');
+  error?.response?.data?.error || t('AI_AGENT.GENERIC_ERROR');
 
 const stopPolling = () => {
   clearTimeout(timer);
@@ -32,7 +32,7 @@ const load = async () => {
   const wasRunning = tests.value.some(test => test.status === 'running');
   try {
     const { data } = await aiAgentAPI.tests();
-    tests.value = data.tests;
+    tests.value = data.tests.filter(test => test.kind === 'replay');
   } catch (error) {
     useAlert(errorMessage(error));
     return;

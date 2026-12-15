@@ -6,6 +6,7 @@ Routes (all need "Authorization: Bearer <BRAIN_API_KEY>" except health):
 - POST /magpie/reply                  one reply: the conversation so far in; the reply, its sources, the fact check,
                                       the attack check, tools, proposals, handoff and handoff note out
 - POST /magpie/grade                  replay tests: Magpie's reply now against the one a teammate sent
+- POST /magpie/detect                tags a conversation with the team's attributes (one small call)
 """
 
 import hmac
@@ -18,6 +19,7 @@ from fastapi import Depends, FastAPI, Header, HTTPException
 from pydantic import BaseModel, Field
 
 from .config import load_config
+from .detect import DetectRequest, detect_attributes
 from .engine import GradeRequest, ReplyRequest, grade_reply, run_reply
 from .knowledge import Article, KnowledgeStore, flashrank_reranker, voyage_embedder
 from .safety import presidio_mask
@@ -67,6 +69,10 @@ def create_app() -> FastAPI:
     @api.post("/magpie/grade", dependencies=[Depends(require_key)])
     async def post_grade(body: GradeRequest) -> dict:
         return await grade_reply(body, claude, config.review_model)
+
+    @api.post("/magpie/detect", dependencies=[Depends(require_key)])
+    async def post_detect(body: DetectRequest) -> dict:
+        return await detect_attributes(body, claude, config.review_model)
 
     print(
         f"[brain] ready on port {config.port}, Stripe for unconnected teams: {config.stripe_mode}, "

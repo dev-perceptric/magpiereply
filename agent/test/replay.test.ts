@@ -3,7 +3,7 @@ import type { AppClient, AppMessage } from '../src/chatwoot.js';
 import type { BrainClient } from '../src/brain.js';
 import type { Db } from '../src/db.js';
 import { evalCases, listEvalRuns, runReplay, startReplay } from '../src/jobs/replay.js';
-import { saveDraft } from '../src/behavior.js';
+import { saveSection } from '../src/train/sections.js';
 import { createTestTeam, ENCRYPTION_KEY, freshDb } from './helpers.js';
 
 let db: Db;
@@ -55,8 +55,13 @@ describe('replay tests', () => {
         throw new Error('replay never sends');
       },
       sendVerificationEmail: async () => undefined,
+      setConversationAttributes: async () => undefined,
+      getContact: async () => ({ id: 9 }),
       listPortals: async () => [],
       listPublishedArticles: async () => [],
+      listTeams: async () => [],
+      assignTeam: async () => undefined,
+      setPriority: async () => undefined,
     };
     const histories: string[][] = [];
     const brain: BrainClient = {
@@ -65,6 +70,7 @@ describe('replay tests', () => {
         return { reply: 'In 2 days.', sources: [], check: null, handoff_note: null, tools: [], proposals: [], handoff: null, seconds: 1, cost_usd: '0.004', tokens: {} };
       },
       grade: async request => ({ verdict: request.reference.includes('5 to 10') ? 'wrong' : 'fine', reason: 'compared', cost_usd: '0.001' }),
+      detect: async () => ({ values: {}, cost_usd: '0' }),
       putKnowledge: async () => ({ articles: 0, pieces: 0 }),
     };
 
@@ -81,18 +87,26 @@ describe('replay tests', () => {
     expect((await evalCases(db, teamId, evalRunId)).map(row => row.verdict)).toEqual(['fine', 'wrong']);
   });
 
-  it("answers with the team's draft behavior, the version a publish would send live", async () => {
+  it("answers with the team's draft Train settings, the version a publish would send live", async () => {
     const { teamId } = await createTestTeam(db);
     await sentDraft(teamId, 55, 3, 'Refunds take 5 to 10 business days.');
-    await saveDraft(db, teamId, { name: 'Pip', tone: 'warm', instructions: 'Keep it short.', handoffRules: ['A refund is over $50'] }, null);
+    await saveSection(db, teamId, 'basics', { name: 'Pip', tone: 'warm', length: 'short' }, null);
+    await saveSection(
+      db,
+      teamId,
+      'guidance',
+      { items: [{ id: 'g1', category: 'other', title: 'Brevity', text: 'Keep it short.', enabled: true }] },
+      null,
+    );
+    await saveSection(db, teamId, 'escalation', { rules: [], guidance: [{ id: 'e1', text: 'A refund is over $50', enabled: true }] }, null);
     const app = {
       getConversation: async (conversationId: number) => ({ id: conversationId, meta: {} }),
       listMessages: async () => [{ id: 3, content: 'When is my refund back?', message_type: 0, private: false, created_at: 3 }],
     } as unknown as AppClient;
-    const behaviors: unknown[] = [];
+    const trains: unknown[] = [];
     const brain = {
       runTurn: async (request: Parameters<BrainClient['runTurn']>[0]) => {
-        behaviors.push(request.behavior);
+        trains.push(request.train);
         return { reply: 'Soon.', sources: [], check: null, handoff_note: null, tools: [], proposals: [], handoff: null, seconds: 1, cost_usd: '0', tokens: {} };
       },
       grade: async () => ({ verdict: 'fine', reason: 'ok', cost_usd: '0' }),
@@ -100,6 +114,15 @@ describe('replay tests', () => {
 
     await runReplay({ db, encryptionKey: ENCRYPTION_KEY, appClientFor: () => app, brain }, await startReplay(db, teamId));
 
-    expect(behaviors).toEqual([{ name: 'Pip', tone: 'warm', instructions: 'Keep it short.', handoff_rules: ['A refund is over $50'] }]);
+    expect(trains).toEqual([
+      {
+        name: 'Pip',
+        tone: 'warm',
+        length: 'short',
+        guidance: [{ category: 'other', title: 'Brevity', text: 'Keep it short.' }],
+        escalation_guidance: ['A refund is over $50'],
+        procedures: [],
+      },
+    ]);
   });
 });

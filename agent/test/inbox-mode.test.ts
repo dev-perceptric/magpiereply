@@ -5,6 +5,7 @@ import type { Db } from '../src/db.js';
 import { createHttpApp } from '../src/http.js';
 import { handleTurn } from '../src/jobs/turn.js';
 import { latestDraft } from '../src/repo.js';
+import { publishTrain, saveSection } from '../src/train/sections.js';
 import { ENCRYPTION_KEY, freshDb } from './helpers.js';
 
 let db: Db;
@@ -28,6 +29,7 @@ function app() {
       enqueueRead: async () => undefined,
       enqueueSync: async () => undefined,
       enqueueReplay: async () => undefined,
+      enqueueQuestions: async () => undefined,
     },
   });
 }
@@ -58,8 +60,13 @@ function fakeApp(): (token: string) => AppClient {
       throw new Error('a draft-mode turn never sends to the customer');
     },
     sendVerificationEmail: async () => undefined,
+    setConversationAttributes: async () => undefined,
+    getContact: async () => ({ id: 9 }),
     listPortals: async () => [],
     listPublishedArticles: async () => [],
+    listTeams: async () => [],
+    assignTeam: async () => undefined,
+    setPriority: async () => undefined,
   });
 }
 
@@ -83,6 +90,7 @@ function fakeBrain() {
       };
     },
     grade: async () => ({ verdict: 'same', reason: '', cost_usd: '0' }),
+    detect: async () => ({ values: {}, cost_usd: '0' }),
     putKnowledge: async () => ({ articles: 0, pieces: 0 }),
   };
   return { brain, requests };
@@ -108,9 +116,9 @@ describe('a mode for each channel', () => {
   it('sets draft on one inbox', async () => {
     const response = await setInboxMode('draft');
     expect(response.status).toBe(OK);
-    expect(await response.json()).toEqual({ inbox_id: INBOX_ID, mode: 'draft' });
+    expect(await response.json()).toEqual({ inbox_id: INBOX_ID, mode: 'draft', audience: 'everyone' });
     const account = (await (await app().request(`/internal/accounts/${ACCOUNT_ID}`, call('GET'))).json()) as { inboxes: unknown };
-    expect(account.inboxes).toEqual([{ inbox_id: INBOX_ID, mode: 'draft' }]);
+    expect(account.inboxes).toEqual([{ inbox_id: INBOX_ID, mode: 'draft', audience: 'everyone' }]);
   });
 
   it('refuses auto for an inbox until the gate passes', async () => {
@@ -139,16 +147,52 @@ describe('a mode for each channel', () => {
     expect(await latestDraft(db, await teamId(), CONVERSATION_ID)).toMatchObject({ status: 'pending' });
   });
 
-  it('worker sends live behavior', async () => {
+  it('worker sends live Train settings', async () => {
     await setInboxMode('draft');
-    const save = (instructions: string, updated_at: string | null) =>
-      app().request(`/internal/accounts/${ACCOUNT_ID}/behavior`, call('PUT', { name: 'Pip', tone: 'warm', instructions, handoff_rules: [], updated_at }));
-    const first = (await (await save('Published text.', null)).json()) as { draft: { updated_at: string } };
-    await app().request(`/internal/accounts/${ACCOUNT_ID}/behavior/publish`, call('POST'));
-    await save('Draft text.', first.draft.updated_at);
+    const team = await teamId();
+    const guidance = (text: string) => ({ items: [{ id: 'g1', category: 'other' as const, title: 'Text', text, enabled: true }] });
+    await saveSection(db, team, 'basics', { name: 'Pip', tone: 'warm', length: 'standard' }, null);
+    const first = await saveSection(db, team, 'guidance', guidance('Published text.'), null);
+    await publishTrain(db, team);
+    if (first === 'stale') throw new Error('first save was stale');
+    await saveSection(db, team, 'guidance', guidance('Draft text.'), first.updatedAt);
 
     const { brain, requests } = fakeBrain();
     await turn(brain);
-    expect(requests[0]!.behavior).toEqual({ name: 'Pip', tone: 'warm', instructions: 'Published text.', handoff_rules: [] });
+    expect(requests[0]!.train).toEqual({
+      name: 'Pip',
+      tone: 'warm',
+      length: 'standard',
+      guidance: [{ category: 'other', title: 'Text', text: 'Published text.' }],
+      escalation_guidance: [],
+      procedures: [],
+      handoff_teams: [],
+    });
+  });
+});
+
+describe('an audience for each channel', () => {
+  const put = (body: unknown) => app().request(`/internal/accounts/${ACCOUNT_ID}/inboxes/${INBOX_ID}`, call('PUT', body));
+
+  it('sets the audience and keeps the mode', async () => {
+    await setInboxMode('draft');
+    const response = await put({ audience: 'signed_in' });
+    expect(response.status).toBe(OK);
+    expect(await response.json()).toEqual({ inbox_id: INBOX_ID, mode: 'draft', audience: 'signed_in' });
+    const account = (await (await app().request(`/internal/accounts/${ACCOUNT_ID}`, call('GET'))).json()) as { inboxes: unknown };
+    expect(account.inboxes).toEqual([{ inbox_id: INBOX_ID, mode: 'draft', audience: 'signed_in' }]);
+  });
+
+  it('a mode-only call keeps the audience', async () => {
+    await put({ audience: 'visitors' });
+    const response = await put({ mode: 'draft' });
+    expect(await response.json()).toEqual({ inbox_id: INBOX_ID, mode: 'draft', audience: 'visitors' });
+  });
+
+  it('refuses a body with neither, and an unknown audience', async () => {
+    const empty = await put({});
+    expect(empty.status).toBe(INVALID);
+    expect(((await empty.json()) as { error: string }).error).toBe('Pick a mode or an audience.');
+    expect((await put({ audience: 'nobody' })).status).toBe(INVALID);
   });
 });

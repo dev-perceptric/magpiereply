@@ -1,6 +1,6 @@
 import type { Db } from './db.js';
 
-// Websites and files a team gives Magpie to read, and the pages the reader found in them.
+// Websites, files and snippets a team gives Magpie to read, and the pages the reader found in them.
 
 export const MAX_WEBSITES = 5;
 export const MAX_FILES = 50;
@@ -9,36 +9,42 @@ export const MAX_FILE_BYTES = 20 * 1024 * 1024;
 export interface KnowledgeSource {
   id: number;
   teamId: number;
-  kind: 'website' | 'file';
+  kind: 'website' | 'file' | 'snippet';
   url: string | null;
   fileName: string | null;
+  title: string | null;
+  useForMagpie: boolean;
   status: 'reading' | 'ready' | 'failed';
   error: string | null;
   pages: number;
   readAt: string | null;
 }
 
-interface SourceRow {
+export interface SourceRow {
   id: string;
   team_id: string;
   kind: KnowledgeSource['kind'];
   url: string | null;
   file_name: string | null;
+  title: string | null;
+  use_for_magpie: boolean;
   status: KnowledgeSource['status'];
   error: string | null;
   pages: number;
   read_at: Date | null;
 }
 
-const SOURCE_COLUMNS = 'id, team_id, kind, url, file_name, status, error, pages, read_at';
+export const SOURCE_COLUMNS = 'id, team_id, kind, url, file_name, title, use_for_magpie, status, error, pages, read_at';
 
-function toSource(row: SourceRow): KnowledgeSource {
+export function toSource(row: SourceRow): KnowledgeSource {
   return {
     id: Number(row.id),
     teamId: Number(row.team_id),
     kind: row.kind,
     url: row.url,
     fileName: row.file_name,
+    title: row.title,
+    useForMagpie: row.use_for_magpie,
     status: row.status,
     error: row.error,
     pages: row.pages,
@@ -146,6 +152,7 @@ export async function saveReadFailure(db: Db, sourceId: number, error: string): 
 
 export interface KnowledgeDocument {
   id: number;
+  sourceId: number;
   kind: KnowledgeSource['kind'];
   url: string | null;
   title: string;
@@ -153,13 +160,13 @@ export interface KnowledgeDocument {
 }
 
 export async function listDocuments(db: Db, teamId: number): Promise<KnowledgeDocument[]> {
-  const result = await db.query<{ id: string; kind: KnowledgeSource['kind']; url: string | null; title: string; body: string }>(
-    `select d.id, s.kind, d.url, d.title, d.body from agent.knowledge_documents d
+  const result = await db.query<{ id: string; source_id: string; kind: KnowledgeSource['kind']; url: string | null; title: string; body: string }>(
+    `select d.id, d.source_id, s.kind, d.url, d.title, d.body from agent.knowledge_documents d
      join agent.knowledge_sources s on s.id = d.source_id
-     where s.team_id = $1 order by d.id`,
+     where s.team_id = $1 and s.use_for_magpie order by d.id`,
     [teamId],
   );
-  return result.rows.map(row => ({ id: Number(row.id), kind: row.kind, url: row.url, title: row.title, body: row.body }));
+  return result.rows.map(row => ({ id: Number(row.id), sourceId: Number(row.source_id), kind: row.kind, url: row.url, title: row.title, body: row.body }));
 }
 
 // Websites last read more than a day ago, for teams the agent works for.

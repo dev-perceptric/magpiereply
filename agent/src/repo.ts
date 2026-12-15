@@ -81,12 +81,31 @@ export async function modeForTurn(db: Db, team: Pick<Team, 'id' | 'mode'>, inbox
   return inboxMode(db, team.id, inboxId);
 }
 
-export async function listInboxModes(db: Db, teamId: number): Promise<Array<{ inboxId: number; mode: InboxMode }>> {
-  const result = await db.query<{ inbox_id: string; mode: InboxMode }>(
-    'select inbox_id, mode from agent.inbox_settings where team_id = $1 and enabled order by inbox_id',
+export type Audience = 'everyone' | 'signed_in' | 'visitors';
+
+export async function listInboxModes(db: Db, teamId: number): Promise<Array<{ inboxId: number; mode: InboxMode; audience: Audience }>> {
+  const result = await db.query<{ inbox_id: string; mode: InboxMode; audience: Audience }>(
+    'select inbox_id, mode, audience from agent.inbox_settings where team_id = $1 and enabled order by inbox_id',
     [teamId],
   );
-  return result.rows.map(row => ({ inboxId: Number(row.inbox_id), mode: row.mode }));
+  return result.rows.map(row => ({ inboxId: Number(row.inbox_id), mode: row.mode, audience: row.audience }));
+}
+
+export async function inboxAudience(db: Db, teamId: number, inboxId: number): Promise<Audience> {
+  const result = await db.query<{ audience: Audience }>('select audience from agent.inbox_settings where team_id = $1 and inbox_id = $2', [
+    teamId,
+    inboxId,
+  ]);
+  return result.rows[0]?.audience ?? 'everyone';
+}
+
+// Sets who a channel answers. A channel with no row yet is created with mode off.
+export async function setInboxAudience(db: Db, teamId: number, inboxId: number, audience: Audience): Promise<void> {
+  await db.query(
+    `insert into agent.inbox_settings (team_id, inbox_id, enabled, mode, audience) values ($1, $2, false, 'off', $3)
+     on conflict (team_id, inbox_id) do update set audience = excluded.audience`,
+    [teamId, inboxId, audience],
+  );
 }
 
 export async function inboxMode(db: Db, teamId: number, inboxId: number): Promise<InboxMode> {
@@ -182,6 +201,8 @@ export interface ConversationState {
   pendingReply?: string | null;
   pendingReplyDraftId?: number | null;
   autoReplies?: number;
+  // What Magpie last detected, by attribute key.
+  attributes?: Record<string, string>;
 }
 
 export async function getConversationState(db: Db, teamId: number, conversationId: number): Promise<ConversationState> {
@@ -192,13 +213,14 @@ export async function getConversationState(db: Db, teamId: number, conversationI
     pending_reply: string | null;
     pending_reply_draft_id: string | null;
     auto_replies: number;
+    attributes: Record<string, string>;
   }>(
-    `select last_message_id, pending_note, handed_off, pending_reply, pending_reply_draft_id, auto_replies
+    `select last_message_id, pending_note, handed_off, pending_reply, pending_reply_draft_id, auto_replies, attributes
      from agent.conversations where team_id = $1 and conversation_id = $2`,
     [teamId, conversationId],
   );
   const row = result.rows[0];
-  if (!row) return { lastMessageId: 0, pendingNote: null, handedOff: false, pendingReply: null, pendingReplyDraftId: null, autoReplies: 0 };
+  if (!row) return { lastMessageId: 0, pendingNote: null, handedOff: false, pendingReply: null, pendingReplyDraftId: null, autoReplies: 0, attributes: {} };
   return {
     lastMessageId: Number(row.last_message_id),
     pendingNote: row.pending_note,
@@ -206,19 +228,20 @@ export async function getConversationState(db: Db, teamId: number, conversationI
     pendingReply: row.pending_reply,
     pendingReplyDraftId: row.pending_reply_draft_id === null ? null : Number(row.pending_reply_draft_id),
     autoReplies: row.auto_replies,
+    attributes: row.attributes,
   };
 }
 
 export async function saveConversationState(db: Db, teamId: number, conversationId: number, state: ConversationState): Promise<void> {
   await db.query(
     `insert into agent.conversations
-       (team_id, conversation_id, last_message_id, pending_note, handed_off, pending_reply, pending_reply_draft_id, auto_replies)
-     values ($1, $2, $3, $4, $5, $6, $7, $8)
+       (team_id, conversation_id, last_message_id, pending_note, handed_off, pending_reply, pending_reply_draft_id, auto_replies, attributes)
+     values ($1, $2, $3, $4, $5, $6, $7, $8, $9::jsonb)
      on conflict (team_id, conversation_id) do update set
        last_message_id = excluded.last_message_id,
        pending_note = excluded.pending_note, handed_off = excluded.handed_off,
        pending_reply = excluded.pending_reply, pending_reply_draft_id = excluded.pending_reply_draft_id,
-       auto_replies = excluded.auto_replies, updated_at = now()`,
+       auto_replies = excluded.auto_replies, attributes = excluded.attributes, updated_at = now()`,
     [
       teamId,
       conversationId,
@@ -228,6 +251,7 @@ export async function saveConversationState(db: Db, teamId: number, conversation
       state.pendingReply ?? null,
       state.pendingReplyDraftId ?? null,
       state.autoReplies ?? 0,
+      JSON.stringify(state.attributes ?? {}),
     ],
   );
 }
@@ -274,7 +298,7 @@ export interface Draft {
   conversationId: number;
   reply: string | null;
   proposals: unknown[];
-  handoff: { team: string; reason: string } | null;
+  handoff: { team: string | null; reason: string } | null;
   sources: Array<{ id: string; title: string; url: string | null }>;
   factCheck: { passed: boolean; unsupported: string[] } | null;
   handoffNote: string | null;
@@ -291,7 +315,7 @@ interface DraftRow {
   conversation_id: string;
   reply: string | null;
   proposals: unknown[];
-  handoff: { team: string; reason: string } | null;
+  handoff: { team: string | null; reason: string } | null;
   sources: Draft['sources'];
   fact_check: Draft['factCheck'];
   handoff_note: string | null;

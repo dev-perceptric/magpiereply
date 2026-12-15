@@ -1,7 +1,11 @@
-import { afterAll, beforeEach, describe, expect, it } from 'vitest';
+import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { BrainClient, BrainTurnRequest, BrainTurnResult } from '../src/brain.js';
 import type { Db } from '../src/db.js';
 import { monthSpend, setMonthlyCap } from '../src/trust.js';
+import { saveSection } from '../src/train/sections.js';
+import type { AppClient } from '../src/chatwoot.js';
+import { runPreview, reservePreview, type PreviewInput } from '../src/preview.js';
+import type { ConversationAttribute } from '../src/train/types.js';
 import { freshDb, internalApp, internalCall } from './helpers.js';
 
 let db: Db;
@@ -35,13 +39,20 @@ function fakeBrain(result: Partial<BrainTurnResult> = {}) {
       };
     },
     grade: async () => ({ verdict: 'same', reason: '', cost_usd: '0' }),
+    detect: async () => ({ values: {}, cost_usd: '0' }),
     putKnowledge: async () => ({ articles: 0, pieces: 0 }),
   };
   return { brain, requests };
 }
 
+const fakeApp = (teams = [{ id: 3, name: 'Billing' }]) => ({
+  listTeams: vi.fn().mockResolvedValue(teams),
+  getContact: vi.fn().mockResolvedValue(null),
+});
+const appClientFor = (): AppClient => fakeApp() as unknown as AppClient;
+
 const ask = (brain: BrainClient, useDraft = true) =>
-  internalApp(db, { brain }).request(
+  internalApp(db, { brain, appClientFor }).request(
     `/internal/accounts/${ACCOUNT_ID}/preview`,
     internalCall('POST', {
       messages: [{ role: 'customer', content: 'I was charged twice' }],
@@ -56,10 +67,8 @@ beforeEach(async () => {
   db ??= await freshDb();
   await db.query('truncate agent.teams restart identity cascade');
   await internalApp(db).request(`/internal/accounts/${ACCOUNT_ID}/connect`, internalCall('POST', { name: 'Acme', bot_id: BOT_ID, bot_token: 't', bot_secret: 's' }));
-  await internalApp(db).request(
-    `/internal/accounts/${ACCOUNT_ID}/behavior`,
-    internalCall('PUT', { name: 'Pip', tone: 'formal', instructions: 'Draft text.', handoff_rules: [], updated_at: null }),
-  );
+  await saveSection(db, 1, 'basics', { name: 'Pip', tone: 'formal', length: 'standard' }, null);
+  await saveSection(db, 1, 'guidance', { items: [{ id: 'g1', category: 'other', title: 'Text', text: 'Draft text.', enabled: true }] }, null);
 });
 
 afterAll(async () => {
@@ -72,20 +81,23 @@ describe('trying Magpie out', () => {
     const response = await ask(brain);
     expect(response.status).toBe(OK);
     expect(requests[0]!.preview).toBe(true);
-    expect(requests[0]!.behavior).toMatchObject({ name: 'Pip', instructions: 'Draft text.' });
+    expect(requests[0]!.train).toMatchObject({ name: 'Pip', guidance: [{ text: 'Draft text.' }] });
     expect(requests[0]!.history).toEqual([{ role: 'customer', content: 'I was charged twice' }]);
     expect(await response.json()).toEqual({
       reply: 'I found a duplicate $34.00 charge.',
       steps: [{ label: 'Looked up recent charges' }, { label: 'Would refund $34.00 (preview)' }],
       sources: [{ title: 'Refunds' }],
       handoff: false,
+      attributes: {},
+      rule: null,
+      procedure: null,
     });
   });
 
-  it('uses the live behavior when the draft is not asked for', async () => {
+  it('uses the live Train settings when the draft is not asked for', async () => {
     const { brain, requests } = fakeBrain();
     await ask(brain, false);
-    expect(requests[0]!.behavior).toMatchObject({ name: 'Magpie', instructions: '' });
+    expect(requests[0]!.train).toMatchObject({ name: 'Magpie', guidance: [] });
   });
 
   it('preview counts toward the spending cap but not billing', async () => {
@@ -149,6 +161,109 @@ describe('trying Magpie out', () => {
       },
     };
     await ask(failing);
+    expect(await count('usage')).toBe(1);
+  });
+});
+
+const URGENCY: ConversationAttribute = {
+  key: 'urgency',
+  name: 'Urgency',
+  description: 'How soon',
+  purpose: 'routing',
+  values: [
+    { name: 'Urgent', description: 'now' },
+    { name: 'High', description: 'soon' },
+  ],
+  enabled: true,
+};
+const INPUT: PreviewInput = {
+  messages: [{ role: 'customer', content: 'Help' }],
+  customer: { verified: false },
+  useDraft: true,
+  connections: [],
+  accountId: ACCOUNT_ID,
+  contactId: null,
+};
+
+function brainDetecting(values: Record<string, string>, result: Partial<BrainTurnResult> = {}, detectCost = '0.001') {
+  const { brain } = fakeBrain(result);
+  const runTurn = vi.fn(brain.runTurn);
+  const detect = vi.fn().mockResolvedValue({ values, cost_usd: detectCost });
+  return { brain: { ...brain, runTurn, detect } as BrainClient, runTurn };
+}
+
+async function usageCost(usageId: number) {
+  return Number((await db.query('select cost_usd from agent.usage where id = $1', [usageId])).rows[0].cost_usd);
+}
+
+describe('trying the whole pipeline', () => {
+  beforeEach(async () => {
+    await saveSection(db, 1, 'attributes', { items: [URGENCY] }, null);
+  });
+
+  it('a preview that matches a rule answers without the brain', async () => {
+    await saveSection(db, 1, 'escalation', {
+      rules: [{ id: 'r1', name: 'urgent', enabled: true, conditions: [{ field: 'attribute:urgency', op: 'is', value: 'Urgent' }], action: { kind: 'hand_off', team_id: 3, priority: null } }],
+      guidance: [],
+    }, null);
+    const { brain, runTurn } = brainDetecting({ urgency: 'Urgent' });
+    const usageId = (await reservePreview(db, 1))!;
+    const result = await runPreview(db, brain, fakeApp(), 1, usageId, INPUT);
+    expect(runTurn).not.toHaveBeenCalled();
+    expect(result).toMatchObject({
+      reply: '',
+      handoff: true,
+      attributes: { Urgency: 'Urgent' },
+      rule: { name: 'urgent', because: 'Urgency is Urgent' },
+      steps: [{ label: 'Would hand this to Billing (rule: urgent)' }],
+    });
+    expect(await usageCost(usageId)).toBeCloseTo(0.001);
+  });
+
+  it('says it would stay out of the chat for a stay-silent rule', async () => {
+    await saveSection(db, 1, 'escalation', {
+      rules: [{ id: 'r1', name: 'urgent', enabled: true, conditions: [{ field: 'attribute:urgency', op: 'is', value: 'Urgent' }], action: { kind: 'stay_silent' } }],
+      guidance: [],
+    }, null);
+    const { brain } = brainDetecting({ urgency: 'Urgent' });
+    const result = await runPreview(db, brain, fakeApp(), 1, (await reservePreview(db, 1))!, INPUT);
+    expect(result.steps).toEqual([{ label: 'Would stay out of the chat (rule: urgent)' }]);
+  });
+
+  it('a preview as a contact sends that contact facts', async () => {
+    await saveSection(db, 1, 'customer_data', { enabled: ['name'], labels: {} }, null);
+    const app = fakeApp();
+    app.getContact.mockResolvedValue({ id: 5, name: 'Ada' });
+    const { brain, runTurn } = brainDetecting({});
+    await runPreview(db, brain, app, 1, (await reservePreview(db, 1))!, { ...INPUT, contactId: 5 });
+    expect(app.getContact).toHaveBeenCalledWith(ACCOUNT_ID, 5);
+    expect(runTurn.mock.calls[0]![0].customer.facts).toContainEqual({ label: 'Name', value: 'Ada' });
+  });
+
+  it('a preview lists tags and the procedure it followed', async () => {
+    const { brain } = brainDetecting({ urgency: 'High' }, { procedure: { id: 'p1', title: 'Refund request' } });
+    const result = await runPreview(db, brain, fakeApp(), 1, (await reservePreview(db, 1))!, INPUT);
+    expect(result.steps.slice(0, 2)).toEqual([{ label: 'Tagged: Urgency High' }, { label: 'Followed procedure: Refund request' }]);
+    expect(result).toMatchObject({ attributes: { Urgency: 'High' }, procedure: 'Refund request', rule: null });
+  });
+
+  it('detection cost is saved on the usage row', async () => {
+    const { brain } = brainDetecting({ urgency: 'High' });
+    const usageId = (await reservePreview(db, 1))!;
+    await runPreview(db, brain, fakeApp(), 1, usageId, INPUT);
+    expect(await usageCost(usageId)).toBeCloseTo(PREVIEW_COST + 0.001);
+  });
+
+  it('answers 503 and keeps the place when the teams cannot be read', async () => {
+    const failing = { ...fakeApp(), listTeams: vi.fn().mockRejectedValue(new Error('down')) };
+    const { brain, requests } = fakeBrain();
+    const response = await internalApp(db, { brain, appClientFor: () => failing as unknown as AppClient }).request(
+      `/internal/accounts/${ACCOUNT_ID}/preview`,
+      internalCall('POST', { messages: [{ role: 'customer', content: 'Hi' }], customer: { verified: false }, use_draft: true }),
+    );
+    expect(response.status).toBe(503);
+    expect(await response.json()).toEqual({ error: 'Magpie could not read your teams. Try again in a minute.' });
+    expect(requests).toHaveLength(0);
     expect(await count('usage')).toBe(1);
   });
 });

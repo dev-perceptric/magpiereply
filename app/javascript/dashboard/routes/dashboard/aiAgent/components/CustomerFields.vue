@@ -1,0 +1,66 @@
+<script setup>
+import { useI18n } from 'vue-i18n';
+import Switch from 'dashboard/components-next/switch/Switch.vue';
+import { MAX_CUSTOMER_FIELDS } from '../constants/limits';
+
+defineProps({
+  rows: { type: Array, required: true },
+  enabled: { type: Array, required: true },
+  atLimit: { type: Boolean, default: false },
+  isSaving: { type: Boolean, default: false },
+});
+const emit = defineEmits(['toggle']);
+const { t } = useI18n();
+
+const COLUMNS = ['NAME', 'DESCRIPTION', 'SOURCE', 'USE'];
+</script>
+
+<template>
+  <div
+    class="overflow-x-auto rounded-xl outline outline-1 outline-n-weak bg-n-solid-1"
+  >
+    <table class="w-full text-start text-body-main">
+      <thead>
+        <tr class="border-b border-n-weak">
+          <th
+            v-for="column in COLUMNS"
+            :key="column"
+            class="px-4 py-3 text-start text-label-small font-medium text-n-slate-11"
+          >
+            {{ t(`AI_AGENT.DATA.COLUMNS.${column}`) }}
+          </th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-n-weak">
+        <tr v-for="row in rows" :key="row.key">
+          <td class="px-4 py-3 font-medium text-n-slate-12">{{ row.label }}</td>
+          <td class="px-4 py-3 text-n-slate-11">{{ row.description }}</td>
+          <td class="px-4 py-3 text-n-slate-11">
+            {{
+              row.custom
+                ? t('AI_AGENT.DATA.SOURCES.CUSTOM')
+                : t('AI_AGENT.DATA.SOURCES.BUILT_IN')
+            }}
+          </td>
+          <td class="px-4 py-3">
+            <span
+              class="inline-flex"
+              :title="
+                atLimit && !enabled.includes(row.key)
+                  ? t('AI_AGENT.DATA.AT_LIMIT', { max: MAX_CUSTOMER_FIELDS })
+                  : undefined
+              "
+            >
+              <Switch
+                :model-value="enabled.includes(row.key)"
+                :disabled="isSaving || (atLimit && !enabled.includes(row.key))"
+                :aria-label="t('AI_AGENT.DATA.USE_LABEL', { name: row.label })"
+                @update:model-value="emit('toggle', row.key, $event)"
+              />
+            </span>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</template>

@@ -1,20 +1,34 @@
 <script setup>
+import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
+import { useLocale } from 'shared/composables/useLocale';
 import Button from 'dashboard/components-next/button/Button.vue';
 
-defineProps({
-  unpublished: { type: Boolean, default: false },
+const props = defineProps({
+  // Page keys of the Train sections with changes that aren't live, such as 'guidance'.
+  sections: { type: Array, default: () => [] },
   failingTests: { type: Number, default: 0 },
   isPublishing: { type: Boolean, default: false },
 });
 
 const emit = defineEmits(['publish']);
 const { t } = useI18n();
+const { resolvedLocale } = useLocale();
+
+const sectionNames = computed(() => {
+  const names = props.sections.map(key =>
+    t(`AI_AGENT.NAV.${key.toUpperCase()}`)
+  );
+  return new Intl.ListFormat(resolvedLocale.value, {
+    style: 'long',
+    type: 'conjunction',
+  }).format(names);
+});
 </script>
 
 <template>
   <div
-    v-if="unpublished"
+    v-if="sections.length"
     class="flex flex-wrap items-center gap-3 px-4 py-2.5 mb-6 rounded-md bg-n-blue-2 outline outline-1 outline-n-blue-6"
   >
     <span
@@ -22,7 +36,7 @@ const { t } = useI18n();
       aria-hidden="true"
     />
     <p class="flex-1 min-w-48 text-body-main text-n-slate-12">
-      {{ t('AI_AGENT.PUBLISH.UNPUBLISHED') }}
+      {{ t('AI_AGENT.PUBLISH.UNPUBLISHED', { sections: sectionNames }) }}
       <span v-if="failingTests > 0" class="text-n-ruby-11">
         {{
           t('AI_AGENT.PUBLISH.FAILING', { count: failingTests }, failingTests)

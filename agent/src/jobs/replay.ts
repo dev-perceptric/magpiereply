@@ -1,11 +1,14 @@
 import type { AppClient } from '../chatwoot.js';
 import type { BrainClient } from '../brain.js';
+import type { AppContact } from '../train/customer-data.js';
 import { decrypt } from '../crypto.js';
 import type { Db } from '../db.js';
 import { findTeam } from '../repo.js';
 import { connectionsForTurn, type AppsDeps } from '../apps.js';
 import { customerOf, historyOf } from './turn.js';
-import { behaviorForBrain } from '../behavior.js';
+import { trainForBrain } from '../train/for-brain.js';
+import { contactOf, customerFacts } from '../train/customer-data.js';
+import { getSection } from '../train/sections.js';
 
 // How many past replies one replay test reads again. About $0.006 each.
 export const REPLAY_CASES = 30;
@@ -59,7 +62,10 @@ export async function runReplay(deps: ReplayDeps, evalRunId: number): Promise<vo
     const app = deps.appClientFor(decrypt(team.botTokenEnc, deps.encryptionKey));
     const connections = deps.apps ? await connectionsForTurn({ db: deps.db, encryptionKey: deps.encryptionKey, ...deps.apps }, team.id) : [];
     // Replays use the draft: the version a publish would send live, so a failing test warns before it ships.
-    const behavior = await behaviorForBrain(deps.db, team.id, 'draft');
+    const train = await trainForBrain(deps.db, team.id, 'draft');
+    const { value: customerData } = await getSection(deps.db, team.id, 'draft', 'customer_data');
+    // Fetched once per run: the same contact asks many past questions.
+    const contacts = new Map<number, AppContact | null>();
     let cases = 0;
     let passed = 0;
     let cost = 0;
@@ -68,7 +74,11 @@ export async function runReplay(deps: ReplayDeps, evalRunId: number): Promise<vo
       const history = historyOf(messages);
       if (history.length === 0) continue;
       const conversation = await app.getConversation(team.accountId, past.conversationId);
-      const now = await deps.brain.runTurn({ behavior, team_id: String(team.id), customer: customerOf(conversation), history, connections });
+      const senderId = conversation.meta.sender?.id;
+      if (senderId !== undefined && !contacts.has(senderId)) contacts.set(senderId, await contactOf(app, team.accountId, conversation));
+      const contact = senderId === undefined ? null : (contacts.get(senderId) ?? null);
+      const facts = customerFacts(customerData.enabled, contact, conversation, customerData.labels);
+      const now = await deps.brain.runTurn({ train, team_id: String(team.id), customer: { ...customerOf(conversation), facts }, history, connections });
       const grade = await deps.brain.grade({ history, candidate: now.reply ?? '', reference: past.reference });
       cost += Number(now.cost_usd ?? 0) + Number(grade.cost_usd ?? 0);
       cases += 1;
@@ -92,6 +102,7 @@ export async function runReplay(deps: ReplayDeps, evalRunId: number): Promise<vo
 
 export interface EvalRunRow {
   id: number;
+  kind: 'replay' | 'questions';
   status: 'running' | 'done' | 'failed';
   cases: number;
   passed: number;
@@ -104,6 +115,7 @@ export interface EvalRunRow {
 export async function listEvalRuns(db: Db, teamId: number): Promise<EvalRunRow[]> {
   const result = await db.query<{
     id: string;
+    kind: EvalRunRow['kind'];
     status: EvalRunRow['status'];
     cases: number;
     passed: number;
@@ -111,11 +123,12 @@ export async function listEvalRuns(db: Db, teamId: number): Promise<EvalRunRow[]
     error: string | null;
     started_at: Date;
     finished_at: Date | null;
-  }>('select id, status, cases, passed, cost_usd, error, started_at, finished_at from agent.eval_runs where team_id = $1 order by id desc limit 20', [
+  }>('select id, kind, status, cases, passed, cost_usd, error, started_at, finished_at from agent.eval_runs where team_id = $1 order by id desc limit 20', [
     teamId,
   ]);
   return result.rows.map(row => ({
     id: Number(row.id),
+    kind: row.kind,
     status: row.status,
     cases: row.cases,
     passed: row.passed,
@@ -128,7 +141,7 @@ export async function listEvalRuns(db: Db, teamId: number): Promise<EvalRunRow[]
 
 export async function evalCases(db: Db, teamId: number, evalRunId: number) {
   const result = await db.query<{
-    conversation_id: string;
+    conversation_id: string | null;
     question: string;
     reference: string;
     candidate: string | null;
@@ -141,7 +154,7 @@ export async function evalCases(db: Db, teamId: number, evalRunId: number) {
     [evalRunId, teamId],
   );
   return result.rows.map(row => ({
-    conversationId: Number(row.conversation_id),
+    conversationId: row.conversation_id === null ? null : Number(row.conversation_id),
     question: row.question,
     reference: row.reference,
     candidate: row.candidate,
