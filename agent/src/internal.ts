@@ -76,7 +76,7 @@ function sourceJson(source: KnowledgeSource) {
   return {
     id: source.id,
     kind: source.kind,
-    name: source.kind === 'website' ? source.url : source.fileName,
+    name: source.kind === 'website' ? source.url : source.kind === 'snippet' ? source.title : source.fileName,
     status: source.status,
     error: source.error,
     pages: source.pages,

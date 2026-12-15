@@ -1,10 +1,11 @@
 import { createHash } from 'node:crypto';
 import type { AppClient } from '../chatwoot.js';
+import { listPortals, savePortals } from '../content.js';
 import type { BrainArticle, BrainClient } from '../brain.js';
 import { decrypt } from '../crypto.js';
 import type { Db } from '../db.js';
 import { listActiveTeams, saveKnowledgeHash, type ActiveTeam } from '../repo.js';
-import { listDocuments } from '../sources.js';
+import { listDocuments, type KnowledgeDocument } from '../sources.js';
 
 // A help center rarely has more than a few hundred articles; this stops a runaway loop on a broken page count.
 const MAX_PAGES = 200;
@@ -33,13 +34,19 @@ export async function syncKnowledge(deps: SyncDeps, onlyTeamId?: number): Promis
 export async function syncTeam(deps: SyncDeps, team: ActiveTeam): Promise<{ teamId: number; articles: number; changed: boolean }> {
   const app = deps.appClientFor(decrypt(team.botTokenEnc, deps.encryptionKey));
   const articles: BrainArticle[] = [];
+  const switchedOff = new Set((await listPortals(deps.db, team.id)).filter(known => !known.useForMagpie).map(known => known.slug));
+  const read: Array<{ slug: string; name: string; articles: number }> = [];
   for (const portal of await app.listPortals(team.accountId)) {
     if (portal.archived) continue;
+    const found = { slug: portal.slug, name: portal.name, articles: 0 };
+    read.push(found);
     for (let page = 1; page <= MAX_PAGES; page++) {
-      const found = await app.listPublishedArticles(team.accountId, portal.slug, page);
-      if (found.length === 0) break;
-      for (const article of found) {
+      const batch = await app.listPublishedArticles(team.accountId, portal.slug, page);
+      if (batch.length === 0) break;
+      for (const article of batch) {
         if (!article.content?.trim()) continue;
+        found.articles++;
+        if (switchedOff.has(portal.slug)) continue;
         articles.push({
           id: String(article.id),
           title: article.title,
@@ -49,9 +56,10 @@ export async function syncTeam(deps: SyncDeps, team: ActiveTeam): Promise<{ team
       }
     }
   }
+  await savePortals(deps.db, team.id, read);
   articles.sort((first, second) => Number(first.id) - Number(second.id));
   for (const document of await listDocuments(deps.db, team.id)) {
-    articles.push({ id: `${document.kind === 'website' ? 'web' : 'file'}-${document.id}`, title: document.title, body: document.body, url: document.url });
+    articles.push({ id: documentId(document), title: document.title, body: document.body, url: document.url });
   }
 
   const hash = createHash('sha256').update(JSON.stringify(articles)).digest('hex');
@@ -60,6 +68,12 @@ export async function syncTeam(deps: SyncDeps, team: ActiveTeam): Promise<{ team
   await deps.brain.putKnowledge(String(team.id), articles);
   await saveKnowledgeHash(deps.db, team.id, hash);
   return { teamId: team.id, articles: articles.length, changed: true };
+}
+
+// Snippets are named by their source, since each has exactly one document.
+function documentId(document: KnowledgeDocument): string {
+  if (document.kind === 'snippet') return `snippet-${document.sourceId}`;
+  return `${document.kind === 'website' ? 'web' : 'file'}-${document.id}`;
 }
 
 export function articleUrl(publicAppUrl: string, portalSlug: string, articleSlug: string): string {
