@@ -105,6 +105,15 @@ const mountLayout = async page => {
   return wrapper;
 };
 
+describe('AgentLayout on a phone', () => {
+  it('leaves room under the page for the fixed menu button', async () => {
+    const wrapper = await mountLayout(pageWhoseSave(true));
+    const classes = wrapper.find('main').classes();
+    expect(classes).toContain('pb-24');
+    expect(classes).toContain('md:pb-6');
+  });
+});
+
 describe('AgentLayout publishing', () => {
   it('names the unpublished sections in the bar', async () => {
     const wrapper = await mountLayout(pageWhoseSave(true));

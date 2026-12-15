@@ -118,7 +118,9 @@ onMounted(loadAgent);
     >
       <AgentNav :badges="badges" :unpublished-sections="unpublishedSections" />
     </aside>
-    <main class="flex-1 min-w-0 px-4 py-6 lg:px-8 lg:overflow-y-auto">
+    <main
+      class="flex-1 min-w-0 px-4 pt-6 pb-24 md:pb-6 lg:px-8 lg:overflow-y-auto"
+    >
       <div v-if="isLoading" class="flex justify-center py-20">
         <Spinner />
       </div>
