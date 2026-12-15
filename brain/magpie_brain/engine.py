@@ -21,7 +21,7 @@ from pydantic import BaseModel, Field
 from .customer import Fact, customer_block
 from .knowledge import Hit, KnowledgeStore, format_hits
 from .apps import Connection, ReadOnlyTools, stripe_for, team_data_tools
-from .train import Train, handoff_tool, team_block
+from .train import START_PROCEDURE, Train, handoff_tool, procedure_steps, procedures_block, start_procedure_tool, team_block
 from .safety import Mask
 from .stripe import StripeBackend, approval_for, find_duplicates
 
@@ -231,6 +231,8 @@ async def run_reply(
     stripe = stripe_for(request.connections, stripe)
     team_tools = team_data_tools(request.connections)
     tools: list[dict[str, Any]] = [*(STRIPE_TOOLS if stripe else []), handoff_tool(request.train.handoff_teams)]
+    if request.train.procedures:
+        tools.append(start_procedure_tool(request.train.procedures))
     notes: list[str] = [] if stripe else [NO_STRIPE]
     for app in team_tools:
         tools.extend(await app.definitions())
@@ -243,6 +245,11 @@ async def run_reply(
         {"type": "text", "text": f"{INSTRUCTIONS}\n\n{RULES}", "cache_control": {"type": "ephemeral"}},
         # The team's Train settings change only when they publish, so it's cached too, after the rules so they win.
         {"type": "text", "text": team_block(request.train), "cache_control": {"type": "ephemeral"}},
+        *(
+            [{"type": "text", "text": procedures_block(request.train.procedures), "cache_control": {"type": "ephemeral"}}]
+            if request.train.procedures
+            else []
+        ),
         {
             "type": "text",
             "text": (f"{customer_block(request.customer.facts)}\n\n" if request.customer.facts else "")
@@ -261,6 +268,7 @@ async def run_reply(
     proposals: list[dict[str, Any]] = []
     verification_email: str | None = None
     handoff: dict[str, Any] | None = None
+    procedure: dict[str, str] | None = None
     cost = Decimal("0")
     tokens = {"input_tokens": 0, "cached_input_tokens": 0, "output_tokens": 0}
     reply_parts: list[str] = []
@@ -279,7 +287,14 @@ async def run_reply(
         results = []
         for call in calls:
             app = next((app for app in team_tools if app.owns(call.name)), None)
-            output = await app.call(call.name, call.input) if app else await _run_tool(call.name, call.input, request.customer, stripe)
+            if call.name == START_PROCEDURE:
+                chosen = next((p for p in request.train.procedures if p.id == call.input.get("procedure_id")), None)
+                # No side effects, so it runs the same in a preview. The first procedure started stands.
+                output = {"steps": procedure_steps(chosen)} if chosen else {"error": "There is no procedure with that id."}
+                if chosen and procedure is None:
+                    procedure = {"id": chosen.id, "title": chosen.title}
+            else:
+                output = await app.call(call.name, call.input) if app else await _run_tool(call.name, call.input, request.customer, stripe)
             used: dict[str, Any] = {"name": call.name, "arguments": call.input, "refused": output.get("error")}
             if request.preview:
                 output = _as_preview(output)
@@ -324,6 +339,7 @@ async def run_reply(
         "tools": tools_used,
         "proposals": proposals,
         "handoff": handoff,
+        "procedure": procedure,
         "verification_email": verification_email,
         "seconds": round(time.monotonic() - started, 2),
         "cost_usd": f"{cost:.5f}",

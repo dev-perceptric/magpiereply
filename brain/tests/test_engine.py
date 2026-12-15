@@ -5,7 +5,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from magpie_brain.train import GuidanceLine, Train, team_block
+from magpie_brain.train import GuidanceLine, ProcedureModel, ProcedureStep, Train, team_block
 from magpie_brain.engine import RULES, Customer, GradeRequest, Message, ReplyRequest, cost_of, grade_reply, run_reply
 from magpie_brain.apps import Connection, ReadOnlyTools
 from magpie_brain.knowledge import Article, KnowledgeStore
@@ -342,3 +342,57 @@ def test_handoff_rules_name_no_fixed_team():
         assert "team Billing" not in text
         assert "team Support" not in text
     assert "from the tool's list" in RULES
+
+
+REFUND_PROCEDURE = ProcedureModel(
+    id="refund-request",
+    title="Refund request",
+    when="The customer asks for their money back.",
+    steps=[ProcedureStep(id="a", kind="instruction", text="Ask for the order number.")],
+)
+
+
+def request_with_procedures():
+    return request().model_copy(update={"train": Train(procedures=[REFUND_PROCEDURE])})
+
+
+async def test_run_reply_records_the_started_procedure(knowledge):
+    claude = ScriptedClaude([
+        [block("tool_use", id="p1", name="start_procedure", input={"procedure_id": "refund-request"})],
+        [block("tool_use", id="p2", name="start_procedure", input={"procedure_id": "nope"})],
+        [block("text", text="Sure, what's the order number?")],
+    ])
+    out = await run_reply(request_with_procedures(), knowledge, FixtureStripe(FIXTURE), claude, "claude-sonnet-5-5")
+    assert out["procedure"] == {"id": "refund-request", "title": "Refund request"}
+    assert json.loads(claude.calls[2]["messages"][2]["content"][0]["content"])["steps"].startswith('Steps for "Refund request".')
+    assert json.loads(claude.calls[2]["messages"][4]["content"][0]["content"]) == {"error": "There is no procedure with that id."}
+    assert [tool["name"] for tool in out["tools"]] == ["start_procedure", "start_procedure"]
+
+
+async def test_procedures_get_a_cached_block_after_the_team_block(knowledge):
+    claude = ScriptedClaude([[block("text", text="Hi")]])
+    await run_reply(request_with_procedures(), knowledge, FixtureStripe(FIXTURE), claude, "claude-sonnet-5-5")
+    system = claude.calls[0]["system"]
+    assert system[2]["cache_control"] == {"type": "ephemeral"}
+    assert system[2]["text"].startswith("Your team's procedures.")
+    assert "- refund-request:" in system[2]["text"]
+    assert any(tool["name"] == "start_procedure" for tool in claude.calls[0]["tools"])
+
+
+async def test_the_started_procedure_works_in_a_preview(knowledge):
+    claude = ScriptedClaude([
+        [block("tool_use", id="p1", name="start_procedure", input={"procedure_id": "refund-request"})],
+        [block("text", text="Sure.")],
+    ])
+    preview = request_with_procedures().model_copy(update={"preview": True})
+    out = await run_reply(preview, knowledge, FixtureStripe(FIXTURE), claude, "claude-sonnet-5-5")
+    assert out["procedure"] == {"id": "refund-request", "title": "Refund request"}
+    assert "Ask for the order number." in claude.calls[1]["messages"][-1]["content"][0]["content"]
+
+
+async def test_no_procedures_no_tool_and_no_block(knowledge):
+    claude = ScriptedClaude([[block("text", text="Hi")]])
+    out = await run_reply(request(), knowledge, FixtureStripe(FIXTURE), claude, "claude-sonnet-5-5")
+    assert all(tool["name"] != "start_procedure" for tool in claude.calls[0]["tools"])
+    assert len(claude.calls[0]["system"]) == 3
+    assert out["procedure"] is None
