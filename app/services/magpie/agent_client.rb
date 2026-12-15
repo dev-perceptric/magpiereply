@@ -71,8 +71,13 @@ class Magpie::AgentClient
     request(:delete, "/internal/accounts/#{account_id}/apps/#{provider}")
   end
 
+  # The sources and the help centers Magpie reads, as the agent sends them.
+  def content(account_id)
+    request(:get, "/internal/accounts/#{account_id}/sources")
+  end
+
   def sources(account_id)
-    request(:get, "/internal/accounts/#{account_id}/sources")['sources']
+    content(account_id)['sources']
   end
 
   def add_website(account_id, url)

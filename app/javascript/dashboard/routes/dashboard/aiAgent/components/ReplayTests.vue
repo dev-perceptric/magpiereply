@@ -20,7 +20,7 @@ const cases = ref([]);
 let timer = null;
 
 const errorMessage = error =>
-  error?.response?.data?.error || t('AI_AGENT_SETTINGS.KNOWLEDGE.ERROR');
+  error?.response?.data?.error || t('AI_AGENT.GENERIC_ERROR');
 
 const stopPolling = () => {
   clearTimeout(timer);

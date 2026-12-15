@@ -1,7 +1,8 @@
 # Settings → AI agent → Knowledge: the websites and files Magpie AI reads, next to the help center. Administrators only.
 class Api::V1::Accounts::AiAgents::SourcesController < Api::V1::Accounts::AiAgents::BaseController
   def index
-    render json: { sources: client.sources(Current.account.id) }
+    content = client.content(Current.account.id)
+    render json: { sources: content['sources'], portals: content['portals'] || [] }
   end
 
   def create

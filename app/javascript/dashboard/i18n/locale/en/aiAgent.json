@@ -344,6 +344,7 @@
         "TITLE": "Procedures",
         "BODY": "Write the steps in plain words and add rules where they must be exact. Magpie can look things up in your connected apps along the way."
       }
-    }
+    },
+    "GENERIC_ERROR": "Something went wrong. Try again."
   }
 }

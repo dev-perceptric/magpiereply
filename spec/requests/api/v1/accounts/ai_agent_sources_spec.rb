@@ -20,6 +20,16 @@ RSpec.describe 'Settings: AI agent knowledge sources', type: :request do
     expect(response.parsed_body['sources'].first).to include('id' => 3, 'kind' => 'website', 'status' => 'reading')
   end
 
+  it "passes the agent's help centers through" do
+    portals = [{ slug: 'docs', name: 'Docs', articles: 9, use_for_magpie: true }]
+    stub_request(:get, sources_url).to_return(status: 200, body: { sources: [website], portals: portals }.to_json, headers: json)
+    with_modified_env(**env) do
+      get path, headers: admin.create_new_auth_token, as: :json
+    end
+
+    expect(response.parsed_body['portals']).to eq(portals.map(&:stringify_keys))
+  end
+
   it 'is for administrators only' do
     with_modified_env(**env) do
       get path, headers: agent.create_new_auth_token, as: :json
