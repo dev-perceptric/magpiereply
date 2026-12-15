@@ -59,6 +59,7 @@ function fakeApp(): (token: string) => AppClient {
       throw new Error('a draft-mode turn never sends to the customer');
     },
     sendVerificationEmail: async () => undefined,
+    setConversationAttributes: async () => undefined,
     getContact: async () => ({ id: 9 }),
     listPortals: async () => [],
     listPublishedArticles: async () => [],
@@ -85,6 +86,7 @@ function fakeBrain() {
       };
     },
     grade: async () => ({ verdict: 'same', reason: '', cost_usd: '0' }),
+    detect: async () => ({ values: {}, cost_usd: '0' }),
     putKnowledge: async () => ({ articles: 0, pieces: 0 }),
   };
   return { brain, requests };

@@ -5,6 +5,8 @@ import type { Db } from '../src/db.js';
 import { customerOf, handleTurn, historyOf } from '../src/jobs/turn.js';
 import { createTestTeam, ENCRYPTION_KEY, freshDb } from './helpers.js';
 import { latestDraft } from '../src/repo.js';
+import { publishTrain, saveSection } from '../src/train/sections.js';
+import type { ConversationAttribute } from '../src/train/types.js';
 
 let db: Db;
 
@@ -36,6 +38,7 @@ function fakeApp(options: { messages?: AppMessage[]; failNote?: boolean; convers
         throw new Error('a turn never sends to the customer');
       },
       sendVerificationEmail: async () => undefined,
+      setConversationAttributes: async () => undefined,
       getContact: options.getContact ?? (async () => ({ id: 9 })),
       listPortals: async () => [],
       listPublishedArticles: async () => [],
@@ -114,6 +117,7 @@ function fakeBrain(result: Partial<BrainTurnResult> = {}, options: { fail?: bool
       };
     },
     grade: async () => ({ verdict: 'same', reason: '', cost_usd: '0' }),
+    detect: async () => ({ values: {}, cost_usd: '0' }),
     putKnowledge: async () => ({ articles: 0, pieces: 0 }),
   };
   return { brain, requests };
@@ -315,5 +319,92 @@ describe('historyOf', () => {
       { role: 'agent', content: 'How can we help?' },
       { role: 'customer', content: 'Charged twice' },
     ]);
+  });
+});
+
+describe('handleTurn with attributes', () => {
+  const URGENCY: ConversationAttribute = {
+    key: 'urgency',
+    name: 'Urgency',
+    description: 'How soon the customer needs help',
+    purpose: 'routing',
+    values: [
+      { name: 'Low', description: '' },
+      { name: 'High', description: '' },
+    ],
+    enabled: true,
+  };
+
+  async function setup(options: { detect?: BrainClient['detect']; custom?: Record<string, unknown>; failWrite?: boolean } = {}) {
+    const { teamId } = await createTestTeam(db, { accountId: 4 });
+    await saveSection(db, teamId, 'attributes', { items: [URGENCY] }, null);
+    await publishTrain(db, teamId);
+    const written: Array<{ accountId: number; conversationId: number; attributes: Record<string, unknown> }> = [];
+    const base = fakeApp({
+      conversation: {
+        id: 55,
+        status: 'pending',
+        custom_attributes: options.custom,
+        meta: { sender: { id: 9, name: 'Maya', email: 'maya@example.com' }, channel: 'Channel::WebWidget', hmac_verified: true },
+      },
+    });
+    const appClientFor = (token: string): AppClient => ({
+      ...base.appClientFor(token),
+      setConversationAttributes: async (accountId, conversationId, attributes) => {
+        if (options.failWrite) throw new Error('app down');
+        written.push({ accountId, conversationId, attributes });
+      },
+    });
+    const { brain, requests } = fakeBrain();
+    const detect = options.detect ?? (async () => ({ values: { urgency: 'High' }, cost_usd: '0.0002' }));
+    const detecting: BrainClient = { ...brain, detect };
+    const run = (id = 'a1') => handleTurn({ db, encryptionKey: ENCRYPTION_KEY, appClientFor, brain: detecting }, { id, data: { teamId, conversationId: 55 } });
+    return { teamId, written, requests, run };
+  }
+
+  const stepOutput = async (name: string) => (await db.query('select output from agent.run_steps where name = $1', [name])).rows[0]?.output;
+
+  it('a failed detection still answers the customer', async () => {
+    const { requests, run } = await setup({
+      detect: async () => {
+        throw new Error('timeout');
+      },
+    });
+    await run();
+    expect(requests).toHaveLength(1);
+    expect(await stepOutput('attributes')).toEqual({ values: {}, error: 'timeout' });
+  });
+
+  it('the turn writes values to the conversation without losing other attributes', async () => {
+    const { written, run } = await setup({ custom: { order_id: '42' } });
+    await run();
+    expect(written).toEqual([{ accountId: 4, conversationId: 55, attributes: { order_id: '42', magpie_urgency: 'High' } }]);
+    expect(await stepOutput('attributes')).toEqual({ values: { urgency: 'High' }, error: null });
+    const saved = (await db.query('select attributes from agent.conversations')).rows[0];
+    expect(saved.attributes).toEqual({ urgency: 'High' });
+  });
+
+  it('detection cost counts toward the run', async () => {
+    const { run } = await setup();
+    await run();
+    const run0 = (await db.query('select cost_usd from agent.runs')).rows[0];
+    expect(Number(run0.cost_usd)).toBeCloseTo(0.012 + 0.0002, 6);
+    const step = (await db.query("select input from agent.run_steps where name = 'attributes'")).rows[0];
+    expect(step.input).toEqual({ attributes: ['urgency'], costUsd: 0.0002 });
+  });
+
+  it('a failure writing to the app is recorded and does not stop the turn', async () => {
+    const { requests, run } = await setup({ failWrite: true });
+    await run();
+    expect(requests).toHaveLength(1);
+    expect(await stepOutput('attributes')).toEqual({ values: { urgency: 'High' }, error: null, writeError: 'app down' });
+  });
+
+  it('does not write again when the values did not change', async () => {
+    const { written, run } = await setup();
+    await run('a1');
+    await db.query('update agent.conversations set last_message_id = 0');
+    await run('a2');
+    expect(written).toHaveLength(1);
   });
 });

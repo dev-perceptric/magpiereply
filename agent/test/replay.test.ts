@@ -55,6 +55,7 @@ describe('replay tests', () => {
         throw new Error('replay never sends');
       },
       sendVerificationEmail: async () => undefined,
+      setConversationAttributes: async () => undefined,
       getContact: async () => ({ id: 9 }),
       listPortals: async () => [],
       listPublishedArticles: async () => [],
@@ -66,6 +67,7 @@ describe('replay tests', () => {
         return { reply: 'In 2 days.', sources: [], check: null, handoff_note: null, tools: [], proposals: [], handoff: null, seconds: 1, cost_usd: '0.004', tokens: {} };
       },
       grade: async request => ({ verdict: request.reference.includes('5 to 10') ? 'wrong' : 'fine', reason: 'compared', cost_usd: '0.001' }),
+      detect: async () => ({ values: {}, cost_usd: '0' }),
       putKnowledge: async () => ({ articles: 0, pieces: 0 }),
     };
 

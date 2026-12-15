@@ -36,6 +36,7 @@ function fakeBrain(result: Partial<BrainTurnResult> = {}) {
       };
     },
     grade: async () => ({ verdict: 'same', reason: '', cost_usd: '0' }),
+    detect: async () => ({ values: {}, cost_usd: '0' }),
     putKnowledge: async () => ({ articles: 0, pieces: 0 }),
   };
   return { brain, requests };

@@ -71,10 +71,23 @@ export interface BrainGrade {
   cost_usd: string;
 }
 
+export interface BrainDetectRequest {
+  history: BrainTurnRequest['history'];
+  attributes: Array<{ key: string; name: string; description: string; values: Array<{ name: string; description: string }> }>;
+  spam_guidance: string[];
+}
+
+export interface BrainDetectResult {
+  values: Record<string, string>;
+  cost_usd: string;
+}
+
 export interface BrainClient {
   runTurn(request: BrainTurnRequest): Promise<BrainTurnResult>;
   // Replay tests: Magpie's reply now against the one a teammate sent.
   grade(request: { history: BrainTurnRequest['history']; candidate: string; reference: string }): Promise<BrainGrade>;
+  // One small call: the value of each of the team's attributes for this conversation.
+  detect(request: BrainDetectRequest): Promise<BrainDetectResult>;
   // Replaces everything the brain knows for this team.
   putKnowledge(teamId: string, articles: BrainArticle[]): Promise<{ articles: number; pieces: number }>;
 }
@@ -116,6 +129,18 @@ export function createBrainClient(baseUrl: string, apiKey: string): BrainClient 
         throw new BrainError(`brain grade failed with ${response.status}`, response.status);
       }
       return (await response.json()) as BrainGrade;
+    },
+    async detect(request) {
+      const response = await fetch(new URL('/magpie/detect', baseUrl), {
+        method: 'POST',
+        headers: { authorization: `Bearer ${apiKey}`, 'content-type': 'application/json' },
+        body: JSON.stringify(request),
+        signal: AbortSignal.timeout(BRAIN_TIMEOUT_MS),
+      });
+      if (!response.ok) {
+        throw new BrainError(`brain detect failed with ${response.status}`, response.status);
+      }
+      return (await response.json()) as BrainDetectResult;
     },
     async putKnowledge(teamId, articles) {
       const response = await fetch(new URL(`/magpie/knowledge/${encodeURIComponent(teamId)}`, baseUrl), {

@@ -26,6 +26,7 @@ export interface AppConversation {
   status?: string;
   inbox_id?: number;
   additional_attributes?: Record<string, unknown> | null;
+  custom_attributes?: Record<string, unknown> | null;
   meta: {
     sender?: {
       id?: number;
@@ -71,6 +72,8 @@ export interface AppClient {
   createPrivateNote(accountId: number, conversationId: number, content: string): Promise<void>;
   // Moves a conversation to Open, so the team sees it. A bot on an inbox files new conversations as Pending.
   openConversation(accountId: number, conversationId: number): Promise<void>;
+  // Replaces the conversation's whole custom attribute hash, so pass the merged one.
+  setConversationAttributes(accountId: number, conversationId: number, attributes: Record<string, unknown>): Promise<void>;
   // A reply the customer sees. Only ever called when a teammate clicks Send in the side panel.
   sendReply(accountId: number, conversationId: number, content: string): Promise<void>;
   getContact(accountId: number, contactId: number): Promise<AppContact>;
@@ -130,6 +133,11 @@ export function createAppClient(baseUrl: string, botToken: string): AppClient {
     async openConversation(accountId, conversationId) {
       await request(baseUrl, botToken, 'POST', `/api/v1/accounts/${accountId}/conversations/${conversationId}/toggle_status`, {
         status: 'open',
+      });
+    },
+    async setConversationAttributes(accountId, conversationId, attributes) {
+      await request(baseUrl, botToken, 'POST', `/api/v1/accounts/${accountId}/conversations/${conversationId}/custom_attributes`, {
+        custom_attributes: attributes,
       });
     },
     async sendReply(accountId, conversationId, content) {

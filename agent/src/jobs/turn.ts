@@ -2,8 +2,8 @@ import type { Db } from '../db.js';
 import type { AppClient, AppConversation, AppMessage } from '../chatwoot.js';
 import type { BrainClient, BrainTurnResult } from '../brain.js';
 import { decrypt } from '../crypto.js';
-import { contactOf, customerFacts } from '../train/customer-data.js';
-import { getSection } from '../train/sections.js';
+import { contactOf } from '../train/customer-data.js';
+import { prepareTurn } from '../train/pipeline.js';
 import {
   closeDraft,
   finishRun,
@@ -19,7 +19,7 @@ import {
   type Team,
 } from '../repo.js';
 import { recordGap } from '../content.js';
-import { trainForBrain } from '../train/for-brain.js';
+import type { PreparedTurn } from '../train/pipeline.js';
 import type { TurnJob } from '../queue.js';
 import { addRunCost, countAutoReply, getFlag, MAX_AUTO_REPLIES, monthSpend } from '../trust.js';
 import { connectionsForTurn, type AppsDeps } from '../apps.js';
@@ -75,7 +75,7 @@ export async function handleTurn(deps: TurnDeps, job: { id: string; data: TurnJo
       // In Auto mode the conversation may be waiting in Pending; people need to see it.
       if (mode === 'auto') await app.openConversation(team.accountId, job.data.conversationId);
     } else if (deps.brain) {
-      await answerWithBrain(deps, deps.brain, app, { team, runId, mode }, job.data.conversationId, messages);
+      await answerWithBrain(deps, deps.brain, app, { team, runId, mode, inboxId: job.data.inboxId ?? null }, job.data.conversationId, messages);
     } else {
       const noteStart = Date.now();
       await app.createPrivateNote(team.accountId, job.data.conversationId, `Magpie received this (run #${runId}).`);
@@ -93,7 +93,7 @@ async function answerWithBrain(
   deps: TurnDeps,
   brain: BrainClient,
   app: AppClient,
-  ctx: { team: Team; runId: number; mode: InboxMode },
+  ctx: { team: Team; runId: number; mode: InboxMode; inboxId: number | null },
   conversationId: number,
   messages: AppMessage[],
 ): Promise<void> {
@@ -145,10 +145,15 @@ async function answerWithBrain(
   const verify = await verificationState(deps.db, team.id, conversationId);
   const base = customerOf(conversation);
   const contact = await contactOf(app, team.accountId, conversation);
-  const { value: customerData } = await getSection(deps.db, team.id, 'live', 'customer_data');
-  const facts = customerFacts(customerData.enabled, contact, conversation, customerData.labels);
+  const prepared = await prepareTurn(
+    { db: deps.db, brain },
+    { teamId: team.id, state: 'live', inboxId: ctx.inboxId, history: historyOf(messages), contact, conversation },
+  );
+  const { train, facts } = prepared;
   const customer = { ...(verify.verifiedEmail ? { ...base, email: verify.verifiedEmail, verified: true } : base), facts };
-  const train = await trainForBrain(deps.db, team.id, 'live');
+  if (prepared.detection) {
+    state = await recordAttributes(deps, app, { ...ids, conversationId }, state, conversation, prepared);
+  }
   const brainStart = Date.now();
   const result = await brain.runTurn({
     train,
@@ -230,6 +235,44 @@ async function answerWithBrain(
   }
   // People answer drafts and handoffs, so those belong in their Open view. An answer Magpie sent stays where it is.
   if ((!sends || result.handoff) && conversation.status === 'pending') await app.openConversation(team.accountId, conversationId);
+}
+
+// Saves what Magpie detected and writes it to the conversation's custom attributes in the app. A failure writing
+// there is recorded in the step; it never stops the turn.
+async function recordAttributes(
+  deps: TurnDeps,
+  app: AppClient,
+  ids: { teamId: number; accountId: number; runId: number; conversationId: number },
+  state: ConversationState,
+  conversation: AppConversation,
+  prepared: PreparedTurn,
+): Promise<ConversationState> {
+  const start = Date.now();
+  const detection = prepared.detection!;
+  const before = state.attributes ?? {};
+  const merged = { ...before, ...prepared.attributes };
+  const changed = Object.entries(prepared.attributes).some(([key, value]) => before[key] !== value);
+  let writeError: string | null = null;
+  let next = state;
+  if (changed) {
+    next = { ...state, attributes: merged };
+    await saveConversationState(deps.db, ids.teamId, ids.conversationId, next);
+    try {
+      const written = Object.fromEntries(Object.entries(prepared.attributes).map(([key, value]) => [`magpie_${key}`, value]));
+      await app.setConversationAttributes(ids.accountId, ids.conversationId, { ...conversation.custom_attributes, ...written });
+    } catch (error) {
+      writeError = (error as Error).message;
+    }
+  }
+  await recordStep(deps.db, {
+    runId: ids.runId,
+    name: 'attributes',
+    input: { attributes: Object.keys(prepared.attributes), costUsd: detection.costUsd },
+    output: { values: prepared.attributes, error: detection.error, ...(writeError ? { writeError } : {}) },
+    durationMs: Date.now() - start,
+  });
+  await addRunCost(deps.db, ids.runId, detection.costUsd);
+  return next;
 }
 
 // The code goes out once the reply telling the customer about it has. A failure is recorded; the customer can ask again.

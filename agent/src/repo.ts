@@ -182,6 +182,8 @@ export interface ConversationState {
   pendingReply?: string | null;
   pendingReplyDraftId?: number | null;
   autoReplies?: number;
+  // What Magpie last detected, by attribute key.
+  attributes?: Record<string, string>;
 }
 
 export async function getConversationState(db: Db, teamId: number, conversationId: number): Promise<ConversationState> {
@@ -192,13 +194,14 @@ export async function getConversationState(db: Db, teamId: number, conversationI
     pending_reply: string | null;
     pending_reply_draft_id: string | null;
     auto_replies: number;
+    attributes: Record<string, string>;
   }>(
-    `select last_message_id, pending_note, handed_off, pending_reply, pending_reply_draft_id, auto_replies
+    `select last_message_id, pending_note, handed_off, pending_reply, pending_reply_draft_id, auto_replies, attributes
      from agent.conversations where team_id = $1 and conversation_id = $2`,
     [teamId, conversationId],
   );
   const row = result.rows[0];
-  if (!row) return { lastMessageId: 0, pendingNote: null, handedOff: false, pendingReply: null, pendingReplyDraftId: null, autoReplies: 0 };
+  if (!row) return { lastMessageId: 0, pendingNote: null, handedOff: false, pendingReply: null, pendingReplyDraftId: null, autoReplies: 0, attributes: {} };
   return {
     lastMessageId: Number(row.last_message_id),
     pendingNote: row.pending_note,
@@ -206,19 +209,20 @@ export async function getConversationState(db: Db, teamId: number, conversationI
     pendingReply: row.pending_reply,
     pendingReplyDraftId: row.pending_reply_draft_id === null ? null : Number(row.pending_reply_draft_id),
     autoReplies: row.auto_replies,
+    attributes: row.attributes,
   };
 }
 
 export async function saveConversationState(db: Db, teamId: number, conversationId: number, state: ConversationState): Promise<void> {
   await db.query(
     `insert into agent.conversations
-       (team_id, conversation_id, last_message_id, pending_note, handed_off, pending_reply, pending_reply_draft_id, auto_replies)
-     values ($1, $2, $3, $4, $5, $6, $7, $8)
+       (team_id, conversation_id, last_message_id, pending_note, handed_off, pending_reply, pending_reply_draft_id, auto_replies, attributes)
+     values ($1, $2, $3, $4, $5, $6, $7, $8, $9::jsonb)
      on conflict (team_id, conversation_id) do update set
        last_message_id = excluded.last_message_id,
        pending_note = excluded.pending_note, handed_off = excluded.handed_off,
        pending_reply = excluded.pending_reply, pending_reply_draft_id = excluded.pending_reply_draft_id,
-       auto_replies = excluded.auto_replies, updated_at = now()`,
+       auto_replies = excluded.auto_replies, attributes = excluded.attributes, updated_at = now()`,
     [
       teamId,
       conversationId,
@@ -228,6 +232,7 @@ export async function saveConversationState(db: Db, teamId: number, conversation
       state.pendingReply ?? null,
       state.pendingReplyDraftId ?? null,
       state.autoReplies ?? 0,
+      JSON.stringify(state.attributes ?? {}),
     ],
   );
 }

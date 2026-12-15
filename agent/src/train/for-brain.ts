@@ -1,6 +1,6 @@
 import type { Db } from '../db.js';
 import { getSection } from './sections.js';
-import type { Basics, GuidanceCategory, TrainState } from './types.js';
+import type { Basics, GuidanceCategory, SectionValues, TrainState } from './types.js';
 
 export type BrainTrain = {
   name: string;
@@ -10,26 +10,39 @@ export type BrainTrain = {
   escalation_guidance: string[]; // enabled only
 };
 
-// The Train settings as the brain reads them on every turn: a customer's turn, a replay test or a preview.
-export async function trainForBrain(
-  db: Db,
-  teamId: number,
-  state: TrainState
-): Promise<BrainTrain> {
-  const [basics, guidance, escalation] = await Promise.all([
+export type TrainSections = Pick<SectionValues, 'basics' | 'guidance' | 'customer_data' | 'attributes' | 'escalation'>;
+
+// Reads each section once, for a caller that needs more than the brain's view (the turn pipeline).
+export async function readTrainSections(db: Db, teamId: number, state: TrainState): Promise<TrainSections> {
+  const [basics, guidance, customerData, attributes, escalation] = await Promise.all([
     getSection(db, teamId, state, 'basics'),
     getSection(db, teamId, state, 'guidance'),
+    getSection(db, teamId, state, 'customer_data'),
+    getSection(db, teamId, state, 'attributes'),
     getSection(db, teamId, state, 'escalation'),
   ]);
   return {
-    name: basics.value.name,
-    tone: basics.value.tone,
-    length: basics.value.length,
-    guidance: guidance.value.items
+    basics: basics.value,
+    guidance: guidance.value,
+    customer_data: customerData.value,
+    attributes: attributes.value,
+    escalation: escalation.value,
+  };
+}
+
+export function brainTrainFrom(sections: TrainSections): BrainTrain {
+  return {
+    name: sections.basics.name,
+    tone: sections.basics.tone,
+    length: sections.basics.length,
+    guidance: sections.guidance.items
       .filter(item => item.enabled)
       .map(({ category, title, text }) => ({ category, title, text })),
-    escalation_guidance: escalation.value.guidance
-      .filter(item => item.enabled)
-      .map(item => item.text),
+    escalation_guidance: sections.escalation.guidance.filter(item => item.enabled).map(item => item.text),
   };
+}
+
+// The Train settings as the brain reads them on every turn: a customer's turn, a replay test or a preview.
+export async function trainForBrain(db: Db, teamId: number, state: TrainState): Promise<BrainTrain> {
+  return brainTrainFrom(await readTrainSections(db, teamId, state));
 }

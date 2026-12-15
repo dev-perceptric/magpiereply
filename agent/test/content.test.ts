@@ -32,6 +32,7 @@ function fakeApp(portals: AppPortal[], pages: Record<string, AppArticle[]>): App
     openConversation: async () => undefined,
     sendReply: async () => undefined,
     sendVerificationEmail: async () => undefined,
+    setConversationAttributes: async () => undefined,
     getContact: async () => ({ id: 9 }),
     listPortals: async () => portals,
     listPublishedArticles: async (_account, slug, page) => (page === 1 ? (pages[slug] ?? []) : []),
@@ -45,6 +46,7 @@ function setup(app: AppClient) {
       throw new Error('not used');
     },
     grade: async () => ({ verdict: 'same', reason: '', cost_usd: '0' }),
+    detect: async () => ({ values: {}, cost_usd: '0' }),
     putKnowledge: async (_team, articles) => {
       sent.push(articles);
       return { articles: articles.length, pieces: articles.length };
