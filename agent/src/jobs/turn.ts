@@ -17,6 +17,8 @@ import {
   type ConversationState,
   type InboxMode,
   type Team,
+  inboxAudience,
+  type Audience,
 } from '../repo.js';
 import { recordGap } from '../content.js';
 import type { MatchedRule } from '../train/escalation.js';
@@ -140,6 +142,13 @@ async function answerWithBrain(
   }
 
   const conversation = await app.getConversation(team.accountId, conversationId);
+  const audience = ctx.inboxId === null ? 'everyone' : await inboxAudience(deps.db, team.id, ctx.inboxId);
+  if (!fitsAudience(audience, conversation)) {
+    await recordStep(deps.db, { runId, name: 'skip', output: { reason: 'audience', audience }, durationMs: 0 });
+    await saveConversationState(deps.db, team.id, conversationId, { ...state, lastMessageId, handedOff: true });
+    if (conversation.status === 'pending') await app.openConversation(team.accountId, conversationId);
+    return;
+  }
   const connections = deps.apps ? await connectionsForTurn({ db: deps.db, encryptionKey: deps.encryptionKey, ...deps.apps }, team.id) : [];
   // A 6-digit code the customer typed back proves the email is theirs, for this conversation.
   const verification = await checkCode(deps.db, team.id, conversationId, fresh.map(message => message.content ?? ''));
@@ -422,6 +431,16 @@ async function postNote(
 }
 
 // Only a widget identity check or the email channel's sender counts as verified. Never the message text.
+// A customer is signed in when the widget's identity check passed or the app gave them an identifier.
+export function isSignedIn(conversation: AppConversation): boolean {
+  return conversation.meta.hmac_verified === true || Boolean(conversation.meta.sender?.identifier);
+}
+
+function fitsAudience(audience: Audience, conversation: AppConversation): boolean {
+  if (audience === 'everyone') return true;
+  return isSignedIn(conversation) === (audience === 'signed_in');
+}
+
 export function customerOf(conversation: AppConversation): {
   id: string;
   name: string;

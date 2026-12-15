@@ -81,12 +81,31 @@ export async function modeForTurn(db: Db, team: Pick<Team, 'id' | 'mode'>, inbox
   return inboxMode(db, team.id, inboxId);
 }
 
-export async function listInboxModes(db: Db, teamId: number): Promise<Array<{ inboxId: number; mode: InboxMode }>> {
-  const result = await db.query<{ inbox_id: string; mode: InboxMode }>(
-    'select inbox_id, mode from agent.inbox_settings where team_id = $1 and enabled order by inbox_id',
+export type Audience = 'everyone' | 'signed_in' | 'visitors';
+
+export async function listInboxModes(db: Db, teamId: number): Promise<Array<{ inboxId: number; mode: InboxMode; audience: Audience }>> {
+  const result = await db.query<{ inbox_id: string; mode: InboxMode; audience: Audience }>(
+    'select inbox_id, mode, audience from agent.inbox_settings where team_id = $1 and enabled order by inbox_id',
     [teamId],
   );
-  return result.rows.map(row => ({ inboxId: Number(row.inbox_id), mode: row.mode }));
+  return result.rows.map(row => ({ inboxId: Number(row.inbox_id), mode: row.mode, audience: row.audience }));
+}
+
+export async function inboxAudience(db: Db, teamId: number, inboxId: number): Promise<Audience> {
+  const result = await db.query<{ audience: Audience }>('select audience from agent.inbox_settings where team_id = $1 and inbox_id = $2', [
+    teamId,
+    inboxId,
+  ]);
+  return result.rows[0]?.audience ?? 'everyone';
+}
+
+// Sets who a channel answers. A channel with no row yet is created with mode off.
+export async function setInboxAudience(db: Db, teamId: number, inboxId: number, audience: Audience): Promise<void> {
+  await db.query(
+    `insert into agent.inbox_settings (team_id, inbox_id, enabled, mode, audience) values ($1, $2, false, 'off', $3)
+     on conflict (team_id, inbox_id) do update set audience = excluded.audience`,
+    [teamId, inboxId, audience],
+  );
 }
 
 export async function inboxMode(db: Db, teamId: number, inboxId: number): Promise<InboxMode> {

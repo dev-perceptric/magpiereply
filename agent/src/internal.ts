@@ -7,9 +7,11 @@ import type { Db } from './db.js';
 import {
   findTeam,
   getAccountState,
+  inboxAudience,
   inboxMode,
   listInboxModes,
   setAccountSettings,
+  setInboxAudience,
   setInboxMode,
   setPanelKeyHash,
   upsertTeam,
@@ -100,7 +102,9 @@ const PreviewBody = z.object({
   use_draft: z.boolean(),
 });
 
-const InboxModeBody = z.object({ mode: z.enum(['off', 'draft', 'auto']) });
+const InboxBody = z
+  .object({ mode: z.enum(['off', 'draft', 'auto']).optional(), audience: z.enum(['everyone', 'signed_in', 'visitors']).optional() })
+  .refine(body => body.mode !== undefined || body.audience !== undefined, { message: 'Pick a mode or an audience.' });
 
 async function accountJson(db: Db, state: { teamId: number; mode: string; inboxIds: number[] }) {
   const inboxes = await listInboxModes(db, state.teamId);
@@ -108,7 +112,7 @@ async function accountJson(db: Db, state: { teamId: number; mode: string; inboxI
     connected: true,
     mode: state.mode,
     inbox_ids: state.inboxIds,
-    inboxes: inboxes.map(inbox => ({ inbox_id: inbox.inboxId, mode: inbox.mode })),
+    inboxes: inboxes.map(inbox => ({ inbox_id: inbox.inboxId, mode: inbox.mode, audience: inbox.audience })),
   };
 }
 
@@ -180,16 +184,22 @@ export function createInternalRoutes(deps: InternalDeps): Hono {
   internal.put('/accounts/:accountId/inboxes/:inboxId', async c => {
     const accountId = AccountId.safeParse(c.req.param('accountId'));
     const inboxId = AccountId.safeParse(c.req.param('inboxId'));
-    const body = InboxModeBody.safeParse(await c.req.json().catch(() => null));
-    if (!accountId.success || !inboxId.success || !body.success) return c.json({ error: 'invalid request' }, 422);
+    const body = InboxBody.safeParse(await c.req.json().catch(() => null));
+    if (!accountId.success || !inboxId.success) return c.json({ error: 'invalid request' }, 422);
+    if (!body.success) return c.json({ error: body.error.issues[0]?.message ?? 'invalid request' }, 422);
     const state = await getAccountState(deps.db, accountId.data);
     if (!state) return c.json({ error: 'not connected' }, 409);
     if (body.data.mode === 'auto' && (await inboxMode(deps.db, state.teamId, inboxId.data)) !== 'auto') {
       const gate = await autoGate(deps.db, state.teamId);
       if (!gate.allowed) return c.json({ error: gate.reason }, 422);
     }
-    await setInboxMode(deps.db, state.teamId, inboxId.data, body.data.mode);
-    return c.json({ inbox_id: inboxId.data, mode: body.data.mode });
+    if (body.data.mode !== undefined) await setInboxMode(deps.db, state.teamId, inboxId.data, body.data.mode);
+    if (body.data.audience !== undefined) await setInboxAudience(deps.db, state.teamId, inboxId.data, body.data.audience);
+    return c.json({
+      inbox_id: inboxId.data,
+      mode: await inboxMode(deps.db, state.teamId, inboxId.data),
+      audience: await inboxAudience(deps.db, state.teamId, inboxId.data),
+    });
   });
 
   internal.post('/accounts/:accountId/preview', async c => {

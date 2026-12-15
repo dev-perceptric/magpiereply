@@ -116,9 +116,9 @@ describe('a mode for each channel', () => {
   it('sets draft on one inbox', async () => {
     const response = await setInboxMode('draft');
     expect(response.status).toBe(OK);
-    expect(await response.json()).toEqual({ inbox_id: INBOX_ID, mode: 'draft' });
+    expect(await response.json()).toEqual({ inbox_id: INBOX_ID, mode: 'draft', audience: 'everyone' });
     const account = (await (await app().request(`/internal/accounts/${ACCOUNT_ID}`, call('GET'))).json()) as { inboxes: unknown };
-    expect(account.inboxes).toEqual([{ inbox_id: INBOX_ID, mode: 'draft' }]);
+    expect(account.inboxes).toEqual([{ inbox_id: INBOX_ID, mode: 'draft', audience: 'everyone' }]);
   });
 
   it('refuses auto for an inbox until the gate passes', async () => {
@@ -168,5 +168,31 @@ describe('a mode for each channel', () => {
       procedures: [],
       handoff_teams: [],
     });
+  });
+});
+
+describe('an audience for each channel', () => {
+  const put = (body: unknown) => app().request(`/internal/accounts/${ACCOUNT_ID}/inboxes/${INBOX_ID}`, call('PUT', body));
+
+  it('sets the audience and keeps the mode', async () => {
+    await setInboxMode('draft');
+    const response = await put({ audience: 'signed_in' });
+    expect(response.status).toBe(OK);
+    expect(await response.json()).toEqual({ inbox_id: INBOX_ID, mode: 'draft', audience: 'signed_in' });
+    const account = (await (await app().request(`/internal/accounts/${ACCOUNT_ID}`, call('GET'))).json()) as { inboxes: unknown };
+    expect(account.inboxes).toEqual([{ inbox_id: INBOX_ID, mode: 'draft', audience: 'signed_in' }]);
+  });
+
+  it('a mode-only call keeps the audience', async () => {
+    await put({ audience: 'visitors' });
+    const response = await put({ mode: 'draft' });
+    expect(await response.json()).toEqual({ inbox_id: INBOX_ID, mode: 'draft', audience: 'visitors' });
+  });
+
+  it('refuses a body with neither, and an unknown audience', async () => {
+    const empty = await put({});
+    expect(empty.status).toBe(INVALID);
+    expect(((await empty.json()) as { error: string }).error).toBe('Pick a mode or an audience.');
+    expect((await put({ audience: 'nobody' })).status).toBe(INVALID);
   });
 });
