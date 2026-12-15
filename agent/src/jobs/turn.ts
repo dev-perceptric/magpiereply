@@ -145,8 +145,9 @@ async function answerWithBrain(
   const audience = ctx.inboxId === null ? 'everyone' : await inboxAudience(deps.db, team.id, ctx.inboxId);
   if (!fitsAudience(audience, conversation)) {
     await recordStep(deps.db, { runId, name: 'skip', output: { reason: 'audience', audience }, durationMs: 0 });
-    await saveConversationState(deps.db, team.id, conversationId, { ...state, lastMessageId, handedOff: true });
+    // Opened before the state is saved, so a failed open retries the job instead of stranding the chat in Pending.
     if (conversation.status === 'pending') await app.openConversation(team.accountId, conversationId);
+    await saveConversationState(deps.db, team.id, conversationId, { ...state, lastMessageId, handedOff: true });
     return;
   }
   const connections = deps.apps ? await connectionsForTurn({ db: deps.db, encryptionKey: deps.encryptionKey, ...deps.apps }, team.id) : [];
@@ -174,7 +175,7 @@ async function answerWithBrain(
     durationMs: 0,
   });
   if (prepared.rule) {
-    await actOnRule(deps, app, { ...ids, conversationId }, { state, lastMessageId }, prepared.rule, prepared.teams);
+    await actOnRule(deps, app, { ...ids, conversationId }, { state, lastMessageId }, prepared.rule, prepared.teams, conversation);
     return;
   }
   const brainStart = Date.now();
@@ -272,6 +273,7 @@ async function actOnRule(
   from: { state: ConversationState; lastMessageId: number },
   rule: MatchedRule,
   teams: AppTeam[],
+  conversation: AppConversation,
 ): Promise<void> {
   const { action } = rule;
   const matched = `rule "${rule.name}" matched (${rule.because})`;
@@ -284,11 +286,13 @@ async function actOnRule(
     else if (action.team_id === null) note = `Magpie handed this over: ${matched}.`;
     else note = `Magpie handed this over: ${matched}. The team in this rule no longer exists, so no team was assigned.`;
   }
+  // People take over from the Open view, in a hand-off and when Magpie stays out. Opened before the state is saved,
+  // so a failed open retries the job instead of stranding the chat in Pending.
+  if (conversation.status === 'pending') await app.openConversation(ids.accountId, ids.conversationId);
   // The note is saved with the state, so a retry posts it once.
   await saveConversationState(deps.db, ids.teamId, ids.conversationId, { ...from.state, lastMessageId: from.lastMessageId, handedOff: true, pendingNote: note });
   await postNote(deps, app, ids, ids.conversationId, note);
   await saveConversationState(deps.db, ids.teamId, ids.conversationId, { ...from.state, lastMessageId: from.lastMessageId, handedOff: true, pendingNote: null });
-  if (action.kind === 'hand_off') await app.openConversation(ids.accountId, ids.conversationId);
 }
 
 // Magpie named a team in its own hand-off. A failure is recorded; the hand-off note still goes out.

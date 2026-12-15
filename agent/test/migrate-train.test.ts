@@ -114,7 +114,7 @@ describe('migration 008', () => {
   it('keeps instructions of exactly 1,000 characters as one guideline', async () => {
     const { guidance } = await migrateInstructions('a'.repeat(1000));
     expect(guidance).toHaveLength(1);
-    expect(guidance[0].text).toHaveLength(1000);
+    expect(guidance[0]!.text).toHaveLength(1000);
   });
 
   it('splits instructions over 1,000 characters at paragraph breaks', async () => {

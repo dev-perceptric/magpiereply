@@ -36,20 +36,20 @@ describe('customerFacts', () => {
 
   it('never splits an emoji when it cuts a value', () => {
     const contact = { ...CONTACT, custom_attributes: { notes: `${'x'.repeat(198)}😀tail` } };
-    const [fact] = customerFacts(['custom:notes'], contact, CONVERSATION, {});
+    const [fact] = customerFacts(['custom:notes'], contact, CONVERSATION, {}) as [{ label: string; value: string }];
     expect(fact.value).toBe(`${'x'.repeat(198)}😀…`);
     expect(JSON.stringify(fact)).not.toMatch(/\\ud[89ab]/i);
     expect(Array.from(fact.value)).toHaveLength(200);
   });
 
   it('never splits an emoji when it cuts a label', () => {
-    const [fact] = customerFacts(['custom:k'], { ...CONTACT, custom_attributes: { k: 'v' } }, CONVERSATION, { k: `${'L'.repeat(59)}😀more` });
+    const [fact] = customerFacts(['custom:k'], { ...CONTACT, custom_attributes: { k: 'v' } }, CONVERSATION, { k: `${'L'.repeat(59)}😀more` }) as [{ label: string; value: string }];
     expect(fact.label).toBe(`${'L'.repeat(59)}😀`);
   });
 
   it('counts an emoji as one character when it decides whether to cut', () => {
     const value = '😀'.repeat(200);
-    const [fact] = customerFacts(['custom:k'], { ...CONTACT, custom_attributes: { k: value } }, CONVERSATION, {});
+    const [fact] = customerFacts(['custom:k'], { ...CONTACT, custom_attributes: { k: value } }, CONVERSATION, {}) as [{ label: string; value: string }];
     expect(fact.value).toBe(value);
   });
 

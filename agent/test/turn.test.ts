@@ -10,7 +10,7 @@ import type { ConversationAttribute, EscalationRule, RuleAction } from '../src/t
 
 let db: Db;
 
-function fakeApp(options: { messages?: AppMessage[]; teams?: Array<{ id: number; name: string }>; failNote?: boolean; conversation?: AppConversation; getContact?: AppClient['getContact'] } = {}) {
+function fakeApp(options: { messages?: AppMessage[]; teams?: Array<{ id: number; name: string }>; failNote?: boolean; failOpen?: { times: number }; conversation?: AppConversation; getContact?: AppClient['getContact'] } = {}) {
   const calls = { tokens: [] as string[], notes: [] as Array<{ accountId: number; conversationId: number; content: string }>, opened: [] as number[],
     assigned: [] as Array<{ conversationId: number; teamId: number }>, priorities: [] as string[] };
   const appClientFor = (token: string): AppClient => {
@@ -33,6 +33,10 @@ function fakeApp(options: { messages?: AppMessage[]; teams?: Array<{ id: number;
         calls.notes.push({ accountId, conversationId, content });
       },
       openConversation: async (_accountId, conversationId) => {
+        if (options.failOpen && options.failOpen.times > 0) {
+          options.failOpen.times -= 1;
+          throw new Error('app unavailable');
+        }
         calls.opened.push(conversationId);
       },
       sendReply: async () => {
@@ -500,7 +504,7 @@ describe('handleTurn with escalation rules', () => {
     expect(calls.notes.map(note => note.content)).toEqual(['Magpie handed this over: rule "urgent" matched (Urgency is Urgent).']);
   });
 
-  it('stay_silent posts a note and leaves the conversation as it is', async () => {
+  it('stay_silent posts a note and opens a pending conversation for people', async () => {
     const { teamId } = await createTestTeam(db);
     await publishRules(teamId, [urgentRule({ kind: 'stay_silent' })]);
     const { appClientFor, calls } = fakeApp();
@@ -508,9 +512,37 @@ describe('handleTurn with escalation rules', () => {
     await handleTurn({ db, encryptionKey: ENCRYPTION_KEY, appClientFor, brain }, { id: 'e4', data: { teamId, conversationId: 55 } });
 
     expect(calls.notes.map(note => note.content)).toEqual(['Magpie stayed out of this chat: rule "urgent" matched (Urgency is Urgent).']);
-    expect(calls.opened).toEqual([]);
+    expect(calls.opened).toEqual([55]);
     expect(calls.assigned).toEqual([]);
     expect(requests).toHaveLength(0);
+    expect((await db.query('select handed_off from agent.conversations')).rows[0].handed_off).toBe(true);
+  });
+
+  it('stay_silent leaves a conversation that is already open as it is', async () => {
+    const { teamId } = await createTestTeam(db);
+    await publishRules(teamId, [urgentRule({ kind: 'stay_silent' })]);
+    const conversation = { id: 55, status: 'open', meta: { sender: { id: 9, name: 'Maya' }, channel: 'Channel::WebWidget' } } as AppConversation;
+    const { appClientFor, calls } = fakeApp({ conversation });
+    await handleTurn({ db, encryptionKey: ENCRYPTION_KEY, appClientFor, brain: urgentBrain().brain }, { id: 'e4b', data: { teamId, conversationId: 55 } });
+    expect(calls.notes).toHaveLength(1);
+    expect(calls.opened).toEqual([]);
+  });
+
+  it.each([
+    ['hand_off', { kind: 'hand_off', team_id: null, priority: null } as RuleAction],
+    ['stay_silent', { kind: 'stay_silent' } as RuleAction],
+  ])('a failed open after a %s rule is retried, and the note goes out once', async (_name, action) => {
+    const { teamId } = await createTestTeam(db);
+    await publishRules(teamId, [urgentRule(action)]);
+    const failOpen = { times: 1 };
+    const { appClientFor, calls } = fakeApp({ failOpen });
+    const deps = { db, encryptionKey: ENCRYPTION_KEY, appClientFor, brain: urgentBrain().brain };
+    await expect(handleTurn(deps, { id: 'r1', data: { teamId, conversationId: 55 } })).rejects.toThrow('app unavailable');
+    expect((await db.query('select handed_off from agent.conversations')).rows[0]?.handed_off ?? false).toBe(false);
+
+    await handleTurn(deps, { id: 'r2', data: { teamId, conversationId: 55 } });
+    expect(calls.opened).toEqual([55]);
+    expect(calls.notes).toHaveLength(1);
     expect((await db.query('select handed_off from agent.conversations')).rows[0].handed_off).toBe(true);
   });
 
