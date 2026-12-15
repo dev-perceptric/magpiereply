@@ -155,6 +155,36 @@ describe('useTrainSection', () => {
     expect(section().draft.value).toBe('typing');
   });
 
+  it('keeps the old updated_at after a publish, so a stale save still gets a 409', async () => {
+    const { section, published } = mountSection();
+    await flushPromises();
+    aiAgentAPI.trainSection.mockResolvedValue({
+      data: {
+        draft: { value: 'someone else', updated_at: 't2' },
+        live: { value: 'first', updated_at: 't9' },
+        unpublished: false,
+      },
+    });
+    published.value += 1;
+    await flushPromises();
+    aiAgentAPI.updateTrainSection.mockResolvedValue(pair('mine', 't3'));
+    await section().save('mine');
+    expect(aiAgentAPI.updateTrainSection).toHaveBeenCalledWith(
+      'guidance',
+      'mine',
+      't1'
+    );
+  });
+
+  it('flushes nothing and returns true while the section is still loading', async () => {
+    aiAgentAPI.trainSection.mockImplementation(() => new Promise(() => {}));
+    const { flushers } = mountSection();
+    await flushPromises();
+    const [flush] = flushers;
+    expect(await flush()).toBe(true);
+    expect(aiAgentAPI.updateTrainSection).not.toHaveBeenCalled();
+  });
+
   it('stops registering when the page goes away', async () => {
     const { wrapper, flushers, stopped } = mountSection();
     await flushPromises();

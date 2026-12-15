@@ -1,6 +1,7 @@
 <script setup>
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
+import { useLocale } from 'shared/composables/useLocale';
 import Button from 'dashboard/components-next/button/Button.vue';
 
 const props = defineProps({
@@ -11,13 +12,14 @@ const props = defineProps({
 });
 
 const emit = defineEmits(['publish']);
-const { t, locale } = useI18n();
+const { t } = useI18n();
+const { resolvedLocale } = useLocale();
 
 const sectionNames = computed(() => {
   const names = props.sections.map(key =>
     t(`AI_AGENT.NAV.${key.toUpperCase()}`)
   );
-  return new Intl.ListFormat(locale.value, {
+  return new Intl.ListFormat(resolvedLocale.value, {
     style: 'long',
     type: 'conjunction',
   }).format(names);

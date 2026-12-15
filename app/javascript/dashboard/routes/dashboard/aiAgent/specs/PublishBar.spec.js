@@ -30,6 +30,18 @@ describe('PublishBar', () => {
     );
   });
 
+  it('renders with an underscore locale tag such as pt_BR', () => {
+    withFullI18n('pt_BR');
+    try {
+      const wrapper = mount(PublishBar, {
+        props: { sections: ['guidance', 'procedures'], failingTests: 0 },
+      });
+      expect(wrapper.find('button').exists()).toBe(true);
+    } finally {
+      withFullI18n();
+    }
+  });
+
   it('warns before publishing with a failing test', () => {
     const wrapper = mount(PublishBar, {
       props: { sections: ['guidance'], failingTests: 1 },

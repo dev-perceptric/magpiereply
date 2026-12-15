@@ -16,7 +16,7 @@ export function useTrainSection(section) {
 
   let updatedAt = null;
   // The value as the server last had it; only a different value gets sent.
-  let savedCopy = '';
+  let savedCopy = JSON.stringify(null);
   let newest = null;
 
   const failure = caught =>
@@ -25,8 +25,9 @@ export function useTrainSection(section) {
   const apply = ({ data }, { keepDraft }) => {
     live.value = data.live.value;
     unpublished.value = data.unpublished;
-    updatedAt = data.draft.updated_at;
+    // A kept draft stays tied to the version it came from, so a save made after someone else's still gets a 409.
     if (keepDraft) return;
+    updatedAt = data.draft.updated_at;
     draft.value = data.draft.value;
     savedCopy = JSON.stringify(data.draft.value);
   };
