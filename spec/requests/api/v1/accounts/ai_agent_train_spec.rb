@@ -141,4 +141,26 @@ RSpec.describe 'AI Agent Train API', type: :request do
       expect(response).to have_http_status(:unauthorized)
     end
   end
+
+  describe 'publishing attributes' do
+    let(:urgency) { { key: 'urgency', name: 'Urgency', description: '', enabled: true, values: [{ name: 'Low' }, { name: 'High' }] } }
+
+    def publish(published)
+      stub_request(:post, "#{internal}/publish").to_return(status: 200, headers: json, body: { published: published, unpublished: [] }.to_json)
+      stub_request(:get, "#{internal}/attributes").to_return(status: 200, headers: json,
+                                                             body: { live: { value: { items: [urgency] } } }.to_json)
+      call(:post, '/publish')
+    end
+
+    it 'syncs the sidebar attributes after a publish that changed attributes' do
+      publish(['attributes'])
+      expect(response).to have_http_status(:ok)
+      expect(account.custom_attribute_definitions.find_by(attribute_key: 'magpie_urgency')&.attribute_values).to eq(%w[Low High])
+    end
+
+    it 'leaves the sidebar alone when attributes were not published' do
+      publish(['basics'])
+      expect(account.custom_attribute_definitions.exists?(attribute_key: 'magpie_urgency')).to be(false)
+    end
+  end
 end

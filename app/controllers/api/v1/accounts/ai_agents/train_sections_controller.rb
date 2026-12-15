@@ -32,7 +32,9 @@ class Api::V1::Accounts::AiAgents::TrainSectionsController < Api::V1::Accounts::
   end
 
   def publish
-    render json: train_client.publish_train(Current.account.id)
+    result = train_client.publish_train(Current.account.id)
+    sync_attribute_definitions if Array(result['published']).include?('attributes')
+    render json: result
   end
 
   # What Magpie reads about one of this account's contacts, with the draft or the live customer data.
@@ -45,6 +47,11 @@ class Api::V1::Accounts::AiAgents::TrainSectionsController < Api::V1::Accounts::
   end
 
   private
+
+  def sync_attribute_definitions
+    live = train_client.train_section(Current.account.id, 'attributes')
+    Magpie::AttributeDefinitions.new(Current.account).sync(live.dig('live', 'value', 'items'))
+  end
 
   def contact_attribute_definitions
     Current.account.custom_attribute_definitions.where(attribute_model: 'contact_attribute').order(:attribute_display_name)
