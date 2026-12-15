@@ -17,6 +17,7 @@ import { evalCases, listEvalRuns, startReplay } from './jobs/replay.js';
 import { autoGate, getFlag, listRuns, monthSpend, runSteps, setMonthlyCap, summaryFor } from './trust.js';
 import { AppError, connectionsForTurn, disconnect, isProvider, listConnections, startConnect, type AppsDeps } from './apps.js';
 import type { BrainClient } from './brain.js';
+import { trainRoutes } from './train/routes.js';
 import { overviewFor } from './overview.js';
 import { PREVIEW_LIMIT_MESSAGE, reservePreview, runPreview } from './preview.js';
 import {
@@ -405,6 +406,8 @@ export function createInternalRoutes(deps: InternalDeps): Hono {
     await deps.enqueueSync(state.teamId);
     return c.json({ status: 'removed' });
   });
+
+  internal.route('/accounts/:accountId/train', trainRoutes(deps));
 
   return internal;
 }
