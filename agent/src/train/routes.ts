@@ -281,7 +281,7 @@ export function questionRoutes(deps: InternalDeps): Hono {
     const expected = body.data.expected.trim();
     if (!question || !expected) return c.json({ error: EMPTY_QUESTION }, 422);
     if (question.length > MAX_QUESTION) return c.json({ error: `Questions can be ${MAX_QUESTION} characters at most.` }, 422);
-    if (expected.length > MAX_EXPECTED) return c.json({ error: `Good answers can be ${MAX_EXPECTED} characters at most.` }, 422);
+    if (expected.length > MAX_EXPECTED) return c.json({ error: 'Good answers can be 1,000 characters at most.' }, 422);
     const added = await addQuestion(deps.db, teamId, { question, expected });
     if (added === 'full') return c.json({ error: `You can keep ${MAX_QUESTIONS} questions. Delete one to add another.` }, 409);
     return c.json(questionJson(added), 201);

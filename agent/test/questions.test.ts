@@ -110,7 +110,9 @@ describe('question routes', () => {
     expect(blank.status).toBe(422);
     expect((await blank.json()).error).toBe('Write a question and what a good answer says.');
     expect((await call('/questions', 'POST', { question: 'x'.repeat(501), expected: 'A' })).status).toBe(422);
-    expect((await call('/questions', 'POST', { question: 'Q', expected: 'x'.repeat(1001) })).status).toBe(422);
+    const long = await call('/questions', 'POST', { question: 'Q', expected: 'x'.repeat(1001) });
+    expect(long.status).toBe(422);
+    expect((await long.json()).error).toBe('Good answers can be 1,000 characters at most.');
     for (let i = 0; i < MAX_QUESTIONS; i += 1) await addQuestion(db, teamId, { question: `Q${i}`, expected: 'A' });
     const full = await call('/questions', 'POST', { question: 'Q', expected: 'A' });
     expect(full.status).toBe(409);
