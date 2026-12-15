@@ -14,6 +14,9 @@ class Magpie::AgentClient
     end
   end
 
+  # Statuses where the agent's own sentence reaches the person: someone else saved first, too many try-outs, a check that can't run now.
+  SPOKEN_STATUSES = { 409 => :conflict, 429 => :too_many_requests, 503 => :service_unavailable }.freeze
+
   TIMEOUT_SECONDS = 10
   UPLOAD_TIMEOUT_SECONDS = 60
 
@@ -128,8 +131,8 @@ class Magpie::AgentClient
   end
 
   def parsed(response)
-    raise Rejected.new(response.parsed_response['error'], :conflict) if response.code == 409 && error_text?(response)
-    raise Rejected.new(response.parsed_response['error'], :too_many_requests) if response.code == 429 && error_text?(response)
+    status = SPOKEN_STATUSES[response.code]
+    raise Rejected.new(response.parsed_response['error'], status) if status && error_text?(response)
     raise Rejected, rejection_message(response) if response.code.in?([404, 422])
     raise Error, "Magpie agent answered #{response.code}" unless response.success?
 

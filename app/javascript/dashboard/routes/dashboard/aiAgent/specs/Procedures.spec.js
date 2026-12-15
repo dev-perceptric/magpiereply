@@ -35,7 +35,7 @@ const reply = (items, live, problems = {}) => ({
   },
 });
 
-const mountPage = async (items, live, problems) => {
+const mountPage = async (items, live, problems, failure = null) => {
   useMapGetter.mockReturnValue(
     ref([
       { id: 1, name: 'Website chat' },
@@ -43,6 +43,7 @@ const mountPage = async (items, live, problems) => {
     ])
   );
   aiAgentAPI.trainSection.mockResolvedValue(reply(items, live, problems));
+  if (failure) aiAgentAPI.trainSection.mockRejectedValue(failure);
   aiAgentAPI.updateTrainSection.mockImplementation(async (name, saved) =>
     reply(saved.items, [])
   );
@@ -169,6 +170,19 @@ describe('Procedures page', () => {
       expect.anything()
     );
     expect(router.currentRoute.value.name).toBe('ai_agent_procedure');
+  });
+
+  it('shows the error when the procedures cannot be checked', async () => {
+    const message = "We couldn't check your procedures. Try again in a moment.";
+    const { wrapper } = await mountPage(
+      [],
+      [],
+      {},
+      {
+        response: { data: { error: message } },
+      }
+    );
+    expect(wrapper.find('[role="alert"]').text()).toBe(message);
   });
 
   it('opens the data connectors', async () => {

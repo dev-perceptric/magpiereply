@@ -72,6 +72,14 @@ RSpec.describe 'AI Agent Train API', type: :request do
     expect(response.parsed_body['error']).to eq('Someone else changed this. Reload to see their changes.')
   end
 
+  it "shows the agent's 503 reason when the procedures can't be checked" do
+    message = "We couldn't check your procedures. Try again in a moment."
+    stub_request(:get, "#{internal}/procedures").to_return(status: 503, headers: json, body: { error: message }.to_json)
+    call(:get, '/procedures')
+    expect(response).to have_http_status(:service_unavailable)
+    expect(response.parsed_body['error']).to eq(message)
+  end
+
   it "shows the agent's 422 reason" do
     stub_request(:put, %r{/train/basics}).to_return(status: 422, headers: json, body: { error: 'Name is too long.' }.to_json)
     call(:put, '/basics', params: { value: { name: 'A' } })
