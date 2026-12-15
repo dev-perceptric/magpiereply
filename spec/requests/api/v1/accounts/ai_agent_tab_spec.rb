@@ -10,7 +10,6 @@ RSpec.describe 'AI Agent tab API', type: :request do
   let(:json) { { 'Content-Type' => 'application/json' } }
   let(:base) { "/api/v1/accounts/#{account.id}/ai_agent" }
   let(:internal) { "#{agent_url}/internal/accounts/#{account.id}" }
-  let(:behavior) { { name: 'Pip', tone: 'warm', instructions: 'Say we.', handoff_rules: ['a lawyer is mentioned'], updated_at: nil } }
 
   def call(method, path, user: admin, params: nil)
     with_modified_env(**env) do
@@ -19,7 +18,7 @@ RSpec.describe 'AI Agent tab API', type: :request do
   end
 
   describe 'for someone who is not an administrator' do
-    [[:get, '/behavior'], [:put, '/behavior'], [:post, '/behavior/publish'], [:post, '/preview'], [:get, '/overview']].each do |method, path|
+    [[:post, '/preview'], [:get, '/overview']].each do |method, path|
       it "refuses #{method.upcase} #{path}" do
         call(method, path, user: agent_user)
         expect(response).to have_http_status(:unauthorized)
@@ -29,46 +28,6 @@ RSpec.describe 'AI Agent tab API', type: :request do
     it 'refuses a channel mode change' do
       call(:put, "/inboxes/#{inbox.id}", user: agent_user, params: { mode: 'draft' })
       expect(response).to have_http_status(:unauthorized)
-    end
-  end
-
-  describe 'behavior' do
-    it 'passes the draft and live copies through' do
-      body = { draft: behavior, live: behavior, unpublished: false }
-      stub_request(:get, "#{internal}/behavior").to_return(status: 200, headers: json, body: body.to_json)
-      call(:get, '/behavior')
-      expect(response.parsed_body).to eq(body.deep_stringify_keys)
-    end
-
-    it 'saves the draft with only the known fields' do
-      stub = stub_request(:put, "#{internal}/behavior").with(body: behavior.to_json)
-                                                       .to_return(status: 200, headers: json, body: { unpublished: true }.to_json)
-      call(:put, '/behavior', params: behavior.merge(extra: 'dropped'))
-      expect(stub).to have_been_requested
-      expect(response).to have_http_status(:ok)
-    end
-
-    it "shows the agent's 422 reason" do
-      stub_request(:put, "#{internal}/behavior")
-        .to_return(status: 422, headers: json, body: { error: 'Instructions can be at most 4,000 characters.' }.to_json)
-      call(:put, '/behavior', params: behavior)
-      expect(response).to have_http_status(:unprocessable_entity)
-      expect(response.parsed_body['error']).to eq('Instructions can be at most 4,000 characters.')
-    end
-
-    it 'answers 409 when someone else saved first' do
-      stub_request(:put, "#{internal}/behavior")
-        .to_return(status: 409, headers: json, body: { error: 'Someone else changed this. Reload to see their changes.' }.to_json)
-      call(:put, '/behavior', params: behavior)
-      expect(response).to have_http_status(:conflict)
-      expect(response.parsed_body['error']).to eq('Someone else changed this. Reload to see their changes.')
-    end
-
-    it 'publishes' do
-      stub = stub_request(:post, "#{internal}/behavior/publish").to_return(status: 200, headers: json, body: { unpublished: false }.to_json)
-      call(:post, '/behavior/publish')
-      expect(stub).to have_been_requested
-      expect(response.parsed_body).to eq('unpublished' => false)
     end
   end
 

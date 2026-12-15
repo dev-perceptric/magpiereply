@@ -21,4 +21,8 @@ class Api::V1::Accounts::AiAgents::BaseController < Api::V1::Accounts::BaseContr
   def client
     @client ||= Magpie::AgentClient.new
   end
+
+  def train_client
+    @train_client ||= Magpie::TrainClient.new
+  end
 end

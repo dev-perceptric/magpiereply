@@ -100,18 +100,6 @@ class Magpie::AgentClient
     request(:delete, "/internal/accounts/#{account_id}/sources/#{source_id}")
   end
 
-  def behavior(account_id)
-    request(:get, "/internal/accounts/#{account_id}/behavior")
-  end
-
-  def update_behavior(account_id, params)
-    request(:put, "/internal/accounts/#{account_id}/behavior", params)
-  end
-
-  def publish_behavior(account_id)
-    request(:post, "/internal/accounts/#{account_id}/behavior/publish")
-  end
-
   def update_inbox_mode(account_id, inbox_id, mode)
     request(:put, "/internal/accounts/#{account_id}/inboxes/#{inbox_id.to_i}", { mode: mode })
   end
