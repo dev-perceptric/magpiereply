@@ -563,3 +563,36 @@ describe('handleTurn with escalation rules', () => {
     expect(calls.notes[0]!.content).toContain('Suggested handoff: refund');
   });
 });
+
+describe('handleTurn with procedures', () => {
+  const procedure = (id: string, inbox_ids: number[] | 'all', title = 'Refund request') => ({
+    id,
+    title,
+    when: 'A customer asks for a refund',
+    steps: [{ id: 's1', kind: 'instruction' as const, text: 'Say sorry' }],
+    enabled: true,
+    inbox_ids,
+  });
+
+  it('sends only the procedures for its inbox and records the one used', async () => {
+    const { teamId } = await createTestTeam(db);
+    await saveSection(db, teamId, 'procedures', { items: [procedure('all', 'all'), procedure('web', [1]), procedure('other', [2])] }, null);
+    await publishTrain(db, teamId);
+    await db.query("insert into agent.inbox_settings (team_id, inbox_id, mode, enabled) values ($1, 1, 'draft', true)", [teamId]);
+    const { appClientFor } = fakeApp();
+    const { brain, requests } = fakeBrain({ procedure: { id: 'all', title: 'Refund request' } });
+    await handleTurn({ db, encryptionKey: ENCRYPTION_KEY, appClientFor, brain }, { id: 'p1', data: { teamId, conversationId: 55, inboxId: 1 } });
+    expect(requests[0]!.train!.procedures.map(p => p.id)).toEqual(['all', 'web']);
+    expect(requests[0]!.train!.procedures[0]).toEqual({ id: 'all', title: 'Refund request', when: 'A customer asks for a refund', steps: [{ id: 's1', kind: 'instruction', text: 'Say sorry' }] });
+    const output = (await db.query("select output from agent.run_steps where name = 'brain'")).rows[0].output;
+    expect(output.procedure).toBe('Refund request');
+  });
+
+  it('records no procedure when the brain used none', async () => {
+    const { teamId } = await createTestTeam(db);
+    const { appClientFor } = fakeApp();
+    await handleTurn({ db, encryptionKey: ENCRYPTION_KEY, appClientFor, brain: fakeBrain().brain }, { id: 'p2', data: { teamId, conversationId: 55 } });
+    const output = (await db.query("select output from agent.run_steps where name = 'brain'")).rows[0].output;
+    expect(output.procedure).toBeNull();
+  });
+});

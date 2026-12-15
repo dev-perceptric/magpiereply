@@ -39,7 +39,7 @@ export async function prepareTurn(
 ): Promise<PreparedTurn> {
   const sections = await readTrainSections(deps.db, input.teamId, input.state);
   const teams = await deps.app.listTeams(input.accountId);
-  const train = brainTrainFrom(sections, teams.slice(0, MAX_HANDOFF_TEAMS).map(team => team.name));
+  const train = brainTrainFrom(sections, teams.slice(0, MAX_HANDOFF_TEAMS).map(team => team.name), input.inboxId);
   const facts = customerFacts(sections.customer_data.enabled, input.contact, input.conversation, sections.customer_data.labels);
 
   const on = sections.attributes.items.filter(item => item.enabled);

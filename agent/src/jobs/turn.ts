@@ -197,6 +197,7 @@ async function answerWithBrain(
       tools: result.tools.map(tool => tool.name),
       proposals: result.proposals,
       handoff: result.handoff,
+      procedure: result.procedure?.title ?? null,
       seconds: result.seconds,
       costUsd: result.cost_usd,
     },

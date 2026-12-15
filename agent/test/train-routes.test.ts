@@ -2,6 +2,8 @@ import { afterAll, beforeEach, describe, expect, it } from 'vitest';
 import type { Db } from '../src/db.js';
 import { AppApiError, type AppClient } from '../src/chatwoot.js';
 import type { AppContact } from '../src/train/customer-data.js';
+import { unpublishedSections } from '../src/train/sections.js';
+import type { Procedure } from '../src/train/types.js';
 import { createTestTeam, freshDb, internalApp, internalCall } from './helpers.js';
 
 const ACCOUNT = 42;
@@ -109,6 +111,59 @@ describe('train routes', () => {
       withContact(async () => CONTACT);
       expect((await call('POST', previewPath, { contact_id: 'x', use_draft: true })).status).toBe(422);
       expect((await call('POST', `/internal/accounts/999/train/customer_data/preview`, { contact_id: 9, use_draft: true })).status).toBe(404);
+    });
+  });
+
+  describe('procedures', () => {
+    const REFUND: Procedure = {
+      id: 'refund-request',
+      title: 'Refund request',
+      when: 'A customer asks for a refund',
+      steps: [
+        { id: 's1', kind: 'tool', text: 'Find the charge', tool: 'stripe' },
+        { id: 's2', kind: 'hand_off', text: 'Needs approval', team: 'BILLING' },
+      ],
+      enabled: true,
+      inbox_ids: 'all',
+    };
+    const withTeams = (names: string[] | Error) => {
+      app = internalApp(db, {
+        appClientFor: () => ({ listTeams: async () => { if (names instanceof Error) throw names; return names.map((name, id) => ({ id, name })); } }) as unknown as AppClient,
+      });
+    };
+    const saveProcedure = (procedure: Procedure) => call('PUT', `${base}/procedures`, { value: { items: [procedure] }, updated_at: null });
+
+    it('GET lists the problems for each draft procedure, and only for procedures', async () => {
+      withTeams(['billing']);
+      await saveProcedure(REFUND);
+      const body = await (await call('GET', `${base}/procedures`)).json();
+      expect(body.problems).toEqual({ 'refund-request': [{ stepId: 's1', message: 'Connect Stripe to use this step.' }] });
+      expect(await (await call('GET', basicsPath)).json()).not.toHaveProperty('problems');
+    });
+
+    it('publish refuses an enabled procedure with problems and publishes nothing', async () => {
+      withTeams(['billing']);
+      await call('PUT', basicsPath, { value: BASICS, updated_at: null });
+      await saveProcedure(REFUND);
+      const res = await call('POST', `${base}/publish`);
+      expect(res.status).toBe(422);
+      expect(await res.json()).toEqual({ error: 'Fix the problems in "Refund request" before you publish.', procedure_id: 'refund-request' });
+      expect(await unpublishedSections(db, (await db.query('select id from agent.teams')).rows[0].id)).toEqual(expect.arrayContaining(['basics', 'procedures']));
+    });
+
+    it('publish lets a disabled procedure with problems through', async () => {
+      withTeams(['billing']);
+      await saveProcedure({ ...REFUND, enabled: false });
+      expect((await call('POST', `${base}/publish`)).status).toBe(200);
+    });
+
+    it('publish fails visibly when the teams cannot be read', async () => {
+      withTeams(new Error('app down'));
+      await saveProcedure(REFUND);
+      const res = await call('POST', `${base}/publish`);
+      expect(res.status).toBe(503);
+      expect((await res.json()).error).toBe("We couldn't check your procedures. Try again in a moment.");
+      expect(await unpublishedSections(db, (await db.query('select id from agent.teams')).rows[0].id)).toContain('procedures');
     });
   });
 

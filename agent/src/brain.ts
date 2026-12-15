@@ -53,6 +53,8 @@ export interface BrainTurnResult {
   tools: Array<{ name: string; arguments: Record<string, unknown>; preview?: boolean; would?: Record<string, unknown> }>;
   proposals: BrainProposal[];
   handoff: { team: string | null; reason: string } | null;
+  // The procedure Magpie followed for this reply, if any.
+  procedure?: { id: string; title: string } | null;
   seconds: number;
   cost_usd: string | null;
   tokens: { input_tokens?: number; cached_input_tokens?: number; output_tokens?: number };

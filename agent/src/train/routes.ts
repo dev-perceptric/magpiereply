@@ -4,6 +4,7 @@ import { AppApiError, type AppConversation } from '../chatwoot.js';
 import { decrypt } from '../crypto.js';
 import type { InternalDeps } from '../internal.js';
 import { findTeam, getAccountState } from '../repo.js';
+import { listConnections } from '../apps.js';
 import {
   addSnippet,
   closeGap,
@@ -19,10 +20,12 @@ import {
 } from '../content.js';
 import type { KnowledgeSource } from '../sources.js';
 import { CUSTOMER_FIELDS, customerFacts } from './customer-data.js';
+import { checkProcedure, type ProcedureProblem } from './procedures.js';
 import { parseSection } from './schemas.js';
 import { publishTrain, saveSection, sectionPair, unpublishedSections, type SectionRow } from './sections.js';
-import { SECTIONS, type SectionName } from './types.js';
+import { SECTIONS, type Procedure, type SectionName } from './types.js';
 
+const CANNOT_CHECK = "We couldn't check your procedures. Try again in a moment.";
 export const STALE_MESSAGE = 'Someone else changed this. Reload to see their changes.';
 
 export function sourceJson(source: KnowledgeSource) {
@@ -68,6 +71,22 @@ export function trainRoutes(deps: InternalDeps): Hono {
     return { draft: rowJson(pair.draft), live: rowJson(pair.live), unpublished: pair.unpublished };
   }
 
+  // What each procedure's steps get wrong, by procedure id. Null when the app can't be asked for the teams.
+  async function procedureProblems(teamId: number, items: Procedure[]): Promise<Record<string, ProcedureProblem[]> | null> {
+    if (items.length === 0) return {};
+    const team = await findTeam(deps.db, teamId);
+    if (!deps.appClientFor || !team) return null;
+    let teams: string[];
+    try {
+      teams = (await deps.appClientFor(decrypt(team.botTokenEnc, deps.encryptionKey)).listTeams(team.accountId)).map(item => item.name);
+    } catch {
+      return null;
+    }
+    const connections = deps.apps ? await listConnections({ db: deps.db, encryptionKey: deps.encryptionKey, ...deps.apps }, teamId) : [];
+    const providers = connections.filter(connection => connection.status === 'connected').map(connection => connection.provider);
+    return Object.fromEntries(items.map(item => [item.id, checkProcedure(item, { providers, teams })]));
+  }
+
   train.get('/', async c => {
     const teamId = await teamIdFor(c.req.param('accountId') ?? '');
     if (teamId === 'invalid') return c.json({ error: 'invalid account' }, 422);
@@ -79,6 +98,12 @@ export function trainRoutes(deps: InternalDeps): Hono {
     const teamId = await teamIdFor(c.req.param('accountId') ?? '');
     if (teamId === 'invalid') return c.json({ error: 'invalid account' }, 422);
     if (teamId === 'missing') return c.json({ error: 'not found' }, 404);
+    const { draft } = await sectionPair(deps.db, teamId, 'procedures');
+    const enabled = draft.value.items.filter(item => item.enabled);
+    const problems = await procedureProblems(teamId, enabled);
+    if (!problems) return c.json({ error: CANNOT_CHECK }, 503);
+    const broken = enabled.find(item => (problems[item.id] ?? []).length > 0);
+    if (broken) return c.json({ error: `Fix the problems in "${broken.title}" before you publish.`, procedure_id: broken.id }, 422);
     return c.json({ published: await publishTrain(deps.db, teamId), unpublished: [] });
   });
 
@@ -110,6 +135,11 @@ export function trainRoutes(deps: InternalDeps): Hono {
     if (teamId === 'invalid') return c.json({ error: 'invalid account' }, 422);
     if (teamId === 'missing') return c.json({ error: 'not found' }, 404);
     const pair = await pairJson(teamId, section);
+    if (section === 'procedures') {
+      const problems = await procedureProblems(teamId, (await sectionPair(deps.db, teamId, 'procedures')).draft.value.items);
+      if (!problems) return c.json({ error: CANNOT_CHECK }, 503);
+      return c.json({ ...pair, problems });
+    }
     return c.json(section === 'customer_data' ? { ...pair, fields: CUSTOMER_FIELDS.map(({ key, label, description }) => ({ key, label, description })) } : pair);
   });
 

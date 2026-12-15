@@ -121,6 +121,7 @@ describe('replay tests', () => {
         length: 'short',
         guidance: [{ category: 'other', title: 'Brevity', text: 'Keep it short.' }],
         escalation_guidance: ['A refund is over $50'],
+        procedures: [],
       },
     ]);
   });

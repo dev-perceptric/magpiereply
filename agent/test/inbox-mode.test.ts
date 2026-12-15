@@ -164,6 +164,7 @@ describe('a mode for each channel', () => {
       length: 'standard',
       guidance: [{ category: 'other', title: 'Text', text: 'Published text.' }],
       escalation_guidance: [],
+      procedures: [],
       handoff_teams: [],
     });
   });
