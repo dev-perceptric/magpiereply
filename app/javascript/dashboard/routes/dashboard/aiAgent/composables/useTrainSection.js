@@ -16,6 +16,8 @@ export function useTrainSection(section) {
   // Extra lists some sections answer with, such as the customer fields.
   const fields = ref([]);
   const customFields = ref([]);
+  // Teams of this account, for the sections that hand a chat to one.
+  const teams = ref([]);
 
   let updatedAt = null;
   // The value as the server last had it; only a different value gets sent.
@@ -30,6 +32,7 @@ export function useTrainSection(section) {
     unpublished.value = data.unpublished;
     fields.value = data.fields ?? [];
     customFields.value = data.custom_fields ?? [];
+    teams.value = data.teams ?? [];
     // A kept draft stays tied to the version it came from, so a save made after someone else's still gets a 409.
     if (keepDraft) return;
     updatedAt = data.draft.updated_at;
@@ -109,6 +112,7 @@ export function useTrainSection(section) {
     unpublished,
     fields,
     customFields,
+    teams,
     loading,
     saving,
     error,

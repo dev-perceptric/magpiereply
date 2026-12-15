@@ -142,6 +142,35 @@ RSpec.describe 'AI Agent Train API', type: :request do
     end
   end
 
+  describe 'teams' do
+    let(:empty_section) { { draft: {}, live: {}, unpublished: false }.to_json }
+
+    before do
+      create(:team, account: account, name: 'Support')
+      create(:team, account: account, name: 'Billing')
+      create(:team)
+    end
+
+    it 'adds the account teams to escalation, ordered by name' do
+      stub_request(:get, "#{internal}/escalation").to_return(status: 200, body: empty_section, headers: json)
+      call(:get, '/escalation')
+      expect(response.parsed_body['teams']).to eq(account.teams.order(:name).map { |team| { 'id' => team.id, 'name' => team.name } })
+      expect(response.parsed_body['teams'].pluck('name')).to eq(%w[billing support])
+    end
+
+    it 'adds the team names to procedures' do
+      stub_request(:get, "#{internal}/procedures").to_return(status: 200, body: empty_section, headers: json)
+      call(:get, '/procedures')
+      expect(response.parsed_body['teams']).to eq(%w[billing support])
+    end
+
+    it 'adds no teams to other sections' do
+      stub_request(:get, "#{internal}/basics").to_return(status: 200, body: empty_section, headers: json)
+      call(:get, '/basics')
+      expect(response.parsed_body).not_to have_key('teams')
+    end
+  end
+
   describe 'publishing attributes' do
     let(:urgency) { { key: 'urgency', name: 'Urgency', description: '', enabled: true, values: [{ name: 'Low' }, { name: 'High' }] } }
 

@@ -17,3 +17,9 @@ export const MAX_VALUE_NAME = 40;
 export const MAX_VALUE_DESCRIPTION = 200;
 // Same pattern the agent checks.
 export const ATTRIBUTE_KEY = /^[a-z][a-z0-9_]{1,29}$/;
+export const MAX_RULES = 20;
+export const MAX_CONDITIONS = 5;
+export const MAX_RULE_NAME = 60;
+export const MAX_CONDITION_VALUE = 200;
+export const MAX_ESCALATION_GUIDELINES = 20;
+export const MAX_ESCALATION_GUIDELINE = 500;

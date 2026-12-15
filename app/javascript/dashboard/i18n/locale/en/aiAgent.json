@@ -303,6 +303,95 @@
     "TRAIN": {
       "ERROR": "Couldn't save your changes. Try again."
     },
+    "ESCALATION": {
+      "RULES_TITLE": "Rules",
+      "RULES_BODY": "Rules run before Magpie answers. When every condition in a rule is true, Magpie does what the rule says and doesn't answer.",
+      "NEW_RULE": "New rule",
+      "COUNT": "{count} of {max}",
+      "RULES_EMPTY": "No rules yet. Click New rule to create one.",
+      "RULE_ON_LABEL": "Turn rule {name} on or off",
+      "MOVE_UP": "Move {name} up",
+      "MOVE_DOWN": "Move {name} down",
+      "EDIT": "Edit",
+      "DELETE": "Delete",
+      "CONFIRM_DELETE_RULE": "Delete this rule?",
+      "CONFIRM_DELETE_GUIDELINE": "Delete this guideline?",
+      "SENTENCE": {
+        "WHEN": "When {conditions}, {action}",
+        "AND": " and ",
+        "HAND_TO": "hand to {team}",
+        "HAND_TO_ANY": "hand to your team",
+        "HAND_TO_GONE": "hand to a team that no longer exists",
+        "AS": "{action} as {priority}",
+        "STAY": "stay out of the chat",
+        "OPS": {
+          "IS": "is",
+          "IS_NOT": "is not",
+          "CONTAINS": "contains",
+          "GREATER_THAN": "is more than",
+          "LESS_THAN": "is less than"
+        }
+      },
+      "PRIORITIES": {
+        "LOW": "Low",
+        "MEDIUM": "Medium",
+        "HIGH": "High",
+        "URGENT": "Urgent"
+      },
+      "GUIDANCE_TITLE": "Escalation guidance",
+      "GUIDANCE_BODY": "For cases rules can't spell out. Magpie reads these and decides.",
+      "GUIDANCE_EMPTY": "No escalation guidance yet.",
+      "GUIDANCE_NEW": "New guideline",
+      "GUIDANCE_EDIT": "Edit guideline",
+      "GUIDANCE_ADD": "Add guideline",
+      "GUIDANCE_SAVE": "Save",
+      "GUIDANCE_CANCEL": "Cancel",
+      "GUIDANCE_ON_LABEL": "Turn guideline {text} on or off",
+      "EDITOR": {
+        "NEW_TITLE": "New rule",
+        "EDIT_TITLE": "Edit rule",
+        "NAME": "Name",
+        "CONDITIONS": "Conditions",
+        "ADD_CONDITION": "Add condition",
+        "REMOVE_CONDITION": "Remove condition {number}",
+        "THEN": "Then",
+        "HAND_OFF": "Hand to a person",
+        "STAY_SILENT": "Stay out of the chat",
+        "TEAM": "Team",
+        "ANY_TEAM": "Any team",
+        "PRIORITY": "Priority",
+        "KEEP_PRIORITY": "Keep as it is",
+        "ON": "Rule is on",
+        "SAVE": "Save rule",
+        "REASONS": {
+          "NAME": "Give the rule a name.",
+          "CONDITION": "Finish every condition."
+        }
+      },
+      "CONDITION": {
+        "FIELD": "Field",
+        "OPERATOR": "Operator",
+        "VALUE": "Value",
+        "PICK_FIELD": "Pick a field",
+        "GROUP_ATTRIBUTES": "Attributes",
+        "GROUP_CUSTOMER": "Customer data",
+        "GROUP_CHANNEL": "Channel",
+        "CHANNEL": "Channel",
+        "PICK_VALUE": "Pick a value",
+        "AND": "and",
+        "PROBLEMS": {
+          "GONE": "This field no longer exists. Pick another.",
+          "VALUE_GONE": "This value no longer exists. Pick another."
+        },
+        "OPS": {
+          "IS": "is",
+          "IS_NOT": "is not",
+          "CONTAINS": "contains",
+          "GREATER_THAN": "greater than",
+          "LESS_THAN": "less than"
+        }
+      }
+    },
     "GUIDANCE": {
       "BASICS": {
         "TITLE": "Basics",
@@ -400,8 +489,8 @@
           "MIN_VALUES": "Add at least {min} values.",
           "VALUE_NAME": "Give each value a name.",
           "DUPLICATE_VALUES": "Give each value a different name.",
-        "DESCRIPTION_LONG": "The description can be {max} characters at most.",
-        "VALUE_DESCRIPTION_LONG": "A value description can be {max} characters at most."
+          "DESCRIPTION_LONG": "The description can be {max} characters at most.",
+          "VALUE_DESCRIPTION_LONG": "A value description can be {max} characters at most."
         }
       },
       "TEMPLATES": {

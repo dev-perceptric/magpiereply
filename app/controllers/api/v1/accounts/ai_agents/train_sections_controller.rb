@@ -21,8 +21,7 @@ class Api::V1::Accounts::AiAgents::TrainSectionsController < Api::V1::Accounts::
 
   def show
     section = train_client.train_section(Current.account.id, params[:section])
-    section = section.merge('custom_fields' => custom_field_choices) if params[:section] == 'customer_data'
-    render json: section
+    render json: section.merge(extras_for(params[:section]))
   end
 
   def update
@@ -47,6 +46,16 @@ class Api::V1::Accounts::AiAgents::TrainSectionsController < Api::V1::Accounts::
   end
 
   private
+
+  # Account lists a section's page needs next to its value.
+  def extras_for(section)
+    case section
+    when 'customer_data' then { 'custom_fields' => custom_field_choices }
+    when 'escalation' then { 'teams' => Current.account.teams.order(:name).map { |team| { id: team.id, name: team.name } } }
+    when 'procedures' then { 'teams' => Current.account.teams.order(:name).pluck(:name) }
+    else {}
+    end
+  end
 
   def sync_attribute_definitions
     live = train_client.train_section(Current.account.id, 'attributes')
