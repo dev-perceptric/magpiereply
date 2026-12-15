@@ -317,4 +317,23 @@ describe('parseSection', () => {
       false
     );
   });
+
+  it('gives an empty value its own sentence', () => {
+    expect(parseSection('basics', { name: '', tone: 'neutral', length: 'standard' })).toEqual({
+      ok: false,
+      error: "The name can't be empty.",
+    });
+    expect(parseSection('guidance', { items: [{ ...GUIDELINE, text: '   ' }] })).toEqual({
+      ok: false,
+      error: "A guideline can't be empty.",
+    });
+  });
+
+  it('refuses repeated step ids inside a branch', () => {
+    const step = (id: string) => ({ id, kind: 'end', text: '' });
+    const steps = [{ id: 'c1', kind: 'condition', text: 'If late', then: [step('a'), step('a')] }];
+    expect(parseSection('procedures', { items: [{ ...PROCEDURE, steps }] })).toEqual({ ok: false, error: 'Two steps share an id.' });
+    const other = [{ id: 'c1', kind: 'condition', text: 'If late', otherwise: [step('a'), step('a')] }];
+    expect(parseSection('procedures', { items: [{ ...PROCEDURE, steps: other }] }).ok).toBe(false);
+  });
 });

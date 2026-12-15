@@ -38,8 +38,11 @@ const id = z
     'An id can use letters, numbers, dashes and underscores, 40 characters at most.'
   );
 const text = (max: number, message: string) => z.string().max(max, message);
-const required = (max: number, message: string) =>
-  z.string().trim().min(1, message).max(max, message);
+// The empty case gets its own sentence, built from the start of the too-long one ("The name can be ..." gives "The name can't be empty.").
+const required = (max: number, tooLong: string) => {
+  const label = /^(.+?) (?:can be|is too)/.exec(tooLong)?.[1] ?? 'This';
+  return z.string().trim().min(1, `${label} can't be empty.`).max(max, tooLong);
+};
 
 function uniqueBy<T>(
   items: T[],
@@ -294,6 +297,10 @@ const procedure = z
   })
   .superRefine((value, ctx) => {
     uniqueBy(value.steps, item => item.id, 'Two steps share an id.', ctx);
+    for (const item of value.steps) {
+      uniqueBy(item.then ?? [], child => child.id, 'Two steps share an id.', ctx);
+      uniqueBy(item.otherwise ?? [], child => child.id, 'Two steps share an id.', ctx);
+    }
     for (const item of value.steps) {
       for (const inner of [item.then ?? [], item.otherwise ?? []]) {
         if (
