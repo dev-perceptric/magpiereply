@@ -44,10 +44,16 @@ function asBag(value: unknown): Bag {
   return value && typeof value === 'object' && !Array.isArray(value) ? (value as Record<string, unknown>) : null;
 }
 
+// The brain counts characters, not UTF-16 units, and refuses a lone half of an emoji, so cut on whole characters.
+function cutAtCodePoints(raw: string, max: number, ellipsis = ''): string {
+  const characters = Array.from(raw);
+  return characters.length > max ? `${characters.slice(0, max - ellipsis.length).join('')}${ellipsis}` : raw;
+}
+
 function text(value: unknown): string | null {
   const raw = typeof value === 'string' ? value.trim() : typeof value === 'number' || typeof value === 'boolean' ? String(value) : '';
   if (!raw) return null;
-  return raw.length > MAX_FACT_VALUE ? `${raw.slice(0, MAX_FACT_VALUE - 1)}…` : raw;
+  return cutAtCodePoints(raw, MAX_FACT_VALUE, '…');
 }
 
 function day(seconds: number | null | undefined): string | null {
@@ -85,7 +91,7 @@ function read(field: string, contact: AppContact | null, conversation: AppConver
 function labelOf(field: string, customLabels: Record<string, string>): string {
   if (field.startsWith('custom:')) {
     const key = field.slice('custom:'.length);
-    return (customLabels[key] || key).slice(0, MAX_FACT_LABEL);
+    return cutAtCodePoints(customLabels[key] || key, MAX_FACT_LABEL);
   }
   return CUSTOMER_FIELDS.find(known => known.key === field)?.label ?? field;
 }
