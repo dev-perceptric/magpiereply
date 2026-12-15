@@ -98,6 +98,12 @@ function footer() {
 </div></footer>`;
 }
 
+// The live chat bubble on every page. It talks to the "MagpieReply website" inbox in the Perceptric account.
+const CHAT_TOKEN = 'MhwBncJgzCmHVbDDqHPzWSMr';
+function chatWidget() {
+  return `<script>window.chatwootSettings={position:'right',type:'standard'};(function(d,t){var B='https://app.magpiereply.com',g=d.createElement(t),s=d.getElementsByTagName(t)[0];g.src=B+'/packs/js/sdk.js';g.defer=true;g.async=true;s.parentNode.insertBefore(g,s);g.onload=function(){window.chatwootSDK.run({websiteToken:'${CHAT_TOKEN}',baseUrl:B})}})(document,'script');</script>\n`;
+}
+
 export function page({ path, title, description, body, announce = true, scripts = [], noindex = false }) {
   const fullTitle = path === '/' ? title : `${title} | MagpieReply`;
   return h(
@@ -115,6 +121,7 @@ export function page({ path, title, description, body, announce = true, scripts 
     footer(),
     `\n<script src="${versioned('site.js')}" defer></script>\n`,
     scripts.map(src => `<script src="${src.startsWith('/assets/') ? versioned(src.slice(8)) : src}" defer></script>\n`),
+    chatWidget(),
     '</body>\n</html>\n',
   );
 }
