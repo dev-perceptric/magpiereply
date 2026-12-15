@@ -399,7 +399,9 @@
           "KEY_TAKEN": "Another attribute already has this key. Change the name.",
           "MIN_VALUES": "Add at least {min} values.",
           "VALUE_NAME": "Give each value a name.",
-          "DUPLICATE_VALUES": "Give each value a different name."
+          "DUPLICATE_VALUES": "Give each value a different name.",
+        "DESCRIPTION_LONG": "The description can be {max} characters at most.",
+        "VALUE_DESCRIPTION_LONG": "A value description can be {max} characters at most."
         }
       },
       "TEMPLATES": {

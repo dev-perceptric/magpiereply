@@ -46,10 +46,14 @@ const enabled = ref(props.initial?.enabled ?? true);
 // A key that came with the attribute never changes, so rules and chats that use it keep working.
 const keyFromName = computed(() =>
   name.value
+    .trim()
     .toLowerCase()
     .replace(/\s+/g, '_')
     .replace(/[^a-z0-9_]/g, '')
+    .replace(/^[^a-z]+/, '')
+    .replace(/_+/g, '_')
     .slice(0, MAX_ATTRIBUTE_KEY)
+    .replace(/_+$/, '')
 );
 const key = computed(() => savedKey || keyFromName.value);
 
@@ -67,10 +71,16 @@ const reason = computed(() => {
   const keys = props.takenKeys;
   const names = values.value.map(v => v.name.trim().toLowerCase());
   if (!name.value.trim()) return 'NAME';
+  if (description.value.length > MAX_ATTRIBUTE_DESCRIPTION) {
+    return 'DESCRIPTION_LONG';
+  }
   if (!ATTRIBUTE_KEY.test(key.value)) return 'KEY';
   if (keys.includes(key.value)) return 'KEY_TAKEN';
   if (values.value.length < MIN_VALUES) return 'MIN_VALUES';
   if (names.some(n => !n)) return 'VALUE_NAME';
+  if (values.value.some(v => v.description.length > MAX_VALUE_DESCRIPTION)) {
+    return 'VALUE_DESCRIPTION_LONG';
+  }
   if (new Set(names).size !== names.length) return 'DUPLICATE_VALUES';
   return '';
 });
@@ -78,6 +88,10 @@ const reasonText = computed(() =>
   reason.value
     ? t(`AI_AGENT.ATTRIBUTES.EDITOR.REASONS.${reason.value}`, {
         min: MIN_VALUES,
+        max:
+          reason.value === 'DESCRIPTION_LONG'
+            ? MAX_ATTRIBUTE_DESCRIPTION
+            : MAX_VALUE_DESCRIPTION,
       })
     : ''
 );
@@ -139,6 +153,7 @@ onMounted(() => dialogRef.value?.open());
       <TextArea
         v-model="description"
         auto-height
+        show-character-count
         :label="t('AI_AGENT.ATTRIBUTES.EDITOR.DESCRIPTION')"
         :max-length="MAX_ATTRIBUTE_DESCRIPTION"
       />

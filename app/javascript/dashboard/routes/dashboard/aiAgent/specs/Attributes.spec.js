@@ -193,4 +193,40 @@ describe('Attributes page', () => {
     await flushPromises();
     expect(editor().text()).toContain('Someone else changed this.');
   });
+
+  it('makes a key that fits the pattern from awkward names', async () => {
+    wrapper = await mountPage();
+    await buttonByText('Create attribute').trigger('click');
+    const name = wrapper.find('input[aria-label="Name"]');
+    const key = () => wrapper.find('input[aria-label="Key"]').element.value;
+    await name.setValue('  Topic ');
+    expect(key()).toBe('topic');
+    await name.setValue('2nd Line');
+    expect(key()).toBe('nd_line');
+    await name.setValue('Big   --  Deal');
+    expect(key()).toBe('big_deal');
+    await name.setValue('Topic !');
+    expect(key()).toBe('topic');
+  });
+
+  it('limits the description to 300 characters', async () => {
+    wrapper = await mountPage();
+    await templateCard('urgency').find('button').trigger('click');
+    const area = wrapper.find('textarea');
+    expect(area.attributes('maxlength')).toBe('300');
+    await area.setValue('x'.repeat(301));
+    expect(editor().find('[data-test="save"]').attributes('disabled')).toBe('');
+    expect(wrapper.text()).toContain(
+      'The description can be 300 characters at most.'
+    );
+  });
+
+  it('limits value descriptions to 200 characters', async () => {
+    wrapper = await mountPage();
+    await templateCard('spam').find('button').trigger('click');
+    const input = wrapper.find('input[aria-label="Value description"]');
+    expect(input.attributes('maxlength')).toBe('200');
+    await input.setValue('x'.repeat(201));
+    expect(editor().find('[data-test="save"]').attributes('disabled')).toBe('');
+  });
 });
