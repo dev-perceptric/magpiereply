@@ -3,8 +3,10 @@
 - Stripe holds customer data, so its lookups are coded in stripe.py and always use the verified customer's email.
 - Linear holds the team's own issues, so its read-only tools (those the server marks readOnlyHint) are offered to the
   model as they are, under a "linear__" prefix. Tools that change anything are never offered.
-- HubSpot and Shopify hold customer data too; their identity-locked lookups come once a team has connected them and
-  their tools can be read.
+- Shopify holds customer data, so its order lookup is coded in shopify.py and always uses the verified customer's
+  email. The connection is the store's Admin GraphQL address and an Admin access token, not an MCP server.
+- HubSpot holds customer data too; its identity-locked lookups come once a team has connected it and its tools can be
+  read.
 """
 
 from __future__ import annotations
@@ -18,6 +20,7 @@ from fastmcp.client import Client
 from fastmcp.client.transports import StreamableHttpTransport
 from pydantic import BaseModel, Field
 
+from .shopify import GatewayShopify, ShopifyBackend
 from .stripe import GatewayStripe, StripeBackend
 
 TOOLS_CACHE_SECONDS = 600
@@ -39,6 +42,14 @@ def stripe_for(connections: list[Connection], default: StripeBackend | None) -> 
         if connection.provider == "stripe":
             return GatewayStripe(connection.url, connection.token)
     return default
+
+
+def shopify_for(connections: list[Connection]) -> ShopifyBackend | None:
+    """The team's own Shopify store when it's connected. There is no default: order lookups need a real store."""
+    for connection in connections:
+        if connection.provider == "shopify":
+            return GatewayShopify(connection.url, connection.token)
+    return None
 
 
 def _text_of(result: Any) -> str:

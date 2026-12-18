@@ -20,9 +20,10 @@ from pydantic import BaseModel, Field
 
 from .customer import Fact, customer_block
 from .knowledge import Hit, KnowledgeStore, format_hits
-from .apps import Connection, ReadOnlyTools, stripe_for, team_data_tools
+from .apps import Connection, ReadOnlyTools, shopify_for, stripe_for, team_data_tools
 from .train import START_PROCEDURE, Train, handoff_tool, procedure_steps, procedures_block, start_procedure_tool, team_block
 from .safety import Mask
+from .shopify import ShopifyBackend, ShopifyError
 from .stripe import StripeBackend, approval_for, find_duplicates
 
 MAX_TOOL_ROUNDS = 5
@@ -63,6 +64,12 @@ STRIPE_TOOLS: list[dict[str, Any]] = [
         "input_schema": {"type": "object", "properties": {"charge_id": {"type": "string"}}, "required": ["charge_id"]},
     },
 ]
+
+SHOPIFY_TOOL: dict[str, Any] = {
+    "name": "shopify_orders",
+    "description": "The signed-in customer's 10 most recent orders from the store: status, total, items and tracking. Takes no input.",
+    "input_schema": {"type": "object", "properties": {}},
+}
 
 VERIFY_TOOL: dict[str, Any] = {
     "name": "send_verification_code",
@@ -229,8 +236,14 @@ async def run_reply(
     hits = await knowledge.search(request.team_id, "\n".join(asked[-2:]))
     verified = bool(request.customer.verified and request.customer.email)
     stripe = stripe_for(request.connections, stripe)
+    # Orders are only ever the verified customer's, so the tool isn't offered until they've signed in.
+    shopify = shopify_for(request.connections) if verified else None
     team_tools = team_data_tools(request.connections)
-    tools: list[dict[str, Any]] = [*(STRIPE_TOOLS if stripe else []), handoff_tool(request.train.handoff_teams)]
+    tools: list[dict[str, Any]] = [
+        *(STRIPE_TOOLS if stripe else []),
+        *([SHOPIFY_TOOL] if shopify else []),
+        handoff_tool(request.train.handoff_teams),
+    ]
     if request.train.procedures:
         tools.append(start_procedure_tool(request.train.procedures))
     notes: list[str] = [] if stripe else [NO_STRIPE]
@@ -294,7 +307,7 @@ async def run_reply(
                 if chosen and procedure is None:
                     procedure = {"id": chosen.id, "title": chosen.title}
             else:
-                output = await app.call(call.name, call.input) if app else await _run_tool(call.name, call.input, request.customer, stripe)
+                output = await app.call(call.name, call.input) if app else await _run_tool(call.name, call.input, request.customer, stripe, shopify)
             used: dict[str, Any] = {"name": call.name, "arguments": call.input, "refused": output.get("error")}
             if request.preview:
                 output = _as_preview(output)
@@ -357,7 +370,9 @@ def _as_preview(output: dict[str, Any]) -> dict[str, Any]:
     return output
 
 
-async def _run_tool(name: str, arguments: dict[str, Any], customer: Customer, stripe: StripeBackend | None) -> dict[str, Any]:
+async def _run_tool(
+    name: str, arguments: dict[str, Any], customer: Customer, stripe: StripeBackend | None, shopify: ShopifyBackend | None = None
+) -> dict[str, Any]:
     if name == "transfer_to_human":
         return {"handoff": {"team": arguments.get("team"), "reason": arguments.get("reason")}}
     if name == "send_verification_code":
@@ -365,6 +380,8 @@ async def _run_tool(name: str, arguments: dict[str, Any], customer: Customer, st
         if not EMAIL.match(email):
             return {"error": "bad_email", "say": "Ask for the email address again."}
         return {"verification_email": email, "say": "Tell the customer a 6-digit code is on its way to that address and ask them to type it here."}
+    if name == "shopify_orders":
+        return await _shopify_orders(customer, shopify)
     if stripe is None:
         return {"error": "not_connected", "say": "Say a teammate will check, and hand off to the team that fits a payment question best."}
     if not (customer.verified and customer.email):
@@ -387,6 +404,21 @@ async def _run_tool(name: str, arguments: dict[str, Any], customer: Customer, st
             "proposal": {"action": "refund", "charge_id": charge.id, "amount": charge.as_dict()["amount"], "approval": approval_for(charge)}
         }
     return {"error": f"unknown tool {name}"}
+
+
+async def _shopify_orders(customer: Customer, shopify: ShopifyBackend | None) -> dict[str, Any]:
+    """Always the verified customer's email; anything the model passes is ignored."""
+    if not (customer.verified and customer.email):
+        return {"error": "not_verified", "say": "Ask the customer to sign in first."}
+    if shopify is None:
+        return {"error": "not_connected", "say": "Say a teammate will check, and hand off to the team that fits an order question best."}
+    try:
+        orders = await shopify.orders_for(customer.email)
+    except ShopifyError as error:
+        return {"error": "shopify_failed", "detail": str(error)[:300], "say": "Say you can't see their orders right now and offer a person."}
+    if not orders:
+        return {"orders": [], "say": "There are no orders under the customer's signed-in email."}
+    return {"orders": [order.as_dict() for order in orders]}
 
 
 GRADE_INSTRUCTIONS = """You compare two replies to the same customer message: one a teammate actually sent, and one
