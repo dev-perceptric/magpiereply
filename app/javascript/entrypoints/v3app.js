@@ -1,7 +1,7 @@
 import { createApp } from 'vue';
 import { createI18n } from 'vue-i18n';
 
-import i18nMessages from 'dashboard/i18n';
+import i18nMessages, { loadLanguagesOnUse } from 'dashboard/i18n';
 import * as Sentry from '@sentry/vue';
 import {
   initializeAnalyticsEvents,
@@ -23,6 +23,7 @@ const i18n = createI18n({
   fallbackLocale: 'en',
   messages: i18nMessages,
 });
+loadLanguagesOnUse(i18n);
 
 const app = createApp(App);
 app.use(i18n);

@@ -1,6 +1,16 @@
+import { watch } from 'vue';
+
+// English ships with the dashboard and is the fallback for any missing key.
+const englishFiles = import.meta.glob('./locale/en/*.json', {
+  eager: true,
+  import: 'default',
+});
+
+// Every other language is fetched the first time someone uses it, so the dashboard
+// doesn't download and read some 40 languages to show one.
 // One line per dashboard locale enabled in config/initializers/languages.rb.
 // A locale enabled there but missing here renders in English until its line is added.
-const localeFiles = import.meta.glob(
+const otherLanguageFiles = import.meta.glob(
   [
     './locale/ar/*.json',
     './locale/bg/*.json',
@@ -9,7 +19,6 @@ const localeFiles = import.meta.glob(
     './locale/da/*.json',
     './locale/de/*.json',
     './locale/el/*.json',
-    './locale/en/*.json',
     './locale/es/*.json',
     './locale/et/*.json',
     './locale/fa/*.json',
@@ -45,14 +54,44 @@ const localeFiles = import.meta.glob(
     './locale/zh_CN/*.json',
     './locale/zh_TW/*.json',
   ],
-  { eager: true, import: 'default' }
+  { import: 'default' }
 );
 
-const messages = {};
+const localeOf = path => path.split('/')[2];
 
-Object.entries(localeFiles).forEach(([path, translations]) => {
-  const locale = path.split('/')[2];
-  messages[locale] = { ...messages[locale], ...translations };
+const mergeFiles = files =>
+  files.reduce((merged, translations) => ({ ...merged, ...translations }), {});
+
+const englishMessages = mergeFiles(Object.values(englishFiles));
+
+const loadersByLocale = {};
+Object.entries(otherLanguageFiles).forEach(([path, load]) => {
+  const locale = localeOf(path);
+  loadersByLocale[locale] = [...(loadersByLocale[locale] || []), load];
 });
 
-export default messages;
+export const LOCALES = ['en', ...Object.keys(loadersByLocale)];
+
+// The messages of one dashboard language, or null when it isn't one of LOCALES.
+export const loadLocaleMessages = async locale => {
+  if (locale === 'en') return englishMessages;
+  const loaders = loadersByLocale[locale];
+  if (!loaders) return null;
+  return mergeFiles(await Promise.all(loaders.map(load => load())));
+};
+
+// Loads the dashboard language whenever it changes to one not loaded yet. Until it arrives,
+// text shows in English.
+export const loadLanguagesOnUse = i18n => {
+  watch(
+    () => i18n.global.locale.value,
+    async locale => {
+      if (i18n.global.availableLocales.includes(locale)) return;
+      const messages = await loadLocaleMessages(locale);
+      if (messages) i18n.global.setLocaleMessage(locale, messages);
+    },
+    { immediate: true }
+  );
+};
+
+export default { en: englishMessages };
