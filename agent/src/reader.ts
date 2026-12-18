@@ -9,6 +9,8 @@ export interface ReaderPage {
 export interface ReaderClient {
   readWebsite(url: string, maxPages: number): Promise<ReaderPage[]>;
   readFile(file: { name: string; type: string; data: Buffer }): Promise<ReaderPage[]>;
+  // Converts imported HTML (help articles, product descriptions) to Markdown, 100 documents per call.
+  htmlToMarkdown(documents: Array<{ id: string; html: string }>): Promise<Map<string, string>>;
 }
 
 // A reader error that says what went wrong in words a teammate can act on ("That address isn't reachable").
@@ -33,6 +35,8 @@ async function pagesFrom(response: Response): Promise<ReaderPage[]> {
   return ((await response.json()) as { pages: ReaderPage[] }).pages;
 }
 
+const HTML_BATCH = 100;
+
 export function createReaderClient(baseUrl: string, apiKey: string): ReaderClient {
   return {
     async readWebsite(url, maxPages) {
@@ -54,6 +58,21 @@ export function createReaderClient(baseUrl: string, apiKey: string): ReaderClien
         signal: AbortSignal.timeout(READER_TIMEOUT_MS),
       });
       return pagesFrom(response);
+    },
+    async htmlToMarkdown(documents) {
+      const markdown = new Map<string, string>();
+      for (let start = 0; start < documents.length; start += HTML_BATCH) {
+        const response = await fetch(new URL('/html', baseUrl), {
+          method: 'POST',
+          headers: { authorization: `Bearer ${apiKey}`, 'content-type': 'application/json' },
+          body: JSON.stringify({ documents: documents.slice(start, start + HTML_BATCH) }),
+          signal: AbortSignal.timeout(READER_TIMEOUT_MS),
+        });
+        if (!response.ok) throw new ReaderError(`The reader answered ${response.status}.`, response.status);
+        const answer = (await response.json()) as { documents: Array<{ id: string; markdown: string }> };
+        for (const document of answer.documents) markdown.set(document.id, document.markdown);
+      }
+      return markdown;
     },
   };
 }

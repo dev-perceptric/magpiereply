@@ -1,0 +1,64 @@
+import { ImportError, type ImportContext, type ImportedPage } from './types.js';
+
+const MAX_PAGES = 10; // 1,000 articles
+const NOT_PUBLIC = 'This help center is private or the address is wrong.';
+
+// "https://help.example.com/hc/en-us//" and "help.example.com" both become an https origin; anything else is null.
+export function normalizeZendeskUrl(input: string): string | null {
+  const text = input.trim();
+  if (!text) return null;
+  const withScheme = /^[a-z][a-z0-9+.-]*:\/\//i.test(text) ? text : `https://${text}`;
+  try {
+    const url = new URL(withScheme);
+    if (url.protocol !== 'https:' || !url.hostname.includes('.')) return null;
+    return url.origin;
+  } catch {
+    return null;
+  }
+}
+
+async function getJson<T>(context: ImportContext, url: string): Promise<T> {
+  const response = await context.fetch(url, { headers: { accept: 'application/json' } });
+  if ([401, 403, 404].includes(response.status)) throw new ImportError(NOT_PUBLIC);
+  // 429 and 5xx are plain errors so the queue retries.
+  if (!response.ok) throw new Error(`Zendesk answered ${response.status}.`);
+  return (await response.json()) as T;
+}
+
+interface Article {
+  id: number;
+  title?: string;
+  html_url?: string;
+  updated_at?: string;
+  draft?: boolean;
+  body?: string | null;
+}
+
+interface ArticlesAnswer {
+  articles?: Article[];
+  meta?: { has_more?: boolean };
+  links?: { next?: string | null };
+}
+
+export async function zendesk(context: ImportContext): Promise<ImportedPage[]> {
+  const base = context.source.url ?? '';
+  const { default_locale: locale } = await getJson<{ default_locale?: string }>(context, `${base}/api/v2/help_center/locales.json`);
+  if (!locale) throw new ImportError(NOT_PUBLIC);
+
+  const articles: Article[] = [];
+  let next: string | null = `${base}/api/v2/help_center/${locale}/articles.json?page[size]=100`;
+  for (let page = 0; next && page < MAX_PAGES; page += 1) {
+    const answer: ArticlesAnswer = await getJson<ArticlesAnswer>(context, next);
+    articles.push(...(answer.articles ?? []).filter(article => !article.draft && article.body));
+    next = answer.meta?.has_more ? (answer.links?.next ?? null) : null;
+  }
+
+  const markdown = await context.reader.htmlToMarkdown(articles.map(article => ({ id: String(article.id), html: article.body ?? '' })));
+  return articles.map(article => ({
+    id: String(article.id),
+    url: article.html_url ?? null,
+    title: article.title ?? '',
+    body: markdown.get(String(article.id)) ?? '',
+    updatedAt: article.updated_at ?? new Date(0).toISOString(),
+  }));
+}

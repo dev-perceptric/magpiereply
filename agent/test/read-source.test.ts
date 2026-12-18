@@ -21,6 +21,7 @@ function fakeReader(result: ReaderPage[] | Error) {
       if (result instanceof Error) throw result;
       return result;
     },
+    htmlToMarkdown: async () => new Map(),
   };
   return { reader, calls };
 }
