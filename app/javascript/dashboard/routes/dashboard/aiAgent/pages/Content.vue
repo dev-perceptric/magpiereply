@@ -11,7 +11,11 @@ import ImportDialog from '../components/ImportDialog.vue';
 import Recommendations from '../components/Recommendations.vue';
 import SnippetEditor from '../components/SnippetEditor.vue';
 import SourcesTable from '../components/SourcesTable.vue';
-import { IMPORT_KINDS, kindForProvider } from '../constants/imports';
+import {
+  IMPORT_KINDS,
+  PICK_SETTING,
+  kindForProvider,
+} from '../constants/imports';
 import { MAX_SNIPPET_TITLE } from '../constants/limits';
 
 const POLL_MS = 5000;
@@ -42,11 +46,12 @@ const loadSources = async () => {
     portals.value = data.portals ?? [];
   } catch (error) {
     useAlert(errorMessage(error));
-    return;
+    return false;
   }
   if (sources.value.some(source => source.status === 'reading')) {
     timer = setTimeout(loadSources, POLL_MS);
   }
+  return true;
 };
 
 const loadGaps = async () => {
@@ -165,8 +170,13 @@ const showSignInReturn = async () => {
     return;
   }
   const existing = sources.value.find(item => item.kind === kind);
-  if (!existing) {
+  if (!existing && PICK_SETTING[kind]) {
     openImport(kind);
+  } else if (!existing) {
+    // Shopify and Intercom have nothing to pick: import straight after signing in.
+    if (await attempt(() => aiAgentAPI.addImport({ kind }))) {
+      await loadSources();
+    }
   } else if (await attempt(() => aiAgentAPI.readSource(existing.id))) {
     await loadSources();
   }
@@ -222,8 +232,8 @@ const addCards = computed(() => [
 
 onMounted(async () => {
   loadGaps();
-  await loadSources();
-  await showSignInReturn();
+  // Without the list there is no telling whether the import already exists.
+  if (await loadSources()) await showSignInReturn();
 });
 onBeforeUnmount(stopPolling);
 </script>

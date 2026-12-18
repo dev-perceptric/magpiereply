@@ -118,6 +118,21 @@ describe('ImportDialog', () => {
     expect(wrapper.emitted('saved')).toHaveLength(1);
   });
 
+  it('drops saved picks the sign-in can no longer see', async () => {
+    aiAgentAPI.importChoices.mockResolvedValue({ data: { choices: CHOICES } });
+    const wrapper = await mountDialog({
+      kind: 'notion',
+      source: { id: 9, kind: 'notion', settings: { pageIds: ['gone'] } },
+    });
+    expect(wrapper.find('button[type="submit"]').element.disabled).toBe(true);
+    await checkboxFor(wrapper, 'Returns').setValue(true);
+    aiAgentAPI.setImportSettings.mockResolvedValue({ data: {} });
+    await submit(wrapper);
+    expect(aiAgentAPI.setImportSettings).toHaveBeenCalledWith(9, {
+      page_ids: ['p1'],
+    });
+  });
+
   it('imports Shopify straight away when the store is connected', async () => {
     aiAgentAPI.apps.mockResolvedValue({
       data: { apps: [{ provider: 'shopify', status: 'connected' }] },

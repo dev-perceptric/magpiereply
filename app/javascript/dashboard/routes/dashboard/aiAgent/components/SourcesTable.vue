@@ -7,6 +7,7 @@ import DropdownMenu from 'dashboard/components-next/dropdown-menu/DropdownMenu.v
 import Input from 'dashboard/components-next/input/Input.vue';
 import Select from 'dashboard/components-next/select/Select.vue';
 import Switch from 'dashboard/components-next/switch/Switch.vue';
+import { isSignInMessage } from '../constants/imports';
 
 const props = defineProps({
   sources: { type: Array, required: true },
@@ -75,7 +76,7 @@ const statusText = source => {
 const needsSignIn = source =>
   !!source.provider &&
   source.status === 'failed' &&
-  /^Sign in to /.test(source.error || '');
+  isSignInMessage(source.error);
 
 // Help centers first, one per portal, then the other sources in the order given.
 const rows = computed(() => [

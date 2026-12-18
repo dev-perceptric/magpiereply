@@ -333,6 +333,38 @@ describe('AI Agent → Content', () => {
       expect(replace).toHaveBeenCalledWith({ query: {} });
     });
 
+    it('imports Shopify straight after signing in', async () => {
+      query = { app: 'shopify', result: 'connected', message: 'ok' };
+      aiAgentAPI.addImport.mockResolvedValue({ data: {} });
+      const wrapper = await mountPage();
+      expect(aiAgentAPI.addImport).toHaveBeenCalledWith({ kind: 'shopify' });
+      expect(wrapper.findComponent(ImportDialog).exists()).toBe(false);
+    });
+
+    it('shows the error when the import after sign-in fails', async () => {
+      query = { app: 'intercom', result: 'connected', message: 'ok' };
+      aiAgentAPI.addImport.mockRejectedValue({
+        response: { data: { error: 'Nothing to import.' } },
+      });
+      await mountPage();
+      expect(aiAgentAPI.addImport).toHaveBeenCalledWith({ kind: 'intercom' });
+      expect(useAlert).toHaveBeenCalledWith('Nothing to import.');
+    });
+
+    it('skips the sign-in return when the list did not load', async () => {
+      query = { app: 'notion', result: 'connected', message: 'ok' };
+      aiAgentAPI.sources.mockRejectedValue({});
+      aiAgentAPI.gaps.mockResolvedValue({ data: { gaps: [] } });
+      const wrapper = mount(Content, {
+        attachTo: document.body,
+        global: {
+          stubs: { TeleportWithDirection: { template: '<div><slot /></div>' } },
+        },
+      });
+      await flushPromises();
+      expect(wrapper.findComponent(ImportDialog).exists()).toBe(false);
+    });
+
     it('maps Atlassian back to Confluence', async () => {
       query = { app: 'atlassian', result: 'connected', message: 'ok' };
       aiAgentAPI.importChoices.mockResolvedValue({ data: { choices: [] } });

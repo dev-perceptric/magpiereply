@@ -53,7 +53,9 @@ const loadChoices = async () => {
   try {
     const { data } = await aiAgentAPI.importChoices(props.kind);
     choices.value = data.choices;
-    picked.value = [...(props.source?.settings?.[pickKey.value] || [])];
+    // Picks the sign-in can no longer see are dropped.
+    const saved = props.source?.settings?.[pickKey.value] || [];
+    picked.value = saved.filter(id => choices.value.some(c => c.id === id));
     step.value = 'pick';
   } catch (e) {
     if (e?.response?.status === 409) {
