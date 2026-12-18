@@ -1,12 +1,16 @@
 import type { ImportKind } from '../sources.js';
 import type { ImportedPage, ImportReader } from './types.js';
+import { intercom } from './intercom.js';
+import { shopify } from './shopify.js';
 import { zendesk } from './zendesk.js';
 
 export const IMPORT_MAX_DOCUMENTS = 500;
 
-// Readers for the other kinds land with their own tasks.
+// Readers for notion and confluence land with their own tasks.
 export const IMPORT_READERS: Partial<Record<ImportKind, ImportReader>> = {
+  shopify,
   zendesk,
+  intercom,
 };
 
 // Keeps the newest IMPORT_MAX_DOCUMENTS by updatedAt, newest first, and says how many were found.
