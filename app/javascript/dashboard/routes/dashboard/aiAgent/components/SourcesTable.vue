@@ -12,10 +12,36 @@ const props = defineProps({
   sources: { type: Array, required: true },
   portals: { type: Array, required: true },
 });
-const emit = defineEmits(['toggle', 'read', 'edit', 'delete']);
+const emit = defineEmits([
+  'toggle',
+  'read',
+  'edit',
+  'picks',
+  'reconnect',
+  'delete',
+]);
 const { t } = useI18n();
 
-const TYPES = ['portal', 'website', 'file', 'snippet'];
+const TYPES = [
+  'portal',
+  'website',
+  'file',
+  'snippet',
+  'shopify',
+  'zendesk',
+  'intercom',
+  'notion',
+  'confluence',
+];
+const READABLE_AGAIN = [
+  'website',
+  'shopify',
+  'zendesk',
+  'intercom',
+  'notion',
+  'confluence',
+];
+const PICKABLE = ['notion', 'confluence'];
 
 const search = ref('');
 const typeFilter = ref('all');
@@ -36,8 +62,20 @@ const statusText = source => {
   }
   if (source.kind === 'snippet')
     return t('AI_AGENT.CONTENT.SOURCES.READY_SHORT');
+  if (source.found > source.pages) {
+    return t('AI_AGENT.CONTENT.IMPORT.COUNT', {
+      pages: source.pages,
+      found: source.found,
+    });
+  }
   return t('AI_AGENT.CONTENT.SOURCES.READY', { n: source.pages }, source.pages);
 };
+
+// A lost sign-in can be fixed from the row.
+const needsSignIn = source =>
+  !!source.provider &&
+  source.status === 'failed' &&
+  /^Sign in to /.test(source.error || '');
 
 // Help centers first, one per portal, then the other sources in the order given.
 const rows = computed(() => [
@@ -78,12 +116,20 @@ const visibleRows = computed(() => {
 
 const menuItems = row => {
   const items = [];
-  if (row.type === 'website' && row.record.status !== 'reading') {
+  if (READABLE_AGAIN.includes(row.type) && row.record.status !== 'reading') {
     items.push({
       label: t('AI_AGENT.CONTENT.SOURCES.READ_AGAIN'),
       action: 'read',
       value: 'read',
       icon: 'i-lucide-refresh-cw',
+    });
+  }
+  if (PICKABLE.includes(row.type)) {
+    items.push({
+      label: t('AI_AGENT.CONTENT.IMPORT.EDIT_PICKS'),
+      action: 'picks',
+      value: 'picks',
+      icon: 'i-lucide-list-checks',
     });
   }
   if (row.type === 'snippet') {
@@ -110,6 +156,7 @@ const runAction = (row, { action }) => {
   openMenu.value = '';
   if (action === 'read') emit('read', row.record);
   else if (action === 'edit') emit('edit', row.record);
+  else if (action === 'picks') emit('picks', row.record);
   else emit('delete', row.record);
 };
 </script>
@@ -186,7 +233,16 @@ const runAction = (row, { action }) => {
               class="px-4 py-3"
               :class="row.failed ? 'text-n-ruby-11' : 'text-n-slate-11'"
             >
-              {{ row.status }}
+              <div class="flex flex-wrap items-center gap-2">
+                <span>{{ row.status }}</span>
+                <Button
+                  v-if="needsSignIn(row.record)"
+                  :label="t('AI_AGENT.CONTENT.IMPORT.RECONNECT')"
+                  size="xs"
+                  color="slate"
+                  @click="emit('reconnect', row.record)"
+                />
+              </div>
             </td>
             <td class="px-4 py-3">
               <Switch

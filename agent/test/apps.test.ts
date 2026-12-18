@@ -16,6 +16,9 @@ function fakeStripe(options: { refreshFails?: boolean } = {}) {
     const body = typeof init?.body === 'string' ? init.body : '';
     calls.push({ url, body });
     const json = (value: unknown, status = 200) => new Response(JSON.stringify(value), { status, headers: { 'content-type': 'application/json' } });
+    if (url === 'https://mcp.notion.com/.well-known/oauth-protected-resource') {
+      return json({ resource: 'https://mcp.notion.com/mcp', authorization_servers: ['https://access.stripe.com/mcp'] });
+    }
     if (url === 'https://mcp.stripe.com/.well-known/oauth-protected-resource') {
       return json({ resource: 'https://mcp.stripe.com', authorization_servers: ['https://access.stripe.com/mcp'] });
     }
@@ -219,5 +222,22 @@ describe('the sign-in callback', () => {
     const back = new URL(response.headers.get('location')!);
     expect(back.origin + back.pathname).toBe('https://app.example.com/app/accounts/4/ai-agent/knowledge');
     expect(Object.fromEntries(back.searchParams)).toEqual({ app: 'stripe', result: 'failed', message: 'The sign-in was cancelled.' });
+  });
+
+  it('sends import-only apps back to the Content page', async () => {
+    const { fetchFn } = fakeStripe();
+    const http = createHttpApp({
+      db,
+      encryptionKey: ENCRYPTION_KEY,
+      enqueueTurn: async () => true,
+      healthCheck: async () => undefined,
+      apps: { publicUrl: 'https://agent.example.com', env: {}, fetch: fetchFn, publicAppUrl: 'https://app.example.com' },
+    });
+    const { teamId } = await createTestTeam(db, { accountId: 5 });
+    const url = new URL(await startConnect(deps(fetchFn), teamId, 'notion'));
+    const response = await http.request(`/connect/callback?error=access_denied&state=${url.searchParams.get('state')}`);
+    const back = new URL(response.headers.get('location')!);
+    expect(back.origin + back.pathname).toBe('https://app.example.com/app/accounts/5/ai-agent/content');
+    expect(Object.fromEntries(back.searchParams)).toEqual({ app: 'notion', result: 'failed', message: 'The sign-in was cancelled.' });
   });
 });

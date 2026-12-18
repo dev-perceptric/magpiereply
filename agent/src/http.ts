@@ -4,7 +4,7 @@ import { decrypt, hashHookId, verifyWebhookSignature } from './crypto.js';
 import { findTeamByHookHash, isInboxEnabled, saveEvent } from './repo.js';
 import { answerGap } from './content.js';
 import { markPersonReplied, markReopened, markResolved } from './trust.js';
-import { finishConnect, mcpUrlFor, type AppsDeps, type Provider } from './apps.js';
+import { finishConnect, mcpUrlFor, PROVIDERS, type AppsDeps, type Provider } from './apps.js';
 import { finishShopifyConnect } from './shopify-auth.js';
 import { listTools } from './mcp.js';
 import type { TurnJob } from './queue.js';
@@ -124,7 +124,8 @@ export function createHttpApp(deps: HttpDeps): Hono {
 
   if (deps.apps) {
     const appsDeps = { db: deps.db, encryptionKey: deps.encryptionKey, ...deps.apps };
-    // The app's sign-in page sends the admin back here. Then on to Settings → AI agent, with how it went.
+    // The app's sign-in page sends the admin back here. Then on to the page that asked for it, with how it went:
+    // Content for import-only apps, Settings → AI agent for the rest.
     // Shopify's callback is the one signed with an hmac and naming the store.
     app.get('/connect/callback', async c => {
       const query = c.req.query();
@@ -137,7 +138,9 @@ export function createHttpApp(deps: HttpDeps): Hono {
               async (provider: Provider, token: string) => (await listTools(mcpUrlFor(provider), token, appsDeps.fetch)).length,
             );
       if (outcome.accountId === null) return c.text(outcome.message, 400);
-      const back = new URL(`/app/accounts/${outcome.accountId}/ai-agent/knowledge`, deps.apps!.publicAppUrl);
+      const importOnly = outcome.provider !== null && !PROVIDERS[outcome.provider].usedFor.includes('lookups');
+      const page = importOnly ? 'content' : 'knowledge';
+      const back = new URL(`/app/accounts/${outcome.accountId}/ai-agent/${page}`, deps.apps!.publicAppUrl);
       back.search = new URLSearchParams({ app: outcome.provider ?? '', result: outcome.ok ? 'connected' : 'failed', message: outcome.message }).toString();
       return c.redirect(back.toString());
     });

@@ -249,6 +249,42 @@
           "BODY": "Write a short answer Magpie can use"
         }
       },
+      "IMPORT": {
+        "TITLE": "Import",
+        "IMPORTED": "Imported",
+        "SHOPIFY": {
+          "TITLE": "Shopify",
+          "BODY": "Products, prices and stock"
+        },
+        "ZENDESK": {
+          "TITLE": "Zendesk",
+          "BODY": "Articles from a public help center",
+          "LABEL": "Help center address",
+          "PLACEHOLDER": "https://help.example.com"
+        },
+        "INTERCOM": {
+          "TITLE": "Intercom",
+          "BODY": "Help center articles"
+        },
+        "NOTION": {
+          "TITLE": "Notion",
+          "BODY": "Pages you pick"
+        },
+        "CONFLUENCE": {
+          "TITLE": "Confluence",
+          "BODY": "Spaces you pick"
+        },
+        "DIALOG_TITLE": "Import from {name}",
+        "SIGN_IN": "Sign in to {name}",
+        "PICK_PAGES": "Pick the pages Magpie should read. Pages inside them come along.",
+        "PICK_SPACES": "Pick the spaces Magpie should read.",
+        "NO_CHOICES": "Nothing to pick yet.",
+        "LOADING": "Loading…",
+        "IMPORT": "Import",
+        "COUNT": "{pages} of {found} read",
+        "RECONNECT": "Sign in again",
+        "EDIT_PICKS": "Change pages"
+      },
       "WEBSITE_DIALOG": {
         "TITLE": "Add a website",
         "PLACEHOLDER": "https://example.com/help",
@@ -267,7 +303,7 @@
         "TITLE": "Content sources",
         "SUMMARY": "{live} used by Magpie · {off} switched off",
         "SEARCH": "Search sources",
-        "EMPTY": "No content yet. Add a website, a file or a snippet above.",
+        "EMPTY": "No content yet. Add a website, a file, a snippet or an import above.",
         "NO_MATCH": "Nothing matches your search.",
         "COLUMNS": {
           "TITLE": "Title",
@@ -280,7 +316,12 @@
           "PORTAL": "Help center",
           "WEBSITE": "Website",
           "FILE": "File",
-          "SNIPPET": "Snippet"
+          "SNIPPET": "Snippet",
+          "SHOPIFY": "Shopify",
+          "ZENDESK": "Zendesk",
+          "INTERCOM": "Intercom",
+          "NOTION": "Notion",
+          "CONFLUENCE": "Confluence"
         },
         "READY": "Ready · {n} page | Ready · {n} pages",
         "READY_SHORT": "Ready",

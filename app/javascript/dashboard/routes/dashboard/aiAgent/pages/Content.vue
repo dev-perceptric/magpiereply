@@ -1,20 +1,25 @@
 <script setup>
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
+import { useRoute, useRouter } from 'vue-router';
 import { useAlert } from 'dashboard/composables';
 import aiAgentAPI from 'dashboard/api/aiAgent';
 import Dialog from 'dashboard/components-next/dialog/Dialog.vue';
 import Icon from 'dashboard/components-next/icon/Icon.vue';
 import Input from 'dashboard/components-next/input/Input.vue';
+import ImportDialog from '../components/ImportDialog.vue';
 import Recommendations from '../components/Recommendations.vue';
 import SnippetEditor from '../components/SnippetEditor.vue';
 import SourcesTable from '../components/SourcesTable.vue';
+import { IMPORT_KINDS, kindForProvider } from '../constants/imports';
 import { MAX_SNIPPET_TITLE } from '../constants/limits';
 
 const POLL_MS = 5000;
 const FILE_TYPES = '.pdf,.docx,.pptx,.xlsx,.html,.htm,.md,.txt';
 
 const { t } = useI18n();
+const route = useRoute();
+const router = useRouter();
 
 const sources = ref([]);
 const portals = ref([]);
@@ -137,6 +142,36 @@ const dismissGap = async gap => {
   gaps.value = gaps.value.filter(item => item.id !== gap.id);
 };
 
+// Import: `importing` is { kind, source } while the dialog is open.
+const importing = ref(null);
+const importedKinds = computed(() => sources.value.map(item => item.kind));
+const openImport = (kind, source = null) => {
+  importing.value = { kind, source };
+};
+const importSaved = () => {
+  importing.value = null;
+  loadSources();
+};
+
+// The provider's sign-in page sends the admin back here with how it went. A new import goes on to its picker;
+// an import that already exists is read again with the new sign-in.
+const showSignInReturn = async () => {
+  const { app, result, message, ...rest } = route.query;
+  const kind = kindForProvider(app);
+  if (!kind) return;
+  router.replace({ query: rest });
+  if (result !== 'connected') {
+    useAlert(message || t('AI_AGENT.CONTENT.ERROR'));
+    return;
+  }
+  const existing = sources.value.find(item => item.kind === kind);
+  if (!existing) {
+    openImport(kind);
+  } else if (await attempt(() => aiAgentAPI.readSource(existing.id))) {
+    await loadSources();
+  }
+};
+
 // Table actions
 const toggleUse = async (record, kind, use) => {
   const isPortal = kind === 'portal';
@@ -166,6 +201,15 @@ const remove = async source => {
     await loadSources();
 };
 
+const importCards = computed(() =>
+  IMPORT_KINDS.map(({ kind, icon }) => ({
+    kind,
+    icon,
+    key: kind.toUpperCase(),
+    done: importedKinds.value.includes(kind),
+  }))
+);
+
 const addCards = computed(() => [
   { key: 'WEBSITE', icon: 'i-lucide-globe', onClick: openWebsiteDialog },
   { key: 'FILE', icon: 'i-lucide-file-up', onClick: openFileDialog },
@@ -176,9 +220,10 @@ const addCards = computed(() => [
   },
 ]);
 
-onMounted(() => {
-  loadSources();
+onMounted(async () => {
   loadGaps();
+  await loadSources();
+  await showSignInReturn();
 });
 onBeforeUnmount(stopPolling);
 </script>
@@ -224,6 +269,34 @@ onBeforeUnmount(stopPolling);
       </div>
     </section>
 
+    <section class="flex flex-col gap-3">
+      <h2 class="text-heading-2 text-n-slate-12">
+        {{ t('AI_AGENT.CONTENT.IMPORT.TITLE') }}
+      </h2>
+      <div class="grid grid-cols-1 gap-3 md:grid-cols-3">
+        <button
+          v-for="card in importCards"
+          :key="card.kind"
+          type="button"
+          :disabled="card.done"
+          class="flex flex-col items-start gap-2 p-4 text-start rounded-xl outline outline-1 outline-n-weak bg-n-solid-1 hover:enabled:bg-n-alpha-1 disabled:opacity-60 transition-colors"
+          @click="openImport(card.kind)"
+        >
+          <Icon :icon="card.icon" class="size-5 text-n-slate-11" />
+          <span class="text-body-main font-medium text-n-slate-12">
+            {{ t(`AI_AGENT.CONTENT.IMPORT.${card.key}.TITLE`) }}
+          </span>
+          <span class="text-body-main text-n-slate-11">
+            {{
+              card.done
+                ? t('AI_AGENT.CONTENT.IMPORT.IMPORTED')
+                : t(`AI_AGENT.CONTENT.IMPORT.${card.key}.BODY`)
+            }}
+          </span>
+        </button>
+      </div>
+    </section>
+
     <Recommendations
       v-if="gaps.length"
       :gaps="gaps"
@@ -237,6 +310,8 @@ onBeforeUnmount(stopPolling);
       @toggle="toggleUse"
       @read="readAgain"
       @edit="editSnippet"
+      @picks="openImport($event.kind, $event)"
+      @reconnect="openImport($event.kind, $event)"
       @delete="remove"
     />
 
@@ -256,6 +331,15 @@ onBeforeUnmount(stopPolling);
         :placeholder="t('AI_AGENT.CONTENT.WEBSITE_DIALOG.PLACEHOLDER')"
       />
     </Dialog>
+
+    <ImportDialog
+      v-if="importing"
+      :key="importing.kind"
+      :kind="importing.kind"
+      :source="importing.source"
+      @saved="importSaved"
+      @close="importing = null"
+    />
 
     <SnippetEditor
       v-if="editing"

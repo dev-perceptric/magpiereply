@@ -81,6 +81,19 @@ class AiAgentAPI extends ApiClient {
     return axios.post(`${this.url}/sources`, { url });
   }
 
+  // Settings are { page_ids } for Notion or { space_keys } for Confluence; Zendesk also takes the help center's url.
+  addImport({ kind, url, settings }) {
+    return axios.post(`${this.url}/sources`, { kind, url, settings });
+  }
+
+  importChoices(kind) {
+    return axios.get(`${this.url}/imports/${kind}/choices`);
+  }
+
+  setImportSettings(id, settings) {
+    return axios.patch(`${this.url}/sources/${id}/settings`, { settings });
+  }
+
   addFile(file) {
     const form = new FormData();
     form.append('file', file);

@@ -3,9 +3,18 @@ import { withFullI18n } from 'test-i18n';
 import { useAlert } from 'dashboard/composables';
 import aiAgentAPI from 'dashboard/api/aiAgent';
 import Content from '../pages/Content.vue';
+import ImportDialog from '../components/ImportDialog.vue';
 
 withFullI18n();
 
+const replace = vi.fn();
+let query = {};
+
+vi.mock('vue-router', async importOriginal => ({
+  ...(await importOriginal()),
+  useRoute: () => ({ query }),
+  useRouter: () => ({ replace }),
+}));
 vi.mock('dashboard/composables', () => ({ useAlert: vi.fn() }));
 vi.mock('dashboard/api/aiAgent', () => ({
   default: {
@@ -20,6 +29,11 @@ vi.mock('dashboard/api/aiAgent', () => ({
     setSourceUse: vi.fn(),
     setPortalUse: vi.fn(),
     dismissGap: vi.fn(),
+    importChoices: vi.fn(),
+    addImport: vi.fn(),
+    setImportSettings: vi.fn(),
+    connectApp: vi.fn(),
+    apps: vi.fn(),
   },
 }));
 
@@ -85,6 +99,7 @@ describe('AI Agent → Content', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     vi.useRealTimers();
+    query = {};
     document.body.innerHTML = '';
     HTMLDialogElement.prototype.showModal = vi.fn();
     HTMLDialogElement.prototype.close = vi.fn();
@@ -273,5 +288,121 @@ describe('AI Agent → Content', () => {
     expect(aiAgentAPI.sources).toHaveBeenCalledTimes(1);
     await vi.advanceTimersByTimeAsync(5000);
     expect(aiAgentAPI.sources).toHaveBeenCalledTimes(2);
+  });
+
+  describe('imports', () => {
+    const importSource = (id, kind, over = {}) =>
+      source(id, kind, kind, {
+        provider: kind === 'confluence' ? 'atlassian' : kind,
+        found: 12,
+        settings: {},
+        ...over,
+      });
+
+    it('shows an Import group with five cards', async () => {
+      const wrapper = await mountPage();
+      const titles = ['Shopify', 'Zendesk', 'Intercom', 'Notion', 'Confluence'];
+      titles.forEach(title => {
+        expect(
+          wrapper.findAll('button').some(b => b.text().startsWith(title))
+        ).toBe(true);
+      });
+      expect(wrapper.text()).toContain('Import');
+    });
+
+    it('disables the card of a kind already imported', async () => {
+      const wrapper = await mountPage({
+        sources: [importSource(1, 'notion')],
+      });
+      const card = wrapper
+        .findAll('button')
+        .find(b => b.text().startsWith('Notion'));
+      expect(card.element.disabled).toBe(true);
+      expect(card.text()).toContain('Imported');
+    });
+
+    it('opens the picker after coming back from Notion sign-in', async () => {
+      query = {
+        app: 'notion',
+        result: 'connected',
+        message: 'Notion is connected.',
+      };
+      aiAgentAPI.importChoices.mockResolvedValue({ data: { choices: [] } });
+      const wrapper = await mountPage();
+      expect(wrapper.findComponent(ImportDialog).props('kind')).toBe('notion');
+      expect(replace).toHaveBeenCalledWith({ query: {} });
+    });
+
+    it('maps Atlassian back to Confluence', async () => {
+      query = { app: 'atlassian', result: 'connected', message: 'ok' };
+      aiAgentAPI.importChoices.mockResolvedValue({ data: { choices: [] } });
+      const wrapper = await mountPage();
+      expect(wrapper.findComponent(ImportDialog).props('kind')).toBe(
+        'confluence'
+      );
+    });
+
+    it('shows the message when the sign-in failed', async () => {
+      query = {
+        app: 'notion',
+        result: 'failed',
+        message: 'The sign-in was cancelled.',
+      };
+      const wrapper = await mountPage();
+      expect(useAlert).toHaveBeenCalledWith('The sign-in was cancelled.');
+      expect(wrapper.findComponent(ImportDialog).exists()).toBe(false);
+    });
+
+    it('reads an existing import again after signing in again', async () => {
+      query = { app: 'shopify', result: 'connected', message: 'ok' };
+      aiAgentAPI.readSource.mockResolvedValue({});
+      const wrapper = await mountPage({
+        sources: [importSource(7, 'shopify')],
+      });
+      expect(aiAgentAPI.readSource).toHaveBeenCalledWith(7);
+      expect(wrapper.findComponent(ImportDialog).exists()).toBe(false);
+    });
+
+    it('shows the count when the limit was reached', async () => {
+      const wrapper = await mountPage({
+        sources: [importSource(1, 'shopify', { pages: 500, found: 812 })],
+      });
+      expect(rows(wrapper)[1].status).toContain('500 of 812 read');
+    });
+
+    it('shows a reconnect button when sign-in was lost', async () => {
+      aiAgentAPI.apps.mockResolvedValue({ data: { apps: [] } });
+      const wrapper = await mountPage({
+        sources: [
+          importSource(1, 'shopify', {
+            status: 'failed',
+            error: 'Sign in to Shopify again.',
+          }),
+        ],
+      });
+      expect(rows(wrapper)[1].status).toContain(
+        'Failed: Sign in to Shopify again.'
+      );
+      await buttonByText(wrapper, 'Sign in again').trigger('click');
+      await flushPromises();
+      const dialog = wrapper.findComponent(ImportDialog);
+      expect(dialog.props('kind')).toBe('shopify');
+      expect(dialog.props('source').id).toBe(1);
+    });
+
+    it('changes the picks of a Notion import from the row menu', async () => {
+      aiAgentAPI.importChoices.mockResolvedValue({
+        data: { choices: [{ id: 'p1', title: 'Returns', parent: null }] },
+      });
+      const wrapper = await mountPage({
+        sources: [importSource(1, 'notion', { settings: { pageIds: ['p1'] } })],
+      });
+      await wrapper
+        .find('button[aria-label="Actions for notion"]')
+        .trigger('click');
+      await buttonByText(wrapper, 'Change pages').trigger('click');
+      await flushPromises();
+      expect(wrapper.findComponent(ImportDialog).props('kind')).toBe('notion');
+    });
   });
 });
