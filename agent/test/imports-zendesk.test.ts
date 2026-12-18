@@ -1,11 +1,13 @@
 import { describe, expect, test } from 'vitest';
 import { ImportError, type ImportContext, type ImportedPage } from '../src/imports/types.js';
 import { IMPORT_MAX_DOCUMENTS, IMPORT_READERS, limitDocuments } from '../src/imports/index.js';
-import { normalizeZendeskUrl, zendesk } from '../src/imports/zendesk.js';
+import { createZendesk, normalizeZendeskUrl, zendesk as realZendesk } from '../src/imports/zendesk.js';
 import type { ReaderClient } from '../src/reader.js';
 import type { KnowledgeSource } from '../src/sources.js';
 
 const BASE = 'https://help.example.com';
+const PUBLIC_IP = '93.184.215.14';
+const zendesk = createZendesk(async () => [PUBLIC_IP]);
 
 function json(body: unknown, status = 200, headers: Record<string, string> = {}) {
   return new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json', ...headers } });
@@ -117,8 +119,68 @@ describe('zendesk', () => {
     expect(await zendesk(ctx)).toEqual([]);
   });
 
+  test('a 200 sign-in page is not public', async () => {
+    const html = () => new Response('<html>Sign in</html>', { status: 200, headers: { 'content-type': 'text/html' } });
+    const { ctx } = context({ [LOCALES]: html });
+    await expect(zendesk(ctx)).rejects.toThrow(new ImportError('This help center is private or the address is wrong.'));
+  });
+
+  test('a redirect to a sign-in page on another host is not public', async () => {
+    const { ctx } = context({ [LOCALES]: () => new Response(null, { status: 302, headers: { location: 'https://login.example.net/signin' } }), 'https://login.example.net/signin': () => new Response('<html>', { headers: { 'content-type': 'text/html' } }) });
+    await expect(zendesk(ctx)).rejects.toThrow(new ImportError('This help center is private or the address is wrong.'));
+  });
+
+  test('a redirect to an internal host is refused', async () => {
+    const lookup = async (host: string) => (host === 'internal.example.com' ? ['10.0.0.5'] : [PUBLIC_IP]);
+    const { ctx, requested } = context({ [LOCALES]: () => new Response(null, { status: 301, headers: { location: 'https://internal.example.com/x' } }) });
+    await expect(createZendesk(lookup)(ctx)).rejects.toBeInstanceOf(ImportError);
+    expect(requested).toEqual([LOCALES]);
+  });
+
+  test('a cross-origin links.next stops paging', async () => {
+    const { ctx, requested } = context({
+      [LOCALES]: () => json({ default_locale: 'en-us' }),
+      [FIRST]: () => json({ articles: [article(1)], meta: { has_more: true }, links: { next: 'https://evil.example.net/api' } }),
+    });
+    expect(await zendesk(ctx)).toHaveLength(1);
+    expect(requested).toEqual([LOCALES, FIRST]);
+  });
+
+  test('a hostname that resolves to 10.x is refused before any request', async () => {
+    const { ctx, requested } = context({});
+    await expect(createZendesk(async () => ['10.1.2.3'])(ctx)).rejects.toBeInstanceOf(ImportError);
+    expect(requested).toEqual([]);
+  });
+
+  test('a private IP address is refused', async () => {
+    const { ctx, requested } = context({});
+    ctx.source = { ...ctx.source, url: 'https://169.254.169.254' };
+    await expect(realZendesk(ctx)).rejects.toBeInstanceOf(ImportError);
+    expect(requested).toEqual([]);
+  });
+
+  test('a non-443 port is refused', async () => {
+    const { ctx, requested } = context({});
+    ctx.source = { ...ctx.source, url: 'https://help.example.com:8443' };
+    await expect(zendesk(ctx)).rejects.toBeInstanceOf(ImportError);
+    expect(requested).toEqual([]);
+  });
+
+  test('every request gets a timeout, and a timeout is a plain retryable error', async () => {
+    const { ctx } = context({});
+    const signals: Array<AbortSignal | null | undefined> = [];
+    ctx.fetch = (async (_url: string | URL | Request, init?: RequestInit) => {
+      signals.push(init?.signal);
+      throw new DOMException('timed out', 'TimeoutError');
+    }) as typeof fetch;
+    const error = await zendesk(ctx).catch(caught => caught as Error);
+    expect(signals[0]).toBeInstanceOf(AbortSignal);
+    expect(error).toBeInstanceOf(Error);
+    expect(error).not.toBeInstanceOf(ImportError);
+  });
+
   test('is registered', () => {
-    expect(IMPORT_READERS.zendesk).toBe(zendesk);
+    expect(IMPORT_READERS.zendesk).toBe(realZendesk);
   });
 });
 

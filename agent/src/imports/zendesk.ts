@@ -1,7 +1,7 @@
+import { NOT_PUBLIC, publicFetch, resolveAll, type Lookup } from './public-fetch.js';
 import { ImportError, type ImportContext, type ImportedPage } from './types.js';
 
 const MAX_PAGES = 10; // 1,000 articles
-const NOT_PUBLIC = 'This help center is private or the address is wrong.';
 
 // "https://help.example.com/hc/en-us//" and "help.example.com" both become an https origin; anything else is null.
 export function normalizeZendeskUrl(input: string): string | null {
@@ -17,12 +17,18 @@ export function normalizeZendeskUrl(input: string): string | null {
   }
 }
 
-async function getJson<T>(context: ImportContext, url: string): Promise<T> {
-  const response = await context.fetch(url, { headers: { accept: 'application/json' } });
+async function getJson<T>(context: ImportContext, lookup: Lookup, url: string): Promise<T> {
+  const response = await publicFetch(context.fetch, url, { headers: { accept: 'application/json' } }, lookup);
   if ([401, 403, 404].includes(response.status)) throw new ImportError(NOT_PUBLIC);
   // 429 and 5xx are plain errors so the queue retries.
   if (!response.ok) throw new Error(`Zendesk answered ${response.status}.`);
-  return (await response.json()) as T;
+  // A 200 that isn't JSON is a sign-in page.
+  if (!(response.headers.get('content-type') ?? '').includes('json')) throw new ImportError(NOT_PUBLIC);
+  try {
+    return (await response.json()) as T;
+  } catch {
+    throw new ImportError(NOT_PUBLIC);
+  }
 }
 
 interface Article {
@@ -40,25 +46,39 @@ interface ArticlesAnswer {
   links?: { next?: string | null };
 }
 
-export async function zendesk(context: ImportContext): Promise<ImportedPage[]> {
-  const base = context.source.url ?? '';
-  const { default_locale: locale } = await getJson<{ default_locale?: string }>(context, `${base}/api/v2/help_center/locales.json`);
-  if (!locale) throw new ImportError(NOT_PUBLIC);
+export function createZendesk(lookup: Lookup = resolveAll) {
+  return async function zendesk(context: ImportContext): Promise<ImportedPage[]> {
+    const base = context.source.url ?? '';
+    const { default_locale: locale } = await getJson<{ default_locale?: string }>(context, lookup, `${base}/api/v2/help_center/locales.json`);
+    if (!locale) throw new ImportError(NOT_PUBLIC);
 
-  const articles: Article[] = [];
-  let next: string | null = `${base}/api/v2/help_center/${locale}/articles.json?page[size]=100`;
-  for (let page = 0; next && page < MAX_PAGES; page += 1) {
-    const answer: ArticlesAnswer = await getJson<ArticlesAnswer>(context, next);
-    articles.push(...(answer.articles ?? []).filter(article => !article.draft && article.body));
-    next = answer.meta?.has_more ? (answer.links?.next ?? null) : null;
-  }
+    const origin = new URL(base).origin;
+    const articles: Article[] = [];
+    let next: string | null = `${base}/api/v2/help_center/${locale}/articles.json?page[size]=100`;
+    for (let page = 0; next && page < MAX_PAGES; page += 1) {
+      const answer: ArticlesAnswer = await getJson<ArticlesAnswer>(context, lookup, next);
+      articles.push(...(answer.articles ?? []).filter(article => !article.draft && article.body));
+      const following: string | null = answer.meta?.has_more ? (answer.links?.next ?? null) : null;
+      next = following && sameOrigin(following, origin) ? following : null;
+    }
 
-  const markdown = await context.reader.htmlToMarkdown(articles.map(article => ({ id: String(article.id), html: article.body ?? '' })));
-  return articles.map(article => ({
-    id: String(article.id),
-    url: article.html_url ?? null,
-    title: article.title ?? '',
-    body: markdown.get(String(article.id)) ?? '',
-    updatedAt: article.updated_at ?? new Date(0).toISOString(),
-  }));
+    const markdown = await context.reader.htmlToMarkdown(articles.map(article => ({ id: String(article.id), html: article.body ?? '' })));
+    return articles.map(article => ({
+      id: String(article.id),
+      url: article.html_url ?? null,
+      title: article.title ?? '',
+      body: markdown.get(String(article.id)) ?? '',
+      updatedAt: article.updated_at ?? new Date(0).toISOString(),
+    }));
+  };
 }
+
+function sameOrigin(url: string, origin: string): boolean {
+  try {
+    return new URL(url).origin === origin;
+  } catch {
+    return false;
+  }
+}
+
+export const zendesk = createZendesk();
