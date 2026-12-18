@@ -58,7 +58,7 @@ cd /docker/magpiereply && docker compose up -d agent-api agent-worker
 
 5. For websites and files, start the `magpie-reader` project (`docs/phase-1.md`) and set `READER_URL` and `READER_API_KEY` on `agent-worker`.
 
-6. For the Shopify import and order lookups, set `SHOPIFY_CLIENT_ID` and `SHOPIFY_CLIENT_SECRET` on `agent-api` and `agent-worker` (the client ID and secret of the Shopify developer app, made in the Shopify Dev Dashboard). In that app, approve the `read_products` and `read_orders` scopes and set the allowed redirect URL to `<PUBLIC_URL>/connect/callback` (for example `https://agent.magpiereply.com/connect/callback`). Notion, Intercom and Atlassian (Confluence) sign in through self-registration and Zendesk reads public help centers, so none of them need variables.
+6. For the Shopify import and order lookups, follow the Shopify setup under "Content imports" in [docs/magpiereply.md](../docs/magpiereply.md#where-new-work-goes): it is kept in that one place. Notion, Intercom and Atlassian (Confluence) sign in through self-registration and Zendesk reads public help centers, so none of them need variables.
 
 7. Kill switches for every team: `docker compose exec agent-worker node dist/pause.js auto on` (Auto acts as Draft) or `all on` (Magpie stops). `off` turns them back.
 

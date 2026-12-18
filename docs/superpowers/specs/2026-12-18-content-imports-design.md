@@ -58,7 +58,8 @@ No new servers or paid services. Imported text is embedded once by Voyage (`voya
 |---|---|---|
 | Server | $0 more | $0 more |
 | Voyage embeddings, first import (about 500 documents of 500 tokens per team, check) | ~$1 once | ~$8 once |
-| Voyage embeddings, daily changes (check) | under $1 | ~$2 |
+| Voyage embeddings, daily changes (about 1% of a team's imported documents, 5 of 500, edited each day: about 75,000 tokens a team a month, check) | under $1 | ~$2 |
+| Brain memory (the brain holds every team's vectors in memory; imports can grow a team to about 2,500 documents, an estimated 30 MB with their text: ~1.5 GB at Beta, ~15 GB at Growth, check) | $0 more if `magpie-brain`'s 1 GB limit is raised to about 2.5 GB on the shared server (check) | check: $0 more if the brain's KVM 8 (32 GB, `docs/hostinger.md`) holds it, otherwise a bigger server |
 | Claude tokens | $0 more | $0 more |
 | Developer apps (Shopify, Notion, Intercom, Atlassian) | $0 | $0 |
 

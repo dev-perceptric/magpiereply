@@ -58,7 +58,12 @@ After each sync:
 - **AI Agent tab:** Magpie has its own main tab, **AI Agent** (`app/javascript/dashboard/routes/dashboard/aiAgent/`), in place of Settings → AI agent. Old `settings/ai-agent` links redirect to it. It has Overview, Content, Data, Guidance, Attributes, Escalation, Procedures, Tests, Channels, Performance and Traces pages, plus a Try Magpie panel on every page. What a team writes on the Train pages saves as a draft and reaches customers only when an admin publishes it. Channels sets Off, Draft or Auto for each inbox. Only administrators can open the tab. The plan is `docs/superpowers/plans/2026-12-14-ai-agent-tab.md`.
 - **AI Agent Train area:** The AI Agent tab has grouped navigation (Train, Test, Deploy, Analyze). Train has six pages in place of Behavior: Content, Data, Guidance, Attributes, Escalation and Procedures. All of them save as drafts, and one Publish puts every changed section live. Test adds question sets, which are questions with expected answers graded against the draft. Channels adds an audience for each inbox (everyone, signed-in customers or visitors) and the website install code. The agent bot can now list an account's teams, so a hand-off can name a team. The new model calls add about $329 a month at Beta and $3,290 at Growth in the worst case (the "Monthly bill" section of the plan). The plan is `docs/superpowers/plans/2026-12-15-ai-agent-train.md`.
 - **Content imports:** Content has an Import card group that reads Shopify products and Zendesk, Intercom, Notion and Confluence articles into Magpie's knowledge, updated daily. Up to 500 documents per import, one import per kind per team. Setup:
-  - Shopify signs in per store with Shopify's own OAuth. Set `SHOPIFY_CLIENT_ID` and `SHOPIFY_CLIENT_SECRET` on `agent-api` and `agent-worker` (from the Shopify developer app), approve the `read_products` and `read_orders` scopes, and set the allowed redirect URL to `<agent PUBLIC_URL>/connect/callback`. It reads through the Admin API version 2026-10 (check).
+  - Shopify (the import and order lookups; this is the one place its setup is written down) signs in per store with Shopify's own OAuth:
+    - Make one Shopify app for every store in the Shopify Dev Dashboard (check the name). Set `SHOPIFY_CLIENT_ID` and `SHOPIFY_CLIENT_SECRET` on `agent-api` and `agent-worker` from it, approve the `read_products` and `read_orders` scopes, and set the allowed redirect URL to `<agent PUBLIC_URL>/connect/callback` (for example `https://agent.magpiereply.com/connect/callback`). It reads through the Admin API version 2026-10 (check).
+    - One app installed on many stores needs public distribution, which means Shopify's app review (check). Custom distribution covers one store only (check).
+    - A public app must answer the mandatory compliance webhooks `customers/data_request`, `customers/redact` and `shop/redact` (check). They are not built yet; see Still to do.
+    - Order lookups read the customer's email on an order, which is protected customer data: the app needs Shopify's protected customer data approval for it (check).
+    - `read_orders` reaches only the last 60 days of orders; older orders need `read_all_orders`, which Shopify approves separately (check).
   - Notion, Intercom and Atlassian (Confluence) sign in through self-registration, so they need no variables. Zendesk reads public help centers and needs none either.
   - Intercom is US region only for now. The Intercom, Notion and Atlassian answer shapes are unconfirmed until a real sign-in.
   - The plan is `docs/superpowers/plans/2026-12-18-content-imports.md`; the design and cost are in `docs/superpowers/specs/2026-12-18-content-imports-design.md`.
@@ -67,6 +72,7 @@ After each sync:
 ## Still to do
 
 - **Billing:** built but off until the MagpieReply Stripe account's keys are added (`docs/billing.md`).
+- **Shopify compliance webhooks:** build the `customers/data_request`, `customers/redact` and `shop/redact` webhooks in the agent before the Shopify app goes out with public distribution (check). `shop/redact` should delete the store's connection and its Shopify import.
 
 - **Domain and email:** `https://www.magpiereply.com` and `hello@magpiereply.com` are placeholders in `config/installation_config.yml` and `website/`. The domain is registered, but check that you own it before launch.
 - **Other languages:** only English was renamed. The other locale files still say Chatwoot in places.
@@ -95,6 +101,7 @@ Content imports add no servers or paid services beyond the embeddings (`docs/sup
 |---|---|---|
 | Server | $0 more | $0 more |
 | Voyage embeddings, first import (about 500 documents of 500 tokens per team, `voyage-3.5` about $0.06 per million tokens, check) | ~$1 once | ~$8 once |
-| Voyage embeddings, daily changes (check) | under $1 | ~$2 |
+| Voyage embeddings, daily changes (about 1% of a team's imported documents, 5 of 500, edited each day: about 75,000 tokens a team a month, check) | under $1 | ~$2 |
+| Brain memory (the brain holds every team's vectors in memory; imports can grow a team to about 2,500 documents, an estimated 30 MB with their text: ~1.5 GB at Beta, ~15 GB at Growth, check) | $0 more if `magpie-brain`'s 1 GB limit is raised to about 2.5 GB on the shared server (check) | check: $0 more if the brain's KVM 8 (32 GB, `docs/hostinger.md`) holds it, otherwise a bigger server |
 | Claude tokens | $0 more | $0 more |
 | Developer apps (Shopify, Notion, Intercom, Atlassian) | $0 | $0 |
