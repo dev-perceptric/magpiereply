@@ -179,10 +179,7 @@ onBeforeUnmount(stopPolling);
       </div>
     </form>
 
-    <p v-if="!questions.length" class="mb-0 text-body-main text-n-slate-11">
-      {{ t('AI_AGENT.TESTS.QUESTIONS.NONE') }}
-    </p>
-    <ul v-else class="reset-base list-none flex flex-col">
+    <ul v-if="questions.length" class="reset-base list-none flex flex-col">
       <li
         v-for="item in questions"
         :key="item.id"

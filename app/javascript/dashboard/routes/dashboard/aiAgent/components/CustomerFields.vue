@@ -1,6 +1,7 @@
 <script setup>
 import { useI18n } from 'vue-i18n';
 import Switch from 'dashboard/components-next/switch/Switch.vue';
+import Label from 'dashboard/components-next/label/Label.vue';
 import { MAX_CUSTOMER_FIELDS } from '../constants/limits';
 
 defineProps({
@@ -12,8 +13,8 @@ defineProps({
 const emit = defineEmits(['toggle']);
 const { t } = useI18n();
 
-// The description sits under each name, so the table fits beside the preview.
-const COLUMNS = ['NAME', 'SOURCE', 'USE'];
+// The description sits under each custom name, so the table fits beside the preview.
+const COLUMNS = ['NAME', 'USE'];
 </script>
 
 <template>
@@ -36,19 +37,20 @@ const COLUMNS = ['NAME', 'SOURCE', 'USE'];
       <tbody class="divide-y divide-n-weak">
         <tr v-for="row in rows" :key="row.key">
           <td class="px-4 py-3">
-            <span class="block font-medium text-n-slate-12">
-              {{ row.label }}
+            <span class="flex items-center gap-2">
+              <span class="font-medium text-n-slate-12">{{ row.label }}</span>
+              <Label
+                v-if="row.custom"
+                compact
+                :label="t('AI_AGENT.DATA.CUSTOM_BADGE')"
+              />
             </span>
-            <span v-if="row.description" class="block text-n-slate-11">
+            <span
+              v-if="row.custom && row.description"
+              class="block text-n-slate-11"
+            >
               {{ row.description }}
             </span>
-          </td>
-          <td class="px-4 py-3 text-n-slate-11 whitespace-nowrap">
-            {{
-              row.custom
-                ? t('AI_AGENT.DATA.SOURCES.CUSTOM')
-                : t('AI_AGENT.DATA.SOURCES.BUILT_IN')
-            }}
           </td>
           <td class="px-4 py-3">
             <span

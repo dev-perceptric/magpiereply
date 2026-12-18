@@ -92,14 +92,9 @@ const confirmDelete = async () => {
 <template>
   <div class="flex flex-col gap-8 max-w-3xl">
     <header class="flex items-start justify-between gap-3">
-      <div class="flex flex-col gap-1">
-        <h1 class="text-heading-1 text-n-slate-12">
-          {{ t('AI_AGENT.EMPTY.ATTRIBUTES.TITLE') }}
-        </h1>
-        <p class="mb-0 text-body-para text-n-slate-11">
-          {{ t('AI_AGENT.EMPTY.ATTRIBUTES.BODY') }}
-        </p>
-      </div>
+      <h1 class="text-heading-1 text-n-slate-12">
+        {{ t('AI_AGENT.EMPTY.ATTRIBUTES.TITLE') }}
+      </h1>
       <div class="flex items-center gap-3 shrink-0">
         <span class="text-body-main tabular-nums text-n-slate-11">
           {{ countLabel }}
@@ -113,14 +108,14 @@ const confirmDelete = async () => {
       </div>
     </header>
 
-    <section v-if="attributes.draft.value" class="flex flex-col gap-3">
+    <section
+      v-if="attributes.draft.value && items.length"
+      class="flex flex-col gap-3"
+    >
       <h2 class="text-heading-2 text-n-slate-12">
         {{ t('AI_AGENT.ATTRIBUTES.YOURS') }}
       </h2>
-      <p v-if="!items.length" class="mb-0 text-body-main text-n-slate-10">
-        {{ t('AI_AGENT.ATTRIBUTES.EMPTY') }}
-      </p>
-      <ul v-else class="reset-base list-none m-0 p-0 flex flex-col gap-3">
+      <ul class="reset-base list-none m-0 p-0 flex flex-col gap-3">
         <li
           v-for="item in items"
           :key="item.key"

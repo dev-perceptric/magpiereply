@@ -110,9 +110,6 @@ onMounted(loadFirst);
       <h1 class="text-heading-1 text-n-slate-12">
         {{ t('AI_AGENT_SETTINGS.TRACES.HEADER') }}
       </h1>
-      <p class="mb-0 text-body-para text-n-slate-11">
-        {{ t('AI_AGENT_SETTINGS.TRACES.DESCRIPTION') }}
-      </p>
     </header>
     <div v-if="isLoading" class="flex justify-center py-20">
       <Spinner />

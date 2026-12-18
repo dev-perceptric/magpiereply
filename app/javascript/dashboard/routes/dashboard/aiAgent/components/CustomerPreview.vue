@@ -35,10 +35,7 @@ const { t } = useI18n();
     <p v-else-if="isLoading" class="mb-0 text-body-main text-n-slate-10">
       {{ t('AI_AGENT.DATA.PREVIEW.LOADING') }}
     </p>
-    <p v-else-if="!contact" class="mb-0 text-body-main text-n-slate-10">
-      {{ t('AI_AGENT.DATA.PREVIEW.EMPTY') }}
-    </p>
-    <template v-else>
+    <template v-else-if="contact">
       <dl
         v-if="facts.length"
         class="m-0 grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-body-main"

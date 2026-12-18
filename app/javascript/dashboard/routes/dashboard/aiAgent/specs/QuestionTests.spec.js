@@ -96,7 +96,7 @@ describe('QuestionTests', () => {
     expect(
       buttonByText(wrapper, 'Run 0 questions').attributes('disabled')
     ).toBeDefined();
-    expect(wrapper.text()).toContain('No questions yet.');
+    expect(wrapper.text()).not.toContain('No questions yet.');
   });
 
   it('starts a run from the Run button', async () => {

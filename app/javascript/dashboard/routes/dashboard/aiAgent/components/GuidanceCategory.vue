@@ -40,11 +40,8 @@ const firstLine = text => text.split('\n')[0];
         @click="emit('new', category)"
       />
     </header>
-    <p v-if="!items.length" class="mb-0 text-body-main text-n-slate-10">
-      {{ t('AI_AGENT.GUIDANCE.EMPTY') }}
-    </p>
     <ul
-      v-else
+      v-if="items.length"
       class="reset-base list-none m-0 p-0 flex flex-col rounded-xl outline outline-1 outline-n-weak bg-n-solid-1 divide-y divide-n-weak"
     >
       <li

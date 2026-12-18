@@ -36,6 +36,12 @@ describe('Overview page', () => {
     );
   });
 
+  it('hides Needs you when nothing needs attention', async () => {
+    const wrapper = await mountPage(overview());
+    expect(wrapper.text()).not.toContain('Needs you');
+    expect(wrapper.text()).not.toContain('Nothing needs you');
+  });
+
   it('says when the share went down', async () => {
     const wrapper = await mountPage(
       overview({

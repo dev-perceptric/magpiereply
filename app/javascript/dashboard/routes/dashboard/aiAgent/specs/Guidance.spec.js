@@ -75,10 +75,9 @@ describe('Guidance page', () => {
       'Spam',
       'Other',
     ]);
-    expect(wrapper.text()).toContain(
-      'No guidelines yet. Select New to add one.'
-    );
-    expect(wrapper.text()).toContain('Neutral tone, Standard length');
+    expect(wrapper.text()).not.toContain('No guidelines yet');
+    expect(wrapper.text()).not.toContain('Neutral tone, Standard length');
+    expect(wrapper.text()).not.toContain('Tell Magpie how to write');
     expect(wrapper.text()).toContain('0 of 8,000 characters used');
   });
 

@@ -172,14 +172,9 @@ const toggleGuideline = (id, enabled) =>
 
 <template>
   <div class="flex flex-col gap-8 max-w-3xl">
-    <header class="flex flex-col gap-1">
-      <h1 class="text-heading-1 text-n-slate-12">
-        {{ t('AI_AGENT.EMPTY.ESCALATION.TITLE') }}
-      </h1>
-      <p class="text-body-para text-n-slate-11">
-        {{ t('AI_AGENT.EMPTY.ESCALATION.BODY') }}
-      </p>
-    </header>
+    <h1 class="text-heading-1 text-n-slate-12">
+      {{ t('AI_AGENT.EMPTY.ESCALATION.TITLE') }}
+    </h1>
 
     <section class="flex flex-col gap-3">
       <header class="flex items-start justify-between gap-3">
@@ -209,11 +204,8 @@ const toggleGuideline = (id, enabled) =>
         </div>
       </header>
       <template v-if="escalation.draft.value">
-        <p v-if="!rules.length" class="mb-0 text-body-main text-n-slate-10">
-          {{ t('AI_AGENT.ESCALATION.RULES_EMPTY') }}
-        </p>
         <ul
-          v-else
+          v-if="rules.length"
           class="reset-base list-none m-0 p-0 flex flex-col rounded-xl outline outline-1 outline-n-weak bg-n-solid-1 divide-y divide-n-weak"
         >
           <li
@@ -304,11 +296,8 @@ const toggleGuideline = (id, enabled) =>
           }}
         </span>
       </header>
-      <p v-if="!guidance.length" class="mb-0 text-body-main text-n-slate-10">
-        {{ t('AI_AGENT.ESCALATION.GUIDANCE_EMPTY') }}
-      </p>
       <ul
-        v-else
+        v-if="guidance.length"
         class="reset-base list-none m-0 p-0 flex flex-col rounded-xl outline outline-1 outline-n-weak bg-n-solid-1 divide-y divide-n-weak"
       >
         <li

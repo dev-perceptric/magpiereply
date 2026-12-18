@@ -55,14 +55,9 @@ const change = async (inbox, changes) => {
 
 <template>
   <div class="flex flex-col gap-6 max-w-3xl">
-    <header class="flex flex-col gap-1">
-      <h1 class="text-heading-1 text-n-slate-12">
-        {{ t('AI_AGENT.CHANNELS.TITLE') }}
-      </h1>
-      <p class="text-body-para text-n-slate-11">
-        {{ t('AI_AGENT.CHANNELS.DESCRIPTION') }}
-      </p>
-    </header>
+    <h1 class="text-heading-1 text-n-slate-12">
+      {{ t('AI_AGENT.CHANNELS.TITLE') }}
+    </h1>
     <p v-if="!inboxes.length" class="text-body-main text-n-slate-11">
       {{ t('AI_AGENT.CHANNELS.EMPTY') }}
     </p>

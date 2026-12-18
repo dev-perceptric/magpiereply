@@ -82,8 +82,9 @@ const mountPage = async (enabled = DEFAULT_ENABLED, extras = {}) => {
 
 const rows = wrapper => wrapper.findAll('tbody tr');
 const rowFor = (wrapper, name) =>
-  rows(wrapper).find(r => r.find('td span').text() === name);
-const rowNames = wrapper => rows(wrapper).map(r => r.find('td span').text());
+  rows(wrapper).find(r => r.find('td .font-medium').text() === name);
+const rowNames = wrapper =>
+  rows(wrapper).map(r => r.find('td .font-medium').text());
 
 describe('Data page', () => {
   beforeEach(() => {
@@ -98,10 +99,16 @@ describe('Data page', () => {
     const wrapper = await mountPage();
     expect(rowNames(wrapper).slice(0, 2)).toEqual(['Name', 'Email']);
     expect(rowNames(wrapper).at(-1)).toBe('Plan');
-    expect(rowFor(wrapper, 'Name').findAll('td')[1].text()).toBe('Built in');
-    expect(rowFor(wrapper, 'Plan').findAll('td')[1].text()).toBe(
-      'Custom attribute'
-    );
+    expect(rowFor(wrapper, 'Name').text()).not.toContain('Custom');
+    expect(rowFor(wrapper, 'Name').text()).not.toContain('The Name');
+    expect(rowFor(wrapper, 'Plan').text()).toContain('Custom');
+    expect(rowFor(wrapper, 'Plan').text()).toContain('Plan attribute');
+    expect(wrapper.text()).not.toContain('Built in');
+    expect(wrapper.findAll('th').map(th => th.text())).toEqual([
+      'Name',
+      'Use for Magpie',
+    ]);
+    expect(wrapper.find('h2').text()).toBe('What Magpie sees');
   });
 
   it('shows how many fields are in use', async () => {
@@ -160,9 +167,7 @@ describe('Data page', () => {
       },
     });
     const wrapper = await mountPage();
-    expect(wrapper.text()).toContain(
-      'Pick a contact to see what Magpie reads about them.'
-    );
+    expect(wrapper.text()).not.toContain('Pick a contact to see');
     vi.useFakeTimers();
     await wrapper.find('input').setValue('ad');
     vi.advanceTimersByTime(300);
@@ -242,9 +247,7 @@ describe('Data page', () => {
     query = { tab: 'connectors' };
     const wrapper = await mountPage();
     expect(wrapper.find('table').exists()).toBe(false);
-    expect(wrapper.text()).toContain(
-      'Let Magpie look things up in your other apps while it answers.'
-    );
+    expect(wrapper.text()).not.toContain('Let Magpie look things up');
   });
 
   it("shows how Stripe's sign-in went on the connectors tab", async () => {

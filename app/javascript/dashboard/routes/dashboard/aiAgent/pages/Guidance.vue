@@ -34,15 +34,6 @@ const usageLabel = computed(() =>
     max: MAX_GUIDANCE_TOTAL.toLocaleString(),
   })
 );
-const summary = computed(() => {
-  const value = basics.draft.value;
-  if (!value) return '';
-  return t('AI_AGENT.GUIDANCE.BASICS.SUMMARY', {
-    tone: t(`AI_AGENT.GUIDANCE.BASICS.TONES.${value.tone.toUpperCase()}`),
-    length: t(`AI_AGENT.GUIDANCE.BASICS.LENGTHS.${value.length.toUpperCase()}`),
-  });
-});
-
 const saveItems = next => guidance.save({ items: next });
 const changeBasics = change =>
   basics.save({ ...basics.draft.value, ...change });
@@ -81,22 +72,14 @@ const confirmDelete = async () => {
 
 <template>
   <div class="flex flex-col gap-8 max-w-3xl">
-    <header class="flex flex-col gap-1">
-      <h1 class="text-heading-1 text-n-slate-12">
-        {{ t('AI_AGENT.EMPTY.GUIDANCE.TITLE') }}
-      </h1>
-      <p class="text-body-para text-n-slate-11">
-        {{ t('AI_AGENT.EMPTY.GUIDANCE.BODY') }}
-      </p>
-    </header>
+    <h1 class="text-heading-1 text-n-slate-12">
+      {{ t('AI_AGENT.EMPTY.GUIDANCE.TITLE') }}
+    </h1>
 
     <section class="flex flex-col gap-3">
-      <div class="flex items-baseline justify-between gap-3">
-        <h2 class="text-heading-2 text-n-slate-12">
-          {{ t('AI_AGENT.GUIDANCE.BASICS.TITLE') }}
-        </h2>
-        <span class="text-body-main text-n-slate-11">{{ summary }}</span>
-      </div>
+      <h2 class="text-heading-2 text-n-slate-12">
+        {{ t('AI_AGENT.GUIDANCE.BASICS.TITLE') }}
+      </h2>
       <GuidanceBasics
         v-if="basics.draft.value"
         :basics="basics.draft.value"

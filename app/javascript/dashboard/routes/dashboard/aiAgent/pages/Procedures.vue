@@ -98,14 +98,9 @@ const canCreate = computed(
 <template>
   <div class="flex flex-col gap-6 max-w-3xl">
     <header class="flex items-start justify-between gap-3">
-      <div class="flex flex-col gap-1">
-        <h1 class="text-heading-1 text-n-slate-12">
-          {{ t('AI_AGENT.EMPTY.PROCEDURES.TITLE') }}
-        </h1>
-        <p class="text-body-para text-n-slate-11">
-          {{ t('AI_AGENT.EMPTY.PROCEDURES.BODY') }}
-        </p>
-      </div>
+      <h1 class="text-heading-1 text-n-slate-12">
+        {{ t('AI_AGENT.EMPTY.PROCEDURES.TITLE') }}
+      </h1>
       <div class="flex items-center gap-2 shrink-0">
         <Button
           :label="t('AI_AGENT.PROCEDURES.DATA_CONNECTORS')"

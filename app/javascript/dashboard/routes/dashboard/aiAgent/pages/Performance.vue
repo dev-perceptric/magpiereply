@@ -29,14 +29,9 @@ onMounted(async () => {
 
 <template>
   <div class="flex flex-col gap-8 max-w-3xl">
-    <header class="flex flex-col gap-1">
-      <h1 class="text-heading-1 text-n-slate-12">
-        {{ t('AI_AGENT.PERFORMANCE.TITLE') }}
-      </h1>
-      <p class="text-body-para text-n-slate-11">
-        {{ t('AI_AGENT.PERFORMANCE.DESCRIPTION') }}
-      </p>
-    </header>
+    <h1 class="text-heading-1 text-n-slate-12">
+      {{ t('AI_AGENT.PERFORMANCE.TITLE') }}
+    </h1>
     <p v-if="error" role="alert" class="text-body-main text-n-ruby-11">
       {{ error }}
     </p>

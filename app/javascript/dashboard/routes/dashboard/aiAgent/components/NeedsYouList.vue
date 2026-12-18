@@ -22,15 +22,15 @@ const ICONS = {
 </script>
 
 <template>
-  <section class="flex flex-col gap-3" aria-labelledby="needs-title">
+  <section
+    v-if="needs.length"
+    class="flex flex-col gap-3"
+    aria-labelledby="needs-title"
+  >
     <h2 id="needs-title" class="text-heading-2 text-n-slate-12">
       {{ t('AI_AGENT.OVERVIEW.NEEDS.TITLE') }}
     </h2>
-    <p v-if="!needs.length" class="text-body-main text-n-slate-11">
-      {{ t('AI_AGENT.OVERVIEW.NEEDS.NONE') }}
-    </p>
     <ul
-      v-else
       class="reset-base list-none flex flex-col rounded-md outline outline-1 outline-n-weak divide-y divide-n-weak"
     >
       <li v-for="need in needs" :key="`${need.kind}-${need.title}`">

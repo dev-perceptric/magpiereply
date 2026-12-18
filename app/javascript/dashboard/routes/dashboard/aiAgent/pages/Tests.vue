@@ -11,14 +11,9 @@ const { reloadNeeds } = inject('aiAgent');
 <template>
   <div class="flex flex-col gap-6 max-w-3xl">
     <header class="flex items-start justify-between gap-4">
-      <div class="flex flex-col gap-1">
-        <h1 class="text-heading-1 text-n-slate-12">
-          {{ t('AI_AGENT.TESTS.TITLE') }}
-        </h1>
-        <p class="text-body-para text-n-slate-11">
-          {{ t('AI_AGENT.TESTS.DESCRIPTION') }}
-        </p>
-      </div>
+      <h1 class="text-heading-1 text-n-slate-12">
+        {{ t('AI_AGENT.TESTS.TITLE') }}
+      </h1>
       <router-link
         :to="{ name: 'ai_agent_traces' }"
         class="shrink-0 text-body-main text-n-blue-11 hover:underline"

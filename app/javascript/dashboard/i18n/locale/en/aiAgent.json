@@ -21,7 +21,6 @@
       "HEADER": "Replay past chats",
       "DESCRIPTION": "Magpie answers up to 30 past conversations again and is checked against what your team sent.",
       "RUN": "Run replay test",
-      "NONE": "No replay test yet.",
       "RUNNING": "Running",
       "FAILED": "Couldn't finish",
       "RESULT": "{passed} of {cases} passed",
@@ -38,9 +37,8 @@
     },
     "TRACES": {
       "HEADER": "Traces",
-      "DESCRIPTION": "Every turn Magpie took, step by step: what it read, what it called, what it decided and what it cost.",
       "BACK": "Performance",
-      "EMPTY": "No turns yet. Each chat Magpie works on shows up here.",
+      "EMPTY": "No turns yet.",
       "CONVERSATION": "Conversation #{id}",
       "LOAD_MORE": "Load more",
       "OUTCOME": {
@@ -59,7 +57,7 @@
     },
     "APPS": {
       "HEADER": "Apps",
-      "DESCRIPTION": "Connect your team's apps so Magpie can look things up. Magpie only reads, and only the signed-in customer's own records.",
+      "DESCRIPTION": "Magpie only reads, and only the signed-in customer's own records.",
       "CONNECT": "Connect",
       "DISCONNECT": "Disconnect",
       "CONNECTED": "Connected",
@@ -112,7 +110,6 @@
     },
     "TESTS": {
       "TITLE": "Tests",
-      "DESCRIPTION": "Replay past conversations to see how Magpie would have answered before you let it reply on its own.",
       "SEE_TRACES": "See traces",
       "QUESTIONS": {
         "TITLE": "Question sets",
@@ -120,7 +117,6 @@
         "QUESTION": "Question",
         "EXPECTED": "A good answer says…",
         "ADD": "Add",
-        "NONE": "No questions yet.",
         "DELETE": "Delete",
         "DELETE_LABEL": "Delete question: {question}",
         "RUN": "Run {n} question | Run {n} questions",
@@ -156,7 +152,7 @@
       "EMAIL": "Customer's email",
       "VISITOR": "A new visitor",
       "USE_DRAFT": "Include my unpublished changes",
-      "EMPTY": "Ask like a customer would. Nothing you try here reaches a customer, Stripe or Linear.",
+      "EMPTY": "Nothing you try here reaches a customer.",
       "STEPS": "What Magpie did",
       "SOURCES": "Sources",
       "HANDOFF": "Magpie would hand this chat to a person.",
@@ -180,13 +176,11 @@
       "EMPTY_ON": "No chats yet. Magpie is on, so they'll show up here.",
       "EMPTY_ACTION": "Choose channels",
       "NEEDS": {
-        "TITLE": "Needs you",
-        "NONE": "Nothing needs you right now."
+        "TITLE": "Needs you"
       }
     },
     "CHANNELS": {
       "TITLE": "Channels",
-      "DESCRIPTION": "Choose how Magpie works in each channel. Start with Draft: Magpie writes replies and a person sends them.",
       "EMPTY": "This account has no channels yet. Add one in Settings, then come back.",
       "LIVE": "Magpie is on for {live} of {total} channels.",
       "MODE_LABEL": "Magpie in {inbox}",
@@ -219,7 +213,6 @@
     },
     "PERFORMANCE": {
       "TITLE": "Performance",
-      "DESCRIPTION": "How many chats Magpie solved on its own each week, and what it cost this month.",
       "ERROR": "Couldn't load performance. Try again.",
       "CHART": {
         "TITLE": "Who solved each week's chats",
@@ -233,7 +226,6 @@
     },
     "CONTENT": {
       "TITLE": "Content",
-      "DESCRIPTION": "What Magpie reads before it answers: your help center, websites, files and snippets.",
       "ADD": {
         "TITLE": "Add content",
         "WEBSITE": {
@@ -303,7 +295,6 @@
         "TITLE": "Content sources",
         "SUMMARY": "{live} used by Magpie · {off} switched off",
         "SEARCH": "Search sources",
-        "EMPTY": "No content yet. Add a website, a file, a snippet or an import above.",
         "NO_MATCH": "Nothing matches your search.",
         "COLUMNS": {
           "TITLE": "Title",
@@ -351,18 +342,9 @@
         "CUSTOMER": "Customer data",
         "CONNECTORS": "Data connectors"
       },
-      "CUSTOMER_TITLE": "Customer data",
-      "CUSTOMER_DESCRIPTION": "Pick what Magpie reads about a customer at the start of every chat.",
-      "CONNECTORS_TITLE": "Data connectors",
-      "CONNECTORS_DESCRIPTION": "Let Magpie look things up in your other apps while it answers.",
       "COLUMNS": {
         "NAME": "Name",
-        "SOURCE": "Source",
         "USE": "Use for Magpie"
-      },
-      "SOURCES": {
-        "BUILT_IN": "Built in",
-        "CUSTOM": "Custom attribute"
       },
       "USE_LABEL": "Use {name} for Magpie",
       "COUNT": "{n} of {max} in use",
@@ -370,7 +352,6 @@
       "PREVIEW": {
         "TITLE": "What Magpie sees",
         "TESTING_AS": "Testing as",
-        "EMPTY": "Pick a contact to see what Magpie reads about them.",
         "NO_FACTS": "Magpie finds nothing to read for this contact.",
         "BROWSER_FIELDS": "Browser fields",
         "IN_REAL_CHATS": "Shows in real chats",
@@ -380,7 +361,8 @@
         "PLACEHOLDER": "Search contacts by name or email",
         "CLEAR": "Clear",
         "NO_RESULTS": "No contacts found."
-      }
+      },
+      "CUSTOM_BADGE": "Custom"
     },
     "TRAIN": {
       "ERROR": "Couldn't save your changes. Try again."
@@ -390,7 +372,6 @@
       "RULES_BODY": "Rules run before Magpie answers. When every condition in a rule is true, Magpie does what the rule says and doesn't answer.",
       "NEW_RULE": "New rule",
       "COUNT": "{count} of {max}",
-      "RULES_EMPTY": "No rules yet. Click New rule to create one.",
       "RULE_ON_LABEL": "Turn rule {name} on or off",
       "MOVE_UP": "Move {name} up",
       "MOVE_DOWN": "Move {name} down",
@@ -422,7 +403,6 @@
       },
       "GUIDANCE_TITLE": "Escalation guidance",
       "GUIDANCE_BODY": "For cases rules can't spell out. Magpie reads these and decides.",
-      "GUIDANCE_EMPTY": "No escalation guidance yet.",
       "GUIDANCE_NEW": "New guideline",
       "GUIDANCE_EDIT": "Edit guideline",
       "GUIDANCE_ADD": "Add guideline",
@@ -477,7 +457,6 @@
     "GUIDANCE": {
       "BASICS": {
         "TITLE": "Basics",
-        "SUMMARY": "{tone} tone, {length} length",
         "NAME": "Name",
         "TONE": "Tone",
         "LENGTH": "Length",
@@ -517,7 +496,6 @@
       "NEW": "New",
       "EDIT": "Edit",
       "DELETE": "Delete",
-      "EMPTY": "No guidelines yet. Select New to add one.",
       "ON_LABEL": "Use \"{title}\"",
       "USAGE": "{used} of {max} characters used",
       "EDITOR": {
@@ -535,7 +513,6 @@
       "CREATE": "Create attribute",
       "COUNT": "{count} of {max}",
       "YOURS": "Your attributes",
-      "EMPTY": "No attributes yet. Start from a template below or create your own.",
       "TEMPLATES_TITLE": "Start from a template",
       "ADD": "Add",
       "ADDED": "Added",
@@ -704,20 +681,16 @@
     },
     "EMPTY": {
       "GUIDANCE": {
-        "TITLE": "Guidance",
-        "BODY": "Tell Magpie how to write and when to ask, in plain words."
+        "TITLE": "Guidance"
       },
       "ATTRIBUTES": {
-        "TITLE": "Attributes",
-        "BODY": "Let Magpie tag each chat, so you can route, escalate and report on it."
+        "TITLE": "Attributes"
       },
       "ESCALATION": {
-        "TITLE": "Escalation",
-        "BODY": "Decide when Magpie hands a chat to your team."
+        "TITLE": "Escalation"
       },
       "PROCEDURES": {
-        "TITLE": "Procedures",
-        "BODY": "Write the steps in plain words and add rules where they must be exact. Magpie can look things up in your connected apps along the way."
+        "TITLE": "Procedures"
       }
     },
     "GENERIC_ERROR": "Something went wrong. Try again.",

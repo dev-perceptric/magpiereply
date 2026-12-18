@@ -163,7 +163,7 @@ const runAction = (row, { action }) => {
 </script>
 
 <template>
-  <section class="flex flex-col gap-3">
+  <section v-if="rows.length" class="flex flex-col gap-3">
     <header class="flex flex-col gap-0.5">
       <h2 class="text-heading-2 text-n-slate-12">
         {{ t('AI_AGENT.CONTENT.SOURCES.TITLE') }}
@@ -191,13 +191,7 @@ const runAction = (row, { action }) => {
         :aria-label="t('AI_AGENT.CONTENT.SOURCES.COLUMNS.TYPE')"
       />
     </div>
-    <p v-if="!rows.length" class="mb-0 text-body-main text-n-slate-10">
-      {{ t('AI_AGENT.CONTENT.SOURCES.EMPTY') }}
-    </p>
-    <p
-      v-else-if="!visibleRows.length"
-      class="mb-0 text-body-main text-n-slate-10"
-    >
+    <p v-if="!visibleRows.length" class="mb-0 text-body-main text-n-slate-10">
       {{ t('AI_AGENT.CONTENT.SOURCES.NO_MATCH') }}
     </p>
     <div

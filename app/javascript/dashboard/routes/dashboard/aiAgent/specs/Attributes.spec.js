@@ -70,15 +70,11 @@ describe('Attributes page', () => {
   });
   afterEach(() => wrapper?.unmount());
 
-  it('shows the empty state, the count and six templates', async () => {
+  it('shows the count and six templates without an empty line', async () => {
     wrapper = await mountPage();
-    expect(wrapper.text()).toContain(
-      'No attributes yet. Start from a template below or create your own.'
-    );
+    expect(wrapper.text()).not.toContain('No attributes yet');
+    expect(wrapper.text()).not.toContain('Your attributes');
     expect(wrapper.text()).toContain('0 of 10');
-    expect(wrapper.text()).toContain(
-      "shows in the chat sidebar as '<name> (Magpie)'"
-    );
     expect(wrapper.findAll('[data-test^="template-"]')).toHaveLength(6);
   });
 

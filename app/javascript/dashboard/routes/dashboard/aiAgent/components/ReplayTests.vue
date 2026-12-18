@@ -109,9 +109,6 @@ onBeforeUnmount(stopPolling);
         @click="start"
       />
     </div>
-    <p v-if="!tests.length" class="text-body-main text-n-slate-11">
-      {{ t('AI_AGENT_SETTINGS.TESTS.NONE') }}
-    </p>
     <div
       v-for="test in tests.slice(0, 5)"
       :key="test.id"
