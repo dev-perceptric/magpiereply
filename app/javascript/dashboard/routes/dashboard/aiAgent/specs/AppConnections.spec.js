@@ -91,6 +91,45 @@ describe('Settings → AI agent → Apps', () => {
     );
   });
 
+  it('asks for the store address before signing in to Shopify', async () => {
+    const assign = vi.fn();
+    Object.defineProperty(window, 'location', {
+      value: { assign },
+      writable: true,
+    });
+    aiAgentAPI.connectApp.mockResolvedValue({
+      data: {
+        authorize_url: 'https://acme.myshopify.com/admin/oauth/authorize',
+      },
+    });
+    aiAgentAPI.apps.mockResolvedValue({
+      data: {
+        apps: apps.map(app =>
+          app.provider === 'shopify' ? { ...app, available: true } : app
+        ),
+      },
+    });
+    const wrapper = mount(AppConnections);
+    await flushPromises();
+
+    expect(wrapper.find('input').exists()).toBe(false);
+    await wrapper.findAll('button')[3].trigger('click');
+    expect(aiAgentAPI.connectApp).not.toHaveBeenCalled();
+    expect(wrapper.text()).toContain('AI_AGENT_SETTINGS.APPS.SHOPIFY_STORE');
+
+    await wrapper.find('input').setValue('acme.myshopify.com');
+    await wrapper.find('form').trigger('submit');
+    await flushPromises();
+
+    expect(aiAgentAPI.connectApp).toHaveBeenCalledWith(
+      'shopify',
+      'acme.myshopify.com'
+    );
+    expect(assign).toHaveBeenCalledWith(
+      'https://acme.myshopify.com/admin/oauth/authorize'
+    );
+  });
+
   it('disconnects an app', async () => {
     aiAgentAPI.disconnectApp.mockResolvedValue({});
     const wrapper = await mountIt();

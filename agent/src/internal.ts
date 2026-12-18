@@ -19,6 +19,7 @@ import {
 import { evalCases, listEvalRuns, startReplay } from './jobs/replay.js';
 import { autoGate, getFlag, listRuns, monthSpend, runSteps, setMonthlyCap, summaryFor } from './trust.js';
 import { AppError, connectionsForTurn, disconnect, isProvider, listConnections, startConnect, type AppsDeps } from './apps.js';
+import { BAD_SHOP_MESSAGE, startShopifyConnect } from './shopify-auth.js';
 import type { BrainClient } from './brain.js';
 import { listPortals, snippetBodies } from './content.js';
 import { contentRoutes, portalJson, questionRoutes, sourceJson, trainRoutes } from './train/routes.js';
@@ -70,6 +71,8 @@ const FILE_TYPES: Record<string, string> = {
   md: 'text/markdown',
   txt: 'text/plain',
 };
+
+const ShopifyConnectBody = z.object({ shop: z.string().max(255) });
 
 const WebsiteBody = z.object({
   url: z
@@ -253,7 +256,7 @@ export function createInternalRoutes(deps: InternalDeps): Hono {
     return c.json({ apps: await listConnections(appsDeps(), state.teamId) });
   });
 
-  // Gives back the app's own sign-in page, where an admin approves MagpieReply.
+  // Gives back the app's own sign-in page, where an admin approves MagpieReply. Shopify needs the store's address.
   internal.post('/accounts/:accountId/apps/:provider/connect', async c => {
     const accountId = AccountId.safeParse(c.req.param('accountId'));
     const provider = c.req.param('provider');
@@ -261,6 +264,11 @@ export function createInternalRoutes(deps: InternalDeps): Hono {
     const state = await getAccountState(deps.db, accountId.data);
     if (!state) return c.json({ error: 'not connected' }, 409);
     try {
+      if (provider === 'shopify') {
+        const body = ShopifyConnectBody.safeParse(await c.req.json().catch(() => null));
+        if (!body.success) return c.json({ error: BAD_SHOP_MESSAGE }, 422);
+        return c.json({ authorize_url: await startShopifyConnect(appsDeps(), state.teamId, body.data.shop) });
+      }
       return c.json({ authorize_url: await startConnect(appsDeps(), state.teamId, provider) });
     } catch (error) {
       if (error instanceof AppError) return c.json({ error: error.message }, 422);

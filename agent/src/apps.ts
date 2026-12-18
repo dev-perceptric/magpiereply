@@ -1,17 +1,20 @@
 import { createHash, randomBytes } from 'node:crypto';
 import { decrypt, encrypt, hashHookId } from './crypto.js';
 import type { Db } from './db.js';
+import { refreshShopify, SHOPIFY_SIGN_IN_AGAIN, shopifyAdminUrl } from './shopify-auth.js';
 import type { ImportKind } from './sources.js';
 
-// The apps a team can connect, each through its own MCP server. Stripe, Linear, Notion, Intercom and Atlassian let
-// any app register itself, so they work with no setup. HubSpot and Shopify need an app made in their developer
-// dashboards first; their client id and secret come from the environment.
+// The apps a team can connect. Most go through their own MCP server: Stripe, Linear, Notion, Intercom and Atlassian let
+// any app register itself, so they work with no setup; HubSpot needs an app made in its developer dashboard first.
+// Shopify has no MCP server for a store: it signs in per store with its own OAuth (shopify-auth.ts) and is read through
+// the store's Admin API. HubSpot's and Shopify's client id and secret come from the environment.
 
 export type Provider = 'stripe' | 'linear' | 'hubspot' | 'shopify' | 'notion' | 'intercom' | 'atlassian';
 
 export interface ProviderInfo {
   name: string;
-  mcpUrl: string;
+  // Null for Shopify, which has no MCP server for a store.
+  mcpUrl: string | null;
   scope: string;
   // Set when the app has no self-registration and needs a client from its developer dashboard.
   clientFromEnv?: { id: string; secret: string };
@@ -26,7 +29,7 @@ export const PROVIDERS: Record<Provider, ProviderInfo> = {
   hubspot: { name: 'HubSpot', mcpUrl: 'https://mcp.hubspot.com', scope: '', clientFromEnv: { id: 'HUBSPOT_CLIENT_ID', secret: 'HUBSPOT_CLIENT_SECRET' }, usedFor: ['lookups'] },
   shopify: {
     name: 'Shopify',
-    mcpUrl: 'https://mcp.shopify.com/mcp',
+    mcpUrl: null,
     scope: '',
     clientFromEnv: { id: 'SHOPIFY_CLIENT_ID', secret: 'SHOPIFY_CLIENT_SECRET' },
     usedFor: ['lookups', 'imports'],
@@ -53,12 +56,18 @@ function usedForLookups(provider: Provider): boolean {
   return PROVIDERS[provider].usedFor.includes('lookups');
 }
 
+export function mcpUrlFor(provider: Provider): string {
+  const url = PROVIDERS[provider].mcpUrl;
+  if (!url) throw new AppError(`${PROVIDERS[provider].name} doesn't sign in through MCP.`);
+  return url;
+}
+
 export function isProvider(value: string): value is Provider {
   return Object.hasOwn(PROVIDERS, value);
 }
 
 // A sign-in that isn't finished in this long has to start again.
-const SIGN_IN_MINUTES = 15;
+export const SIGN_IN_MINUTES = 15;
 // Keys are refreshed when they have less than this left.
 const REFRESH_MARGIN_MS = 5 * 60_000;
 const HTTP_TIMEOUT_MS = 15_000;
@@ -96,7 +105,7 @@ function wellKnown(base: string, name: string): string {
 
 // MCP's discovery: the server names its sign-in server, which describes itself (RFC 9728, then RFC 8414).
 export async function discover(deps: AppsDeps, provider: Provider): Promise<{ resource: string; server: AuthServer }> {
-  const mcpUrl = PROVIDERS[provider].mcpUrl;
+  const mcpUrl = mcpUrlFor(provider);
   const resourceMeta =
     (await getJson<{ resource?: string; authorization_servers?: string[] }>(deps, wellKnown(mcpUrl, 'oauth-protected-resource'))) ??
     (await getJson<{ resource?: string; authorization_servers?: string[] }>(deps, `${new URL(mcpUrl).origin}/.well-known/oauth-protected-resource`));
@@ -195,7 +204,7 @@ export async function startConnect(deps: AppsDeps, teamId: number, provider: Pro
   return url.toString();
 }
 
-interface TokenAnswer {
+export interface TokenAnswer {
   access_token?: string;
   refresh_token?: string;
   expires_in?: number;
@@ -215,7 +224,7 @@ async function tokenRequest(deps: AppsDeps, server: AuthServer, client: { id: st
   return body;
 }
 
-async function saveTokens(deps: AppsDeps, connectionId: number, tokens: TokenAnswer, keepRefresh: string | null): Promise<void> {
+export async function saveTokens(deps: AppsDeps, connectionId: number, tokens: TokenAnswer, keepRefresh: string | null): Promise<void> {
   const refresh = tokens.refresh_token ?? keepRefresh;
   await deps.db.query(
     `update agent.connections set status = 'connected', error = null, state_hash = null, code_verifier_enc = null,
@@ -230,12 +239,19 @@ async function saveTokens(deps: AppsDeps, connectionId: number, tokens: TokenAns
   );
 }
 
+export interface ConnectOutcome {
+  accountId: number | null;
+  provider: Provider | null;
+  ok: boolean;
+  message: string;
+}
+
 // The provider sends the admin back here with a code. Returns where the admin goes next (the app's settings page).
 export async function finishConnect(
   deps: AppsDeps,
   query: { code?: string; state?: string; error?: string },
   testConnection: (provider: Provider, accessToken: string) => Promise<number>,
-): Promise<{ accountId: number | null; provider: Provider | null; ok: boolean; message: string }> {
+): Promise<ConnectOutcome> {
   if (!query.state) return { accountId: null, provider: null, ok: false, message: 'This sign-in link is missing its state.' };
   const found = await deps.db.query<{ id: string; provider: Provider; account_id: string; code_verifier_enc: string; created_at: Date }>(
     `select c.id, c.provider, t.account_id, c.code_verifier_enc, c.created_at from agent.connections c
@@ -288,7 +304,9 @@ export async function connectionsForTurn(deps: AppsDeps, teamId: number): Promis
   for (const { provider } of rows.rows) {
     if (!isProvider(provider) || !usedForLookups(provider)) continue;
     const access = await accessFor(deps, teamId, provider);
-    if (access) result.push({ provider, url: PROVIDERS[provider].mcpUrl, token: access.token });
+    if (!access) continue;
+    const url = provider === 'shopify' ? shopifyAdminUrl(access.site!) : mcpUrlFor(provider);
+    result.push({ provider, url, token: access.token });
   }
   return result;
 }
@@ -303,26 +321,36 @@ export async function accessFor(deps: AppsDeps, teamId: number, provider: Provid
   );
   const row = found.rows[0];
   if (!row) return null;
+  const signInLost = provider === 'shopify' ? SHOPIFY_SIGN_IN_AGAIN : 'The sign-in expired. Connect again.';
+  // A Shopify connection from before store sign-ins has no store, so it can't be used.
+  if (provider === 'shopify' && !row.site) {
+    await markFailed(deps, Number(row.id), signInLost);
+    return null;
+  }
   const expiring = row.expires_at && row.expires_at.getTime() - Date.now() < REFRESH_MARGIN_MS;
   if (!expiring) return { token: decrypt(row.access_token_enc, deps.encryptionKey), site: row.site };
   if (!row.refresh_token_enc) {
-    await markFailed(deps, Number(row.id), 'The sign-in expired. Connect again.');
+    await markFailed(deps, Number(row.id), signInLost);
     return null;
   }
   try {
     const refreshToken = decrypt(row.refresh_token_enc, deps.encryptionKey);
-    const { resource, server } = await discover(deps, provider);
-    const client = await clientFor(deps, provider, server);
-    const tokens = await tokenRequest(deps, server, client, { grant_type: 'refresh_token', refresh_token: refreshToken, resource });
+    const tokens = provider === 'shopify' ? await refreshShopify(deps, row.site!, refreshToken) : await refreshMcp(deps, provider, refreshToken);
     await saveTokens(deps, Number(row.id), tokens, refreshToken);
     return { token: tokens.access_token!, site: row.site };
   } catch (error) {
     if (error instanceof AppError) {
-      await markFailed(deps, Number(row.id), 'The sign-in expired. Connect again.');
+      await markFailed(deps, Number(row.id), signInLost);
       return null;
     }
     throw error;
   }
+}
+
+async function refreshMcp(deps: AppsDeps, provider: Provider, refreshToken: string): Promise<TokenAnswer> {
+  const { resource, server } = await discover(deps, provider);
+  const client = await clientFor(deps, provider, server);
+  return tokenRequest(deps, server, client, { grant_type: 'refresh_token', refresh_token: refreshToken, resource });
 }
 
 async function markFailed(deps: AppsDeps, connectionId: number, error: string): Promise<void> {

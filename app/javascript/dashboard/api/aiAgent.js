@@ -61,8 +61,12 @@ class AiAgentAPI extends ApiClient {
     return axios.get(`${this.url}/apps`);
   }
 
-  connectApp(provider) {
-    return axios.post(`${this.url}/apps/${provider}/connect`);
+  // Shopify also takes the store's address (name.myshopify.com).
+  connectApp(provider, shop) {
+    return axios.post(
+      `${this.url}/apps/${provider}/connect`,
+      shop ? { shop } : undefined
+    );
   }
 
   disconnectApp(provider) {

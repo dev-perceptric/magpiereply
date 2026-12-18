@@ -7,6 +7,7 @@ import aiAgentAPI from 'dashboard/api/aiAgent';
 
 import Button from 'dashboard/components-next/button/Button.vue';
 import Label from 'dashboard/components-next/label/Label.vue';
+import Input from 'dashboard/components-next/input/Input.vue';
 
 const STATUS = {
   connected: { key: 'CONNECTED', color: 'teal' },
@@ -21,6 +22,9 @@ const router = useRouter();
 
 const apps = ref([]);
 const busy = ref(null);
+// Shopify signs in per store, so its Connect first asks for the store's address.
+const askingForStore = ref(false);
+const shop = ref('');
 
 const errorMessage = error =>
   error?.response?.data?.error || t('AI_AGENT_SETTINGS.APPS.ERROR');
@@ -48,9 +52,16 @@ const showReturn = () => {
 };
 
 const connect = async app => {
+  if (app.provider === 'shopify' && !askingForStore.value) {
+    askingForStore.value = true;
+    return;
+  }
   busy.value = app.provider;
   try {
-    const { data } = await aiAgentAPI.connectApp(app.provider);
+    const { data } =
+      app.provider === 'shopify'
+        ? await aiAgentAPI.connectApp(app.provider, shop.value.trim())
+        : await aiAgentAPI.connectApp(app.provider);
     window.location.assign(data.authorize_url);
   } catch (error) {
     useAlert(errorMessage(error));
@@ -113,6 +124,26 @@ onMounted(() => {
         >
           {{ app.error }}
         </span>
+        <form
+          v-if="app.provider === 'shopify' && askingForStore"
+          class="flex items-end gap-2 mt-1"
+          @submit.prevent="connect(app)"
+        >
+          <Input
+            v-model="shop"
+            class="flex-1"
+            :label="t('AI_AGENT_SETTINGS.APPS.SHOPIFY_STORE')"
+            :placeholder="t('AI_AGENT_SETTINGS.APPS.SHOPIFY_STORE_PLACEHOLDER')"
+            autofocus
+          />
+          <Button
+            type="submit"
+            :label="t('AI_AGENT_SETTINGS.APPS.CONTINUE')"
+            :is-loading="busy === app.provider"
+            :disabled="!shop.trim()"
+            sm
+          />
+        </form>
       </div>
       <Button
         v-if="app.status === 'connected'"
@@ -123,7 +154,7 @@ onMounted(() => {
         @click="disconnect(app)"
       />
       <Button
-        v-else
+        v-else-if="!(app.provider === 'shopify' && askingForStore)"
         :label="t('AI_AGENT_SETTINGS.APPS.CONNECT')"
         :is-loading="busy === app.provider"
         :disabled="!app.available"

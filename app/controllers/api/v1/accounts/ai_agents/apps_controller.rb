@@ -9,7 +9,7 @@ class Api::V1::Accounts::AiAgents::AppsController < Api::V1::Accounts::AiAgents:
   end
 
   def connect
-    render json: { authorize_url: client.connect_app(Current.account.id, params[:provider]) }
+    render json: { authorize_url: client.connect_app(Current.account.id, params[:provider], shop: params[:shop]) }
   end
 
   def destroy

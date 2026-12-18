@@ -65,9 +65,10 @@ class Magpie::AgentClient
     request(:get, "/internal/accounts/#{account_id}/apps")['apps']
   end
 
-  # The app's own sign-in page, where an admin approves MagpieReply.
-  def connect_app(account_id, provider)
-    request(:post, "/internal/accounts/#{account_id}/apps/#{provider}/connect")['authorize_url']
+  # The app's own sign-in page, where an admin approves MagpieReply. Shopify also takes the store's address.
+  def connect_app(account_id, provider, shop: nil)
+    body = shop.nil? ? nil : { shop: shop }
+    request(:post, "/internal/accounts/#{account_id}/apps/#{provider}/connect", body)['authorize_url']
   end
 
   def disconnect_app(account_id, provider)

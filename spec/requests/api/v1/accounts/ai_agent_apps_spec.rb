@@ -31,6 +31,18 @@ RSpec.describe 'Settings: AI agent apps', type: :request do
     expect(response.parsed_body).to eq('authorize_url' => 'https://mcp.linear.app/authorize?state=s')
   end
 
+  it 'passes the store address on when connecting Shopify' do
+    connect = stub_request(:post, "#{internal}/shopify/connect")
+              .with(body: { shop: 'acme.myshopify.com' }.to_json)
+              .to_return(status: 200, headers: json, body: { authorize_url: 'https://acme.myshopify.com/admin/oauth/authorize?state=s' }.to_json)
+    with_modified_env(**env) do
+      post "#{base}/shopify/connect", params: { shop: 'acme.myshopify.com' }, headers: admin.create_new_auth_token, as: :json
+    end
+
+    expect(connect).to have_been_requested.once
+    expect(response.parsed_body).to eq('authorize_url' => 'https://acme.myshopify.com/admin/oauth/authorize?state=s')
+  end
+
   it "passes on the agent's reason when an app isn't set up" do
     stub_request(:post, "#{internal}/hubspot/connect")
       .to_return(status: 422, headers: json, body: { error: "HubSpot isn't set up on this installation yet." }.to_json)

@@ -67,6 +67,9 @@
       "NEEDS_SETUP": "Needs setup",
       "FAILED": "Couldn't connect",
       "PENDING": "Waiting for sign-in",
+      "SHOPIFY_STORE": "Your store address",
+      "SHOPIFY_STORE_PLACEHOLDER": "name.myshopify.com",
+      "CONTINUE": "Continue to Shopify",
       "DETAILS": {
         "stripe": "Charges and duplicate payments for the signed-in customer.",
         "linear": "Whether a reported bug is known or fixed.",
