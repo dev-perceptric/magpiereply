@@ -1,12 +1,13 @@
 import { createHash, randomBytes } from 'node:crypto';
 import { decrypt, encrypt, hashHookId } from './crypto.js';
 import type { Db } from './db.js';
+import type { ImportKind } from './sources.js';
 
-// The apps a team can connect, each through its own MCP server. Stripe and Linear let any app register itself, so
-// they work with no setup. HubSpot and Shopify need an app made in their developer dashboards first; their client
-// id and secret come from the environment.
+// The apps a team can connect, each through its own MCP server. Stripe, Linear, Notion, Intercom and Atlassian let
+// any app register itself, so they work with no setup. HubSpot and Shopify need an app made in their developer
+// dashboards first; their client id and secret come from the environment.
 
-export type Provider = 'stripe' | 'linear' | 'hubspot' | 'shopify';
+export type Provider = 'stripe' | 'linear' | 'hubspot' | 'shopify' | 'notion' | 'intercom' | 'atlassian';
 
 export interface ProviderInfo {
   name: string;
@@ -14,14 +15,43 @@ export interface ProviderInfo {
   scope: string;
   // Set when the app has no self-registration and needs a client from its developer dashboard.
   clientFromEnv?: { id: string; secret: string };
+  // Lookups: Magpie calls the app's tools during a conversation, and the app shows on the Data page. Imports: the
+  // app's content is read into Magpie's knowledge from the Content page.
+  usedFor: Array<'lookups' | 'imports'>;
 }
 
 export const PROVIDERS: Record<Provider, ProviderInfo> = {
-  stripe: { name: 'Stripe', mcpUrl: 'https://mcp.stripe.com', scope: 'mcp' },
-  linear: { name: 'Linear', mcpUrl: 'https://mcp.linear.app/mcp', scope: 'read' },
-  hubspot: { name: 'HubSpot', mcpUrl: 'https://mcp.hubspot.com', scope: '', clientFromEnv: { id: 'HUBSPOT_CLIENT_ID', secret: 'HUBSPOT_CLIENT_SECRET' } },
-  shopify: { name: 'Shopify', mcpUrl: 'https://mcp.shopify.com/mcp', scope: '', clientFromEnv: { id: 'SHOPIFY_CLIENT_ID', secret: 'SHOPIFY_CLIENT_SECRET' } },
+  stripe: { name: 'Stripe', mcpUrl: 'https://mcp.stripe.com', scope: 'mcp', usedFor: ['lookups'] },
+  linear: { name: 'Linear', mcpUrl: 'https://mcp.linear.app/mcp', scope: 'read', usedFor: ['lookups'] },
+  hubspot: { name: 'HubSpot', mcpUrl: 'https://mcp.hubspot.com', scope: '', clientFromEnv: { id: 'HUBSPOT_CLIENT_ID', secret: 'HUBSPOT_CLIENT_SECRET' }, usedFor: ['lookups'] },
+  shopify: {
+    name: 'Shopify',
+    mcpUrl: 'https://mcp.shopify.com/mcp',
+    scope: '',
+    clientFromEnv: { id: 'SHOPIFY_CLIENT_ID', secret: 'SHOPIFY_CLIENT_SECRET' },
+    usedFor: ['lookups', 'imports'],
+  },
+  notion: { name: 'Notion', mcpUrl: 'https://mcp.notion.com/mcp', scope: '', usedFor: ['imports'] },
+  intercom: { name: 'Intercom', mcpUrl: 'https://mcp.intercom.com/mcp', scope: 'mcp', usedFor: ['imports'] },
+  atlassian: {
+    name: 'Atlassian',
+    mcpUrl: 'https://mcp.atlassian.com/v2/mcp',
+    scope: 'read:me offline_access read:confluence:agent-interface search:confluence:agent-interface',
+    usedFor: ['imports'],
+  },
 };
+
+// The app each import signs in to. Zendesk reads public help centers and needs no sign-in.
+export const IMPORT_PROVIDER: Record<Exclude<ImportKind, 'zendesk'>, Provider> = {
+  shopify: 'shopify',
+  intercom: 'intercom',
+  notion: 'notion',
+  confluence: 'atlassian',
+};
+
+function usedForLookups(provider: Provider): boolean {
+  return PROVIDERS[provider].usedFor.includes('lookups');
+}
 
 export function isProvider(value: string): value is Provider {
   return Object.hasOwn(PROVIDERS, value);
@@ -250,40 +280,49 @@ export interface TeamConnection {
   token: string;
 }
 
-// The team's connected apps with fresh keys, for one turn. A key that can't be refreshed marks its app failed and is
-// left out, so the turn goes on without it.
+// The team's connected lookup apps with fresh keys, for one turn. A key that can't be refreshed marks its app failed
+// and is left out, so the turn goes on without it.
 export async function connectionsForTurn(deps: AppsDeps, teamId: number): Promise<TeamConnection[]> {
-  const rows = await deps.db.query<{ id: string; provider: Provider; access_token_enc: string; refresh_token_enc: string | null; expires_at: Date | null }>(
-    "select id, provider, access_token_enc, refresh_token_enc, expires_at from agent.connections where team_id = $1 and status = 'connected'",
-    [teamId],
-  );
+  const rows = await deps.db.query<{ provider: string }>("select provider from agent.connections where team_id = $1 and status = 'connected'", [teamId]);
   const result: TeamConnection[] = [];
-  for (const row of rows.rows) {
-    if (!isProvider(row.provider)) continue;
-    let token = decrypt(row.access_token_enc, deps.encryptionKey);
-    if (row.expires_at && row.expires_at.getTime() - Date.now() < REFRESH_MARGIN_MS) {
-      if (!row.refresh_token_enc) {
-        await markFailed(deps, Number(row.id), 'The sign-in expired. Connect again.');
-        continue;
-      }
-      try {
-        const refreshToken = decrypt(row.refresh_token_enc, deps.encryptionKey);
-        const { resource, server } = await discover(deps, row.provider);
-        const client = await clientFor(deps, row.provider, server);
-        const tokens = await tokenRequest(deps, server, client, { grant_type: 'refresh_token', refresh_token: refreshToken, resource });
-        await saveTokens(deps, Number(row.id), tokens, refreshToken);
-        token = tokens.access_token!;
-      } catch (error) {
-        if (error instanceof AppError) {
-          await markFailed(deps, Number(row.id), 'The sign-in expired. Connect again.');
-          continue;
-        }
-        throw error; // the provider is down: the queue retries the turn
-      }
-    }
-    result.push({ provider: row.provider, url: PROVIDERS[row.provider].mcpUrl, token });
+  for (const { provider } of rows.rows) {
+    if (!isProvider(provider) || !usedForLookups(provider)) continue;
+    const access = await accessFor(deps, teamId, provider);
+    if (access) result.push({ provider, url: PROVIDERS[provider].mcpUrl, token: access.token });
   }
   return result;
+}
+
+// A fresh key for one of the team's apps, plus the site it was signed in to. Null when the app isn't connected or its
+// sign-in can no longer be refreshed (the connection is marked failed). Throws when the provider is down, so the
+// queue retries the job.
+export async function accessFor(deps: AppsDeps, teamId: number, provider: Provider): Promise<{ token: string; site: string | null } | null> {
+  const found = await deps.db.query<{ id: string; access_token_enc: string; refresh_token_enc: string | null; expires_at: Date | null; site: string | null }>(
+    "select id, access_token_enc, refresh_token_enc, expires_at, site from agent.connections where team_id = $1 and provider = $2 and status = 'connected'",
+    [teamId, provider],
+  );
+  const row = found.rows[0];
+  if (!row) return null;
+  const expiring = row.expires_at && row.expires_at.getTime() - Date.now() < REFRESH_MARGIN_MS;
+  if (!expiring) return { token: decrypt(row.access_token_enc, deps.encryptionKey), site: row.site };
+  if (!row.refresh_token_enc) {
+    await markFailed(deps, Number(row.id), 'The sign-in expired. Connect again.');
+    return null;
+  }
+  try {
+    const refreshToken = decrypt(row.refresh_token_enc, deps.encryptionKey);
+    const { resource, server } = await discover(deps, provider);
+    const client = await clientFor(deps, provider, server);
+    const tokens = await tokenRequest(deps, server, client, { grant_type: 'refresh_token', refresh_token: refreshToken, resource });
+    await saveTokens(deps, Number(row.id), tokens, refreshToken);
+    return { token: tokens.access_token!, site: row.site };
+  } catch (error) {
+    if (error instanceof AppError) {
+      await markFailed(deps, Number(row.id), 'The sign-in expired. Connect again.');
+      return null;
+    }
+    throw error;
+  }
 }
 
 async function markFailed(deps: AppsDeps, connectionId: number, error: string): Promise<void> {
@@ -300,13 +339,14 @@ export interface ConnectionRow {
   toolCount: number | null;
 }
 
+// The lookup apps for the Data page, connected or not.
 export async function listConnections(deps: AppsDeps, teamId: number): Promise<ConnectionRow[]> {
   const rows = await deps.db.query<{ provider: Provider; status: ConnectionRow['status']; error: string | null; connected_at: Date | null; tool_count: number | null }>(
     'select provider, status, error, connected_at, tool_count from agent.connections where team_id = $1',
     [teamId],
   );
   const byProvider = new Map(rows.rows.map(row => [row.provider, row]));
-  return (Object.keys(PROVIDERS) as Provider[]).map(provider => {
+  return (Object.keys(PROVIDERS) as Provider[]).filter(usedForLookups).map(provider => {
     const row = byProvider.get(provider);
     return {
       provider,

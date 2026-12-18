@@ -1,5 +1,5 @@
-// Just enough of MCP's Streamable HTTP transport to check a team's app connection: initialize, then list the tools.
-// The brain does the real tool calls (brain/magpie_brain/apps.py).
+// Just enough of MCP's Streamable HTTP transport to check a team's app connection (list the tools) and to read an
+// import (call a tool). The brain does the tool calls in conversations (brain/magpie_brain/apps.py).
 
 const PROTOCOL_VERSION = '2025-06-18';
 const TIMEOUT_MS = 20_000;
@@ -40,7 +40,8 @@ async function rpc(url: string, token: string, body: unknown, sessionId: string 
   return { sessionId: response.headers.get('mcp-session-id') ?? sessionId, message: payload ? (JSON.parse(payload) as { result?: any; error?: { message?: string } }) : null };
 }
 
-export async function listTools(url: string, token: string, fetchFn: typeof fetch = fetch): Promise<McpTool[]> {
+// Starts a session: initialize, then the initialized notice. Returns the session id, if the server gave one.
+async function initialize(url: string, token: string, fetchFn: typeof fetch): Promise<string | null> {
   const init = await rpc(
     url,
     token,
@@ -50,7 +51,22 @@ export async function listTools(url: string, token: string, fetchFn: typeof fetc
   );
   if (init.message?.error) throw new McpError(init.message.error.message ?? 'The app refused to start.');
   await rpc(url, token, { jsonrpc: '2.0', method: 'notifications/initialized' }, init.sessionId, fetchFn);
-  const listed = await rpc(url, token, { jsonrpc: '2.0', id: 2, method: 'tools/list', params: {} }, init.sessionId, fetchFn);
+  return init.sessionId;
+}
+
+export async function listTools(url: string, token: string, fetchFn: typeof fetch = fetch): Promise<McpTool[]> {
+  const sessionId = await initialize(url, token, fetchFn);
+  const listed = await rpc(url, token, { jsonrpc: '2.0', id: 2, method: 'tools/list', params: {} }, sessionId, fetchFn);
   if (listed.message?.error) throw new McpError(listed.message.error.message ?? "The app wouldn't list its tools.");
   return (listed.message?.result?.tools ?? []) as McpTool[];
+}
+
+// Calls one tool and returns its structured content, or its content blocks when it gives none.
+export async function callTool(url: string, token: string, name: string, args: Record<string, unknown>, fetchFn: typeof fetch = fetch): Promise<unknown> {
+  const sessionId = await initialize(url, token, fetchFn);
+  const called = await rpc(url, token, { jsonrpc: '2.0', id: 2, method: 'tools/call', params: { name, arguments: args } }, sessionId, fetchFn);
+  if (called.message?.error) throw new McpError(called.message.error.message ?? `The app refused ${name}.`);
+  const result = called.message?.result;
+  if (result?.isError) throw new McpError(`${name} failed: ${JSON.stringify(result.content)}`);
+  return result?.structuredContent ?? result?.content;
 }

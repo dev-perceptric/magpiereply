@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto';
 import { afterAll, beforeEach, describe, expect, it } from 'vitest';
-import { connectionsForTurn, finishConnect, listConnections, startConnect, type AppsDeps } from '../src/apps.js';
-import { decrypt } from '../src/crypto.js';
+import { accessFor, connectionsForTurn, finishConnect, listConnections, startConnect, type AppsDeps, type Provider } from '../src/apps.js';
+import { decrypt, encrypt } from '../src/crypto.js';
 import type { Db } from '../src/db.js';
 import { createHttpApp } from '../src/http.js';
 import { createTestTeam, ENCRYPTION_KEY, freshDb } from './helpers.js';
@@ -136,6 +136,67 @@ describe('connecting an app', () => {
     const broken = fakeStripe({ refreshFails: true });
     expect(await connectionsForTurn(deps(broken.fetchFn), teamId)).toEqual([]);
     expect((await db.query('select status, error from agent.connections')).rows[0]).toEqual({ status: 'failed', error: 'The sign-in expired. Connect again.' });
+  });
+});
+
+// A connected app with a key that doesn't expire, as if its sign-in had finished.
+async function connectFake(teamId: number, provider: Provider) {
+  await db.query(
+    "insert into agent.connections (team_id, provider, status, access_token_enc, connected_at) values ($1, $2, 'connected', $3, now())",
+    [teamId, provider, encrypt(`${provider}-key`, ENCRYPTION_KEY)],
+  );
+}
+
+describe('import-only apps', () => {
+  it('stay out of turns and the Data page', async () => {
+    const { teamId } = await createTestTeam(db);
+    const { fetchFn } = fakeStripe();
+    await connectFake(teamId, 'notion');
+    await connectFake(teamId, 'intercom');
+    await connectFake(teamId, 'atlassian');
+    await connectFake(teamId, 'stripe');
+
+    expect((await connectionsForTurn(deps(fetchFn), teamId)).map(connection => connection.provider)).toEqual(['stripe']);
+    expect((await listConnections(deps(fetchFn), teamId)).map(row => row.provider)).toEqual(['stripe', 'linear', 'hubspot', 'shopify']);
+  });
+});
+
+describe('accessFor', () => {
+  it('returns the key and the site of a connected app, and null when the app is not connected', async () => {
+    const { teamId } = await createTestTeam(db);
+    const { fetchFn } = fakeStripe();
+    await connectFake(teamId, 'notion');
+    await db.query("update agent.connections set site = 'acme.example.com'");
+
+    expect(await accessFor(deps(fetchFn), teamId, 'notion')).toEqual({ token: 'notion-key', site: 'acme.example.com' });
+    expect(await accessFor(deps(fetchFn), teamId, 'intercom')).toBeNull();
+  });
+
+  it('refreshes an expiring key and returns null when the refresh is refused', async () => {
+    const { teamId } = await createTestTeam(db);
+    const working = fakeStripe();
+    const url = new URL(await startConnect(deps(working.fetchFn), teamId, 'stripe'));
+    await finishConnect(deps(working.fetchFn), { code: 'c', state: url.searchParams.get('state')! }, async () => 1);
+    await db.query("update agent.connections set expires_at = now() + interval '1 minute'");
+
+    expect(await accessFor(deps(working.fetchFn), teamId, 'stripe')).toEqual({ token: 'fresh-key', site: null });
+
+    await db.query("update agent.connections set expires_at = now() + interval '1 minute'");
+    const broken = fakeStripe({ refreshFails: true });
+    expect(await accessFor(deps(broken.fetchFn), teamId, 'stripe')).toBeNull();
+    expect((await db.query('select status, error from agent.connections')).rows[0]).toEqual({ status: 'failed', error: 'The sign-in expired. Connect again.' });
+  });
+
+  it('throws when the provider is down, so the job is retried', async () => {
+    const { teamId } = await createTestTeam(db);
+    await connectFake(teamId, 'stripe');
+    await db.query("update agent.connections set expires_at = now() + interval '1 minute', refresh_token_enc = $1", [encrypt('refresh-1', ENCRYPTION_KEY)]);
+    const down = (async () => {
+      throw new TypeError('fetch failed');
+    }) as typeof fetch;
+
+    await expect(accessFor(deps(down), teamId, 'stripe')).rejects.toThrow('fetch failed');
+    expect((await db.query('select status from agent.connections')).rows[0]).toEqual({ status: 'connected' });
   });
 });
 
