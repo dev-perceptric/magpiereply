@@ -1,5 +1,6 @@
-import { isProvider, PROVIDERS } from './apps.js';
+import { importAppName, isProvider, PROVIDERS } from './apps.js';
 import type { Db } from './db.js';
+import { isImportKind } from './sources.js';
 import { unpublishedSections } from './train/sections.js';
 import { listEvalRuns } from './jobs/replay.js';
 import { AUTO_MIN_PASS_RATE } from './trust.js';
@@ -47,12 +48,14 @@ async function weekly(db: Db, teamId: number) {
 
 async function needs(db: Db, teamId: number): Promise<Need[]> {
   const found: Need[] = [];
-  const sources = await db.query<{ name: string; error: string | null }>(
-    "select coalesce(url, file_name) as name, error from agent.knowledge_sources where team_id = $1 and status = 'failed' order by id",
+  const sources = await db.query<{ kind: string; name: string | null; error: string | null }>(
+    "select kind, coalesce(url, file_name) as name, error from agent.knowledge_sources where team_id = $1 and status = 'failed' order by id",
     [teamId],
   );
   for (const source of sources.rows) {
-    found.push({ kind: 'source_failed', title: `Magpie couldn't read ${source.name}`, detail: source.error ?? 'Try reading it again.', link: 'knowledge' });
+    // Imports other than Zendesk have no address, so they go by their app's name.
+    const name = source.name ?? (isImportKind(source.kind) && source.kind !== 'zendesk' ? importAppName(source.kind) : source.kind);
+    found.push({ kind: 'source_failed', title: `Magpie couldn't read ${name}`, detail: source.error ?? 'Try reading it again.', link: 'knowledge' });
   }
   const apps = await db.query<{ provider: string; error: string | null }>(
     "select provider, error from agent.connections where team_id = $1 and status = 'failed' order by id",

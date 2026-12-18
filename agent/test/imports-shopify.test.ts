@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { ImportError, type ImportContext } from '../src/imports/types.js';
+import { ImportError, SignInLostError, type ImportContext } from '../src/imports/types.js';
 import { IMPORT_READERS } from '../src/imports/index.js';
 import {
   createShopify,
@@ -205,13 +205,14 @@ describe('shopify', () => {
     const denied = await shopify(
       setup(withCode('ACCESS_DENIED', 'no')).ctx
     ).catch(e => e);
-    expect(denied).toBeInstanceOf(ImportError);
+    expect(denied).toBeInstanceOf(SignInLostError);
     expect(denied.message).toBe('Sign in to Shopify again.');
     for (const code of ['MAX_COST_EXCEEDED', 'INTERNAL_SERVER_ERROR']) {
       const error = await shopify(
         setup(withCode(code, 'Query cost is too high')).ctx
       ).catch(e => e);
       expect(error).toBeInstanceOf(ImportError);
+      expect(error).not.toBeInstanceOf(SignInLostError);
       expect(error.message).toContain('Query cost is too high');
     }
   });
@@ -238,7 +239,7 @@ describe('shopify', () => {
     for (const status of [401, 403]) {
       const { ctx } = setup(() => new Response('', { status }));
       const error = await shopify(ctx).catch(e => e);
-      expect(error).toBeInstanceOf(ImportError);
+      expect(error).toBeInstanceOf(SignInLostError);
       expect(error.message).toBe('Sign in to Shopify again.');
     }
   });

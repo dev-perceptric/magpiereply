@@ -42,6 +42,21 @@ describe('the overview', () => {
     });
   });
 
+  it('overview names a failed import by its app, and a Zendesk import by its address', async () => {
+    await db.query(
+      `insert into agent.knowledge_sources (team_id, kind, url, status, error)
+       values (1, 'shopify', null, 'failed', 'Sign in to Shopify again.'),
+              (1, 'confluence', null, 'failed', 'Sign in to Confluence again.'),
+              (1, 'zendesk', 'https://help.acme.com', 'failed', 'Nothing to import was found.')`,
+    );
+    const body = await overview();
+    expect(body.needs.filter(need => need.kind === 'source_failed').map(need => need.title)).toEqual([
+      "Magpie couldn't read Shopify",
+      "Magpie couldn't read Confluence",
+      "Magpie couldn't read https://help.acme.com",
+    ]);
+  });
+
   it('overview lists failed lookup apps but not import-only apps', async () => {
     await db.query(
       `insert into agent.connections (team_id, provider, status, error, access_token_enc)

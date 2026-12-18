@@ -1,5 +1,5 @@
 import { SHOPIFY_API_VERSION, SHOPIFY_SIGN_IN_AGAIN, shopifyAdminUrl } from '../shopify-auth.js';
-import { ImportError, type ImportContext, type ImportedPage } from './types.js';
+import { ImportError, SignInLostError, type ImportContext, type ImportedPage } from './types.js';
 
 // Shopify refuses a query whose estimated cost is over 1,000 points; see estimatedQueryCost.
 export const PAGE_SIZE = 25;
@@ -102,13 +102,13 @@ async function fetchPage(context: ImportContext, site: string, after: string | n
     body: JSON.stringify({ query: QUERY, variables: { after } }),
     signal: AbortSignal.timeout(TIMEOUT_MS),
   });
-  if (response.status === 401 || response.status === 403) throw new ImportError(SHOPIFY_SIGN_IN_AGAIN);
+  if (response.status === 401 || response.status === 403) throw new SignInLostError(SHOPIFY_SIGN_IN_AGAIN);
   // 429 and 5xx are plain errors so the queue retries.
   if (!response.ok) throw new Error(`Shopify answered ${response.status}.`);
   const answer = (await response.json()) as Answer;
   const codes = (answer.errors ?? []).map(error => error.extensions?.code);
   if (codes.includes('THROTTLED')) throw new Error('Shopify is rate limiting this store.');
-  if (codes.includes('ACCESS_DENIED')) throw new ImportError(SHOPIFY_SIGN_IN_AGAIN);
+  if (codes.includes('ACCESS_DENIED')) throw new SignInLostError(SHOPIFY_SIGN_IN_AGAIN);
   // Anything else (MAX_COST_EXCEEDED included) won't change on a retry.
   if (answer.errors?.length) throw new ImportError(`Shopify (API ${SHOPIFY_API_VERSION}) refused the products query: ${answer.errors[0]?.message ?? 'unknown error'}`);
   if (!answer.data?.products) throw new Error('Shopify answered without products.');
@@ -125,7 +125,7 @@ async function fetchPage(context: ImportContext, site: string, after: string | n
 export function createShopify(sleep: Sleep = realSleep) {
   return async function shopify(context: ImportContext): Promise<ImportedPage[]> {
     const site = context.site;
-    if (!site || !context.token) throw new ImportError(SHOPIFY_SIGN_IN_AGAIN);
+    if (!site || !context.token) throw new SignInLostError(SHOPIFY_SIGN_IN_AGAIN);
 
     const products: Product[] = [];
     let after: string | null = null;

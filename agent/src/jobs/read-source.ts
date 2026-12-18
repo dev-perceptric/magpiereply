@@ -1,7 +1,7 @@
-import { accessFor, IMPORT_PROVIDER, PROVIDERS, type AppsDeps } from '../apps.js';
+import { accessFor, importAppName, IMPORT_PROVIDER, markSignInLost, type AppsDeps } from '../apps.js';
 import type { Db } from '../db.js';
 import { IMPORT_READERS, limitDocuments } from '../imports/index.js';
-import { ImportError } from '../imports/types.js';
+import { ImportError, SignInLostError } from '../imports/types.js';
 import { ReaderError, type ReaderClient } from '../reader.js';
 import { fileOf, findSource, isImportKind, saveRead, saveReadFailure, type ImportKind, type KnowledgeSource, type ReadPage } from '../sources.js';
 
@@ -67,10 +67,16 @@ async function readImport(deps: ReadDeps, source: KnowledgeSource, kind: ImportK
   let access: { token: string | null; site: string | null } = { token: null, site: null };
   if (kind !== 'zendesk') {
     const signedIn = await accessFor(deps.apps, source.teamId, IMPORT_PROVIDER[kind]);
-    if (!signedIn) throw new ImportError(`Sign in to ${signInName(kind)} again.`);
+    if (!signedIn) throw new ImportError(`Sign in to ${importAppName(kind)} again.`);
     access = signedIn;
   }
-  const imported = await read({ source, token: access.token, site: access.site, reader: deps.reader, fetch: deps.fetch ?? fetch });
+  let imported;
+  try {
+    imported = await read({ source, token: access.token, site: access.site, reader: deps.reader, fetch: deps.fetch ?? fetch });
+  } catch (error) {
+    if (error instanceof SignInLostError && kind !== 'zendesk') await markSignInLost(deps.apps, source.teamId, IMPORT_PROVIDER[kind]);
+    throw error;
+  }
   const kept = imported
     .map(page => ({ ...page, title: page.title.trim() || 'Untitled', body: page.body.trim() }))
     .filter(page => page.body.length >= MIN_PAGE_CHARS);
@@ -79,9 +85,4 @@ async function readImport(deps: ReadDeps, source: KnowledgeSource, kind: ImportK
   const saved: ReadPage[] = pages.map(page => ({ url: page.url, title: page.title, body: page.body }));
   await saveRead(deps.db, source.id, saved, found);
   await deps.syncTeam(source.teamId);
-}
-
-// Confluence is signed in through Atlassian, but the team knows it as Confluence.
-function signInName(kind: Exclude<ImportKind, 'zendesk'>): string {
-  return kind === 'confluence' ? 'Confluence' : PROVIDERS[IMPORT_PROVIDER[kind]].name;
 }

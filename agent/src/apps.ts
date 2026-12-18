@@ -52,6 +52,11 @@ export const IMPORT_PROVIDER: Record<Exclude<ImportKind, 'zendesk'>, Provider> =
   confluence: 'atlassian',
 };
 
+// What the team calls the app an import signs in to. Confluence is signed in through Atlassian.
+export function importAppName(kind: Exclude<ImportKind, 'zendesk'>): string {
+  return kind === 'confluence' ? 'Confluence' : PROVIDERS[IMPORT_PROVIDER[kind]].name;
+}
+
 function usedForLookups(provider: Provider): boolean {
   return PROVIDERS[provider].usedFor.includes('lookups');
 }
@@ -369,6 +374,15 @@ async function refreshMcp(deps: AppsDeps, provider: Provider, refreshToken: stri
   const { resource, server } = await discover(deps, provider);
   const client = await clientFor(deps, provider, server);
   return tokenRequest(deps, server, client, { grant_type: 'refresh_token', refresh_token: refreshToken, resource });
+}
+
+// The provider refused a key it gave earlier (during an import), so the team has to connect the app again.
+export async function markSignInLost(deps: AppsDeps, teamId: number, provider: Provider): Promise<void> {
+  const found = await deps.db.query<{ id: string }>("select id from agent.connections where team_id = $1 and provider = $2 and status = 'connected'", [
+    teamId,
+    provider,
+  ]);
+  for (const row of found.rows) await markFailed(deps, Number(row.id), 'The sign-in expired. Connect again.');
 }
 
 async function markFailed(deps: AppsDeps, connectionId: number, error: string): Promise<void> {

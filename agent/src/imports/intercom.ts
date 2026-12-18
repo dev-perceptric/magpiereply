@@ -1,7 +1,7 @@
 import { callTool, McpError } from '../mcp.js';
 import { PROVIDERS } from '../apps.js';
 import { IMPORT_MAX_DOCUMENTS } from './index.js';
-import { ImportError, type ImportContext, type ImportedPage } from './types.js';
+import { SignInLostError, type ImportContext, type ImportedPage } from './types.js';
 
 const PER_PAGE = 150;
 const MAX_PAGES = 7; // 1,050 articles; only 500 are kept
@@ -74,7 +74,7 @@ export function createIntercom(call: CallTool = callTool) {
         article.body = parseOne(await call(url, token, 'get_article', { id: String(article.id) }, context.fetch)).body;
       }
     } catch (error) {
-      if (error instanceof McpError && /refused the sign-in/.test(error.message)) throw new ImportError('Sign in to Intercom again.');
+      if (error instanceof McpError && /refused the sign-in/.test(error.message)) throw new SignInLostError('Sign in to Intercom again.');
       throw error;
     }
 

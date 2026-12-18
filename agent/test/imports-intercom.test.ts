@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { ImportError, type ImportContext } from '../src/imports/types.js';
+import { ImportError, SignInLostError, type ImportContext } from '../src/imports/types.js';
 import { IMPORT_READERS } from '../src/imports/index.js';
 import { createIntercom, intercom } from '../src/imports/intercom.js';
 import { McpError } from '../src/mcp.js';
@@ -63,7 +63,7 @@ describe('intercom', () => {
       throw new McpError('The app refused the sign-in.');
     });
     const error = await refused.reade(refused.ctx).catch(e => e);
-    expect(error).toBeInstanceOf(ImportError);
+    expect(error).toBeInstanceOf(SignInLostError);
     expect(error.message).toBe('Sign in to Intercom again.');
 
     const other = setup(() => {

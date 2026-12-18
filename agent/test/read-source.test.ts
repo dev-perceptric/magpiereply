@@ -2,7 +2,7 @@ import { afterAll, afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { encrypt } from '../src/crypto.js';
 import type { Db } from '../src/db.js';
 import { IMPORT_READERS } from '../src/imports/index.js';
-import { ImportError, type ImportContext, type ImportedPage, type ImportReader } from '../src/imports/types.js';
+import { ImportError, SignInLostError, type ImportContext, type ImportedPage, type ImportReader } from '../src/imports/types.js';
 import { readSource, type ReadDeps } from '../src/jobs/read-source.js';
 import { ReaderError, type ReaderClient, type ReaderPage } from '../src/reader.js';
 import { addFile, addImport, addWebsite, findSource, listDocuments, saveRead, type ImportKind } from '../src/sources.js';
@@ -227,6 +227,33 @@ describe('readSource for imports', () => {
     await readSource(deps(noReader), source.id, false);
 
     expect(await findSource(db, source.id)).toMatchObject({ status: 'failed', error: "This import isn't ready yet." });
+  });
+
+  it('a sign-in refused during a read marks the connection failed and keeps the pages', async () => {
+    const { teamId } = await createTestTeam(db);
+    await connectShopify(teamId);
+    const source = (await addImport(db, teamId, 'shopify', {}))!;
+    await saveRead(db, source.id, [{ url: null, title: 'Blue mug', body: LONG }]);
+    const refused = (async () => new Response('', { status: 401 })) as typeof fetch;
+
+    await readSource(deps(noReader, { fetch: refused }), source.id, false);
+
+    expect(await findSource(db, source.id)).toMatchObject({ status: 'failed', error: 'Sign in to Shopify again.', pages: 1 });
+    const connection = await db.query('select status, error from agent.connections where team_id = $1', [teamId]);
+    expect(connection.rows).toEqual([{ status: 'failed', error: 'The sign-in expired. Connect again.' }]);
+  });
+
+  it('other ImportErrors leave the connection alone', async () => {
+    const { teamId } = await createTestTeam(db);
+    await connectShopify(teamId);
+    const source = (await addImport(db, teamId, 'shopify', {}))!;
+    fakeImport('shopify', new ImportError('Shopify refused the products query: too costly'));
+
+    await readSource(deps(noReader), source.id, false);
+
+    expect(await findSource(db, source.id)).toMatchObject({ status: 'failed', error: 'Shopify refused the products query: too costly' });
+    expect((await db.query('select status from agent.connections')).rows).toEqual([{ status: 'connected' }]);
+    expect(new SignInLostError('x')).toBeInstanceOf(ImportError);
   });
 
   it('an ImportError is shown on the row and not retried', async () => {
