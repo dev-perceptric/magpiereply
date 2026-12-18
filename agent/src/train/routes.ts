@@ -4,7 +4,7 @@ import { AppApiError, type AppConversation } from '../chatwoot.js';
 import { decrypt } from '../crypto.js';
 import type { InternalDeps } from '../internal.js';
 import { findTeam, getAccountState } from '../repo.js';
-import { listConnections } from '../apps.js';
+import { IMPORT_PROVIDER, importAppName, listConnections } from '../apps.js';
 import {
   addSnippet,
   closeGap,
@@ -19,7 +19,7 @@ import {
   type Portal,
 } from '../content.js';
 import { addQuestion, listQuestions, MAX_EXPECTED, MAX_QUESTION, MAX_QUESTIONS, removeQuestion, startQuestionRun, type TestQuestion } from '../questions.js';
-import type { KnowledgeSource } from '../sources.js';
+import { isImportKind, type KnowledgeSource } from '../sources.js';
 import { CUSTOMER_FIELDS, customerFacts } from './customer-data.js';
 import { checkProcedure, type ProcedureProblem } from './procedures.js';
 import { parseSection } from './schemas.js';
@@ -29,11 +29,22 @@ import { SECTIONS, type Procedure, type SectionName } from './types.js';
 const CANNOT_CHECK = "We couldn't check your procedures. Try again in a moment.";
 export const STALE_MESSAGE = 'Someone else changed this. Reload to see their changes.';
 
+// What a row is called: a help center's address, an import's app, a website's address, a snippet's title, a file's name.
+function sourceName(source: KnowledgeSource): string | null {
+  if (source.kind === 'zendesk') return source.url;
+  if (isImportKind(source.kind)) return importAppName(source.kind);
+  if (source.kind === 'website') return source.url;
+  return source.kind === 'snippet' ? source.title : source.fileName;
+}
+
 export function sourceJson(source: KnowledgeSource) {
   return {
     id: source.id,
     kind: source.kind,
-    name: source.kind === 'website' ? source.url : source.kind === 'snippet' ? source.title : source.fileName,
+    name: sourceName(source),
+    provider: isImportKind(source.kind) && source.kind !== 'zendesk' ? IMPORT_PROVIDER[source.kind] : null,
+    found: source.found,
+    settings: source.settings,
     title: source.title,
     use_for_magpie: source.useForMagpie,
     status: source.status,

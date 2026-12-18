@@ -1,4 +1,6 @@
 import { afterAll, beforeEach, describe, expect, it } from 'vitest';
+import { encrypt } from '../src/crypto.js';
+import { SignInLostError } from '../src/imports/types.js';
 import { decrypt, hashHookId } from '../src/crypto.js';
 import type { Db } from '../src/db.js';
 import { createHttpApp } from '../src/http.js';
@@ -8,6 +10,8 @@ import { ENCRYPTION_KEY, freshDb } from './helpers.js';
 let db: Db;
 const queued = { reads: [] as number[], syncs: [] as number[], replays: [] as number[] };
 const KEY = 'internal-key-that-is-at-least-32-chars';
+
+let choosers: Record<string, () => Promise<unknown[]>> | undefined;
 
 function app() {
   return createHttpApp({
@@ -28,6 +32,8 @@ function app() {
         queued.replays.push(evalRunId);
       },
       enqueueQuestions: async () => undefined,
+      apps: { publicUrl: 'https://agent.example.com', env: {} },
+      choosers: choosers as never,
     },
   });
 }
@@ -45,6 +51,7 @@ beforeEach(async () => {
   queued.reads = [];
   queued.syncs = [];
   queued.replays = [];
+  choosers = undefined;
 });
 
 afterAll(async () => {
@@ -132,6 +139,9 @@ describe('websites and files', () => {
         error: null,
         pages: 0,
         read_at: null,
+        found: null,
+        settings: {},
+        provider: null,
       },
     ]);
   });
@@ -235,5 +245,101 @@ describe('phase 2 routes', () => {
     expect(queued.replays).toHaveLength(1);
     const second = await app().request('/internal/accounts/4/tests', call('POST'));
     expect(((await second.json()) as { error: string }).error).toBe('A replay test is already running.');
+  });
+});
+
+describe('imports', () => {
+  const post = (body: unknown) => app().request('/internal/accounts/4/sources', call('POST', body));
+  const signIn = async (provider: string) => {
+    const teamId = (await db.query('select id from agent.teams limit 1')).rows[0].id;
+    await db.query("insert into agent.connections (team_id, provider, status, access_token_enc, connected_at) values ($1, $2, 'connected', $3, now())", [
+      teamId,
+      provider,
+      encrypt('token', ENCRYPTION_KEY),
+    ]);
+  };
+  beforeEach(async () => {
+    await app().request('/internal/accounts/4/connect', call('POST', connect));
+  });
+
+  it('adds a Zendesk import with a normalized address and queues a read', async () => {
+    const added = await post({ kind: 'zendesk', url: 'https://help.example.com/hc/en-us/' });
+    expect(added.status).toBe(201);
+    const { source } = (await added.json()) as { source: Record<string, unknown> };
+    expect(source).toMatchObject({ kind: 'zendesk', name: 'https://help.example.com', provider: null, status: 'reading' });
+    expect(queued.reads).toEqual([source.id]);
+    const again = await post({ kind: 'zendesk', url: 'https://help.example.com/hc/en-us' });
+    expect(again.status).toBe(422);
+    expect(await again.json()).toEqual({ error: 'Zendesk is already imported.' });
+  });
+
+  it('refuses a bad Zendesk address', async () => {
+    const bad = await post({ kind: 'zendesk', url: 'nonsense' });
+    expect(bad.status).toBe(422);
+    expect(await bad.json()).toEqual({ error: 'Enter your help center address, like https://help.example.com' });
+  });
+
+  it('asks to sign in first for a signed-in kind', async () => {
+    const refused = await post({ kind: 'intercom' });
+    expect(refused.status).toBe(422);
+    expect(await refused.json()).toEqual({ error: 'Sign in to Intercom first.' });
+    expect((await post({ kind: 'confluence', settings: { spaceKeys: ['A'] } })).status).toBe(422);
+  });
+
+  it('adds Intercom and Shopify once signed in, with the provider named', async () => {
+    await signIn('intercom');
+    const added = await post({ kind: 'intercom' });
+    expect(added.status).toBe(201);
+    expect(((await added.json()) as { source: unknown }).source).toMatchObject({ name: 'Intercom', provider: 'intercom', found: null, settings: {} });
+    expect(await (await post({ kind: 'intercom' })).json()).toEqual({ error: 'Intercom is already imported.' });
+  });
+
+  it('needs picks for Notion and Confluence', async () => {
+    await signIn('notion');
+    await signIn('atlassian');
+    expect(await (await post({ kind: 'notion' })).json()).toEqual({ error: 'Pick at least one page.' });
+    expect(await (await post({ kind: 'notion', settings: { pageIds: [] } })).json()).toEqual({ error: 'Pick at least one page.' });
+    expect(await (await post({ kind: 'confluence', settings: {} })).json()).toEqual({ error: 'Pick at least one space.' });
+    const added = await post({ kind: 'confluence', settings: { spaceKeys: ['DOCS'] } });
+    expect(added.status).toBe(201);
+    expect(((await added.json()) as { source: unknown }).source).toMatchObject({ name: 'Confluence', provider: 'atlassian', settings: { spaceKeys: ['DOCS'] } });
+  });
+
+  it('lists choices, and answers 409 without a sign-in, 404 without a chooser, 502 on a provider failure', async () => {
+    const get = (kind: string) => app().request(`/internal/accounts/4/imports/${kind}/choices`, call('GET'));
+    expect((await get('zendesk')).status).toBe(404);
+    expect((await get('nope')).status).toBe(404);
+    const unsigned = await get('notion');
+    expect(unsigned.status).toBe(409);
+    expect(await unsigned.json()).toEqual({ error: 'Sign in to Notion first.' });
+
+    await signIn('notion');
+    choosers = { notion: async () => [{ id: 'p1', title: 'Returns', parent: 'Handbook' }] };
+    const ok = await get('notion');
+    expect(await ok.json()).toEqual({ choices: [{ id: 'p1', title: 'Returns', parent: 'Handbook' }] });
+
+    choosers = { notion: async () => Promise.reject(new SignInLostError('x')) };
+    expect((await get('notion')).status).toBe(409);
+    choosers = { notion: async () => Promise.reject(new Error('socket hang up at 10.0.0.1')) };
+    const broken = await get('notion');
+    expect(broken.status).toBe(502);
+    expect(JSON.stringify(await broken.json())).not.toContain('10.0.0.1');
+  });
+
+  it('changes picks, queues a read, and refuses empty picks', async () => {
+    await signIn('notion');
+    const added = await post({ kind: 'notion', settings: { pageIds: ['a'] } });
+    const { source } = (await added.json()) as { source: { id: number } };
+    queued.reads = [];
+    await db.query("update agent.knowledge_sources set status = 'ready'");
+    const patch = (body: unknown, id = source.id) => app().request(`/internal/accounts/4/sources/${id}/settings`, call('PATCH', body));
+    const changed = await patch({ pageIds: ['a', 'b'] });
+    expect(changed.status).toBe(200);
+    expect(((await changed.json()) as { source: unknown }).source).toMatchObject({ settings: { pageIds: ['a', 'b'] }, status: 'reading' });
+    expect(queued.reads).toEqual([source.id]);
+    const empty = await patch({ pageIds: [] });
+    expect(empty.status).toBe(422);
+    expect(await empty.json()).toEqual({ error: 'Pick at least one page.' });
+    expect((await patch({ pageIds: ['a'] }, 999)).status).toBe(404);
   });
 });

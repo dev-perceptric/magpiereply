@@ -18,23 +18,32 @@ import {
 } from './repo.js';
 import { evalCases, listEvalRuns, startReplay } from './jobs/replay.js';
 import { autoGate, getFlag, listRuns, monthSpend, runSteps, setMonthlyCap, summaryFor } from './trust.js';
-import { AppError, connectionsForTurn, disconnect, isProvider, listConnections, startConnect, type AppsDeps } from './apps.js';
+import { accessFor, AppError, connectionsForTurn, IMPORT_PROVIDER, importAppName, disconnect, isProvider, listConnections, startConnect, type AppsDeps } from './apps.js';
 import { BAD_SHOP_MESSAGE, startShopifyConnect } from './shopify-auth.js';
 import type { BrainClient } from './brain.js';
+import { IMPORT_CHOOSERS } from './imports/index.js';
+import { SignInLostError, type ImportChooser } from './imports/types.js';
+import { normalizeZendeskUrl } from './imports/zendesk.js';
+import type { ReaderClient } from './reader.js';
 import { listPortals, snippetBodies } from './content.js';
 import { contentRoutes, portalJson, questionRoutes, sourceJson, trainRoutes } from './train/routes.js';
 import { overviewFor } from './overview.js';
 import { PREVIEW_LIMIT_MESSAGE, PreviewUnavailable, reservePreview, runPreview } from './preview.js';
 import {
   addFile,
+  addImport,
   addWebsite,
   countSources,
+  isImportKind,
+  IMPORT_KINDS,
   listSources,
   markReading,
   MAX_FILE_BYTES,
   MAX_FILES,
   MAX_WEBSITES,
   removeSource,
+  setImportSettings,
+  type ImportKind,
   type KnowledgeSource,
 } from './sources.js';
 
@@ -58,6 +67,8 @@ export interface InternalDeps {
   brain?: BrainClient;
   // Reads from the app as the team's bot, for the "What Magpie sees" preview; without it, that preview answers 503.
   appClientFor?: (botToken: string) => AppClient;
+  // Page and space pickers for imports; tests swap them. Defaults to IMPORT_CHOOSERS.
+  choosers?: Partial<Record<ImportKind, ImportChooser>>;
 }
 
 // What a file can be: the formats Docling reads, plus plain text and Markdown.
@@ -81,6 +92,30 @@ const WebsiteBody = z.object({
     .max(2000)
     .refine(value => URL.canParse(value) && ['http:', 'https:'].includes(new URL(value).protocol), 'must start with http or https'),
 });
+
+const ImportSettingsBody = z.object({
+  pageIds: z.array(z.string().min(1).max(200)).max(500).optional(),
+  spaceKeys: z.array(z.string().min(1).max(200)).max(500).optional(),
+});
+const ImportBody = z.object({
+  kind: z.enum(IMPORT_KINDS),
+  url: z.string().trim().max(2000).optional(),
+  settings: ImportSettingsBody.optional(),
+});
+
+const BAD_ZENDESK_URL = 'Enter your help center address, like https://help.example.com';
+const nameOf = (kind: ImportKind): string => (kind === 'zendesk' ? 'Zendesk' : importAppName(kind));
+const signInFirst = (kind: ImportKind): string => `Sign in to ${nameOf(kind)} first.`;
+// What the team has to pick before an import can read: Notion pages, Confluence spaces.
+const MISSING_PICKS: Partial<Record<ImportKind, string>> = { notion: 'Pick at least one page.', confluence: 'Pick at least one space.' };
+const picksFor = (kind: ImportKind, settings: { pageIds?: string[]; spaceKeys?: string[] }) =>
+  kind === 'notion' ? (settings.pageIds ?? []).length > 0 : kind === 'confluence' ? (settings.spaceKeys ?? []).length > 0 : true;
+// Choosers never call the reader; this stands in where the internal routes have none.
+const NO_READER: ReaderClient = {
+  readWebsite: async () => Promise.reject(new Error('The reader is not available here.')),
+  readFile: async () => Promise.reject(new Error('The reader is not available here.')),
+  htmlToMarkdown: async () => Promise.reject(new Error('The reader is not available here.')),
+};
 
 const AccountId = z.coerce.number().int().positive();
 const ConnectBody = z.object({
@@ -365,6 +400,24 @@ export function createInternalRoutes(deps: InternalDeps): Hono {
     return c.json({ cases: await evalCases(deps.db, state.teamId, testId.data) });
   });
 
+  async function createImport(teamId: number, json: object): Promise<{ source: KnowledgeSource } | { error: string }> {
+    const body = ImportBody.safeParse(json);
+    if (!body.success) return { error: 'Choose what to import.' };
+    const { kind } = body.data;
+    const settings = body.data.settings ?? {};
+    let url: string | undefined;
+    if (kind === 'zendesk') {
+      const normalized = normalizeZendeskUrl(body.data.url ?? '');
+      if (!normalized) return { error: BAD_ZENDESK_URL };
+      url = normalized;
+    } else if (!deps.apps || !(await accessFor(appsDeps(), teamId, IMPORT_PROVIDER[kind]))) {
+      return { error: signInFirst(kind) };
+    }
+    if (!picksFor(kind, settings)) return { error: MISSING_PICKS[kind]! };
+    const source = await addImport(deps.db, teamId, kind, { url, settings: kind === 'notion' || kind === 'confluence' ? settings : {} });
+    return source ? { source } : { error: `${nameOf(kind)} is already imported.` };
+  }
+
   internal.get('/accounts/:accountId/sources', async c => {
     const accountId = AccountId.safeParse(c.req.param('accountId'));
     if (!accountId.success) return c.json({ error: 'invalid account' }, 422);
@@ -397,7 +450,14 @@ export function createInternalRoutes(deps: InternalDeps): Hono {
         data: Buffer.from(await file.arrayBuffer()),
       });
     } else {
-      const body = WebsiteBody.safeParse(await c.req.json().catch(() => null));
+      const json: unknown = await c.req.json().catch(() => null);
+      if (typeof json === 'object' && json !== null && 'kind' in json) {
+        const made = await createImport(state.teamId, json);
+        if ('error' in made) return c.json({ error: made.error }, 422);
+        await deps.enqueueRead(made.source.id);
+        return c.json({ source: sourceJson(made.source) }, 201);
+      }
+      const body = WebsiteBody.safeParse(json);
       if (!body.success) return c.json({ error: 'Enter a website address that starts with https://' }, 422);
       if ((await countSources(deps.db, state.teamId, 'website')) >= MAX_WEBSITES) {
         return c.json({ error: `Up to ${MAX_WEBSITES} websites.` }, 422);
@@ -407,6 +467,45 @@ export function createInternalRoutes(deps: InternalDeps): Hono {
     }
     await deps.enqueueRead(source.id);
     return c.json({ source: sourceJson(source) }, 201);
+  });
+
+  // The pages or spaces a signed-in import can read, for the picker.
+  internal.get('/accounts/:accountId/imports/:kind/choices', async c => {
+    const accountId = AccountId.safeParse(c.req.param('accountId'));
+    const kind = c.req.param('kind');
+    if (!accountId.success) return c.json({ error: 'invalid account' }, 422);
+    const chooser = isImportKind(kind) ? (deps.choosers ?? IMPORT_CHOOSERS)[kind] : undefined;
+    if (!isImportKind(kind) || !chooser || kind === 'zendesk') return c.json({ error: 'not found' }, 404);
+    const state = await getAccountState(deps.db, accountId.data);
+    if (!state) return c.json({ error: 'not found' }, 404);
+    if (!deps.apps) return c.json({ error: 'Apps are not available.' }, 503);
+    const access = await accessFor(appsDeps(), state.teamId, IMPORT_PROVIDER[kind]);
+    if (!access) return c.json({ error: signInFirst(kind) }, 409);
+    try {
+      const choices = await chooser({ token: access.token, site: access.site, reader: NO_READER, fetch: deps.apps.fetch ?? fetch });
+      return c.json({ choices });
+    } catch (error) {
+      if (error instanceof SignInLostError) return c.json({ error: signInFirst(kind) }, 409);
+      return c.json({ error: `Couldn't load your ${nameOf(kind)} list. Try again later.` }, 502);
+    }
+  });
+
+  // Changes what a Notion or Confluence import reads, and reads it again.
+  internal.patch('/accounts/:accountId/sources/:sourceId/settings', async c => {
+    const accountId = AccountId.safeParse(c.req.param('accountId'));
+    const sourceId = AccountId.safeParse(c.req.param('sourceId'));
+    if (!accountId.success || !sourceId.success) return c.json({ error: 'invalid request' }, 422);
+    const state = await getAccountState(deps.db, accountId.data);
+    if (!state) return c.json({ error: 'not found' }, 404);
+    const existing = (await listSources(deps.db, state.teamId)).find(row => row.id === sourceId.data);
+    if (!existing || !isImportKind(existing.kind)) return c.json({ error: 'not found' }, 404);
+    const body = ImportSettingsBody.safeParse(await c.req.json().catch(() => null));
+    if (!body.success) return c.json({ error: 'Choose what to import.' }, 422);
+    if (!picksFor(existing.kind, body.data)) return c.json({ error: MISSING_PICKS[existing.kind]! }, 422);
+    const saved = await setImportSettings(deps.db, state.teamId, sourceId.data, body.data);
+    if (!saved || !(await markReading(deps.db, state.teamId, saved.id))) return c.json({ error: 'not found' }, 404);
+    await deps.enqueueRead(saved.id);
+    return c.json({ source: sourceJson({ ...saved, status: 'reading' }) });
   });
 
   internal.post('/accounts/:accountId/sources/:sourceId/read', async c => {
