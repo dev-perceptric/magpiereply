@@ -25,6 +25,7 @@
 - A lost sign-in marks the row failed with "Sign in to {Name} again." Pages from the last good read stay in use.
 - Imported text goes only to Magpie's knowledge. Nothing is written back to any provider.
 - Import-only apps (Notion, Intercom, Atlassian) never reach Magpie's live lookups and never show on the Data page's app list.
+- Shopify signs in per store (the team types `name.myshopify.com`) with Shopify's own OAuth, scopes `read_products,read_orders`, and is read through the Admin GraphQL API at `SHOPIFY_API_VERSION = '2026-10'` (check). Added 2026-12-18 after Task 1 found `mcp.shopify.com` can't read a store (Vincent chose to build the real sign-in).
 
 ## Review Focus
 
@@ -43,7 +44,9 @@
 | `docs/superpowers/specs/2026-12-18-content-imports-providers.md` | Create (Task 1): what each provider's sign-in and read calls are |
 | `agent/src/db/migrations/013_imports.sql` | Create: new kinds, `settings`, `found` |
 | `agent/src/sources.ts` | Import kinds, `addImport`, `setImportSettings`, `sourcesDueForRead`, `saveRead` with `found` |
-| `agent/src/apps.ts` | `notion`, `intercom`, `atlassian` providers; `usedFor`; `tokenFor` |
+| `agent/src/apps.ts` | `notion`, `intercom`, `atlassian` providers; `usedFor`; `accessFor` |
+| `agent/src/shopify-auth.ts`, `agent/src/db/migrations/014_connection_site.sql` | Shopify store sign-in (Task 3b) |
+| `brain/magpie_brain/shopify.py`, `brain/magpie_brain/apps.py`, `brain/magpie_brain/engine.py` | Shopify order lookups (Task 6b) |
 | `agent/src/mcp.ts` | `callTool` |
 | `brain/magpie_reader/main.py`, `brain/magpie_reader/html.py` | `POST /html` |
 | `agent/src/reader.ts` | `htmlToMarkdown` |
@@ -160,7 +163,7 @@ git commit -m "feat(agent): import kinds for knowledge sources"
 
 ---
 
-### Task 3: Import-only apps, `tokenFor` and `callTool`
+### Task 3: Import-only apps, `accessFor` and `callTool`
 
 **Files:**
 - Modify: `agent/src/apps.ts`, `agent/src/mcp.ts`, `agent/src/http.ts`
@@ -172,7 +175,9 @@ git commit -m "feat(agent): import kinds for knowledge sources"
   - `Provider` gains `'notion' | 'intercom' | 'atlassian'`
   - `ProviderInfo.usedFor: Array<'lookups' | 'imports'>`. Stripe, Linear, HubSpot: `['lookups']`. Shopify: `['lookups', 'imports']`. Notion, Intercom, Atlassian: `['imports']`.
   - `IMPORT_PROVIDER: Record<Exclude<ImportKind, 'zendesk'>, Provider>` = `{ shopify: 'shopify', intercom: 'intercom', notion: 'notion', confluence: 'atlassian' }`
-  - `tokenFor(deps: AppsDeps, teamId: number, provider: Provider): Promise<string | null>`: a fresh access token, refreshing like `connectionsForTurn`; null (and the connection marked failed) when not connected or the refresh is refused; throws when the provider is down.
+  - `accessFor(deps: AppsDeps, teamId: number, provider: Provider): Promise<{ token: string; site: string | null } | null>`: a fresh access token, refreshing like `connectionsForTurn`, plus the connection's `site` (Shopify's shop domain after Task 3b; null otherwise); null (and the connection marked failed) when not connected or the refresh is refused; throws when the provider is down.
+  - Migration `014_connection_site.sql`: `alter table agent.connections add column site text`.
+  - Atlassian: `scope` = `'read:me offline_access read:confluence:agent-interface search:confluence:agent-interface'`; MCP URL `https://mcp.atlassian.com/v2/mcp`. Notion `https://mcp.notion.com/mcp`, Intercom `https://mcp.intercom.com/mcp` (see the providers doc).
   - `callTool(url: string, token: string, name: string, args: Record<string, unknown>, fetchFn?: typeof fetch): Promise<unknown>`: initialize, then `tools/call`; returns `result.structuredContent ?? result.content`; throws `McpError` on an error answer or `result.isError`.
 
 - [ ] **Step 1: Write the failing tests**
@@ -184,7 +189,7 @@ test('import-only apps stay out of turns and the Data page', async () => {
   expect((await connectionsForTurn(deps, team.id)).map(c => c.provider)).toEqual(['stripe']);
   expect((await listConnections(deps, team.id)).map(c => c.provider)).not.toContain('notion');
 });
-test('tokenFor refreshes an expiring key and returns null when the refresh is refused', async () => { /* expires_at in 1 minute; fake token endpoint 200, then 400 */ });
+test('accessFor refreshes an expiring key and returns null when the refresh is refused', async () => { /* expires_at in 1 minute; fake token endpoint 200, then 400 */ });
 test('callTool returns structured content and throws on isError', async () => { /* fake fetch answering initialize, initialized, tools/call */ });
 ```
 
@@ -193,7 +198,7 @@ test('callTool returns structured content and throws on isError', async () => { 
 Run: `cd agent && npx vitest run test/apps.test.ts test/mcp.test.ts`
 Expected: FAIL
 
-- [ ] **Step 3: Implement.** Move the refresh block of `connectionsForTurn` into `tokenFor` and call it from there. Filter `connectionsForTurn` and `listConnections` on `usedFor.includes('lookups')`. Factor the initialize handshake in `mcp.ts` into one helper used by `listTools` and `callTool`. In `http.ts`, the callback's test step still lists tools (it proves the token works) for every provider.
+- [ ] **Step 3: Implement.** Move the refresh block of `connectionsForTurn` into `accessFor` and call it from there. Filter `connectionsForTurn` and `listConnections` on `usedFor.includes('lookups')`. Factor the initialize handshake in `mcp.ts` into one helper used by `listTools` and `callTool`. In `http.ts`, the callback's test step still lists tools (it proves the token works) for every provider.
 
 - [ ] **Step 4: Run all app and turn tests**
 
@@ -203,8 +208,67 @@ Expected: PASS
 - [ ] **Step 5: Commit**
 
 ```bash
-git add agent/src/apps.ts agent/src/mcp.ts agent/src/http.ts agent/test/apps.test.ts agent/test/mcp.test.ts
+git add agent/src/apps.ts agent/src/mcp.ts agent/src/http.ts agent/src/db/migrations/014_connection_site.sql agent/test/apps.test.ts agent/test/mcp.test.ts
 git commit -m "feat(agent): import-only app sign-ins and MCP tool calls"
+```
+
+---
+
+### Task 3b: Shopify store sign-in
+
+Today's Shopify entry points at `mcp.shopify.com`, which can't read a store (providers doc, "Read this first"). This task replaces it with Shopify's per-store OAuth. Read the Shopify section of `docs/superpowers/specs/2026-12-18-content-imports-providers.md`.
+
+**Files:**
+- Create: `agent/src/shopify-auth.ts`
+- Modify: `agent/src/apps.ts`, `agent/src/http.ts`, `agent/src/internal.ts`, `app/services/magpie/agent_client.rb`, `app/controllers/api/v1/accounts/ai_agents/apps_controller.rb`, `app/javascript/dashboard/routes/dashboard/aiAgent/components/AppConnections.vue`, `app/javascript/dashboard/api/aiAgent.js`, `app/javascript/dashboard/i18n/locale/en/aiAgent.json`
+- Test: `agent/test/shopify-auth.test.ts`, `spec/requests/api/v1/accounts/ai_agent_apps_spec.rb`, `app/javascript/dashboard/routes/dashboard/aiAgent/specs/AppConnections.spec.js`
+
+**Interfaces:**
+- Consumes: `accessFor`, `agent.connections.site` (Task 3).
+- Produces:
+  - `SHOPIFY_API_VERSION = '2026-10'`; `shopifyAdminUrl(shop: string): string` = `https://{shop}/admin/api/2026-10/graphql.json`
+  - `normalizeShop(input: string): string | null`: accepts `name`, `name.myshopify.com`, `https://name.myshopify.com/...`; returns `name.myshopify.com` or null
+  - `startShopifyConnect(deps, teamId, shop): Promise<string>`: authorize URL `https://{shop}/admin/oauth/authorize` with `client_id`, `scope=read_products,read_orders`, `redirect_uri` = `callbackUrl(deps)`, `state`; saves the pending row with `site = shop`
+  - `finishShopifyConnect(deps, query)`: verifies `hmac` (HMAC-SHA256 of the sorted query without `hmac`, keyed by `SHOPIFY_CLIENT_SECRET`, timing-safe compare), checks `shop` matches the saved `site`, exchanges the code at `https://{shop}/admin/oauth/access_token` with `expiring=1`, stores both tokens and `expires_at`, then tests with `{ shop { name } }`
+  - `accessFor` refreshes Shopify at the same token URL with `grant_type=refresh_token` and stores the new pair; 401 means "Sign in to Shopify again."
+  - `connectionsForTurn` gives Shopify `url: shopifyAdminUrl(site)`
+  - `POST /internal/accounts/:accountId/apps/shopify/connect` takes `{ shop }`; 422 "Enter your store address, like name.myshopify.com" for a bad one
+  - The callback in `http.ts` sends Shopify (it has `hmac` and `shop`) to `finishShopifyConnect`, others to `finishConnect`
+  - Data page: Connect on Shopify first asks for the store address
+
+- [ ] **Step 1: Write the failing tests**
+
+```ts
+test('normalizes store addresses', () => {
+  expect(normalizeShop('Acme')).toBe('acme.myshopify.com');
+  expect(normalizeShop('https://acme.myshopify.com/admin')).toBe('acme.myshopify.com');
+  expect(normalizeShop('shop.acme.com')).toBeNull();
+});
+test('the authorize link asks for products and orders', async () => { /* scope=read_products,read_orders, redirect_uri, state; row has site */ });
+test('a callback with a wrong hmac is refused', async () => { /* ok false, no tokens saved */ });
+test('a good callback saves both tokens and the store', async () => { /* expiring=1 sent; access, refresh, expires_at saved */ });
+test('accessFor refreshes Shopify and saves the new pair', async () => { ... });
+test('a turn gets the store Admin API address', async () => { expect(c.url).toBe('https://acme.myshopify.com/admin/api/2026-10/graphql.json'); });
+```
+
+Rails: connect passes `shop` through. Vue: Connect on Shopify shows the store field and sends `shop`.
+
+- [ ] **Step 2: Run and see them fail**
+
+Run: `cd agent && npx vitest run test/shopify-auth.test.ts`
+Expected: FAIL
+
+- [ ] **Step 3: Implement.** Remove Shopify's `mcpUrl` use; keep `clientFromEnv` `SHOPIFY_CLIENT_ID`/`SHOPIFY_CLIENT_SECRET`. Shopify keeps `usedFor: ['lookups', 'imports']`.
+
+- [ ] **Step 4: Run agent suite, Rails spec, Vue spec, linters**
+
+Run: `cd agent && npx vitest run && npm run typecheck`, `bundle exec rspec spec/requests/api/v1/accounts/ai_agent_apps_spec.rb`, `pnpm test app/javascript/dashboard/routes/dashboard/aiAgent/specs/AppConnections.spec.js`
+Expected: PASS
+
+- [ ] **Step 5: Commit**
+
+```bash
+git commit -m "feat(agent): Shopify store sign-in with the Admin API"
 ```
 
 ---
@@ -226,6 +290,7 @@ git commit -m "feat(agent): import-only app sign-ins and MCP tool calls"
     export interface ImportContext {
       source: KnowledgeSource;
       token: string | null;           // null for Zendesk
+      site: string | null;            // Shopify's shop domain; null otherwise
       reader: ReaderClient;
       fetch: typeof fetch;
     }
@@ -286,7 +351,7 @@ git commit -m "feat(agent): Zendesk import and HTML to Markdown in the reader"
 - Test: `agent/test/imports-shopify.test.ts`, `agent/test/imports-intercom.test.ts`
 
 **Interfaces:**
-- Consumes: `ImportContext`, `ImportedPage`, `ImportError`, `callTool`, Task 1's read paths.
+- Consumes: `ImportContext`, `ImportedPage`, `ImportError`, `callTool`, `shopifyAdminUrl` (Task 3b), Task 1's read paths. Shopify reads the Admin GraphQL `products(first: 250, after, query: "status:active", sortKey: UPDATED_AT, reverse: true)` at `shopifyAdminUrl(ctx.site)` with header `X-Shopify-Access-Token`; a `THROTTLED` error throws a plain `Error` so the queue retries.
 - Produces: `shopify: ImportReader`, `intercom: ImportReader`, registered in `IMPORT_READERS`.
 
 - [ ] **Step 1: Write the failing tests** (fake fetch answering the Task 1 calls)
@@ -330,7 +395,7 @@ git commit -m "feat(agent): Shopify products and Intercom articles imports"
 - Test: `agent/test/read-source.test.ts`, `agent/test/sync-knowledge.test.ts`
 
 **Interfaces:**
-- Consumes: `IMPORT_READERS`, `limitDocuments`, `tokenFor`, `IMPORT_PROVIDER`, `saveRead(…, found)`, `sourcesDueForRead`.
+- Consumes: `IMPORT_READERS`, `limitDocuments`, `accessFor`, `IMPORT_PROVIDER`, `saveRead(…, found)`, `sourcesDueForRead`.
 - Produces: `ReadDeps` gains `apps: AppsDeps` and `fetch?: typeof fetch`. `documentId` gives `${kind}-${document.id}` for import kinds.
 
 - [ ] **Step 1: Write the failing tests**
@@ -357,7 +422,7 @@ test('sync sends imported pages with kind-prefixed ids and their links', async (
 Run: `cd agent && npx vitest run test/read-source.test.ts test/sync-knowledge.test.ts`
 Expected: FAIL
 
-- [ ] **Step 3: Implement.** In `readSource`, an import kind gets its token from `tokenFor` (null for Zendesk), runs its reader, drops pages under `MIN_PAGE_CHARS`, applies `limitDocuments`, then `saveRead(…, found)`. `ImportError` behaves like a reader 4xx (shown, not retried). In `worker.ts`, pass `apps` into the read deps and use `sourcesDueForRead` in the refresh job.
+- [ ] **Step 3: Implement.** In `readSource`, an import kind gets its token and site from `accessFor` (both null for Zendesk) and passes them in `ImportContext`, runs its reader, drops pages under `MIN_PAGE_CHARS`, applies `limitDocuments`, then `saveRead(…, found)`. `ImportError` behaves like a reader 4xx (shown, not retried). In `worker.ts`, pass `apps` into the read deps and use `sourcesDueForRead` in the refresh job.
 
 - [ ] **Step 4: Run the agent suite**
 
@@ -369,6 +434,53 @@ Expected: PASS
 ```bash
 git add agent/src/jobs agent/src/worker.ts agent/test/read-source.test.ts agent/test/sync-knowledge.test.ts
 git commit -m "feat(agent): read and refresh imports in the queue"
+```
+
+---
+
+### Task 6b: Shopify order lookups in the brain
+
+Makes the Data page's Shopify connection useful in answers: Magpie can look up a verified customer's orders, the way Stripe charges work today (`brain/magpie_brain/stripe.py`, `stripe_for` in `apps.py`, used in `engine.py`).
+
+**Files:**
+- Create: `brain/magpie_brain/shopify.py`, `brain/tests/test_shopify.py`
+- Modify: `brain/magpie_brain/apps.py`, `brain/magpie_brain/engine.py`
+
+**Interfaces:**
+- Consumes: the turn's Shopify connection, `url` = the store's Admin GraphQL address and `token` = the Admin access token (Task 3b).
+- Produces:
+  - `Order` dataclass: `name` (like "#1042"), `created_at`, `financial_status`, `fulfillment_status`, `total` (amount and currency), `items` (title and quantity), `tracking` (company, number, url)
+  - `class ShopifyBackend(Protocol): async def orders_for(self, email: str) -> list[Order]`
+  - `GatewayShopify(url, token)`: GraphQL `orders(first: 10, query: "email:<email>", sortKey: CREATED_AT, reverse: true)` with header `X-Shopify-Access-Token`; keeps only orders whose `email` matches exactly (case-insensitive)
+  - `shopify_for(connections) -> ShopifyBackend | None`
+  - In `engine.py`, a `shopify_orders` tool offered only when the customer's email is verified and Shopify is connected; it takes no arguments and always uses the verified email
+
+- [ ] **Step 1: Write the failing tests**
+
+```python
+async def test_orders_for_uses_the_email_and_keeps_exact_matches(): ...
+async def test_no_tool_without_a_verified_email(): ...
+async def test_tool_ignores_an_email_the_model_passes(): ...
+async def test_throttled_answer_is_a_tool_error_not_a_crash(): ...
+```
+
+- [ ] **Step 2: Run and see them fail**
+
+Run: `cd brain && pytest tests/test_shopify.py -q`
+Expected: FAIL
+
+- [ ] **Step 3: Implement** following `stripe.py` and the Stripe tool in `engine.py`. The `Connection.provider` literal keeps `shopify`.
+
+- [ ] **Step 4: Run the brain suite**
+
+Run: `cd brain && pytest -q`
+Expected: PASS
+
+- [ ] **Step 5: Commit**
+
+```bash
+git add brain/magpie_brain brain/tests/test_shopify.py
+git commit -m "feat(brain): look up a verified customer's Shopify orders"
 ```
 
 ---
