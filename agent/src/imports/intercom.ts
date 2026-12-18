@@ -1,5 +1,6 @@
 import { callTool, McpError } from '../mcp.js';
 import { PROVIDERS } from '../apps.js';
+import { IMPORT_MAX_DOCUMENTS } from './index.js';
 import { ImportError, type ImportContext, type ImportedPage } from './types.js';
 
 const PER_PAGE = 150;
@@ -66,7 +67,9 @@ export function createIntercom(call: CallTool = callTool) {
         if (listed.length < PER_PAGE) break;
       }
       // The list may leave the body out; then each article is read on its own.
-      for (const article of articles) {
+      // Only the newest ones that will be kept need a body.
+      const newest = [...articles].sort((a, b) => Date.parse(toIso(b.updated_at)) - Date.parse(toIso(a.updated_at)));
+      for (const article of newest.slice(0, IMPORT_MAX_DOCUMENTS)) {
         if (article.body) continue;
         article.body = parseOne(await call(url, token, 'get_article', { id: String(article.id) }, context.fetch)).body;
       }

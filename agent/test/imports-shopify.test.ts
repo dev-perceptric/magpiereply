@@ -1,7 +1,12 @@
 import { describe, expect, test } from 'vitest';
 import { ImportError, type ImportContext } from '../src/imports/types.js';
 import { IMPORT_READERS } from '../src/imports/index.js';
-import { shopify } from '../src/imports/shopify.js';
+import {
+  createShopify,
+  estimatedQueryCost,
+  MAX_QUERY_COST,
+  shopify,
+} from '../src/imports/shopify.js';
 import type { ReaderClient } from '../src/reader.js';
 import type { KnowledgeSource } from '../src/sources.js';
 
@@ -19,7 +24,10 @@ const product = (id: number, extra: Record<string, unknown> = {}) => ({
   onlineStoreUrl: null,
   updatedAt: '2026-12-01T10:00:00Z',
   descriptionHtml: '<p>text</p>',
-  priceRangeV2: { minVariantPrice: { amount: '5.0', currencyCode: 'USD' }, maxVariantPrice: { amount: '5.0', currencyCode: 'USD' } },
+  priceRangeV2: {
+    minVariantPrice: { amount: '5.0', currencyCode: 'USD' },
+    maxVariantPrice: { amount: '5.0', currencyCode: 'USD' },
+  },
   variants: { nodes: [] },
   ...extra,
 });
@@ -32,7 +40,10 @@ const mug = product(8123, {
   tags: ['kitchen', 'gift'],
   onlineStoreUrl: 'https://shop.example.com/products/blue-mug',
   descriptionHtml: '<p>A mug that is blue.</p>',
-  priceRangeV2: { minVariantPrice: { amount: '12.0', currencyCode: 'USD' }, maxVariantPrice: { amount: '15.0', currencyCode: 'USD' } },
+  priceRangeV2: {
+    minVariantPrice: { amount: '12.0', currencyCode: 'USD' },
+    maxVariantPrice: { amount: '15.0', currencyCode: 'USD' },
+  },
   variants: {
     nodes: [
       { title: '12 oz', price: '12.00', availableForSale: true },
@@ -41,23 +52,58 @@ const mug = product(8123, {
   },
 });
 
-function answer(products: unknown[], hasNext = false, cursor: string | null = null) {
-  return new Response(JSON.stringify({ data: { products: { nodes: products, pageInfo: { hasNextPage: hasNext, endCursor: cursor } } } }), { status: 200 });
+function answer(
+  products: unknown[],
+  hasNext = false,
+  cursor: string | null = null,
+  extensions?: unknown
+) {
+  return new Response(
+    JSON.stringify({
+      data: {
+        products: {
+          nodes: products,
+          pageInfo: { hasNextPage: hasNext, endCursor: cursor },
+        },
+      },
+      extensions,
+    }),
+    { status: 200 }
+  );
 }
 
-function setup(respond: (body: { query: string; variables: Record<string, unknown> }, headers: Headers) => Response) {
-  const calls: Array<{ query: string; variables: Record<string, unknown>; headers: Headers }> = [];
+function setup(
+  respond: (
+    body: { query: string; variables: Record<string, unknown> },
+    headers: Headers
+  ) => Response
+) {
+  const calls: Array<{
+    query: string;
+    variables: Record<string, unknown>;
+    headers: Headers;
+  }> = [];
   const reader = {
-    htmlToMarkdown: async (docs: Array<{ id: string; html: string }>) => new Map(docs.map(d => [d.id, d.html.replace(/<[^>]+>/g, '')])),
+    htmlToMarkdown: async (docs: Array<{ id: string; html: string }>) =>
+      new Map(docs.map(d => [d.id, d.html.replace(/<[^>]+>/g, '')])),
   } as unknown as ReaderClient;
-  const fetcher = (async (input: string | URL | Request, init?: RequestInit) => {
+  const fetcher = (async (
+    input: string | URL | Request,
+    init?: RequestInit
+  ) => {
     expect(String(input)).toBe(URL);
     const headers = new Headers(init?.headers);
     const body = JSON.parse(String(init?.body));
     calls.push({ ...body, headers });
     return respond(body, headers);
   }) as typeof fetch;
-  const ctx: ImportContext = { source: { id: 1, teamId: 1, kind: 'shopify' } as unknown as KnowledgeSource, token: 'tok', site: SHOP, reader, fetch: fetcher };
+  const ctx: ImportContext = {
+    source: { id: 1, teamId: 1, kind: 'shopify' } as unknown as KnowledgeSource,
+    token: 'tok',
+    site: SHOP,
+    reader,
+    fetch: fetcher,
+  };
   return { ctx, calls };
 }
 
@@ -89,26 +135,95 @@ describe('shopify', () => {
   });
 
   test('draft and archived products are skipped', async () => {
-    const { ctx } = setup(() => answer([product(1), product(2, { status: 'DRAFT' }), product(3, { status: 'ARCHIVED' })]));
+    const { ctx } = setup(() =>
+      answer([
+        product(1),
+        product(2, { status: 'DRAFT' }),
+        product(3, { status: 'ARCHIVED' }),
+      ])
+    );
     expect((await shopify(ctx)).map(p => p.id)).toEqual(['1']);
   });
 
   test('follows the cursor and stops after 1,000 products', async () => {
-    const { ctx, calls } = setup((_body, _h) => answer([product(calls_n())], true, 'c'));
     let n = 0;
-    function calls_n() {
-      n += 1;
-      return n;
-    }
+    const { ctx, calls } = setup(() =>
+      answer(
+        Array.from({ length: 25 }, () => product((n += 1))),
+        true,
+        'c'
+      )
+    );
     const pages = await shopify(ctx);
-    expect(calls).toHaveLength(4);
+    expect(calls).toHaveLength(40);
     expect(calls[1]!.variables.after).toBe('c');
-    expect(pages).toHaveLength(4);
+    expect(pages).toHaveLength(1000);
+  });
+
+  test('the query stays under the 1,000 point limit', () => {
+    expect(estimatedQueryCost()).toBe(777);
+    expect(estimatedQueryCost()).toBeLessThan(MAX_QUERY_COST);
+  });
+
+  const cost = (available: number) => ({
+    cost: {
+      requestedQueryCost: 700,
+      throttleStatus: { currentlyAvailable: available, restoreRate: 100 },
+    },
+  });
+
+  test('pages through without waiting when the bucket is full', async () => {
+    let n = 0;
+    const waits: number[] = [];
+    const { ctx } = setup(() =>
+      n++ < 2
+        ? answer([product(n)], true, 'c', cost(1000))
+        : answer([product(9)], false, null, cost(1000))
+    );
+    await createShopify(async ms => void waits.push(ms))(ctx);
+    expect(waits).toEqual([]);
+  });
+
+  test('waits for the bucket to refill when it is low', async () => {
+    let n = 0;
+    const waits: number[] = [];
+    const { ctx } = setup(() =>
+      n++ < 1
+        ? answer([product(1)], true, 'c', cost(200))
+        : answer([product(2)], false, null, cost(1000))
+    );
+    await createShopify(async ms => void waits.push(ms))(ctx);
+    expect(waits).toEqual([5000]);
+  });
+
+  test('other GraphQL errors are not retried', async () => {
+    const withCode = (code: string, message: string) => () =>
+      new Response(
+        JSON.stringify({ errors: [{ message, extensions: { code } }] }),
+        { status: 200 }
+      );
+    const denied = await shopify(
+      setup(withCode('ACCESS_DENIED', 'no')).ctx
+    ).catch(e => e);
+    expect(denied).toBeInstanceOf(ImportError);
+    expect(denied.message).toBe('Sign in to Shopify again.');
+    for (const code of ['MAX_COST_EXCEEDED', 'INTERNAL_SERVER_ERROR']) {
+      const error = await shopify(
+        setup(withCode(code, 'Query cost is too high')).ctx
+      ).catch(e => e);
+      expect(error).toBeInstanceOf(ImportError);
+      expect(error.message).toContain('Query cost is too high');
+    }
   });
 
   test('THROTTLED, 429 and 5xx are plain retryable errors', async () => {
     for (const response of [
-      new Response(JSON.stringify({ errors: [{ message: 'slow', extensions: { code: 'THROTTLED' } }] }), { status: 200 }),
+      new Response(
+        JSON.stringify({
+          errors: [{ message: 'slow', extensions: { code: 'THROTTLED' } }],
+        }),
+        { status: 200 }
+      ),
       new Response('', { status: 429 }),
       new Response('', { status: 503 }),
     ]) {

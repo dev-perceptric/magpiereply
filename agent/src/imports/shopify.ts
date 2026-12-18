@@ -1,9 +1,20 @@
 import { SHOPIFY_API_VERSION, SHOPIFY_SIGN_IN_AGAIN, shopifyAdminUrl } from '../shopify-auth.js';
 import { ImportError, type ImportContext, type ImportedPage } from './types.js';
 
-const PAGE_SIZE = 250;
-const MAX_PAGES = 4; // 1,000 products; only 500 are kept
-const VARIANTS_PER_PRODUCT = 25;
+// Shopify refuses a query whose estimated cost is over 1,000 points; see estimatedQueryCost.
+export const PAGE_SIZE = 25;
+export const VARIANTS_PER_PRODUCT = 25;
+const MAX_PAGES = 40; // 1,000 products; only 500 are kept
+export const MAX_QUERY_COST = 1000;
+const MAX_PRODUCTS = 1000;
+
+// 2 for the query, then per product: 1 for the node, 3 for the price range, 2 for the variants connection, and one point per variant.
+export function estimatedQueryCost(): number {
+  return 2 + PAGE_SIZE * (1 + 3 + 2 + VARIANTS_PER_PRODUCT);
+}
+
+type Sleep = (ms: number) => Promise<void>;
+const realSleep: Sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
 const TIMEOUT_MS = 30_000;
 
 const QUERY = `query Products($after: String) {
@@ -40,6 +51,13 @@ interface Product {
 interface Answer {
   data?: { products?: { nodes?: Product[]; pageInfo?: { hasNextPage?: boolean; endCursor?: string | null } } };
   errors?: Array<{ message?: string; extensions?: { code?: string } }>;
+  extensions?: { cost?: { requestedQueryCost?: number; throttleStatus?: { currentlyAvailable?: number; restoreRate?: number } } };
+}
+
+interface Bucket {
+  cost: number;
+  available: number;
+  restoreRate: number;
 }
 
 function money(amount: string, currency: string): string {
@@ -75,7 +93,9 @@ function productBody(product: Product, description: string): string {
   return blocks.filter(Boolean).join('\n\n');
 }
 
-async function fetchPage(context: ImportContext, site: string, after: string | null): Promise<NonNullable<NonNullable<Answer['data']>['products']>> {
+type Products = NonNullable<NonNullable<Answer['data']>['products']>;
+
+async function fetchPage(context: ImportContext, site: string, after: string | null): Promise<{ products: Products; bucket: Bucket | null }> {
   const response = await context.fetch(shopifyAdminUrl(site), {
     method: 'POST',
     headers: { 'content-type': 'application/json', 'x-shopify-access-token': context.token ?? '' },
@@ -86,30 +106,49 @@ async function fetchPage(context: ImportContext, site: string, after: string | n
   // 429 and 5xx are plain errors so the queue retries.
   if (!response.ok) throw new Error(`Shopify answered ${response.status}.`);
   const answer = (await response.json()) as Answer;
-  if (answer.errors?.some(error => error.extensions?.code === 'THROTTLED')) throw new Error('Shopify is rate limiting this store.');
-  if (answer.errors?.length || !answer.data?.products) throw new Error(`Shopify (API ${SHOPIFY_API_VERSION}) refused the products query: ${answer.errors?.[0]?.message ?? 'no data'}`);
-  return answer.data.products;
+  const codes = (answer.errors ?? []).map(error => error.extensions?.code);
+  if (codes.includes('THROTTLED')) throw new Error('Shopify is rate limiting this store.');
+  if (codes.includes('ACCESS_DENIED')) throw new ImportError(SHOPIFY_SIGN_IN_AGAIN);
+  // Anything else (MAX_COST_EXCEEDED included) won't change on a retry.
+  if (answer.errors?.length) throw new ImportError(`Shopify (API ${SHOPIFY_API_VERSION}) refused the products query: ${answer.errors[0]?.message ?? 'unknown error'}`);
+  if (!answer.data?.products) throw new Error('Shopify answered without products.');
+
+  const cost = answer.extensions?.cost;
+  const status = cost?.throttleStatus;
+  const bucket =
+    cost?.requestedQueryCost !== undefined && status?.currentlyAvailable !== undefined && status.restoreRate
+      ? { cost: cost.requestedQueryCost, available: status.currentlyAvailable, restoreRate: status.restoreRate }
+      : null;
+  return { products: answer.data.products, bucket };
 }
 
-export async function shopify(context: ImportContext): Promise<ImportedPage[]> {
-  const site = context.site;
-  if (!site || !context.token) throw new ImportError(SHOPIFY_SIGN_IN_AGAIN);
+export function createShopify(sleep: Sleep = realSleep) {
+  return async function shopify(context: ImportContext): Promise<ImportedPage[]> {
+    const site = context.site;
+    if (!site || !context.token) throw new ImportError(SHOPIFY_SIGN_IN_AGAIN);
 
-  const products: Product[] = [];
-  let after: string | null = null;
-  for (let page = 0; page < MAX_PAGES; page += 1) {
-    const result = await fetchPage(context, site, after);
-    products.push(...(result.nodes ?? []).filter(product => (product.status ?? 'ACTIVE') === 'ACTIVE'));
-    if (!result.pageInfo?.hasNextPage || !result.pageInfo.endCursor) break;
-    after = result.pageInfo.endCursor;
-  }
+    const products: Product[] = [];
+    let after: string | null = null;
+    let wait = 0;
+    for (let page = 0; page < MAX_PAGES && products.length < MAX_PRODUCTS; page += 1) {
+      if (wait > 0) await sleep(wait);
+      const { products: result, bucket } = await fetchPage(context, site, after);
+      products.push(...(result.nodes ?? []).filter(product => (product.status ?? 'ACTIVE') === 'ACTIVE'));
+      if (!result.pageInfo?.hasNextPage || !result.pageInfo.endCursor) break;
+      after = result.pageInfo.endCursor;
+      // Wait until the bucket holds enough points for another page of the same cost.
+      wait = bucket && bucket.available < bucket.cost ? Math.ceil(((bucket.cost - bucket.available) / bucket.restoreRate) * 1000) : 0;
+    }
 
-  const markdown = await context.reader.htmlToMarkdown(products.map(product => ({ id: product.id, html: product.descriptionHtml ?? '' })));
-  return products.map(product => ({
-    id: product.id.split('/').pop() ?? product.id,
-    url: product.onlineStoreUrl ?? (product.handle ? `https://${site}/products/${product.handle}` : null),
-    title: product.title ?? '',
-    body: productBody(product, markdown.get(product.id) ?? ''),
-    updatedAt: product.updatedAt ?? new Date(0).toISOString(),
-  }));
+    const markdown = await context.reader.htmlToMarkdown(products.map(product => ({ id: product.id, html: product.descriptionHtml ?? '' })));
+    return products.map(product => ({
+      id: product.id.split('/').pop() ?? product.id,
+      url: product.onlineStoreUrl ?? (product.handle ? `https://${site}/products/${product.handle}` : null),
+      title: product.title ?? '',
+      body: productBody(product, markdown.get(product.id) ?? ''),
+      updatedAt: product.updatedAt ?? new Date(0).toISOString(),
+    }));
+  };
 }
+
+export const shopify = createShopify();

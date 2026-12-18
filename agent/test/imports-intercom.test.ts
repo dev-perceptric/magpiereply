@@ -73,4 +73,22 @@ describe('intercom', () => {
     expect(retry).toBeInstanceOf(Error);
     expect(retry).not.toBeInstanceOf(ImportError);
   });
+
+  test('only the newest 500 get a body fetched', async () => {
+    const list = Array.from({ length: 150 }, (_, i) => article(i + 1, { body: undefined, updated_at: 1000 + i }));
+    const more = Array.from({ length: 150 }, (_, i) => article(i + 151, { body: undefined, updated_at: 1000 + i + 150 }));
+    const evenMore = Array.from({ length: 150 }, (_, i) => article(i + 301, { body: undefined, updated_at: 1000 + i + 300 }));
+    const last = Array.from({ length: 100 }, (_, i) => article(i + 451, { body: undefined, updated_at: 1000 + i + 450 }));
+    const pagesBy = [list, more, evenMore, last];
+    const extra = [article(9001, { body: undefined, updated_at: 1 }), article(9002, { body: undefined, updated_at: 2 })];
+    const { reade, ctx, calls } = setup((name, args) => {
+      if (name === 'get_article') return article(Number((args as { id: string }).id));
+      return { data: args.page === 4 ? [...last, ...extra].slice(0, 150) : (pagesBy[(args.page as number) - 1] ?? []) };
+    });
+    await reade(ctx);
+    const fetched = calls.filter(c => c.name === 'get_article').map(c => c.args.id);
+    expect(fetched).toHaveLength(500);
+    expect(fetched).not.toContain('9001');
+    expect(fetched).not.toContain('9002');
+  });
 });
