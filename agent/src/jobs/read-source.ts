@@ -1,7 +1,7 @@
 import { accessFor, importAppName, IMPORT_PROVIDER, markSignInLost, type AppsDeps } from '../apps.js';
 import type { Db } from '../db.js';
-import { IMPORT_READERS, limitDocuments } from '../imports/index.js';
-import { ImportError, SignInLostError } from '../imports/types.js';
+import { IMPORT_READERS, newestDocuments } from '../imports/index.js';
+import { ImportError, SignInLostError, type ImportResult } from '../imports/types.js';
 import { ReaderError, type ReaderClient } from '../reader.js';
 import { fileOf, findSource, isImportKind, saveRead, saveReadFailure, type ImportKind, type KnowledgeSource, type ReadPage } from '../sources.js';
 
@@ -70,19 +70,19 @@ async function readImport(deps: ReadDeps, source: KnowledgeSource, kind: ImportK
     if (!signedIn) throw new ImportError(`Sign in to ${importAppName(kind)} again.`);
     access = signedIn;
   }
-  let imported;
+  let imported: ImportResult;
   try {
     imported = await read({ source, token: access.token, site: access.site, reader: deps.reader, fetch: deps.fetch ?? fetch });
   } catch (error) {
     if (error instanceof SignInLostError && kind !== 'zendesk') await markSignInLost(deps.apps, source.teamId, IMPORT_PROVIDER[kind]);
     throw error;
   }
-  const kept = imported
+  // The newest IMPORT_MAX_DOCUMENTS of everything found, then pages too short to help are dropped, so fewer may be kept.
+  const kept = newestDocuments(imported.pages, page => page.updatedAt)
     .map(page => ({ ...page, title: page.title.trim() || 'Untitled', body: page.body.trim() }))
     .filter(page => page.body.length >= MIN_PAGE_CHARS);
   if (kept.length === 0) throw new ImportError('Nothing to import was found.');
-  const { pages, found } = limitDocuments(kept);
-  const saved: ReadPage[] = pages.map(page => ({ url: page.url, title: page.title, body: page.body }));
-  await saveRead(deps.db, source.id, saved, found);
+  const saved: ReadPage[] = kept.map(page => ({ url: page.url, title: page.title, body: page.body }));
+  await saveRead(deps.db, source.id, saved, imported.found);
   await deps.syncTeam(source.teamId);
 }

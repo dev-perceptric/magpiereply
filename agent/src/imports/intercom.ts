@@ -1,6 +1,6 @@
 import { McpError, openSession } from '../mcp.js';
 import { PROVIDERS } from '../apps.js';
-import { IMPORT_MAX_DOCUMENTS, SignInLostError, type ImportContext, type ImportedPage } from './types.js';
+import { newestDocuments, SignInLostError, type ImportContext, type ImportResult } from './types.js';
 
 const PER_PAGE = 150;
 const MAX_PAGES = 7; // 1,050 articles; only 500 are kept
@@ -55,10 +55,11 @@ function toIso(value: number | string | undefined): string {
 }
 
 export function createIntercom(open: OpenSession = openSession) {
-  return async function intercom(context: ImportContext): Promise<ImportedPage[]> {
+  return async function intercom(context: ImportContext): Promise<ImportResult> {
     const url = PROVIDERS.intercom.mcpUrl as string;
     const token = context.token ?? '';
     const articles: Article[] = [];
+    let newest: Article[] = [];
     try {
       // One session for the whole import.
       const session = await open(url, token, context.fetch);
@@ -69,8 +70,8 @@ export function createIntercom(open: OpenSession = openSession) {
       }
       // The list may leave the body out; then each article is read on its own.
       // Only the newest ones that will be kept need a body.
-      const newest = [...articles].sort((a, b) => Date.parse(toIso(b.updated_at)) - Date.parse(toIso(a.updated_at)));
-      for (const article of newest.slice(0, IMPORT_MAX_DOCUMENTS)) {
+      newest = newestDocuments(articles, article => toIso(article.updated_at));
+      for (const article of newest) {
         if (article.body) continue;
         article.body = parseOne(await session.call('get_article', { id: String(article.id) })).body;
       }
@@ -79,15 +80,17 @@ export function createIntercom(open: OpenSession = openSession) {
       throw error;
     }
 
-    const withBody = articles.filter(article => article.body);
+    // Only the articles that will be kept are converted.
+    const withBody = newest.filter(article => article.body);
     const markdown = await context.reader.htmlToMarkdown(withBody.map(article => ({ id: String(article.id), html: article.body ?? '' })));
-    return withBody.map(article => ({
+    const pages = withBody.map(article => ({
       id: String(article.id),
       url: article.url ?? null,
       title: article.title ?? '',
       body: markdown.get(String(article.id)) ?? '',
       updatedAt: toIso(article.updated_at),
     }));
+    return { pages, found: articles.length };
   };
 }
 

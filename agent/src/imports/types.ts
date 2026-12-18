@@ -5,8 +5,9 @@ import type { KnowledgeSource } from '../sources.js';
 // The most documents one import keeps.
 export const IMPORT_MAX_DOCUMENTS = 500;
 
-// Readers that walk page by page stop here and keep what they have, well inside the read job's expiry.
-export const IMPORT_TIME_LIMIT_MS = 15 * 60_000;
+// Readers that walk page by page stop here and keep what they have, leaving time inside the read job's 20-minute
+// expiry to convert and save.
+export const IMPORT_TIME_LIMIT_MS = 10 * 60_000;
 
 export interface ImportContext {
   source: KnowledgeSource;
@@ -24,7 +25,20 @@ export interface ImportedPage {
   updatedAt: string;
 }
 
-export type ImportReader = (context: ImportContext) => Promise<ImportedPage[]>;
+// What a reader found. Readers that convert HTML keep only the newest IMPORT_MAX_DOCUMENTS before converting;
+// found counts everything the import found, before that cut and before short pages are dropped.
+export interface ImportResult {
+  pages: ImportedPage[];
+  found: number;
+}
+
+export type ImportReader = (context: ImportContext) => Promise<ImportResult>;
+
+// The newest IMPORT_MAX_DOCUMENTS, newest first. An item without a readable date counts as the oldest.
+export function newestDocuments<T>(items: T[], updatedAt: (item: T) => string | null | undefined): T[] {
+  const time = (item: T) => Date.parse(updatedAt(item) ?? '') || 0;
+  return [...items].sort((a, b) => time(b) - time(a)).slice(0, IMPORT_MAX_DOCUMENTS);
+}
 
 // A problem the team can fix; the message is shown on the row.
 export class ImportError extends Error {}

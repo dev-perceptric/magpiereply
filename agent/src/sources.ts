@@ -150,12 +150,13 @@ export async function removeSource(db: Db, teamId: number, sourceId: number): Pr
   return (result.rowCount ?? 0) > 0;
 }
 
-export async function markReading(db: Db, teamId: number, sourceId: number): Promise<boolean> {
-  const result = await db.query("update agent.knowledge_sources set status = 'reading', error = null where id = $1 and team_id = $2", [
-    sourceId,
-    teamId,
-  ]);
-  return (result.rowCount ?? 0) > 0;
+// Returns the source's kind, for the read queue; null when the team has no such source.
+export async function markReading(db: Db, teamId: number, sourceId: number): Promise<string | null> {
+  const result = await db.query<{ kind: string }>(
+    "update agent.knowledge_sources set status = 'reading', error = null where id = $1 and team_id = $2 returning kind",
+    [sourceId, teamId],
+  );
+  return result.rows[0]?.kind ?? null;
 }
 
 export interface ReadPage {
@@ -217,12 +218,12 @@ export async function listDocuments(db: Db, teamId: number): Promise<KnowledgeDo
 }
 
 // Websites and imports last read more than a day ago, for teams the agent works for.
-export async function sourcesDueForRead(db: Db): Promise<Array<{ id: number; teamId: number }>> {
-  const result = await db.query<{ id: string; team_id: string }>(
-    `select s.id, s.team_id from agent.knowledge_sources s join agent.teams t on t.id = s.team_id
+export async function sourcesDueForRead(db: Db): Promise<Array<{ id: number; teamId: number; kind: string }>> {
+  const result = await db.query<{ id: string; team_id: string; kind: string }>(
+    `select s.id, s.team_id, s.kind from agent.knowledge_sources s join agent.teams t on t.id = s.team_id
      where s.kind in ('website', 'shopify', 'zendesk', 'intercom', 'notion', 'confluence') and t.mode <> 'off'
        and (s.read_at is null or s.read_at < now() - interval '20 hours')
      order by s.id`,
   );
-  return result.rows.map(row => ({ id: Number(row.id), teamId: Number(row.team_id) }));
+  return result.rows.map(row => ({ id: Number(row.id), teamId: Number(row.team_id), kind: row.kind }));
 }

@@ -22,7 +22,7 @@ const app = createHttpApp({
     ? {
         internalApiKey: config.INTERNAL_API_KEY,
         publicUrl: config.PUBLIC_URL,
-        enqueueRead: sourceId => enqueueRead(boss, { sourceId }),
+        enqueueRead: (sourceId, kind) => enqueueRead(boss, { sourceId }, kind),
         enqueueSync: teamId => enqueueSync(boss, { teamId }),
         enqueueReplay: evalRunId => enqueueReplay(boss, { evalRunId }),
         enqueueQuestions: evalRunId => enqueueQuestions(boss, { evalRunId }),

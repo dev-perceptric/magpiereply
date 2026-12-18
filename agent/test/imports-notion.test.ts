@@ -71,7 +71,7 @@ describe('notion', () => {
       },
       [dashed(P1)],
     );
-    const pages = await read(ctx);
+    const { pages } = await read(ctx);
     expect(pages.map(page => page.id)).toEqual([P1, P2]);
     expect(pages[0]).toEqual({
       id: P1,
@@ -98,19 +98,19 @@ describe('notion', () => {
       },
       [P1, P3],
     );
-    expect((await read(ctx)).map(page => page.id)).toEqual([P3]);
+    expect((await read(ctx)).pages.map(page => page.id)).toEqual([P3]);
   });
 
   test('all picks gone means nothing found', async () => {
     const { read, ctx } = setup((_name, args) => {
       throw gone(String(args.id));
     }, [P1, P2]);
-    expect(await read(ctx)).toEqual([]);
+    expect(await read(ctx)).toEqual({ pages: [], found: 0 });
   });
 
   test('no picks reads nothing', async () => {
     const { read, ctx, calls } = setup(() => fetched(P1, 'x'));
-    expect(await read(ctx)).toEqual([]);
+    expect(await read(ctx)).toEqual({ pages: [], found: 0 });
     expect(calls).toEqual([]);
   });
 
@@ -121,7 +121,7 @@ describe('notion', () => {
       const children = Array.from({ length: childrenPerPage }, () => `<page url="${pageUrl(hexId((next += 1)))}">c</page>`).join('\n');
       return fetched(String(args.id), `text\n${children}`);
     }, [hexId(1)]);
-    const pages = await read(ctx);
+    const { pages } = await read(ctx);
     expect(MAX_NOTION_PAGES).toBe(1000);
     expect(pages).toHaveLength(MAX_NOTION_PAGES);
     expect(calls).toHaveLength(MAX_NOTION_PAGES);
@@ -131,7 +131,7 @@ describe('notion', () => {
     let next = 1;
     const { read, ctx, clock, opens } = setup((_name, args) => fetched(String(args.id), `text\n<page url="${pageUrl(hexId((next += 1)))}">c</page>`), [hexId(1)]);
     clock.perCall = MINUTE_MS;
-    const pages = await read(ctx);
+    const { pages } = await read(ctx);
     expect(pages).toHaveLength(IMPORT_TIME_LIMIT_MS / MINUTE_MS);
     expect(opens).toHaveLength(1);
   });

@@ -123,7 +123,7 @@ function fakeImport(kind: ImportKind, result: ImportedPage[] | Error) {
   const reader: ImportReader = async context => {
     contexts.push(context);
     if (result instanceof Error) throw result;
-    return result;
+    return { pages: result, found: result.length };
   };
   IMPORT_READERS[kind] = reader;
   return contexts;
@@ -145,7 +145,7 @@ afterEach(() => {
 });
 
 describe('readSource for imports', () => {
-  it('an import saves its pages, the full count, and syncs the team', async () => {
+  it('an import saves the newest 500 pages with text, the full count, and syncs the team', async () => {
     const { teamId } = await createTestTeam(db);
     await connectShopify(teamId);
     const source = (await addImport(db, teamId, 'shopify', {}))!;
@@ -158,7 +158,8 @@ describe('readSource for imports', () => {
 
     expect(contexts[0]).toMatchObject({ token: 'shop-key', site: 'acme.myshopify.com', reader: noReader });
     expect(contexts[0]!.source.id).toBe(source.id);
-    expect(await findSource(db, source.id)).toMatchObject({ status: 'ready', error: null, pages: 500, found: 812 });
+    // The short page is the newest, so it takes one of the 500 places and is then dropped: 499 kept, 813 found.
+    expect(await findSource(db, source.id)).toMatchObject({ status: 'ready', error: null, pages: 499, found: 813 });
     const documents = await listDocuments(db, teamId);
     expect(documents.some(document => document.title === 'Item 811')).toBe(true);
     expect(documents.some(document => document.title === 'Item 0')).toBe(false);

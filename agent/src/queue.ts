@@ -1,4 +1,5 @@
 import { PgBoss } from 'pg-boss';
+import { isImportKind } from './sources.js';
 
 export const TURN_QUEUE = 'turn';
 export const SYNC_QUEUE = 'sync_knowledge';
@@ -6,6 +7,9 @@ export const SYNC_QUEUE = 'sync_knowledge';
 export const SYNC_SCHEDULE = '*/15 * * * *';
 
 export const READ_QUEUE = 'read_source';
+// Imports read from other services (Shopify, Zendesk, Intercom, Notion, Confluence) and mostly wait on them, so they
+// run four at a time on their own queue and a slow one doesn't hold up websites and files.
+export const IMPORT_READ_QUEUE = 'read_import';
 export const REFRESH_QUEUE = 'refresh_websites';
 export const READ_RETRY_LIMIT = 2;
 // Websites are read again once a day.
@@ -31,6 +35,11 @@ export interface ReadJob {
   sourceId: number;
 }
 
+// The queue a source's read goes to, by its kind.
+export function readQueueFor(kind: string): string {
+  return isImportKind(kind) ? IMPORT_READ_QUEUE : READ_QUEUE;
+}
+
 export interface TurnJob {
   teamId: number;
   conversationId: number;
@@ -54,7 +63,10 @@ export async function startQueue(databaseUrl: string): Promise<PgBoss> {
   // One sync at a time; a slow one simply delays the next.
   await boss.createQueue(SYNC_QUEUE, { policy: 'singleton', retryLimit: 2, retryDelay: 60, expireInSeconds: 600 });
   // At most one waiting and one running read per website or file. A crawl can take several minutes.
-  await boss.createQueue(READ_QUEUE, { policy: 'stately', retryLimit: READ_RETRY_LIMIT, retryDelay: 120, retryBackoff: true, expireInSeconds: 1200 });
+  const readOptions = { policy: 'stately', retryLimit: READ_RETRY_LIMIT, retryDelay: 120, retryBackoff: true, expireInSeconds: 1200 } as const;
+  await boss.createQueue(READ_QUEUE, readOptions);
+  // An import stops reading pages after IMPORT_TIME_LIMIT_MS (10 minutes), leaving time to convert and save inside the expiry.
+  await boss.createQueue(IMPORT_READ_QUEUE, readOptions);
   await boss.createQueue(REFRESH_QUEUE, { policy: 'singleton', retryLimit: 1, expireInSeconds: 300 });
   // A replay test reads up to 30 past replies again; no retry, a failed run just shows as failed.
   await boss.createQueue(REPLAY_QUEUE, { policy: 'standard', retryLimit: 0, expireInSeconds: 1800 });
@@ -72,8 +84,8 @@ export async function enqueueTurn(boss: PgBoss, job: TurnJob, delaySeconds: numb
   return id !== null;
 }
 
-export async function enqueueRead(boss: PgBoss, job: ReadJob): Promise<void> {
-  await boss.send(READ_QUEUE, job, { singletonKey: String(job.sourceId) });
+export async function enqueueRead(boss: PgBoss, job: ReadJob, kind: string): Promise<void> {
+  await boss.send(readQueueFor(kind), job, { singletonKey: String(job.sourceId) });
 }
 
 export async function enqueueSync(boss: PgBoss, job: SyncJob): Promise<void> {

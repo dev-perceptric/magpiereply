@@ -12,6 +12,7 @@ import { sourcesDueForRead } from './sources.js';
 import {
   enqueueRead,
   enqueueSync,
+  IMPORT_READ_QUEUE,
   READ_QUEUE,
   READ_RETRY_LIMIT,
   REFRESH_QUEUE,
@@ -81,24 +82,21 @@ if (brain) {
 }
 if (config.READER_URL && config.READER_API_KEY) {
   const reader = createReaderClient(config.READER_URL, config.READER_API_KEY);
-  // One read at a time: Docling can use a lot of memory on a long PDF.
-  await boss.work<ReadJob>(READ_QUEUE, { localConcurrency: 1 }, async jobs => {
-    for (const job of jobs) {
-      const finalTry = job.retryCount >= READ_RETRY_LIMIT;
-      await readSource(
-        {
-          db,
-          reader,
-          syncTeam: teamId => enqueueSync(boss, { teamId }),
-          apps: { db, encryptionKey: config.ENCRYPTION_KEY, publicUrl: config.PUBLIC_URL, env: process.env },
-        },
-        job.data.sourceId,
-        finalTry,
-      );
-    }
-  });
+  const readDeps = {
+    db,
+    reader,
+    syncTeam: (teamId: number) => enqueueSync(boss, { teamId }),
+    apps: { db, encryptionKey: config.ENCRYPTION_KEY, publicUrl: config.PUBLIC_URL, env: process.env },
+  };
+  const readJobs = async (jobs: Array<{ data: ReadJob; retryCount: number }>) => {
+    for (const job of jobs) await readSource(readDeps, job.data.sourceId, job.retryCount >= READ_RETRY_LIMIT);
+  };
+  // One website or file at a time: Docling can use a lot of memory on a long PDF.
+  await boss.work<ReadJob>(READ_QUEUE, { localConcurrency: 1 }, readJobs);
+  // Imports mostly wait on other services; four at a time.
+  await boss.work<ReadJob>(IMPORT_READ_QUEUE, { localConcurrency: 4 }, readJobs);
   await boss.work(REFRESH_QUEUE, async () => {
-    for (const source of await sourcesDueForRead(db)) await enqueueRead(boss, { sourceId: source.id });
+    for (const source of await sourcesDueForRead(db)) await enqueueRead(boss, { sourceId: source.id }, source.kind);
   });
   await boss.schedule(REFRESH_QUEUE, REFRESH_SCHEDULE);
 }

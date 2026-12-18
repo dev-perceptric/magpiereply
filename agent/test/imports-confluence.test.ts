@@ -72,7 +72,7 @@ describe('confluence', () => {
       },
       ['cloud-a:9'],
     );
-    const pages = await read(ctx);
+    const { pages } = await read(ctx);
     // Newest first.
     expect(pages).toEqual([
       { id: '103', url: 'https://acme.atlassian.net/wiki/spaces/DOCS/pages/103', title: 'Page 103', body: '# Shipping\n\nWe ship worldwide.', updatedAt: '2026-12-02T10:00:00.000Z' },
@@ -100,7 +100,7 @@ describe('confluence', () => {
       },
       ['cloud-a:1', 'cloud-gone:5', 'cloud-b:2'],
     );
-    expect((await read(ctx)).map(p => p.id)).toEqual(['201']);
+    expect((await read(ctx)).pages.map(p => p.id)).toEqual(['201']);
     // A site the token no longer sees is not asked at all.
     expect(calls.some(c => c.args.cloudId === 'cloud-gone')).toBe(false);
   });
@@ -109,7 +109,7 @@ describe('confluence', () => {
     const { read, ctx } = setup(() => {
       throw gone();
     }, ['cloud-a:1', 'cloud-gone:5']);
-    expect(await read(ctx)).toEqual([]);
+    expect(await read(ctx)).toEqual({ pages: [], found: 0 });
   });
 
   test('a page removed between listing and reading is skipped', async () => {
@@ -121,7 +121,7 @@ describe('confluence', () => {
       },
       ['cloud-a:9'],
     );
-    expect((await read(ctx)).map(p => p.id)).toEqual(['2']);
+    expect((await read(ctx)).pages.map(p => p.id)).toEqual(['2']);
   });
 
   test('caps the listing at 1,000 current pages and fetches bodies for the newest 500 only', async () => {
@@ -143,7 +143,8 @@ describe('confluence', () => {
       },
       ['cloud-a:1', 'cloud-a:2', 'cloud-a:3', 'cloud-a:4', 'cloud-a:5'],
     );
-    const pages = await read(ctx);
+    const { pages, found } = await read(ctx);
+    expect(found).toBe(MAX_CONFLUENCE_PAGES);
     expect(MAX_CONFLUENCE_PAGES).toBe(1_000);
     expect(next).toBe(MAX_CONFLUENCE_PAGES);
     expect(calls.filter(c => c.name === 'listConfluenceContent')).toHaveLength(MAX_CONFLUENCE_PAGES / perAnswer);
@@ -163,7 +164,7 @@ describe('confluence', () => {
       ['cloud-a:1'],
     );
     clock.perCall = MINUTE_MS;
-    const pages = await read(ctx);
+    const { pages } = await read(ctx);
     // The sites and the space listing take the first two minutes.
     const callsBeforeBodies = 2;
     expect(pages).toHaveLength(IMPORT_TIME_LIMIT_MS / MINUTE_MS - callsBeforeBodies);
@@ -172,7 +173,7 @@ describe('confluence', () => {
 
   test('a malformed pick is skipped without a call', async () => {
     const { read, ctx, calls } = setup(() => ({ results: [] }), ['nocolon', ':9', 'cloud-a:']);
-    expect(await read(ctx)).toEqual([]);
+    expect(await read(ctx)).toEqual({ pages: [], found: 0 });
     expect(calls.map(c => c.name)).toEqual(['getAccessibleAtlassianResources']);
   });
 

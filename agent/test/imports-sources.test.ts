@@ -1,6 +1,7 @@
 import { afterAll, beforeEach, describe, expect, it } from 'vitest';
 import type { Db } from '../src/db.js';
 import { addFile, addImport, addWebsite, findSource, isImportKind, saveRead, setImportSettings, sourcesDueForRead } from '../src/sources.js';
+import { IMPORT_READ_QUEUE, READ_QUEUE, readQueueFor } from '../src/queue.js';
 import { createTestTeam, freshDb } from './helpers.js';
 
 let db: Db;
@@ -63,6 +64,15 @@ describe('import sources', () => {
     await db.query("update agent.knowledge_sources set read_at = now() - interval '21 hours' where id = any($1)", [[website.id, file.id, shopify.id]]);
     await db.query("update agent.knowledge_sources set read_at = now() - interval '1 hour' where id = $1", [notion.id]);
 
-    expect((await sourcesDueForRead(db)).map(due => due.id).sort()).toEqual([website.id, shopify.id].sort());
+    const due = await sourcesDueForRead(db);
+    expect(due.map(source => source.id).sort()).toEqual([website.id, shopify.id].sort());
+    expect(due.find(source => source.id === shopify.id)?.kind).toBe('shopify');
+  });
+});
+
+describe('readQueueFor', () => {
+  it('sends imports to their own queue and websites and files to the read queue', () => {
+    for (const kind of ['shopify', 'zendesk', 'intercom', 'notion', 'confluence']) expect(readQueueFor(kind)).toBe(IMPORT_READ_QUEUE);
+    for (const kind of ['website', 'file']) expect(readQueueFor(kind)).toBe(READ_QUEUE);
   });
 });

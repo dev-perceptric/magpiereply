@@ -1,12 +1,16 @@
 import { McpError, openSession } from '../mcp.js';
 import { PROVIDERS } from '../apps.js';
 import {
-  IMPORT_MAX_DOCUMENTS,
   IMPORT_TIME_LIMIT_MS,
   isGoneError,
   isToolError,
   MAX_CHOICES,
-  SignInLostError, type ImportChoice, type ImportContext, type ImportedPage } from './types.js';
+  newestDocuments,
+  SignInLostError,
+  type ImportChoice,
+  type ImportContext,
+  type ImportResult,
+} from './types.js';
 
 // Pages listed per import across all picked spaces; only the newest IMPORT_MAX_DOCUMENTS get a body read.
 export const MAX_CONFLUENCE_PAGES = 1_000;
@@ -118,7 +122,7 @@ function isCurrent(page: Page): boolean {
 }
 
 export function createConfluence(open: OpenSession = openSession, now: () => number = Date.now) {
-  return async function confluence(context: ImportContext): Promise<ImportedPage[]> {
+  return async function confluence(context: ImportContext): Promise<ImportResult> {
     const url = PROVIDERS.atlassian.mcpUrl as string;
     const token = context.token ?? '';
     const deadline = now() + IMPORT_TIME_LIMIT_MS;
@@ -154,9 +158,7 @@ export function createConfluence(open: OpenSession = openSession, now: () => num
       }
 
       // Newest first; only the ones that will be kept need a body. Past the time limit the bodies read so far are kept.
-      const newest = listed
-        .sort((a, b) => Date.parse(b.page.version?.createdAt ?? '') - Date.parse(a.page.version?.createdAt ?? '') || 0)
-        .slice(0, IMPORT_MAX_DOCUMENTS);
+      const newest = newestDocuments(listed, entry => entry.page.version?.createdAt);
       for (const entry of newest) {
         if (now() >= deadline) break;
         let body = bodyOf(entry.page);
@@ -177,7 +179,7 @@ export function createConfluence(open: OpenSession = openSession, now: () => num
 
     const html = read.filter(entry => isHtml(entry.body));
     const markdown = await context.reader.htmlToMarkdown(html.map(entry => ({ id: String(entry.page.id), html: entry.body })));
-    return read.map(entry => {
+    const pages = read.map(entry => {
       const id = String(entry.page.id);
       return {
         id,
@@ -187,6 +189,7 @@ export function createConfluence(open: OpenSession = openSession, now: () => num
         updatedAt: entry.page.version?.createdAt ?? new Date(0).toISOString(),
       };
     });
+    return { pages, found: listed.length };
   };
 }
 

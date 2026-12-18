@@ -8,7 +8,7 @@ import { findTeamByHookHash, findTeamByPanelHash } from '../src/repo.js';
 import { ENCRYPTION_KEY, freshDb } from './helpers.js';
 
 let db: Db;
-const queued = { reads: [] as number[], syncs: [] as number[], replays: [] as number[] };
+const queued = { reads: [] as number[], readKinds: [] as string[], syncs: [] as number[], replays: [] as number[] };
 const KEY = 'internal-key-that-is-at-least-32-chars';
 
 let choosers: Record<string, () => Promise<unknown[]>> | undefined;
@@ -22,8 +22,9 @@ function app() {
     internal: {
       internalApiKey: KEY,
       publicUrl: 'https://agent.example.com',
-      enqueueRead: async sourceId => {
+      enqueueRead: async (sourceId, kind) => {
         queued.reads.push(sourceId);
+        queued.readKinds.push(kind);
       },
       enqueueSync: async teamId => {
         queued.syncs.push(teamId);
@@ -49,6 +50,7 @@ beforeEach(async () => {
   db ??= await freshDb();
   await db.query('truncate agent.teams restart identity cascade');
   queued.reads = [];
+  queued.readKinds = [];
   queued.syncs = [];
   queued.replays = [];
   choosers = undefined;
@@ -126,6 +128,7 @@ describe('websites and files', () => {
     expect(added.status).toBe(201);
     const { source } = (await added.json()) as { source: { id: number } };
     expect(queued.reads).toEqual([source.id]);
+    expect(queued.readKinds).toEqual(['website']);
 
     const listed = (await (await app().request('/internal/accounts/4/sources', call('GET'))).json()) as { sources: unknown[] };
     expect(listed.sources).toEqual([
@@ -175,6 +178,7 @@ describe('websites and files', () => {
 
     expect((await app().request(`/internal/accounts/4/sources/${source.id}/read`, call('POST'))).status).toBe(200);
     expect(queued.reads).toEqual([source.id, source.id]);
+    expect(queued.readKinds).toEqual(['website', 'website']);
     expect((await db.query('select status from agent.knowledge_sources')).rows[0].status).toBe('reading');
 
     expect((await app().request(`/internal/accounts/5/sources/${source.id}`, call('DELETE'))).status).toBe(404);
@@ -268,6 +272,9 @@ describe('imports', () => {
     const { source } = (await added.json()) as { source: Record<string, unknown> };
     expect(source).toMatchObject({ kind: 'zendesk', name: 'https://help.example.com', provider: null, status: 'reading' });
     expect(queued.reads).toEqual([source.id]);
+    expect(queued.readKinds).toEqual(['zendesk']);
+    expect((await app().request(`/internal/accounts/4/sources/${source.id}/read`, call('POST'))).status).toBe(200);
+    expect(queued.readKinds).toEqual(['zendesk', 'zendesk']);
     const again = await post({ kind: 'zendesk', url: 'https://help.example.com/hc/en-us' });
     expect(again.status).toBe(422);
     expect(await again.json()).toEqual({ error: 'Zendesk is already imported.' });
@@ -331,12 +338,14 @@ describe('imports', () => {
     const added = await post({ kind: 'notion', settings: { pageIds: ['a'] } });
     const { source } = (await added.json()) as { source: { id: number } };
     queued.reads = [];
+    queued.readKinds = [];
     await db.query("update agent.knowledge_sources set status = 'ready'");
     const patch = (body: unknown, id = source.id) => app().request(`/internal/accounts/4/sources/${id}/settings`, call('PATCH', body));
     const changed = await patch({ pageIds: ['a', 'b'] });
     expect(changed.status).toBe(200);
     expect(((await changed.json()) as { source: unknown }).source).toMatchObject({ settings: { pageIds: ['a', 'b'] }, status: 'reading' });
     expect(queued.reads).toEqual([source.id]);
+    expect(queued.readKinds).toEqual(['notion']);
     const empty = await patch({ pageIds: [] });
     expect(empty.status).toBe(422);
     expect(await empty.json()).toEqual({ error: 'Pick at least one page.' });

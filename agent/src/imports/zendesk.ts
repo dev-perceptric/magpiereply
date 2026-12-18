@@ -1,5 +1,5 @@
 import { NOT_PUBLIC, publicFetch, resolveAll, type Lookup } from './public-fetch.js';
-import { ImportError, type ImportContext, type ImportedPage } from './types.js';
+import { ImportError, newestDocuments, type ImportContext, type ImportResult } from './types.js';
 
 const MAX_PAGES = 10; // 1,000 articles
 
@@ -47,7 +47,7 @@ interface ArticlesAnswer {
 }
 
 export function createZendesk(lookup: Lookup = resolveAll) {
-  return async function zendesk(context: ImportContext): Promise<ImportedPage[]> {
+  return async function zendesk(context: ImportContext): Promise<ImportResult> {
     const base = context.source.url ?? '';
     const { default_locale: locale } = await getJson<{ default_locale?: string }>(context, lookup, `${base}/api/v2/help_center/locales.json`);
     if (!locale) throw new ImportError(NOT_PUBLIC);
@@ -62,14 +62,17 @@ export function createZendesk(lookup: Lookup = resolveAll) {
       next = following && sameOrigin(following, origin) ? following : null;
     }
 
-    const markdown = await context.reader.htmlToMarkdown(articles.map(article => ({ id: String(article.id), html: article.body ?? '' })));
-    return articles.map(article => ({
+    // Only the articles that will be kept are converted.
+    const newest = newestDocuments(articles, article => article.updated_at);
+    const markdown = await context.reader.htmlToMarkdown(newest.map(article => ({ id: String(article.id), html: article.body ?? '' })));
+    const pages = newest.map(article => ({
       id: String(article.id),
       url: article.html_url ?? null,
       title: article.title ?? '',
       body: markdown.get(String(article.id)) ?? '',
       updatedAt: article.updated_at ?? new Date(0).toISOString(),
     }));
+    return { pages, found: articles.length };
   };
 }
 

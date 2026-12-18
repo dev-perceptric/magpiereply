@@ -1,5 +1,5 @@
 import { SHOPIFY_API_VERSION, SHOPIFY_SIGN_IN_AGAIN, shopifyAdminUrl } from '../shopify-auth.js';
-import { ImportError, SignInLostError, type ImportContext, type ImportedPage } from './types.js';
+import { ImportError, newestDocuments, SignInLostError, type ImportContext, type ImportResult } from './types.js';
 
 // Shopify refuses a query whose estimated cost is over 1,000 points; see estimatedQueryCost.
 export const PAGE_SIZE = 25;
@@ -123,7 +123,7 @@ async function fetchPage(context: ImportContext, site: string, after: string | n
 }
 
 export function createShopify(sleep: Sleep = realSleep) {
-  return async function shopify(context: ImportContext): Promise<ImportedPage[]> {
+  return async function shopify(context: ImportContext): Promise<ImportResult> {
     const site = context.site;
     if (!site || !context.token) throw new SignInLostError(SHOPIFY_SIGN_IN_AGAIN);
 
@@ -140,14 +140,17 @@ export function createShopify(sleep: Sleep = realSleep) {
       wait = bucket && bucket.available < bucket.cost ? Math.ceil(((bucket.cost - bucket.available) / bucket.restoreRate) * 1000) : 0;
     }
 
-    const markdown = await context.reader.htmlToMarkdown(products.map(product => ({ id: product.id, html: product.descriptionHtml ?? '' })));
-    return products.map(product => ({
+    // Only the products that will be kept are converted.
+    const newest = newestDocuments(products, product => product.updatedAt);
+    const markdown = await context.reader.htmlToMarkdown(newest.map(product => ({ id: product.id, html: product.descriptionHtml ?? '' })));
+    const pages = newest.map(product => ({
       id: product.id.split('/').pop() ?? product.id,
       url: product.onlineStoreUrl ?? (product.handle ? `https://${site}/products/${product.handle}` : null),
       title: product.title ?? '',
       body: productBody(product, markdown.get(product.id) ?? ''),
       updatedAt: product.updatedAt ?? new Date(0).toISOString(),
     }));
+    return { pages, found: products.length };
   };
 }
 

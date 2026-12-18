@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest';
 import { ImportError, type ImportContext, type ImportedPage } from '../src/imports/types.js';
-import { IMPORT_MAX_DOCUMENTS, IMPORT_READERS, limitDocuments } from '../src/imports/index.js';
+import { IMPORT_MAX_DOCUMENTS, IMPORT_READERS, newestDocuments } from '../src/imports/index.js';
 import { createZendesk, normalizeZendeskUrl, zendesk as realZendesk } from '../src/imports/zendesk.js';
 import type { ReaderClient } from '../src/reader.js';
 import type { KnowledgeSource } from '../src/sources.js';
@@ -64,7 +64,7 @@ describe('zendesk', () => {
       [FIRST]: () => json({ articles: [article(1), article(2, { draft: true })], meta: { has_more: true }, links: { next: SECOND } }),
       [SECOND]: () => json({ articles: [article(3)], meta: { has_more: false }, links: { next: null } }),
     });
-    const pages = await zendesk(ctx);
+    const { pages } = await zendesk(ctx);
     expect(requested).toEqual([LOCALES, FIRST, SECOND]);
     expect(pages.map(page => page.id)).toEqual(['1', '3']);
     expect(converted.map(document => document.id)).toEqual(['1', '3']);
@@ -77,6 +77,26 @@ describe('zendesk', () => {
     });
   });
 
+  test('converts only the newest 500 and counts everything found', async () => {
+    const routes: Record<string, () => Response> = { [LOCALES]: () => json({ default_locale: 'en-us' }) };
+    let next = FIRST;
+    for (let n = 0; n < 6; n += 1) {
+      const following = `${FIRST}&page[after]=p${n}`;
+      const articles = Array.from({ length: 100 }, (_, i) =>
+        article(n * 100 + i, { updated_at: new Date(Date.UTC(2026, 0, 1) + (n * 100 + i) * 60_000).toISOString() }),
+      );
+      routes[next] = () => json({ articles, meta: { has_more: n < 5 }, links: { next: following } });
+      next = following;
+    }
+    const { ctx, converted } = context(routes);
+    const { pages, found } = await zendesk(ctx);
+    expect(found).toBe(600);
+    expect(converted).toHaveLength(500);
+    expect(converted.some(document => document.id === '99')).toBe(false);
+    expect(pages).toHaveLength(500);
+    expect(pages[0]?.id).toBe('599');
+  });
+
   test('stops after 10 pages', async () => {
     const routes: Record<string, () => Response> = { [LOCALES]: () => json({ default_locale: 'en-us' }) };
     let next = FIRST;
@@ -86,7 +106,7 @@ describe('zendesk', () => {
       next = following;
     }
     const { ctx, requested } = context(routes);
-    const pages = await zendesk(ctx);
+    const { pages } = await zendesk(ctx);
     expect(pages).toHaveLength(10);
     expect(requested).toHaveLength(11);
   });
@@ -116,7 +136,7 @@ describe('zendesk', () => {
       [LOCALES]: () => json({ default_locale: 'en-us' }),
       [FIRST]: () => json({ articles: [], meta: { has_more: false }, links: {} }),
     });
-    expect(await zendesk(ctx)).toEqual([]);
+    expect(await zendesk(ctx)).toEqual({ pages: [], found: 0 });
   });
 
   test('a 200 sign-in page is not public', async () => {
@@ -142,7 +162,7 @@ describe('zendesk', () => {
       [LOCALES]: () => json({ default_locale: 'en-us' }),
       [FIRST]: () => json({ articles: [article(1)], meta: { has_more: true }, links: { next: 'https://evil.example.net/api' } }),
     });
-    expect(await zendesk(ctx)).toHaveLength(1);
+    expect((await zendesk(ctx)).pages).toHaveLength(1);
     expect(requested).toEqual([LOCALES, FIRST]);
   });
 
@@ -184,7 +204,7 @@ describe('zendesk', () => {
   });
 });
 
-describe('limitDocuments', () => {
+describe('newestDocuments', () => {
   test('keeps the newest 500', () => {
     const pages: ImportedPage[] = Array.from({ length: 812 }, (_, n) => ({
       id: String(n),
@@ -193,15 +213,16 @@ describe('limitDocuments', () => {
       body: 'x',
       updatedAt: new Date(Date.UTC(2026, 0, 1) + n * 60_000).toISOString(),
     }));
-    const { pages: kept, found } = limitDocuments(pages);
+    const kept = newestDocuments(pages, page => page.updatedAt);
     expect(IMPORT_MAX_DOCUMENTS).toBe(500);
-    expect(found).toBe(812);
     expect(kept).toHaveLength(500);
     expect(kept[0]?.id).toBe('811');
     expect(kept.at(-1)?.id).toBe('312');
   });
 
-  test('passes small lists through', () => {
-    expect(limitDocuments([]).found).toBe(0);
+  test('passes small lists through and puts undated items last', () => {
+    expect(newestDocuments([], () => null)).toEqual([]);
+    const items = [{ id: 'undated', at: null }, { id: 'dated', at: '2026-01-01T00:00:00Z' }];
+    expect(newestDocuments(items, item => item.at).map(item => item.id)).toEqual(['dated', 'undated']);
   });
 });

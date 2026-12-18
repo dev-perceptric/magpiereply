@@ -58,7 +58,8 @@ export interface InternalDeps {
   // This service's public address, for the webhook and panel URLs it hands back.
   publicUrl: string;
   // Queue a read of a website or file, and a fresh sync of a team's knowledge to the brain.
-  enqueueRead: (sourceId: number) => Promise<void>;
+  // kind picks the read queue: imports have their own.
+  enqueueRead: (sourceId: number, kind: string) => Promise<void>;
   enqueueSync: (teamId: number) => Promise<void>;
   enqueueReplay: (evalRunId: number) => Promise<void>;
   enqueueQuestions: (evalRunId: number) => Promise<void>;
@@ -460,7 +461,7 @@ export function createInternalRoutes(deps: InternalDeps): Hono {
       if (typeof json === 'object' && json !== null && 'kind' in json) {
         const made = await createImport(state.teamId, json);
         if ('error' in made) return c.json({ error: made.error }, 422);
-        await deps.enqueueRead(made.source.id);
+        await deps.enqueueRead(made.source.id, made.source.kind);
         return c.json({ source: sourceJson(made.source) }, 201);
       }
       const body = WebsiteBody.safeParse(json);
@@ -471,7 +472,7 @@ export function createInternalRoutes(deps: InternalDeps): Hono {
       source = await addWebsite(deps.db, state.teamId, new URL(body.data.url).toString());
       if (!source) return c.json({ error: 'That website is already added.' }, 422);
     }
-    await deps.enqueueRead(source.id);
+    await deps.enqueueRead(source.id, source.kind);
     return c.json({ source: sourceJson(source) }, 201);
   });
 
@@ -513,7 +514,7 @@ export function createInternalRoutes(deps: InternalDeps): Hono {
     if ('error' in kept) return c.json({ error: kept.error }, 422);
     const saved = await setImportSettings(deps.db, state.teamId, sourceId.data, kept.settings);
     if (!saved || !(await markReading(deps.db, state.teamId, saved.id))) return c.json({ error: 'not found' }, 404);
-    await deps.enqueueRead(saved.id);
+    await deps.enqueueRead(saved.id, saved.kind);
     return c.json({ source: sourceJson({ ...saved, status: 'reading' }) });
   });
 
@@ -522,8 +523,9 @@ export function createInternalRoutes(deps: InternalDeps): Hono {
     const sourceId = AccountId.safeParse(c.req.param('sourceId'));
     if (!accountId.success || !sourceId.success) return c.json({ error: 'invalid request' }, 422);
     const state = await getAccountState(deps.db, accountId.data);
-    if (!state || !(await markReading(deps.db, state.teamId, sourceId.data))) return c.json({ error: 'not found' }, 404);
-    await deps.enqueueRead(sourceId.data);
+    const kind = state ? await markReading(deps.db, state.teamId, sourceId.data) : null;
+    if (!kind) return c.json({ error: 'not found' }, 404);
+    await deps.enqueueRead(sourceId.data, kind);
     return c.json({ status: 'reading' });
   });
 

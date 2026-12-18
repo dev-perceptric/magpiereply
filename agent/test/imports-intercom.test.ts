@@ -42,7 +42,7 @@ describe('intercom', () => {
 
   test('published articles, body as Markdown', async () => {
     const { reade, ctx, calls } = setup(() => ({ data: [article(1), article(2, { state: 'draft' })] }));
-    const pages = await reade(ctx);
+    const { pages } = await reade(ctx);
     expect(pages).toEqual([
       { id: '1', url: 'https://help.example.com/en/articles/1', title: 'Article 1', body: 'Body 1', updatedAt: '2025-12-01T10:00:00.000Z' },
     ]);
@@ -52,7 +52,7 @@ describe('intercom', () => {
   test('reads text content blocks and pages until a short page', async () => {
     const full = Array.from({ length: 150 }, (_, i) => article(i + 1));
     const { reade, ctx, calls, opens } = setup((_n, args) => (args.page === 1 ? [{ type: 'text', text: JSON.stringify({ data: full }) }] : { data: [article(999)] }));
-    const pages = await reade(ctx);
+    const { pages } = await reade(ctx);
     expect(pages).toHaveLength(151);
     expect(calls.map(c => c.args.page)).toEqual([1, 2]);
     // One MCP session for the whole import.
@@ -61,7 +61,7 @@ describe('intercom', () => {
 
   test('fetches the body with get_article when the list leaves it out', async () => {
     const { reade, ctx, calls } = setup(name => (name === 'list_articles' ? { data: [article(5, { body: undefined })] } : article(5)));
-    const [page] = await reade(ctx);
+    const [page] = (await reade(ctx)).pages;
     expect(page!.body).toBe('Body 5');
     expect(calls[1]).toMatchObject({ name: 'get_article', args: { id: '5' } });
   });
@@ -93,9 +93,11 @@ describe('intercom', () => {
       if (name === 'get_article') return article(Number((args as { id: string }).id));
       return { data: args.page === 4 ? [...last, ...extra].slice(0, 150) : (pagesBy[(args.page as number) - 1] ?? []) };
     });
-    await reade(ctx);
+    const { pages, found } = await reade(ctx);
     const fetched = calls.filter(c => c.name === 'get_article').map(c => c.args.id);
     expect(fetched).toHaveLength(500);
+    expect(found).toBe(552);
+    expect(pages).toHaveLength(500);
     expect(fetched).not.toContain('9001');
     expect(fetched).not.toContain('9002');
   });

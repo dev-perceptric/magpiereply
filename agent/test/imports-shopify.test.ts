@@ -114,7 +114,7 @@ describe('shopify', () => {
 
   test('one page per active product', async () => {
     const { ctx, calls } = setup(() => answer([mug]));
-    const pages = await shopify(ctx);
+    const { pages } = await shopify(ctx);
     expect(pages[0]).toEqual({
       id: '8123',
       url: 'https://shop.example.com/products/blue-mug',
@@ -129,7 +129,7 @@ describe('shopify', () => {
 
   test('falls back to the handle url, and a single price', async () => {
     const { ctx } = setup(() => answer([product(2)]));
-    const [page] = await shopify(ctx);
+    const [page] = (await shopify(ctx)).pages;
     expect(page!.url).toBe(`https://${SHOP}/products/product-2`);
     expect(page!.body).toBe('# Product 2\n\nPrice: $5.00\n\ntext');
   });
@@ -142,22 +142,36 @@ describe('shopify', () => {
         product(3, { status: 'ARCHIVED' }),
       ])
     );
-    expect((await shopify(ctx)).map(p => p.id)).toEqual(['1']);
+    expect((await shopify(ctx)).pages.map(p => p.id)).toEqual(['1']);
   });
 
-  test('follows the cursor and stops after 1,000 products', async () => {
+  test('follows the cursor, stops after 1,000 products and converts only the newest 500', async () => {
     let n = 0;
     const { ctx, calls } = setup(() =>
       answer(
-        Array.from({ length: 25 }, () => product((n += 1))),
+        Array.from({ length: 25 }, () => ({
+          ...product((n += 1)),
+          updatedAt: new Date(Date.UTC(2026, 0, 1) + n * 60_000).toISOString(),
+        })),
         true,
         'c'
       )
     );
-    const pages = await shopify(ctx);
+    const converted: string[] = [];
+    ctx.reader = {
+      htmlToMarkdown: async (docs: Array<{ id: string; html: string }>) => {
+        converted.push(...docs.map(d => d.id));
+        return new Map(docs.map(d => [d.id, d.html]));
+      },
+    } as unknown as ReaderClient;
+    const { pages, found } = await shopify(ctx);
     expect(calls).toHaveLength(40);
     expect(calls[1]!.variables.after).toBe('c');
-    expect(pages).toHaveLength(1000);
+    expect(found).toBe(1000);
+    expect(converted).toHaveLength(500);
+    expect(pages).toHaveLength(500);
+    expect(pages[0]!.id).toBe('1000');
+    expect(pages.at(-1)!.id).toBe('501');
   });
 
   test('the query stays under the 1,000 point limit', () => {

@@ -1,6 +1,6 @@
 import { McpError, openSession } from '../mcp.js';
 import { PROVIDERS } from '../apps.js';
-import { IMPORT_TIME_LIMIT_MS, isGoneError, MAX_CHOICES, SignInLostError, type ImportChoice, type ImportContext, type ImportedPage } from './types.js';
+import { IMPORT_TIME_LIMIT_MS, isGoneError, MAX_CHOICES, SignInLostError, type ImportChoice, type ImportContext, type ImportedPage, type ImportResult } from './types.js';
 
 // Picked pages and the child pages under them; walking stops here.
 export const MAX_NOTION_PAGES = 1_000;
@@ -92,7 +92,7 @@ function signInLost(error: unknown): unknown {
 }
 
 export function createNotion(open: OpenSession = openSession, now: () => number = Date.now) {
-  return async function notion(context: ImportContext): Promise<ImportedPage[]> {
+  return async function notion(context: ImportContext): Promise<ImportResult> {
     const url = PROVIDERS.notion.mcpUrl as string;
     const token = context.token ?? '';
     const deadline = now() + IMPORT_TIME_LIMIT_MS;
@@ -129,7 +129,8 @@ export function createNotion(open: OpenSession = openSession, now: () => number 
     } catch (error) {
       throw signInLost(error);
     }
-    return pages;
+    // Notion answers in Markdown, so nothing is converted; the read keeps the newest IMPORT_MAX_DOCUMENTS.
+    return { pages, found: pages.length };
   };
 }
 
