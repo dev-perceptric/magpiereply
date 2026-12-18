@@ -1,7 +1,12 @@
-import { callTool, McpError } from '../mcp.js';
+import { McpError, openSession } from '../mcp.js';
 import { PROVIDERS } from '../apps.js';
-import { IMPORT_MAX_DOCUMENTS } from './index.js';
-import { isGoneError, MAX_CHOICES, SignInLostError, type ImportChoice, type ImportContext, type ImportedPage } from './types.js';
+import {
+  IMPORT_MAX_DOCUMENTS,
+  IMPORT_TIME_LIMIT_MS,
+  isGoneError,
+  isToolError,
+  MAX_CHOICES,
+  SignInLostError, type ImportChoice, type ImportContext, type ImportedPage } from './types.js';
 
 // Pages listed per import across all picked spaces; only the newest IMPORT_MAX_DOCUMENTS get a body read.
 export const MAX_CONFLUENCE_PAGES = 1_000;
@@ -9,7 +14,7 @@ export const MAX_CONFLUENCE_PAGES = 1_000;
 // Confluence's own most per list call.
 const LIST_LIMIT = 250;
 
-type CallTool = typeof callTool;
+type OpenSession = typeof openSession;
 
 // Assumed getAccessibleAtlassianResources answer: the REST accessible-resources list, [{ id (the cloudId), name, url }].
 interface Site {
@@ -96,39 +101,49 @@ function pageUrl(site: Site | undefined, page: Page): string | null {
 }
 
 function signInLost(error: unknown): unknown {
-  // callTool's "The app refused the sign-in." (a 401 or 403); not "The app answered 503.".
+  // The session's "The app refused the sign-in." (a 401 or 403); not "The app answered 503.".
   if (error instanceof McpError && /refused the sign-in/.test(error.message)) return new SignInLostError('Sign in to Confluence again.');
   return error;
 }
 
-// "<cloudId>:<spaceId>", split on the first colon.
-function splitPick(pick: string): { cloudId: string; spaceId: string } {
+// "<cloudId>:<spaceId>", split on the first colon; null when either part is missing.
+function splitPick(pick: string): { cloudId: string; spaceId: string } | null {
   const at = pick.indexOf(':');
+  if (at <= 0 || at === pick.length - 1) return null;
   return { cloudId: pick.slice(0, at), spaceId: pick.slice(at + 1) };
 }
 
-export function createConfluence(call: CallTool = callTool) {
+function isCurrent(page: Page): boolean {
+  return page.id !== undefined && (page.status ?? 'current') === 'current';
+}
+
+export function createConfluence(open: OpenSession = openSession, now: () => number = Date.now) {
   return async function confluence(context: ImportContext): Promise<ImportedPage[]> {
     const url = PROVIDERS.atlassian.mcpUrl as string;
     const token = context.token ?? '';
+    const deadline = now() + IMPORT_TIME_LIMIT_MS;
     const listed: Array<{ cloudId: string; page: Page }> = [];
     const read: Array<{ cloudId: string; page: Page; body: string }> = [];
     let sites: Map<string, Site>;
     try {
-      const found = parseSites(await call(url, token, 'getAccessibleAtlassianResources', {}, context.fetch));
+      // One session for the whole import.
+      const session = await open(url, token, context.fetch);
+      const found = parseSites(await session.call('getAccessibleAtlassianResources', {}));
       sites = new Map(found.filter(site => site.id).map(site => [String(site.id), site]));
 
       for (const pick of context.source.settings.spaceKeys ?? []) {
-        const { cloudId, spaceId } = splitPick(pick);
-        // A site the sign-in no longer reaches is skipped.
-        if (!sites.has(cloudId)) continue;
+        const parts = splitPick(pick);
+        // A malformed pick, or a site the sign-in no longer reaches, is skipped.
+        if (!parts || !sites.has(parts.cloudId)) continue;
+        const { cloudId, spaceId } = parts;
         let cursor: string | null = null;
         try {
           do {
             const args: Record<string, unknown> = { cloudId, spaceId, type: 'page', limit: LIST_LIMIT, ...(cursor ? { cursor } : {}) };
-            const page: Listing<Page> = parseListing<Page>(await call(url, token, 'listConfluenceContent', args, context.fetch));
+            const page: Listing<Page> = parseListing<Page>(await session.call('listConfluenceContent', args));
             const room = MAX_CONFLUENCE_PAGES - listed.length;
-            listed.push(...page.items.slice(0, room).map(item => ({ cloudId, page: item })));
+            // Only current pages count toward the cap.
+            listed.push(...page.items.filter(isCurrent).slice(0, room).map(item => ({ cloudId, page: item })));
             cursor = page.nextCursor;
           } while (cursor && listed.length < MAX_CONFLUENCE_PAGES);
         } catch (error) {
@@ -138,16 +153,16 @@ export function createConfluence(call: CallTool = callTool) {
         if (listed.length >= MAX_CONFLUENCE_PAGES) break;
       }
 
-      // Current pages only, newest first; only the ones that will be kept need a body.
+      // Newest first; only the ones that will be kept need a body. Past the time limit the bodies read so far are kept.
       const newest = listed
-        .filter(entry => entry.page.id !== undefined && (entry.page.status ?? 'current') === 'current')
         .sort((a, b) => Date.parse(b.page.version?.createdAt ?? '') - Date.parse(a.page.version?.createdAt ?? '') || 0)
         .slice(0, IMPORT_MAX_DOCUMENTS);
       for (const entry of newest) {
+        if (now() >= deadline) break;
         let body = bodyOf(entry.page);
         if (!body) {
           try {
-            body = bodyOf(parsePage(await call(url, token, 'getConfluenceContent', { cloudId: entry.cloudId, id: String(entry.page.id) }, context.fetch)));
+            body = bodyOf(parsePage(await session.call('getConfluenceContent', { cloudId: entry.cloudId, id: String(entry.page.id) })));
           } catch (error) {
             // A page removed since it was listed is skipped.
             if (isGoneError(error)) continue;
@@ -176,23 +191,29 @@ export function createConfluence(call: CallTool = callTool) {
 }
 
 // Spaces on every Atlassian site the sign-in reaches, at most MAX_CHOICES. Archived spaces are left out.
-export function createConfluenceChooser(call: CallTool = callTool) {
+export function createConfluenceChooser(open: OpenSession = openSession) {
   return async function confluenceChooser(context: Omit<ImportContext, 'source'>): Promise<ImportChoice[]> {
     const url = PROVIDERS.atlassian.mcpUrl as string;
     const token = context.token ?? '';
     const choices: ImportChoice[] = [];
     try {
-      const sites = parseSites(await call(url, token, 'getAccessibleAtlassianResources', {}, context.fetch)).filter(site => site.id);
+      const session = await open(url, token, context.fetch);
+      const sites = parseSites(await session.call('getAccessibleAtlassianResources', {})).filter(site => site.id);
       for (const site of sites) {
         let cursor: string | null = null;
-        do {
-          const args: Record<string, unknown> = { cloudId: site.id, limit: MAX_CHOICES, ...(cursor ? { cursor } : {}) };
-          const listing: Listing<Space> = parseListing<Space>(await call(url, token, 'listConfluenceSpaces', args, context.fetch));
-          const open = listing.items.filter(space => space.id !== undefined && space.status !== 'archived');
-          const room = MAX_CHOICES - choices.length;
-          choices.push(...open.slice(0, room).map(space => ({ id: `${site.id}:${space.id}`, title: space.name?.trim() || space.key || 'Untitled', parent: site.name ?? null })));
-          cursor = listing.nextCursor;
-        } while (cursor && choices.length < MAX_CHOICES);
+        try {
+          do {
+            const args: Record<string, unknown> = { cloudId: site.id, limit: MAX_CHOICES, ...(cursor ? { cursor } : {}) };
+            const listing: Listing<Space> = parseListing<Space>(await session.call('listConfluenceSpaces', args));
+            const active = listing.items.filter(space => space.id !== undefined && space.status !== 'archived');
+            const room = MAX_CHOICES - choices.length;
+            choices.push(...active.slice(0, room).map(space => ({ id: `${site.id}:${space.id}`, title: space.name?.trim() || space.key || 'Untitled', parent: site.name ?? null })));
+            cursor = listing.nextCursor;
+          } while (cursor && choices.length < MAX_CHOICES);
+        } catch (error) {
+          // A site without Confluence, or one the sign-in can't list, is left out; the other sites still show.
+          if (!isToolError(error)) throw error;
+        }
         if (choices.length >= MAX_CHOICES) break;
       }
     } catch (error) {

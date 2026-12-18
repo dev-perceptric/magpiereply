@@ -1,12 +1,11 @@
-import { callTool, McpError } from '../mcp.js';
+import { McpError, openSession } from '../mcp.js';
 import { PROVIDERS } from '../apps.js';
-import { IMPORT_MAX_DOCUMENTS } from './index.js';
-import { SignInLostError, type ImportContext, type ImportedPage } from './types.js';
+import { IMPORT_MAX_DOCUMENTS, SignInLostError, type ImportContext, type ImportedPage } from './types.js';
 
 const PER_PAGE = 150;
 const MAX_PAGES = 7; // 1,050 articles; only 500 are kept
 
-type CallTool = typeof callTool;
+type OpenSession = typeof openSession;
 
 // Assumed article shape (Intercom's MCP page does not publish it): id, title, url, state, body (HTML) and updated_at
 // (epoch seconds, or an ISO string).
@@ -55,14 +54,16 @@ function toIso(value: number | string | undefined): string {
   return new Date(0).toISOString();
 }
 
-export function createIntercom(call: CallTool = callTool) {
+export function createIntercom(open: OpenSession = openSession) {
   return async function intercom(context: ImportContext): Promise<ImportedPage[]> {
     const url = PROVIDERS.intercom.mcpUrl as string;
     const token = context.token ?? '';
     const articles: Article[] = [];
     try {
+      // One session for the whole import.
+      const session = await open(url, token, context.fetch);
       for (let page = 1; page <= MAX_PAGES; page += 1) {
-        const listed = parseArticles(await call(url, token, 'list_articles', { page, per_page: PER_PAGE }, context.fetch));
+        const listed = parseArticles(await session.call('list_articles', { page, per_page: PER_PAGE }));
         articles.push(...listed.filter(article => article.id !== undefined && article.state === 'published'));
         if (listed.length < PER_PAGE) break;
       }
@@ -71,7 +72,7 @@ export function createIntercom(call: CallTool = callTool) {
       const newest = [...articles].sort((a, b) => Date.parse(toIso(b.updated_at)) - Date.parse(toIso(a.updated_at)));
       for (const article of newest.slice(0, IMPORT_MAX_DOCUMENTS)) {
         if (article.body) continue;
-        article.body = parseOne(await call(url, token, 'get_article', { id: String(article.id) }, context.fetch)).body;
+        article.body = parseOne(await session.call('get_article', { id: String(article.id) })).body;
       }
     } catch (error) {
       if (error instanceof McpError && /refused the sign-in/.test(error.message)) throw new SignInLostError('Sign in to Intercom again.');

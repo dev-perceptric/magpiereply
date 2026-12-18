@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { ImportError, MAX_CHOICES, SignInLostError, type ImportContext } from '../src/imports/types.js';
+import { ImportError, IMPORT_TIME_LIMIT_MS, MAX_CHOICES, SignInLostError, type ImportContext } from '../src/imports/types.js';
 import { IMPORT_CHOOSERS, IMPORT_MAX_DOCUMENTS, IMPORT_READERS } from '../src/imports/index.js';
 import { confluence, confluenceChooser, createConfluence, createConfluenceChooser, MAX_CONFLUENCE_PAGES } from '../src/imports/confluence.js';
 import { McpError } from '../src/mcp.js';
@@ -33,14 +33,24 @@ function setup(call: (name: string, args: Record<string, unknown>) => unknown, s
       return new Map(docs.map(d => [d.id, d.html.replace(/<[^>]+>/g, '')]));
     },
   } as unknown as ReaderClient;
-  const callFn = async (url: string, token: string, name: string, args: Record<string, unknown>) => {
-    calls.push({ url, token, name, args });
-    if (name === 'getAccessibleAtlassianResources') return [{ type: 'text', text: JSON.stringify(SITES) }];
-    return call(name, args);
+  const opens: Array<{ url: string; token: string }> = [];
+  // A clock the test moves forward: each tool call adds `clock.perCall` milliseconds.
+  const clock = { ms: 0, perCall: 0 };
+  const now = () => clock.ms;
+  const open = async (url: string, token: string) => {
+    opens.push({ url, token });
+    return {
+      call: async (name: string, args: Record<string, unknown>) => {
+        clock.ms += clock.perCall;
+        calls.push({ url, token, name, args });
+        if (name === 'getAccessibleAtlassianResources') return [{ type: 'text', text: JSON.stringify(SITES) }];
+        return call(name, args);
+      },
+    };
   };
   const source = { id: 1, teamId: 1, kind: 'confluence', settings: { spaceKeys } } as unknown as KnowledgeSource;
   const ctx: ImportContext = { source, token: 'tok', site: null, reader, fetch };
-  return { read: createConfluence(callFn), choose: createConfluenceChooser(callFn), ctx, calls, converted };
+  return { read: createConfluence(open, now), choose: createConfluenceChooser(open), ctx, calls, converted, opens, clock };
 }
 
 const gone = () => new McpError('listConfluenceContent failed: [{"type":"text","text":"404 Not Found: space not found"}]');
@@ -52,7 +62,7 @@ describe('confluence', () => {
   });
 
   test('Confluence reads current pages in picked spaces', async () => {
-    const { read, ctx, calls, converted } = setup(
+    const { read, ctx, calls, converted, opens } = setup(
       (name, args) => {
         if (name === 'listConfluenceContent' && !args.cursor) return { results: [page('101'), page('102', { status: 'archived' })], _links: { next: '/wiki/api/v2/spaces/9/pages?cursor=abc' } };
         if (name === 'listConfluenceContent') return { results: [page('103', { version: { createdAt: '2026-12-02T10:00:00.000Z' } })] };
@@ -68,6 +78,8 @@ describe('confluence', () => {
       { id: '103', url: 'https://acme.atlassian.net/wiki/spaces/DOCS/pages/103', title: 'Page 103', body: '# Shipping\n\nWe ship worldwide.', updatedAt: '2026-12-02T10:00:00.000Z' },
       { id: '101', url: 'https://acme.atlassian.net/wiki/spaces/DOCS/pages/101', title: 'Page 101', body: 'ReturnsWithin 30 days.', updatedAt: UPDATED },
     ]);
+    // One MCP session for the whole import.
+    expect(opens).toEqual([{ url: 'https://mcp.atlassian.com/v2/mcp', token: 'tok' }]);
     // Storage format goes through the HTML converter; Markdown is kept as is.
     expect(converted.map(d => d.id)).toEqual(['101']);
     const listing = calls.filter(c => c.name === 'listConfluenceContent');
@@ -112,8 +124,9 @@ describe('confluence', () => {
     expect((await read(ctx)).map(p => p.id)).toEqual(['2']);
   });
 
-  test('caps the listing at 1,000 pages and fetches bodies for the newest 500 only', async () => {
+  test('caps the listing at 1,000 current pages and fetches bodies for the newest 500 only', async () => {
     const perAnswer = 250;
+    const archivedPerAnswer = 50;
     let next = 0;
     const { read, ctx, calls } = setup(
       (name, args) => {
@@ -122,7 +135,9 @@ describe('confluence', () => {
             next += 1;
             return page(String(next), { version: { createdAt: new Date(Date.parse(UPDATED) + next * MINUTE_MS).toISOString() } });
           });
-          return { results, _links: { next: `/wiki/api/v2/pages?cursor=${next}` } };
+          // Archived pages don't count toward the cap.
+          const archived = Array.from({ length: archivedPerAnswer }, (_, i) => page(`old-${next}-${i}`, { status: 'archived' }));
+          return { results: [...archived, ...results], _links: { next: `/wiki/api/v2/pages?cursor=${next}` } };
         }
         return { ...page(String(args.id)), body: 'Markdown body.' };
       },
@@ -131,10 +146,34 @@ describe('confluence', () => {
     const pages = await read(ctx);
     expect(MAX_CONFLUENCE_PAGES).toBe(1_000);
     expect(next).toBe(MAX_CONFLUENCE_PAGES);
+    expect(calls.filter(c => c.name === 'listConfluenceContent')).toHaveLength(MAX_CONFLUENCE_PAGES / perAnswer);
     const fetchedIds = calls.filter(c => c.name === 'getConfluenceContent').map(c => Number(c.args.id));
     expect(fetchedIds).toHaveLength(IMPORT_MAX_DOCUMENTS);
     expect(Math.min(...fetchedIds)).toBe(MAX_CONFLUENCE_PAGES - IMPORT_MAX_DOCUMENTS + 1);
     expect(pages).toHaveLength(IMPORT_MAX_DOCUMENTS);
+  });
+
+  test('stops reading bodies after the time limit and keeps the pages read so far', async () => {
+    const listed = 40;
+    const { read, ctx, clock, opens } = setup(
+      (name, args) => {
+        if (name === 'listConfluenceContent') return { results: Array.from({ length: listed }, (_, i) => page(String(i + 1))) };
+        return { ...page(String(args.id)), body: 'Markdown body.' };
+      },
+      ['cloud-a:1'],
+    );
+    clock.perCall = MINUTE_MS;
+    const pages = await read(ctx);
+    // The sites and the space listing take the first two minutes.
+    const callsBeforeBodies = 2;
+    expect(pages).toHaveLength(IMPORT_TIME_LIMIT_MS / MINUTE_MS - callsBeforeBodies);
+    expect(opens).toHaveLength(1);
+  });
+
+  test('a malformed pick is skipped without a call', async () => {
+    const { read, ctx, calls } = setup(() => ({ results: [] }), ['nocolon', ':9', 'cloud-a:']);
+    expect(await read(ctx)).toEqual([]);
+    expect(calls.map(c => c.name)).toEqual(['getAccessibleAtlassianResources']);
   });
 
   test('a refused sign-in asks for a new one; other MCP errors are retryable', async () => {
@@ -168,6 +207,19 @@ describe('confluence', () => {
     const listing = calls.filter(c => c.name === 'listConfluenceSpaces');
     expect(listing[0]).toMatchObject({ url: 'https://mcp.atlassian.com/v2/mcp', args: { cloudId: 'cloud-a', limit: MAX_CHOICES } });
     expect(listing[1]!.args).toMatchObject({ cloudId: 'cloud-a', cursor: 'n1' });
+  });
+
+  test('the chooser skips a site whose spaces cannot be listed', async () => {
+    const { choose, ctx } = setup((_name, args) => {
+      if (args.cloudId === 'cloud-a') throw new McpError('listConfluenceSpaces failed: [{"type":"text","text":"This site has no Confluence"}]');
+      return { results: [{ id: '3', key: 'LAB', name: 'Lab notes' }] };
+    });
+    expect(await choose(ctx)).toEqual([{ id: 'cloud-b:3', title: 'Lab notes', parent: 'Acme Labs' }]);
+
+    const down = setup(() => {
+      throw new McpError('The app answered 503.');
+    });
+    await expect(down.choose(down.ctx)).rejects.toThrow('The app answered 503.');
   });
 
   test('the chooser stops at 200 spaces', async () => {

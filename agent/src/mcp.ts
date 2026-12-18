@@ -61,12 +61,30 @@ export async function listTools(url: string, token: string, fetchFn: typeof fetc
   return (listed.message?.result?.tools ?? []) as McpTool[];
 }
 
-// Calls one tool and returns its structured content, or its content blocks when it gives none.
-export async function callTool(url: string, token: string, name: string, args: Record<string, unknown>, fetchFn: typeof fetch = fetch): Promise<unknown> {
+export interface McpSession {
+  // Calls one tool and returns its structured content, or its content blocks when it gives none.
+  call(name: string, args: Record<string, unknown>): Promise<unknown>;
+}
+
+// Starts one session and reuses it for every call, so a long import doesn't start a new session per page.
+export async function openSession(url: string, token: string, fetchFn: typeof fetch = fetch): Promise<McpSession> {
   const sessionId = await initialize(url, token, fetchFn);
-  const called = await rpc(url, token, { jsonrpc: '2.0', id: 2, method: 'tools/call', params: { name, arguments: args } }, sessionId, fetchFn);
-  if (called.message?.error) throw new McpError(called.message.error.message ?? `The app refused ${name}.`);
-  const result = called.message?.result;
-  if (result?.isError) throw new McpError(`${name} failed: ${JSON.stringify(result.content)}`);
-  return result?.structuredContent ?? result?.content;
+  let nextId = 2;
+  return {
+    async call(name, args) {
+      const id = nextId;
+      nextId += 1;
+      const called = await rpc(url, token, { jsonrpc: '2.0', id, method: 'tools/call', params: { name, arguments: args } }, sessionId, fetchFn);
+      if (called.message?.error) throw new McpError(called.message.error.message ?? `The app refused ${name}.`);
+      const result = called.message?.result;
+      if (result?.isError) throw new McpError(`${name} failed: ${JSON.stringify(result.content)}`);
+      return result?.structuredContent ?? result?.content;
+    },
+  };
+}
+
+// One tool call in a session of its own.
+export async function callTool(url: string, token: string, name: string, args: Record<string, unknown>, fetchFn: typeof fetch = fetch): Promise<unknown> {
+  const session = await openSession(url, token, fetchFn);
+  return session.call(name, args);
 }

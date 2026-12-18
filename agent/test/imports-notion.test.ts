@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'vitest';
 import { ImportError, SignInLostError, type ImportContext } from '../src/imports/types.js';
 import { IMPORT_CHOOSERS, IMPORT_READERS } from '../src/imports/index.js';
-import { MAX_CHOICES } from '../src/imports/types.js';
+import { IMPORT_TIME_LIMIT_MS, MAX_CHOICES } from '../src/imports/types.js';
 import { createNotion, createNotionChooser, MAX_NOTION_PAGES, notion, notionChooser } from '../src/imports/notion.js';
 import { McpError } from '../src/mcp.js';
 import type { ReaderClient } from '../src/reader.js';
@@ -33,14 +33,26 @@ function setup(call: (name: string, args: Record<string, unknown>) => unknown, p
       return new Map();
     },
   } as unknown as ReaderClient;
-  const callFn = async (url: string, token: string, name: string, args: Record<string, unknown>) => {
-    calls.push({ url, token, name, args });
-    return call(name, args);
+  const opens: Array<{ url: string; token: string }> = [];
+  // A clock the test moves forward: each tool call adds `clock.perCall` milliseconds.
+  const clock = { ms: 0, perCall: 0 };
+  const now = () => clock.ms;
+  const open = async (url: string, token: string) => {
+    opens.push({ url, token });
+    return {
+      call: async (name: string, args: Record<string, unknown>) => {
+        clock.ms += clock.perCall;
+        calls.push({ url, token, name, args });
+        return call(name, args);
+      },
+    };
   };
   const source = { id: 1, teamId: 1, kind: 'notion', settings: { pageIds } } as unknown as KnowledgeSource;
   const ctx: ImportContext = { source, token: 'tok', site: null, reader, fetch };
-  return { read: createNotion(callFn), choose: createNotionChooser(callFn), ctx, calls, converted };
+  return { read: createNotion(open, now), choose: createNotionChooser(open), ctx, calls, converted, opens, clock };
 }
+
+const MINUTE_MS = 60_000;
 
 const gone = (id: string) => new McpError(`notion-fetch failed: [{"type":"text","text":"Could not find page with ID: ${id}. object_not_found"}]`);
 
@@ -51,7 +63,7 @@ describe('notion', () => {
   });
 
   test('Notion reads picked pages and their children', async () => {
-    const { read, ctx, calls, converted } = setup(
+    const { read, ctx, calls, converted, opens } = setup(
       (_name, args) => {
         if (args.id === P1) return fetched(P1, `# Welcome\nStart here.\n<page url="{{${pageUrl(P2)}}}">Child</page>\n<database url="{{https://www.notion.so/db-${P3}}}">Db</database>`, { page_last_edited_at: '2026-12-01T10:00:00.000Z' });
         if (args.id === P2) return fetched(P2, `Child text\n<page url="${pageUrl(P1)}">Back to parent</page>`);
@@ -65,11 +77,15 @@ describe('notion', () => {
       id: P1,
       url: pageUrl(P1),
       title: titleOf(P1),
-      body: `# Welcome\nStart here.\n<page url="{{${pageUrl(P2)}}}">Child</page>\n<database url="{{https://www.notion.so/db-${P3}}}">Db</database>`,
+      // Child page and database links keep only their titles.
+      body: '# Welcome\nStart here.\nChild\nDb',
       updatedAt: '2026-12-01T10:00:00.000Z',
     });
     expect(calls[0]).toMatchObject({ url: 'https://mcp.notion.com/mcp', token: 'tok', name: 'notion-fetch', args: { id: P1 } });
     expect(calls.map(c => c.args.id)).toEqual([P1, P2]);
+    expect(pages[1]!.body).toBe('Child text\nBack to parent');
+    // One MCP session for the whole import.
+    expect(opens).toEqual([{ url: 'https://mcp.notion.com/mcp', token: 'tok' }]);
     // Notion answers Markdown already.
     expect(converted).toEqual([]);
   });
@@ -111,6 +127,15 @@ describe('notion', () => {
     expect(calls).toHaveLength(MAX_NOTION_PAGES);
   });
 
+  test('stops after the time limit and keeps the pages read so far', async () => {
+    let next = 1;
+    const { read, ctx, clock, opens } = setup((_name, args) => fetched(String(args.id), `text\n<page url="${pageUrl(hexId((next += 1)))}">c</page>`), [hexId(1)]);
+    clock.perCall = MINUTE_MS;
+    const pages = await read(ctx);
+    expect(pages).toHaveLength(IMPORT_TIME_LIMIT_MS / MINUTE_MS);
+    expect(opens).toHaveLength(1);
+  });
+
   test('a refused sign-in asks for a new one; other MCP errors are retryable', async () => {
     const refused = setup(() => {
       throw new McpError('The app refused the sign-in.');
@@ -118,6 +143,12 @@ describe('notion', () => {
     const error = await refused.read(refused.ctx).catch(e => e);
     expect(error).toBeInstanceOf(SignInLostError);
     expect(error.message).toBe('Sign in to Notion again.');
+
+    const refusedAtStart = setup(() => [], [P1]);
+    const refusingOpen = createNotion(async () => {
+      throw new McpError('The app refused the sign-in.');
+    });
+    await expect(refusingOpen(refusedAtStart.ctx)).rejects.toThrow(new SignInLostError('Sign in to Notion again.'));
 
     const limited = setup(() => {
       throw new McpError('notion-fetch failed: [{"type":"text","text":"{\\"code\\":\\"rate_limited\\"}"}]');

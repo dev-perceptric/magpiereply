@@ -21,12 +21,18 @@ function setup(call: (name: string, args: Record<string, unknown>) => unknown) {
   const reader = {
     htmlToMarkdown: async (docs: Array<{ id: string; html: string }>) => new Map(docs.map(d => [d.id, d.html.replace(/<[^>]+>/g, '')])),
   } as unknown as ReaderClient;
-  const reade = createIntercom(async (url, token, name, args) => {
-    calls.push({ url, token, name, args });
-    return call(name, args);
+  const opens: string[] = [];
+  const reade = createIntercom(async (url: string, token: string) => {
+    opens.push(url);
+    return {
+      call: async (name: string, args: Record<string, unknown>) => {
+        calls.push({ url, token, name, args });
+        return call(name, args);
+      },
+    };
   });
   const ctx: ImportContext = { source: { id: 1, teamId: 1, kind: 'intercom' } as unknown as KnowledgeSource, token: 'tok', site: null, reader, fetch };
-  return { reade, ctx, calls };
+  return { reade, ctx, calls, opens };
 }
 
 describe('intercom', () => {
@@ -45,10 +51,12 @@ describe('intercom', () => {
 
   test('reads text content blocks and pages until a short page', async () => {
     const full = Array.from({ length: 150 }, (_, i) => article(i + 1));
-    const { reade, ctx, calls } = setup((_n, args) => (args.page === 1 ? [{ type: 'text', text: JSON.stringify({ data: full }) }] : { data: [article(999)] }));
+    const { reade, ctx, calls, opens } = setup((_n, args) => (args.page === 1 ? [{ type: 'text', text: JSON.stringify({ data: full }) }] : { data: [article(999)] }));
     const pages = await reade(ctx);
     expect(pages).toHaveLength(151);
     expect(calls.map(c => c.args.page)).toEqual([1, 2]);
+    // One MCP session for the whole import.
+    expect(opens).toEqual(['https://mcp.intercom.com/mcp']);
   });
 
   test('fetches the body with get_article when the list leaves it out', async () => {

@@ -2,6 +2,12 @@ import { McpError } from '../mcp.js';
 import type { ReaderClient } from '../reader.js';
 import type { KnowledgeSource } from '../sources.js';
 
+// The most documents one import keeps.
+export const IMPORT_MAX_DOCUMENTS = 500;
+
+// Readers that walk page by page stop here and keep what they have, well inside the read job's expiry.
+export const IMPORT_TIME_LIMIT_MS = 15 * 60_000;
+
 export interface ImportContext {
   source: KnowledgeSource;
   token: string | null; // null for Zendesk
@@ -38,11 +44,17 @@ export type ImportChooser = (context: Omit<ImportContext, 'source'>) => Promise<
 // The most choices a chooser lists.
 export const MAX_CHOICES = 200;
 
-// A tool's own error (callTool's "<tool> failed: ...") saying the page or space is gone or no longer shared with
-// the sign-in. The server itself answering 404 is not one: that is retried.
-// Matches "notion-fetch failed: Could not find page ... object_not_found" and "... failed: 404 Not Found";
-// rejects "notion-fetch failed: rate_limited" and "The app answered 404.".
+// A tool's own error ("<tool> failed: ..."), as opposed to the server refusing or failing the request.
+export function isToolError(error: unknown): boolean {
+  // Matches "notion-fetch failed: [...]"; rejects "The app answered 404." and "The app refused the sign-in.".
+  return error instanceof McpError && /^\S+ failed: /.test(error.message);
+}
+
+// A tool error saying the page or space is gone or no longer shared with the sign-in. The server itself answering
+// 404 is not one: that is retried.
 export function isGoneError(error: unknown): boolean {
-  if (!(error instanceof McpError) || !/^\S+ failed: /.test(error.message)) return false;
-  return /not.found|could not find|object_not_found|\b404\b|restricted_resource/i.test(error.message);
+  if (!isToolError(error)) return false;
+  // Matches "Could not find page ... object_not_found", "404 Not Found", "Forbidden", "no permission to view";
+  // rejects "rate_limited".
+  return /not.found|could not find|object_not_found|\b404\b|restricted_resource|forbidden|permission/i.test((error as Error).message);
 }

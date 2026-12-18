@@ -1,6 +1,6 @@
-import { callTool, McpError } from '../mcp.js';
+import { McpError, openSession } from '../mcp.js';
 import { PROVIDERS } from '../apps.js';
-import { isGoneError, MAX_CHOICES, SignInLostError, type ImportChoice, type ImportContext, type ImportedPage } from './types.js';
+import { IMPORT_TIME_LIMIT_MS, isGoneError, MAX_CHOICES, SignInLostError, type ImportChoice, type ImportContext, type ImportedPage } from './types.js';
 
 // Picked pages and the child pages under them; walking stops here.
 export const MAX_NOTION_PAGES = 1_000;
@@ -8,7 +8,7 @@ export const MAX_NOTION_PAGES = 1_000;
 // The sidebar sections the picker lists pages from (notion-list-pages `source`).
 const CHOOSER_SOURCES = ['private', 'shared', 'favorites'] as const;
 
-type CallTool = typeof callTool;
+type OpenSession = typeof openSession;
 
 // Assumed notion-fetch answer (Notion documents the fields in prose only): title, url, page_last_edited_at and
 // `text`, which wraps the page's Notion Markdown in <page><content>…</content></page>.
@@ -73,30 +73,40 @@ export function childPageIds(markdown: string): string[] {
   return links.map(link => idFromUrl(link[1]!)).filter((id): id is string => id !== null);
 }
 
+// The stored text: child page and database links become their titles.
+export function withoutLinks(markdown: string): string {
+  // Matches '<page url="{{https://www.notion.so/x}}">Child</page>' and '<database url="…">Tasks</database>', keeping
+  // "Child" and "Tasks"; rejects plain "Child".
+  return markdown.replace(/<(page|database)\b[^>]*>([\s\S]*?)<\/\1>/g, '$2');
+}
+
 export function parsePageList(answer: unknown): { pages: ListedPage[]; nextCursor: string | null } {
   const value = unwrap(answer) as { results?: ListedPage[]; pages?: ListedPage[]; nextCursor?: string | null; next_cursor?: string | null } | null;
   return { pages: value?.results ?? value?.pages ?? [], nextCursor: value?.nextCursor ?? value?.next_cursor ?? null };
 }
 
 function signInLost(error: unknown): unknown {
-  // callTool's "The app refused the sign-in." (a 401 or 403); not "The app answered 503.".
+  // The session's "The app refused the sign-in." (a 401 or 403); not "The app answered 503.".
   if (error instanceof McpError && /refused the sign-in/.test(error.message)) return new SignInLostError('Sign in to Notion again.');
   return error;
 }
 
-export function createNotion(call: CallTool = callTool) {
+export function createNotion(open: OpenSession = openSession, now: () => number = Date.now) {
   return async function notion(context: ImportContext): Promise<ImportedPage[]> {
     const url = PROVIDERS.notion.mcpUrl as string;
     const token = context.token ?? '';
+    const deadline = now() + IMPORT_TIME_LIMIT_MS;
     const queue = (context.source.settings.pageIds ?? []).map(normalizeId);
     const seen = new Set(queue);
     const pages: ImportedPage[] = [];
     try {
-      while (queue.length > 0 && pages.length < MAX_NOTION_PAGES) {
+      // One session for the whole walk. Past the time limit the pages read so far are kept.
+      const session = await open(url, token, context.fetch);
+      while (queue.length > 0 && pages.length < MAX_NOTION_PAGES && now() < deadline) {
         const id = queue.shift()!;
         let fetched: FetchedPage;
         try {
-          fetched = parseFetchedPage(await call(url, token, 'notion-fetch', { id }, context.fetch));
+          fetched = parseFetchedPage(await session.call('notion-fetch', { id }));
         } catch (error) {
           // A pick or child the sign-in can no longer see is skipped.
           if (isGoneError(error)) continue;
@@ -107,7 +117,7 @@ export function createNotion(call: CallTool = callTool) {
           id,
           url: fetched.url ?? null,
           title: fetched.title ?? '',
-          body: markdown,
+          body: withoutLinks(markdown),
           updatedAt: fetched.page_last_edited_at ?? fetched.last_edited_time ?? new Date(0).toISOString(),
         });
         for (const child of childPageIds(markdown)) {
@@ -124,17 +134,18 @@ export function createNotion(call: CallTool = callTool) {
 }
 
 // Pages in the signed-in person's Notion sidebar, at most MAX_CHOICES. Databases are left out.
-export function createNotionChooser(call: CallTool = callTool) {
+export function createNotionChooser(open: OpenSession = openSession) {
   return async function notionChooser(context: Omit<ImportContext, 'source'>): Promise<ImportChoice[]> {
     const url = PROVIDERS.notion.mcpUrl as string;
     const token = context.token ?? '';
     const choices = new Map<string, ImportChoice>();
     try {
+      const session = await open(url, token, context.fetch);
       for (const source of CHOOSER_SOURCES) {
         let cursor: string | null = null;
         do {
           const args: Record<string, unknown> = { source, limit: MAX_CHOICES, ...(cursor ? { cursor } : {}) };
-          const listed = parsePageList(await call(url, token, 'notion-list-pages', args, context.fetch));
+          const listed = parsePageList(await session.call('notion-list-pages', args));
           for (const page of listed.pages) {
             if (page.type !== 'page' || choices.size >= MAX_CHOICES) continue;
             const id = page.id ? normalizeId(page.id) : idFromUrl(page.url ?? '');

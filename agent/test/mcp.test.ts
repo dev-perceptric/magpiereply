@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { callTool, listTools, McpError } from '../src/mcp.js';
+import { callTool, listTools, McpError, openSession } from '../src/mcp.js';
 
 // An MCP server over Streamable HTTP: answers initialize with a session id, accepts the initialized notice, then
 // answers each call with the given result (as server-sent events, like most hosted servers).
@@ -44,6 +44,28 @@ describe('callTool', () => {
 
     const rpcError = fakeServer(() => ({ error: { code: -32602, message: 'Unknown tool: nope' } }));
     await expect(callTool('https://mcp.example.com/mcp', 'team-key', 'nope', {}, rpcError.fetchFn)).rejects.toThrow('Unknown tool: nope');
+  });
+});
+
+describe('openSession', () => {
+  it('initializes once and reuses the session for every call', async () => {
+    const { fetchFn, calls } = fakeServer((_method, params) => ({ result: { structuredContent: { echo: params.arguments.n } } }));
+
+    const session = await openSession('https://mcp.example.com/mcp', 'team-key', fetchFn);
+    expect(await session.call('notion-fetch', { n: 1 })).toEqual({ echo: 1 });
+    expect(await session.call('notion-fetch', { n: 2 })).toEqual({ echo: 2 });
+
+    expect(calls.map(call => call.method)).toEqual(['initialize', 'notifications/initialized', 'tools/call', 'tools/call']);
+    expect(calls.slice(2).map(call => call.session)).toEqual(['session-1', 'session-1']);
+  });
+
+  it('maps errors like callTool', async () => {
+    const toolError = fakeServer(() => ({ result: { isError: true, content: [{ type: 'text', text: 'object_not_found' }] } }));
+    const session = await openSession('https://mcp.example.com/mcp', 'team-key', toolError.fetchFn);
+    await expect(session.call('notion-fetch', {})).rejects.toThrow('notion-fetch failed: [{"type":"text","text":"object_not_found"}]');
+
+    const refused = (async () => new Response(null, { status: 401 })) as unknown as typeof fetch;
+    await expect(openSession('https://mcp.example.com/mcp', 'team-key', refused)).rejects.toThrow('The app refused the sign-in.');
   });
 });
 

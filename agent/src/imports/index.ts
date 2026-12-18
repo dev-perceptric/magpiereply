@@ -1,12 +1,12 @@
 import type { ImportKind } from '../sources.js';
-import type { ImportChooser, ImportedPage, ImportReader } from './types.js';
+import { IMPORT_MAX_DOCUMENTS, type ImportChooser, type ImportedPage, type ImportReader } from './types.js';
 import { confluence, confluenceChooser } from './confluence.js';
 import { intercom } from './intercom.js';
 import { notion, notionChooser } from './notion.js';
 import { shopify } from './shopify.js';
 import { zendesk } from './zendesk.js';
 
-export const IMPORT_MAX_DOCUMENTS = 500;
+export { IMPORT_MAX_DOCUMENTS };
 
 export const IMPORT_READERS: Partial<Record<ImportKind, ImportReader>> = {
   shopify,
