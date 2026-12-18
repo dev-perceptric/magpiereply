@@ -268,6 +268,8 @@ export async function finishConnect(
     );
     return { accountId, provider: row.provider, ok: false, message };
   };
+  // Shopify's real callbacks carry an hmac and go to finishShopifyConnect; one that reaches here is unsigned.
+  if (row.provider === 'shopify') return fail("This sign-in couldn't be checked. Start again.");
   if (Date.now() - row.created_at.getTime() > SIGN_IN_MINUTES * 60_000) return fail('This sign-in expired. Start again.');
   if (query.error || !query.code) return fail(query.error === 'access_denied' ? 'The sign-in was cancelled.' : "The sign-in didn't finish.");
 
@@ -339,12 +341,28 @@ export async function accessFor(deps: AppsDeps, teamId: number, provider: Provid
     await saveTokens(deps, Number(row.id), tokens, refreshToken);
     return { token: tokens.access_token!, site: row.site };
   } catch (error) {
-    if (error instanceof AppError) {
-      await markFailed(deps, Number(row.id), signInLost);
-      return null;
-    }
-    throw error;
+    if (!(error instanceof AppError)) throw error;
+    // Two jobs can refresh at once. Shopify rotates the refresh token, so the slower one is refused; if the row
+    // changed since it was read, the other refresh won and its key is good.
+    const winner = await refreshedMeanwhile(deps, row);
+    if (winner) return { token: winner, site: row.site };
+    await markFailed(deps, Number(row.id), signInLost);
+    return null;
   }
+}
+
+async function refreshedMeanwhile(
+  deps: AppsDeps,
+  before: { id: string; refresh_token_enc: string | null; expires_at: Date | null },
+): Promise<string | null> {
+  const found = await deps.db.query<{ access_token_enc: string; refresh_token_enc: string | null; expires_at: Date | null }>(
+    "select access_token_enc, refresh_token_enc, expires_at from agent.connections where id = $1 and status = 'connected'",
+    [before.id],
+  );
+  const now = found.rows[0];
+  if (!now) return null;
+  const changed = now.refresh_token_enc !== before.refresh_token_enc || now.expires_at?.getTime() !== before.expires_at?.getTime();
+  return changed ? decrypt(now.access_token_enc, deps.encryptionKey) : null;
 }
 
 async function refreshMcp(deps: AppsDeps, provider: Provider, refreshToken: string): Promise<TokenAnswer> {

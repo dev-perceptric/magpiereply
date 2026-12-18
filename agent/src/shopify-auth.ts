@@ -65,14 +65,13 @@ export async function startShopifyConnect(deps: AppsDeps, teamId: number, input:
 }
 
 // Shopify's callback signature: HMAC-SHA256, keyed by the app's secret, of every other parameter sorted by name and
-// joined as key=value&key=value.
+// form-encoded, the way Shopify's own libraries build it.
 function validHmac(query: Record<string, string>, secret: string): boolean {
   if (!query.hmac) return false;
-  const message = Object.keys(query)
-    .filter(key => key !== 'hmac' && key !== 'signature')
-    .sort()
-    .map(key => `${key}=${query[key]}`)
-    .join('&');
+  const signedPairs = Object.entries(query)
+    .filter(([key]) => key !== 'hmac' && key !== 'signature')
+    .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0));
+  const message = new URLSearchParams(signedPairs).toString();
   const expected = Buffer.from(createHmac('sha256', secret).update(message).digest('hex'));
   const given = Buffer.from(query.hmac);
   return given.length === expected.length && timingSafeEqual(given, expected);

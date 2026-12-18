@@ -52,12 +52,10 @@ const deps = (fetchFn: typeof fetch, env: Record<string, string> = ENV): AppsDep
   fetch: fetchFn,
 });
 
-// Shopify signs the callback: HMAC-SHA256 of the other parameters, sorted, as key=value joined by &.
+// Shopify signs the callback: HMAC-SHA256 of the other parameters, sorted by name and form-encoded, as its own
+// libraries build it.
 function signed(params: Record<string, string>, secret = SECRET): Record<string, string> {
-  const message = Object.keys(params)
-    .sort()
-    .map(key => `${key}=${params[key]}`)
-    .join('&');
+  const message = new URLSearchParams(Object.entries(params).sort(([a], [b]) => a.localeCompare(b))).toString();
   return { ...params, hmac: createHmac('sha256', secret).update(message).digest('hex') };
 }
 
@@ -68,6 +66,24 @@ async function startFor(teamId: number, fetchFn: typeof fetch) {
 
 const callback = (state: string, extra: Record<string, string> = {}) =>
   signed({ code: 'code-1', host: 'YWNtZQ', shop: 'acme.myshopify.com', state, timestamp: String(Math.floor(Date.now() / 1000)), ...extra });
+
+const http = (fetchFn: typeof fetch) =>
+  createHttpApp({
+    db,
+    encryptionKey: ENCRYPTION_KEY,
+    enqueueTurn: async () => true,
+    healthCheck: async () => undefined,
+    apps: { publicUrl: 'https://agent.example.com', env: ENV, fetch: fetchFn, publicAppUrl: 'https://app.example.com' },
+    internal: {
+      internalApiKey: KEY,
+      publicUrl: 'https://agent.example.com',
+      enqueueRead: async () => undefined,
+      enqueueSync: async () => undefined,
+      enqueueReplay: async () => undefined,
+      enqueueQuestions: async () => undefined,
+      apps: { publicUrl: 'https://agent.example.com', env: ENV, fetch: fetchFn },
+    },
+  });
 
 beforeEach(async () => {
   db ??= await freshDb();
@@ -133,6 +149,27 @@ describe('signing in to a store', () => {
     expect(calls).toHaveLength(0);
     const row = (await db.query('select status, access_token_enc from agent.connections')).rows[0];
     expect(row).toEqual({ status: 'failed', access_token_enc: null });
+  });
+
+  it('a callback whose values need encoding is accepted', async () => {
+    const { teamId } = await createTestTeam(db);
+    const { fetchFn } = fakeShopify();
+    const state = await startFor(teamId, fetchFn);
+
+    const outcome = await finishShopifyConnect(deps(fetchFn), callback(state, { host: 'YWNt ZQ+x==' }));
+
+    expect(outcome.ok).toBe(true);
+  });
+
+  it('a Shopify sign-in that comes back without an hmac is refused', async () => {
+    const { teamId } = await createTestTeam(db, { accountId: ACCOUNT_ID });
+    const { fetchFn } = fakeShopify();
+    const state = await startFor(teamId, fetchFn);
+
+    const response = await http(fetchFn).request(`/connect/callback?code=code-1&state=${state}`);
+
+    const back = new URL(response.headers.get('location')!);
+    expect(Object.fromEntries(back.searchParams)).toEqual({ app: 'shopify', result: 'failed', message: "This sign-in couldn't be checked. Start again." });
   });
 
   it('a callback for another store is refused', async () => {
@@ -223,6 +260,23 @@ describe('keys for a connected store', () => {
     expect((await db.query('select status, error from agent.connections')).rows[0]).toEqual({ status: 'failed', error: 'Sign in to Shopify again.' });
   });
 
+  it('a refresh that lost a race to another refresh uses the winner\'s key', async () => {
+    const { teamId } = await createTestTeam(db);
+    await connectedStore(teamId, A_SECOND_AGO());
+    // Another job refreshes first: Shopify rotated the refresh token, so this one's refresh is refused.
+    const fetchFn = (async () => {
+      await db.query('update agent.connections set access_token_enc = $1, refresh_token_enc = $2, expires_at = $3', [
+        encrypt('winner-key', ENCRYPTION_KEY),
+        encrypt('refresh-2', ENCRYPTION_KEY),
+        new Date(Date.now() + HOUR_MS),
+      ]);
+      return new Response(JSON.stringify({ error: 'invalid_grant' }), { status: 400 });
+    }) as typeof fetch;
+
+    expect(await accessFor(deps(fetchFn), teamId, 'shopify')).toEqual({ token: 'winner-key', site: 'acme.myshopify.com' });
+    expect((await db.query('select status, error from agent.connections')).rows[0]).toEqual({ status: 'connected', error: null });
+  });
+
   it('Shopify being down leaves the connection alone so the job retries', async () => {
     const { teamId } = await createTestTeam(db);
     await connectedStore(teamId, A_SECOND_AGO());
@@ -244,23 +298,6 @@ describe('keys for a connected store', () => {
 });
 
 describe('routes', () => {
-  const http = (fetchFn: typeof fetch) =>
-    createHttpApp({
-      db,
-      encryptionKey: ENCRYPTION_KEY,
-      enqueueTurn: async () => true,
-      healthCheck: async () => undefined,
-      apps: { publicUrl: 'https://agent.example.com', env: ENV, fetch: fetchFn, publicAppUrl: 'https://app.example.com' },
-      internal: {
-        internalApiKey: KEY,
-        publicUrl: 'https://agent.example.com',
-        enqueueRead: async () => undefined,
-        enqueueSync: async () => undefined,
-        enqueueReplay: async () => undefined,
-        enqueueQuestions: async () => undefined,
-        apps: { publicUrl: 'https://agent.example.com', env: ENV, fetch: fetchFn },
-      },
-    });
   const post = (body: unknown) => ({
     method: 'POST',
     headers: { authorization: `Bearer ${KEY}`, 'content-type': 'application/json' },
