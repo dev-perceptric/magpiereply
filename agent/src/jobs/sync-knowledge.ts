@@ -70,10 +70,12 @@ export async function syncTeam(deps: SyncDeps, team: ActiveTeam): Promise<{ team
   return { teamId: team.id, articles: articles.length, changed: true };
 }
 
-// Snippets are named by their source, since each has exactly one document.
+// Snippets are named by their source, since each has exactly one document. Imports are named by their kind.
 function documentId(document: KnowledgeDocument): string {
   if (document.kind === 'snippet') return `snippet-${document.sourceId}`;
-  return `${document.kind === 'website' ? 'web' : 'file'}-${document.id}`;
+  if (document.kind === 'website') return `web-${document.id}`;
+  if (document.kind === 'file') return `file-${document.id}`;
+  return `${document.kind}-${document.id}`;
 }
 
 export function articleUrl(publicAppUrl: string, portalSlug: string, articleSlug: string): string {

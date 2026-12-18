@@ -3,7 +3,7 @@ import type { AppArticle, AppClient, AppPortal } from '../src/chatwoot.js';
 import type { BrainArticle, BrainClient } from '../src/brain.js';
 import type { Db } from '../src/db.js';
 import { articleUrl, syncKnowledge } from '../src/jobs/sync-knowledge.js';
-import { addFile, addWebsite, saveRead } from '../src/sources.js';
+import { addFile, addImport, addWebsite, listDocuments, saveRead } from '../src/sources.js';
 import { createTestTeam, ENCRYPTION_KEY, freshDb } from './helpers.js';
 
 let db: Db;
@@ -128,5 +128,21 @@ describe('syncKnowledge with websites and files', () => {
       ['file-N', 'Caring for linen', null],
     ]);
     expect(other.teamId).not.toBe(teamId);
+  });
+});
+
+describe('syncKnowledge with imports', () => {
+  it('sync sends imported pages with kind-prefixed ids and their links', async () => {
+    const { teamId } = await createTestTeam(db);
+    const source = (await addImport(db, teamId, 'shopify', {}))!;
+    await saveRead(db, source.id, [{ url: 'https://shop.example.com/products/blue-mug', title: 'Blue mug', body: 'A blue mug that holds 350 ml.' }]);
+    const [document] = await listDocuments(db, teamId);
+    const { brain, sent } = fakeBrain();
+
+    await syncKnowledge({ db, encryptionKey: ENCRYPTION_KEY, appClientFor: () => fakeApp([], {}), brain, publicAppUrl: 'https://app.example.com' }, teamId);
+
+    expect(sent[0]!.articles).toEqual([
+      { id: `shopify-${document!.id}`, title: 'Blue mug', body: 'A blue mug that holds 350 ml.', url: 'https://shop.example.com/products/blue-mug' },
+    ]);
   });
 });

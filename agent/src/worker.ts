@@ -85,7 +85,16 @@ if (config.READER_URL && config.READER_API_KEY) {
   await boss.work<ReadJob>(READ_QUEUE, { localConcurrency: 1 }, async jobs => {
     for (const job of jobs) {
       const finalTry = job.retryCount >= READ_RETRY_LIMIT;
-      await readSource({ db, reader, syncTeam: teamId => enqueueSync(boss, { teamId }) }, job.data.sourceId, finalTry);
+      await readSource(
+        {
+          db,
+          reader,
+          syncTeam: teamId => enqueueSync(boss, { teamId }),
+          apps: { db, encryptionKey: config.ENCRYPTION_KEY, publicUrl: config.PUBLIC_URL, env: process.env },
+        },
+        job.data.sourceId,
+        finalTry,
+      );
     }
   });
   await boss.work(REFRESH_QUEUE, async () => {
@@ -95,7 +104,7 @@ if (config.READER_URL && config.READER_API_KEY) {
 }
 
 console.log(
-  `[worker] waiting for turns${brain ? ', drafting with the brain, syncing help centers' : ''}${config.READER_URL ? ', reading websites and files' : ''}`,
+  `[worker] waiting for turns${brain ? ', drafting with the brain, syncing help centers' : ''}${config.READER_URL ? ', reading websites, files and imports' : ''}`,
 );
 
 async function shutdown(): Promise<void> {

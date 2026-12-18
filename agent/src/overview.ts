@@ -1,3 +1,4 @@
+import { isProvider, PROVIDERS } from './apps.js';
 import type { Db } from './db.js';
 import { unpublishedSections } from './train/sections.js';
 import { listEvalRuns } from './jobs/replay.js';
@@ -58,8 +59,9 @@ async function needs(db: Db, teamId: number): Promise<Need[]> {
     [teamId],
   );
   for (const app of apps.rows) {
-    const name = app.provider.charAt(0).toUpperCase() + app.provider.slice(1);
-    found.push({ kind: 'app_failed', title: `${name} stopped working`, detail: app.error ?? 'Connect it again.', link: 'knowledge' });
+    // Import-only apps aren't on the Data page; a lost import sign-in shows on its import instead.
+    if (!isProvider(app.provider) || !PROVIDERS[app.provider].usedFor.includes('lookups')) continue;
+    found.push({ kind: 'app_failed', title: `${PROVIDERS[app.provider].name} stopped working`, detail: app.error ?? 'Connect it again.', link: 'knowledge' });
   }
   const [latest] = await listEvalRuns(db, teamId);
   if (latest?.status === 'done' && latest.cases > 0 && latest.passed / latest.cases < AUTO_MIN_PASS_RATE) {

@@ -42,6 +42,17 @@ describe('the overview', () => {
     });
   });
 
+  it('overview lists failed lookup apps but not import-only apps', async () => {
+    await db.query(
+      `insert into agent.connections (team_id, provider, status, error, access_token_enc)
+       values (1, 'notion', 'failed', 'The sign-in expired. Connect again.', 'x'), (1, 'stripe', 'failed', 'The sign-in expired. Connect again.', 'x')`,
+    );
+    const body = await overview();
+    expect(body.needs.filter(need => need.kind === 'app_failed')).toEqual([
+      { kind: 'app_failed', title: 'Stripe stopped working', detail: 'The sign-in expired. Connect again.', link: 'knowledge' },
+    ]);
+  });
+
   it('overview lists unpublished Train changes', async () => {
     const teamId = (await db.query('select id from agent.teams')).rows[0].id as number;
     await saveSection(db, teamId, 'basics', { name: 'Pip', tone: 'warm', length: 'standard' }, null);
