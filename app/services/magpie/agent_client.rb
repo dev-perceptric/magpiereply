@@ -108,11 +108,11 @@ class Magpie::AgentClient
   # settings holds the Notion pageIds or Confluence spaceKeys to read.
   def add_import(account_id, kind, url: nil, settings: {})
     body = { kind: kind, url: url, settings: settings.presence }.compact
-    request(:post, "/internal/accounts/#{account_id}/sources", body, timeout: IMPORT_TIMEOUT_SECONDS)['source']
+    request(:post, "/internal/accounts/#{account_id}/sources", body, timeout: import_timeout)['source']
   end
 
   def import_choices(account_id, kind)
-    request(:get, "/internal/accounts/#{account_id}/imports/#{ERB::Util.url_encode(kind)}/choices", timeout: IMPORT_TIMEOUT_SECONDS)['choices']
+    request(:get, "/internal/accounts/#{account_id}/imports/#{ERB::Util.url_encode(kind)}/choices", timeout: import_timeout)['choices']
   end
 
   def set_import_settings(account_id, source_id, settings)
@@ -141,6 +141,12 @@ class Magpie::AgentClient
   end
 
   private
+
+  # rack-timeout ends every web request after RACK_TIMEOUT_SERVICE_TIMEOUT (15 s unless set) in production.
+  # Give up one second before it, so the person gets the handled message instead of an error page.
+  def import_timeout
+    [IMPORT_TIMEOUT_SECONDS, ENV.fetch('RACK_TIMEOUT_SERVICE_TIMEOUT', 15).to_i - 1].min
+  end
 
   def address(path)
     "#{ENV.fetch('MAGPIE_AGENT_URL').chomp('/')}#{path}"

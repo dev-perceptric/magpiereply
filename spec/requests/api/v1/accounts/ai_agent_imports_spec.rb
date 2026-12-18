@@ -101,18 +101,34 @@ RSpec.describe 'Settings: AI agent content imports', type: :request do
     expect(response.parsed_body['error']).to eq(I18n.t('magpie.ai_agent.unreachable'))
   end
 
-  it 'gives listing and starting an import 45 seconds' do
-    stub_request(:get, "#{agent_account_url}/imports/notion/choices").to_return(status: 200, body: { choices: [] }.to_json, headers: json)
-    stub_request(:post, "#{agent_account_url}/sources").to_return(status: 201, body: { source: zendesk }.to_json, headers: json)
-    allow(HTTParty).to receive(:get).and_call_original
-    allow(HTTParty).to receive(:post).and_call_original
-    with_modified_env(**env) do
-      get "#{path}/imports/notion/choices", headers: admin.create_new_auth_token, as: :json
-      post "#{path}/sources", params: { kind: 'zendesk', url: 'https://help.example.com' }, headers: admin.create_new_auth_token, as: :json
+  context 'with the time listing and starting an import get' do
+    before do
+      stub_request(:get, "#{agent_account_url}/imports/notion/choices").to_return(status: 200, body: { choices: [] }.to_json, headers: json)
+      stub_request(:post, "#{agent_account_url}/sources").to_return(status: 201, body: { source: zendesk }.to_json, headers: json)
+      allow(HTTParty).to receive(:get).and_call_original
+      allow(HTTParty).to receive(:post).and_call_original
     end
 
-    expect(HTTParty).to have_received(:get).with("#{agent_account_url}/imports/notion/choices", hash_including(timeout: 45))
-    expect(HTTParty).to have_received(:post).with("#{agent_account_url}/sources", hash_including(timeout: 45))
+    def list_and_start(extra_env = {})
+      with_modified_env(**env, **extra_env) do
+        get "#{path}/imports/notion/choices", headers: admin.create_new_auth_token, as: :json
+        post "#{path}/sources", params: { kind: 'zendesk', url: 'https://help.example.com' }, headers: admin.create_new_auth_token, as: :json
+      end
+    end
+
+    it 'gives up one second before the web server would end the request' do
+      list_and_start
+
+      expect(HTTParty).to have_received(:get).with("#{agent_account_url}/imports/notion/choices", hash_including(timeout: 14))
+      expect(HTTParty).to have_received(:post).with("#{agent_account_url}/sources", hash_including(timeout: 14))
+    end
+
+    it 'waits up to 45 seconds when the web server allows longer' do
+      list_and_start(RACK_TIMEOUT_SERVICE_TIMEOUT: '50')
+
+      expect(HTTParty).to have_received(:get).with("#{agent_account_url}/imports/notion/choices", hash_including(timeout: 45))
+      expect(HTTParty).to have_received(:post).with("#{agent_account_url}/sources", hash_including(timeout: 45))
+    end
   end
 
   it 'escapes the kind it asks the agent about' do
