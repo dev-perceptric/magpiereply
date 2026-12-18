@@ -6,10 +6,23 @@ export const MAX_WEBSITES = 5;
 export const MAX_FILES = 50;
 export const MAX_FILE_BYTES = 20 * 1024 * 1024;
 
+export const IMPORT_KINDS = ['shopify', 'zendesk', 'intercom', 'notion', 'confluence'] as const;
+export type ImportKind = (typeof IMPORT_KINDS)[number];
+
+export function isImportKind(value: string): value is ImportKind {
+  return (IMPORT_KINDS as readonly string[]).includes(value);
+}
+
+// What the team picked to import: Notion pages, Confluence spaces.
+export interface ImportSettings {
+  pageIds?: string[];
+  spaceKeys?: string[];
+}
+
 export interface KnowledgeSource {
   id: number;
   teamId: number;
-  kind: 'website' | 'file' | 'snippet';
+  kind: 'website' | 'file' | 'snippet' | ImportKind;
   url: string | null;
   fileName: string | null;
   title: string | null;
@@ -17,6 +30,8 @@ export interface KnowledgeSource {
   status: 'reading' | 'ready' | 'failed';
   error: string | null;
   pages: number;
+  found: number | null;
+  settings: ImportSettings;
   readAt: string | null;
 }
 
@@ -31,10 +46,12 @@ export interface SourceRow {
   status: KnowledgeSource['status'];
   error: string | null;
   pages: number;
+  found: number | null;
+  settings: ImportSettings;
   read_at: Date | null;
 }
 
-export const SOURCE_COLUMNS = 'id, team_id, kind, url, file_name, title, use_for_magpie, status, error, pages, read_at';
+export const SOURCE_COLUMNS = 'id, team_id, kind, url, file_name, title, use_for_magpie, status, error, pages, found, settings, read_at';
 
 export function toSource(row: SourceRow): KnowledgeSource {
   return {
@@ -48,6 +65,8 @@ export function toSource(row: SourceRow): KnowledgeSource {
     status: row.status,
     error: row.error,
     pages: row.pages,
+    found: row.found,
+    settings: row.settings,
     readAt: row.read_at ? row.read_at.toISOString() : null,
   };
 }
@@ -76,6 +95,33 @@ export async function addWebsite(db: Db, teamId: number, url: string): Promise<K
     `insert into agent.knowledge_sources (team_id, kind, url) values ($1, 'website', $2)
      on conflict (team_id, url) where kind = 'website' do nothing returning ${SOURCE_COLUMNS}`,
     [teamId, url],
+  );
+  return result.rows[0] ? toSource(result.rows[0]) : null;
+}
+
+// Returns null when the team already has this kind of import.
+export async function addImport(
+  db: Db,
+  teamId: number,
+  kind: ImportKind,
+  fields: { url?: string; settings?: ImportSettings },
+): Promise<KnowledgeSource | null> {
+  const result = await db.query<SourceRow>(
+    `insert into agent.knowledge_sources (team_id, kind, url, settings) values ($1, $2, $3, $4)
+     on conflict (team_id, kind) where kind in ('shopify', 'zendesk', 'intercom', 'notion', 'confluence') do nothing
+     returning ${SOURCE_COLUMNS}`,
+    [teamId, kind, fields.url ?? null, JSON.stringify(fields.settings ?? {})],
+  );
+  return result.rows[0] ? toSource(result.rows[0]) : null;
+}
+
+// Returns null when the source isn't this team's import.
+export async function setImportSettings(db: Db, teamId: number, sourceId: number, settings: ImportSettings): Promise<KnowledgeSource | null> {
+  const result = await db.query<SourceRow>(
+    `update agent.knowledge_sources set settings = $3, updated_at = now()
+     where id = $2 and team_id = $1 and kind in ('shopify', 'zendesk', 'intercom', 'notion', 'confluence')
+     returning ${SOURCE_COLUMNS}`,
+    [teamId, sourceId, JSON.stringify(settings)],
   );
   return result.rows[0] ? toSource(result.rows[0]) : null;
 }
@@ -118,8 +164,9 @@ export interface ReadPage {
   body: string;
 }
 
-// Swaps in what the reader found. A file's bytes are dropped once it has been read.
-export async function saveRead(db: Db, sourceId: number, pages: ReadPage[]): Promise<void> {
+// Swaps in what the reader found. `found` is how many pages the source had, when more than were kept.
+// A file's bytes are dropped once it has been read.
+export async function saveRead(db: Db, sourceId: number, pages: ReadPage[], found: number = pages.length): Promise<void> {
   const client = await db.connect();
   try {
     await client.query('begin');
@@ -133,8 +180,8 @@ export async function saveRead(db: Db, sourceId: number, pages: ReadPage[]): Pro
       ]);
     }
     await client.query(
-      "update agent.knowledge_sources set status = 'ready', error = null, pages = $2, read_at = now(), file_data = null where id = $1",
-      [sourceId, pages.length],
+      "update agent.knowledge_sources set status = 'ready', error = null, pages = $2, found = $3, read_at = now(), file_data = null where id = $1",
+      [sourceId, pages.length, found],
     );
     await client.query('commit');
   } catch (error) {
@@ -169,11 +216,11 @@ export async function listDocuments(db: Db, teamId: number): Promise<KnowledgeDo
   return result.rows.map(row => ({ id: Number(row.id), sourceId: Number(row.source_id), kind: row.kind, url: row.url, title: row.title, body: row.body }));
 }
 
-// Websites last read more than a day ago, for teams the agent works for.
-export async function websitesDueForRead(db: Db): Promise<Array<{ id: number; teamId: number }>> {
+// Websites and imports last read more than a day ago, for teams the agent works for.
+export async function sourcesDueForRead(db: Db): Promise<Array<{ id: number; teamId: number }>> {
   const result = await db.query<{ id: string; team_id: string }>(
     `select s.id, s.team_id from agent.knowledge_sources s join agent.teams t on t.id = s.team_id
-     where s.kind = 'website' and t.mode <> 'off'
+     where s.kind in ('website', 'shopify', 'zendesk', 'intercom', 'notion', 'confluence') and t.mode <> 'off'
        and (s.read_at is null or s.read_at < now() - interval '20 hours')
      order by s.id`,
   );

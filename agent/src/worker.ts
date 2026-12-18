@@ -8,7 +8,7 @@ import { runQuestions } from './jobs/questions.js';
 import { runReplay } from './jobs/replay.js';
 import { syncKnowledge } from './jobs/sync-knowledge.js';
 import { handleTurn } from './jobs/turn.js';
-import { websitesDueForRead } from './sources.js';
+import { sourcesDueForRead } from './sources.js';
 import {
   enqueueRead,
   enqueueSync,
@@ -89,7 +89,7 @@ if (config.READER_URL && config.READER_API_KEY) {
     }
   });
   await boss.work(REFRESH_QUEUE, async () => {
-    for (const website of await websitesDueForRead(db)) await enqueueRead(boss, { sourceId: website.id });
+    for (const source of await sourcesDueForRead(db)) await enqueueRead(boss, { sourceId: source.id });
   });
   await boss.schedule(REFRESH_QUEUE, REFRESH_SCHEDULE);
 }
