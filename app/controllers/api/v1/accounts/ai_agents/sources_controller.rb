@@ -1,4 +1,5 @@
-# Settings → AI agent → Knowledge: the websites and files Magpie AI reads, next to the help center. Administrators only.
+# AI agent → Content: the websites, files and imports (Shopify, Zendesk, Intercom, Notion, Confluence) Magpie AI reads,
+# next to the help center. Administrators only.
 class Api::V1::Accounts::AiAgents::SourcesController < Api::V1::Accounts::AiAgents::BaseController
   def index
     content = client.content(Current.account.id)
@@ -41,9 +42,12 @@ class Api::V1::Accounts::AiAgents::SourcesController < Api::V1::Accounts::AiAgen
     client.add_import(Current.account.id, params[:kind], url: params[:url], settings: import_settings)
   end
 
-  # The agent names the picks pageIds and spaceKeys.
+  # The agent names the picks pageIds and spaceKeys. Settings that aren't an object are refused (422).
   def import_settings
-    picks = params.fetch(:settings, {}).permit(page_ids: [], space_keys: [])
+    settings = params.fetch(:settings, {})
+    raise Magpie::AgentClient::Rejected, I18n.t('magpie.ai_agent.import_settings_invalid') unless settings.is_a?(ActionController::Parameters)
+
+    picks = settings.permit(page_ids: [], space_keys: [])
     { pageIds: picks[:page_ids], spaceKeys: picks[:space_keys] }.compact
   end
 end

@@ -14,10 +14,13 @@ class Magpie::AgentClient
     end
   end
 
-  # Statuses where the agent's own sentence reaches the person: someone else saved first, too many try-outs, a check that can't run now.
-  SPOKEN_STATUSES = { 409 => :conflict, 429 => :too_many_requests, 503 => :service_unavailable }.freeze
+  # Statuses where the agent's own sentence reaches the person: someone else saved first, too many try-outs,
+  # another service didn't answer it ("Couldn't load your Notion list."), a check that can't run now.
+  SPOKEN_STATUSES = { 409 => :conflict, 429 => :too_many_requests, 502 => :bad_gateway, 503 => :service_unavailable }.freeze
 
   TIMEOUT_SECONDS = 10
+  # Listing or starting an import makes several round trips to the other service, a token refresh included.
+  IMPORT_TIMEOUT_SECONDS = 45
   UPLOAD_TIMEOUT_SECONDS = 60
 
   def self.configured?
@@ -105,11 +108,11 @@ class Magpie::AgentClient
   # settings holds the Notion pageIds or Confluence spaceKeys to read.
   def add_import(account_id, kind, url: nil, settings: {})
     body = { kind: kind, url: url, settings: settings.presence }.compact
-    request(:post, "/internal/accounts/#{account_id}/sources", body)['source']
+    request(:post, "/internal/accounts/#{account_id}/sources", body, timeout: IMPORT_TIMEOUT_SECONDS)['source']
   end
 
   def import_choices(account_id, kind)
-    request(:get, "/internal/accounts/#{account_id}/imports/#{kind}/choices")['choices']
+    request(:get, "/internal/accounts/#{account_id}/imports/#{ERB::Util.url_encode(kind)}/choices", timeout: IMPORT_TIMEOUT_SECONDS)['choices']
   end
 
   def set_import_settings(account_id, source_id, settings)
@@ -166,13 +169,13 @@ class Magpie::AgentClient
   end
 
   # keep_not_found: a 404 carries a sentence the person should read, not "that source is gone".
-  def request(method, path, body = nil, keep_not_found: false)
+  def request(method, path, body = nil, keep_not_found: false, timeout: TIMEOUT_SECONDS)
     response = HTTParty.public_send(
       method,
       address(path),
       headers: { 'Authorization' => authorization, 'Content-Type' => 'application/json' },
       body: body&.to_json,
-      timeout: TIMEOUT_SECONDS
+      timeout: timeout
     )
     raise Rejected.new(response.parsed_response['error'], :not_found) if keep_not_found && response.code == 404 && error_text?(response)
 

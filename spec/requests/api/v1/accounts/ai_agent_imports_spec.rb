@@ -80,6 +80,59 @@ RSpec.describe 'Settings: AI agent content imports', type: :request do
     expect(response.parsed_body['error']).to eq('Sign in to Notion first.')
   end
 
+  it "passes on the agent's sentence when the other service didn't answer it" do
+    stub_request(:get, "#{agent_account_url}/imports/notion/choices")
+      .to_return(status: 502, body: { error: "Couldn't load your Notion list. Try again later." }.to_json, headers: json)
+    with_modified_env(**env) do
+      get "#{path}/imports/notion/choices", headers: admin.create_new_auth_token, as: :json
+    end
+
+    expect(response).to have_http_status(:bad_gateway)
+    expect(response.parsed_body['error']).to eq("Couldn't load your Notion list. Try again later.")
+  end
+
+  it 'says Magpie AI is unreachable when the agent does not answer' do
+    stub_request(:get, "#{agent_account_url}/imports/notion/choices").to_timeout
+    with_modified_env(**env) do
+      get "#{path}/imports/notion/choices", headers: admin.create_new_auth_token, as: :json
+    end
+
+    expect(response).to have_http_status(:bad_gateway)
+    expect(response.parsed_body['error']).to eq(I18n.t('magpie.ai_agent.unreachable'))
+  end
+
+  it 'gives listing and starting an import 45 seconds' do
+    stub_request(:get, "#{agent_account_url}/imports/notion/choices").to_return(status: 200, body: { choices: [] }.to_json, headers: json)
+    stub_request(:post, "#{agent_account_url}/sources").to_return(status: 201, body: { source: zendesk }.to_json, headers: json)
+    allow(HTTParty).to receive(:get).and_call_original
+    allow(HTTParty).to receive(:post).and_call_original
+    with_modified_env(**env) do
+      get "#{path}/imports/notion/choices", headers: admin.create_new_auth_token, as: :json
+      post "#{path}/sources", params: { kind: 'zendesk', url: 'https://help.example.com' }, headers: admin.create_new_auth_token, as: :json
+    end
+
+    expect(HTTParty).to have_received(:get).with("#{agent_account_url}/imports/notion/choices", hash_including(timeout: 45))
+    expect(HTTParty).to have_received(:post).with("#{agent_account_url}/sources", hash_including(timeout: 45))
+  end
+
+  it 'escapes the kind it asks the agent about' do
+    listed = stub_request(:get, "#{agent_account_url}/imports/no%20tion/choices").to_return(status: 404, body: '', headers: json)
+    with_modified_env(**env) do
+      get "#{path}/imports/no%20tion/choices", headers: admin.create_new_auth_token, as: :json
+    end
+
+    expect(listed).to have_been_requested.once
+  end
+
+  it 'refuses picks that are not an object' do
+    with_modified_env(**env) do
+      patch "#{path}/sources/7/settings", params: { settings: 'p1' }, headers: admin.create_new_auth_token, as: :json
+    end
+
+    expect(response).to have_http_status(:unprocessable_entity)
+    expect(response.parsed_body['error']).to eq(I18n.t('magpie.ai_agent.import_settings_invalid'))
+  end
+
   it 'saves the picks of a Confluence import' do
     confluence = zendesk.merge(id: 7, kind: 'confluence', status: 'reading')
     saved = stub_request(:patch, "#{agent_account_url}/sources/7/settings")
@@ -108,9 +161,13 @@ RSpec.describe 'Settings: AI agent content imports', type: :request do
   it 'is for administrators only' do
     with_modified_env(**env) do
       get "#{path}/imports/notion/choices", headers: agent.create_new_auth_token, as: :json
-      patch "#{path}/sources/7/settings", params: { settings: { page_ids: ['p1'] } }, headers: agent.create_new_auth_token, as: :json
-    end
+      expect(response).to have_http_status(:unauthorized)
 
-    expect(response).to have_http_status(:unauthorized)
+      patch "#{path}/sources/7/settings", params: { settings: { page_ids: ['p1'] } }, headers: agent.create_new_auth_token, as: :json
+      expect(response).to have_http_status(:unauthorized)
+
+      post "#{path}/sources", params: { kind: 'zendesk', url: 'https://help.example.com' }, headers: agent.create_new_auth_token, as: :json
+      expect(response).to have_http_status(:unauthorized)
+    end
   end
 end

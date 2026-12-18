@@ -48,6 +48,7 @@ en:
       source_missing: 'That website or file was already removed.'
       contact_missing: "We couldn't find that contact."
       question_missing: 'That question was already deleted.'
+      import_settings_invalid: 'Send the pages or spaces to import as a list.'
     verification_email:
       subject: 'Your %{account} verification code'
       body: "Your verification code is %{code}.\n\nType it in your chat with %{account} to continue. It expires in 10 minutes. If you didn't ask for it, you can ignore this email."

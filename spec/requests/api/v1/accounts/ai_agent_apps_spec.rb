@@ -31,6 +31,29 @@ RSpec.describe 'Settings: AI agent apps', type: :request do
     expect(response.parsed_body).to eq('authorize_url' => 'https://mcp.linear.app/authorize?state=s')
   end
 
+  it 'starts the sign-in of an import-only app such as Notion' do
+    connect = stub_request(:post, "#{internal}/notion/connect")
+              .to_return(status: 200, headers: json, body: { authorize_url: 'https://mcp.notion.com/authorize?state=s' }.to_json)
+    as(admin, :post, "#{base}/notion/connect")
+
+    expect(response).to have_http_status(:ok)
+    expect(connect).to have_been_requested.once
+    expect(response.parsed_body).to eq('authorize_url' => 'https://mcp.notion.com/authorize?state=s')
+  end
+
+  it 'starts and removes the sign-in of Intercom and Atlassian' do
+    %w[intercom atlassian].each do |provider|
+      stub_request(:post, "#{internal}/#{provider}/connect")
+        .to_return(status: 200, headers: json, body: { authorize_url: "https://#{provider}.example/authorize" }.to_json)
+      removed = stub_request(:delete, "#{internal}/#{provider}").to_return(status: 200, headers: json, body: { status: 'disconnected' }.to_json)
+
+      as(admin, :post, "#{base}/#{provider}/connect")
+      expect(response.parsed_body).to eq('authorize_url' => "https://#{provider}.example/authorize")
+      as(admin, :delete, "#{base}/#{provider}")
+      expect(removed).to have_been_requested.once
+    end
+  end
+
   it 'passes the store address on when connecting Shopify' do
     connect = stub_request(:post, "#{internal}/shopify/connect")
               .with(body: { shop: 'acme.myshopify.com' }.to_json)
