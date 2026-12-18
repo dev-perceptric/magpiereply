@@ -47,7 +47,7 @@ Sign-ins reuse the existing OAuth flow, token storage and refresh in `agent/src/
 - Daily update: the same schedule as websites (`websitesDueForRead`, read again after 20 hours) for teams whose agent is on.
 - A lost sign-in (revoked or expired, refresh fails) marks the row failed with "Sign in to Notion again" and a button to reconnect. Pages already read stay in use until the team turns the row off or deletes it.
 - Deleting the row deletes its documents. Disconnecting Shopify on the Data page does not delete the Shopify import; its next update fails with the reconnect message.
-- Document ids sent to the brain stay stable across updates (`shopify-<product id>`, `zendesk-<article id>` and so on), so the brain only embeds new or edited text.
+- The brain keeps a vector for any text it has seen before (`brain/magpie_brain/knowledge.py`), so a daily update only pays Voyage for new or edited text. Document ids follow the existing pattern with the kind as prefix (`shopify-<document id>`).
 - Answers link to the source page (product page, article URL), as answers already link to websites.
 
 ## Cost
