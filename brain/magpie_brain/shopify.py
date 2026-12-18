@@ -113,12 +113,16 @@ class GatewayShopify:
                 )
         except httpx.HTTPError as error:
             raise ShopifyError(f"Shopify didn't answer: {error.__class__.__name__}") from error
-        if response.status_code >= 400:
+        if response.status_code != 200:
             raise ShopifyError(f"Shopify answered HTTP {response.status_code}")
-        payload = response.json()
-        if payload.get("errors"):
-            codes = {str((error.get("extensions") or {}).get("code") or error.get("message")) for error in payload["errors"]}
-            raise ShopifyError(f"Shopify answered with errors: {', '.join(sorted(codes))}")
-        nodes = payload["data"]["orders"]["nodes"]
-        # The search is Shopify's; only an exact match on the order's own email is this customer's order.
-        return [_order(node) for node in nodes if str(node.get("email") or "").lower() == email.lower()]
+        try:
+            payload = response.json()
+            if payload.get("errors"):
+                # Only Shopify's error codes reach the model, never its message text.
+                codes = {str((error.get("extensions") or {}).get("code") or "UNKNOWN") for error in payload["errors"]}
+                raise ShopifyError(f"Shopify answered with errors: {', '.join(sorted(codes))}")
+            nodes = payload["data"]["orders"]["nodes"]
+            # The search is Shopify's; only an exact match on the order's own email is this customer's order.
+            return [_order(node) for node in nodes if str(node.get("email") or "").lower() == email.lower()]
+        except (ValueError, KeyError, TypeError, AttributeError, ArithmeticError) as error:
+            raise ShopifyError("Shopify answered something unexpected") from error

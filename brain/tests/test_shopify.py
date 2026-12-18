@@ -180,3 +180,36 @@ async def test_throttled_answer_is_a_tool_error_not_a_crash(knowledge, monkeypat
 
     assert out["tools"][0]["refused"] == "shopify_failed"
     assert out["reply"] == "I can't see your orders right now."
+
+
+@pytest.mark.parametrize(
+    "transport",
+    [
+        httpx.MockTransport(lambda request: httpx.Response(200, text="<html>Log in</html>")),
+        httpx.MockTransport(lambda request: httpx.Response(302, headers={"location": "https://accounts.shopify.com"})),
+        httpx.MockTransport(lambda request: httpx.Response(200, json={"data": None})),
+        httpx.MockTransport(lambda request: httpx.Response(200, json={"data": {"orders": {"nodes": [
+            order_node("#1042", "maya.chen@example.com", totalPriceSet={"shopMoney": {"amount": None, "currencyCode": "USD"}})
+        ]}}})),
+    ],
+    ids=["html", "redirect", "null-data", "null-amount"],
+)
+async def test_an_unexpected_answer_is_a_tool_error_not_a_crash(knowledge, monkeypatch, transport):
+    monkeypatch.setattr("magpie_brain.apps.GatewayShopify", lambda url, token: GatewayShopify(url, token, transport=transport))
+    claude = ScriptedClaude([
+        [block("tool_use", id="s1", name="shopify_orders", input={})],
+        [block("text", text="I can't see your orders right now.\n\nSources: none")],
+    ])
+
+    out = await run_reply(shopify_request(), knowledge, None, claude, "claude-sonnet-5-5")
+
+    assert out["tools"][0]["refused"] == "shopify_failed"
+    assert out["reply"] == "I can't see your orders right now."
+
+
+async def test_an_error_without_a_code_sends_a_generic_label_not_shopifys_text():
+    answer = {"errors": [{"message": "Field 'secret_thing' doesn't exist on type 'Order'"}]}
+    with pytest.raises(ShopifyError) as raised:
+        await GatewayShopify(STORE_URL, "k", transport=store(answer)).orders_for("maya.chen@example.com")
+    assert "secret_thing" not in str(raised.value)
+    assert "UNKNOWN" in str(raised.value)
