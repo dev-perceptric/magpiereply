@@ -28,6 +28,11 @@ export const rememberImportSignIn = kind => {
   sessionStorage.setItem(IMPORT_SIGN_IN_KEY, kind);
 };
 
+// A sign-in started on the Data page drops any mark left by a Content sign-in the admin backed out of.
+export const forgetImportSignIn = () => {
+  sessionStorage.removeItem(IMPORT_SIGN_IN_KEY);
+};
+
 // Whether the sign-in for this import kind was started on Content.
 export const isImportSignIn = kind =>
   !!kind && sessionStorage.getItem(IMPORT_SIGN_IN_KEY) === kind;

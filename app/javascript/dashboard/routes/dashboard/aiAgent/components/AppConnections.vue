@@ -4,7 +4,11 @@ import { useI18n } from 'vue-i18n';
 import { useRoute, useRouter } from 'vue-router';
 import { useAlert } from 'dashboard/composables';
 import aiAgentAPI from 'dashboard/api/aiAgent';
-import { isImportSignIn, kindForProvider } from '../constants/imports';
+import {
+  forgetImportSignIn,
+  isImportSignIn,
+  kindForProvider,
+} from '../constants/imports';
 
 import Button from 'dashboard/components-next/button/Button.vue';
 import Label from 'dashboard/components-next/label/Label.vue';
@@ -73,6 +77,7 @@ const connect = async app => {
       app.provider === 'shopify'
         ? await aiAgentAPI.connectApp(app.provider, shop.value.trim())
         : await aiAgentAPI.connectApp(app.provider);
+    forgetImportSignIn();
     window.location.assign(data.authorize_url);
   } catch (error) {
     useAlert(errorMessage(error));

@@ -131,6 +131,37 @@ describe('Settings → AI agent → Apps', () => {
     );
   });
 
+  it('forgets a Content sign-in the admin backed out of when Shopify is connected here', async () => {
+    const assign = vi.fn();
+    Object.defineProperty(window, 'location', {
+      value: { assign },
+      writable: true,
+    });
+    sessionStorage.setItem('magpie.importSignIn', 'shopify');
+    aiAgentAPI.connectApp.mockResolvedValue({
+      data: {
+        authorize_url: 'https://acme.myshopify.com/admin/oauth/authorize',
+      },
+    });
+    aiAgentAPI.apps.mockResolvedValue({
+      data: {
+        apps: apps.map(app =>
+          app.provider === 'shopify' ? { ...app, available: true } : app
+        ),
+      },
+    });
+    const wrapper = mount(AppConnections);
+    await flushPromises();
+
+    await wrapper.findAll('button')[3].trigger('click');
+    await wrapper.find('input').setValue('acme.myshopify.com');
+    await wrapper.find('form').trigger('submit');
+    await flushPromises();
+
+    expect(sessionStorage.getItem('magpie.importSignIn')).toBeNull();
+    expect(assign).toHaveBeenCalled();
+  });
+
   it('disconnects an app', async () => {
     aiAgentAPI.disconnectApp.mockResolvedValue({});
     const wrapper = await mountIt();
