@@ -342,4 +342,37 @@ describe('imports', () => {
     expect(await empty.json()).toEqual({ error: 'Pick at least one page.' });
     expect((await patch({ pageIds: ['a'] }, 999)).status).toBe(404);
   });
+
+  it('keeps only the picks that belong to the kind', async () => {
+    await signIn('notion');
+    await signIn('atlassian');
+    await post({ kind: 'notion', settings: { pageIds: ['a'], spaceKeys: ['X'] } });
+    await post({ kind: 'confluence', settings: { pageIds: ['a'], spaceKeys: ['X'] } });
+    const rows = (await db.query('select kind, settings from agent.knowledge_sources order by kind')).rows;
+    expect(rows).toEqual([
+      { kind: 'confluence', settings: { spaceKeys: ['X'] } },
+      { kind: 'notion', settings: { pageIds: ['a'] } },
+    ]);
+    const id = (await db.query("select id from agent.knowledge_sources where kind = 'notion'")).rows[0].id;
+    await app().request(`/internal/accounts/4/sources/${id}/settings`, call('PATCH', { pageIds: ['b'], spaceKeys: ['Y'] }));
+    expect((await db.query('select settings from agent.knowledge_sources where id = $1', [id])).rows[0].settings).toEqual({ pageIds: ['b'] });
+  });
+
+  it('refuses picks on an import with nothing to pick, and on sources that are not imports or not this team', async () => {
+    const patch = (id: number, body: unknown, account = 4) => app().request(`/internal/accounts/${account}/sources/${id}/settings`, call('PATCH', body));
+    const zendesk = (await (await post({ kind: 'zendesk', url: 'https://help.example.com' })).json()) as { source: { id: number } };
+    expect((await patch(zendesk.source.id, { pageIds: ['a'] })).status).toBe(422);
+    const website = (await (await post({ url: 'https://tidewell.example.com' })).json()) as { source: { id: number } };
+    expect((await patch(website.source.id, { pageIds: ['a'] })).status).toBe(404);
+    await app().request('/internal/accounts/5/connect', call('POST', { ...connect, bot_id: 8 }));
+    expect((await patch(zendesk.source.id, { pageIds: ['a'] }, 5)).status).toBe(404);
+  });
+
+  it('refuses more than 200 picks', async () => {
+    await signIn('notion');
+    const many = Array.from({ length: 201 }, (_, i) => `p${i}`);
+    expect((await post({ kind: 'notion', settings: { pageIds: many } })).status).toBe(422);
+    const added = (await (await post({ kind: 'notion', settings: { pageIds: ['a'] } })).json()) as { source: { id: number } };
+    expect((await app().request(`/internal/accounts/4/sources/${added.source.id}/settings`, call('PATCH', { pageIds: many }))).status).toBe(422);
+  });
 });

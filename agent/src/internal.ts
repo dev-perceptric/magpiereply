@@ -22,7 +22,7 @@ import { accessFor, AppError, connectionsForTurn, IMPORT_PROVIDER, importAppName
 import { BAD_SHOP_MESSAGE, startShopifyConnect } from './shopify-auth.js';
 import type { BrainClient } from './brain.js';
 import { IMPORT_CHOOSERS } from './imports/index.js';
-import { SignInLostError, type ImportChooser } from './imports/types.js';
+import { MAX_CHOICES, SignInLostError, type ImportChooser } from './imports/types.js';
 import { normalizeZendeskUrl } from './imports/zendesk.js';
 import type { ReaderClient } from './reader.js';
 import { listPortals, snippetBodies } from './content.js';
@@ -44,6 +44,7 @@ import {
   removeSource,
   setImportSettings,
   type ImportKind,
+  type ImportSettings,
   type KnowledgeSource,
 } from './sources.js';
 
@@ -94,8 +95,8 @@ const WebsiteBody = z.object({
 });
 
 const ImportSettingsBody = z.object({
-  pageIds: z.array(z.string().min(1).max(200)).max(500).optional(),
-  spaceKeys: z.array(z.string().min(1).max(200)).max(500).optional(),
+  pageIds: z.array(z.string().min(1).max(200)).max(MAX_CHOICES).optional(),
+  spaceKeys: z.array(z.string().min(1).max(200)).max(MAX_CHOICES).optional(),
 });
 const ImportBody = z.object({
   kind: z.enum(IMPORT_KINDS),
@@ -107,9 +108,13 @@ const BAD_ZENDESK_URL = 'Enter your help center address, like https://help.examp
 const nameOf = (kind: ImportKind): string => (kind === 'zendesk' ? 'Zendesk' : importAppName(kind));
 const signInFirst = (kind: ImportKind): string => `Sign in to ${nameOf(kind)} first.`;
 // What the team has to pick before an import can read: Notion pages, Confluence spaces.
-const MISSING_PICKS: Partial<Record<ImportKind, string>> = { notion: 'Pick at least one page.', confluence: 'Pick at least one space.' };
-const picksFor = (kind: ImportKind, settings: { pageIds?: string[]; spaceKeys?: string[] }) =>
-  kind === 'notion' ? (settings.pageIds ?? []).length > 0 : kind === 'confluence' ? (settings.spaceKeys ?? []).length > 0 : true;
+// What each import keeps from the team's picks: Notion its pages, Confluence its spaces. Other keys are dropped, and
+// the rest have nothing to pick (null).
+function settingsFor(kind: ImportKind, picks: { pageIds?: string[]; spaceKeys?: string[] }): { settings: ImportSettings } | { error: string } | null {
+  if (kind === 'notion') return picks.pageIds?.length ? { settings: { pageIds: picks.pageIds } } : { error: 'Pick at least one page.' };
+  if (kind === 'confluence') return picks.spaceKeys?.length ? { settings: { spaceKeys: picks.spaceKeys } } : { error: 'Pick at least one space.' };
+  return null;
+}
 // Choosers never call the reader; this stands in where the internal routes have none.
 const NO_READER: ReaderClient = {
   readWebsite: async () => Promise.reject(new Error('The reader is not available here.')),
@@ -413,8 +418,9 @@ export function createInternalRoutes(deps: InternalDeps): Hono {
     } else if (!deps.apps || !(await accessFor(appsDeps(), teamId, IMPORT_PROVIDER[kind]))) {
       return { error: signInFirst(kind) };
     }
-    if (!picksFor(kind, settings)) return { error: MISSING_PICKS[kind]! };
-    const source = await addImport(deps.db, teamId, kind, { url, settings: kind === 'notion' || kind === 'confluence' ? settings : {} });
+    const kept = settingsFor(kind, settings);
+    if (kept && 'error' in kept) return kept;
+    const source = await addImport(deps.db, teamId, kind, { url, settings: kept?.settings ?? {} });
     return source ? { source } : { error: `${nameOf(kind)} is already imported.` };
   }
 
@@ -486,6 +492,7 @@ export function createInternalRoutes(deps: InternalDeps): Hono {
       return c.json({ choices });
     } catch (error) {
       if (error instanceof SignInLostError) return c.json({ error: signInFirst(kind) }, 409);
+      console.error(`[imports] ${kind} choices failed`, error);
       return c.json({ error: `Couldn't load your ${nameOf(kind)} list. Try again later.` }, 502);
     }
   });
@@ -501,8 +508,10 @@ export function createInternalRoutes(deps: InternalDeps): Hono {
     if (!existing || !isImportKind(existing.kind)) return c.json({ error: 'not found' }, 404);
     const body = ImportSettingsBody.safeParse(await c.req.json().catch(() => null));
     if (!body.success) return c.json({ error: 'Choose what to import.' }, 422);
-    if (!picksFor(existing.kind, body.data)) return c.json({ error: MISSING_PICKS[existing.kind]! }, 422);
-    const saved = await setImportSettings(deps.db, state.teamId, sourceId.data, body.data);
+    const kept = settingsFor(existing.kind, body.data);
+    if (!kept) return c.json({ error: `${nameOf(existing.kind)} has nothing to pick.` }, 422);
+    if ('error' in kept) return c.json({ error: kept.error }, 422);
+    const saved = await setImportSettings(deps.db, state.teamId, sourceId.data, kept.settings);
     if (!saved || !(await markReading(deps.db, state.teamId, saved.id))) return c.json({ error: 'not found' }, 404);
     await deps.enqueueRead(saved.id);
     return c.json({ source: sourceJson({ ...saved, status: 'reading' }) });
