@@ -19,3 +19,22 @@ export const kindForProvider = provider =>
 
 // Sign-in lost or missing: the agent words these "Sign in to {Name} again." or "Sign in to {Name} first."
 export const isSignInMessage = message => /^Sign in to /.test(message || '');
+
+// Set right before leaving for a sign-in started on Content (the Import dialog, or a row's "Sign in again"), so
+// the return knows to finish that import. The same sign-in started on the Data page only connects the app.
+const IMPORT_SIGN_IN_KEY = 'magpie.importSignIn';
+
+export const rememberImportSignIn = kind => {
+  sessionStorage.setItem(IMPORT_SIGN_IN_KEY, kind);
+};
+
+// Whether the sign-in for this import kind was started on Content.
+export const isImportSignIn = kind =>
+  !!kind && sessionStorage.getItem(IMPORT_SIGN_IN_KEY) === kind;
+
+// Like isImportSignIn, and forgets the sign-in so it is acted on once.
+export const takeImportSignIn = kind => {
+  const started = isImportSignIn(kind);
+  if (started) sessionStorage.removeItem(IMPORT_SIGN_IN_KEY);
+  return started;
+};

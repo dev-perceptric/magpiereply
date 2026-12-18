@@ -15,6 +15,7 @@ import {
   IMPORT_KINDS,
   PICK_SETTING,
   kindForProvider,
+  takeImportSignIn,
 } from '../constants/imports';
 import { MAX_SNIPPET_TITLE } from '../constants/limits';
 
@@ -158,14 +159,16 @@ const importSaved = () => {
   loadSources();
 };
 
-// The provider's sign-in page sends the admin back here with how it went. A new import goes on to its picker;
-// an import that already exists is read again with the new sign-in.
+// The provider's sign-in page sends the admin back here with how it went (Shopify by way of the Data page).
+// Only a sign-in started here goes on: a new import to its picker, or straight to importing; an import that already
+// exists is read again with the new sign-in.
 const showSignInReturn = async () => {
   const { app, result, message, ...rest } = route.query;
   const kind = kindForProvider(app);
   if (!kind) return;
   router.replace({ query: rest });
-  if (result !== 'connected') {
+  const startedHere = takeImportSignIn(kind);
+  if (result !== 'connected' || !startedHere) {
     useAlert(message || t('AI_AGENT.CONTENT.ERROR'));
     return;
   }

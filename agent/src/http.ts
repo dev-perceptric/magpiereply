@@ -124,8 +124,9 @@ export function createHttpApp(deps: HttpDeps): Hono {
 
   if (deps.apps) {
     const appsDeps = { db: deps.db, encryptionKey: deps.encryptionKey, ...deps.apps };
-    // The app's sign-in page sends the admin back here. Then on to the page that asked for it, with how it went:
-    // Content for import-only apps, Settings → AI agent for the rest.
+    // The app's sign-in page sends the admin back here. Then on with how it went: apps used for lookups (Shopify
+    // included) to the Data page's connectors tab, import-only apps to Content. A Shopify sign-in started from
+    // Content's Import dialog is passed on to Content by the dashboard.
     // Shopify's callback is the one signed with an hmac and naming the store.
     app.get('/connect/callback', async c => {
       const query = c.req.query();
@@ -139,9 +140,9 @@ export function createHttpApp(deps: HttpDeps): Hono {
             );
       if (outcome.accountId === null) return c.text(outcome.message, 400);
       const importOnly = outcome.provider !== null && !PROVIDERS[outcome.provider].usedFor.includes('lookups');
-      const page = importOnly ? 'content' : 'knowledge';
-      const back = new URL(`/app/accounts/${outcome.accountId}/ai-agent/${page}`, deps.apps!.publicAppUrl);
-      back.search = new URLSearchParams({ app: outcome.provider ?? '', result: outcome.ok ? 'connected' : 'failed', message: outcome.message }).toString();
+      const back = new URL(`/app/accounts/${outcome.accountId}/ai-agent/${importOnly ? 'content' : 'data'}`, deps.apps!.publicAppUrl);
+      const result = { app: outcome.provider ?? '', result: outcome.ok ? 'connected' : 'failed', message: outcome.message };
+      back.search = new URLSearchParams(importOnly ? result : { tab: 'connectors', ...result }).toString();
       return c.redirect(back.toString());
     });
   }

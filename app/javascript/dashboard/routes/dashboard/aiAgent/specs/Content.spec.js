@@ -100,6 +100,7 @@ describe('AI Agent → Content', () => {
     vi.clearAllMocks();
     vi.useRealTimers();
     query = {};
+    sessionStorage.clear();
     document.body.innerHTML = '';
     HTMLDialogElement.prototype.showModal = vi.fn();
     HTMLDialogElement.prototype.close = vi.fn();
@@ -327,22 +328,41 @@ describe('AI Agent → Content', () => {
         result: 'connected',
         message: 'Notion is connected.',
       };
+      sessionStorage.setItem('magpie.importSignIn', 'notion');
       aiAgentAPI.importChoices.mockResolvedValue({ data: { choices: [] } });
       const wrapper = await mountPage();
       expect(wrapper.findComponent(ImportDialog).props('kind')).toBe('notion');
       expect(replace).toHaveBeenCalledWith({ query: {} });
+      expect(sessionStorage.getItem('magpie.importSignIn')).toBeNull();
     });
 
-    it('imports Shopify straight after signing in', async () => {
+    it('imports Shopify straight after a sign-in started from the Import dialog', async () => {
       query = { app: 'shopify', result: 'connected', message: 'ok' };
+      sessionStorage.setItem('magpie.importSignIn', 'shopify');
       aiAgentAPI.addImport.mockResolvedValue({ data: {} });
       const wrapper = await mountPage();
       expect(aiAgentAPI.addImport).toHaveBeenCalledWith({ kind: 'shopify' });
       expect(wrapper.findComponent(ImportDialog).exists()).toBe(false);
     });
 
+    it('only says how it went when the sign-in was not started here', async () => {
+      query = {
+        app: 'notion',
+        result: 'connected',
+        message: 'Notion is connected.',
+      };
+      sessionStorage.setItem('magpie.importSignIn', 'shopify');
+      const wrapper = await mountPage();
+      expect(useAlert).toHaveBeenCalledWith('Notion is connected.');
+      expect(aiAgentAPI.importChoices).not.toHaveBeenCalled();
+      expect(aiAgentAPI.addImport).not.toHaveBeenCalled();
+      expect(wrapper.findComponent(ImportDialog).exists()).toBe(false);
+      expect(sessionStorage.getItem('magpie.importSignIn')).toBe('shopify');
+    });
+
     it('shows the error when the import after sign-in fails', async () => {
       query = { app: 'intercom', result: 'connected', message: 'ok' };
+      sessionStorage.setItem('magpie.importSignIn', 'intercom');
       aiAgentAPI.addImport.mockRejectedValue({
         response: { data: { error: 'Nothing to import.' } },
       });
@@ -353,6 +373,7 @@ describe('AI Agent → Content', () => {
 
     it('skips the sign-in return when the list did not load', async () => {
       query = { app: 'notion', result: 'connected', message: 'ok' };
+      sessionStorage.setItem('magpie.importSignIn', 'notion');
       aiAgentAPI.sources.mockRejectedValue({});
       aiAgentAPI.gaps.mockResolvedValue({ data: { gaps: [] } });
       const wrapper = mount(Content, {
@@ -367,6 +388,7 @@ describe('AI Agent → Content', () => {
 
     it('maps Atlassian back to Confluence', async () => {
       query = { app: 'atlassian', result: 'connected', message: 'ok' };
+      sessionStorage.setItem('magpie.importSignIn', 'confluence');
       aiAgentAPI.importChoices.mockResolvedValue({ data: { choices: [] } });
       const wrapper = await mountPage();
       expect(wrapper.findComponent(ImportDialog).props('kind')).toBe(
@@ -387,6 +409,7 @@ describe('AI Agent → Content', () => {
 
     it('reads an existing import again after signing in again', async () => {
       query = { app: 'shopify', result: 'connected', message: 'ok' };
+      sessionStorage.setItem('magpie.importSignIn', 'shopify');
       aiAgentAPI.readSource.mockResolvedValue({});
       const wrapper = await mountPage({
         sources: [importSource(7, 'shopify')],

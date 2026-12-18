@@ -8,7 +8,7 @@ let query = {};
 
 vi.mock('vue-router', async importOriginal => ({
   ...(await importOriginal()),
-  useRoute: () => ({ query }),
+  useRoute: () => ({ query, params: { accountId: '1' } }),
   useRouter: () => ({ replace }),
 }));
 vi.mock('dashboard/composables', () => ({ useAlert: vi.fn() }));
@@ -58,6 +58,7 @@ describe('Settings → AI agent → Apps', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     query = {};
+    sessionStorage.clear();
   });
 
   it('shows each app with its state, and keeps apps that need setup closed', async () => {
@@ -150,5 +151,42 @@ describe('Settings → AI agent → Apps', () => {
 
     expect(useAlert).toHaveBeenCalledWith('Stripe is connected.');
     expect(replace).toHaveBeenCalledWith({ query: {} });
+  });
+
+  it('connecting Shopify here only connects it: the message shows and no import starts', async () => {
+    query = {
+      tab: 'connectors',
+      app: 'shopify',
+      result: 'connected',
+      message: 'Shopify is connected.',
+    };
+    await mountIt();
+
+    expect(useAlert).toHaveBeenCalledWith('Shopify is connected.');
+    expect(replace).toHaveBeenCalledWith({ query: { tab: 'connectors' } });
+  });
+
+  it("passes a Shopify sign-in started from Content's Import dialog on to Content", async () => {
+    query = {
+      tab: 'connectors',
+      app: 'shopify',
+      result: 'connected',
+      message: 'Shopify is connected.',
+    };
+    sessionStorage.setItem('magpie.importSignIn', 'shopify');
+    await mountIt();
+
+    expect(useAlert).not.toHaveBeenCalled();
+    expect(replace).toHaveBeenCalledWith({
+      name: 'ai_agent_content',
+      params: { accountId: '1' },
+      query: {
+        app: 'shopify',
+        result: 'connected',
+        message: 'Shopify is connected.',
+      },
+    });
+    // Content reads and clears it when it finishes the import.
+    expect(sessionStorage.getItem('magpie.importSignIn')).toBe('shopify');
   });
 });

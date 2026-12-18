@@ -4,6 +4,7 @@ import { useI18n } from 'vue-i18n';
 import { useRoute, useRouter } from 'vue-router';
 import { useAlert } from 'dashboard/composables';
 import aiAgentAPI from 'dashboard/api/aiAgent';
+import { isImportSignIn, kindForProvider } from '../constants/imports';
 
 import Button from 'dashboard/components-next/button/Button.vue';
 import Label from 'dashboard/components-next/label/Label.vue';
@@ -43,10 +44,20 @@ const load = async () => {
   }
 };
 
-// The app's own sign-in page sends the admin back here with how it went.
+// The app's own sign-in page sends the admin back here with how it went. A Shopify sign-in started from
+// Content's Import dialog goes on to Content, which finishes the import.
 const showReturn = () => {
   const { app, result, message, ...rest } = route.query;
   if (!app || !message) return;
+  if (isImportSignIn(kindForProvider(app))) {
+    const { tab, ...others } = rest;
+    router.replace({
+      name: 'ai_agent_content',
+      params: route.params,
+      query: { ...others, app, result, message },
+    });
+    return;
+  }
   useAlert(message);
   router.replace({ query: rest });
 };

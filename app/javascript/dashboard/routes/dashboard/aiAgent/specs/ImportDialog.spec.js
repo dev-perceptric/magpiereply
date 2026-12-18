@@ -46,6 +46,7 @@ describe('ImportDialog', () => {
 
   beforeEach(() => {
     vi.clearAllMocks();
+    sessionStorage.clear();
     document.body.innerHTML = '';
     HTMLDialogElement.prototype.showModal = vi.fn();
     HTMLDialogElement.prototype.close = vi.fn();
@@ -80,6 +81,7 @@ describe('ImportDialog', () => {
     await submit(wrapper);
     expect(aiAgentAPI.connectApp).toHaveBeenCalledWith('notion', undefined);
     expect(assign).toHaveBeenCalledWith('https://notion.example/auth');
+    expect(sessionStorage.getItem('magpie.importSignIn')).toBe('notion');
   });
 
   it('saves picked pages', async () => {
@@ -162,6 +164,8 @@ describe('ImportDialog', () => {
       'acme.myshopify.com'
     );
     expect(assign).toHaveBeenCalled();
+    // Set before leaving, so the return to the Data page passes the import on to Content.
+    expect(sessionStorage.getItem('magpie.importSignIn')).toBe('shopify');
   });
 
   it('falls back to sign-in when Intercom says it is not signed in', async () => {

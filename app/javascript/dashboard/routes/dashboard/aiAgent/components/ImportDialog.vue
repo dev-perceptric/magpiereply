@@ -5,7 +5,11 @@ import aiAgentAPI from 'dashboard/api/aiAgent';
 import Checkbox from 'dashboard/components-next/checkbox/Checkbox.vue';
 import Dialog from 'dashboard/components-next/dialog/Dialog.vue';
 import Input from 'dashboard/components-next/input/Input.vue';
-import { PICK_SETTING, isSignInMessage } from '../constants/imports';
+import {
+  PICK_SETTING,
+  isSignInMessage,
+  rememberImportSignIn,
+} from '../constants/imports';
 
 const props = defineProps({
   kind: { type: String, required: true },
@@ -103,6 +107,7 @@ const signIn = async () => {
     props.kind === 'confluence' ? 'atlassian' : props.kind,
     shopAddress
   );
+  rememberImportSignIn(props.kind);
   window.location.assign(data.authorize_url);
 };
 

@@ -204,7 +204,7 @@ describe('accessFor', () => {
 });
 
 describe('the sign-in callback', () => {
-  it('sends the admin back to Settings → AI agent with how it went', async () => {
+  it("sends the admin back to the Data page's connectors with how it went", async () => {
     const { fetchFn } = fakeStripe();
     const http = createHttpApp({
       db,
@@ -220,8 +220,13 @@ describe('the sign-in callback', () => {
     const response = await http.request(`/connect/callback?error=access_denied&state=${url.searchParams.get('state')}`);
     expect(response.status).toBe(302);
     const back = new URL(response.headers.get('location')!);
-    expect(back.origin + back.pathname).toBe('https://app.example.com/app/accounts/4/ai-agent/knowledge');
-    expect(Object.fromEntries(back.searchParams)).toEqual({ app: 'stripe', result: 'failed', message: 'The sign-in was cancelled.' });
+    expect(back.origin + back.pathname).toBe('https://app.example.com/app/accounts/4/ai-agent/data');
+    expect(Object.fromEntries(back.searchParams)).toEqual({
+      tab: 'connectors',
+      app: 'stripe',
+      result: 'failed',
+      message: 'The sign-in was cancelled.',
+    });
   });
 
   it('sends import-only apps back to the Content page', async () => {
