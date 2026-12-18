@@ -200,7 +200,9 @@ Rails.application.routes.draw do
           resource :ai_agent, only: [:show, :update] do
             resources :sources, only: [:index, :create, :update, :destroy], controller: 'ai_agents/sources' do
               post :read, on: :member
+              patch :settings, on: :member
             end
+            get 'imports/:kind/choices', to: 'ai_agents/imports#choices'
             resources :snippets, only: [:create, :update], controller: 'ai_agents/snippets'
             resources :portals, only: [:update], controller: 'ai_agents/portals', param: :slug
             resources :gaps, only: [:index], controller: 'ai_agents/gaps' do

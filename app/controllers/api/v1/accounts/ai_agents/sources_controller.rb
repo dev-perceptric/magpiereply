@@ -6,12 +6,7 @@ class Api::V1::Accounts::AiAgents::SourcesController < Api::V1::Accounts::AiAgen
   end
 
   def create
-    source = if params[:file].present?
-               client.add_file(Current.account.id, params.require(:file))
-             else
-               client.add_website(Current.account.id, params.require(:url))
-             end
-    render json: { source: source }, status: :created
+    render json: { source: add_source }, status: :created
   end
 
   def read
@@ -27,5 +22,28 @@ class Api::V1::Accounts::AiAgents::SourcesController < Api::V1::Accounts::AiAgen
   def destroy
     client.remove_source(Current.account.id, params[:id])
     head :ok
+  end
+
+  def settings
+    render json: { source: client.set_import_settings(Current.account.id, params[:id], import_settings) }
+  end
+
+  private
+
+  def add_source
+    return client.add_file(Current.account.id, params.require(:file)) if params[:file].present?
+    return add_import if params[:kind].present?
+
+    client.add_website(Current.account.id, params.require(:url))
+  end
+
+  def add_import
+    client.add_import(Current.account.id, params[:kind], url: params[:url], settings: import_settings)
+  end
+
+  # The agent names the picks pageIds and spaceKeys.
+  def import_settings
+    picks = params.fetch(:settings, {}).permit(page_ids: [], space_keys: [])
+    { pageIds: picks[:page_ids], spaceKeys: picks[:space_keys] }.compact
   end
 end

@@ -101,6 +101,21 @@ class Magpie::AgentClient
     raise Error, "Magpie agent unreachable: #{e.class}"
   end
 
+  # An import of another service's pages or products: kind is shopify, zendesk, intercom, notion or confluence.
+  # settings holds the Notion pageIds or Confluence spaceKeys to read.
+  def add_import(account_id, kind, url: nil, settings: {})
+    body = { kind: kind, url: url, settings: settings.presence }.compact
+    request(:post, "/internal/accounts/#{account_id}/sources", body)['source']
+  end
+
+  def import_choices(account_id, kind)
+    request(:get, "/internal/accounts/#{account_id}/imports/#{kind}/choices")['choices']
+  end
+
+  def set_import_settings(account_id, source_id, settings)
+    request(:patch, "/internal/accounts/#{account_id}/sources/#{source_id.to_i}/settings", settings)['source']
+  end
+
   def read_source(account_id, source_id)
     request(:post, "/internal/accounts/#{account_id}/sources/#{source_id}/read")
   end
