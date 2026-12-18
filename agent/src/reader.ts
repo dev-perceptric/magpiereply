@@ -9,7 +9,8 @@ export interface ReaderPage {
 export interface ReaderClient {
   readWebsite(url: string, maxPages: number): Promise<ReaderPage[]>;
   readFile(file: { name: string; type: string; data: Buffer }): Promise<ReaderPage[]>;
-  // Converts imported HTML (help articles, product descriptions) to Markdown, 100 documents per call.
+  // Converts imported HTML (help articles, product descriptions) to Markdown, 100 documents per call. A document
+  // over MAX_HTML_CHARS is skipped and has no entry in the answer.
   htmlToMarkdown(documents: Array<{ id: string; html: string }>): Promise<Map<string, string>>;
 }
 
@@ -36,6 +37,9 @@ async function pagesFrom(response: Response): Promise<ReaderPage[]> {
 }
 
 const HTML_BATCH = 100;
+// The reader refuses a whole batch when one document's HTML is longer than this (MAX_HTML_CHARS in
+// brain/magpie_reader/main.py), so longer ones are left out and come back without Markdown.
+export const MAX_HTML_CHARS = 2 * 1024 * 1024;
 
 export function createReaderClient(baseUrl: string, apiKey: string): ReaderClient {
   return {
@@ -61,11 +65,12 @@ export function createReaderClient(baseUrl: string, apiKey: string): ReaderClien
     },
     async htmlToMarkdown(documents) {
       const markdown = new Map<string, string>();
-      for (let start = 0; start < documents.length; start += HTML_BATCH) {
+      const convertible = documents.filter(document => document.html.length <= MAX_HTML_CHARS);
+      for (let start = 0; start < convertible.length; start += HTML_BATCH) {
         const response = await fetch(new URL('/html', baseUrl), {
           method: 'POST',
           headers: { authorization: `Bearer ${apiKey}`, 'content-type': 'application/json' },
-          body: JSON.stringify({ documents: documents.slice(start, start + HTML_BATCH) }),
+          body: JSON.stringify({ documents: convertible.slice(start, start + HTML_BATCH) }),
           signal: AbortSignal.timeout(READER_TIMEOUT_MS),
         });
         if (!response.ok) throw new ReaderError(`The reader answered ${response.status}.`, response.status);
