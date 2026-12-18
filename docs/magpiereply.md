@@ -57,6 +57,11 @@ After each sync:
 - **AI agent:** build it as its own service, connected through the agent bot hook (`AgentBot` with an outgoing URL). Chatwoot sends each new customer message there, and the agent replies or hands off through the API. This keeps the agent out of the Rails app and makes upstream syncs easier.
 - **AI Agent tab:** Magpie has its own main tab, **AI Agent** (`app/javascript/dashboard/routes/dashboard/aiAgent/`), in place of Settings → AI agent. Old `settings/ai-agent` links redirect to it. It has Overview, Content, Data, Guidance, Attributes, Escalation, Procedures, Tests, Channels, Performance and Traces pages, plus a Try Magpie panel on every page. What a team writes on the Train pages saves as a draft and reaches customers only when an admin publishes it. Channels sets Off, Draft or Auto for each inbox. Only administrators can open the tab. The plan is `docs/superpowers/plans/2026-12-14-ai-agent-tab.md`.
 - **AI Agent Train area:** The AI Agent tab has grouped navigation (Train, Test, Deploy, Analyze). Train has six pages in place of Behavior: Content, Data, Guidance, Attributes, Escalation and Procedures. All of them save as drafts, and one Publish puts every changed section live. Test adds question sets, which are questions with expected answers graded against the draft. Channels adds an audience for each inbox (everyone, signed-in customers or visitors) and the website install code. The agent bot can now list an account's teams, so a hand-off can name a team. The new model calls add about $329 a month at Beta and $3,290 at Growth in the worst case (the "Monthly bill" section of the plan). The plan is `docs/superpowers/plans/2026-12-15-ai-agent-train.md`.
+- **Content imports:** Content has an Import card group that reads Shopify products and Zendesk, Intercom, Notion and Confluence articles into Magpie's knowledge, updated daily. Up to 500 documents per import, one import per kind per team. Setup:
+  - Shopify signs in per store with Shopify's own OAuth. Set `SHOPIFY_CLIENT_ID` and `SHOPIFY_CLIENT_SECRET` on `agent-api` and `agent-worker` (from the Shopify developer app), approve the `read_products` and `read_orders` scopes, and set the allowed redirect URL to `<agent PUBLIC_URL>/connect/callback`. It reads through the Admin API version 2026-10 (check).
+  - Notion, Intercom and Atlassian (Confluence) sign in through self-registration, so they need no variables. Zendesk reads public help centers and needs none either.
+  - Intercom is US region only for now. The Intercom, Notion and Atlassian answer shapes are unconfirmed until a real sign-in.
+  - The plan is `docs/superpowers/plans/2026-12-18-content-imports.md`; the design and cost are in `docs/superpowers/specs/2026-12-18-content-imports-design.md`.
 - **Changes inside the app:** `prepend_mod_with` already looks for a `Custom::` module when a `custom/` folder exists (`ChatwootApp.extensions`). Only `enterprise/` is on the load path in `config/application.rb`, so add `custom/` there the same way before putting MagpieReply-only overrides in it. That keeps core files close to upstream.
 
 ## Still to do
@@ -83,3 +88,13 @@ What the fork costs to run before the AI agent ships: the app, Sidekiq, Postgres
 | **Monthly total** | **~$24** | **~$145** |
 
 The AI agent adds its own cost when it ships: about $2,071 a month at Beta and $20,650 at Growth, assuming 1,000 conversations per team each month with about 2.5 agent replies each (`docs/ai-agent-plan.md`).
+
+Content imports add no servers or paid services beyond the embeddings (`docs/superpowers/specs/2026-12-18-content-imports-design.md`):
+
+| Item | Beta (50 teams) | Growth (500 teams) |
+|---|---|---|
+| Server | $0 more | $0 more |
+| Voyage embeddings, first import (about 500 documents of 500 tokens per team, `voyage-3.5` about $0.06 per million tokens, check) | ~$1 once | ~$8 once |
+| Voyage embeddings, daily changes (check) | under $1 | ~$2 |
+| Claude tokens | $0 more | $0 more |
+| Developer apps (Shopify, Notion, Intercom, Atlassian) | $0 | $0 |

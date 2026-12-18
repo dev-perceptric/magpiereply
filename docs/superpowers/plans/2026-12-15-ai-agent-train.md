@@ -2518,7 +2518,7 @@ Every model call above counts toward each team's monthly spending limit (`monthS
 
 ## Later plans
 
-- **Stores and other imports** (Fin's Stores, "Other syncs and imports"): Shopify products and Zendesk, Intercom, Notion and Confluence article imports as new source kinds.
+- **Stores and other imports** (Fin's Stores, "Other syncs and imports"): done. Shopify products and Zendesk, Intercom, Notion and Confluence article imports as new source kinds, in `docs/superpowers/plans/2026-12-18-content-imports.md`.
 - **Skills** (Fin's Skills): reusable actions with inputs and outputs that procedures can call, beyond read-only lookups.
 - **Goals** (Fin's Goals): what a good outcome is per conversation type, scored in Analyze.
 - **Simulations** (Fin's Test): a scripted customer that plays out whole chats against the draft.
