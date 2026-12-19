@@ -43,17 +43,36 @@ def fake_host(tool_port: int) -> ParlantHost:
     )
 
 
-async def test_host_starts_without_binding_api_port():
+async def test_host_starts_without_binding_api_port(monkeypatch):
+    # Parlant reads its API port from PORT.
+    api_port = free_port()
+    monkeypatch.setenv("PORT", str(api_port))
     tool_port = free_port()
     host = fake_host(tool_port)
 
     await host.start()
     try:
-        assert not is_listening(host.server.port)
+        assert host.server.port == api_port
+        assert not is_listening(api_port)
         assert is_listening(tool_port)
         assert host.container is host.server.container
     finally:
         await host.stop()
+
+    assert not is_listening(tool_port)
+
+
+async def test_failed_setup_frees_the_tool_port(monkeypatch):
+    tool_port = free_port()
+    host = fake_host(tool_port)
+
+    async def broken_training():
+        raise RuntimeError("training broke")
+
+    monkeypatch.setattr(host.server, "_process_training", broken_training)
+
+    with pytest.raises(RuntimeError, match="training broke"):
+        await host.start()
 
     assert not is_listening(tool_port)
 
@@ -173,6 +192,20 @@ async def test_voyage_embedder_uses_our_voyage_call():
     assert embedder.id == "voyage-3.5"
     assert embedder.dimensions == 1024
     assert await embedder.tokenizer.estimate_token_count("refund policy") > 0
+
+
+async def test_voyage_embedder_sends_groups_of_64_in_order():
+    batches = []
+
+    async def embed(texts, input_type):
+        batches.append(list(texts))
+        return [[float(text)] for text in texts]
+
+    texts = [str(number) for number in range(130)]
+    result = await VoyageEmbedder(embed).embed(texts)
+
+    assert [len(batch) for batch in batches] == [64, 64, 2]
+    assert [vector[0] for vector in result.vectors] == [float(number) for number in range(130)]
 
 
 async def test_local_tokenizer_counts_without_network():

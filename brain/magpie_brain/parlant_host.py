@@ -24,7 +24,7 @@ from parlant.core.nlp.model_routing import ModelProvider, ModelRouteQualifiers  
 from parlant.core.nlp.tokenization import EstimatingTokenizer, estimate_tokens  # noqa: E402
 
 from .config import Config  # noqa: E402
-from .knowledge import VOYAGE_MODEL, Embed, voyage_embedder  # noqa: E402
+from .knowledge import EMBED_BATCH, VOYAGE_MODEL, Embed, voyage_embedder  # noqa: E402
 
 REACT_MODEL = "anthropic:claude-sonnet-5-5"
 SMALL_MODEL = "anthropic:claude-haiku-5-5"
@@ -64,7 +64,9 @@ class VoyageEmbedder(Embedder):
     async def embed(self, texts: list[str], hints: Mapping[str, Any] = {}) -> EmbeddingResult:
         # Parlant compares rule text with conversation text and doesn't say which side a text is on, so both sides
         # are embedded the same way.
-        vectors = await self._embed(texts, "document")
+        vectors: list[list[float]] = []
+        for start in range(0, len(texts), EMBED_BATCH):
+            vectors.extend(await self._embed(texts[start : start + EMBED_BATCH], "document"))
         return EmbeddingResult(vectors=vectors)
 
     @property
@@ -168,9 +170,14 @@ class ParlantHost:
     async def start(self) -> None:
         """Starts Parlant and runs its pre-serve setup (what Server.__aexit__ does before uvicorn), without serving."""
         await self._server.__aenter__()
-        await self._server._process_indexing_enrichment()
-        await self._server._process_training()
-        await self._server._setup_retrievers()
+        try:
+            await self._server._process_indexing_enrichment()
+            await self._server._process_training()
+            await self._server._setup_retrievers()
+        except BaseException:
+            # Free the tool port before giving up.
+            await self.stop()
+            raise
         self._server._finished_setup = True
 
     async def stop(self) -> None:
