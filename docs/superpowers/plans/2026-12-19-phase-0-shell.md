@@ -515,6 +515,7 @@ git commit -m "feat(ai-agent): proxy releases, stats, setup and deploy summary"
 
 **Files:**
 - Create:
+  - `routes/dashboard/aiAgent/pages/Placeholder.vue` (one line; Tasks 9 to 11 replace its uses, Task 11 deletes it)
   - `routes/dashboard/aiAgent/constants/channelGroups.js`
   - `routes/dashboard/aiAgent/composables/useNavCollapse.js`
   - `routes/dashboard/aiAgent/components/VersionChip.vue`
@@ -596,7 +597,7 @@ it('shows Get started, then Train, Test, Deploy and Analyze groups', () => {
     'ai_agent_overview', 'ai_agent_performance',
   ]);
 });
-it('Train links have no icons', ...);           // no span[class*="i-lucide"] inside Train's ul
+it('every link has an icon', ...);              // each router-link contains a span[class*="i-lucide-"]
 it('folding a group hides its links and remembers it', ...); // click Train, links gone, localStorage has ["TRAIN"]
 it('lists only the channel types the account has', ...);    // channelGroups ['email'] → one Deploy link, to { name: 'ai_agent_deploy', params: { channel: 'email' } }
 it('shows a settings link when there are no inboxes', ...); // channelGroups [] → link text "Channels", to settings_inbox_list
@@ -615,7 +616,7 @@ it('marks a live channel with a teal dot and a draft one with amber', ...);
 - [ ] **Step 3: Implement the sidebar**
 
 - **Group headings:** `button`s with `aria-expanded`, a group icon (`GROUP_ICONS` in the nav: Train `i-lucide-book-open`, Test `i-lucide-flask-conical`, Deploy `i-lucide-rocket`, Analyze `i-lucide-chart-no-axes-column`) and a chevron (`i-lucide-chevron-down`, or `i-lucide-chevron-right` when folded).
-- **Children:** indented `ps-8` with a `border-s border-n-weak` guide line. Train children have no icon. The active child gets `bg-n-alpha-2 font-medium border-s-2 border-n-brand`.
+- **Children:** indented `ps-8` with a `border-s border-n-weak` guide line. Every child keeps an icon (Content `i-lucide-book-open`, Data `i-lucide-database`, Guidance `i-lucide-compass`, Attributes `i-lucide-tags`, Escalation `i-lucide-arrow-up-right`, Procedures `i-lucide-list-checks`, Tests `i-lucide-flask-conical`, Overview `i-lucide-layout-dashboard`, Performance `i-lucide-chart-line`, Deploy links their `GROUP_ICONS`). The active child gets `bg-n-alpha-2 font-medium border-s-2 border-n-brand`.
 - **Group contents:**
 
   | Group | Links |
