@@ -173,25 +173,38 @@ async def _engine_turn(
                 emitter = await container[EventEmitterFactory].create_event_emitter(
                     emitting_agent_id=handle.agent_id, session_id=session.id
                 )
-                finished = await container[CompassEngine].process(
-                    Context(session_id=session.id, agent_id=handle.agent_id), event_emitter=emitter
-                )
+                failure: Exception | None = None
+                try:
+                    finished = await container[CompassEngine].process(
+                        Context(session_id=session.id, agent_id=handle.agent_id), event_emitter=emitter
+                    )
+                except Exception as error:
+                    finished, failure = False, error
                 usage = list(recorded)
         events = await store.list_events(session_id=session.id, trace_id=trace_id)
     finally:
         TURNS.pop(session.id, None)
         await store.delete_session(session.id)
 
-    if not finished:
-        errors = [
-            event.data for event in events if event.kind == EventKind.STATUS and event.data.get("status") == "error"
-        ]
-        raise EngineTurnFailed(f"Parlant ended the turn without a reply: {errors}")
     replies = [
         str(event.data["message"])
         for event in events
         if event.kind == EventKind.MESSAGE and event.source == EventSource.AI_AGENT
     ]
+    if finished:
+        return replies, usage
+    errors = [event.data for event in events if event.kind == EventKind.STATUS and event.data.get("status") == "error"]
+    if not replies:
+        if failure is not None:
+            raise failure
+        raise EngineTurnFailed(f"Parlant ended the turn without a reply: {errors}")
+    # The reply went out before Parlant's post-reply work failed; the customer still gets it.
+    logger.error(
+        "Parlant failed after the reply for team %s: %s",
+        request.team_id,
+        failure or errors,
+        exc_info=failure,
+    )
     return replies, usage
 
 

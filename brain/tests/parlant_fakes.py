@@ -10,10 +10,11 @@ from pathlib import Path
 from typing import Any, Mapping
 
 import parlant.sdk as p
-from magpie_brain.parlant_host import LocalTokenizer, ParlantHost
+from magpie_brain.parlant_host import DECISION_ROUTE, LocalTokenizer, ParlantHost, returning
 
 from parlant.core.engines.compass.matching.rule_ranker import RuleRankSchema
 from parlant.core.nlp.common import UsageInfo
+from parlant.core.nlp.decision import DecisionMaker, DecisionResult, PropositionAnswer
 from parlant.core.nlp.generation import SchematicGenerationResult, SchematicGenerator
 from parlant.core.nlp.generation_info import GenerationInfo
 
@@ -244,6 +245,29 @@ class RankEveryRule(SchematicGenerator[RuleRankSchema]):
         return LocalTokenizer()
 
 
+class DecideEveryRule(DecisionMaker):
+    """The rule ranker's decision model, offline: every question is answered yes (probability 1.0). Records the
+    questions of each call."""
+
+    def __init__(self) -> None:
+        self.calls: list[list[str]] = []
+
+    async def decide(self, state, questions, hints: Mapping[str, Any] = {}) -> DecisionResult:
+        self.calls.append(list(questions))
+        return DecisionResult(
+            answers={name: PropositionAnswer(probability=1.0) for name in questions},
+            info=GenerationInfo(schema_name="Decision", model="fake-decider", duration=0.0, usage=UsageInfo(0, 0)),
+        )
+
+    @property
+    def id(self) -> str:
+        return "fake-decider"
+
+    @property
+    def max_tokens(self) -> int:
+        return 8192
+
+
 def free_port() -> int:
     with socket.socket() as probe:
         probe.bind(("127.0.0.1", 0))
@@ -251,11 +275,15 @@ def free_port() -> int:
 
 
 def fake_host(
-    tool_port: int, react: ReactGenerator | None = None, ranker: SchematicGenerator | None = None
+    tool_port: int,
+    react: ReactGenerator | None = None,
+    ranker: SchematicGenerator | None = None,
+    decider: DecisionMaker | None = None,
 ) -> ParlantHost:
     """A host on the fakes above (or the given react fake), in the test DATA_DIR. Not started. With a ranker, the
-    rule ranker's route (matching.rank) uses it; every other small-model route still fails the test."""
-    if ranker is None:
+    rule ranker's route (matching.rank) uses it; with a decider, matching.rank[capability=decision] does, as
+    production_models routes HaikuDecisionMaker. Every other small-model route still fails the test."""
+    if ranker is None and decider is None:
         return ParlantHost.create(
             data_dir=Path(os.environ["DATA_DIR"]),
             tool_port=tool_port,
@@ -267,10 +295,12 @@ def fake_host(
     models: dict = {
         "*": "anthropic",
         "react": p.ModelConfig(provider(react or FakeReact())),
-        "matching.rank": p.ModelConfig(provider(ranker)),
+        "matching.rank": p.ModelConfig(provider(ranker) if ranker else no_small_model),
         "embedding.*": p.ModelConfig(provider(FakeEmbedder())),
         "tokenizer": p.ModelConfig(provider(LocalTokenizer())),
     }
     for route in ("matching.*", "review.*", "indexing", "compaction"):
         models[route] = p.ModelConfig(no_small_model)
+    if decider is not None:
+        models[DECISION_ROUTE] = p.ModelConfig(returning(decider))
     return ParlantHost(data_dir=Path(os.environ["DATA_DIR"]), tool_port=tool_port, models=models)

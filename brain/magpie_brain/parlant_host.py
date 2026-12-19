@@ -16,9 +16,17 @@ from typing import Any, Iterator, Mapping
 PARLANT_HOME = Path(os.environ.get("DATA_DIR", "/data")) / "parlant"
 os.environ["PARLANT_HOME"] = str(PARLANT_HOME)
 
+import anthropic  # noqa: E402
 import parlant.sdk as p  # noqa: E402
 from lagom import Container  # noqa: E402
 from parlant.bin.server import PARLANT_HOME_DIR  # noqa: E402
+from parlant.core.cost_control import (  # noqa: E402
+    CompositeCostControlPolicy,
+    CostContext,
+    CostControlPolicy,
+    CostVerdict,
+    WorkKind,
+)
 from parlant.core.engines.compass.optimization_policy import CompassOptimizationPolicy  # noqa: E402
 from parlant.core.nlp.embedding import Embedder, EmbeddingResult  # noqa: E402
 from parlant.core.nlp.model_routing import ModelProvider, ModelRouteQualifiers  # noqa: E402
@@ -28,10 +36,13 @@ from parlant.core.usage_reporter import UsageReporter  # noqa: E402
 
 from .config import Config  # noqa: E402
 from .knowledge import EMBED_BATCH, VOYAGE_MODEL, Embed, voyage_embedder  # noqa: E402
+from .parlant_decide import HaikuDecisionMaker  # noqa: E402
 
 REACT_MODEL = "anthropic:claude-sonnet-5-5"
 SMALL_MODEL = "anthropic:claude-haiku-5-5"
 SMALL_ROUTES = ("matching.*", "review.*", "indexing", "compaction")
+# Rule ranking (and pruning) as one batched call per turn instead of one per rule.
+DECISION_ROUTE = "matching.rank[capability=decision]"
 # voyage-3.5's default output size and context length.
 VOYAGE_DIMENSIONS = 1024
 VOYAGE_MAX_TOKENS = 32_000
@@ -48,6 +59,18 @@ class FastPolicy(CompassOptimizationPolicy):
 
     def get_min_prefill_fan_out(self, hints: Mapping[str, Any] = {}) -> int:
         return 0
+
+
+class SingleUseSessions(CostControlPolicy):
+    """Denies Parlant's BACKGROUND work: after replying, it prunes the session's discovered rules and glossary and
+    warms caches for the session's next turn. Each of our sessions has one turn and is deleted, so that work is spent
+    for nothing (pruning a long conversation of a large team is a Haiku call) and holds up the reply. Turns, steps
+    and compaction are not BACKGROUND work and stay allowed."""
+
+    async def check(self, context: CostContext, work: WorkKind) -> CostVerdict:
+        if work == WorkKind.BACKGROUND:
+            return CostVerdict(allowed=False, reason="single-use session")
+        return CostVerdict(allowed=True)
 
 
 class LocalTokenizer(EstimatingTokenizer):
@@ -118,11 +141,14 @@ def returning(model: Any) -> ModelProvider:
     async def provide(context: Any) -> Any:
         return model
 
+    # So ParlantHost.start() can find the decision maker and hand it Parlant's UsageReporter.
+    provide.model = model  # type: ignore[attr-defined]
     return provide
 
 
 def production_models(api_key_env: str = "ANTHROPIC_API_KEY", voyage_key_env: str = "VOYAGE_API_KEY") -> dict:
-    """The models= route map for p.Server: Sonnet replies, Haiku for everything small, our Voyage, a local tokenizer.
+    """The models= route map for p.Server: Sonnet replies, Haiku for everything small (rule matching batched into one
+    call by HaikuDecisionMaker), our Voyage, a local tokenizer.
 
     react is pinned with no effort qualifiers, so a turn never switches model midway (that would replay Haiku's
     thinking blocks to Sonnet).
@@ -137,11 +163,17 @@ def production_models(api_key_env: str = "ANTHROPIC_API_KEY", voyage_key_env: st
     }
     for route in SMALL_ROUTES:
         models[route] = p.ModelConfig(SMALL_MODEL, args=anthropic_args)
+    decider = HaikuDecisionMaker(
+        anthropic.AsyncAnthropic(api_key=os.environ[api_key_env]),
+        model_name=SMALL_MODEL.split(":", 1)[1],
+    )
+    models[DECISION_ROUTE] = p.ModelConfig(returning(decider))
     return models
 
 
 async def _configure_container(container: Container) -> Container:
     container[CompassOptimizationPolicy] = FastPolicy()
+    container[CompositeCostControlPolicy].add(SingleUseSessions())
     return container
 
 
@@ -162,6 +194,7 @@ class ParlantHost:
             tool_service_port=tool_port,
             configure_container=_configure_container,
         )
+        self._models = models
         self.usage = UsageLedger()
 
     @classmethod
@@ -197,7 +230,12 @@ class ParlantHost:
     async def start(self) -> None:
         """Starts Parlant and runs its pre-serve setup (what Server.__aexit__ does before uvicorn), without serving."""
         await self._server.__aenter__()
-        self.container[UsageReporter].add_listener(self.usage)
+        reporter = self.container[UsageReporter]
+        reporter.add_listener(self.usage)
+        for config in self._models.values():
+            model = getattr(getattr(config, "model", None), "model", None)
+            if isinstance(model, HaikuDecisionMaker):
+                model.usage_reporter = reporter
         try:
             await self._server._process_indexing_enrichment()
             await self._server._process_training()
