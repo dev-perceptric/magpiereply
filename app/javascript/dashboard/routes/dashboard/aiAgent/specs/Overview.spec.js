@@ -75,7 +75,7 @@ describe('Overview page', () => {
     const links = wrapper
       .findAllComponents(RouterLinkStub)
       .map(link => link.props('to').name);
-    expect(links).toContain('ai_agent_channels');
+    expect(links).toContain('ai_agent_get_started');
   });
 
   it('empty state with a channel already on says chats will show up', async () => {

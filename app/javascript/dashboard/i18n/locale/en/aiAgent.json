@@ -204,9 +204,6 @@
       }
     },
     "CHANNELS": {
-      "TITLE": "Channels",
-      "EMPTY": "This account has no channels yet. Add one in Settings, then come back.",
-      "LIVE": "Magpie is on for {live} of {total} channels.",
       "MODE_LABEL": "Magpie in {inbox}",
       "MODES": {
         "OFF": "Off",
@@ -844,6 +841,42 @@
         "TITLE": "Shape how Magpie talks and answers",
         "BODY": "Write short guidelines in plain words. Magpie reads them top to bottom on every answer."
       }
+    },
+    "DEPLOY": {
+      "STATUS": {
+        "LIVE": "Live",
+        "DRAFT": "Draft only",
+        "OFF": "Off"
+      },
+      "STAGES": {
+        "WRITES": "When a customer writes",
+        "ANSWERS": "Magpie answers",
+        "HANDS_OFF": "When Magpie can't solve it"
+      },
+      "ROWS": {
+        "WHO": "Who Magpie answers",
+        "INBOXES": "Inboxes",
+        "MODE": "Mode",
+        "CONTENT": "Using content",
+        "GUIDANCE": "Following guidance",
+        "PROCEDURES": "Procedures",
+        "HANDS_OFF": "Hands off"
+      },
+      "AUDIENCE_MIXED": "Depends on the inbox",
+      "MODE_MIXED": "Mixed",
+      "NO_CONTENT": "Add content first",
+      "CONTENT_PARTS": {
+        "WEBSITES": "{count} website | {count} websites",
+        "FILES": "{count} file | {count} files",
+        "SNIPPETS": "{count} snippet | {count} snippets",
+        "IMPORTS": "{count} import | {count} imports",
+        "ARTICLES": "{count} help article | {count} help articles"
+      },
+      "GUIDELINES": "{count} guideline | {count} guidelines",
+      "PROCEDURES_ON": "{count} on",
+      "HANDS_OFF": "{count} rule, then Magpie picks the team | {count} rules, then Magpie picks the team",
+      "INBOXES_PANEL": "Inboxes",
+      "INSTALL_TITLE": "Install the chat widget"
     }
   }
 }

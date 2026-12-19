@@ -38,3 +38,35 @@ export const groupsFor = inboxes =>
     key,
     inboxes: inboxes.filter(inbox => groupOf(inbox) === key),
   })).filter(group => group.inboxes.length > 0);
+
+const BRAND_LOGOS = {
+  [INBOX_TYPES.WHATSAPP]: 'i-logos-whatsapp-icon',
+  [INBOX_TYPES.FB]: 'i-logos-messenger',
+  [INBOX_TYPES.INSTAGRAM]: 'i-logos-instagram-icon',
+  [INBOX_TYPES.TIKTOK]: 'i-logos-tiktok-icon',
+  [INBOX_TYPES.TWITTER]: 'i-logos-x',
+  [INBOX_TYPES.TELEGRAM]: 'i-logos-telegram',
+};
+
+const EMAIL_PROVIDER_LOGOS = {
+  google: 'i-logos-google-gmail',
+  microsoft: 'i-logos-microsoft-icon',
+};
+
+// The brand logo for an inbox; channels with no logo in the set (website, API,
+// LINE, plain email and SMS) fall back to their group's Lucide icon.
+export const channelLogo = inbox => {
+  const channelType = inbox.channel_type || inbox.channelType;
+  if (channelType === INBOX_TYPES.TWILIO) {
+    return inbox.medium === 'whatsapp'
+      ? BRAND_LOGOS[INBOX_TYPES.WHATSAPP]
+      : 'i-logos-twilio-icon';
+  }
+  if (
+    channelType === INBOX_TYPES.EMAIL &&
+    EMAIL_PROVIDER_LOGOS[inbox.provider]
+  ) {
+    return EMAIL_PROVIDER_LOGOS[inbox.provider];
+  }
+  return BRAND_LOGOS[channelType] || GROUP_ICONS[groupOf(inbox)];
+};

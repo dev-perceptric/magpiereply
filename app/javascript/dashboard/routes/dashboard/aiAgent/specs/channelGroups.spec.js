@@ -2,6 +2,7 @@ import { INBOX_TYPES } from 'dashboard/helper/inbox';
 import {
   CHANNEL_GROUPS,
   GROUP_ICONS,
+  channelLogo,
   groupOf,
   groupsFor,
 } from '../constants/channelGroups';
@@ -61,5 +62,32 @@ describe('groupsFor', () => {
     CHANNEL_GROUPS.forEach(key =>
       expect(GROUP_ICONS[key]).toMatch(/^i-lucide-/)
     );
+  });
+});
+
+describe('channelLogo', () => {
+  it.each([
+    [INBOX_TYPES.WHATSAPP, {}, 'i-logos-whatsapp-icon'],
+    [INBOX_TYPES.TWILIO, { medium: 'whatsapp' }, 'i-logos-whatsapp-icon'],
+    [INBOX_TYPES.FB, {}, 'i-logos-messenger'],
+    [INBOX_TYPES.INSTAGRAM, {}, 'i-logos-instagram-icon'],
+    [INBOX_TYPES.TIKTOK, {}, 'i-logos-tiktok-icon'],
+    [INBOX_TYPES.TWITTER, {}, 'i-logos-x'],
+    [INBOX_TYPES.TELEGRAM, {}, 'i-logos-telegram'],
+    [INBOX_TYPES.TWILIO, { medium: 'sms' }, 'i-logos-twilio-icon'],
+    [INBOX_TYPES.EMAIL, { provider: 'google' }, 'i-logos-google-gmail'],
+    [INBOX_TYPES.EMAIL, { provider: 'microsoft' }, 'i-logos-microsoft-icon'],
+  ])('%s %j has the brand logo %s', (channelType, extra, logo) => {
+    expect(channelLogo(inbox(channelType, extra))).toBe(logo);
+  });
+
+  it.each([
+    [INBOX_TYPES.WEB, {}, GROUP_ICONS.chat],
+    [INBOX_TYPES.API, {}, GROUP_ICONS.chat],
+    [INBOX_TYPES.EMAIL, {}, GROUP_ICONS.email],
+    [INBOX_TYPES.LINE, {}, GROUP_ICONS.social],
+    [INBOX_TYPES.SMS, {}, GROUP_ICONS.sms],
+  ])('%s %j has no brand logo and uses its group icon', (type, extra, icon) => {
+    expect(channelLogo(inbox(type, extra))).toBe(icon);
   });
 });

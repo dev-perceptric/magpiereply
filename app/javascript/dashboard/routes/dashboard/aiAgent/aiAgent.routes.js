@@ -13,6 +13,7 @@ import Procedures from './pages/Procedures.vue';
 import Procedure from './pages/Procedure.vue';
 import Tests from './pages/Tests.vue';
 import Placeholder from './pages/Placeholder.vue';
+import Deploy from './pages/Deploy.vue';
 import Performance from './pages/Performance.vue';
 import Traces from './pages/Traces.vue';
 
@@ -72,7 +73,7 @@ export const routes = [
       {
         path: 'deploy/:channel',
         name: 'ai_agent_deploy',
-        component: Placeholder,
+        component: Deploy,
         meta,
       },
       {

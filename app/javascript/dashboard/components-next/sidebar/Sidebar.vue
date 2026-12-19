@@ -541,7 +541,6 @@ const menuItems = computed(() => {
         'ai_agent_tests',
         'ai_agent_deploy',
         'ai_agent_versions',
-        'ai_agent_channels',
         'ai_agent_performance',
         'ai_agent_traces',
       ],

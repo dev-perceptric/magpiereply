@@ -78,9 +78,10 @@ onMounted(async () => {
             {{ t('AI_AGENT.OVERVIEW.EMPTY') }}
           </p>
           <router-link
-            :to="{ name: 'ai_agent_channels' }"
-            class="text-body-main text-n-blue-11 hover:underline"
+            :to="{ name: 'ai_agent_get_started' }"
+            class="flex items-center gap-1 text-body-main text-n-blue-11 hover:underline"
           >
+            <span class="i-lucide-radio size-4" aria-hidden="true" />
             {{ t('AI_AGENT.OVERVIEW.EMPTY_ACTION') }}
           </router-link>
         </template>
