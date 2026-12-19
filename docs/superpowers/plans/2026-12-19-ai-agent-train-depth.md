@@ -4,6 +4,8 @@
 
 **Sources:** What Magpie does today was read from the code at commit `2a6bf9d`. What Fin does was read from Intercom's help pages in December 2026 (links at the end). A Fin fact marked "inferred" came from a third-party page or from Intercom pages that disagree with each other.
 
+**Screens:** every screen's layout, labels, icons and empty states are in `docs/superpowers/specs/2026-12-19-ai-agent-train-ui.md`. Each phase below builds the screens named there.
+
 **How to build it:** Each phase below becomes its own task-by-task plan (`superpowers:writing-plans`) before any code is written. Phase 1 comes first because it is what the screenshots show.
 
 ---
@@ -31,7 +33,20 @@ Fin's Copilot switches have nowhere to go until Magpie has a Copilot (Phase 5 of
 
 ---
 
-## Phase 1: Website sync wizard (do first)
+## Phase 0: Shell and shared parts (spec sections 1, 2, 10, 12)
+
+Built first because every later page uses these parts.
+
+- **Sidebar:** Train, Test, Deploy and Analyze become groups that fold open and closed. Train's children have no icons. The active child gets a blue start bar. A version chip sits at the top. A "Continue setup 2/5" card is pinned at the bottom.
+- **Page header** (`AgentPageHeader.vue`): a collapse button, Learn, Preview, and the page's main button. An intro banner per page that can be closed.
+- **Preview panel:** rename Try Magpie to Preview. Add a Chat or Email switch, a "Testing as" menu that includes audiences, and a "What Magpie did" tab that shows a timeline. Use Fin's empty state.
+- **Shared editor parts:** `ItemEditorHeader.vue` (split "Publish ▾" button, history), `UnsavedBar.vue`, `ScopePills.vue` (Magpie on/off, audience, channels, business hours) and `ItemStats.vue` (Used, Solved, Handed off).
+- **Get started** page with the 5 setup steps.
+- **Deploy** pages for each channel type, with the three-stage flow (When a customer writes → Magpie answers → When Magpie can't solve it). These replace the Channels page.
+- **Version history:** each Publish saves a note and the changed sections to `agent.releases`, with "Roll back". (This moves up from Phase 6.)
+- **Stats behind ItemStats:** the brain reports which guidelines, rules, procedures and sources it used on each turn. A nightly job counts used, solved and handed off for each item.
+
+## Phase 1: Website sync wizard
 
 Rebuild "Add a website" as a four-step side sheet that matches Fin's screens.
 
@@ -178,7 +193,7 @@ The same controls as the website page list, applied to every kind of content.
 - "When to use" gets lists of when and when not to use it.
 - Magpie can switch to another procedure when the customer changes topic.
 - **Draft with AI:** paste your SOP (5,000 characters) or pick a template (SaaS, Ecommerce, Fintech). Sonnet writes the steps, then the admin chooses Keep, Clear or Try again.
-- **Version history and roll back,** for procedures and for every Train section. One row per publish in a new `agent.releases` table.
+- Version history comes from Phase 0. Procedures also show it in their editor header.
 - Audience for each procedure.
 
 ## Phase 7: Skills and simulations
@@ -205,13 +220,14 @@ Prices marked "check" were not confirmed on the vendor's own page.
 | Haiku and Sonnet: simulations (cap of 200 runs a team a month, ~10,000 tokens each, mostly Sonnet) | ~$20 at full use (check) | ~$200 at full use (check) |
 | Custom connector calls | $0 (the team's own APIs) | $0 |
 | Developer apps (Freshdesk, Document360, Guru, Google, GitHub) | $0 | $0 |
+| Phase 0 nightly stats job and version history rows (Postgres on the existing server) | $0 more | $0 more |
 | **Total** | **about $30 a month plus ~$4 once** | **about $280 a month plus ~$36 once**, most of it simulations |
 
 ## Open questions for Vincent
 
 1. Page cap for each website: 500 to start, or go straight to Fin's 4,000? (4,000 needs the brain to store vectors on disk instead of in memory.)
 2. Robots.txt: keep "respect" on by default, or match Fin's default of off?
-3. Order after Phase 1: the plan follows Content → Guidance → Data → Procedures → Skills. Change it if Data connectors matter more for current customers.
+3. Order: the plan does the shell (Phase 0), then Content, Guidance, Data, Procedures and Skills. Change it if Data connectors matter more for current customers.
 
 ## Fin sources
 
