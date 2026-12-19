@@ -40,11 +40,12 @@ Built first because every later page uses these parts.
 - **Sidebar:** Train, Test, Deploy and Analyze become groups that fold open and closed. Train's children have no icons. The active child gets a blue start bar. A version chip sits at the top. A "Continue setup 2/5" card is pinned at the bottom.
 - **Page header** (`AgentPageHeader.vue`): a collapse button, Learn, Preview, and the page's main button. An intro banner per page that can be closed.
 - **Preview panel:** rename Try Magpie to Preview. Add a Chat or Email switch, a "Testing as" menu that includes audiences, and a "What Magpie did" tab that shows a timeline. Use Fin's empty state.
-- **Shared editor parts:** `ItemEditorHeader.vue` (split "Publish ▾" button, history), `UnsavedBar.vue`, `ScopePills.vue` (Magpie on/off, audience, channels, business hours) and `ItemStats.vue` (Used, Solved, Handed off).
+- **Usage columns:** `ItemStats.vue` (Used, Solved, Handed off) on guidance, rules and procedures. The other shared editor parts (`ItemEditorHeader.vue`, `UnsavedBar.vue`, `ScopePills.vue`) move to Phase 4, where items first get audience, channel and schedule settings.
 - **Get started** page with the 5 setup steps.
 - **Deploy** pages for each channel type, with the three-stage flow (When a customer writes → Magpie answers → When Magpie can't solve it). These replace the Channels page.
 - **Version history:** each Publish saves a note and the changed sections to `agent.releases`, with "Roll back". (This moves up from Phase 6.)
-- **Stats behind ItemStats:** the brain reports which guidelines, rules, procedures and sources it used on each turn. A nightly job counts used, solved and handed off for each item.
+- **Stats behind ItemStats:** the brain reports which guidelines it followed on each turn, and the agent records those along with rules, procedures and sources. Counts are worked out when the page asks, over 28 days.
+- **Task plan:** `docs/superpowers/plans/2026-12-19-phase-0-shell.md`.
 
 ## Phase 1: Website sync wizard
 
@@ -151,6 +152,8 @@ The same controls as the website page list, applied to every kind of content.
 
 ## Phase 4: Guidance, Attributes and Escalation depth
 
+- First build the shared editor parts from spec §1.4: `ItemEditorHeader.vue`, `UnsavedBar.vue` and `ScopePills.vue`.
+
 - **Guidance:**
   - Raise limits to 100 items and 2,500 characters each.
   - Each item gets an audience, channels (Chat, Email, All) and a schedule (Any time, During office hours, Outside office hours). This uses the inbox's business hours that Chatwoot already stores.
@@ -220,7 +223,7 @@ Prices marked "check" were not confirmed on the vendor's own page.
 | Haiku and Sonnet: simulations (cap of 200 runs a team a month, ~10,000 tokens each, mostly Sonnet) | ~$20 at full use (check) | ~$200 at full use (check) |
 | Custom connector calls | $0 (the team's own APIs) | $0 |
 | Developer apps (Freshdesk, Document360, Guru, Google, GitHub) | $0 | $0 |
-| Phase 0 nightly stats job and version history rows (Postgres on the existing server) | $0 more | $0 more |
+| Phase 0 usage rows and version history rows (Postgres on the existing server) | $0 more | $0 more |
 | **Total** | **about $30 a month plus ~$4 once** | **about $280 a month plus ~$36 once**, most of it simulations |
 
 ## Open questions for Vincent
