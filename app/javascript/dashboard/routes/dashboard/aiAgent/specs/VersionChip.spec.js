@@ -4,9 +4,9 @@ import VersionChip from '../components/VersionChip.vue';
 
 withFullI18n();
 
-const mountChip = unpublishedCount =>
+const mountChip = (unpublishedCount, hasPublished = true) =>
   mount(VersionChip, {
-    props: { unpublishedCount },
+    props: { unpublishedCount, hasPublished },
     global: { stubs: { RouterLink: RouterLinkStub } },
   });
 
@@ -16,6 +16,18 @@ describe('VersionChip', () => {
     expect(wrapper.text()).toBe('Live');
     expect(wrapper.find('.bg-n-teal-9').exists()).toBe(true);
     expect(wrapper.find('.i-lucide-git-branch').exists()).toBe(true);
+  });
+
+  it('says Not published yet with a neutral dot before the first publish', () => {
+    const wrapper = mountChip(0, false);
+    expect(wrapper.text()).toBe('Not published yet');
+    expect(wrapper.find('.bg-n-slate-9').exists()).toBe(true);
+    expect(wrapper.find('.bg-n-teal-9').exists()).toBe(false);
+    expect(wrapper.find('.i-lucide-git-branch').exists()).toBe(true);
+  });
+
+  it('still shows the draft count before the first publish', () => {
+    expect(mountChip(2, false).text()).toBe('Draft · 2 changes');
   });
 
   it('counts the changes with a blue dot', () => {

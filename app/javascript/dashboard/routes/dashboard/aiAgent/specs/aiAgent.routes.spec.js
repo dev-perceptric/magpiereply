@@ -36,9 +36,9 @@ const webInbox = { id: 1, name: 'Site', channel_type: 'Channel::WebWidget' };
 const openChannels = async () => {
   const router = createRouter({
     history: createMemoryHistory(),
-    routes: routes.map(route => ({ ...route, path: '/ai-agent' })),
+    routes,
   });
-  await router.push('/ai-agent/channels');
+  await router.push('/app/accounts/1/ai-agent/channels');
   return router.currentRoute.value;
 };
 
@@ -56,6 +56,7 @@ describe('the old channels link', () => {
     expect(store.dispatch).toHaveBeenCalledWith('inboxes/get');
     expect(route.name).toBe('ai_agent_deploy');
     expect(route.params.channel).toBe('chat');
+    expect(route.params.accountId).toBe('1');
   });
 
   it('does not fetch again when the inboxes are already loaded', async () => {

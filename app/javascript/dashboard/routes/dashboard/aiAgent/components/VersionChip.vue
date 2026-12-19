@@ -1,12 +1,21 @@
 <script setup>
+import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 
-defineProps({
+const props = defineProps({
   // Train sections with changes that aren't live.
   unpublishedCount: { type: Number, default: 0 },
+  // Whether a version was ever published. Before that nothing is live.
+  hasPublished: { type: Boolean, default: true },
 });
 
 const { t } = useI18n();
+
+const hasChanges = computed(() => props.unpublishedCount > 0);
+const dotClass = computed(() => {
+  if (hasChanges.value) return 'bg-n-brand';
+  return props.hasPublished ? 'bg-n-teal-9' : 'bg-n-slate-9';
+});
 </script>
 
 <template>
@@ -20,18 +29,22 @@ const { t } = useI18n();
     />
     <span
       class="size-2 shrink-0 rounded-full"
-      :class="unpublishedCount > 0 ? 'bg-n-brand' : 'bg-n-teal-9'"
+      :class="dotClass"
       aria-hidden="true"
     />
     <span class="flex-1 whitespace-nowrap">
       {{
-        unpublishedCount > 0
+        hasChanges
           ? t(
               'AI_AGENT.VERSION_CHIP.DRAFT',
               { count: unpublishedCount },
               unpublishedCount
             )
-          : t('AI_AGENT.VERSION_CHIP.LIVE')
+          : t(
+              hasPublished
+                ? 'AI_AGENT.VERSION_CHIP.LIVE'
+                : 'AI_AGENT.VERSION_CHIP.NOT_PUBLISHED'
+            )
       }}
     </span>
   </router-link>

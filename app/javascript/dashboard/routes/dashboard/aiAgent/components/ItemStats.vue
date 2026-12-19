@@ -65,9 +65,9 @@ const windowLabel = computed(() =>
     v-else
     data-test="item-stats"
     :title="windowLabel"
-    :aria-label="windowLabel"
     class="flex flex-wrap items-center gap-x-2 font-mono text-label-small text-n-slate-11"
   >
+    <span class="sr-only">{{ windowLabel }}</span>
     <template v-for="(part, index) in parts" :key="part.key">
       <span v-if="index" aria-hidden="true">·</span>
       <span class="inline-flex items-center gap-1">

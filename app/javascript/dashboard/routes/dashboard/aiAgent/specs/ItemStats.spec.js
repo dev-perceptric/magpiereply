@@ -40,7 +40,8 @@ describe('ItemStats', () => {
     });
     const line = wrapper.find('[data-test="item-stats"]');
     expect(line.attributes('title')).toBe('Last 28 days');
-    expect(line.attributes('aria-label')).toBe('Last 28 days');
+    expect(line.attributes('aria-label')).toBeUndefined();
+    expect(line.find('.sr-only').text()).toBe('Last 28 days');
   });
 
   it('cells layout renders three cells', () => {

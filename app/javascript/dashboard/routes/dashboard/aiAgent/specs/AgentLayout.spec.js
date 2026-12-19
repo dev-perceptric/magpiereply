@@ -17,6 +17,7 @@ vi.mock('dashboard/api/aiAgent', () => ({
     show: vi.fn(),
     overview: vi.fn(),
     train: vi.fn(),
+    releases: vi.fn(),
     setup: vi.fn(),
     publishTrain: vi.fn(),
   },
@@ -72,11 +73,23 @@ const storeWith = inboxes =>
   });
 
 const mountLayout = async (page, options = {}) => {
-  const { agentInboxes = [], storeInboxes = [], doneCount = 2 } = options;
+  const {
+    agentInboxes = [],
+    storeInboxes = [],
+    doneCount = 2,
+    connected = true,
+    live = 1,
+    noTeam = false,
+  } = options;
   aiAgentAPI.show.mockResolvedValue({
-    data: { available: true, connected: true, inboxes: agentInboxes },
+    data: { available: true, connected, inboxes: agentInboxes },
   });
-  aiAgentAPI.setup.mockResolvedValue(setupReply(doneCount));
+  if (noTeam) {
+    aiAgentAPI.setup.mockRejectedValue(new Error('404'));
+  } else {
+    aiAgentAPI.setup.mockResolvedValue(setupReply(doneCount));
+  }
+  aiAgentAPI.releases.mockResolvedValue({ data: { releases: [], live } });
   aiAgentAPI.overview.mockResolvedValue({
     data: {
       needs: [
@@ -141,6 +154,37 @@ describe('AgentLayout sidebar', () => {
     expect(wrapper.findComponent(VersionChip).props('unpublishedCount')).toBe(
       1
     );
+  });
+
+  it('tells the chip when nothing was ever published', async () => {
+    const published = await mountLayout(pageWhoseSave(true));
+    expect(published.findComponent(VersionChip).props('hasPublished')).toBe(
+      true
+    );
+    const never = await mountLayout(pageWhoseSave(true), { live: null });
+    expect(never.findComponent(VersionChip).props('hasPublished')).toBe(false);
+  });
+
+  it('shows the setup card to an account that has not connected Magpie yet', async () => {
+    aiAgentAPI.overview.mockClear();
+    const wrapper = await mountLayout(pageWhoseSave(true), {
+      connected: false,
+      doneCount: 0,
+    });
+    expect(aiAgentAPI.overview).not.toHaveBeenCalled();
+    const card = wrapper.findComponent(SetupCard);
+    expect(card.props('steps').every(step => !step.done)).toBe(true);
+    expect(card.text()).toContain('0/5');
+  });
+
+  it('reads every step as not done when setup has no team yet', async () => {
+    const wrapper = await mountLayout(pageWhoseSave(true), {
+      connected: false,
+      noTeam: true,
+    });
+    const card = wrapper.findComponent(SetupCard);
+    expect(card.props('steps')).toHaveLength(5);
+    expect(card.text()).toContain('0/5');
   });
 
   it('passes the setup steps in order, with the widget last', async () => {

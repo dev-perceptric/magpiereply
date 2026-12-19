@@ -20,6 +20,7 @@ const router = createRouter({
     { path: '/guidance', name: 'ai_agent_guidance', component: page },
     { path: '/deploy/:channel', name: 'ai_agent_deploy', component: page },
     { path: '/inboxes', name: 'settings_inbox_list', component: page },
+    { path: '/inboxes/new', name: 'settings_inbox_new', component: page },
   ],
 });
 
@@ -141,6 +142,14 @@ describe('GetStarted page', () => {
     await rows(wrapper)[0].find('button').trigger('click');
     await flushPromises();
     expect(router.currentRoute.value.name).toBe('settings_inbox_list');
+  });
+
+  it('with no website inbox, installing the widget goes to add an inbox', async () => {
+    const wrapper = await mountPage(reply(), [EMAIL_INBOX]);
+    await router.push('/');
+    await rows(wrapper)[4].find('button').trigger('click');
+    await flushPromises();
+    expect(router.currentRoute.value.name).toBe('settings_inbox_new');
   });
 
   it('shows every step as not done when setup is unavailable', async () => {

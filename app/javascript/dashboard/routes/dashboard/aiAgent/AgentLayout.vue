@@ -26,6 +26,7 @@ const isLoading = ref(true);
 const agent = ref(null);
 const needs = ref([]);
 const setup = ref(null);
+const hasPublished = ref(false);
 const storeInboxes = useMapGetter('inboxes/getInboxes');
 const { isCollapsed, toggleSidebar } = useNavCollapse();
 // Train sections with changes that aren't live, as the server names them.
@@ -60,19 +61,25 @@ const openPreview = () => {
 };
 
 // The pages under the tab read whether Magpie is connected, and ask for fresh badges after a change.
+// The setup card is for accounts that haven't connected yet, so it loads either way; with no team the
+// agent answers 404 and every step reads as not done.
 const loadNeeds = async () => {
-  if (!agent.value?.connected) return;
-  const [overview, train, setupReply] = await Promise.allSettled([
-    aiAgentAPI.overview(),
-    aiAgentAPI.train(),
+  const isConnected = Boolean(agent.value?.connected);
+  const [overview, train, releases, setupReply] = await Promise.allSettled([
+    isConnected ? aiAgentAPI.overview() : Promise.reject(),
+    isConnected ? aiAgentAPI.train() : Promise.reject(),
+    isConnected ? aiAgentAPI.releases() : Promise.reject(),
     aiAgentAPI.setup(),
   ]);
   needs.value =
     overview.status === 'fulfilled' ? overview.value.data.needs : [];
   unpublished.value =
     train.status === 'fulfilled' ? train.value.data.unpublished : [];
-  setup.value =
-    setupReply.status === 'fulfilled' ? setupReply.value.data : null;
+  // Nothing is published until the first release; if the list can't be read, don't claim that.
+  hasPublished.value =
+    releases.status === 'fulfilled' ? releases.value.data.live != null : false;
+  // An empty reply reads as every step to do; null means setup hasn't been asked for yet.
+  setup.value = setupReply.status === 'fulfilled' ? setupReply.value.data : {};
 };
 
 const loadAgent = async () => {
@@ -180,6 +187,7 @@ onMounted(loadAgent);
       <VersionChip
         v-if="!isRail"
         :unpublished-count="unpublishedSections.length"
+        :has-published="hasPublished"
       />
       <AgentNav
         :badges="badges"

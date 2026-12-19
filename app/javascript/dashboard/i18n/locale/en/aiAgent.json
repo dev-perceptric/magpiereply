@@ -821,6 +821,7 @@
     },
     "VERSION_CHIP": {
       "LIVE": "Live",
+      "NOT_PUBLISHED": "Not published yet",
       "DRAFT": "Draft · {count} change | Draft · {count} changes"
     },
     "GET_STARTED_PAGE": {

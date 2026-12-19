@@ -23,6 +23,12 @@ const firstGroup = computed(() => groupsFor(storeInboxes.value)[0]);
 const goToDeploy = channel =>
   router.push({ name: 'ai_agent_deploy', params: { channel } });
 
+// The widget code lives on the chat Deploy page, which needs a website inbox.
+const installWidget = () =>
+  storeInboxes.value.some(inbox => inbox.channel_type === 'Channel::WebWidget')
+    ? goToDeploy('chat')
+    : router.push({ name: 'settings_inbox_new' });
+
 const ACTIONS = {
   channel_on: () =>
     firstGroup.value
@@ -31,7 +37,7 @@ const ACTIONS = {
   content: () => router.push({ name: 'ai_agent_content' }),
   tone: () => router.push({ name: 'ai_agent_guidance' }),
   preview: () => openPreview(),
-  widget: () => goToDeploy('chat'),
+  widget: installWidget,
 };
 
 const firstUndone = computed(() => steps.value.find(step => !step.done)?.key);

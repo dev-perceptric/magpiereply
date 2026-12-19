@@ -3,4 +3,5 @@ export const statText = wrapper =>
   wrapper
     .text()
     .replace(/\s*·\s*/g, ' · ')
+    .replace(/^Last \d+ days /, '')
     .replace(/\s+/g, ' ');
