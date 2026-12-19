@@ -7,8 +7,9 @@ stop there. Only its tool server listens, on 127.0.0.1 at the tool port, because
 from __future__ import annotations
 
 import os
+from contextlib import contextmanager
 from pathlib import Path
-from typing import Any, Mapping
+from typing import Any, Iterator, Mapping
 
 # Parlant fixes its home directory (caches, logs) when parlant.sdk is first imported, and falls back to
 # ./parlant-data in the working directory. Point it at $DATA_DIR/parlant first; Parlant creates it if missing.
@@ -21,7 +22,9 @@ from parlant.bin.server import PARLANT_HOME_DIR  # noqa: E402
 from parlant.core.engines.compass.optimization_policy import CompassOptimizationPolicy  # noqa: E402
 from parlant.core.nlp.embedding import Embedder, EmbeddingResult  # noqa: E402
 from parlant.core.nlp.model_routing import ModelProvider, ModelRouteQualifiers  # noqa: E402
+from parlant.core.nlp.common import UsageInfo  # noqa: E402
 from parlant.core.nlp.tokenization import EstimatingTokenizer, estimate_tokens  # noqa: E402
+from parlant.core.usage_reporter import UsageReporter  # noqa: E402
 
 from .config import Config  # noqa: E402
 from .knowledge import EMBED_BATCH, VOYAGE_MODEL, Embed, voyage_embedder  # noqa: E402
@@ -86,6 +89,29 @@ class VoyageEmbedder(Embedder):
         return VOYAGE_DIMENSIONS
 
 
+class UsageLedger:
+    """Parlant's usage, kept per trace while a turn records it. One listener for the whole server: Parlant's
+    UsageReporter has no way to remove a listener, and filtering by trace id keeps concurrent turns apart."""
+
+    def __init__(self) -> None:
+        self._open: dict[str, list[tuple[str, UsageInfo]]] = {}
+
+    def __call__(self, trace_id: str, key: str, usage: UsageInfo) -> None:
+        entries = self._open.get(trace_id)
+        if entries is not None:
+            entries.append((key, usage))
+
+    @contextmanager
+    def recording(self, trace_id: str) -> Iterator[list[tuple[str, UsageInfo]]]:
+        """The ("provider:model", usage) entries Parlant reports under trace_id until the block ends."""
+        entries: list[tuple[str, UsageInfo]] = []
+        self._open[trace_id] = entries
+        try:
+            yield entries
+        finally:
+            del self._open[trace_id]
+
+
 def returning(model: Any) -> ModelProvider:
     """A ModelProvider that always hands Parlant the same object."""
 
@@ -136,6 +162,7 @@ class ParlantHost:
             tool_service_port=tool_port,
             configure_container=_configure_container,
         )
+        self.usage = UsageLedger()
 
     @classmethod
     def create(
@@ -170,6 +197,7 @@ class ParlantHost:
     async def start(self) -> None:
         """Starts Parlant and runs its pre-serve setup (what Server.__aexit__ does before uvicorn), without serving."""
         await self._server.__aenter__()
+        self.container[UsageReporter].add_listener(self.usage)
         try:
             await self._server._process_indexing_enrichment()
             await self._server._process_training()

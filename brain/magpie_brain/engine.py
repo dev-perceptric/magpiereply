@@ -234,6 +234,19 @@ async def review_reply(
     return {"passed": not unsupported, "unsupported": unsupported}, note or None, bool(report.get("attack")), response.usage
 
 
+async def mask_history(request: ReplyRequest, mask: Mask | None) -> tuple[ReplyRequest, int]:
+    """The request with personal data masked in its history, and how many messages changed."""
+    if not mask:
+        return request, 0
+    masked = 0
+    history: list[Message] = []
+    for message in request.history:
+        content = await asyncio.to_thread(mask, message.content)
+        masked += content != message.content
+        history.append(Message(role=message.role, content=content))
+    return request.model_copy(update={"history": history}), masked
+
+
 def search_query(request: ReplyRequest) -> str:
     """The help-article search reads the customer's last two messages."""
     asked = [message.content for message in request.history if message.role == "customer"]
@@ -265,14 +278,7 @@ async def run_reply(
     mask: Mask | None = None,
 ) -> dict[str, Any]:
     started = time.monotonic()
-    masked = 0
-    if mask:
-        history: list[Message] = []
-        for message in request.history:
-            content = await asyncio.to_thread(mask, message.content)
-            masked += content != message.content
-            history.append(Message(role=message.role, content=content))
-        request = request.model_copy(update={"history": history})
+    request, masked = await mask_history(request, mask)
     asked = [message.content for message in request.history if message.role == "customer"]
     hits = await knowledge.search(request.team_id, search_query(request))
     verified = bool(request.customer.verified and request.customer.email)

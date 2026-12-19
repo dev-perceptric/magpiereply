@@ -1,9 +1,10 @@
-"""Starts the brain: the Magpie engine behind a small web API.
+"""Starts the brain: the Magpie engine (or Parlant, with ENGINE=parlant) behind a small web API.
 
 Routes (all need "Authorization: Bearer <BRAIN_API_KEY>" except health):
 - GET  /healthz                       {"status": "healthy"}, for Docker
 - PUT  /magpie/knowledge/{team_id}    replace a team's knowledge (help center, website pages and files)
-- POST /magpie/reply                  one reply: the conversation so far in; the reply, its sources, the fact check,
+- POST /magpie/reply                  one reply (the Magpie engine, or Parlant when ENGINE=parlant): the conversation
+                                      so far in; the reply, its sources, the fact check,
                                       the attack check, tools, proposals, handoff and handoff note out
 - POST /magpie/grade                  replay tests: Magpie's reply now against the one a teammate sent
 - POST /magpie/detect                tags a conversation with the team's attributes (one small call)
@@ -47,7 +48,15 @@ def create_app() -> FastAPI:
     }[config.stripe_mode]
     claude = anthropic.AsyncAnthropic()
     mask = presidio_mask() if config.mask_personal_data else None
-    api = FastAPI(title="Magpie brain")
+
+    parlant = None
+    if config.engine == "parlant":
+        # Imported here: importing Parlant takes about two seconds and creates $DATA_DIR/parlant, which the default
+        # engine doesn't need.
+        from .parlant_engine import ParlantEngine
+
+        parlant = ParlantEngine.for_config(config)
+    api = FastAPI(title="Magpie brain", lifespan=parlant.running if parlant else None)
 
     def require_key(authorization: str = Header(default="")) -> None:
         if not hmac.compare_digest(authorization, f"Bearer {config.api_key}"):
@@ -64,6 +73,8 @@ def create_app() -> FastAPI:
 
     @api.post("/magpie/reply", dependencies=[Depends(require_key)])
     async def post_reply(body: ReplyRequest) -> dict:
+        if parlant:
+            return await parlant.reply(body, knowledge, stripe, claude, config.review_model, mask)
         return await run_reply(body, knowledge, stripe, claude, config.reply_model, config.review_model, mask)
 
     @api.post("/magpie/grade", dependencies=[Depends(require_key)])
@@ -75,8 +86,8 @@ def create_app() -> FastAPI:
         return await detect_attributes(body, claude, config.review_model)
 
     print(
-        f"[brain] ready on port {config.port}, Stripe for unconnected teams: {config.stripe_mode}, "
-        f"masking {'on' if mask else 'off'}",
+        f"[brain] ready on port {config.port}, engine {config.engine}, "
+        f"Stripe for unconnected teams: {config.stripe_mode}, masking {'on' if mask else 'off'}",
         flush=True,
     )
     return api

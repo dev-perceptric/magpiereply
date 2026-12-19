@@ -9,10 +9,16 @@ import socket
 from pathlib import Path
 from typing import Any, Mapping
 
+import parlant.sdk as p
 from magpie_brain.parlant_host import LocalTokenizer, ParlantHost
 
+from parlant.core.engines.compass.matching.rule_ranker import RuleRankSchema
+from parlant.core.nlp.common import UsageInfo
+from parlant.core.nlp.generation import SchematicGenerationResult, SchematicGenerator
+from parlant.core.nlp.generation_info import GenerationInfo
+
 from parlant.core.nlp.embedding import Embedder, EmbeddingResult
-from parlant.core.nlp.react import ReactGenerator, Role, TextDelta, TurnBuilder
+from parlant.core.nlp.react import ReactGenerator, Role, TextDelta, TurnBuilder, Usage
 from parlant.core.nlp.tokenization import EstimatingTokenizer
 
 FAKE_DIMENSIONS = 64
@@ -94,6 +100,78 @@ class ScriptedReact(ReactGenerator):
         return [TextDelta(text=text)]
 
 
+def prompt_text(history) -> str:
+    """Everything a react request carries as text: instructions, messages, tool calls and tool results."""
+    pieces: list[str] = []
+    for message in history:
+        for part in message.parts:
+            pieces.append(str(getattr(part, "text", "") or ""))
+            pieces.append(str(getattr(part, "content", "") or ""))
+            pieces.append(str(getattr(part, "args", "") or ""))
+    return "\n".join(piece for piece in pieces if piece)
+
+
+class TurnReact(ReactGenerator):
+    """A react fake for whole /magpie/reply turns, safe for concurrent turns: each request carries its own state.
+
+    Calls the scripted tools in order, one per step, the first time each step comes up on a turn (a turn's step count
+    is read from its history), then replies with reply(prompt_text). Each step reports `usage` as Anthropic's
+    claude-sonnet-5-5, or usage(prompt_text) when usage is callable. Set `failing` to make every request raise, like an
+    Anthropic 5xx. Every request's prompt text and offered tool names are recorded."""
+
+    def __init__(self, *, calls=(), reply=lambda prompt: "FAKE REPLY\n\nSources: none", usage=None) -> None:
+        super().__init__(model="claude-sonnet-5-5")
+        self.calls = list(calls)
+        self.reply = reply
+        self.usage = usage
+        self.failing = False
+        self.prompts: list[str] = []
+        self.offered: list[list[str]] = []
+
+    @property
+    def provider_name(self) -> str:
+        return "anthropic"
+
+    def _encode(self, history, tools, tool_choice, *, reasoning=None, hints=None):
+        prompt = prompt_text(history)
+        names = [tool.name for tool in tools]
+        self.prompts.append(prompt)
+        self.offered.append(names)
+        steps_done = sum(1 for message in history if message.role == Role.TOOL and message.tool_results and not any(
+            "built-in:" in str(part.content) for part in message.tool_results
+        ))
+        return {"prompt": prompt, "tools": names, "steps_done": steps_done}
+
+    async def _raw_stream(self, request):
+        if self.failing:
+            raise RuntimeError("Anthropic returned 529 overloaded")
+        yield request
+
+    def _decode(self, raw, builder: TurnBuilder):
+        usage = self.usage(raw["prompt"]) if callable(self.usage) else self.usage
+        if usage is not None:
+            builder.usage = usage
+        if raw["steps_done"] < len(self.calls):
+            name, arguments = self.calls[raw["steps_done"]]
+            assert name in raw["tools"], f"{name} is not offered: {raw['tools']}"
+            builder.tool_call(f"call-{raw['steps_done']}-{name}", name=name, args=arguments)
+            return []
+        text = self.reply(raw["prompt"])
+        builder.text_delta(text)
+        return [TextDelta(text=text)]
+
+
+def sonnet_usage(input_tokens: int, output_tokens: int, cached_input_tokens: int = 0) -> Usage:
+    """Usage as Parlant's Anthropic adapter reports it: input_tokens includes the cached reads."""
+    return Usage(
+        input_tokens=input_tokens,
+        output_tokens=output_tokens,
+        cached_input_tokens=cached_input_tokens,
+        model_name="claude-sonnet-5-5",
+        requests=1,
+    )
+
+
 class FakeEmbedder(Embedder):
     """Hashes words into a small vector: same words, same direction."""
 
@@ -136,19 +214,63 @@ async def no_small_model(context: Any) -> Any:
     raise AssertionError("this test has no small-model fake; add one to tests/parlant_fakes.py")
 
 
+class RankEveryRule(SchematicGenerator[RuleRankSchema]):
+    """The rule ranker's small model, offline: every rule it is asked about is relevant (score 10 of 10)."""
+
+    def __init__(self) -> None:
+        self.prompts: list[str] = []
+
+    @property
+    def schema(self) -> type[RuleRankSchema]:
+        return RuleRankSchema
+
+    async def generate(self, prompt, hints: Mapping[str, Any] = {}) -> SchematicGenerationResult[RuleRankSchema]:
+        self.prompts.append(prompt if isinstance(prompt, str) else prompt.build())
+        return SchematicGenerationResult(
+            content=RuleRankSchema(tldr="relevant", s=10),
+            info=GenerationInfo(schema_name="RuleRankSchema", model="fake-ranker", duration=0.0, usage=UsageInfo(0, 0)),
+        )
+
+    @property
+    def id(self) -> str:
+        return "fake-ranker"
+
+    @property
+    def max_tokens(self) -> int:
+        return 8192
+
+    @property
+    def tokenizer(self) -> EstimatingTokenizer:
+        return LocalTokenizer()
+
+
 def free_port() -> int:
     with socket.socket() as probe:
         probe.bind(("127.0.0.1", 0))
         return probe.getsockname()[1]
 
 
-def fake_host(tool_port: int, react: ReactGenerator | None = None) -> ParlantHost:
-    """A host on the fakes above (or the given react fake), in the test DATA_DIR. Not started."""
-    return ParlantHost.create(
-        data_dir=Path(os.environ["DATA_DIR"]),
-        tool_port=tool_port,
-        react=provider(react or FakeReact()),
-        small=no_small_model,
-        embedder=FakeEmbedder(),
-        tokenizer=LocalTokenizer(),
-    )
+def fake_host(
+    tool_port: int, react: ReactGenerator | None = None, ranker: SchematicGenerator | None = None
+) -> ParlantHost:
+    """A host on the fakes above (or the given react fake), in the test DATA_DIR. Not started. With a ranker, the
+    rule ranker's route (matching.rank) uses it; every other small-model route still fails the test."""
+    if ranker is None:
+        return ParlantHost.create(
+            data_dir=Path(os.environ["DATA_DIR"]),
+            tool_port=tool_port,
+            react=provider(react or FakeReact()),
+            small=no_small_model,
+            embedder=FakeEmbedder(),
+            tokenizer=LocalTokenizer(),
+        )
+    models: dict = {
+        "*": "anthropic",
+        "react": p.ModelConfig(provider(react or FakeReact())),
+        "matching.rank": p.ModelConfig(provider(ranker)),
+        "embedding.*": p.ModelConfig(provider(FakeEmbedder())),
+        "tokenizer": p.ModelConfig(provider(LocalTokenizer())),
+    }
+    for route in ("matching.*", "review.*", "indexing", "compaction"):
+        models[route] = p.ModelConfig(no_small_model)
+    return ParlantHost(data_dir=Path(os.environ["DATA_DIR"]), tool_port=tool_port, models=models)
