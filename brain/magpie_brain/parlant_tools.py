@@ -71,7 +71,7 @@ TURNS: dict[str, TurnContext] = {}
 def _result(output: dict[str, Any]) -> p.ToolResult:
     """A handoff also switches the session to manual mode, after the reply."""
     control = {"mode": "manual"} if output.get("handoff") else None
-    return p.ToolResult(data=output, control=control)
+    return p.ToolResult(data=dict(output), control=control)
 
 
 def _turn_for(context: p.ToolContext) -> TurnContext | None:
@@ -166,17 +166,24 @@ async def start_procedure(context: p.ToolContext, procedure_id: str) -> p.ToolRe
     return await _run(context, START_PROCEDURE, {"procedure_id": procedure_id})
 
 
+MAX_ARGUMENT_CHARS = 20_000
+
+
 def _parse_arguments(text: str) -> dict[str, Any] | None:
     """The model is told to send a JSON object; Parlant turns an object it sends anyway into Python's repr."""
+    if len(text) > MAX_ARGUMENT_CHARS:
+        return None
     if not text.strip():
         return {}
     try:
         parsed = json.loads(text)
-    except json.JSONDecodeError:
+    except (json.JSONDecodeError, RecursionError, MemoryError):
         try:
             parsed = ast.literal_eval(text)
-        except (ValueError, SyntaxError):
+        except (ValueError, SyntaxError, RecursionError, MemoryError):
             return None
+    except Exception:
+        return None
     return parsed if isinstance(parsed, dict) else None
 
 
@@ -196,7 +203,7 @@ async def call_linear(
     parsed = _parse_arguments(arguments)
     if parsed is None:
         return _refuse(
-            turn, name, {"arguments": arguments}, {"error": "bad_arguments", "say": "Pass the arguments as a JSON object."}
+            turn, name, {"arguments": arguments[:200]}, {"error": "bad_arguments", "say": "Pass the arguments as a JSON object."}
         )
     # Only names a team app owns: anything else (Magpie's own tools included) is refused here.
     if not any(app.owns(name) for app in turn.team_tools):

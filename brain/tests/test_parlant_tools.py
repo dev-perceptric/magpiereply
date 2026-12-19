@@ -479,3 +479,24 @@ async def test_attach_tools_adds_one_always_on_observation(scripted_host):
     base = ["call_linear", "list_recent_charges", "propose_refund", "send_verification_code", "shopify_orders", "transfer_to_human"]
     assert await tools_of(plain.agent_id) == base
     assert await tools_of(with_procedures.agent_id) == sorted([*base, "start_procedure"])
+
+
+@pytest.mark.parametrize("text", ["[" * 100_000, '{"a": "' + "x" * 25_000 + '"}', "(" * 5000])
+async def test_linear_arguments_that_are_too_deep_or_too_long_are_refused(turn, text):
+    linear = FakeLinear()
+    turn(team_tools=[linear])
+
+    result = await call(call_linear, name="linear__search_issues", arguments=text)
+
+    assert result.data["error"] == "bad_arguments"
+    assert linear.called == []
+
+
+async def test_a_caller_cannot_change_the_shared_refusal_dicts(turn):
+    from magpie_brain.parlant_tools import NOT_ALLOWED
+
+    turn()
+    result = await call(call_linear, name="linear__search_issues", arguments="{}")
+    result.data["say"] = "changed"
+
+    assert NOT_ALLOWED["say"] == "That tool isn't available."
