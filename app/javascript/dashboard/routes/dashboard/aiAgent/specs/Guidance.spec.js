@@ -3,11 +3,16 @@ import { flushPromises, mount } from '@vue/test-utils';
 import { withFullI18n } from 'test-i18n';
 import aiAgentAPI from 'dashboard/api/aiAgent';
 import Guidance from '../pages/Guidance.vue';
+import { statText } from './statText';
 
 withFullI18n();
 
 vi.mock('dashboard/api/aiAgent', () => ({
-  default: { trainSection: vi.fn(), updateTrainSection: vi.fn() },
+  default: {
+    trainSection: vi.fn(),
+    updateTrainSection: vi.fn(),
+    itemStats: vi.fn(),
+  },
 }));
 
 const BASICS = { name: 'Magpie', tone: 'neutral', length: 'standard' };
@@ -63,6 +68,34 @@ describe('Guidance page', () => {
     vi.clearAllMocks();
     HTMLDialogElement.prototype.showModal = vi.fn();
     HTMLDialogElement.prototype.close = vi.fn();
+  });
+
+  it('loads stats for its kind once and shows them on the matching row', async () => {
+    aiAgentAPI.itemStats.mockResolvedValue({
+      data: {
+        items: { abc: { used: 8, solved: 50, handed_off: 25 } },
+        days: 28,
+      },
+    });
+    const wrapper = await mountPage({
+      items: [item(), item({ id: 'xyz', title: 'Other' })],
+    });
+    expect(aiAgentAPI.itemStats).toHaveBeenCalledTimes(1);
+    expect(aiAgentAPI.itemStats).toHaveBeenCalledWith('guidance');
+    const lines = wrapper.findAll('[data-test="item-stats"]');
+    expect(lines.map(statText)).toEqual([
+      'Used 8 · Solved 50% · Handed off 25%',
+      'Used 0 · Solved -- · Handed off --',
+    ]);
+  });
+
+  it('leaves rows at -- without an alert when stats fail', async () => {
+    aiAgentAPI.itemStats.mockRejectedValue(new Error('down'));
+    const wrapper = await mountPage({ items: [item()] });
+    expect(statText(wrapper.find('[data-test="item-stats"]'))).toContain(
+      'Used -- · Solved -- · Handed off --'
+    );
+    expect(wrapper.find('[role="alert"]').exists()).toBe(false);
   });
 
   it('shows the five categories in order with their empty states', async () => {

@@ -5,12 +5,17 @@ import { withFullI18n } from 'test-i18n';
 import { useMapGetter } from 'dashboard/composables/store';
 import aiAgentAPI from 'dashboard/api/aiAgent';
 import Procedures from '../pages/Procedures.vue';
+import { statText } from './statText';
 
 withFullI18n();
 
 vi.mock('dashboard/composables/store');
 vi.mock('dashboard/api/aiAgent', () => ({
-  default: { trainSection: vi.fn(), updateTrainSection: vi.fn() },
+  default: {
+    trainSection: vi.fn(),
+    updateTrainSection: vi.fn(),
+    itemStats: vi.fn(),
+  },
 }));
 
 const Blank = { render: () => null };
@@ -89,6 +94,30 @@ describe('Procedures page', () => {
     ).toBe(true);
   });
 
+  it('loads stats for its kind once and shows them on the matching row', async () => {
+    aiAgentAPI.itemStats.mockResolvedValue({
+      data: { items: { a: { used: 5, solved: 80, handed_off: 20 } }, days: 28 },
+    });
+    const { wrapper } = await mountPage([item('a'), item('b')], []);
+    expect(aiAgentAPI.itemStats).toHaveBeenCalledTimes(1);
+    expect(aiAgentAPI.itemStats).toHaveBeenCalledWith('procedure');
+    expect(statText(rows(wrapper)[0])).toContain(
+      'Used 5 · Solved 80% · Handed off 20%'
+    );
+    expect(statText(rows(wrapper)[1])).toContain(
+      'Used 0 · Solved -- · Handed off --'
+    );
+  });
+
+  it('shows -- on every procedure when stats fail, without an alert', async () => {
+    aiAgentAPI.itemStats.mockRejectedValue(new Error('down'));
+    const { wrapper } = await mountPage([item('a')], []);
+    expect(statText(rows(wrapper)[0])).toContain(
+      'Used -- · Solved -- · Handed off --'
+    );
+    expect(wrapper.find('[role="alert"]').exists()).toBe(false);
+  });
+
   it('labels each procedure with its status', async () => {
     const items = [
       item('a'),
@@ -145,7 +174,7 @@ describe('Procedures page', () => {
     await wrapper.find('input[type="search"]').setValue('');
     await wrapper.find('select[aria-label="Status"]').setValue('live');
     expect(rows(wrapper)).toHaveLength(1);
-    expect(rows(wrapper)[0].text()).toContain('Refunds');
+    expect(statText(rows(wrapper)[0])).toContain('Refunds');
   });
 
   it('New procedure saves a draft and opens it', async () => {

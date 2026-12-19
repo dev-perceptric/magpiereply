@@ -3,6 +3,7 @@ import { computed, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import Dialog from 'dashboard/components-next/dialog/Dialog.vue';
 import { useTrainSection } from '../composables/useTrainSection';
+import { useItemStats } from '../composables/useItemStats';
 import { MAX_GUIDANCE_TOTAL, MAX_GUIDELINES } from '../constants/limits';
 import GuidanceBasics from '../components/GuidanceBasics.vue';
 import GuidanceCategory from '../components/GuidanceCategory.vue';
@@ -21,6 +22,7 @@ const CATEGORIES = [
 const { t } = useI18n();
 const basics = useTrainSection('basics');
 const guidance = useTrainSection('guidance');
+const { statFor } = useItemStats('guidance');
 
 const items = computed(() => guidance.draft.value?.items ?? []);
 const itemsIn = category => items.value.filter(i => i.category === category);
@@ -109,6 +111,7 @@ const confirmDelete = async () => {
         :items="itemsIn(category)"
         :can-add="items.length < MAX_GUIDELINES"
         :is-saving="guidance.saving.value"
+        :stat-for="statFor"
         @new="openEditor(null, $event)"
         @edit="openEditor($event)"
         @delete="askDelete"

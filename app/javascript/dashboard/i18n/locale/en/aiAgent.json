@@ -809,6 +809,14 @@
       "LOAD_ERROR": "Couldn't load the versions. Try again.",
       "ROLL_BACK_ERROR": "Couldn't roll back. Try again."
     },
+    "ITEM_STATS": {
+      "WINDOW": "Last {days} days",
+      "USED": "Used",
+      "SOLVED": "Solved",
+      "HANDED_OFF": "Handed off",
+      "NONE": "--",
+      "PERCENT": "{value}%"
+    },
     "VERSION_CHIP": {
       "LIVE": "Live",
       "DRAFT": "Draft · {count} change | Draft · {count} changes"

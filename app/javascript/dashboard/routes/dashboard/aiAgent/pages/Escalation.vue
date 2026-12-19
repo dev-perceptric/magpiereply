@@ -6,6 +6,7 @@ import Button from 'dashboard/components-next/button/Button.vue';
 import Switch from 'dashboard/components-next/switch/Switch.vue';
 import TextArea from 'dashboard/components-next/textarea/TextArea.vue';
 import { useTrainSection } from '../composables/useTrainSection';
+import { useItemStats } from '../composables/useItemStats';
 import { newId } from '../constants/ids';
 import { CHANNEL_NAMES } from '../constants/channels';
 import { FIELD_CHANNEL, fieldKind } from '../constants/conditions';
@@ -16,9 +17,11 @@ import {
 } from '../constants/limits';
 import RuleEditor from '../components/RuleEditor.vue';
 import AgentPageHeader from '../components/AgentPageHeader.vue';
+import ItemStats from '../components/ItemStats.vue';
 
 const { t } = useI18n();
 const escalation = useTrainSection('escalation');
+const { statFor } = useItemStats('rule');
 // Only read here: the choices a condition can use come from the draft attributes and customer data.
 const attributes = useTrainSection('attributes');
 const customerData = useTrainSection('customer_data');
@@ -248,6 +251,7 @@ const toggleGuideline = (id, enabled) =>
               <span class="text-label-small text-n-slate-11">
                 {{ sentence(rule) }}
               </span>
+              <ItemStats :stat="statFor(rule.id)" layout="line" />
             </div>
             <Switch
               :model-value="rule.enabled"
