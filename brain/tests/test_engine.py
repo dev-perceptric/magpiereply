@@ -6,9 +6,9 @@ from types import SimpleNamespace
 import pytest
 
 from magpie_brain.train import GuidanceLine, ProcedureModel, ProcedureStep, Train, team_block
-from magpie_brain.engine import RULES, Customer, GradeRequest, Message, ReplyRequest, cost_of, grade_reply, run_reply
+from magpie_brain.engine import EMAIL_STYLE, RULES, split_sources, Customer, GradeRequest, Message, ReplyRequest, cost_of, grade_reply, run_reply
 from magpie_brain.apps import Connection, ReadOnlyTools
-from magpie_brain.knowledge import Article, KnowledgeStore
+from magpie_brain.knowledge import Article, Hit, KnowledgeStore
 from magpie_brain.stripe import FixtureStripe
 
 FIXTURE = Path(__file__).resolve().parent.parent / "trial" / "stripe_fixture.json"
@@ -396,3 +396,54 @@ async def test_no_procedures_no_tool_and_no_block(knowledge):
     assert all(tool["name"] != "start_procedure" for tool in claude.calls[0]["tools"])
     assert len(claude.calls[0]["system"]) == 3
     assert out["procedure"] is None
+
+
+def hit(article_id):
+    return Hit(article_id=article_id, title="T", url=None, text="x", score=1.0)
+
+
+def test_split_sources_returns_guideline_ids():
+    lines = [GuidanceLine(id="a", category="other", title="T", text="x"), GuidanceLine(id="b", category="other", title="U", text="y")]
+    reply, sources, guidance = split_sources("Hi.\nSources: 12, G2", [hit("12")], lines)
+    assert reply == "Hi."
+    assert [s["id"] for s in sources] == ["12"]
+    assert guidance == ["b"]
+
+
+def test_unknown_and_lowercase_guideline_labels():
+    lines = [GuidanceLine(id="a", category="other", title="T", text="x")]
+    reply, _, guidance = split_sources("Hi.\nSources: g1, G9, G1", [], lines)
+    assert reply == "Hi."
+    assert guidance == ["a"]
+
+
+def test_guidelines_without_an_id_are_left_out_but_still_counted():
+    lines = [GuidanceLine(category="other", title="T", text="x"), GuidanceLine(id="b", category="other", title="U", text="y")]
+    _, _, guidance = split_sources("Hi.\nSources: G1, G2", [], lines)
+    assert guidance == ["b"]
+
+
+async def test_the_turn_result_lists_the_guidelines_followed(knowledge):
+    claude = ScriptedClaude([[block("text", text="Sorry about that.\n\nSources: none, G1")]])
+    team = request().model_copy(update={"train": Train(guidance=[GuidanceLine(id="g-1", category="other", title="Sorry", text="Apologize once.")])})
+    out = await run_reply(team, knowledge, FixtureStripe(FIXTURE), claude, "claude-sonnet-5-5")
+    assert out["reply"] == "Sorry about that."
+    assert out["guidance"] == ["g-1"]
+    assert "[G1] Sorry: Apologize once." in claude.calls[0]["system"][1]["text"]
+
+
+async def test_email_channel_adds_the_email_style_line(knowledge):
+    claude = ScriptedClaude([[block("text", text="Hi.")]])
+    email = request().model_copy(update={"channel": "email"})
+    await run_reply(email, knowledge, FixtureStripe(FIXTURE), claude, "claude-sonnet-5-5")
+    text = claude.calls[0]["system"][0]["text"]
+    assert EMAIL_STYLE in text
+    assert "Keep chat replies short" not in text
+
+
+async def test_chat_channel_keeps_replies_short(knowledge):
+    claude = ScriptedClaude([[block("text", text="Hi.")]])
+    await run_reply(request(), knowledge, FixtureStripe(FIXTURE), claude, "claude-sonnet-5-5")
+    text = claude.calls[0]["system"][0]["text"]
+    assert "Keep chat replies short: two to four sentences." in text
+    assert EMAIL_STYLE not in text

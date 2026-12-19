@@ -28,6 +28,8 @@ ESCALATION_HEADING = "When to hand off to a person"
 
 
 class GuidanceLine(BaseModel):
+    # The team's own id for the line. The model never sees it: it sees the label G1, G2... instead.
+    id: str | None = Field(default=None, max_length=100)
     category: Literal["communication_style", "clarification", "content_sources", "spam", "other"]
     title: str = Field(max_length=80)
     text: str = Field(max_length=1000)
@@ -81,11 +83,12 @@ def team_block(train: Train) -> str:
         TONE_LINES[train.tone],
         LENGTH_LINES[train.length],
     ]
+    labelled = [(f"G{number}", line) for number, line in enumerate(train.guidance, start=1)]
     for category, heading in CATEGORY_HEADINGS.items():
-        items = [line for line in train.guidance if line.category == category]
+        items = [(label, line) for label, line in labelled if line.category == category]
         if items:
             lines.extend(["", f"## {heading}"])
-            lines.extend(_fenced(f"- {line.title}: {line.text}") for line in items)
+            lines.extend(_fenced(f"- [{label}] {line.title}: {line.text}") for label, line in items)
     escalation = [text for text in train.escalation_guidance if text.strip()]
     if escalation:
         lines.extend(["", f"## {ESCALATION_HEADING}"])

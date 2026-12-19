@@ -35,7 +35,7 @@ def test_team_block_groups_guidance_by_category():
         GuidanceLine(category="communication_style", title="Sorry", text="Apologize once."),
     ]))
     assert block.index("## How to write") < block.index("## Spam")
-    assert "- Sorry: Apologize once." in block
+    assert "- [G2] Sorry: Apologize once." in block
     assert "When to ask a follow-up question" not in block
 
 
@@ -115,3 +115,21 @@ def test_start_procedure_tool_lists_the_ids():
 def test_train_ignores_extra_procedure_keys():
     train = Train.model_validate({"procedures": [{**REFUND.model_dump(), "enabled": True, "inbox_ids": [1]}]})
     assert train.procedures[0].id == "refund-request"
+
+
+def test_team_block_labels_guidelines_in_order():
+    block = team_block(Train(guidance=[
+        GuidanceLine(id="a", category="spam", title="Crypto", text="Spam."),
+        GuidanceLine(id="b", category="other", title="Sorry", text="Once."),
+    ]))
+    assert "- [G1] Crypto: Spam." in block
+    assert "- [G2] Sorry: Once." in block
+
+
+def test_team_block_labels_follow_the_given_order_not_the_category_order():
+    block = team_block(Train(guidance=[
+        GuidanceLine(id="a", category="other", title="Late", text="x"),
+        GuidanceLine(id="b", category="spam", title="Early", text="y"),
+    ]))
+    assert "- [G1] Late: x" in block
+    assert "- [G2] Early: y" in block
