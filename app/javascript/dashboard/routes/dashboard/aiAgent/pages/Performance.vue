@@ -5,6 +5,7 @@ import aiAgentAPI from 'dashboard/api/aiAgent';
 import Spinner from 'dashboard/components-next/spinner/Spinner.vue';
 import WeeklyChart from '../components/WeeklyChart.vue';
 import UsageSummary from '../components/UsageSummary.vue';
+import AgentPageHeader from '../components/AgentPageHeader.vue';
 
 const { t } = useI18n();
 
@@ -29,9 +30,7 @@ onMounted(async () => {
 
 <template>
   <div class="flex flex-col gap-8 max-w-3xl">
-    <h1 class="text-heading-1 text-n-slate-12">
-      {{ t('AI_AGENT.PERFORMANCE.TITLE') }}
-    </h1>
+    <AgentPageHeader :title="t('AI_AGENT.PERFORMANCE.TITLE')" />
     <p v-if="error" role="alert" class="text-body-main text-n-ruby-11">
       {{ error }}
     </p>

@@ -36,6 +36,9 @@ const trySheet = ref(null);
 // Try Magpie sits beside the page on wide screens once opened, and stays open or closed between visits.
 // Narrower screens open it as a sheet over the page.
 const isWide = useMediaQuery('(min-width: 1280px)');
+// The narrow rail is for desktop only; on a phone the menu always shows in full.
+const isDesktop = useMediaQuery('(min-width: 1024px)');
+const isRail = computed(() => isCollapsed.value && isDesktop.value);
 const TRY_OPEN_KEY = 'magpie-try-open';
 const isTryDocked = ref(localStorage.getItem(TRY_OPEN_KEY) === 'true');
 watch(isTryDocked, isOpen =>
@@ -91,6 +94,8 @@ provide('aiAgent', {
   reloadNeeds: loadNeeds,
   published,
   onBeforePublish,
+  openPreview: openTry,
+  sidebar: { isCollapsed, toggleSidebar },
 });
 
 const countOf = kinds =>
@@ -168,23 +173,10 @@ onMounted(loadAgent);
   >
     <aside
       class="flex flex-col gap-3 shrink-0 px-4 pt-4 lg:py-6 lg:border-e lg:border-n-weak"
-      :class="isCollapsed ? 'lg:w-16' : 'lg:w-52'"
+      :class="isRail ? 'lg:w-16' : 'lg:w-52'"
     >
-      <Button
-        :aria-label="
-          isCollapsed ? t('AI_AGENT.NAV.EXPAND') : t('AI_AGENT.NAV.COLLAPSE')
-        "
-        :icon="
-          isCollapsed ? 'i-lucide-panel-left-open' : 'i-lucide-panel-left-close'
-        "
-        variant="ghost"
-        color="slate"
-        size="sm"
-        class="hidden lg:flex self-end"
-        @click="toggleSidebar"
-      />
       <VersionChip
-        v-if="!isCollapsed"
+        v-if="!isRail"
         :unpublished-count="unpublishedSections.length"
       />
       <AgentNav
@@ -192,7 +184,7 @@ onMounted(loadAgent);
         :unpublished-sections="unpublishedSections"
         :channel-status="channelStatus"
         :channel-groups="channelGroups.map(group => group.key)"
-        :collapsed="isCollapsed"
+        :collapsed="isRail"
       />
       <Button
         v-if="agent?.connected && !showTryDocked"
@@ -204,7 +196,7 @@ onMounted(loadAgent);
         class="hidden lg:flex w-full mt-3"
         @click="openTry"
       />
-      <SetupCard v-if="!isCollapsed" :steps="setupSteps" class="mt-auto" />
+      <SetupCard v-if="!isRail" :steps="setupSteps" class="mt-auto" />
     </aside>
     <main
       class="flex-1 min-w-0 px-4 pt-6 pb-24 md:pb-6 lg:px-8 lg:overflow-y-auto"

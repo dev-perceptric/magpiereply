@@ -68,6 +68,7 @@ describe('Guidance page', () => {
   it('shows the five categories in order with their empty states', async () => {
     const wrapper = await mountPage();
     expect(wrapper.findAll('h2').map(h => h.text())).toEqual([
+      'Shape how Magpie talks and answers',
       'Basics',
       'Communication style',
       'Context and clarification',
@@ -83,7 +84,7 @@ describe('Guidance page', () => {
 
   it('adds a guideline to its category and saves the whole list', async () => {
     const wrapper = await mountPage();
-    const spamSection = wrapper.findAll('section')[4];
+    const spamSection = wrapper.findAll('section')[5];
     await buttonByText(spamSection, 'New').trigger('click');
     await wrapper.find('input[aria-label="Title"]').setValue('Crypto');
     await wrapper.find('textarea').setValue('Treat crypto offers as spam.');
@@ -136,7 +137,7 @@ describe('Guidance page', () => {
         data: { error: 'Guidance can hold 8,000 characters in all.' },
       },
     });
-    await buttonByText(wrapper.findAll('section')[1], 'New').trigger('click');
+    await buttonByText(wrapper.findAll('section')[2], 'New').trigger('click');
     await wrapper.find('input[aria-label="Title"]').setValue('A');
     await wrapper.find('textarea').setValue('B');
     await wrapper.find('form').trigger('submit');
@@ -152,7 +153,7 @@ describe('Guidance page', () => {
     aiAgentAPI.updateTrainSection.mockRejectedValue({
       response: { status: 422, data: { error: 'Too long.' } },
     });
-    await buttonByText(wrapper.findAll('section')[1], 'New').trigger('click');
+    await buttonByText(wrapper.findAll('section')[2], 'New').trigger('click');
     await wrapper.find('input[aria-label="Title"]').setValue('Ghost');
     await wrapper.find('textarea').setValue('Boo');
     await wrapper.find('form').trigger('submit');
@@ -190,7 +191,7 @@ describe('Guidance page', () => {
 
   it('disables Save over 1,000 characters', async () => {
     const wrapper = await mountPage();
-    await buttonByText(wrapper.findAll('section')[1], 'New').trigger('click');
+    await buttonByText(wrapper.findAll('section')[2], 'New').trigger('click');
     await wrapper.find('input[aria-label="Title"]').setValue('A');
     await wrapper.find('textarea').setValue('x'.repeat(1001));
     expect(wrapper.text()).toContain('1,001 / 1,000');

@@ -18,6 +18,7 @@ import {
   takeImportSignIn,
 } from '../constants/imports';
 import { MAX_SNIPPET_TITLE } from '../constants/limits';
+import AgentPageHeader from '../components/AgentPageHeader.vue';
 
 const POLL_MS = 5000;
 const FILE_TYPES = '.pdf,.docx,.pptx,.xlsx,.html,.htm,.md,.txt';
@@ -243,9 +244,7 @@ onBeforeUnmount(stopPolling);
 
 <template>
   <div class="flex flex-col gap-8 max-w-4xl">
-    <h1 class="text-heading-1 text-n-slate-12">
-      {{ t('AI_AGENT.CONTENT.TITLE') }}
-    </h1>
+    <AgentPageHeader :title="t('AI_AGENT.CONTENT.TITLE')" />
 
     <section class="flex flex-col gap-3">
       <h2 class="text-heading-2 text-n-slate-12">

@@ -4,6 +4,7 @@ import { useI18n } from 'vue-i18n';
 import { useMapGetter } from 'dashboard/composables/store';
 import aiAgentAPI from 'dashboard/api/aiAgent';
 import ChannelModeRow from '../components/ChannelModeRow.vue';
+import AgentPageHeader from '../components/AgentPageHeader.vue';
 
 const { t } = useI18n();
 const { agent, reload } = inject('aiAgent');
@@ -55,9 +56,7 @@ const change = async (inbox, changes) => {
 
 <template>
   <div class="flex flex-col gap-6 max-w-3xl">
-    <h1 class="text-heading-1 text-n-slate-12">
-      {{ t('AI_AGENT.CHANNELS.TITLE') }}
-    </h1>
+    <AgentPageHeader :title="t('AI_AGENT.CHANNELS.TITLE')" />
     <p v-if="!inboxes.length" class="text-body-main text-n-slate-11">
       {{ t('AI_AGENT.CHANNELS.EMPTY') }}
     </p>

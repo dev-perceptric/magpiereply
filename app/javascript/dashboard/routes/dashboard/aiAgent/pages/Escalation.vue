@@ -15,6 +15,7 @@ import {
   MAX_RULES,
 } from '../constants/limits';
 import RuleEditor from '../components/RuleEditor.vue';
+import AgentPageHeader from '../components/AgentPageHeader.vue';
 
 const { t } = useI18n();
 const escalation = useTrainSection('escalation');
@@ -172,9 +173,7 @@ const toggleGuideline = (id, enabled) =>
 
 <template>
   <div class="flex flex-col gap-8 max-w-3xl">
-    <h1 class="text-heading-1 text-n-slate-12">
-      {{ t('AI_AGENT.EMPTY.ESCALATION.TITLE') }}
-    </h1>
+    <AgentPageHeader :title="t('AI_AGENT.EMPTY.ESCALATION.TITLE')" />
 
     <section class="flex flex-col gap-3">
       <header class="flex items-start justify-between gap-3">

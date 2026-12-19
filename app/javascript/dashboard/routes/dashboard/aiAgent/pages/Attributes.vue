@@ -8,6 +8,7 @@ import { useTrainSection } from '../composables/useTrainSection';
 import { ATTRIBUTE_TEMPLATES } from '../constants/attributeTemplates';
 import { MAX_ATTRIBUTES } from '../constants/limits';
 import AttributeEditor from '../components/AttributeEditor.vue';
+import AgentPageHeader from '../components/AgentPageHeader.vue';
 
 // Shown as typed, so it sits in script where the template parser can't read it as a tag.
 const NOTE_NAME = '<name>';
@@ -91,22 +92,20 @@ const confirmDelete = async () => {
 
 <template>
   <div class="flex flex-col gap-8 max-w-3xl">
-    <header class="flex items-start justify-between gap-3">
-      <h1 class="text-heading-1 text-n-slate-12">
-        {{ t('AI_AGENT.EMPTY.ATTRIBUTES.TITLE') }}
-      </h1>
-      <div class="flex items-center gap-3 shrink-0">
+    <AgentPageHeader :title="t('AI_AGENT.EMPTY.ATTRIBUTES.TITLE')">
+      <template #actions>
         <span class="text-body-main tabular-nums text-n-slate-11">
           {{ countLabel }}
         </span>
         <Button
           :label="t('AI_AGENT.ATTRIBUTES.CREATE')"
+          icon="i-lucide-plus"
           size="sm"
           :disabled="!canAdd || !attributes.draft.value"
           @click="openEditor(null)"
         />
-      </div>
-    </header>
+      </template>
+    </AgentPageHeader>
 
     <section
       v-if="attributes.draft.value && items.length"

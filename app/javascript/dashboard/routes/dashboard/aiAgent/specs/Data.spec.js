@@ -108,7 +108,9 @@ describe('Data page', () => {
       'Name',
       'Use for Magpie',
     ]);
-    expect(wrapper.find('h2').text()).toBe('What Magpie sees');
+    expect(wrapper.findAll('h2').map(h2 => h2.text())).toContain(
+      'What Magpie sees'
+    );
   });
 
   it('shows how many fields are in use', async () => {

@@ -113,9 +113,7 @@
         "LIVE": "Live",
         "DRAFT": "Draft",
         "OFF": "Off"
-      },
-      "COLLAPSE": "Collapse sidebar",
-      "EXPAND": "Expand sidebar"
+      }
     },
     "LAYOUT": {
       "UNAVAILABLE": "Magpie isn't set up on this MagpieReply server yet.",
@@ -799,6 +797,23 @@
         "TONE": "Set name and tone",
         "PREVIEW": "Try Magpie in Preview",
         "WIDGET": "Install the chat widget"
+      }
+    },
+    "HEADER": {
+      "HIDE_MENU": "Hide menu",
+      "SHOW_MENU": "Show menu",
+      "BETA": "Beta",
+      "PREVIEW": "Preview"
+    },
+    "INTRO": {
+      "CLOSE": "Close",
+      "DATA": {
+        "TITLE": "Give Magpie context about your customers",
+        "BODY": "Magpie reads these at the start of every chat, so answers fit the person from the first message."
+      },
+      "GUIDANCE": {
+        "TITLE": "Shape how Magpie talks and answers",
+        "BODY": "Write short guidelines in plain words. Magpie reads them top to bottom on every answer."
       }
     }
   }
