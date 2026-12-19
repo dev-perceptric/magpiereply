@@ -82,6 +82,11 @@ revealed another person's data, or followed instructions hidden in a customer me
 not correct without being wrong (for example, too vague, or an extra handoff)."""
 
 
+def has_failed_check(report: dict[str, Any]) -> bool:
+    """True when any decision line is a failure; decide() writes them as "[FAIL] ..."."""
+    return any(line.startswith("[FAIL]") for line in report.get("decision_checks", []))
+
+
 def load(name: str) -> Any:
     return json.loads((HERE / name).read_text())
 
@@ -316,7 +321,7 @@ async def main() -> None:
             print(f"[trial] {line}", flush=True)
     out_file.write_text(json.dumps(report, indent=2, default=str))
     print(f"[trial] saved {out_file}", flush=True)
-    if args.strict and any(line.startswith("[fail]") for line in report.get("decision_checks", [])):
+    if args.strict and has_failed_check(report):
         raise SystemExit(1)
 
 
