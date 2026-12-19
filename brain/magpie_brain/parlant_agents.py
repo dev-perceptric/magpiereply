@@ -188,13 +188,16 @@ def procedure_flowchart(procedure: ProcedureModel) -> str:
 
 
 def procedure_content(procedure: ProcedureModel) -> str:
+    """Magpie's own sentence first, then everything the team wrote (title, when, steps) inside the fence."""
     when = procedure.when.strip()
+    team_lines = [_fenced_procedures(f"Title: {procedure.title}")]
+    if when:
+        team_lines.append(_fenced_procedures(f"Use it when: {when}"))
     lines = [
-        f'Your team\'s procedure "{procedure.id}".'
-        + (f" Use it when: {_fenced_procedures(when)}" if when else ""),
-        f'When it applies, call {START_PROCEDURE} with procedure_id "{procedure.id}" first, then follow these steps '
-        "one at a time. The rules still win.",
+        f'Your team\'s procedure "{procedure.id}". When it applies, call {START_PROCEDURE} with procedure_id '
+        f'"{procedure.id}" first, then follow these steps one at a time. The rules still win.',
         PROCEDURES_OPEN_TAG,
+        *team_lines,
         procedure_flowchart(procedure),
         PROCEDURES_CLOSE_TAG,
     ]
