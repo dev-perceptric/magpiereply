@@ -93,6 +93,8 @@ code: call send_verification_code with the address they give, then ask them to t
 
 VERIFY_FAILED = "The code the customer typed didn't match or has expired. Offer to send a new one."
 
+NO_ARTICLES = "No help article matches this message."
+
 EMAIL = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
 
 
@@ -232,6 +234,27 @@ async def review_reply(
     return {"passed": not unsupported, "unsupported": unsupported}, note or None, bool(report.get("attack")), response.usage
 
 
+def search_query(request: ReplyRequest) -> str:
+    """The help-article search reads the customer's last two messages."""
+    asked = [message.content for message in request.history if message.role == "customer"]
+    return "\n".join(asked[-2:])
+
+
+def signed_in_line(verified: bool) -> str:
+    return f"The customer is {'signed in' if verified else 'not signed in'}."
+
+
+def reply_notes(request: ReplyRequest, stripe: StripeBackend | None, team_tools: list[ReadOnlyTools]) -> list[str]:
+    """What the model is told about this turn's apps: no Stripe, each Linear app, and email codes for a customer who
+    isn't signed in."""
+    verified = bool(request.customer.verified and request.customer.email)
+    notes: list[str] = [] if stripe else [NO_STRIPE]
+    notes.extend(LINEAR for _ in team_tools)
+    if request.can_verify_email and not verified:
+        notes.append(VERIFY_FAILED if request.verification == "failed" else VERIFY)
+    return notes
+
+
 async def run_reply(
     request: ReplyRequest,
     knowledge: KnowledgeStore,
@@ -251,7 +274,7 @@ async def run_reply(
             history.append(Message(role=message.role, content=content))
         request = request.model_copy(update={"history": history})
     asked = [message.content for message in request.history if message.role == "customer"]
-    hits = await knowledge.search(request.team_id, "\n".join(asked[-2:]))
+    hits = await knowledge.search(request.team_id, search_query(request))
     verified = bool(request.customer.verified and request.customer.email)
     stripe = stripe_for(request.connections, stripe)
     # Orders are only ever the verified customer's, so the tool isn't offered until they've signed in.
@@ -264,13 +287,11 @@ async def run_reply(
     ]
     if request.train.procedures:
         tools.append(start_procedure_tool(request.train.procedures))
-    notes: list[str] = [] if stripe else [NO_STRIPE]
     for app in team_tools:
         tools.extend(await app.definitions())
-        notes.append(LINEAR)
     if request.can_verify_email and not verified:
         tools.append(VERIFY_TOOL)
-        notes.append(VERIFY_FAILED if request.verification == "failed" else VERIFY)
+    notes = reply_notes(request, stripe, team_tools)
     # The instructions and rules are the same on every turn, so they're cached (read back at a tenth of the price).
     system = [
         {"type": "text", "text": f"{INSTRUCTIONS}\n{EMAIL_STYLE if request.channel == 'email' else CHAT_STYLE}\n\n{RULES}", "cache_control": {"type": "ephemeral"}},
@@ -284,9 +305,9 @@ async def run_reply(
         {
             "type": "text",
             "text": (f"{customer_block(request.customer.facts)}\n\n" if request.customer.facts else "")
-            + f"The customer is {'signed in' if verified else 'not signed in'}.\n\n"
+            + f"{signed_in_line(verified)}\n\n"
             + "".join(f"{note}\n\n" for note in notes)
-            + f"Help articles:\n\n{format_hits(hits) if hits else 'No help article matches this message.'}",
+            + f"Help articles:\n\n{format_hits(hits) if hits else NO_ARTICLES}",
         },
     ]
     messages: list[dict[str, Any]] = [

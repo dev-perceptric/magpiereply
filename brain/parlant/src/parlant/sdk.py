@@ -3281,6 +3281,12 @@ class Server:
             AgentId,
             dict[str, RetrieverFunction],
         ] = defaultdict(dict)
+        # MagpieReply: the hooks each agent retriever added, so a retriever is set up once and can be removed with
+        # its agent.
+        self._retriever_hooks: dict[
+            tuple[AgentId, str],
+            list[tuple[list[Any], Any]],
+        ] = {}
         self._exit_stack = AsyncExitStack()
 
         self._finished_setup = False
@@ -4203,6 +4209,9 @@ class Server:
             await store.update_rule(rule_id=entity_id, params=params)
 
     async def _setup_retrievers(self) -> None:
+        # MagpieReply: safe to call again after adding agents. Each agent retriever is set up only once (calling this
+        # again used to add a second hook for every earlier retriever), and its hooks run only on its own agent's turns
+        # (they used to run on every agent's turns).
         async def setup_retriever(
             c: Container,
             agent_id: AgentId,
@@ -4219,6 +4228,10 @@ class Server:
                 payload: Any,
                 exc: Optional[Exception],
             ) -> CompassHookResult:
+                # MagpieReply: another agent's turn.
+                if ctx.agent.id != agent_id:
+                    return CompassHookResult.CALL_NEXT
+
                 # First do some garbage collection if needed.
                 # This might be needed if tasks were not awaited
                 # because of exceptions during engine processing.
@@ -4362,10 +4375,25 @@ class Server:
 
             c[CompassHooks].on_preparing.append(on_message_acknowledged)
             c[CompassHooks].on_generating_messages.append(on_generating_messages)
+            # MagpieReply: remembered so the retriever isn't set up twice and can be removed.
+            self._retriever_hooks[(agent_id, retriever_id)] = [
+                (c[CompassHooks].on_preparing, on_message_acknowledged),
+                (c[CompassHooks].on_generating_messages, on_generating_messages),
+            ]
 
         for agent in self._retrievers:
             for retriever_id, retriever in self._retrievers[agent].items():
+                # MagpieReply: already set up.
+                if (agent, retriever_id) in self._retriever_hooks:
+                    continue
                 await setup_retriever(self._container, agent, retriever_id, retriever)
+
+    # MagpieReply: removes an agent's retrievers, their hooks and their registry entries, for an agent being deleted.
+    def _remove_retrievers(self, agent_id: AgentId) -> None:
+        for retriever_id in self._retrievers.pop(agent_id, {}):
+            for hooks, hook in self._retriever_hooks.pop((agent_id, retriever_id), []):
+                hooks.remove(hook)
+        self._container[RetrieverRegistry].unregister_agent(agent_id)
 
     async def get_group(
         self,

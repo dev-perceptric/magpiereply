@@ -12,7 +12,7 @@ from magpie_brain.parlant_tools import (
     TurnContext,
     attach_tools,
     call_linear,
-    linear_catalog,
+    linear_tool_list,
     list_recent_charges,
     propose_refund,
     send_verification_code,
@@ -339,10 +339,10 @@ async def test_linear_arguments_must_be_an_object(turn):
     assert linear.called == [("linear__search_issues", {"query": "login"})]
 
 
-async def test_linear_catalog_lists_the_teams_tools(turn):
-    assert await linear_catalog(turn()) == ""
+async def test_linear_tool_list_lists_the_teams_tools(turn):
+    assert await linear_tool_list(turn()) == ""
 
-    catalog = await linear_catalog(turn(team_tools=[FakeLinear()]))
+    catalog = await linear_tool_list(turn(team_tools=[FakeLinear()]))
 
     assert "call_linear" in catalog
     assert "linear__search_issues: Linear, read only: Search issues" in catalog

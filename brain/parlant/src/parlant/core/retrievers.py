@@ -59,6 +59,11 @@ class RetrieverRegistry:
         self._agent_ids[key] = registration.id
         return registration
 
+    # MagpieReply: forgets an agent's retrievers when the agent is deleted.
+    def unregister_agent(self, agent_id: str) -> None:
+        for key in [key for key in self._agent_ids if key[0] == agent_id]:
+            self._registrations.pop(self._agent_ids.pop(key), None)
+
     def register_rule(
         self, rule_id: str, name: str, *, title: str | None, description: str | None
     ) -> RetrieverRegistration:

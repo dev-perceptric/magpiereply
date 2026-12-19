@@ -346,7 +346,7 @@ class TeamAgents:
 
     async def _forget(self, agent_id: str) -> None:
         """Removes the agent and everything Parlant keeps for it: its rules, their evaluators, tool links and pending
-        indexing, its preamble setting and its trained recall frame."""
+        indexing, its retrievers, its preamble setting and its trained recall frame."""
         server = self._host.server
         container = self._host.container
         rule_store = container[RuleStore]
@@ -364,6 +364,7 @@ class TeamAgents:
             evaluators._registrations.pop(rule_id, None)
             await rule_store.delete_rule(rule_id)
 
+        server._remove_retrievers(agent_id)
         container[PreambleConfigurationProvider].clear(agent_id)
         recaller = container[RuleDiscoverer]
         if isinstance(recaller, RuleRecaller):

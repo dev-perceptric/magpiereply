@@ -12,13 +12,14 @@ the ToolContext parameter and the ToolResult return type.
 import ast
 import json
 import logging
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Annotated, Any
 
 import parlant.sdk as p
 
 from .apps import ReadOnlyTools, shopify_for, stripe_for, team_data_tools
-from .engine import LINEAR, ReplyRequest, ToolLog, run_tool_call
+from .engine import ReplyRequest, ToolLog, run_tool_call
+from .knowledge import Hit, KnowledgeStore
 from .parlant_agents import AgentHandle
 from .shopify import ShopifyBackend
 from .stripe import StripeBackend
@@ -40,9 +41,18 @@ class TurnContext(ToolLog):
     stripe: StripeBackend | None
     shopify: ShopifyBackend | None
     team_tools: list[ReadOnlyTools]
+    # Where the help-article retriever searches; None searches nothing.
+    knowledge: KnowledgeStore | None = None
+    # The help articles the retriever found, for the reply's Sources line.
+    hits: list[Hit] = field(default_factory=list)
 
     @classmethod
-    def for_request(cls, request: ReplyRequest, default_stripe: StripeBackend | None) -> "TurnContext":
+    def for_request(
+        cls,
+        request: ReplyRequest,
+        default_stripe: StripeBackend | None,
+        knowledge: KnowledgeStore | None = None,
+    ) -> "TurnContext":
         """The request's apps, picked as run_reply picks them: orders only for a verified customer."""
         verified = bool(request.customer.verified and request.customer.email)
         return cls(
@@ -50,6 +60,7 @@ class TurnContext(ToolLog):
             stripe=stripe_for(request.connections, default_stripe),
             shopify=shopify_for(request.connections) if verified else None,
             team_tools=team_data_tools(request.connections),
+            knowledge=knowledge,
         )
 
 
@@ -193,8 +204,8 @@ async def call_linear(
     return await _run(context, name, parsed)
 
 
-async def linear_catalog(turn: TurnContext) -> str:
-    """The team's Linear tools by name, description and input, for the model; empty when the team has none."""
+async def linear_tool_list(turn: TurnContext) -> str:
+    """The team's Linear tools by name, description and input, and how to run them; empty when the team has none."""
     lines: list[str] = []
     for app in turn.team_tools:
         for definition in await app.definitions():
@@ -202,7 +213,7 @@ async def linear_catalog(turn: TurnContext) -> str:
             lines.append(f"- {definition['name']}: {definition['description']} Input: {schema}")
     if not lines:
         return ""
-    header = f"{LINEAR}\nRun one of these with call_linear, passing its name and its input as a JSON object:"
+    header = "Run one of these with call_linear, passing its name and its input as a JSON object:"
     return "\n".join([header, *lines])
 
 

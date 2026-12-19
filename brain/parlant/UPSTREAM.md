@@ -21,6 +21,13 @@ because those files are not vendored.
   the brain never serves it. The mount is marked `# MagpieReply:` and passes
   `check_dir=False`, so the missing directory doesn't stop startup.
 
+## Other MagpieReply changes
+
+- `sdk.py` `Server._setup_retrievers`: each agent retriever is set up once (calling it again after adding an agent
+  used to add a second hook for every earlier retriever), and its hooks skip other agents' turns (they used to run
+  on every agent's turns). `Server._remove_retrievers(agent_id)` removes an agent's retriever hooks;
+  `core/retrievers.py` `RetrieverRegistry.unregister_agent` drops its registry entries.
+
 ## Pulling a new release
 
 1. Clone the new tag next to this repo.
