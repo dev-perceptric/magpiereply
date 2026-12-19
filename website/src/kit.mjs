@@ -108,6 +108,6 @@ export function icon(name, size) {
   return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"${style}>${ICONS[name]}</svg>`;
 }
 
-// The MagpieReply mark: dark ring, blue quarter, center dot.
-export const mark = (ink = '#0B1220') =>
-  `<svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M3.5 28.5V16A12.5 12.5 0 1 1 16 28.5Z" stroke="${ink}" stroke-width="5"/><path d="M28.5 16A12.5 12.5 0 0 1 16 28.5" stroke="#2450ff" stroke-width="5"/><circle cx="16" cy="16" r="3.5" fill="${ink}"/></svg>`;
+// The MagpieReply mark: dark ring, green quarter, center dot.
+export const mark = (ink = '#222222') =>
+  `<svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M3.5 28.5V16A12.5 12.5 0 1 1 16 28.5Z" stroke="${ink}" stroke-width="5"/><path d="M28.5 16A12.5 12.5 0 0 1 16 28.5" stroke="#0b8168" stroke-width="5"/><circle cx="16" cy="16" r="3.5" fill="${ink}"/></svg>`;
