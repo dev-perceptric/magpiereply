@@ -5,7 +5,8 @@ import type { Db } from '../src/db.js';
 import { createHttpApp } from '../src/http.js';
 import { handleTurn } from '../src/jobs/turn.js';
 import { latestDraft } from '../src/repo.js';
-import { publishTrain, saveSection } from '../src/train/sections.js';
+import { saveSection } from '../src/train/sections.js';
+import { publishTrain } from '../src/train/releases.js';
 import { ENCRYPTION_KEY, freshDb } from './helpers.js';
 
 let db: Db;
@@ -153,7 +154,7 @@ describe('a mode for each channel', () => {
     const guidance = (text: string) => ({ items: [{ id: 'g1', category: 'other' as const, title: 'Text', text, enabled: true }] });
     await saveSection(db, team, 'basics', { name: 'Pip', tone: 'warm', length: 'standard' }, null);
     const first = await saveSection(db, team, 'guidance', guidance('Published text.'), null);
-    await publishTrain(db, team);
+    await publishTrain(db, team, { note: '', by: null });
     if (first === 'stale') throw new Error('first save was stale');
     await saveSection(db, team, 'guidance', guidance('Draft text.'), first.updatedAt);
 

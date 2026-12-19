@@ -23,8 +23,34 @@ import { isImportKind, type KnowledgeSource } from '../sources.js';
 import { CUSTOMER_FIELDS, customerFacts } from './customer-data.js';
 import { checkProcedure, type ProcedureProblem } from './procedures.js';
 import { parseSection } from './schemas.js';
-import { publishTrain, saveSection, sectionPair, unpublishedSections, type SectionRow } from './sections.js';
+import { listReleases, publishTrain, rollbackTo, type Release } from './releases.js';
+import { saveSection, sectionPair, unpublishedSections, type SectionRow } from './sections.js';
 import { SECTIONS, type Procedure, type SectionName } from './types.js';
+
+const PublishBody = z.object({ note: z.string().max(300).default(''), by: z.string().max(100).nullable().default(null) });
+const RollbackBody = z.object({ by: z.string().max(100).nullable().default(null) });
+
+function releaseJson(release: Release) {
+  return {
+    number: release.number,
+    note: release.note,
+    sections: release.sections,
+    by: release.by,
+    rolled_back_from: release.rolledBackFrom,
+    created_at: release.createdAt,
+  };
+}
+
+// A body is optional on these POSTs: no body means all defaults, but a body that isn't JSON is invalid.
+async function readOptionalJson(c: { req: { text: () => Promise<string> } }): Promise<unknown> {
+  const text = await c.req.text();
+  if (!text.trim()) return {};
+  try {
+    return JSON.parse(text);
+  } catch {
+    return null;
+  }
+}
 
 const CANNOT_CHECK = "We couldn't check your procedures. Try again in a moment.";
 export const STALE_MESSAGE = 'Someone else changed this. Reload to see their changes.';
@@ -116,7 +142,30 @@ export function trainRoutes(deps: InternalDeps): Hono {
     if (!problems) return c.json({ error: CANNOT_CHECK }, 503);
     const broken = enabled.find(item => (problems[item.id] ?? []).length > 0);
     if (broken) return c.json({ error: `Fix the problems in "${broken.title}" before you publish.`, procedure_id: broken.id }, 422);
-    return c.json({ published: await publishTrain(deps.db, teamId), unpublished: [] });
+    const body = PublishBody.safeParse(await readOptionalJson(c));
+    if (!body.success) return c.json({ error: 'invalid request' }, 422);
+    const { sections, release } = await publishTrain(deps.db, teamId, body.data);
+    return c.json({ published: sections, unpublished: [], release: release && releaseJson(release) });
+  });
+
+  train.get('/releases', async c => {
+    const teamId = await teamIdFor(c.req.param('accountId') ?? '');
+    if (teamId === 'invalid') return c.json({ error: 'invalid account' }, 422);
+    if (teamId === 'missing') return c.json({ error: 'not found' }, 404);
+    const releases = await listReleases(deps.db, teamId);
+    return c.json({ releases: releases.map(releaseJson), live: releases[0]?.number ?? null });
+  });
+
+  train.post('/releases/:number/rollback', async c => {
+    const teamId = await teamIdFor(c.req.param('accountId') ?? '');
+    if (teamId === 'invalid') return c.json({ error: 'invalid account' }, 422);
+    if (teamId === 'missing') return c.json({ error: 'not found' }, 404);
+    const number = z.coerce.number().int().positive().safeParse(c.req.param('number'));
+    const body = RollbackBody.safeParse(await readOptionalJson(c));
+    if (!number.success || !body.success) return c.json({ error: 'invalid request' }, 422);
+    const release = await rollbackTo(deps.db, teamId, number.data, body.data.by);
+    if (release === 'missing') return c.json({ error: "That version doesn't exist." }, 404);
+    return c.json({ release: releaseJson(release) });
   });
 
   // What Magpie would read about a contact, with the draft or the live customer data. Conversation-only fields show as missing.

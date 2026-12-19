@@ -63,11 +63,48 @@ describe('train routes', () => {
     expect((await call('POST', `/internal/accounts/999/train/publish`)).status).toBe(404);
   });
 
+  it('publish takes a note and answers the release', async () => {
+    await call('PUT', basicsPath, { value: BASICS, updated_at: null });
+    const res = await call('POST', `${base}/publish`, { note: 'Hi', by: 'Ana' });
+    expect(res.status).toBe(200);
+    const body = await res.json();
+    expect(body.release.number).toBe(1);
+    expect(body.release.note).toBe('Hi');
+    expect(body.release.by).toBe('Ana');
+  });
+
+  it('publish rejects a note over 300 characters', async () => {
+    const res = await call('POST', `${base}/publish`, { note: 'x'.repeat(301) });
+    expect(res.status).toBe(422);
+  });
+
+  it('GET releases lists newest first with the live number', async () => {
+    await call('PUT', basicsPath, { value: BASICS, updated_at: null });
+    await call('POST', `${base}/publish`, { note: 'one' });
+    const draft = await (await call('GET', basicsPath)).json();
+    await call('PUT', basicsPath, { value: { ...BASICS, name: 'Bo' }, updated_at: draft.draft.updated_at });
+    await call('POST', `${base}/publish`, { note: 'two' });
+    const body = await (await call('GET', `${base}/releases`)).json();
+    expect(body.releases.map((r: { number: number }) => r.number)).toEqual([2, 1]);
+    expect(body.live).toBe(2);
+    const back = await call('POST', `${base}/releases/1/rollback`, { by: 'Ana' });
+    expect(back.status).toBe(200);
+    expect((await back.json()).release).toMatchObject({ number: 3, rolled_back_from: 1 });
+  });
+
+  it('rollback of a missing version answers 404', async () => {
+    const res = await call('POST', `${base}/releases/9/rollback`);
+    expect(res.status).toBe(404);
+    expect(await res.json()).toEqual({ error: "That version doesn't exist." });
+  });
+
   it('lists unpublished sections, then publish makes every section live', async () => {
     await call('PUT', basicsPath, { value: BASICS, updated_at: null });
     expect(await (await call('GET', base)).json()).toEqual({ unpublished: ['basics'] });
     const res = await call('POST', `${base}/publish`);
-    expect(await res.json()).toEqual({ published: ['basics'], unpublished: [] });
+    const published = await res.json();
+    expect(published).toMatchObject({ published: ['basics'], unpublished: [] });
+    expect(published.release.number).toBe(1);
     expect(await (await call('GET', base)).json()).toEqual({ unpublished: [] });
     expect((await (await call('GET', basicsPath)).json()).unpublished).toBe(false);
   });

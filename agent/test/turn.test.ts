@@ -5,7 +5,8 @@ import type { Db } from '../src/db.js';
 import { customerOf, handleTurn, historyOf } from '../src/jobs/turn.js';
 import { createTestTeam, ENCRYPTION_KEY, freshDb } from './helpers.js';
 import { latestDraft } from '../src/repo.js';
-import { publishTrain, saveSection } from '../src/train/sections.js';
+import { saveSection } from '../src/train/sections.js';
+import { publishTrain } from '../src/train/releases.js';
 import type { ConversationAttribute, EscalationRule, RuleAction } from '../src/train/types.js';
 
 let db: Db;
@@ -350,7 +351,7 @@ describe('handleTurn with attributes', () => {
   async function setup(options: { detect?: BrainClient['detect']; custom?: Record<string, unknown>; failWrite?: boolean } = {}) {
     const { teamId } = await createTestTeam(db, { accountId: 4 });
     await saveSection(db, teamId, 'attributes', { items: [URGENCY] }, null);
-    await publishTrain(db, teamId);
+    await publishTrain(db, teamId, { note: '', by: null });
     let failing = false;
     const written: Array<{ accountId: number; conversationId: number; attributes: Record<string, unknown> }> = [];
     const base = fakeApp({
@@ -450,7 +451,7 @@ function urgentRule(action: RuleAction, field = 'attribute:urgency'): Escalation
 async function publishRules(teamId: number, rules: EscalationRule[]) {
   await saveSection(db, teamId, 'attributes', { items: [URGENCY] }, null);
   await saveSection(db, teamId, 'escalation', { rules, guidance: [] }, null);
-  await publishTrain(db, teamId);
+  await publishTrain(db, teamId, { note: '', by: null });
 }
 
 function urgentBrain(result: Partial<BrainTurnResult> = {}) {
@@ -561,7 +562,7 @@ describe('handleTurn with escalation rules', () => {
   it('a rule on the channel matches the inbox channel type', async () => {
     const { teamId } = await createTestTeam(db);
     await saveSection(db, teamId, 'escalation', { rules: [urgentRule({ kind: 'stay_silent' }, 'channel')].map(r => ({ ...r, conditions: [{ field: 'channel', op: 'is' as const, value: 'Channel::WebWidget' }] })), guidance: [] }, null);
-    await publishTrain(db, teamId);
+    await publishTrain(db, teamId, { note: '', by: null });
     const { appClientFor, calls } = fakeApp();
     await handleTurn({ db, encryptionKey: ENCRYPTION_KEY, appClientFor, brain: fakeBrain().brain }, { id: 'e6', data: { teamId, conversationId: 55 } });
     expect(calls.notes[0]!.content).toBe('Magpie stayed out of this chat: rule "urgent" matched (Channel is Website).');
@@ -609,7 +610,7 @@ describe('handleTurn with procedures', () => {
   it('sends only the procedures for its inbox and records the one used', async () => {
     const { teamId } = await createTestTeam(db);
     await saveSection(db, teamId, 'procedures', { items: [procedure('all', 'all'), procedure('web', [1]), procedure('other', [2])] }, null);
-    await publishTrain(db, teamId);
+    await publishTrain(db, teamId, { note: '', by: null });
     await db.query("insert into agent.inbox_settings (team_id, inbox_id, mode, enabled) values ($1, 1, 'draft', true)", [teamId]);
     const { appClientFor } = fakeApp();
     const { brain, requests } = fakeBrain({ procedure: { id: 'all', title: 'Refund request' } });

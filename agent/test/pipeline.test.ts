@@ -3,7 +3,8 @@ import type { BrainClient } from '../src/brain.js';
 import type { AppClient, AppConversation } from '../src/chatwoot.js';
 import type { Db } from '../src/db.js';
 import { prepareTurn } from '../src/train/pipeline.js';
-import { publishTrain, saveSection } from '../src/train/sections.js';
+import { saveSection } from '../src/train/sections.js';
+import { publishTrain } from '../src/train/releases.js';
 import type { ConversationAttribute, GuidanceItem, SectionName, SectionValues } from '../src/train/types.js';
 import { createTestTeam, freshDb } from './helpers.js';
 
@@ -28,7 +29,7 @@ const HISTORY = [{ role: 'customer' as const, content: 'My site is down!' }];
 async function saveAndPublish<S extends SectionName>(section: S, value: SectionValues[S]) {
   const saved = await saveSection(db, teamId, section, value, null);
   if (saved === 'stale') throw new Error('stale');
-  await publishTrain(db, teamId);
+  await publishTrain(db, teamId, { note: '', by: null });
 }
 
 function fakeBrain() {
