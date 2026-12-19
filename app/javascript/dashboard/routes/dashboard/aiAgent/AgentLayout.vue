@@ -5,9 +5,14 @@ import { useRoute, useRouter } from 'vue-router';
 import { useMediaQuery } from '@vueuse/core';
 import aiAgentAPI from 'dashboard/api/aiAgent';
 import { useAlert } from 'dashboard/composables';
+import { useMapGetter } from 'dashboard/composables/store';
 import Button from 'dashboard/components-next/button/Button.vue';
 import Spinner from 'dashboard/components-next/spinner/Spinner.vue';
 import AgentNav from './components/AgentNav.vue';
+import SetupCard from './components/SetupCard.vue';
+import VersionChip from './components/VersionChip.vue';
+import { groupsFor } from './constants/channelGroups';
+import { useNavCollapse } from './composables/useNavCollapse';
 import PublishBar from './components/PublishBar.vue';
 import TryPanel from './components/TryPanel.vue';
 import SidePanel from 'dashboard/components-next/side-panel/SidePanel.vue';
@@ -19,6 +24,9 @@ const router = useRouter();
 const isLoading = ref(true);
 const agent = ref(null);
 const needs = ref([]);
+const setup = ref(null);
+const storeInboxes = useMapGetter('inboxes/getInboxes');
+const { isCollapsed, toggleSidebar } = useNavCollapse();
 // Train sections with changes that aren't live, as the server names them.
 const unpublished = ref([]);
 // Goes up each time Train is published, so the Train pages reload their live copy.
@@ -45,14 +53,17 @@ const openTry = () => {
 // The pages under the tab read whether Magpie is connected, and ask for fresh badges after a change.
 const loadNeeds = async () => {
   if (!agent.value?.connected) return;
-  const [overview, train] = await Promise.allSettled([
+  const [overview, train, setupReply] = await Promise.allSettled([
     aiAgentAPI.overview(),
     aiAgentAPI.train(),
+    aiAgentAPI.setup(),
   ]);
   needs.value =
     overview.status === 'fulfilled' ? overview.value.data.needs : [];
   unpublished.value =
     train.status === 'fulfilled' ? train.value.data.unpublished : [];
+  setup.value =
+    setupReply.status === 'fulfilled' ? setupReply.value.data : null;
 };
 
 const loadAgent = async () => {
@@ -98,6 +109,30 @@ const unpublishedSections = computed(() => [
   ),
 ]);
 
+// Setup steps in the order Get started shows them; the widget is reported next to the steps.
+const setupSteps = computed(() => {
+  if (!setup.value) return [];
+  const { steps, widget } = setup.value;
+  return ['channel_on', 'content', 'tone', 'preview']
+    .map(key => ({ key, done: Boolean(steps[key]) }))
+    .concat({ key: 'widget', done: Boolean(widget) });
+});
+
+const channelGroups = computed(() => groupsFor(storeInboxes.value));
+const modeOfInbox = inboxId =>
+  agent.value?.inboxes?.find(inbox => inbox.inbox_id === inboxId)?.mode;
+// A channel type is live when Magpie answers on any of its inboxes, draft when it only writes drafts.
+const statusOf = group => {
+  const modes = group.inboxes.map(inbox => modeOfInbox(inbox.id));
+  if (modes.includes('auto')) return 'live';
+  return modes.includes('draft') ? 'draft' : 'off';
+};
+const channelStatus = computed(() =>
+  Object.fromEntries(
+    channelGroups.value.map(group => [group.key, statusOf(group)])
+  )
+);
+
 const publish = async () => {
   isPublishing.value = true;
   try {
@@ -114,12 +149,13 @@ const publish = async () => {
   }
 };
 
-// Until a channel is on, every page but Channels points there.
+// Until a channel is on, every page but Get started and Deploy points there.
+const SETUP_PAGES = ['ai_agent_get_started', 'ai_agent_deploy'];
 const needsSetup = computed(
   () =>
     agent.value?.available &&
     !agent.value.connected &&
-    route.name !== 'ai_agent_channels'
+    !SETUP_PAGES.includes(route.name)
 );
 
 watch(() => route.name, loadNeeds);
@@ -131,9 +167,33 @@ onMounted(loadAgent);
     class="flex flex-col w-full h-full overflow-auto bg-n-surface-1 lg:flex-row lg:overflow-hidden"
   >
     <aside
-      class="shrink-0 px-4 pt-4 lg:w-52 lg:py-6 lg:border-e lg:border-n-weak"
+      class="flex flex-col gap-3 shrink-0 px-4 pt-4 lg:py-6 lg:border-e lg:border-n-weak"
+      :class="isCollapsed ? 'lg:w-16' : 'lg:w-52'"
     >
-      <AgentNav :badges="badges" :unpublished-sections="unpublishedSections" />
+      <Button
+        :aria-label="
+          isCollapsed ? t('AI_AGENT.NAV.EXPAND') : t('AI_AGENT.NAV.COLLAPSE')
+        "
+        :icon="
+          isCollapsed ? 'i-lucide-panel-left-open' : 'i-lucide-panel-left-close'
+        "
+        variant="ghost"
+        color="slate"
+        size="sm"
+        class="hidden lg:flex self-end"
+        @click="toggleSidebar"
+      />
+      <VersionChip
+        v-if="!isCollapsed"
+        :unpublished-count="unpublishedSections.length"
+      />
+      <AgentNav
+        :badges="badges"
+        :unpublished-sections="unpublishedSections"
+        :channel-status="channelStatus"
+        :channel-groups="channelGroups.map(group => group.key)"
+        :collapsed="isCollapsed"
+      />
       <Button
         v-if="agent?.connected && !showTryDocked"
         :label="t('AI_AGENT.TRY.OPEN')"
@@ -141,9 +201,10 @@ onMounted(loadAgent);
         variant="outline"
         color="slate"
         size="sm"
-        class="hidden lg:flex w-full mt-6"
+        class="hidden lg:flex w-full mt-3"
         @click="openTry"
       />
+      <SetupCard v-if="!isCollapsed" :steps="setupSteps" class="mt-auto" />
     </aside>
     <main
       class="flex-1 min-w-0 px-4 pt-6 pb-24 md:pb-6 lg:px-8 lg:overflow-y-auto"
@@ -169,7 +230,8 @@ onMounted(loadAgent);
         </p>
         <Button
           :label="t('AI_AGENT.LAYOUT.SETUP_ACTION')"
-          @click="router.push({ name: 'ai_agent_channels' })"
+          icon="i-lucide-circle-play"
+          @click="router.push({ name: 'ai_agent_get_started' })"
         />
       </section>
       <template v-else>

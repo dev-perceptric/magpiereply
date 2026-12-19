@@ -162,8 +162,31 @@ class AiAgentAPI extends ApiClient {
     });
   }
 
-  publishTrain() {
-    return axios.post(`${this.url}/train/publish`);
+  // The note names the version in the history.
+  publishTrain(note = '') {
+    return axios.post(`${this.url}/train/publish`, { note });
+  }
+
+  // Which steps of setting Magpie up are done.
+  setup() {
+    return axios.get(`${this.url}/setup`);
+  }
+
+  deploySummary() {
+    return axios.get(`${this.url}/deploy`);
+  }
+
+  releases() {
+    return axios.get(`${this.url}/releases`);
+  }
+
+  rollbackRelease(number) {
+    return axios.post(`${this.url}/releases/${number}/rollback`);
+  }
+
+  // How often guidelines, rules or procedures were used, solved and handed off.
+  itemStats(kind) {
+    return axios.get(`${this.url}/stats/${kind}`);
   }
 
   // Send only what changes: { mode }, { audience }, or both.

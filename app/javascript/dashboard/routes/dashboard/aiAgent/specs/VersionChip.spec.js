@@ -1,0 +1,34 @@
+import { mount, RouterLinkStub } from '@vue/test-utils';
+import { withFullI18n } from 'test-i18n';
+import VersionChip from '../components/VersionChip.vue';
+
+withFullI18n();
+
+const mountChip = unpublishedCount =>
+  mount(VersionChip, {
+    props: { unpublishedCount },
+    global: { stubs: { RouterLink: RouterLinkStub } },
+  });
+
+describe('VersionChip', () => {
+  it('says Live with a teal dot when nothing is waiting', () => {
+    const wrapper = mountChip(0);
+    expect(wrapper.text()).toBe('Live');
+    expect(wrapper.find('.bg-n-teal-9').exists()).toBe(true);
+    expect(wrapper.find('.i-lucide-git-branch').exists()).toBe(true);
+  });
+
+  it('counts the changes with a blue dot', () => {
+    const wrapper = mountChip(2);
+    expect(wrapper.text()).toBe('Draft · 2 changes');
+    expect(wrapper.find('.bg-n-brand').exists()).toBe(true);
+  });
+
+  it('uses the singular for one change and links to versions', () => {
+    const wrapper = mountChip(1);
+    expect(wrapper.text()).toBe('Draft · 1 change');
+    expect(wrapper.findComponent(RouterLinkStub).props('to')).toEqual({
+      name: 'ai_agent_versions',
+    });
+  });
+});

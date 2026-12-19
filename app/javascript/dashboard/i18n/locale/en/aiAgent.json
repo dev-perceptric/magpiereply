@@ -100,7 +100,22 @@
         "TEST": "Test",
         "DEPLOY": "Deploy",
         "ANALYZE": "Analyze"
-      }
+      },
+      "GET_STARTED": "Get started",
+      "DEPLOY_GROUPS": {
+        "CHAT": "Chat",
+        "EMAIL": "Email",
+        "WHATSAPP": "WhatsApp",
+        "SOCIAL": "Social",
+        "SMS": "SMS"
+      },
+      "CHANNEL_STATUS": {
+        "LIVE": "Live",
+        "DRAFT": "Draft",
+        "OFF": "Off"
+      },
+      "COLLAPSE": "Collapse sidebar",
+      "EXPAND": "Expand sidebar"
     },
     "LAYOUT": {
       "UNAVAILABLE": "Magpie isn't set up on this MagpieReply server yet.",
@@ -769,6 +784,22 @@
       "LEAVE_BODY": "Your changes to this procedure will be lost.",
       "LEAVE": "Leave",
       "STAY": "Keep editing"
+    },
+    "VERSION_CHIP": {
+      "LIVE": "Live",
+      "DRAFT": "Draft · {count} change | Draft · {count} changes"
+    },
+    "SETUP_CARD": {
+      "TITLE": "Continue setup",
+      "NEXT": "Next: {step}",
+      "CONTINUE": "Continue",
+      "STEPS": {
+        "CHANNEL_ON": "Turn Magpie on for a channel",
+        "CONTENT": "Add content",
+        "TONE": "Set name and tone",
+        "PREVIEW": "Try Magpie in Preview",
+        "WIDGET": "Install the chat widget"
+      }
     }
   }
 }

@@ -1,11 +1,14 @@
 import { inject, onMounted } from 'vue';
 import { flushPromises, mount } from '@vue/test-utils';
 import { createRouter, createMemoryHistory } from 'vue-router';
+import { createStore } from 'vuex';
 import { withFullI18n } from 'test-i18n';
 import aiAgentAPI from 'dashboard/api/aiAgent';
 import { routes } from '../aiAgent.routes';
 import AgentLayout from '../AgentLayout.vue';
 import PublishBar from '../components/PublishBar.vue';
+import VersionChip from '../components/VersionChip.vue';
+import SetupCard from '../components/SetupCard.vue';
 
 withFullI18n();
 
@@ -14,6 +17,7 @@ vi.mock('dashboard/api/aiAgent', () => ({
     show: vi.fn(),
     overview: vi.fn(),
     train: vi.fn(),
+    setup: vi.fn(),
     publishTrain: vi.fn(),
   },
 }));
@@ -32,7 +36,6 @@ vi.mock('../pages/Procedures.vue', () => ({
   default: { template: '<div />' },
 }));
 vi.mock('../pages/Tests.vue', () => ({ default: { template: '<div />' } }));
-vi.mock('../pages/Channels.vue', () => ({ default: { template: '<div />' } }));
 vi.mock('../pages/Performance.vue', () => ({
   default: { template: '<div />' },
 }));
@@ -48,10 +51,32 @@ const pageWhoseSave = worked => ({
   },
 });
 
-const mountLayout = async page => {
-  aiAgentAPI.show.mockResolvedValue({
-    data: { available: true, connected: true, inboxes: [] },
+const SETUP_KEYS = ['channel_on', 'content', 'tone', 'preview', 'widget'];
+const setupReply = doneCount => ({
+  data: {
+    steps: {
+      channel_on: doneCount > 0,
+      content: doneCount > 1,
+      tone: doneCount > 2,
+      preview: doneCount > 3,
+    },
+    widget: doneCount > 4,
+  },
+});
+
+const storeWith = inboxes =>
+  createStore({
+    modules: {
+      inboxes: { namespaced: true, getters: { getInboxes: () => inboxes } },
+    },
   });
+
+const mountLayout = async (page, options = {}) => {
+  const { agentInboxes = [], storeInboxes = [], doneCount = 2 } = options;
+  aiAgentAPI.show.mockResolvedValue({
+    data: { available: true, connected: true, inboxes: agentInboxes },
+  });
+  aiAgentAPI.setup.mockResolvedValue(setupReply(doneCount));
   aiAgentAPI.overview.mockResolvedValue({
     data: {
       needs: [
@@ -76,7 +101,8 @@ const mountLayout = async page => {
         path: '/ai-agent',
         component: AgentLayout,
         children: [
-          ['', 'ai_agent_overview'],
+          ['', 'ai_agent_get_started'],
+          ['overview', 'ai_agent_overview'],
           ['content', 'ai_agent_content'],
           ['data', 'ai_agent_data'],
           ['guidance', 'ai_agent_guidance'],
@@ -84,7 +110,9 @@ const mountLayout = async page => {
           ['escalation', 'ai_agent_escalation'],
           ['procedures', 'ai_agent_procedures'],
           ['tests', 'ai_agent_tests'],
-          ['channels', 'ai_agent_channels'],
+          ['deploy/:channel', 'ai_agent_deploy'],
+          ['versions', 'ai_agent_versions'],
+          ['settings/inboxes', 'settings_inbox_list'],
           ['performance', 'ai_agent_performance'],
         ].map(([path, name]) => ({ path, name, component: page })),
       },
@@ -96,7 +124,7 @@ const mountLayout = async page => {
     { template: '<router-view />' },
     {
       global: {
-        plugins: [router],
+        plugins: [router, storeWith(storeInboxes)],
         stubs: { TryPanel: true, SidePanel: true },
       },
     }
@@ -104,6 +132,60 @@ const mountLayout = async page => {
   await flushPromises();
   return wrapper;
 };
+
+describe('AgentLayout sidebar', () => {
+  beforeEach(() => localStorage.clear());
+
+  it('shows the version chip with the unpublished sections', async () => {
+    const wrapper = await mountLayout(pageWhoseSave(true));
+    expect(wrapper.findComponent(VersionChip).props('unpublishedCount')).toBe(
+      1
+    );
+  });
+
+  it('passes the setup steps in order, with the widget last', async () => {
+    const wrapper = await mountLayout(pageWhoseSave(true), { doneCount: 2 });
+    const steps = wrapper.findComponent(SetupCard).props('steps');
+    expect(steps.map(step => step.key)).toEqual(SETUP_KEYS);
+    expect(steps.map(step => step.done)).toEqual([
+      true,
+      true,
+      false,
+      false,
+      false,
+    ]);
+    expect(wrapper.findComponent(SetupCard).text()).toContain(
+      'Next: Set name and tone'
+    );
+  });
+
+  it('hides the setup card once everything is set up', async () => {
+    const wrapper = await mountLayout(pageWhoseSave(true), { doneCount: 5 });
+    expect(wrapper.findComponent(SetupCard).find('div').exists()).toBe(false);
+  });
+
+  it('lists only the channel types the account has, live when one is on', async () => {
+    const wrapper = await mountLayout(pageWhoseSave(true), {
+      storeInboxes: [
+        { id: 1, channel_type: 'Channel::WebWidget' },
+        { id: 2, channel_type: 'Channel::Email' },
+      ],
+      agentInboxes: [{ inbox_id: 2, mode: 'auto' }],
+    });
+    const nav = wrapper.findComponent({ name: 'AgentNav' });
+    expect(nav.props('channelGroups')).toEqual(['chat', 'email']);
+    expect(nav.props('channelStatus')).toEqual({ chat: 'off', email: 'live' });
+  });
+
+  it('calls a channel draft when its inbox only writes drafts', async () => {
+    const wrapper = await mountLayout(pageWhoseSave(true), {
+      storeInboxes: [{ id: 1, channel_type: 'Channel::WebWidget' }],
+      agentInboxes: [{ inbox_id: 1, mode: 'draft' }],
+    });
+    const nav = wrapper.findComponent({ name: 'AgentNav' });
+    expect(nav.props('channelStatus')).toEqual({ chat: 'draft' });
+  });
+});
 
 describe('AgentLayout on a phone', () => {
   it('leaves room under the page for the fixed menu button', async () => {
@@ -193,6 +275,20 @@ describe('AgentLayout publishing', () => {
 });
 
 describe('AI Agent routes', () => {
+  it('opens Get started on the empty path and Overview under /overview', async () => {
+    const router = createRouter({ history: createMemoryHistory(), routes });
+    await router.push('/app/accounts/1/ai-agent');
+    expect(router.currentRoute.value.name).toBe('ai_agent_get_started');
+    await router.push('/app/accounts/1/ai-agent/overview');
+    expect(router.currentRoute.value.name).toBe('ai_agent_overview');
+  });
+
+  it('sends the old channels page to Get started when there are no inboxes', async () => {
+    const router = createRouter({ history: createMemoryHistory(), routes });
+    await router.push('/app/accounts/1/ai-agent/channels');
+    expect(router.currentRoute.value.name).toBe('ai_agent_get_started');
+  });
+
   const makeRouter = () =>
     createRouter({ history: createMemoryHistory(), routes });
 

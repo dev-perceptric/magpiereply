@@ -46,4 +46,63 @@ describe('#AiAgentAPI', () => {
     });
     window.axios = originalAxios;
   });
+
+  describe('shell calls', () => {
+    const originalAxios = window.axios;
+    const axiosMock = {
+      get: vi.fn(() => Promise.resolve()),
+      post: vi.fn(() => Promise.resolve()),
+    };
+
+    beforeEach(() => {
+      window.axios = axiosMock;
+      vi.clearAllMocks();
+    });
+
+    afterEach(() => {
+      window.axios = originalAxios;
+    });
+
+    it('#setup', () => {
+      aiAgentAPI.setup();
+      expect(axiosMock.get).toHaveBeenCalledWith('/api/v1/ai_agent/setup');
+    });
+
+    it('#deploySummary', () => {
+      aiAgentAPI.deploySummary();
+      expect(axiosMock.get).toHaveBeenCalledWith('/api/v1/ai_agent/deploy');
+    });
+
+    it('#releases', () => {
+      aiAgentAPI.releases();
+      expect(axiosMock.get).toHaveBeenCalledWith('/api/v1/ai_agent/releases');
+    });
+
+    it('#rollbackRelease', () => {
+      aiAgentAPI.rollbackRelease(3);
+      expect(axiosMock.post).toHaveBeenCalledWith(
+        '/api/v1/ai_agent/releases/3/rollback'
+      );
+    });
+
+    it('#itemStats', () => {
+      aiAgentAPI.itemStats('guidelines');
+      expect(axiosMock.get).toHaveBeenCalledWith(
+        '/api/v1/ai_agent/stats/guidelines'
+      );
+    });
+
+    it('#publishTrain sends the note, empty by default', () => {
+      aiAgentAPI.publishTrain();
+      expect(axiosMock.post).toHaveBeenCalledWith(
+        '/api/v1/ai_agent/train/publish',
+        { note: '' }
+      );
+      aiAgentAPI.publishTrain('New tone');
+      expect(axiosMock.post).toHaveBeenLastCalledWith(
+        '/api/v1/ai_agent/train/publish',
+        { note: 'New tone' }
+      );
+    });
+  });
 });
