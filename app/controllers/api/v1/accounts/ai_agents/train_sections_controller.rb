@@ -31,7 +31,7 @@ class Api::V1::Accounts::AiAgents::TrainSectionsController < Api::V1::Accounts::
   end
 
   def publish
-    result = train_client.publish_train(Current.account.id)
+    result = train_client.publish_train(Current.account.id, note: params[:note].presence, by: Current.user.available_name)
     sync_attribute_definitions if Array(result['published']).include?('attributes')
     render json: result
   end
