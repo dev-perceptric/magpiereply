@@ -82,7 +82,7 @@ function chatWidget() {
   return `<script>window.chatwootSettings={position:'right',type:'standard'};(function(d,t){var B='https://app.magpiereply.com',g=d.createElement(t),s=d.getElementsByTagName(t)[0];g.src=B+'/packs/js/sdk.js';g.defer=true;g.async=true;s.parentNode.insertBefore(g,s);g.onload=function(){window.chatwootSDK.run({websiteToken:'${CHAT_TOKEN}',baseUrl:B})}})(document,'script');</script>\n`;
 }
 
-export function page({ path, title, description, body, announce = false, scripts = [], noindex = false }) {
+export function page({ path, title, description, body, scripts = [], noindex = false }) {
   const fullTitle = path === '/' ? title : `${title} | MagpieReply`;
   return h(
     '<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n',
@@ -93,7 +93,6 @@ export function page({ path, title, description, body, announce = false, scripts
     '<link rel="preconnect" href="https://fonts.googleapis.com">\n<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>\n',
     '<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Roboto+Mono:wght@400;500&display=swap" rel="stylesheet">\n',
     `<link rel="stylesheet" href="${versioned('site.css')}">\n</head>\n<body>\n`,
-    announce && `<div class="announce">Magpie, our AI agent, is in early access. Watch it answer a customer.<a href="/#demo">Try the demo</a></div>\n`,
     nav(path),
     `\n<main>\n${body}\n</main>\n`,
     footer(),
