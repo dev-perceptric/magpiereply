@@ -98,6 +98,16 @@ describe('Versions', () => {
     wrapper.unmount();
   });
 
+  it('shows one chip when basics and guidance both changed', async () => {
+    const { wrapper } = await mountPage({
+      releases: [release(1, { sections: ['basics', 'guidance'] })],
+      live: 1,
+    });
+    const chips = rows(wrapper)[0].findAll('.i-lucide-compass');
+    expect(chips).toHaveLength(1);
+    wrapper.unmount();
+  });
+
   it('shows rolled back releases', async () => {
     const { wrapper } = await mountPage({
       releases: [release(4, { rolled_back_from: 2 })],

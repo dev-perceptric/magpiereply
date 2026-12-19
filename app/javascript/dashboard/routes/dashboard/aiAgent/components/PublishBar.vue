@@ -1,5 +1,5 @@
 <script setup>
-import { computed, ref } from 'vue';
+import { computed, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useLocale } from 'shared/composables/useLocale';
 import Button from 'dashboard/components-next/button/Button.vue';
@@ -17,10 +17,16 @@ const { t } = useI18n();
 const { resolvedLocale } = useLocale();
 
 const dialog = ref(null);
-const publish = note => {
-  dialog.value.close();
-  emit('publish', note);
-};
+// The dialog stays open while publishing, so a failed publish keeps the note.
+// It closes once the publish is done and nothing is left unpublished.
+watch(
+  () => props.isPublishing,
+  (isPublishing, wasPublishing) => {
+    if (wasPublishing && !isPublishing && !props.sections.length) {
+      dialog.value?.close();
+    }
+  }
+);
 
 const sectionNames = computed(() => {
   const names = props.sections.map(key =>
@@ -62,6 +68,10 @@ const sectionNames = computed(() => {
       size="sm"
       @click="dialog.open()"
     />
-    <PublishDialog ref="dialog" @publish="publish" />
+    <PublishDialog
+      ref="dialog"
+      :is-publishing="isPublishing"
+      @publish="emit('publish', $event)"
+    />
   </div>
 </template>

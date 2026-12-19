@@ -6,6 +6,10 @@ import Button from 'dashboard/components-next/button/Button.vue';
 import TextArea from 'dashboard/components-next/textarea/TextArea.vue';
 import { MAX_RELEASE_NOTE } from '../constants/limits';
 
+defineProps({
+  isPublishing: { type: Boolean, default: false },
+});
+
 const emit = defineEmits(['publish']);
 const { t } = useI18n();
 
@@ -61,6 +65,7 @@ defineExpose({ open, close });
           type="submit"
           icon="i-lucide-rocket"
           :label="t('AI_AGENT.PUBLISH.ACTION')"
+          :is-loading="isPublishing"
           class="w-full"
         />
       </div>

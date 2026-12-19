@@ -43,6 +43,31 @@ describe('PublishBar', () => {
     wrapper.unmount();
   });
 
+  it('keeps the dialog and the note when publishing fails', async () => {
+    const wrapper = mountBar({ sections: ['guidance'], failingTests: 0 });
+    await wrapper.find('button').trigger('click');
+    await wrapper.find('textarea').setValue('Shorter replies');
+    await wrapper.find('form').trigger('submit');
+    HTMLDialogElement.prototype.close.mockClear();
+
+    await wrapper.setProps({ isPublishing: true });
+    await wrapper.setProps({ isPublishing: false });
+
+    expect(HTMLDialogElement.prototype.close).not.toHaveBeenCalled();
+    expect(wrapper.find('textarea').element.value).toBe('Shorter replies');
+    wrapper.unmount();
+  });
+
+  it('closes the dialog once the publish went through', async () => {
+    const wrapper = mountBar({ sections: ['guidance'], failingTests: 0 });
+    await wrapper.find('button').trigger('click');
+    await wrapper.find('form').trigger('submit');
+    await wrapper.setProps({ isPublishing: true });
+    await wrapper.setProps({ isPublishing: false, sections: [] });
+    expect(HTMLDialogElement.prototype.close).toHaveBeenCalled();
+    wrapper.unmount();
+  });
+
   it('opens the same dialog for Publish anyway', async () => {
     const wrapper = mountBar({ sections: ['guidance'], failingTests: 1 });
     await wrapper.find('button').trigger('click');

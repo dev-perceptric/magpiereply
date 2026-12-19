@@ -41,11 +41,15 @@ const load = async () => {
 const timeOf = release =>
   dynamicTime(Math.floor(new Date(release.created_at).getTime() / 1000));
 
-const sectionsOf = release => [
-  ...new Set(
-    release.sections.map(name => TRAIN_SECTIONS[name]).filter(Boolean)
-  ),
-];
+// Name and tone (basics) and guidance share the Guidance page, so they share a chip.
+const sectionsOf = release => {
+  const byKey = new Map();
+  release.sections.forEach(name => {
+    const section = TRAIN_SECTIONS[name];
+    if (section) byKey.set(section.key, section);
+  });
+  return [...byKey.values()];
+};
 
 const askRollback = release => {
   target.value = release;
