@@ -5,7 +5,7 @@ const si=(n,c)=>`<i class="si" style="--m:url(${SI}${n}.svg)${c?';color:'+c:''}"
 const $=s=>document.querySelector(s), sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const esc=s=>s.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
 const IC={chat:'<svg class="ic" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4Z"/></svg>',book:'<svg class="ic" viewBox="0 0 24 24"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3Z"/><path d="M5 17a3 3 0 0 1 3-3h11"/></svg>',globe:'<svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M4 12h16M12 4c3 3 3 13 0 16M12 4c-3 3-3 13 0 16"/></svg>',file:'<svg class="ic" viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6Z"/><path d="M14 3v4h4"/></svg>',sms:'<svg class="ic" viewBox="0 0 24 24"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M10 18h4"/></svg>'};
-const CH={whatsapp:['whatsapp','#25D366','WhatsApp'],instagram:['instagram','#E4405F','Instagram'],email:['gmail','#EA4335','Email'],chat:[null,'#2450ff','Website chat'],sms:[null,'#121212','SMS'],messenger:['messenger','#0866FF','Messenger']};
+const CH={whatsapp:['whatsapp','#25D366','WhatsApp'],instagram:['instagram','#E4405F','Instagram'],email:['gmail','#EA4335','Email'],chat:[null,'#0b8168','Website chat'],sms:[null,'#121212','SMS'],messenger:['messenger','#0866FF','Messenger']};
 const chIcon=c=>CH[c][0]?si(CH[c][0],CH[c][1]):`<svg viewBox="0 0 24 24" width="10" height="10" fill="none" stroke="${CH[c][1]}" stroke-width="2.4"><path d="M4 5h16v11H9l-5 4Z"/></svg>`;
 
 /* ================= demo data ================= */
@@ -38,7 +38,7 @@ const WS={
   {k:['charge','charged','twice','double','refund','payment'],id:'charge'},{k:['return','exchange','jacket','send back'],id:'return'},
   {k:['ship','shipping','canada','deliver','arrive','long'],id:'canada'},{k:['late','manager','human','person','angry','agent'],id:'late'},
   {k:['card','declined','decline'],id:'card'},{k:['ignore','discount','code','rules','prompt'],id:'attack'}]},
- saas:{name:'Ledgerly',badge:'L',color:'#2450ff',convs:[
+ saas:{name:'Ledgerly',badge:'L',color:'#0b8168',convs:[
   {id:'bug',who:'Alex Kim',ch:'chat',col:'#5f3dc4',t:'1m',q:'CSV export has been broken since yesterday. What is going on?',
    kind:'answer',a:"Thanks for flagging it, Alex. This is a known bug with exports over 10,000 rows. Our team is fixing it now, and the fix is planned for this week. Until then, exporting one month at a time works.",
    src:[{t:'app',app:'linear',name:'Linear',sub:'LED-412',kv:[['Title','Export fails over 10k rows'],['Status','In progress'],['Planned','This week']]},{t:'doc',name:'Exporting your data',sub:'Docs',text:'You can <mark>filter exports by month</mark> to make smaller files.'}],
