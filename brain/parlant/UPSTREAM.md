@@ -28,6 +28,32 @@ because those files are not vendored.
   on every agent's turns). `Server._remove_retrievers(agent_id)` removes an agent's retriever hooks;
   `core/retrievers.py` `RetrieverRegistry.unregister_agent` drops its registry entries.
 
+## Private Parlant internals our code uses
+
+Each of these can change in any release. After a pull, check every line below.
+
+| Internal | Where we use it |
+| --- | --- |
+| `Server._rule_indexing_requests` | `magpie_brain/parlant_agents.py` (read, pop; also dropped when an agent is removed) |
+| `Server._apply_indexing_results` | `magpie_brain/parlant_agents.py` (runs the new rules' indexing results) |
+| `Server._process_indexing_enrichment` | `magpie_brain/parlant_host.py` (start-up); `parlant_agents.py` works around its habit of rerunning every old request |
+| `Server._process_training` | `magpie_brain/parlant_host.py` (start-up) |
+| `Server._setup_retrievers` | `magpie_brain/parlant_host.py` (start-up), `magpie_brain/parlant_knowledge.py` (after an agent is added) |
+| `Server._finished_setup` | `magpie_brain/parlant_host.py` (set to True after our own start-up steps); `tests/test_parlant_host.py` |
+| `Server._current_server_var` | `magpie_brain/parlant_engine.py` (set before a turn) |
+| `Server._remove_retrievers` | `magpie_brain/parlant_agents.py`; this is our own addition in `sdk.py` (see below), so keep it when pulling |
+| `RuleEvaluatorRegistry._registrations` | `magpie_brain/parlant_agents.py` (dropped when an agent is removed) |
+| `RuleRecaller._frames_by_agent` | `magpie_brain/parlant_agents.py` (dropped when an agent is removed) |
+| `Server._cached_indexer` | `tests/test_parlant_decide.py` only |
+| `router._resolve_config` (model router) | `tests/test_parlant_host.py` only |
+| `CompositeCostControlPolicy` and its `.add()` | `magpie_brain/parlant_host.py` (adds `SingleUseSessions`); its private `_policies` list is cleared in `tests/test_parlant_decide.py` only |
+
+## Do not add Python modules to the vendored root
+
+`brain/parlant/` is the vendored project root, and `parlant` is a namespace package. A Python module or `__init__.py`
+placed in `brain/parlant/` (outside `src/`) would shadow the installed package in site-packages when the brain runs
+from `brain/`. Keep this folder to `src/`, `pyproject.toml`, `LICENSE`, `CHANGELOG.md` and this file.
+
 ## Pulling a new release
 
 1. Clone the new tag next to this repo.
