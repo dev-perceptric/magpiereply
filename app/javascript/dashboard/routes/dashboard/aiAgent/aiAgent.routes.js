@@ -93,12 +93,17 @@ export const routes = [
       {
         path: 'channels',
         name: 'ai_agent_channels',
-        redirect: () => {
+        // The inbox list may not have loaded yet on a refresh or a bookmark.
+        beforeEnter: async () => {
+          if (!store.getters['inboxes/getInboxes'].length) {
+            await store.dispatch('inboxes/get');
+          }
           const [first] = groupsFor(store.getters['inboxes/getInboxes']);
           return first
             ? { name: 'ai_agent_deploy', params: { channel: first.key } }
             : { name: 'ai_agent_get_started' };
         },
+        component: GetStarted,
       },
       {
         path: 'knowledge',

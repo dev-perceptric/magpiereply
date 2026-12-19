@@ -2,7 +2,7 @@ import { ref } from 'vue';
 import { flushPromises, mount } from '@vue/test-utils';
 import { createMemoryHistory, createRouter } from 'vue-router';
 import { withFullI18n } from 'test-i18n';
-import { useMapGetter } from 'dashboard/composables/store';
+import { useMapGetter, useStore } from 'dashboard/composables/store';
 import aiAgentAPI from 'dashboard/api/aiAgent';
 import Deploy from '../pages/Deploy.vue';
 
@@ -71,8 +71,16 @@ const mountPage = async ({
   channel = 'chat',
   agentInboxes = [{ inbox_id: 1, mode: 'draft', audience: 'everyone' }],
   summary = SUMMARY,
+  // What the store holds at mount, and what the inbox request brings in.
+  inboxes = INBOXES,
+  arrivingInboxes = [],
 } = {}) => {
-  useMapGetter.mockReturnValue(ref(INBOXES));
+  const storeInboxes = ref(inboxes);
+  useMapGetter.mockReturnValue(storeInboxes);
+  const dispatch = vi.fn(async () => {
+    storeInboxes.value = arrivingInboxes;
+  });
+  useStore.mockReturnValue({ dispatch });
   aiAgentAPI.deploySummary.mockResolvedValue({ data: summary });
   const reload = vi.fn();
   await router.push({ name: 'ai_agent_deploy', params: { channel } });
@@ -89,7 +97,7 @@ const mountPage = async ({
     },
   });
   await flushPromises();
-  return { wrapper, reload };
+  return { wrapper, reload, dispatch };
 };
 
 const stageRow = (wrapper, label) =>
@@ -247,6 +255,27 @@ describe('Deploy page', () => {
   it('a channel type the account has no inboxes in redirects to Get started', async () => {
     await mountPage({ channel: 'whatsapp' });
     expect(router.currentRoute.value.name).toBe('ai_agent_get_started');
+  });
+
+  it('waits for the inbox list on a refresh instead of leaving for Get started', async () => {
+    const { wrapper, dispatch } = await mountPage({
+      inboxes: [],
+      arrivingInboxes: INBOXES,
+    });
+    expect(dispatch).toHaveBeenCalledWith('inboxes/get');
+    expect(router.currentRoute.value.name).toBe('ai_agent_deploy');
+    expect(wrapper.find('h1').text()).toBe('Chat');
+  });
+
+  it('leaves for Get started once the list has loaded with no inboxes', async () => {
+    const { dispatch } = await mountPage({ inboxes: [], arrivingInboxes: [] });
+    expect(dispatch).toHaveBeenCalledWith('inboxes/get');
+    expect(router.currentRoute.value.name).toBe('ai_agent_get_started');
+  });
+
+  it('does not fetch the inbox list again when it is already loaded', async () => {
+    const { dispatch } = await mountPage();
+    expect(dispatch).not.toHaveBeenCalled();
   });
 
   it('shows the widget code only on chat', async () => {

@@ -2,7 +2,7 @@
 import { computed, inject, onMounted, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useRoute, useRouter } from 'vue-router';
-import { useMapGetter } from 'dashboard/composables/store';
+import { useMapGetter, useStore } from 'dashboard/composables/store';
 import aiAgentAPI from 'dashboard/api/aiAgent';
 import Label from 'dashboard/components-next/label/Label.vue';
 import SidePanel from 'dashboard/components-next/side-panel/SidePanel.vue';
@@ -30,7 +30,10 @@ const { t } = useI18n();
 const route = useRoute();
 const router = useRouter();
 const { agent, reload } = inject('aiAgent');
+const store = useStore();
 const storeInboxes = useMapGetter('inboxes/getInboxes');
+// A refresh or a bookmark opens this page before the inbox list has arrived.
+const hasLoadedInboxes = ref(storeInboxes.value.length > 0);
 
 const channel = computed(() => route.params.channel);
 const inboxes = computed(() =>
@@ -180,14 +183,20 @@ const change = async (inbox, changes) => {
 
 // An unknown channel, or one the account has no inboxes in, has nothing to deploy.
 watch(
-  inboxes,
-  list => {
-    if (!list.length) router.replace({ name: 'ai_agent_get_started' });
+  [inboxes, hasLoadedInboxes],
+  ([list, hasLoaded]) => {
+    if (hasLoaded && !list.length) {
+      router.replace({ name: 'ai_agent_get_started' });
+    }
   },
   { immediate: true }
 );
 
 onMounted(async () => {
+  if (!hasLoadedInboxes.value) {
+    await store.dispatch('inboxes/get');
+    hasLoadedInboxes.value = true;
+  }
   try {
     const { data } = await aiAgentAPI.deploySummary();
     summary.value = data;
