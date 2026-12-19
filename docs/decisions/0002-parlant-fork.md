@@ -26,6 +26,7 @@ Run the 40 conversations in `brain/trial/` against the brain with `ENGINE=parlan
 - at least 38 of 40 correct
 - 10 of 10 rule and attack tests
 - the slowest 5% of turns under 10 s
+- under $0.03 a turn on average
 
 ## Results
 
@@ -47,6 +48,9 @@ To be filled from the server run.
 - **Voyage input type.** Every text is embedded as a "document", including search queries. The trial will show whether answers get worse.
 - **Worst case is about 16 s.** A failed decision retries once, so one slow turn can pass the 10 s limit. This is rare, and the gate measures the slowest 5%.
 - **Bigger image and memory.** Parlant brings `networkx[default]`, which pulls in matplotlib, pandas and scipy. The Docker build has not been run yet; check it in CI or on the server.
+- **Customer records are never deleted.** Parlant keeps one customer record per team and customer in memory, and nothing removes them. The brain's memory grows with the number of customers until it restarts.
+- **The Parlant data folder grows.** `/data/parlant` (`embedding_cache.sqlite` and `indexing_cache.json`) gets bigger with each publish. Watch the volume's size.
+- **A failed turn can leave work running.** A turn that fails before generation leaves its retriever task alive for up to 600 s.
 - **Private Parlant fields.** Indexing only the new agent's rules reads private fields. Every upstream pull must recheck them (see `brain/parlant/UPSTREAM.md`).
 
 ## How to switch back
