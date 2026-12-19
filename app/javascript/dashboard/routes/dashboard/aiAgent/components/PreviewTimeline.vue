@@ -12,7 +12,16 @@ const { t } = useI18n();
 const attributes = computed(() => Object.entries(props.turn?.attributes ?? {}));
 const guidance = computed(() => props.turn?.guidance ?? []);
 const sources = computed(() => props.turn?.sources ?? []);
-const steps = computed(() => props.turn?.steps ?? []);
+// The server's "Tagged: …" step repeats the attribute rows, and a matched rule's only step repeats the
+// rule and hand-off rows, so each fact shows once.
+const TAGGED_PREFIX = 'Tagged: ';
+const steps = computed(() => {
+  if (props.turn?.rule) return [];
+  const all = props.turn?.steps ?? [];
+  return attributes.value.length
+    ? all.filter(step => !step.label.startsWith(TAGGED_PREFIX))
+    : all;
+});
 </script>
 
 <template>
@@ -29,8 +38,8 @@ const steps = computed(() => props.turn?.steps ?? []);
     </p>
     <ul v-else class="reset-base list-none flex flex-col gap-2">
       <li
-        v-for="[name, value] in attributes"
-        :key="`attribute-${name}`"
+        v-for="([name, value], index) in attributes"
+        :key="`attribute-${index}`"
         data-attribute
         class="flex items-start gap-2 text-body-main text-n-slate-12"
       >
@@ -52,8 +61,8 @@ const steps = computed(() => props.turn?.steps ?? []);
         {{ t('AI_AGENT.PREVIEW.RULE', { name: turn.rule.name }) }}
       </li>
       <li
-        v-for="item in guidance"
-        :key="`guidance-${item.title}`"
+        v-for="(item, index) in guidance"
+        :key="`guidance-${index}`"
         data-guidance
         class="flex items-start gap-2 text-body-main text-n-slate-12"
       >
@@ -82,8 +91,8 @@ const steps = computed(() => props.turn?.steps ?? []);
           }}
           <ul class="reset-base list-none flex flex-col gap-0.5">
             <li
-              v-for="source in sources"
-              :key="source.title"
+              v-for="(source, index) in sources"
+              :key="`source-${index}`"
               class="text-label-small text-n-slate-11"
             >
               {{ source.title }}
@@ -92,8 +101,8 @@ const steps = computed(() => props.turn?.steps ?? []);
         </div>
       </li>
       <li
-        v-for="step in steps"
-        :key="`step-${step.label}`"
+        v-for="(step, index) in steps"
+        :key="`step-${index}`"
         data-step
         class="flex items-start gap-2 text-body-main text-n-slate-12"
       >

@@ -1,5 +1,5 @@
 <script setup>
-import { computed, nextTick, onMounted, ref } from 'vue';
+import { computed, nextTick, onMounted, ref, useId } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useRouter } from 'vue-router';
 import aiAgentAPI from 'dashboard/api/aiAgent';
@@ -20,6 +20,9 @@ const emit = defineEmits(['close']);
 const { t } = useI18n();
 const router = useRouter();
 
+// Both the docked panel and the sheet can be mounted at once, so the id can't be fixed.
+const testingAsId = useId();
+
 const TESTING_AS_ICONS = {
   visitor: 'i-lucide-user-round',
   customer: 'i-lucide-badge-check',
@@ -38,7 +41,9 @@ const contact = ref(null);
 const isSending = ref(false);
 const error = ref('');
 const thread = ref(null);
-const activeTab = ref(0);
+const CUSTOMER_TAB = 0;
+const TIMELINE_TAB = 1;
+const activeTab = ref(CUSTOMER_TAB);
 // Until some content exists Magpie has nothing to answer from, so the empty chat says so.
 const hasContent = ref(true);
 
@@ -233,7 +238,7 @@ const addContent = () => router.push({ name: 'ai_agent_content' });
         </button>
       </div>
       <div class="flex flex-col gap-2">
-        <label class="flex items-center gap-2" for="preview-testing-as">
+        <label class="flex items-center gap-2" :for="testingAsId">
           <span
             class="i-lucide-id-card size-4 shrink-0 text-n-slate-11"
             aria-hidden="true"
@@ -249,7 +254,7 @@ const addContent = () => router.push({ name: 'ai_agent_content' });
             aria-hidden="true"
           />
           <select
-            id="preview-testing-as"
+            :id="testingAsId"
             v-model="testingAs"
             name="testing-as"
             class="flex-1 min-w-0 h-8 px-2 rounded-md bg-n-solid-1 outline outline-1 outline-n-weak text-body-main text-n-slate-12 focus:outline-n-brand"
@@ -306,7 +311,10 @@ const addContent = () => router.push({ name: 'ai_agent_content' });
       class="flex flex-col flex-1 min-h-48 gap-3 px-4 py-4 overflow-y-auto"
       aria-live="polite"
     >
-      <PreviewTimeline v-if="activeTab === 1" :turn="latestMagpieTurn" />
+      <PreviewTimeline
+        v-if="activeTab === TIMELINE_TAB"
+        :turn="latestMagpieTurn"
+      />
       <template v-else>
         <div
           v-if="!turns.length && !error && !hasContent"
@@ -361,6 +369,27 @@ const addContent = () => router.push({ name: 'ai_agent_content' });
           >
             {{ turn.content }}
           </p>
+          <div
+            v-else
+            data-test="silent-turn"
+            class="flex flex-wrap items-center gap-x-3 gap-y-1 max-w-[92%] px-3 py-2 rounded-lg bg-n-amber-2 text-body-main text-n-amber-11"
+          >
+            <span class="flex items-center gap-2">
+              <span class="i-lucide-user size-4 shrink-0" aria-hidden="true" />
+              {{ t('AI_AGENT.PREVIEW.HANDOFF_IN_CHAT') }}
+            </span>
+            <button
+              type="button"
+              class="flex items-center gap-1 text-n-blue-11 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-n-brand"
+              @click="activeTab = TIMELINE_TAB"
+            >
+              <span
+                class="i-lucide-list-tree size-4 shrink-0"
+                aria-hidden="true"
+              />
+              {{ t('AI_AGENT.PREVIEW.SEE_WHAT_MAGPIE_DID') }}
+            </button>
+          </div>
         </template>
         <p
           v-if="isSending"

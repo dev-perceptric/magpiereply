@@ -184,6 +184,8 @@
       "GUIDANCE": "Followed '{title}'",
       "SOURCES": "Used {count} source | Used {count} sources",
       "HANDOFF": "Would hand this chat to a person",
+      "HANDOFF_IN_CHAT": "Magpie would hand this chat to a person",
+      "SEE_WHAT_MAGPIE_DID": "See what Magpie did",
       "THINKING": "Magpie is writing…",
       "MESSAGE": "Ask like a customer would",
       "SEND": "Send",

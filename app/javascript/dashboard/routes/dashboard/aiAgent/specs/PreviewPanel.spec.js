@@ -204,6 +204,36 @@ describe('PreviewPanel', () => {
     expect(wrapper.find('[data-rule]').text()).toBe("Rule 'urgent' matched");
   });
 
+  it('says so in the chat when a rule hands off with no reply, and links to what Magpie did', async () => {
+    aiAgentAPI.preview.mockResolvedValue(
+      answer('', ['Would hand this to Billing (rule: urgent)'], {
+        handoff: true,
+        rule: { name: 'urgent', because: 'Urgency is Urgent' },
+      })
+    );
+    const wrapper = mountPanel();
+    await send(wrapper, 'Help now');
+    const note = wrapper.find('[data-test="silent-turn"]');
+    expect(note.text()).toContain('Magpie would hand this chat to a person');
+    expect(note.find('.i-lucide-user').exists()).toBe(true);
+    await note.find('button').trigger('click');
+    expect(wrapper.text()).toContain("Rule 'urgent' matched");
+  });
+
+  it('gives the Testing as selects of docked and sheet panels different ids', () => {
+    // The layout mounts both at once, inside one app.
+    const wrapper = mount({
+      components: { PreviewPanel },
+      template: '<div><PreviewPanel /><PreviewPanel /></div>',
+    });
+    const [first, second] = wrapper
+      .findAll('select[name="testing-as"]')
+      .map(select => select.attributes('id'));
+    expect(first).toBeTruthy();
+    expect(first).not.toBe(second);
+    expect(wrapper.find('label[for]').attributes('for')).toBe(first);
+  });
+
   it('clears the chat when the contact changes', async () => {
     aiAgentAPI.preview.mockResolvedValue(answer('Hi there.'));
     const wrapper = mountPanel();
@@ -286,8 +316,47 @@ describe('PreviewPanel', () => {
     expect(text).toContain("Followed 'Be brief'");
     expect(text).toContain('Used 2 sources');
     expect(text).toContain('Refund policy');
-    expect(text).toContain('Looked up recent charges');
     expect(text).toContain('Would hand this chat to a person');
+  });
+
+  it('lists each fact once: no Tagged step beside the attribute rows', async () => {
+    aiAgentAPI.preview.mockResolvedValue(
+      answer('Done.', ['Tagged: Urgency High', 'Looked up recent charges'], {
+        attributes: { Urgency: 'High' },
+      })
+    );
+    const wrapper = mountPanel();
+    await send(wrapper, 'Help');
+    await showTimeline(wrapper);
+    expect(wrapper.findAll('[data-attribute]')).toHaveLength(1);
+    expect(wrapper.findAll('[data-step]').map(step => step.text())).toEqual([
+      'Looked up recent charges',
+    ]);
+  });
+
+  it('drops the rule step when a rule matched', async () => {
+    aiAgentAPI.preview.mockResolvedValue(
+      answer('', ['Would hand this to Billing (rule: urgent)'], {
+        handoff: true,
+        rule: { name: 'urgent', because: 'Urgency is Urgent' },
+      })
+    );
+    const wrapper = mountPanel();
+    await send(wrapper, 'Help now');
+    await showTimeline(wrapper);
+    expect(wrapper.findAll('[data-step]')).toHaveLength(0);
+    expect(wrapper.findAll('[data-rule]')).toHaveLength(1);
+    expect(wrapper.findAll('[data-handoff]')).toHaveLength(1);
+  });
+
+  it('keeps two steps with the same label', async () => {
+    aiAgentAPI.preview.mockResolvedValue(
+      answer('Done.', ['Looked up order', 'Looked up order'])
+    );
+    const wrapper = mountPanel();
+    await send(wrapper, 'Help');
+    await showTimeline(wrapper);
+    expect(wrapper.findAll('[data-step]')).toHaveLength(2);
   });
 
   it('tells you what to do on What Magpie did before any answer', async () => {
