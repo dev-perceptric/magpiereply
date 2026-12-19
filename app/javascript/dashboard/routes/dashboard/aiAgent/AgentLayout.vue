@@ -14,7 +14,7 @@ import VersionChip from './components/VersionChip.vue';
 import { groupsFor } from './constants/channelGroups';
 import { useNavCollapse } from './composables/useNavCollapse';
 import PublishBar from './components/PublishBar.vue';
-import TryPanel from './components/TryPanel.vue';
+import PreviewPanel from './components/PreviewPanel.vue';
 import SidePanel from 'dashboard/components-next/side-panel/SidePanel.vue';
 
 const { t } = useI18n();
@@ -32,24 +32,29 @@ const unpublished = ref([]);
 // Goes up each time Train is published, so the Train pages reload their live copy.
 const published = ref(0);
 const isPublishing = ref(false);
-const trySheet = ref(null);
-// Try Magpie sits beside the page on wide screens once opened, and stays open or closed between visits.
+const previewSheet = ref(null);
+// Preview sits beside the page on wide screens once opened, and stays open or closed between visits.
 // Narrower screens open it as a sheet over the page.
 const isWide = useMediaQuery('(min-width: 1280px)');
 // The narrow rail is for desktop only; on a phone the menu always shows in full.
 const isDesktop = useMediaQuery('(min-width: 1024px)');
 const isRail = computed(() => isCollapsed.value && isDesktop.value);
-const TRY_OPEN_KEY = 'magpie-try-open';
-const isTryDocked = ref(localStorage.getItem(TRY_OPEN_KEY) === 'true');
-watch(isTryDocked, isOpen =>
-  localStorage.setItem(TRY_OPEN_KEY, String(isOpen))
+const PREVIEW_OPEN_KEY = 'magpie-preview-open';
+// The panel was called Try Magpie before; keep what people chose then.
+const OLD_PREVIEW_OPEN_KEY = 'magpie-try-open';
+const wasPreviewOpen = () =>
+  (localStorage.getItem(PREVIEW_OPEN_KEY) ??
+    localStorage.getItem(OLD_PREVIEW_OPEN_KEY)) === 'true';
+const isPreviewDocked = ref(wasPreviewOpen());
+watch(isPreviewDocked, isOpen =>
+  localStorage.setItem(PREVIEW_OPEN_KEY, String(isOpen))
 );
-const showTryDocked = computed(() => isWide.value && isTryDocked.value);
-const openTry = () => {
+const showPreviewDocked = computed(() => isWide.value && isPreviewDocked.value);
+const openPreview = () => {
   if (isWide.value) {
-    isTryDocked.value = true;
+    isPreviewDocked.value = true;
   } else {
-    trySheet.value.open();
+    previewSheet.value.open();
   }
 };
 
@@ -94,7 +99,7 @@ provide('aiAgent', {
   reloadNeeds: loadNeeds,
   published,
   onBeforePublish,
-  openPreview: openTry,
+  openPreview,
   sidebar: { isCollapsed, toggleSidebar },
 });
 
@@ -186,16 +191,6 @@ onMounted(loadAgent);
         :channel-groups="channelGroups.map(group => group.key)"
         :collapsed="isRail"
       />
-      <Button
-        v-if="agent?.connected && !showTryDocked"
-        :label="t('AI_AGENT.TRY.OPEN')"
-        icon="i-lucide-message-square-text"
-        variant="outline"
-        color="slate"
-        size="sm"
-        class="hidden lg:flex w-full mt-3"
-        @click="openTry"
-      />
       <SetupCard v-if="!isRail" :steps="setupSteps" class="mt-auto" />
     </aside>
     <main
@@ -227,16 +222,6 @@ onMounted(loadAgent);
         />
       </section>
       <template v-else>
-        <div v-if="agent.connected" class="flex justify-end mb-4 lg:hidden">
-          <Button
-            :label="t('AI_AGENT.TRY.OPEN')"
-            icon="i-lucide-message-square-text"
-            variant="outline"
-            color="slate"
-            size="sm"
-            @click="openTry"
-          />
-        </div>
         <PublishBar
           :sections="unpublishedSections"
           :failing-tests="badges.tests"
@@ -248,13 +233,17 @@ onMounted(loadAgent);
     </main>
     <aside
       v-if="agent?.available && agent.connected"
-      v-show="showTryDocked"
+      v-show="showPreviewDocked"
       class="w-80 shrink-0 border-s border-n-weak lg:flex"
     >
-      <TryPanel class="w-full" closable @close="isTryDocked = false" />
+      <PreviewPanel class="w-full" closable @close="isPreviewDocked = false" />
     </aside>
-    <SidePanel ref="trySheet" :title="t('AI_AGENT.TRY.TITLE')" width="md">
-      <TryPanel class="-mx-6 -my-5" :show-title="false" />
+    <SidePanel
+      ref="previewSheet"
+      :title="t('AI_AGENT.PREVIEW.TITLE')"
+      width="md"
+    >
+      <PreviewPanel class="-mx-6 -my-5" :show-title="false" />
     </SidePanel>
   </div>
 </template>

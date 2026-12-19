@@ -125,7 +125,7 @@ const mountLayout = async (page, options = {}) => {
     {
       global: {
         plugins: [router, storeWith(storeInboxes)],
-        stubs: { TryPanel: true, SidePanel: true },
+        stubs: { PreviewPanel: true, SidePanel: true },
       },
     }
   );
@@ -196,18 +196,24 @@ describe('AgentLayout on a phone', () => {
   });
 });
 
-describe('AgentLayout Try Magpie on a wide screen', () => {
-  const tryButton = wrapper =>
-    wrapper
-      .findAll('aside button')
-      .find(button => button.text() === 'Try Magpie');
+// A page with a button that asks the layout for the Preview, as the page header does.
+const pageWithPreviewButton = {
+  template: '<button type="button" data-preview @click="openPreview()" />',
+  setup() {
+    const { openPreview } = inject('aiAgent');
+    return { openPreview };
+  },
+};
+
+describe('AgentLayout Preview on a wide screen', () => {
+  const previewButton = wrapper => wrapper.find('[data-preview]');
   // v-show hides the panel with an inline style; the test page isn't attached, so isVisible can't tell.
   const isShown = aside =>
     !(aside.attributes('style') || '').includes('display: none');
   const dockedPanel = wrapper =>
     wrapper
       .findAll('aside')
-      .find(aside => aside.find('try-panel-stub').exists());
+      .find(aside => aside.find('preview-panel-stub').exists());
 
   beforeEach(() => {
     localStorage.clear();
@@ -224,29 +230,40 @@ describe('AgentLayout Try Magpie on a wide screen', () => {
   });
 
   it('starts closed, so the page keeps its width', async () => {
-    const wrapper = await mountLayout(pageWhoseSave(true));
+    const wrapper = await mountLayout(pageWithPreviewButton);
     expect(isShown(dockedPanel(wrapper))).toBe(false);
-    expect(tryButton(wrapper).exists()).toBe(true);
+  });
+
+  it('has no Try Magpie button in the sidebar any more', async () => {
+    const wrapper = await mountLayout(pageWithPreviewButton);
+    const labels = wrapper.findAll('aside button').map(button => button.text());
+    expect(labels).not.toContain('Try Magpie');
   });
 
   it('opens beside the page and closes again', async () => {
-    const wrapper = await mountLayout(pageWhoseSave(true));
-    await tryButton(wrapper).trigger('click');
+    const wrapper = await mountLayout(pageWithPreviewButton);
+    await previewButton(wrapper).trigger('click');
     await flushPromises();
     expect(isShown(dockedPanel(wrapper))).toBe(true);
-    expect(tryButton(wrapper)).toBeUndefined();
 
-    wrapper.findComponent({ name: 'TryPanel' }).vm.$emit('close');
+    wrapper.findComponent({ name: 'PreviewPanel' }).vm.$emit('close');
     await flushPromises();
     expect(isShown(dockedPanel(wrapper))).toBe(false);
   });
 
   it('stays open on the next visit once opened', async () => {
-    const first = await mountLayout(pageWhoseSave(true));
-    await tryButton(first).trigger('click');
+    const first = await mountLayout(pageWithPreviewButton);
+    await previewButton(first).trigger('click');
     await flushPromises();
     first.unmount();
-    const wrapper = await mountLayout(pageWhoseSave(true));
+    const wrapper = await mountLayout(pageWithPreviewButton);
+    expect(isShown(dockedPanel(wrapper))).toBe(true);
+    expect(localStorage.getItem('magpie-preview-open')).toBe('true');
+  });
+
+  it('keeps the choice made under the old Try Magpie name', async () => {
+    localStorage.setItem('magpie-try-open', 'true');
+    const wrapper = await mountLayout(pageWithPreviewButton);
     expect(isShown(dockedPanel(wrapper))).toBe(true);
   });
 });

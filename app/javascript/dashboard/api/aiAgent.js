@@ -194,12 +194,13 @@ class AiAgentAPI extends ApiClient {
     return axios.put(`${this.url}/inboxes/${inboxId}`, { mode, audience });
   }
 
-  preview({ messages, customer, useDraft, contactId }) {
+  preview({ messages, customer, useDraft, contactId, channel = 'chat' }) {
     return axios.post(`${this.url}/preview`, {
       messages,
       customer,
       use_draft: useDraft,
       contact_id: contactId,
+      channel,
     });
   }
 
