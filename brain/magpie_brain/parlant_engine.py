@@ -24,7 +24,8 @@ from parlant.core.emissions import EventEmitterFactory
 from parlant.core.engines.compass.engine import CompassEngine
 from parlant.core.engines.types import Context
 from parlant.core.nlp.common import UsageInfo
-from parlant.core.sessions import EventKind, EventSource, Session, SessionStore
+from parlant.core import metadata as metadata_utils
+from parlant.core.sessions import Event, EventKind, EventSource, Session, SessionStore
 from parlant.core.tracer import Tracer
 
 from .config import Config
@@ -186,11 +187,7 @@ async def _engine_turn(
         TURNS.pop(session.id, None)
         await store.delete_session(session.id)
 
-    replies = [
-        str(event.data["message"])
-        for event in events
-        if event.kind == EventKind.MESSAGE and event.source == EventSource.AI_AGENT
-    ]
+    replies = [str(event.data["message"]) for event in events if _is_reply(event)]
     if finished:
         return replies, usage
     errors = [event.data for event in events if event.kind == EventKind.STATUS and event.data.get("status") == "error"]
@@ -206,6 +203,16 @@ async def _engine_turn(
         exc_info=failure,
     )
     return replies, usage
+
+
+def _is_reply(event: Event) -> bool:
+    """An agent message on the turn's trace. A compaction summary is a message on the same trace too (NeverCompact
+    should stop it from ever being written), and is never part of the reply."""
+    return (
+        event.kind == EventKind.MESSAGE
+        and event.source == EventSource.AI_AGENT
+        and metadata_utils.internal_value(event.metadata, ("source",)) != "compacter"
+    )
 
 
 async def _customer_for(host: ParlantHost, request: ReplyRequest) -> CustomerId:

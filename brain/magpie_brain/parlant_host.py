@@ -18,7 +18,7 @@ os.environ["PARLANT_HOME"] = str(PARLANT_HOME)
 
 import anthropic  # noqa: E402
 import parlant.sdk as p  # noqa: E402
-from lagom import Container  # noqa: E402
+from lagom import Container, Singleton  # noqa: E402
 from parlant.bin.server import PARLANT_HOME_DIR  # noqa: E402
 from parlant.core.cost_control import (  # noqa: E402
     CompositeCostControlPolicy,
@@ -27,6 +27,8 @@ from parlant.core.cost_control import (  # noqa: E402
     CostVerdict,
     WorkKind,
 )
+from parlant.core.engines.compass.compacter import Compacter  # noqa: E402
+from parlant.core.engines.compass.context import EngineContext  # noqa: E402
 from parlant.core.engines.compass.optimization_policy import CompassOptimizationPolicy  # noqa: E402
 from parlant.core.nlp.embedding import Embedder, EmbeddingResult  # noqa: E402
 from parlant.core.nlp.model_routing import ModelProvider, ModelRouteQualifiers  # noqa: E402
@@ -43,6 +45,9 @@ SMALL_MODEL = "anthropic:claude-haiku-5-5"
 SMALL_ROUTES = ("matching.*", "review.*", "indexing", "compaction")
 # Rule ranking (and pruning) as one batched call per turn instead of one per rule.
 DECISION_ROUTE = "matching.rank[capability=decision]"
+# The decision call sits inside the 10 s speed gate: one retry, each try cut off at 8 s.
+DECISION_TIMEOUT_SECONDS = 8.0
+DECISION_MAX_RETRIES = 1
 # voyage-3.5's default output size and context length.
 VOYAGE_DIMENSIONS = 1024
 VOYAGE_MAX_TOKENS = 32_000
@@ -71,6 +76,15 @@ class SingleUseSessions(CostControlPolicy):
         if work == WorkKind.BACKGROUND:
             return CostVerdict(allowed=False, reason="single-use session")
         return CostVerdict(allowed=True)
+
+
+class NeverCompact(Compacter):
+    """Parlant summarizes a long session after replying (past 24K tokens at LOW effort), for the session's later
+    turns: an extra Haiku call, and the summary is emitted as a message on the turn's trace. Our sessions have one
+    turn, so it never runs. Compaction isn't BACKGROUND work, so SingleUseSessions doesn't cover it."""
+
+    async def needs_compaction(self, context: EngineContext) -> bool:
+        return False
 
 
 class LocalTokenizer(EstimatingTokenizer):
@@ -164,7 +178,9 @@ def production_models(api_key_env: str = "ANTHROPIC_API_KEY", voyage_key_env: st
     for route in SMALL_ROUTES:
         models[route] = p.ModelConfig(SMALL_MODEL, args=anthropic_args)
     decider = HaikuDecisionMaker(
-        anthropic.AsyncAnthropic(api_key=os.environ[api_key_env]),
+        anthropic.AsyncAnthropic(
+            api_key=os.environ[api_key_env], timeout=DECISION_TIMEOUT_SECONDS, max_retries=DECISION_MAX_RETRIES
+        ),
         model_name=SMALL_MODEL.split(":", 1)[1],
     )
     models[DECISION_ROUTE] = p.ModelConfig(returning(decider))
@@ -174,6 +190,7 @@ def production_models(api_key_env: str = "ANTHROPIC_API_KEY", voyage_key_env: st
 async def _configure_container(container: Container) -> Container:
     container[CompassOptimizationPolicy] = FastPolicy()
     container[CompositeCostControlPolicy].add(SingleUseSessions())
+    container[Compacter] = Singleton(NeverCompact)
     return container
 
 

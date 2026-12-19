@@ -1,3 +1,5 @@
+import logging
+import re
 from types import SimpleNamespace
 
 import pytest
@@ -7,11 +9,20 @@ from magpie_brain import parlant_engine
 from magpie_brain.engine import Customer, Message, ReplyRequest
 from magpie_brain.parlant_decide import ANSWER_TOOL, HaikuDecisionMaker
 from magpie_brain.parlant_engine import ParlantEngine, run_parlant_reply
-from magpie_brain.parlant_host import SMALL_MODEL, production_models
+from magpie_brain.parlant_host import (
+    DECISION_MAX_RETRIES,
+    DECISION_TIMEOUT_SECONDS,
+    SMALL_MODEL,
+    NeverCompact,
+    production_models,
+)
 from magpie_brain.train import GuidanceLine, ProcedureModel, ProcedureStep, Train
+from parlant.core.engines.compass.compacter import Compacter, CompactionResult
 from parlant.core.nlp.common import UsageInfo
+from parlant.core.nlp.generation_info import GenerationInfo
+from parlant.core.nlp.tokenization import estimate_tokens
 from parlant.core.nlp.decision import DecisionError, Proposition, PropositionAnswer, PropositionCriteria
-from parlant.core.sessions import EventKind, EventSource
+from parlant.core.sessions import SessionStore
 from parlant.sdk import _CachedIndexer
 
 from parlant_fakes import DecideEveryRule, RankEveryRule, TurnReact, fake_host, free_port
@@ -44,6 +55,20 @@ class FakeAnthropic:
         if len(self.responses) > 1:
             return self.responses.pop(0)
         return self.responses[0]
+
+
+class AnswerEveryQuestion(FakeAnthropic):
+    """Answers every question in the prompt with the given probability."""
+
+    def __init__(self, probability=1.0, **usage):
+        super().__init__()
+        self.probability = probability
+        self.usage = usage
+
+    async def create(self, **kwargs):
+        self.calls.append(kwargs)
+        ids = re.findall(r'### Question id "([^"]+)"', kwargs["messages"][0]["content"])
+        return answered([{"id": name, "probability": self.probability} for name in ids], **self.usage)
 
 
 class RecordingReporter:
@@ -89,32 +114,40 @@ async def test_one_call_for_many_questions():
     assert result.info.usage.input_tokens == 1000
 
 
-async def test_missing_answers_default_to_zero():
+async def test_a_missing_answer_is_a_decision_error():
+    client = FakeAnthropic(answered([{"id": "rule-0", "probability": 0.8}]))
+    decider = HaikuDecisionMaker(client)
+
+    with pytest.raises(DecisionError, match="rule-1"):
+        await decider.decide("state", questions(3))
+
+
+async def test_a_cut_off_answer_is_a_decision_error():
+    response = answered([{"id": f"rule-{n}", "probability": 0.8} for n in range(3)])
+    response.stop_reason = "max_tokens"
+    decider = HaikuDecisionMaker(FakeAnthropic(response))
+
+    with pytest.raises(DecisionError, match="output tokens"):
+        await decider.decide("state", questions(3))
+
+
+async def test_a_probability_that_is_not_a_number_is_a_decision_error():
+    client = FakeAnthropic(answered([{"id": "rule-0", "probability": 0.8}, {"id": "rule-1", "probability": "high"}]))
+    decider = HaikuDecisionMaker(client)
+
+    with pytest.raises(DecisionError, match="rule-1"):
+        await decider.decide("state", questions(2))
+
+
+async def test_answers_to_questions_not_asked_are_logged(caplog):
     client = FakeAnthropic(answered([{"id": "rule-0", "probability": 0.8}, {"id": "not-asked", "probability": 1}]))
     decider = HaikuDecisionMaker(client)
 
-    result = await decider.decide("state", questions(3))
+    with caplog.at_level(logging.WARNING, logger="magpie_brain.parlant_decide"):
+        result = await decider.decide("state", questions(1))
 
-    assert result.answers == {
-        "rule-0": PropositionAnswer(probability=0.8),
-        "rule-1": PropositionAnswer(probability=0.0),
-        "rule-2": PropositionAnswer(probability=0.0),
-    }
-
-
-async def test_probabilities_are_clamped():
-    client = FakeAnthropic(
-        answered([
-            {"id": "rule-0", "probability": 1.7},
-            {"id": "rule-1", "probability": -0.4},
-            {"id": "rule-2", "probability": "high"},
-        ])
-    )
-    decider = HaikuDecisionMaker(client)
-
-    result = await decider.decide("state", questions(3))
-
-    assert [result.answers[f"rule-{n}"].probability for n in range(3)] == [1.0, 0.0, 0.0]
+    assert result.answers == {"rule-0": PropositionAnswer(probability=0.8)}
+    assert "not-asked" in caplog.text
 
 
 async def test_no_tool_answer_is_a_decision_error():
@@ -135,6 +168,8 @@ def test_route_registered_for_decision_capability(monkeypatch):
     decider = models["matching.rank[capability=decision]"].model.model
     assert isinstance(decider, HaikuDecisionMaker)
     assert decider.model_name == SMALL_MODEL.split(":", 1)[1]
+    assert decider._client.timeout == DECISION_TIMEOUT_SECONDS
+    assert decider._client.max_retries == DECISION_MAX_RETRIES
 
 
 # Whole turns on fake Parlant, counting the small-model calls rule matching makes.
@@ -265,7 +300,7 @@ async def test_background_work_would_otherwise_cost_a_call(start, monkeypatch):
 
 
 async def test_decision_usage_counts_in_the_turns_cost(start):
-    client = FakeAnthropic(answered([], input_tokens=10_000, output_tokens=1_000, cache_read=0))
+    client = AnswerEveryQuestion(input_tokens=10_000, output_tokens=1_000, cache_read=0)
     parlant = await start(decider=HaikuDecisionMaker(client))
 
     out = await reply(parlant, turn_request(TEAM))
@@ -274,6 +309,79 @@ async def test_decision_usage_counts_in_the_turns_cost(start):
     # Haiku 5.5: 10,000 input at $0.10/M and 1,000 output at $0.50/M; the fake react reports nothing.
     assert out["cost_usd"] == "0.00150"
     assert out["tokens"] == {"input_tokens": 10_000, "cached_input_tokens": 0, "output_tokens": 1_000}
+
+
+async def test_a_failed_decision_fails_the_turn(start):
+    """Never a silent no-match: a decision with an answer missing is a 502 the agent already handles."""
+    client = FakeAnthropic(answered([]))
+    parlant = await start(decider=HaikuDecisionMaker(client))
+
+    with pytest.raises(HTTPException) as failure:
+        await reply(parlant, turn_request(TEAM))
+
+    assert len(client.calls) == 1
+    assert failure.value.status_code == 502
+    assert failure.value.detail == "brain_engine_failed"
+
+
+def very_long_history():
+    """Well past Parlant's 24K-token compaction threshold at LOW effort."""
+    words = " ".join(f"word{n}" for n in range(400))
+    history = []
+    for n in range(40):
+        history.append(Message(role="customer", content=f"Message {n} about my damaged order: {words}"))
+        history.append(Message(role="agent", content=f"Reply {n}: {words}"))
+    history.append(Message(role="customer", content="So can I get a refund?"))
+    return history
+
+
+async def test_a_long_session_is_never_compacted(start, monkeypatch):
+    compactions = []
+
+    async def compact(self, context):
+        compactions.append(context)
+        raise AssertionError("compaction should not run")
+
+    monkeypatch.setattr(Compacter, "compact", compact)
+    decider = DecideEveryRule()
+    parlant = await start(decider=decider)
+    history = very_long_history()
+    assert estimate_tokens("\n".join(message.content for message in history)) > 24_000
+
+    out = await reply(parlant, turn_request(TEAM, history))
+
+    assert compactions == []
+    assert len(decider.calls) == 1
+    assert out["reply"] == "FAKE REPLY"
+
+
+async def test_a_compaction_summary_is_never_part_of_the_reply(start, monkeypatch):
+    async def needs_compaction(self, context):
+        return True
+
+    async def compact(self, context):
+        info = GenerationInfo(schema_name="CompactionSchema", model="fake", duration=0.0, usage=UsageInfo(0, 0))
+        return CompactionResult(summary="SUMMARY OF EARLIER TURNS", generation_info=info)
+
+    monkeypatch.setattr(NeverCompact, "needs_compaction", needs_compaction)
+    monkeypatch.setattr(Compacter, "compact", compact)
+    parlant = await start(decider=DecideEveryRule())
+    store = parlant.host.container[SessionStore]
+    real_list_events = store.list_events
+    listed = []
+
+    async def list_events(*args, **kwargs):
+        events = await real_list_events(*args, **kwargs)
+        listed.extend(events)
+        return events
+
+    monkeypatch.setattr(store, "list_events", list_events)
+
+    out = await reply(parlant, turn_request(TEAM, very_long_history()))
+
+    summaries = [event for event in listed if event.data.get("message") == "SUMMARY OF EARLIER TURNS"]
+    assert len(summaries) == 1
+    assert out["reply"] == "FAKE REPLY"
 
 
 async def test_reply_survives_a_failure_after_it_was_emitted(start, monkeypatch, caplog):

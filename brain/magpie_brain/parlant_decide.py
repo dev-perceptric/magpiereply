@@ -9,6 +9,7 @@ messages.create call whose only tool takes a probability per question.
 from __future__ import annotations
 
 import json
+import logging
 import math
 import time
 from typing import Any, Mapping
@@ -27,6 +28,8 @@ from parlant.core.nlp.decision import (
 )
 from parlant.core.nlp.generation_info import GenerationInfo
 from parlant.core.usage_reporter import UsageReporter
+
+logger = logging.getLogger(__name__)
 
 ANSWER_TOOL = "record_answers"
 DECISION_MODEL = "claude-haiku-5-5"
@@ -86,33 +89,45 @@ def _prompt(state: JSONSerializable, questions: Mapping[str, Question]) -> str:
     return f"# STATE\n{state_text}\n\n# QUESTIONS\n{rendered}"
 
 
-def _probability(value: Any) -> float:
-    """The model's probability, clamped to 0..1. Anything that isn't a number counts as 0."""
+def _probability(name: str, value: Any) -> float:
+    """The model's probability for one question, clamped to 0..1."""
     if isinstance(value, bool) or not isinstance(value, (int, float)) or math.isnan(value):
-        return 0.0
+        raise DecisionError(f"Question '{name}' came back with a probability that isn't a number: {value!r}")
     return min(1.0, max(0.0, float(value)))
 
 
-def _answers(response: Any) -> dict[str, float]:
+def _answers(response: Any, questions: Mapping[str, Question]) -> dict[str, PropositionAnswer]:
+    """One answer per question, as Parlant's DecisionMaker contract requires: a cut-off response, a missing answer or
+    an unreadable probability is a DecisionError, never a silent "no"."""
+    if response.stop_reason == "max_tokens":
+        raise DecisionError(f"Haiku ran out of output tokens answering {len(questions)} questions")
     block = next(
         (block for block in response.content if block.type == "tool_use" and block.name == ANSWER_TOOL),
         None,
     )
     if block is None:
-        raise DecisionError(f"Haiku did not call {ANSWER_TOOL} (stop_reason={getattr(response, 'stop_reason', None)})")
+        raise DecisionError(f"Haiku did not call {ANSWER_TOOL} (stop_reason={response.stop_reason})")
     answers = block.input.get("answers") if isinstance(block.input, dict) else None
     if not isinstance(answers, list):
         raise DecisionError(f"{ANSWER_TOOL} came back without an answers list")
-    return {
-        str(answer["id"]): _probability(answer.get("probability"))
+
+    by_id = {
+        str(answer["id"]): answer.get("probability")
         for answer in answers
         if isinstance(answer, dict) and "id" in answer
     }
+    extra = sorted(set(by_id) - set(questions))
+    if extra:
+        logger.warning("Haiku answered questions it wasn't asked: %s", extra)
+    missing = [name for name in questions if name not in by_id]
+    if missing:
+        raise DecisionError(f"No answer came back for questions {missing}")
+    return {name: PropositionAnswer(probability=_probability(name, by_id[name])) for name in questions}
 
 
 class HaikuDecisionMaker(DecisionMaker):
-    """Every question about one state, answered by Haiku in one call. A question the model leaves out is answered
-    0.0 (for the rule ranker: not relevant)."""
+    """Every question about one state, answered by Haiku in one call. Any question left unanswered fails the whole
+    decision (DecisionError), which fails the turn rather than quietly skipping a rule."""
 
     def __init__(
         self,
@@ -167,8 +182,7 @@ class HaikuDecisionMaker(DecisionMaker):
         if self.usage_reporter is not None:
             self.usage_reporter.report_usage(self.model_name, usage, provider_name="anthropic")
 
-        probabilities = _answers(response)
         return DecisionResult(
-            answers={name: PropositionAnswer(probability=probabilities.get(name, 0.0)) for name in questions},
+            answers=_answers(response, questions),
             info=GenerationInfo(schema_name="Decision", model=self.id, duration=duration, usage=usage),
         )
