@@ -17,6 +17,7 @@ import argparse
 import asyncio
 import json
 import os
+import re
 from pathlib import Path
 
 import anthropic
@@ -43,11 +44,16 @@ class NoSamplingClient(anthropic.AsyncAnthropic):
         self.messages.create = without_sampling
 
 
-def latest_results() -> Path:
-    runs = sorted((Path(os.environ.get("DATA_DIR", "/data")) / "trial").glob("*/results.json"))
-    if not runs:
+def latest_results(engine: str | None = None) -> Path:
+    """The newest file run_trial.results_path() wrote, optionally only for one engine."""
+    files = [
+        path
+        for path in (Path(os.environ.get("DATA_DIR", "/data")) / "trial").glob(f"{engine or '*'}-*.json")
+        if re.fullmatch(r"[a-z]+-\d{8}-\d{6}", path.stem)
+    ]
+    if not files:
         raise SystemExit("No trial results found. Run python -m trial.run_trial first.")
-    return runs[-1]
+    return max(files, key=lambda path: path.stem.split("-", 1)[1])
 
 
 def scored_turns(report: dict, articles: dict[str, str]) -> list[dict]:
@@ -67,10 +73,11 @@ async def main() -> None:
 
     parser = argparse.ArgumentParser()
     parser.add_argument("--min", type=float, default=0.75, help="lowest average faithfulness that passes")
+    parser.add_argument("--engine", help="only score results from this engine (magpie or parlant)")
     args = parser.parse_args()
 
     articles = {row["id"]: f"{row['title']}\n\n{row['body']}" for row in json.loads((HERE / "articles.json").read_text())}
-    path = latest_results()
+    path = latest_results(args.engine)
     turns = scored_turns(json.loads(path.read_text()), articles)
     metric = Faithfulness(llm=llm_factory(JUDGE_MODEL, provider="anthropic", client=NoSamplingClient()))
     gate = asyncio.Semaphore(CONCURRENCY)
