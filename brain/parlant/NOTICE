@@ -1,0 +1,7 @@
+Parlant
+Copyright (c) Emcie Co.
+https://github.com/emcie-co/parlant (Apache License 2.0, see LICENSE)
+
+This directory vendors Parlant v4.0.9. MagpieReply modified some of the files
+under src/parlant (and pyproject.toml). Each change is marked in the file with
+a "# MagpieReply:" comment. See UPSTREAM.md for what was left out.

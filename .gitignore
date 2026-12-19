@@ -112,3 +112,4 @@ config/llm_models.json.published.json
 # Magpie AI brain
 brain/.pytest_cache/
 brain/**/__pycache__/
+brain/.venv/

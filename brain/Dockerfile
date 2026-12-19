@@ -3,6 +3,7 @@ FROM python:3.12.12-slim
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 DATA_DIR=/data
 WORKDIR /app
 COPY requirements.txt ./
+COPY parlant ./parlant
 RUN pip install --no-cache-dir -r requirements.txt
 RUN python -c "from flashrank import Ranker; Ranker(model_name='ms-marco-MiniLM-L-12-v2', cache_dir='/opt/flashrank')" \
     && chmod -R a+rX /opt/flashrank
