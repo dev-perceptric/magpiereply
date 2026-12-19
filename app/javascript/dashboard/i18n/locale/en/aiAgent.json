@@ -150,6 +150,10 @@
       "FAILING": "{count} test is failing. | {count} tests are failing.",
       "ACTION": "Publish",
       "ANYWAY": "Publish anyway",
+      "DIALOG_TITLE": "Publish changes",
+      "DIALOG_BODY": "Customers get the new version right away.",
+      "NOTE_LABEL": "What changed? (optional)",
+      "CANCEL": "Cancel",
       "PUBLISHED": "Published. Customers get the new version now.",
       "ERROR": "Couldn't publish. Try again."
     },
@@ -790,6 +794,20 @@
       "LEAVE_BODY": "Your changes to this procedure will be lost.",
       "LEAVE": "Leave",
       "STAY": "Keep editing"
+    },
+    "VERSIONS": {
+      "TITLE": "Versions",
+      "VERSION": "Version {number}",
+      "LIVE": "Live",
+      "PREVIOUSLY_LIVE": "Previously live",
+      "PUBLISHED_BY": "Published by {name} · {time}",
+      "ROLLED_BACK_TO": "Rolled back to version {number}",
+      "ROLL_BACK": "Roll back",
+      "CONFIRM_TITLE": "Go back to version {number}?",
+      "CONFIRM_BODY": "Customers get version {number} right away. Your unpublished changes are replaced.",
+      "EMPTY": "Nothing published yet. Your first publish shows up here.",
+      "LOAD_ERROR": "Couldn't load the versions. Try again.",
+      "ROLL_BACK_ERROR": "Couldn't roll back. Try again."
     },
     "VERSION_CHIP": {
       "LIVE": "Live",

@@ -33,3 +33,5 @@ export const MAX_STEP_TEXT = 500;
 export const MAX_TEAM_NAME = 40;
 export const MAX_QUESTION = 500;
 export const MAX_EXPECTED = 1000;
+// The note on a publish; the dialog stops typing here.
+export const MAX_RELEASE_NOTE = 300;

@@ -12,7 +12,7 @@ import Escalation from './pages/Escalation.vue';
 import Procedures from './pages/Procedures.vue';
 import Procedure from './pages/Procedure.vue';
 import Tests from './pages/Tests.vue';
-import Placeholder from './pages/Placeholder.vue';
+import Versions from './pages/Versions.vue';
 import Deploy from './pages/Deploy.vue';
 import Performance from './pages/Performance.vue';
 import Traces from './pages/Traces.vue';
@@ -79,7 +79,7 @@ export const routes = [
       {
         path: 'versions',
         name: 'ai_agent_versions',
-        component: Placeholder,
+        component: Versions,
         meta,
       },
       {

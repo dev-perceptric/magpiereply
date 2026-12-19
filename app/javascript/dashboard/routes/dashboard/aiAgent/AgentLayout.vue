@@ -140,12 +140,12 @@ const channelStatus = computed(() =>
   )
 );
 
-const publish = async () => {
+const publish = async note => {
   isPublishing.value = true;
   try {
     const saved = await Promise.all([...beforePublish].map(flush => flush()));
     if (saved.includes(false)) return;
-    await aiAgentAPI.publishTrain();
+    await aiAgentAPI.publishTrain(note);
     published.value += 1;
     useAlert(t('AI_AGENT.PUBLISH.PUBLISHED'));
     await loadNeeds();

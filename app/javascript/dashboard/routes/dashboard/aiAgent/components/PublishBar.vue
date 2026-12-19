@@ -1,8 +1,9 @@
 <script setup>
-import { computed } from 'vue';
+import { computed, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useLocale } from 'shared/composables/useLocale';
 import Button from 'dashboard/components-next/button/Button.vue';
+import PublishDialog from './PublishDialog.vue';
 
 const props = defineProps({
   // Page keys of the Train sections with changes that aren't live, such as 'guidance'.
@@ -14,6 +15,12 @@ const props = defineProps({
 const emit = defineEmits(['publish']);
 const { t } = useI18n();
 const { resolvedLocale } = useLocale();
+
+const dialog = ref(null);
+const publish = note => {
+  dialog.value.close();
+  emit('publish', note);
+};
 
 const sectionNames = computed(() => {
   const names = props.sections.map(key =>
@@ -51,8 +58,10 @@ const sectionNames = computed(() => {
       "
       :color="failingTests > 0 ? 'ruby' : 'blue'"
       :is-loading="isPublishing"
+      icon="i-lucide-rocket"
       size="sm"
-      @click="emit('publish')"
+      @click="dialog.open()"
     />
+    <PublishDialog ref="dialog" @publish="publish" />
   </div>
 </template>
