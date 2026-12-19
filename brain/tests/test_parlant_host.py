@@ -16,31 +16,14 @@ from magpie_brain.parlant_host import (
 )
 from parlant.core.nlp.model_routing import ModelCapability, ModelRouter
 
-from parlant_fakes import FakeEmbedder, FakeReact, no_small_model, provider
+from parlant_fakes import FakeEmbedder, FakeReact, fake_host, free_port, no_small_model, provider
 
 BRAIN_DIR = Path(__file__).resolve().parent.parent
-
-
-def free_port() -> int:
-    with socket.socket() as probe:
-        probe.bind(("127.0.0.1", 0))
-        return probe.getsockname()[1]
 
 
 def is_listening(port: int) -> bool:
     with socket.socket() as probe:
         return probe.connect_ex(("127.0.0.1", port)) == 0
-
-
-def fake_host(tool_port: int) -> ParlantHost:
-    return ParlantHost.create(
-        data_dir=Path(os.environ["DATA_DIR"]),
-        tool_port=tool_port,
-        react=provider(FakeReact()),
-        small=no_small_model,
-        embedder=FakeEmbedder(),
-        tokenizer=LocalTokenizer(),
-    )
 
 
 async def test_host_starts_without_binding_api_port(monkeypatch):

@@ -3,10 +3,13 @@
 from __future__ import annotations
 
 import hashlib
+import os
 import re
+import socket
+from pathlib import Path
 from typing import Any, Mapping
 
-from magpie_brain.parlant_host import LocalTokenizer
+from magpie_brain.parlant_host import LocalTokenizer, ParlantHost
 
 from parlant.core.nlp.embedding import Embedder, EmbeddingResult
 from parlant.core.nlp.react import ReactGenerator, Role, TextDelta, TurnBuilder
@@ -90,3 +93,21 @@ def provider(model: Any):
 
 async def no_small_model(context: Any) -> Any:
     raise AssertionError("this test has no small-model fake; add one to tests/parlant_fakes.py")
+
+
+def free_port() -> int:
+    with socket.socket() as probe:
+        probe.bind(("127.0.0.1", 0))
+        return probe.getsockname()[1]
+
+
+def fake_host(tool_port: int) -> ParlantHost:
+    """A host on the fakes above, in the test DATA_DIR. Not started."""
+    return ParlantHost.create(
+        data_dir=Path(os.environ["DATA_DIR"]),
+        tool_port=tool_port,
+        react=provider(FakeReact()),
+        small=no_small_model,
+        embedder=FakeEmbedder(),
+        tokenizer=LocalTokenizer(),
+    )
