@@ -176,7 +176,7 @@ async function answerWithBrain(
     durationMs: 0,
   });
   if (prepared.rule) {
-    await recordUses(deps.db, team.id, conversationId, [{ kind: 'rule', itemId: prepared.rule.id }]);
+    await recordUsesSafely(deps.db, team.id, conversationId, [{ kind: 'rule', itemId: prepared.rule.id }]);
     await actOnRule(deps, app, { ...ids, conversationId }, { state, lastMessageId }, prepared.rule, prepared.teams, conversation);
     return;
   }
@@ -191,7 +191,7 @@ async function answerWithBrain(
     verification,
     channel: conversation.meta.channel === EMAIL_CHANNEL ? 'email' : 'chat',
   });
-  await recordUses(deps.db, team.id, conversationId, usesOf(result));
+  await recordUsesSafely(deps.db, team.id, conversationId, usesOf(result));
   await recordStep(deps.db, {
     runId,
     name: 'brain',
@@ -503,6 +503,20 @@ function isOutgoing(message: AppMessage): boolean {
 }
 
 // The guidelines, procedure and sources a reply used, for the Used / Solved / Handed off columns.
+// Stats are a nice-to-have: a failed write is logged and never fails or retries the customer's turn.
+async function recordUsesSafely(
+  db: Db,
+  teamId: number,
+  conversationId: number,
+  uses: Array<{ kind: UseKind; itemId: string }>,
+): Promise<void> {
+  try {
+    await recordUses(db, teamId, conversationId, uses);
+  } catch (error) {
+    console.error(`[turn] couldn't record uses for conversation ${conversationId}:`, error);
+  }
+}
+
 function usesOf(result: BrainTurnResult): Array<{ kind: UseKind; itemId: string }> {
   return [
     ...(result.guidance ?? []).map(itemId => ({ kind: 'guidance' as const, itemId })),

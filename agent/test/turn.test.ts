@@ -652,6 +652,41 @@ describe('handleTurn records uses', () => {
     ]);
   });
 
+  // A db whose writes to the stats table fail; everything else works.
+  const dbWithoutStats = (): Db =>
+    new Proxy(db, {
+      get: (target, prop) => {
+        if (prop !== 'query') return Reflect.get(target, prop);
+        return (sql: unknown, ...rest: unknown[]) =>
+          String(sql).includes('agent.item_uses')
+            ? Promise.reject(new Error('stats table unavailable'))
+            : (target.query as (...args: unknown[]) => Promise<unknown>)(sql, ...rest);
+      },
+    });
+
+  it('a failed stats write does not fail the brain turn', async () => {
+    const { teamId } = await createTestTeam(db);
+    const { appClientFor, calls } = fakeApp();
+    const { brain } = fakeBrain({ guidance: ['g1'] });
+    await expect(
+      handleTurn({ db: dbWithoutStats(), encryptionKey: ENCRYPTION_KEY, appClientFor, brain }, { id: 'u5', data: { teamId, conversationId: 55 } }),
+    ).resolves.not.toThrow();
+    expect(calls.notes).toHaveLength(1);
+  });
+
+  it('a failed stats write does not fail a rule hand-off', async () => {
+    const { teamId } = await createTestTeam(db);
+    await publishRules(teamId, [urgentRule({ kind: 'stay_silent' })]);
+    const { appClientFor, calls } = fakeApp();
+    await expect(
+      handleTurn(
+        { db: dbWithoutStats(), encryptionKey: ENCRYPTION_KEY, appClientFor, brain: urgentBrain().brain },
+        { id: 'u6', data: { teamId, conversationId: 55 } },
+      ),
+    ).resolves.not.toThrow();
+    expect(calls.notes).toHaveLength(1);
+  });
+
   it('records the rule that matched', async () => {
     const { teamId } = await createTestTeam(db);
     await publishRules(teamId, [urgentRule({ kind: 'stay_silent' })]);
