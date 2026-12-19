@@ -1,4 +1,6 @@
+import atexit
 import os
+import shutil
 import tempfile
 from pathlib import Path
 
@@ -7,3 +9,5 @@ from pathlib import Path
 # working directory whichever test imports Parlant first.
 os.environ["DATA_DIR"] = tempfile.mkdtemp(prefix="magpie-brain-tests-")
 os.environ["PARLANT_HOME"] = str(Path(os.environ["DATA_DIR"]) / "parlant")
+
+atexit.register(shutil.rmtree, os.environ["DATA_DIR"], ignore_errors=True)
