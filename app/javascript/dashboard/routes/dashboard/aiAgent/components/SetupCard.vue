@@ -3,6 +3,7 @@ import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useRouter } from 'vue-router';
 import Button from 'dashboard/components-next/button/Button.vue';
+import { SETUP_STEP_ICONS } from '../constants/setupSteps';
 
 const props = defineProps({
   // In setup order: [{ key, done }].
@@ -11,14 +12,6 @@ const props = defineProps({
 
 const { t } = useI18n();
 const router = useRouter();
-
-const STEP_ICONS = {
-  channel_on: 'i-lucide-power',
-  content: 'i-lucide-book-open',
-  tone: 'i-lucide-palette',
-  preview: 'i-lucide-eye',
-  widget: 'i-lucide-code-xml',
-};
 
 const doneCount = computed(() => props.steps.filter(step => step.done).length);
 const nextStep = computed(() => props.steps.find(step => !step.done));
@@ -42,7 +35,7 @@ const goToGetStarted = () => router.push({ name: 'ai_agent_get_started' });
     </div>
     <p class="flex items-center gap-2 text-body-main text-n-slate-11">
       <span
-        :class="STEP_ICONS[nextStep.key]"
+        :class="SETUP_STEP_ICONS[nextStep.key]"
         class="size-4 shrink-0"
         aria-hidden="true"
       />

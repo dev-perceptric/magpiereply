@@ -798,6 +798,24 @@
       "LIVE": "Live",
       "DRAFT": "Draft · {count} change | Draft · {count} changes"
     },
+    "GET_STARTED_PAGE": {
+      "TITLE": "Get started",
+      "HEADING": "Magpie answers your customers for you.",
+      "BODY": "Teach it from your content, check it in Preview, then turn it on for a channel.",
+      "DO_IT": "Do it",
+      "OPEN": "Open",
+      "DONE": "Done",
+      "TO_DO": "Not done yet",
+      "ALL_SET": "All set",
+      "SEE_OVERVIEW": "See how Magpie is doing",
+      "HELP": {
+        "CHANNEL_ON": "Start with Draft: a person checks each reply before it goes out.",
+        "CONTENT": "Websites, files and snippets Magpie answers from.",
+        "TONE": "Pick a name, a tone and how long answers should be. Publish to finish.",
+        "PREVIEW": "Ask a few questions your customers ask.",
+        "WIDGET": "Add one line of code to your site so customers can chat."
+      }
+    },
     "SETUP_CARD": {
       "TITLE": "Continue setup",
       "NEXT": "Next: {step}",

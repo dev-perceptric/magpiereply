@@ -12,6 +12,7 @@ import AgentNav from './components/AgentNav.vue';
 import SetupCard from './components/SetupCard.vue';
 import VersionChip from './components/VersionChip.vue';
 import { groupsFor } from './constants/channelGroups';
+import { setupStepsFrom } from './constants/setupSteps';
 import { useNavCollapse } from './composables/useNavCollapse';
 import PublishBar from './components/PublishBar.vue';
 import PreviewPanel from './components/PreviewPanel.vue';
@@ -119,14 +120,10 @@ const unpublishedSections = computed(() => [
   ),
 ]);
 
-// Setup steps in the order Get started shows them; the widget is reported next to the steps.
-const setupSteps = computed(() => {
-  if (!setup.value) return [];
-  const { steps, widget } = setup.value;
-  return ['channel_on', 'content', 'tone', 'preview']
-    .map(key => ({ key, done: Boolean(steps[key]) }))
-    .concat({ key: 'widget', done: Boolean(widget) });
-});
+// Setup steps in the order Get started shows them.
+const setupSteps = computed(() =>
+  setup.value ? setupStepsFrom(setup.value) : []
+);
 
 const channelGroups = computed(() => groupsFor(storeInboxes.value));
 const modeOfInbox = inboxId =>

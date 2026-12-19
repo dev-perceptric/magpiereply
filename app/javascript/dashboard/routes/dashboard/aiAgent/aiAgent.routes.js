@@ -2,6 +2,7 @@ import store from 'dashboard/store';
 import { frontendURL } from '../../../helper/URLHelper';
 import { groupsFor } from './constants/channelGroups';
 import AgentLayout from './AgentLayout.vue';
+import GetStarted from './pages/GetStarted.vue';
 import Overview from './pages/Overview.vue';
 import Content from './pages/Content.vue';
 import Data from './pages/Data.vue';
@@ -26,7 +27,7 @@ export const routes = [
       {
         path: '',
         name: 'ai_agent_get_started',
-        component: Placeholder,
+        component: GetStarted,
         meta,
       },
       {
