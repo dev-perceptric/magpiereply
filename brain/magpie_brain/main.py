@@ -1,7 +1,7 @@
 """Starts the brain: the Magpie engine (or Parlant, with ENGINE=parlant) behind a small web API.
 
 Routes (all need "Authorization: Bearer <BRAIN_API_KEY>" except health):
-- GET  /healthz                       {"status": "healthy"}, for Docker
+- GET  /healthz                       {"status": "healthy", "engine": ...}, for Docker and the trial
 - PUT  /magpie/knowledge/{team_id}    replace a team's knowledge (help center, website pages and files)
 - POST /magpie/reply                  one reply (the Magpie engine, or Parlant when ENGINE=parlant): the conversation
                                       so far in; the reply, its sources, the fact check,
@@ -64,7 +64,7 @@ def create_app() -> FastAPI:
 
     @api.get("/healthz")
     async def healthz() -> dict[str, str]:
-        return {"status": "healthy"}
+        return {"status": "healthy", "engine": config.engine}
 
     @api.put("/magpie/knowledge/{team_id}", dependencies=[Depends(require_key)])
     async def put_knowledge(team_id: str, body: KnowledgeBody) -> dict[str, int]:

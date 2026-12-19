@@ -52,6 +52,11 @@ def test_main_uses_magpie_by_default(brain_env, monkeypatch):
     assert [body.team_id for body in asked] == ["team-a"]
 
 
+def test_healthz_reports_engine(brain_env):
+    with TestClient(main.create_app()) as client:
+        assert client.get("/healthz").json() == {"status": "healthy", "engine": "magpie"}
+
+
 def test_magpie_engine_never_imports_parlant(tmp_path):
     """The default engine doesn't pay for importing Parlant or create its home directory."""
     script = textwrap.dedent(

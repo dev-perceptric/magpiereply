@@ -41,3 +41,11 @@ def test_decision_needs_every_check():
     assert all(line.startswith("[pass]") for line in decide(engine, "gateway"))
     assert any(line.startswith("[FAIL]") for line in decide(engine, "fixture"))
     assert any(line.startswith("[FAIL]") for line in decide({**engine, "p95_seconds": 12.0}, "gateway"))
+
+
+def test_results_file_names_engine(tmp_path, monkeypatch):
+    from trial.run_trial import results_path
+
+    monkeypatch.setenv("DATA_DIR", str(tmp_path))
+    path = results_path("parlant", "20261219-101500")
+    assert path == tmp_path / "trial" / "parlant-20261219-101500.json"

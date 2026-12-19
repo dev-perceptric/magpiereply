@@ -53,7 +53,7 @@ The bridge owns everything specific to MagpieReply. The brain owns deciding what
 ### A. Magpie Agent: answers customers
 
 1. **Answers from knowledge, with sources.** Help center, websites (Crawl4AI), PDFs and docs (Docling), and approved solved chats. Hybrid search (meaning plus keywords), re-ranked by FlashRank.
-2. **Playbooks.** The team writes how to handle a case in plain English. Sonnet turns it into steps, the checker validates them (tools connected, safe inputs, approvals on money and identity, no dead ends) and Parlant runs them as journeys. Versions, and Draft, Testing or Live status.
+2. **Playbooks.** The team writes how to handle a case in plain English. Sonnet turns it into steps, the checker validates them (tools connected, safe inputs, approvals on money and identity, no dead ends) and the Magpie engine runs them as procedures. With `ENGINE=parlant` each procedure becomes a Parlant procedural policy (a mermaid flowchart). Versions, and Draft, Testing or Live status.
 3. **Rules.** "When X, do Y" policies in the engine's prompt, with money and identity limits enforced by code in the tools.
 4. **Approved wording.** Fixed replies for sensitive moments, like refunds, legal or outages.
 5. **Actions in the team's apps.** Through MCP, with three risk levels:

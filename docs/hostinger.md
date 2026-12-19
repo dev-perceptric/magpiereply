@@ -73,6 +73,8 @@ docker exec -it sb-magpiereply-db-1 psql -U postgres
 
 Secrets live in `/docker/<project>/.env` on the server and never in this repo. The brain's `.env` holds `BRAIN_API_KEY` (made for it), `ANTHROPIC_API_KEY` (the key the other apps share), `VOYAGE_API_KEY`, `STRIPE_MODE` and, for Stripe through the gateway, `GATEWAY_URL` and `GATEWAY_TOKEN`. The app reads `DATABASE_URL`, `REDIS_URL`, `SECRET_KEY_BASE`, the `STORAGE_*` keys and `MAILER_SENDER_EMAIL`. The agent reads `AGENT_DATABASE_URL` and `AGENT_ENCRYPTION_KEY`, passed in as `DATABASE_URL` and `ENCRYPTION_KEY`. Keys for later phases (Anthropic, Voyage) go in `/docker/magpie-brain/.env`.
 
+Two more brain settings choose the engine. `ENGINE` is `magpie` (the default) or `parlant`; any other value stops the brain at start. `PARLANT_TOOL_PORT` (default `8818`) is the port of the tool server Parlant runs inside the brain; it listens on `127.0.0.1` only, so it needs no published port. With `ENGINE=parlant` the brain needs about 2 GB of memory (the November trial's figure; the Magpie engine fits in 512 MB) and writes its state to `$DATA_DIR/parlant`, so keep the brain's `/data` volume. To go back, set `ENGINE=magpie` and restart. The decision is in `docs/decisions/0002-parlant-fork.md`.
+
 ## Backups
 
 The database and attachments live on this one server, so they need copies off it. The `magpie-backup` project (`docker/backup/backup.sh`) does this.
