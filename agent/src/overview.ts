@@ -17,14 +17,14 @@ type Need = {
 };
 
 // Solved by Magpie: resolved after Magpie answered, with no person replying and no handoff.
-function solved(alias = ''): string {
+export function solvedSql(alias = ''): string {
   return `${alias}resolved_at is not null and ${alias}auto_replies > 0 and not ${alias}person_replied and not ${alias}handed_off`;
 }
 
 async function periodCounts(db: Db, teamId: number, fromDaysAgo: number, toDaysAgo: number) {
   const result = await db.query<{ conversations: number; solved_by_magpie: number; handed_off: number }>(
     `select count(*)::int as conversations,
-            count(*) filter (where ${solved()})::int as solved_by_magpie,
+            count(*) filter (where ${solvedSql()})::int as solved_by_magpie,
             count(*) filter (where handed_off)::int as handed_off
      from agent.conversations
      where team_id = $1 and created_at > now() - make_interval(days => $2) and created_at <= now() - make_interval(days => $3)`,
@@ -37,7 +37,7 @@ async function weekly(db: Db, teamId: number) {
   const result = await db.query<{ start: string; conversations: number; solved_by_magpie: number }>(
     `select to_char(week.start, 'YYYY-MM-DD') as start,
             count(c.conversation_id)::int as conversations,
-            count(c.conversation_id) filter (where ${solved('c.')})::int as solved_by_magpie
+            count(c.conversation_id) filter (where ${solvedSql('c.')})::int as solved_by_magpie
      from generate_series(date_trunc('week', now()) - interval '${WEEKS - 1} weeks', date_trunc('week', now()), interval '1 week') as week(start)
      left join agent.conversations c on c.team_id = $1 and date_trunc('week', c.created_at) = week.start
      group by week.start order by week.start`,

@@ -152,6 +152,7 @@ describe('train sections', () => {
     );
     expect((await trainForBrain(db, team.teamId, 'draft')).guidance).toEqual([
       {
+        id: GUIDELINE.id,
         category: GUIDELINE.category,
         title: GUIDELINE.title,
         text: GUIDELINE.text,

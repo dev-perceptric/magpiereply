@@ -15,6 +15,8 @@ export interface BrainTurnRequest {
   train?: BrainTrain;
   // A try-out from the AI Agent tab: the brain only describes what it would do.
   preview?: boolean;
+  // Email answers read like email; chat is the default.
+  channel?: 'chat' | 'email';
 }
 
 export interface BrainProposal {
@@ -55,6 +57,8 @@ export interface BrainTurnResult {
   handoff: { team: string | null; reason: string } | null;
   // The procedure Magpie followed for this reply, if any.
   procedure?: { id: string; title: string } | null;
+  // The ids of the guidelines the reply followed.
+  guidance?: string[];
   seconds: number;
   cost_usd: string | null;
   tokens: { input_tokens?: number; cached_input_tokens?: number; output_tokens?: number };

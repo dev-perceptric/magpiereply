@@ -26,6 +26,7 @@ import type { PreparedTurn, Team as AppTeam } from '../train/pipeline.js';
 import type { TurnJob } from '../queue.js';
 import { addRunCost, countAutoReply, getFlag, MAX_AUTO_REPLIES, monthSpend } from '../trust.js';
 import { connectionsForTurn, type AppsDeps } from '../apps.js';
+import { recordUses, type UseKind } from '../uses.js';
 import { checkCode, MAX_CODES_PER_CONVERSATION, sendCode, verificationState } from '../verify.js';
 
 const HISTORY_LIMIT = 20;
@@ -175,6 +176,7 @@ async function answerWithBrain(
     durationMs: 0,
   });
   if (prepared.rule) {
+    await recordUses(deps.db, team.id, conversationId, [{ kind: 'rule', itemId: prepared.rule.id }]);
     await actOnRule(deps, app, { ...ids, conversationId }, { state, lastMessageId }, prepared.rule, prepared.teams, conversation);
     return;
   }
@@ -187,7 +189,9 @@ async function answerWithBrain(
     connections,
     can_verify_email: Boolean(deps.verificationEmails) && verify.codesSent < MAX_CODES_PER_CONVERSATION,
     verification,
+    channel: conversation.meta.channel === EMAIL_CHANNEL ? 'email' : 'chat',
   });
+  await recordUses(deps.db, team.id, conversationId, usesOf(result));
   await recordStep(deps.db, {
     runId,
     name: 'brain',
@@ -496,4 +500,13 @@ function isCustomerMessage(message: AppMessage): boolean {
 
 function isOutgoing(message: AppMessage): boolean {
   return message.message_type === 1 || message.message_type === 'outgoing';
+}
+
+// The guidelines, procedure and sources a reply used, for the Used / Solved / Handed off columns.
+function usesOf(result: BrainTurnResult): Array<{ kind: UseKind; itemId: string }> {
+  return [
+    ...(result.guidance ?? []).map(itemId => ({ kind: 'guidance' as const, itemId })),
+    ...(result.procedure ? [{ kind: 'procedure' as const, itemId: result.procedure.id }] : []),
+    ...(result.sources ?? []).map(source => ({ kind: 'source' as const, itemId: source.id })),
+  ];
 }

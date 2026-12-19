@@ -629,3 +629,49 @@ describe('handleTurn with procedures', () => {
     expect(output.procedure).toBeNull();
   });
 });
+
+describe('handleTurn records uses', () => {
+  const uses = async () => (await db.query('select kind, item_id from agent.item_uses order by kind, item_id')).rows;
+
+  it('records the guidelines, procedure and sources a reply used', async () => {
+    const { teamId } = await createTestTeam(db);
+    await saveSection(db, teamId, 'guidance', { items: [{ id: 'g1', category: 'other', title: 'Be brief', text: 'Short.', enabled: true }] }, null);
+    await publishTrain(db, teamId, { note: '', by: null });
+    const { appClientFor } = fakeApp();
+    const { brain, requests } = fakeBrain({
+      guidance: ['g1'],
+      procedure: { id: 'p1', title: 'Refund' },
+      sources: [{ id: '12', title: 'Refunds', url: null }],
+    });
+    await handleTurn({ db, encryptionKey: ENCRYPTION_KEY, appClientFor, brain }, { id: 'u1', data: { teamId, conversationId: 55 } });
+    expect(requests[0]!.train!.guidance[0]!.id).toBe('g1');
+    expect(await uses()).toEqual([
+      { kind: 'guidance', item_id: 'g1' },
+      { kind: 'procedure', item_id: 'p1' },
+      { kind: 'source', item_id: '12' },
+    ]);
+  });
+
+  it('records the rule that matched', async () => {
+    const { teamId } = await createTestTeam(db);
+    await publishRules(teamId, [urgentRule({ kind: 'stay_silent' })]);
+    const { appClientFor } = fakeApp();
+    await handleTurn({ db, encryptionKey: ENCRYPTION_KEY, appClientFor, brain: urgentBrain().brain }, { id: 'u2', data: { teamId, conversationId: 55 } });
+    expect(await uses()).toEqual([{ kind: 'rule', item_id: 'r1' }]);
+  });
+
+  it('sends channel email for an email inbox and chat otherwise', async () => {
+    const { teamId } = await createTestTeam(db);
+    const email = fakeApp({
+      conversation: { id: 55, status: 'pending', meta: { sender: { id: 9, name: 'Maya', email: 'maya@example.com' }, channel: 'Channel::Email' } },
+    });
+    const first = fakeBrain();
+    await handleTurn({ db, encryptionKey: ENCRYPTION_KEY, appClientFor: email.appClientFor, brain: first.brain }, { id: 'u3', data: { teamId, conversationId: 55 } });
+    expect(first.requests[0]!.channel).toBe('email');
+
+    await db.query('update agent.conversations set last_message_id = 0');
+    const chat = fakeBrain();
+    await handleTurn({ db, encryptionKey: ENCRYPTION_KEY, appClientFor: fakeApp().appClientFor, brain: chat.brain }, { id: 'u4', data: { teamId, conversationId: 55 } });
+    expect(chat.requests[0]!.channel).toBe('chat');
+  });
+});

@@ -119,7 +119,7 @@ describe('replay tests', () => {
         name: 'Pip',
         tone: 'warm',
         length: 'short',
-        guidance: [{ category: 'other', title: 'Brevity', text: 'Keep it short.' }],
+        guidance: [{ id: 'g1', category: 'other', title: 'Brevity', text: 'Keep it short.' }],
         escalation_guidance: ['A refund is over $50'],
         procedures: [],
       },
