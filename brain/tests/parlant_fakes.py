@@ -53,6 +53,47 @@ class FakeReact(ReactGenerator):
         return [TextDelta(text=text)]
 
 
+class ScriptedReact(ReactGenerator):
+    """Calls the scripted tools one step at a time, each as (tool name, arguments), then replies with what it saw.
+
+    A scripted tool that isn't offered on the turn fails the test."""
+
+    def __init__(self, calls: list[tuple[str, dict[str, Any]]]) -> None:
+        super().__init__(model="fake-react")
+        self.calls = list(calls)
+        self.last_history: list[Any] = []
+        self.offered: list[list[str]] = []
+
+    @property
+    def provider_name(self) -> str:
+        return "fake"
+
+    def _encode(self, history, tools, tool_choice, *, reasoning=None, hints=None):
+        self.last_history = list(history)
+        names = [tool.name for tool in tools]
+        self.offered.append(names)
+        return {"tools": names}
+
+    async def _raw_stream(self, request):
+        yield request
+
+    def _decode(self, raw, builder: TurnBuilder):
+        if self.calls:
+            name, arguments = self.calls.pop(0)
+            assert name in raw["tools"], f"{name} is not offered: {raw['tools']}"
+            builder.tool_call(f"call-{name}", name=name, args=arguments)
+            return []
+        tool_results = [
+            part.content
+            for message in self.last_history
+            if message.role == Role.TOOL
+            for part in message.parts
+        ]
+        text = f"SCRIPTED REPLY (tool_results={tool_results})"
+        builder.text_delta(text)
+        return [TextDelta(text=text)]
+
+
 class FakeEmbedder(Embedder):
     """Hashes words into a small vector: same words, same direction."""
 
@@ -101,12 +142,12 @@ def free_port() -> int:
         return probe.getsockname()[1]
 
 
-def fake_host(tool_port: int) -> ParlantHost:
-    """A host on the fakes above, in the test DATA_DIR. Not started."""
+def fake_host(tool_port: int, react: ReactGenerator | None = None) -> ParlantHost:
+    """A host on the fakes above (or the given react fake), in the test DATA_DIR. Not started."""
     return ParlantHost.create(
         data_dir=Path(os.environ["DATA_DIR"]),
         tool_port=tool_port,
-        react=provider(FakeReact()),
+        react=provider(react or FakeReact()),
         small=no_small_model,
         embedder=FakeEmbedder(),
         tokenizer=LocalTokenizer(),

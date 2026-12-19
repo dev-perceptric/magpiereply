@@ -12,6 +12,7 @@ import asyncio
 import json
 import re
 import time
+from dataclasses import dataclass, field
 from decimal import Decimal
 from typing import Any, Literal
 
@@ -293,12 +294,7 @@ async def run_reply(
         for message in request.history
     ]
 
-    tools_used: list[dict[str, Any]] = []
-    tool_outputs: list[dict[str, Any]] = []
-    proposals: list[dict[str, Any]] = []
-    verification_email: str | None = None
-    handoff: dict[str, Any] | None = None
-    procedure: dict[str, str] | None = None
+    log = ToolLog()
     cost = Decimal("0")
     tokens = {"input_tokens": 0, "cached_input_tokens": 0, "output_tokens": 0}
     reply_parts: list[str] = []
@@ -316,30 +312,7 @@ async def run_reply(
         messages.append({"role": "assistant", "content": [block.model_dump() for block in response.content]})
         results = []
         for call in calls:
-            app = next((app for app in team_tools if app.owns(call.name)), None)
-            if call.name == START_PROCEDURE:
-                chosen = next((p for p in request.train.procedures if p.id == call.input.get("procedure_id")), None)
-                # No side effects, so it runs the same in a preview. The first procedure started stands.
-                output = {"steps": procedure_steps(chosen)} if chosen else {"error": "There is no procedure with that id."}
-                if chosen and procedure is None:
-                    procedure = {"id": chosen.id, "title": chosen.title}
-            else:
-                output = await app.call(call.name, call.input) if app else await _run_tool(call.name, call.input, request.customer, stripe, shopify)
-            used: dict[str, Any] = {"name": call.name, "arguments": call.input, "refused": output.get("error")}
-            if request.preview:
-                output = _as_preview(output)
-                if output.get("preview"):
-                    used.update(preview=True, would=output["would"])
-            tool_outputs.append({"tool": call.name, "output": output})
-            if output.get("verification_email"):
-                verification_email = output["verification_email"]
-            tools_used.append(used)
-            if output.get("proposal"):
-                proposals.append(output["proposal"])
-            # The first handoff stands: the rules put the specific team (a billing team for a chargeback) before the
-            # general one, and the model sometimes calls the tool again for another team.
-            if output.get("handoff") and handoff is None:
-                handoff = output["handoff"]
+            output = await run_tool_call(call.name, call.input, request, stripe, shopify, team_tools, log)
             results.append({"type": "tool_result", "tool_use_id": call.id, "content": json.dumps(output)})
         messages.append({"role": "user", "content": results})
 
@@ -347,9 +320,9 @@ async def run_reply(
     check: dict[str, Any] | None = None
     handoff_note: str | None = None
     guard: dict[str, bool] | None = None
-    if review_model and (reply or handoff):
+    if review_model and (reply or log.handoff):
         check, handoff_note, attack, usage = await review_reply(
-            client, review_model, reply=reply or None, hits=hits, tool_outputs=tool_outputs, asked=asked, handoff=handoff
+            client, review_model, reply=reply or None, hits=hits, tool_outputs=log.outputs, asked=asked, handoff=log.handoff
         )
         guard = {"flagged": attack}
         cost += cost_of(review_model, usage)
@@ -367,15 +340,69 @@ async def run_reply(
         "handoff_note": handoff_note,
         "guard": guard,
         "masked_messages": masked,
-        "tools": tools_used,
-        "proposals": proposals,
-        "handoff": handoff,
-        "procedure": procedure,
-        "verification_email": verification_email,
+        "tools": log.tools_used,
+        "proposals": log.proposals,
+        "handoff": log.handoff,
+        "procedure": log.procedure,
+        "verification_email": log.verification_email,
         "seconds": round(time.monotonic() - started, 2),
         "cost_usd": f"{cost:.5f}",
         "tokens": tokens,
     }
+
+
+@dataclass
+class ToolLog:
+    """What the tools did in one turn, in the shape run_reply returns it."""
+
+    # Each call's tool name and output (after _as_preview), in order: the review reads them.
+    outputs: list[dict[str, Any]] = field(default_factory=list)
+    tools_used: list[dict[str, Any]] = field(default_factory=list)
+    proposals: list[dict[str, Any]] = field(default_factory=list)
+    handoff: dict[str, Any] | None = None
+    procedure: dict[str, str] | None = None
+    verification_email: str | None = None
+
+    def record(self, name: str, arguments: dict[str, Any], output: dict[str, Any], *, preview: bool) -> dict[str, Any]:
+        """Notes one call and returns the output the model sees: in a preview, a proposal or code is only described."""
+        used: dict[str, Any] = {"name": name, "arguments": arguments, "refused": output.get("error")}
+        if preview:
+            output = _as_preview(output)
+            if output.get("preview"):
+                used.update(preview=True, would=output["would"])
+        self.outputs.append({"tool": name, "output": output})
+        if output.get("verification_email"):
+            self.verification_email = output["verification_email"]
+        self.tools_used.append(used)
+        if output.get("proposal"):
+            self.proposals.append(output["proposal"])
+        # The first handoff stands: the rules put the specific team (a billing team for a chargeback) before the
+        # general one, and the model sometimes calls the tool again for another team.
+        if output.get("handoff") and self.handoff is None:
+            self.handoff = output["handoff"]
+        return output
+
+
+async def run_tool_call(
+    name: str,
+    arguments: dict[str, Any],
+    request: ReplyRequest,
+    stripe: StripeBackend | None,
+    shopify: ShopifyBackend | None,
+    team_tools: list[ReadOnlyTools],
+    log: ToolLog,
+) -> dict[str, Any]:
+    """Runs one tool call for the request's own customer, records it in the log and returns what the model sees."""
+    if name == START_PROCEDURE:
+        chosen = next((p for p in request.train.procedures if p.id == arguments.get("procedure_id")), None)
+        # No side effects, so it runs the same in a preview. The first procedure started stands.
+        output = {"steps": procedure_steps(chosen)} if chosen else {"error": "There is no procedure with that id."}
+        if chosen and log.procedure is None:
+            log.procedure = {"id": chosen.id, "title": chosen.title}
+    else:
+        app = next((app for app in team_tools if app.owns(name)), None)
+        output = await app.call(name, arguments) if app else await _run_tool(name, arguments, request.customer, stripe, shopify)
+    return log.record(name, arguments, output, preview=request.preview)
 
 
 def _as_preview(output: dict[str, Any]) -> dict[str, Any]:
