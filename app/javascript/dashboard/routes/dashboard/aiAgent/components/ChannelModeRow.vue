@@ -2,7 +2,7 @@
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import Select from 'dashboard/components-next/select/Select.vue';
-import WidgetInstall from './WidgetInstall.vue';
+import { channelLogo } from '../constants/channelGroups';
 
 const props = defineProps({
   inbox: { type: Object, required: true },
@@ -21,6 +21,7 @@ const audienceOptions = AUDIENCES.map(value => ({
   value,
   label: t(`AI_AGENT.CHANNELS.AUDIENCES.${value.toUpperCase()}`),
 }));
+const logo = computed(() => channelLogo(props.inbox));
 const isWebsite = computed(
   () => props.inbox.channel_type === 'Channel::WebWidget'
 );
@@ -29,6 +30,7 @@ const isWebsite = computed(
 <template>
   <li class="flex flex-col gap-2 px-4 py-3">
     <div class="flex flex-wrap items-center gap-3">
+      <span class="size-5 shrink-0" :class="logo" aria-hidden="true" />
       <div class="flex flex-col flex-1 min-w-40">
         <span class="text-body-main font-medium text-n-slate-12">{{
           inbox.name
@@ -84,7 +86,6 @@ const isWebsite = computed(
         {{ t('AI_AGENT.CHANNELS.INBOX_SETTINGS') }}
       </router-link>
     </p>
-    <WidgetInstall v-if="isWebsite" :inbox="inbox" />
     <p v-if="error" role="alert" class="text-body-main text-n-ruby-11">
       {{ error }}
     </p>

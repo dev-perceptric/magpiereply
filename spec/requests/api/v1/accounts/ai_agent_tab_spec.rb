@@ -127,7 +127,7 @@ RSpec.describe 'AI Agent tab API', type: :request do
 
     it 'passes the conversation through and returns the reply' do
       answer = { reply: 'Hi', steps: [{ label: 'Looked up recent charges' }], sources: [], handoff: false }
-      stub = stub_request(:post, "#{internal}/preview").with(body: preview.merge(contact_id: nil).to_json)
+      stub = stub_request(:post, "#{internal}/preview").with(body: preview.merge(contact_id: nil, channel: 'chat').to_json)
                                                        .to_return(status: 200, headers: json, body: answer.to_json)
       call(:post, '/preview', params: preview)
       expect(stub).to have_been_requested
@@ -136,10 +136,22 @@ RSpec.describe 'AI Agent tab API', type: :request do
 
     it 'sends the contact when it belongs to the account' do
       contact = create(:contact, account: account)
-      stub = stub_request(:post, "#{internal}/preview").with(body: preview.merge(contact_id: contact.id).to_json)
+      stub = stub_request(:post, "#{internal}/preview").with(body: preview.merge(contact_id: contact.id, channel: 'chat').to_json)
                                                        .to_return(status: 200, headers: json, body: { reply: 'Hi' }.to_json)
       call(:post, '/preview', params: preview.merge(contact_id: contact.id))
       expect(stub).to have_been_requested
+    end
+
+    it 'passes the email channel through' do
+      stub = stub_request(:post, "#{internal}/preview").with(body: preview.merge(contact_id: nil, channel: 'email').to_json)
+                                                       .to_return(status: 200, headers: json, body: { reply: 'Hi' }.to_json)
+      call(:post, '/preview', params: preview.merge(channel: 'email'))
+      expect(stub).to have_been_requested
+    end
+
+    it 'refuses a channel other than chat or email' do
+      call(:post, '/preview', params: preview.merge(channel: 'sms'))
+      expect(response).to have_http_status(:unprocessable_entity)
     end
 
     it 'refuses a contact from another account in a preview' do

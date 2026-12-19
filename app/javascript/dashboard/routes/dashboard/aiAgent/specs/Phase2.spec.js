@@ -127,7 +127,7 @@ describe('Settings → AI agent, phase 2', () => {
     expect(wrapper.find('a').attributes('href')).toBe(
       '/app/accounts/4/conversations/55'
     );
-    await wrapper.find('button').trigger('click');
+    await wrapper.find('button.text-start').trigger('click');
     await flushPromises();
     expect(wrapper.text()).toContain('We ship to Canada.');
   });

@@ -7,7 +7,7 @@ export type BrainTrain = {
   name: string;
   tone: Basics['tone'];
   length: Basics['length'];
-  guidance: Array<{ category: GuidanceCategory; title: string; text: string }>; // enabled only
+  guidance: Array<{ id: string; category: GuidanceCategory; title: string; text: string }>; // enabled only
   escalation_guidance: string[]; // enabled only
   procedures: Array<{ id: string; title: string; when: string; steps: Step[] }>; // enabled ones for the channel
   handoff_teams?: string[]; // the account's team names Magpie may hand off to; left out where no turn is running (replay, preview)
@@ -42,7 +42,7 @@ export function brainTrainFrom(sections: TrainSections, teamNames?: string[], in
     length: sections.basics.length,
     guidance: sections.guidance.items
       .filter(item => item.enabled)
-      .map(({ category, title, text }) => ({ category, title, text })),
+      .map(({ id, category, title, text }) => ({ id, category, title, text })),
     escalation_guidance: sections.escalation.guidance.filter(item => item.enabled).map(item => item.text),
     procedures: proceduresFor(sections.procedures.items, inboxId).map(({ id, title, when, steps }) => ({ id, title, when, steps })),
     ...(teamNames ? { handoff_teams: teamNames } : {}),

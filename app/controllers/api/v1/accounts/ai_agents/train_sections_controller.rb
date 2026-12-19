@@ -13,6 +13,8 @@ class Api::V1::Accounts::AiAgents::TrainSectionsController < Api::V1::Accounts::
                                { steps: [*STEP, { then: STEP, otherwise: STEP }] }] }]
   }.freeze
 
+  include AiAgentAttributeSync
+
   before_action :ensure_known_section, only: [:show, :update]
 
   def index
@@ -31,8 +33,8 @@ class Api::V1::Accounts::AiAgents::TrainSectionsController < Api::V1::Accounts::
   end
 
   def publish
-    result = train_client.publish_train(Current.account.id)
-    sync_attribute_definitions if Array(result['published']).include?('attributes')
+    result = train_client.publish_train(Current.account.id, note: params[:note].presence, by: Current.user.available_name)
+    sync_attribute_definitions_if_changed(result['published'])
     render json: result
   end
 
@@ -55,11 +57,6 @@ class Api::V1::Accounts::AiAgents::TrainSectionsController < Api::V1::Accounts::
     when 'procedures' then { 'teams' => Current.account.teams.order(:name).pluck(:name) }
     else {}
     end
-  end
-
-  def sync_attribute_definitions
-    live = train_client.train_section(Current.account.id, 'attributes')
-    Magpie::AttributeDefinitions.new(Current.account).sync(live.dig('live', 'value', 'items'))
   end
 
   def contact_attribute_definitions

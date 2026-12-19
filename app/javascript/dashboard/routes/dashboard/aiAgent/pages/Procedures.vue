@@ -8,8 +8,11 @@ import Input from 'dashboard/components-next/input/Input.vue';
 import Label from 'dashboard/components-next/label/Label.vue';
 import Select from 'dashboard/components-next/select/Select.vue';
 import { useTrainSection } from '../composables/useTrainSection';
+import { useItemStats } from '../composables/useItemStats';
 import { MAX_PROCEDURES } from '../constants/limits';
 import { newProcedure, procedureStatus } from '../constants/procedures';
+import AgentPageHeader from '../components/AgentPageHeader.vue';
+import ItemStats from '../components/ItemStats.vue';
 
 const STATUSES = ['live', 'changed', 'not_published', 'off'];
 const STATUS_COLORS = {
@@ -22,6 +25,7 @@ const STATUS_COLORS = {
 const { t } = useI18n();
 const router = useRouter();
 const section = useTrainSection('procedures');
+const { statFor } = useItemStats('procedure');
 const inboxes = useMapGetter('inboxes/getInboxes');
 
 const search = ref('');
@@ -97,13 +101,11 @@ const canCreate = computed(
 
 <template>
   <div class="flex flex-col gap-6 max-w-3xl">
-    <header class="flex items-start justify-between gap-3">
-      <h1 class="text-heading-1 text-n-slate-12">
-        {{ t('AI_AGENT.EMPTY.PROCEDURES.TITLE') }}
-      </h1>
-      <div class="flex items-center gap-2 shrink-0">
+    <AgentPageHeader :title="t('AI_AGENT.EMPTY.PROCEDURES.TITLE')">
+      <template #actions>
         <Button
           :label="t('AI_AGENT.PROCEDURES.DATA_CONNECTORS')"
+          icon="i-lucide-plug"
           variant="faded"
           color="slate"
           size="sm"
@@ -111,12 +113,13 @@ const canCreate = computed(
         />
         <Button
           :label="t('AI_AGENT.PROCEDURES.NEW')"
+          icon="i-lucide-plus"
           size="sm"
           :disabled="!canCreate || section.saving.value"
           @click="create"
         />
-      </div>
-    </header>
+      </template>
+    </AgentPageHeader>
 
     <p
       v-if="section.error.value"
@@ -197,6 +200,7 @@ const canCreate = computed(
             <span class="text-label-small text-n-slate-11 truncate">
               {{ item.when }}
             </span>
+            <ItemStats :stat="statFor(item.id)" layout="line" />
             <span class="text-label-small text-n-slate-10 truncate">
               {{ channelsText(item) }}
             </span>

@@ -23,9 +23,10 @@ const copy = async () => {
     <button
       type="button"
       :aria-expanded="open"
-      class="self-start text-body-main text-n-blue-11 focus-visible:outline focus-visible:outline-2 focus-visible:outline-n-brand"
+      class="flex items-center gap-1 self-start text-body-main text-n-blue-11 focus-visible:outline focus-visible:outline-2 focus-visible:outline-n-brand"
       @click="open = !open"
     >
+      <span class="i-lucide-code size-4" aria-hidden="true" />
       {{ t('AI_AGENT.CHANNELS.INSTALL.TOGGLE') }}
     </button>
     <div v-if="open" class="flex flex-col gap-2">
@@ -40,6 +41,7 @@ const copy = async () => {
       >
       <Button
         :label="t('AI_AGENT.CHANNELS.INSTALL.COPY')"
+        icon="i-lucide-copy"
         variant="faded"
         color="slate"
         size="sm"

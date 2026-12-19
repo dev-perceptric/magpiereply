@@ -9,20 +9,28 @@ import AgentNav from '../components/AgentNav.vue';
 
 withFullI18n();
 
-const mountNav = (badges, unpublishedSections = []) =>
+const mountNav = (badges, unpublishedSections = [], extra = {}) =>
   mount(AgentNav, {
-    props: { badges, unpublishedSections },
+    props: { badges, unpublishedSections, ...extra },
     global: {
       stubs: { RouterLink: RouterLinkStub },
       provide: { [routeLocationKey]: { name: 'ai_agent_overview' } },
     },
   });
 
+const links = wrapper => wrapper.findAllComponents(RouterLinkStub);
+const linkNames = wrapper => links(wrapper).map(link => link.props('to').name);
+
 describe('AgentNav', () => {
-  it('links to every AI Agent page in order', () => {
-    const links = mountNav({}).findAllComponents(RouterLinkStub);
-    expect(links.map(link => link.props('to').name)).toEqual([
-      'ai_agent_overview',
+  beforeEach(() => localStorage.clear());
+
+  it('shows Get started, then Train, Test, Deploy and Analyze groups', () => {
+    const wrapper = mountNav({}, [], { channelGroups: ['chat', 'email'] });
+    expect(
+      wrapper.findAll('button[aria-expanded]').map(button => button.text())
+    ).toEqual(['Train', 'Test', 'Deploy', 'Analyze']);
+    expect(linkNames(wrapper)).toEqual([
+      'ai_agent_get_started',
       'ai_agent_content',
       'ai_agent_data',
       'ai_agent_guidance',
@@ -30,19 +38,17 @@ describe('AgentNav', () => {
       'ai_agent_escalation',
       'ai_agent_procedures',
       'ai_agent_tests',
-      'ai_agent_channels',
+      'ai_agent_deploy',
+      'ai_agent_deploy',
+      'ai_agent_overview',
       'ai_agent_performance',
     ]);
   });
 
-  it('shows the Train group with six links in order', () => {
-    const wrapper = mountNav({});
-    const headings = wrapper.findAll('h3').map(heading => heading.text());
-    expect(headings).toEqual(['Train', 'Test', 'Deploy', 'Analyze']);
-    const trainLinks = wrapper
-      .findAll('ul')[1]
-      .findAllComponents(RouterLinkStub);
-    expect(trainLinks.map(link => link.text())).toEqual([
+  it('lists the Train links in order', () => {
+    const wrapper = mountNav({}, [], { channelGroups: ['chat'] });
+    const train = wrapper.findAll('ul')[0].findAllComponents(RouterLinkStub);
+    expect(train.map(link => link.text())).toEqual([
       'Content',
       'Data',
       'Guidance',
@@ -52,17 +58,78 @@ describe('AgentNav', () => {
     ]);
   });
 
-  it('hides the group headings below the lg breakpoint', () => {
-    const heading = mountNav({}).find('h3');
-    expect(heading.classes()).toEqual(
-      expect.arrayContaining(['hidden', 'lg:block'])
+  it('gives every group heading and every link an icon', () => {
+    const wrapper = mountNav({}, [], { channelGroups: ['chat', 'sms'] });
+    wrapper
+      .findAll('button[aria-expanded]')
+      .forEach(button =>
+        expect(button.find('span[class*="i-lucide-"]').exists()).toBe(true)
+      );
+    links(wrapper).forEach(link =>
+      expect(link.find('span[class*="i-lucide-"]').exists()).toBe(true)
     );
+  });
+
+  it('folding a group hides its links and remembers it', async () => {
+    const wrapper = mountNav({}, [], { channelGroups: ['chat'] });
+    const train = wrapper
+      .findAll('button[aria-expanded]')
+      .find(button => button.text() === 'Train');
+    expect(train.attributes('aria-expanded')).toBe('true');
+    await train.trigger('click');
+    expect(train.attributes('aria-expanded')).toBe('false');
+    expect(linkNames(wrapper)).not.toContain('ai_agent_content');
+    expect(JSON.parse(localStorage.getItem('magpie-nav-folded'))).toEqual([
+      'TRAIN',
+    ]);
+  });
+
+  it('starts folded when it was folded last time', () => {
+    localStorage.setItem('magpie-nav-folded', '["TEST"]');
+    const wrapper = mountNav({}, [], { channelGroups: ['chat'] });
+    expect(linkNames(wrapper)).not.toContain('ai_agent_tests');
+  });
+
+  it('lists only the channel types the account has', () => {
+    const wrapper = mountNav({}, [], { channelGroups: ['email'] });
+    const deploy = links(wrapper).filter(
+      link => link.props('to').name === 'ai_agent_deploy'
+    );
+    expect(deploy).toHaveLength(1);
+    expect(deploy[0].props('to')).toEqual({
+      name: 'ai_agent_deploy',
+      params: { channel: 'email' },
+    });
+    expect(deploy[0].text()).toContain('Email');
+  });
+
+  it('shows a settings link when there are no inboxes', () => {
+    const wrapper = mountNav({}, [], { channelGroups: [] });
+    const settings = links(wrapper).find(
+      link => link.props('to').name === 'settings_inbox_list'
+    );
+    expect(settings.text()).toContain('Channels');
+    expect(settings.find('span[class*="i-lucide-"]').exists()).toBe(true);
+    expect(linkNames(wrapper)).not.toContain('ai_agent_deploy');
+  });
+
+  it('marks a live channel with a teal dot and a draft one with amber', () => {
+    const wrapper = mountNav({}, [], {
+      channelGroups: ['chat', 'email', 'sms'],
+      channelStatus: { chat: 'live', email: 'draft', sms: 'off' },
+    });
+    const dots = links(wrapper)
+      .filter(link => link.props('to').name === 'ai_agent_deploy')
+      .map(link => link.find('span.size-2.rounded-full').classes());
+    expect(dots[0]).toContain('bg-n-teal-9');
+    expect(dots[1]).toContain('bg-n-amber-9');
+    expect(dots[2]).toContain('bg-n-slate-7');
   });
 
   it('marks unpublished Train pages', () => {
     const wrapper = mountNav({}, ['guidance']);
-    const links = wrapper.findAllComponents(RouterLinkStub);
-    const byName = name => links.find(link => link.props('to').name === name);
+    const byName = name =>
+      links(wrapper).find(link => link.props('to').name === name);
     expect(byName('ai_agent_guidance').attributes('aria-label')).toContain(
       'Not published'
     );
@@ -85,7 +152,8 @@ describe('AgentNav', () => {
   it('marks only the page you are on, never Overview as well', async () => {
     const page = { template: '<div />' };
     const names = [
-      ['', 'ai_agent_overview'],
+      ['', 'ai_agent_get_started'],
+      ['overview', 'ai_agent_overview'],
       ['content', 'ai_agent_content'],
       ['data', 'ai_agent_data'],
       ['guidance', 'ai_agent_guidance'],
@@ -93,7 +161,8 @@ describe('AgentNav', () => {
       ['escalation', 'ai_agent_escalation'],
       ['procedures', 'ai_agent_procedures'],
       ['tests', 'ai_agent_tests'],
-      ['channels', 'ai_agent_channels'],
+      ['deploy/:channel', 'ai_agent_deploy'],
+      ['versions', 'ai_agent_versions'],
       ['performance', 'ai_agent_performance'],
       ['traces', 'ai_agent_traces'],
       ['procedures/:procedureId', 'ai_agent_procedure'],
@@ -112,15 +181,18 @@ describe('AgentNav', () => {
         },
       ],
     });
-    router.push('/ai-agent/channels');
+    router.push('/ai-agent/deploy/email');
     await router.isReady();
-    const wrapper = mount(AgentNav, { global: { plugins: [router] } });
+    const wrapper = mount(AgentNav, {
+      props: { channelGroups: ['chat', 'email'] },
+      global: { plugins: [router] },
+    });
     await flushPromises();
     const marked = wrapper
       .findAll('a')
       .filter(link => link.classes().includes('font-medium'))
       .map(link => link.text());
-    expect(marked).toEqual(['Channels']);
+    expect(marked).toEqual(['Email']);
 
     await router.push('/ai-agent/traces');
     await flushPromises();

@@ -5,7 +5,8 @@ import type { Db } from '../src/db.js';
 import { customerOf, handleTurn, historyOf } from '../src/jobs/turn.js';
 import { createTestTeam, ENCRYPTION_KEY, freshDb } from './helpers.js';
 import { latestDraft } from '../src/repo.js';
-import { publishTrain, saveSection } from '../src/train/sections.js';
+import { saveSection } from '../src/train/sections.js';
+import { publishTrain } from '../src/train/releases.js';
 import type { ConversationAttribute, EscalationRule, RuleAction } from '../src/train/types.js';
 
 let db: Db;
@@ -350,7 +351,7 @@ describe('handleTurn with attributes', () => {
   async function setup(options: { detect?: BrainClient['detect']; custom?: Record<string, unknown>; failWrite?: boolean } = {}) {
     const { teamId } = await createTestTeam(db, { accountId: 4 });
     await saveSection(db, teamId, 'attributes', { items: [URGENCY] }, null);
-    await publishTrain(db, teamId);
+    await publishTrain(db, teamId, { note: '', by: null });
     let failing = false;
     const written: Array<{ accountId: number; conversationId: number; attributes: Record<string, unknown> }> = [];
     const base = fakeApp({
@@ -450,7 +451,7 @@ function urgentRule(action: RuleAction, field = 'attribute:urgency'): Escalation
 async function publishRules(teamId: number, rules: EscalationRule[]) {
   await saveSection(db, teamId, 'attributes', { items: [URGENCY] }, null);
   await saveSection(db, teamId, 'escalation', { rules, guidance: [] }, null);
-  await publishTrain(db, teamId);
+  await publishTrain(db, teamId, { note: '', by: null });
 }
 
 function urgentBrain(result: Partial<BrainTurnResult> = {}) {
@@ -561,7 +562,7 @@ describe('handleTurn with escalation rules', () => {
   it('a rule on the channel matches the inbox channel type', async () => {
     const { teamId } = await createTestTeam(db);
     await saveSection(db, teamId, 'escalation', { rules: [urgentRule({ kind: 'stay_silent' }, 'channel')].map(r => ({ ...r, conditions: [{ field: 'channel', op: 'is' as const, value: 'Channel::WebWidget' }] })), guidance: [] }, null);
-    await publishTrain(db, teamId);
+    await publishTrain(db, teamId, { note: '', by: null });
     const { appClientFor, calls } = fakeApp();
     await handleTurn({ db, encryptionKey: ENCRYPTION_KEY, appClientFor, brain: fakeBrain().brain }, { id: 'e6', data: { teamId, conversationId: 55 } });
     expect(calls.notes[0]!.content).toBe('Magpie stayed out of this chat: rule "urgent" matched (Channel is Website).');
@@ -609,7 +610,7 @@ describe('handleTurn with procedures', () => {
   it('sends only the procedures for its inbox and records the one used', async () => {
     const { teamId } = await createTestTeam(db);
     await saveSection(db, teamId, 'procedures', { items: [procedure('all', 'all'), procedure('web', [1]), procedure('other', [2])] }, null);
-    await publishTrain(db, teamId);
+    await publishTrain(db, teamId, { note: '', by: null });
     await db.query("insert into agent.inbox_settings (team_id, inbox_id, mode, enabled) values ($1, 1, 'draft', true)", [teamId]);
     const { appClientFor } = fakeApp();
     const { brain, requests } = fakeBrain({ procedure: { id: 'all', title: 'Refund request' } });
@@ -626,5 +627,86 @@ describe('handleTurn with procedures', () => {
     await handleTurn({ db, encryptionKey: ENCRYPTION_KEY, appClientFor, brain: fakeBrain().brain }, { id: 'p2', data: { teamId, conversationId: 55 } });
     const output = (await db.query("select output from agent.run_steps where name = 'brain'")).rows[0].output;
     expect(output.procedure).toBeNull();
+  });
+});
+
+describe('handleTurn records uses', () => {
+  const uses = async () => (await db.query('select kind, item_id from agent.item_uses order by kind, item_id')).rows;
+
+  it('records the guidelines, procedure and sources a reply used', async () => {
+    const { teamId } = await createTestTeam(db);
+    await saveSection(db, teamId, 'guidance', { items: [{ id: 'g1', category: 'other', title: 'Be brief', text: 'Short.', enabled: true }] }, null);
+    await publishTrain(db, teamId, { note: '', by: null });
+    const { appClientFor } = fakeApp();
+    const { brain, requests } = fakeBrain({
+      guidance: ['g1'],
+      procedure: { id: 'p1', title: 'Refund' },
+      sources: [{ id: '12', title: 'Refunds', url: null }],
+    });
+    await handleTurn({ db, encryptionKey: ENCRYPTION_KEY, appClientFor, brain }, { id: 'u1', data: { teamId, conversationId: 55 } });
+    expect(requests[0]!.train!.guidance[0]!.id).toBe('g1');
+    expect(await uses()).toEqual([
+      { kind: 'guidance', item_id: 'g1' },
+      { kind: 'procedure', item_id: 'p1' },
+      { kind: 'source', item_id: '12' },
+    ]);
+  });
+
+  // A db whose writes to the stats table fail; everything else works.
+  const dbWithoutStats = (): Db =>
+    new Proxy(db, {
+      get: (target, prop) => {
+        if (prop !== 'query') return Reflect.get(target, prop);
+        return (sql: unknown, ...rest: unknown[]) =>
+          String(sql).includes('agent.item_uses')
+            ? Promise.reject(new Error('stats table unavailable'))
+            : (target.query as (...args: unknown[]) => Promise<unknown>)(sql, ...rest);
+      },
+    });
+
+  it('a failed stats write does not fail the brain turn', async () => {
+    const { teamId } = await createTestTeam(db);
+    const { appClientFor, calls } = fakeApp();
+    const { brain } = fakeBrain({ guidance: ['g1'] });
+    await expect(
+      handleTurn({ db: dbWithoutStats(), encryptionKey: ENCRYPTION_KEY, appClientFor, brain }, { id: 'u5', data: { teamId, conversationId: 55 } }),
+    ).resolves.not.toThrow();
+    expect(calls.notes).toHaveLength(1);
+  });
+
+  it('a failed stats write does not fail a rule hand-off', async () => {
+    const { teamId } = await createTestTeam(db);
+    await publishRules(teamId, [urgentRule({ kind: 'stay_silent' })]);
+    const { appClientFor, calls } = fakeApp();
+    await expect(
+      handleTurn(
+        { db: dbWithoutStats(), encryptionKey: ENCRYPTION_KEY, appClientFor, brain: urgentBrain().brain },
+        { id: 'u6', data: { teamId, conversationId: 55 } },
+      ),
+    ).resolves.not.toThrow();
+    expect(calls.notes).toHaveLength(1);
+  });
+
+  it('records the rule that matched', async () => {
+    const { teamId } = await createTestTeam(db);
+    await publishRules(teamId, [urgentRule({ kind: 'stay_silent' })]);
+    const { appClientFor } = fakeApp();
+    await handleTurn({ db, encryptionKey: ENCRYPTION_KEY, appClientFor, brain: urgentBrain().brain }, { id: 'u2', data: { teamId, conversationId: 55 } });
+    expect(await uses()).toEqual([{ kind: 'rule', item_id: 'r1' }]);
+  });
+
+  it('sends channel email for an email inbox and chat otherwise', async () => {
+    const { teamId } = await createTestTeam(db);
+    const email = fakeApp({
+      conversation: { id: 55, status: 'pending', meta: { sender: { id: 9, name: 'Maya', email: 'maya@example.com' }, channel: 'Channel::Email' } },
+    });
+    const first = fakeBrain();
+    await handleTurn({ db, encryptionKey: ENCRYPTION_KEY, appClientFor: email.appClientFor, brain: first.brain }, { id: 'u3', data: { teamId, conversationId: 55 } });
+    expect(first.requests[0]!.channel).toBe('email');
+
+    await db.query('update agent.conversations set last_message_id = 0');
+    const chat = fakeBrain();
+    await handleTurn({ db, encryptionKey: ENCRYPTION_KEY, appClientFor: fakeApp().appClientFor, brain: chat.brain }, { id: 'u4', data: { teamId, conversationId: 55 } });
+    expect(chat.requests[0]!.channel).toBe('chat');
   });
 });

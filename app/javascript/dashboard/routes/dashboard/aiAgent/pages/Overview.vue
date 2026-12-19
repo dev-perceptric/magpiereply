@@ -4,6 +4,7 @@ import { useI18n } from 'vue-i18n';
 import aiAgentAPI from 'dashboard/api/aiAgent';
 import Spinner from 'dashboard/components-next/spinner/Spinner.vue';
 import NeedsYouList from '../components/NeedsYouList.vue';
+import AgentPageHeader from '../components/AgentPageHeader.vue';
 
 const { t, locale } = useI18n();
 const { agent } = inject('aiAgent');
@@ -49,9 +50,7 @@ onMounted(async () => {
 
 <template>
   <div class="flex flex-col gap-8 max-w-3xl">
-    <h1 class="text-heading-1 text-n-slate-12">
-      {{ t('AI_AGENT.OVERVIEW.TITLE') }}
-    </h1>
+    <AgentPageHeader :title="t('AI_AGENT.OVERVIEW.TITLE')" />
     <p v-if="error" role="alert" class="text-body-main text-n-ruby-11">
       {{ error }}
     </p>
@@ -79,9 +78,10 @@ onMounted(async () => {
             {{ t('AI_AGENT.OVERVIEW.EMPTY') }}
           </p>
           <router-link
-            :to="{ name: 'ai_agent_channels' }"
-            class="text-body-main text-n-blue-11 hover:underline"
+            :to="{ name: 'ai_agent_get_started' }"
+            class="flex items-center gap-1 text-body-main text-n-blue-11 hover:underline"
           >
+            <span class="i-lucide-radio size-4" aria-hidden="true" />
             {{ t('AI_AGENT.OVERVIEW.EMPTY_ACTION') }}
           </router-link>
         </template>

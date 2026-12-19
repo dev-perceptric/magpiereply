@@ -1,5 +1,8 @@
 # The agent service's Train sections: a draft copy admins edit and the live copy customers meet once published.
 class Magpie::TrainClient < Magpie::AgentClient
+  # The agent refuses a publisher name longer than this.
+  MAX_BY_LENGTH = 100
+
   def train(account_id)
     request(:get, "/internal/accounts/#{account_id}/train")
   end
@@ -18,8 +21,36 @@ class Magpie::TrainClient < Magpie::AgentClient
             { contact_id: contact_id, use_draft: use_draft }, keep_not_found: true)
   end
 
-  def publish_train(account_id)
-    request(:post, "/internal/accounts/#{account_id}/train/publish")
+  def publish_train(account_id, note: nil, by: nil)
+    request(:post, "/internal/accounts/#{account_id}/train/publish", { note: note, by: by&.truncate(MAX_BY_LENGTH, omission: '') }.compact)
+  end
+
+  def releases(account_id)
+    request(:get, "/internal/accounts/#{account_id}/train/releases", keep_not_found: true)
+  end
+
+  # The agent's 404 is rewritten so the person never reads "That website or file was already removed."
+  def rollback_release(account_id, number, by:)
+    request(:post, "/internal/accounts/#{account_id}/train/releases/#{number.to_i}/rollback",
+            { by: by&.truncate(MAX_BY_LENGTH, omission: '') }.compact, keep_not_found: true)
+  rescue Rejected => e
+    raise unless e.status == :not_found
+
+    raise Rejected.new(I18n.t('magpie.ai_agent.release_missing'), :not_found)
+  end
+
+  # How many times Magpie used each item of one kind (guidance, rule, procedure or source) in the last 28 days.
+  def item_stats(account_id, kind)
+    request(:get, "/internal/accounts/#{account_id}/stats/#{ERB::Util.url_encode(kind)}")
+  end
+
+  # The agent answers 404 when the account has no team yet; the page reads that as "nothing set up".
+  def setup(account_id)
+    request(:get, "/internal/accounts/#{account_id}/setup", keep_not_found: true)
+  end
+
+  def deploy_summary(account_id)
+    request(:get, "/internal/accounts/#{account_id}/deploy", keep_not_found: true)
   end
 
   def add_snippet(account_id, title:, body:, gap_id: nil)

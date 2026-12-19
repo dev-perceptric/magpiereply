@@ -1,13 +1,19 @@
-# The Try Magpie panel: Magpie answers a made-up conversation without writing anything anywhere.
+# The Preview panel: Magpie answers a made-up conversation without writing anything anywhere.
 class Api::V1::Accounts::AiAgents::PreviewsController < Api::V1::Accounts::AiAgents::BaseController
+  CHANNELS = %w[chat email].freeze
+
   def create
-    permitted = params.permit(:use_draft, :contact_id, messages: [:role, :content], customer: [:email, :verified])
+    permitted = params.permit(:use_draft, :contact_id, :channel, messages: [:role, :content], customer: [:email, :verified])
+    channel = permitted.fetch(:channel, 'chat')
+    return render json: { error: I18n.t('magpie.ai_agent.invalid_channel') }, status: :unprocessable_entity unless CHANNELS.include?(channel)
+
     render json: client.preview(
       Current.account.id,
       messages: permitted.fetch(:messages, []).map(&:to_h),
       customer: customer(permitted.fetch(:customer, {})),
       use_draft: ActiveModel::Type::Boolean.new.cast(permitted[:use_draft]) || false,
-      contact_id: contact_id(permitted[:contact_id])
+      contact_id: contact_id(permitted[:contact_id]),
+      channel: channel
     )
   end
 

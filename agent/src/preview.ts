@@ -1,4 +1,5 @@
 import type { BrainClient, BrainTurnResult } from './brain.js';
+import type { BrainTrain } from './train/for-brain.js';
 import type { Db } from './db.js';
 import type { AppClient, AppConversation } from './chatwoot.js';
 import { AppApiError } from './chatwoot.js';
@@ -21,6 +22,7 @@ export type PreviewInput = {
   connections: Array<{ provider: string; url: string; token: string }>;
   accountId: number;
   contactId: number | null;
+  channel: 'chat' | 'email';
 };
 
 export type PreviewResult = {
@@ -31,6 +33,7 @@ export type PreviewResult = {
   attributes: Record<string, string>; // keyed by the attribute's name, as the panel shows it
   rule: { name: string; because: string } | null;
   procedure: string | null;
+  guidance: Array<{ title: string }>; // the guidelines the reply followed
 };
 
 // Each try-out first takes one of the hour's 60 places, under a per-team lock so parallel requests can't all
@@ -111,6 +114,7 @@ export async function runPreview(
     connections: input.connections,
     train: prepared.train,
     preview: true,
+    channel: input.channel,
   });
   await saveCost(db, usageId, detectionCost + Number(result.cost_usd ?? 0));
   const steps = result.tools.map(tool => ({ label: stepLabel(tool) }));
@@ -126,6 +130,7 @@ export async function runPreview(
     attributes,
     rule: null,
     procedure: result.procedure?.title ?? null,
+    guidance: guidanceTitles(prepared.train.guidance, result.guidance ?? []),
   };
 }
 
@@ -163,6 +168,7 @@ function ruleResult(rule: MatchedRule, teams: Team[], attributes: Record<string,
     attributes,
     rule: { name: rule.name, because: rule.because },
     procedure: null,
+    guidance: [],
   };
 }
 
@@ -177,4 +183,9 @@ function stepLabel(tool: BrainTurnResult['tools'][number]): string {
   if (tool.name === 'list_recent_charges') return 'Looked up recent charges';
   if (tool.name === 'transfer_to_human') return `Would hand off to ${String(tool.arguments.team ?? 'a person')}`;
   return `Used ${tool.name.replaceAll('_', ' ')}`;
+}
+
+// The titles of the guidelines the brain says it followed; ids that are not in what it was sent are dropped.
+function guidanceTitles(sent: BrainTrain['guidance'], followed: string[]): Array<{ title: string }> {
+  return followed.flatMap(id => sent.filter(line => line.id === id).map(line => ({ title: line.title })));
 }

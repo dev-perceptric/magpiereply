@@ -9,6 +9,7 @@ import { frontendURL, conversationUrl } from 'dashboard/helper/URLHelper';
 import Spinner from 'dashboard/components-next/spinner/Spinner.vue';
 import Button from 'dashboard/components-next/button/Button.vue';
 import Label from 'dashboard/components-next/label/Label.vue';
+import AgentPageHeader from '../components/AgentPageHeader.vue';
 
 const OUTCOME_COLORS = {
   sent_by_magpie: 'teal',
@@ -107,9 +108,7 @@ onMounted(loadFirst);
         <span class="i-lucide-chevron-left size-4" aria-hidden="true" />
         {{ t('AI_AGENT_SETTINGS.TRACES.BACK') }}
       </router-link>
-      <h1 class="text-heading-1 text-n-slate-12">
-        {{ t('AI_AGENT_SETTINGS.TRACES.HEADER') }}
-      </h1>
+      <AgentPageHeader :title="t('AI_AGENT_SETTINGS.TRACES.HEADER')" />
     </header>
     <div v-if="isLoading" class="flex justify-center py-20">
       <Spinner />

@@ -1,5 +1,8 @@
+import store from 'dashboard/store';
 import { frontendURL } from '../../../helper/URLHelper';
+import { groupsFor } from './constants/channelGroups';
 import AgentLayout from './AgentLayout.vue';
+import GetStarted from './pages/GetStarted.vue';
 import Overview from './pages/Overview.vue';
 import Content from './pages/Content.vue';
 import Data from './pages/Data.vue';
@@ -9,7 +12,8 @@ import Escalation from './pages/Escalation.vue';
 import Procedures from './pages/Procedures.vue';
 import Procedure from './pages/Procedure.vue';
 import Tests from './pages/Tests.vue';
-import Channels from './pages/Channels.vue';
+import Versions from './pages/Versions.vue';
+import Deploy from './pages/Deploy.vue';
 import Performance from './pages/Performance.vue';
 import Traces from './pages/Traces.vue';
 
@@ -23,6 +27,12 @@ export const routes = [
     children: [
       {
         path: '',
+        name: 'ai_agent_get_started',
+        component: GetStarted,
+        meta,
+      },
+      {
+        path: 'overview',
         name: 'ai_agent_overview',
         component: Overview,
         meta,
@@ -61,9 +71,15 @@ export const routes = [
       },
       { path: 'tests', name: 'ai_agent_tests', component: Tests, meta },
       {
-        path: 'channels',
-        name: 'ai_agent_channels',
-        component: Channels,
+        path: 'deploy/:channel',
+        name: 'ai_agent_deploy',
+        component: Deploy,
+        meta,
+      },
+      {
+        path: 'versions',
+        name: 'ai_agent_versions',
+        component: Versions,
         meta,
       },
       {
@@ -74,6 +90,24 @@ export const routes = [
       },
       { path: 'traces', name: 'ai_agent_traces', component: Traces, meta },
       // The old pages moved; bookmarks and links keep working.
+      {
+        path: 'channels',
+        name: 'ai_agent_channels',
+        // The inbox list may not have loaded yet on a refresh or a bookmark.
+        beforeEnter: async to => {
+          if (!store.getters['inboxes/getInboxes'].length) {
+            await store.dispatch('inboxes/get');
+          }
+          const [first] = groupsFor(store.getters['inboxes/getInboxes']);
+          return first
+            ? {
+                name: 'ai_agent_deploy',
+                params: { ...to.params, channel: first.key },
+              }
+            : { name: 'ai_agent_get_started', params: to.params };
+        },
+        component: GetStarted,
+      },
       {
         path: 'knowledge',
         redirect: to => ({ name: 'ai_agent_content', query: to.query }),

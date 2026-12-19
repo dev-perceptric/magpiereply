@@ -2,12 +2,14 @@
 import { useI18n } from 'vue-i18n';
 import Button from 'dashboard/components-next/button/Button.vue';
 import Switch from 'dashboard/components-next/switch/Switch.vue';
+import ItemStats from './ItemStats.vue';
 
 defineProps({
   category: { type: String, required: true },
   items: { type: Array, required: true },
   canAdd: { type: Boolean, default: true },
   isSaving: { type: Boolean, default: false },
+  statFor: { type: Function, default: () => undefined },
 });
 const emit = defineEmits(['new', 'edit', 'delete', 'toggle']);
 const { t } = useI18n();
@@ -56,6 +58,7 @@ const firstLine = text => text.split('\n')[0];
           <span class="text-label-small text-n-slate-11 truncate">
             {{ firstLine(item.text) }}
           </span>
+          <ItemStats :stat="statFor(item.id)" layout="line" />
         </div>
         <Switch
           :model-value="item.enabled"

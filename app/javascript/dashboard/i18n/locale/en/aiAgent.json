@@ -100,6 +100,19 @@
         "TEST": "Test",
         "DEPLOY": "Deploy",
         "ANALYZE": "Analyze"
+      },
+      "GET_STARTED": "Get started",
+      "DEPLOY_GROUPS": {
+        "CHAT": "Chat",
+        "EMAIL": "Email",
+        "WHATSAPP": "WhatsApp",
+        "SOCIAL": "Social",
+        "SMS": "SMS"
+      },
+      "CHANNEL_STATUS": {
+        "LIVE": "Live",
+        "DRAFT": "Draft",
+        "OFF": "Off"
       }
     },
     "LAYOUT": {
@@ -137,25 +150,42 @@
       "FAILING": "{count} test is failing. | {count} tests are failing.",
       "ACTION": "Publish",
       "ANYWAY": "Publish anyway",
+      "DIALOG_TITLE": "Publish changes",
+      "DIALOG_BODY": "Customers get the new version right away.",
+      "NOTE_LABEL": "What changed? (optional)",
+      "CANCEL": "Cancel",
       "PUBLISHED": "Published. Customers get the new version now.",
       "ERROR": "Couldn't publish. Try again."
     },
-    "TRY": {
-      "TITLE": "Try Magpie",
-      "OPEN": "Try Magpie",
-      "CLOSE": "Close Try Magpie",
+    "PREVIEW": {
+      "TITLE": "Preview",
+      "OPEN": "Preview",
+      "CLOSE": "Close Preview",
       "START_OVER": "Start over",
+      "CHANNEL": "Channel",
+      "CHAT": "Chat",
+      "EMAIL_CHANNEL": "Email",
       "TESTING_AS": "Testing as",
-      "RULE": "Rule: {name} ({because})",
-      "CHAT_AS": "Chat as",
-      "SIGNED_IN": "A signed-in customer",
+      "AS_VISITOR": "A visitor",
+      "AS_CUSTOMER": "A signed-in customer",
+      "AS_CONTACT": "A real contact",
       "EMAIL": "Customer's email",
-      "VISITOR": "A new visitor",
       "USE_DRAFT": "Include my unpublished changes",
-      "EMPTY": "Nothing you try here reaches a customer.",
-      "STEPS": "What Magpie did",
-      "SOURCES": "Sources",
-      "HANDOFF": "Magpie would hand this chat to a person.",
+      "TAB_CUSTOMER": "Customer view",
+      "TAB_TIMELINE": "What Magpie did",
+      "NO_CONTENT_TITLE": "Start a preview chat",
+      "NO_CONTENT_BODY": "Magpie answers from your content. Add some, then try it here.",
+      "ADD_CONTENT": "Add content",
+      "EMPTY": "Ask a question your customers might ask.",
+      "EMPTY_NOTE": "Nothing you try here reaches a customer.",
+      "TIMELINE_EMPTY": "Send a message to see what Magpie does.",
+      "ATTRIBUTE": "Set {name} to {value}",
+      "RULE": "Rule '{name}' matched",
+      "GUIDANCE": "Followed '{title}'",
+      "SOURCES": "Used {count} source | Used {count} sources",
+      "HANDOFF": "Would hand this chat to a person",
+      "HANDOFF_IN_CHAT": "Magpie would hand this chat to a person",
+      "SEE_WHAT_MAGPIE_DID": "See what Magpie did",
       "THINKING": "Magpie is writing…",
       "MESSAGE": "Ask like a customer would",
       "SEND": "Send",
@@ -180,9 +210,6 @@
       }
     },
     "CHANNELS": {
-      "TITLE": "Channels",
-      "EMPTY": "This account has no channels yet. Add one in Settings, then come back.",
-      "LIVE": "Magpie is on for {live} of {total} channels.",
       "MODE_LABEL": "Magpie in {inbox}",
       "MODES": {
         "OFF": "Off",
@@ -769,6 +796,116 @@
       "LEAVE_BODY": "Your changes to this procedure will be lost.",
       "LEAVE": "Leave",
       "STAY": "Keep editing"
+    },
+    "VERSIONS": {
+      "TITLE": "Versions",
+      "VERSION": "Version {number}",
+      "LIVE": "Live",
+      "PREVIOUSLY_LIVE": "Previously live",
+      "PUBLISHED_BY": "Published by {name} · {time}",
+      "ROLLED_BACK_TO": "Rolled back to version {number}",
+      "ROLL_BACK": "Roll back",
+      "CONFIRM_TITLE": "Go back to version {number}?",
+      "CONFIRM_BODY": "Customers get version {number} right away. Your unpublished changes are replaced.",
+      "EMPTY": "Nothing published yet. Your first publish shows up here.",
+      "LOAD_ERROR": "Couldn't load the versions. Try again.",
+      "ROLL_BACK_ERROR": "Couldn't roll back. Try again."
+    },
+    "ITEM_STATS": {
+      "WINDOW": "Last {days} days",
+      "USED": "Used",
+      "SOLVED": "Solved",
+      "HANDED_OFF": "Handed off",
+      "NONE": "--",
+      "PERCENT": "{value}%"
+    },
+    "VERSION_CHIP": {
+      "LIVE": "Live",
+      "NOT_PUBLISHED": "Not published yet",
+      "DRAFT": "Draft · {count} change | Draft · {count} changes"
+    },
+    "GET_STARTED_PAGE": {
+      "TITLE": "Get started",
+      "HEADING": "Magpie answers your customers for you.",
+      "BODY": "Teach it from your content, check it in Preview, then turn it on for a channel.",
+      "DO_IT": "Do it",
+      "OPEN": "Open",
+      "DONE": "Done",
+      "TO_DO": "Not done yet",
+      "ALL_SET": "All set",
+      "SEE_OVERVIEW": "See how Magpie is doing",
+      "HELP": {
+        "CHANNEL_ON": "Start with Draft: a person checks each reply before it goes out.",
+        "CONTENT": "Websites, files and snippets Magpie answers from.",
+        "TONE": "Pick a name, a tone and how long answers should be. Publish to finish.",
+        "PREVIEW": "Ask a few questions your customers ask.",
+        "WIDGET": "Add one line of code to your site so customers can chat."
+      }
+    },
+    "SETUP_CARD": {
+      "TITLE": "Continue setup",
+      "NEXT": "Next: {step}",
+      "CONTINUE": "Continue",
+      "STEPS": {
+        "CHANNEL_ON": "Turn Magpie on for a channel",
+        "CONTENT": "Add content",
+        "TONE": "Set name and tone",
+        "PREVIEW": "Try Magpie in Preview",
+        "WIDGET": "Install the chat widget"
+      }
+    },
+    "HEADER": {
+      "HIDE_MENU": "Hide menu",
+      "SHOW_MENU": "Show menu",
+      "BETA": "Beta",
+      "PREVIEW": "Preview"
+    },
+    "INTRO": {
+      "CLOSE": "Close",
+      "DATA": {
+        "TITLE": "Give Magpie context about your customers",
+        "BODY": "Magpie reads these at the start of every chat, so answers fit the person from the first message."
+      },
+      "GUIDANCE": {
+        "TITLE": "Shape how Magpie talks and answers",
+        "BODY": "Write short guidelines in plain words. Magpie reads them top to bottom on every answer."
+      }
+    },
+    "DEPLOY": {
+      "STATUS": {
+        "LIVE": "Live",
+        "DRAFT": "Draft only",
+        "OFF": "Off"
+      },
+      "STAGES": {
+        "WRITES": "When a customer writes",
+        "ANSWERS": "Magpie answers",
+        "HANDS_OFF": "When Magpie can't solve it"
+      },
+      "ROWS": {
+        "WHO": "Who Magpie answers",
+        "INBOXES": "Inboxes",
+        "MODE": "Mode",
+        "CONTENT": "Using content",
+        "GUIDANCE": "Following guidance",
+        "PROCEDURES": "Procedures",
+        "HANDS_OFF": "Hands off"
+      },
+      "AUDIENCE_MIXED": "Depends on the inbox",
+      "MODE_MIXED": "Mixed",
+      "NO_CONTENT": "Add content first",
+      "CONTENT_PARTS": {
+        "WEBSITES": "{count} website | {count} websites",
+        "FILES": "{count} file | {count} files",
+        "SNIPPETS": "{count} snippet | {count} snippets",
+        "IMPORTS": "{count} import | {count} imports",
+        "ARTICLES": "{count} help article | {count} help articles"
+      },
+      "GUIDELINES": "{count} guideline | {count} guidelines",
+      "PROCEDURES_ON": "{count} on",
+      "HANDS_OFF": "{count} rule, then Magpie picks the team | {count} rules, then Magpie picks the team",
+      "INBOXES_PANEL": "Inboxes",
+      "INSTALL_TITLE": "Install the chat widget"
     }
   }
 }

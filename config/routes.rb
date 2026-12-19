@@ -225,6 +225,12 @@ Rails.application.routes.draw do
             resources :inboxes, only: [:update], controller: 'ai_agents/inboxes', param: :inbox_id
             resource :preview, only: [:create], controller: 'ai_agents/previews'
             resource :overview, only: [:show], controller: 'ai_agents/overviews'
+            resources :releases, only: [:index], controller: 'ai_agents/releases', param: :number do
+              post :rollback, on: :member
+            end
+            get 'stats/:kind', to: 'ai_agents/stats#show'
+            resource :setup, only: [:show], controller: 'ai_agents/setups'
+            resource :deploy, only: [:show], controller: 'ai_agents/deploys'
           end
           namespace :channels do
             resource :twilio_channel, only: [:create]

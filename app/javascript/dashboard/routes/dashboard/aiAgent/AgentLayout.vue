@@ -5,11 +5,17 @@ import { useRoute, useRouter } from 'vue-router';
 import { useMediaQuery } from '@vueuse/core';
 import aiAgentAPI from 'dashboard/api/aiAgent';
 import { useAlert } from 'dashboard/composables';
+import { useMapGetter } from 'dashboard/composables/store';
 import Button from 'dashboard/components-next/button/Button.vue';
 import Spinner from 'dashboard/components-next/spinner/Spinner.vue';
 import AgentNav from './components/AgentNav.vue';
+import SetupCard from './components/SetupCard.vue';
+import VersionChip from './components/VersionChip.vue';
+import { groupsFor } from './constants/channelGroups';
+import { setupStepsFrom } from './constants/setupSteps';
+import { useNavCollapse } from './composables/useNavCollapse';
 import PublishBar from './components/PublishBar.vue';
-import TryPanel from './components/TryPanel.vue';
+import PreviewPanel from './components/PreviewPanel.vue';
 import SidePanel from 'dashboard/components-next/side-panel/SidePanel.vue';
 
 const { t } = useI18n();
@@ -19,40 +25,61 @@ const router = useRouter();
 const isLoading = ref(true);
 const agent = ref(null);
 const needs = ref([]);
+const setup = ref(null);
+const hasPublished = ref(false);
+const storeInboxes = useMapGetter('inboxes/getInboxes');
+const { isCollapsed, toggleSidebar } = useNavCollapse();
 // Train sections with changes that aren't live, as the server names them.
 const unpublished = ref([]);
 // Goes up each time Train is published, so the Train pages reload their live copy.
 const published = ref(0);
 const isPublishing = ref(false);
-const trySheet = ref(null);
-// Try Magpie sits beside the page on wide screens once opened, and stays open or closed between visits.
+const previewSheet = ref(null);
+// Preview sits beside the page on wide screens once opened, and stays open or closed between visits.
 // Narrower screens open it as a sheet over the page.
 const isWide = useMediaQuery('(min-width: 1280px)');
-const TRY_OPEN_KEY = 'magpie-try-open';
-const isTryDocked = ref(localStorage.getItem(TRY_OPEN_KEY) === 'true');
-watch(isTryDocked, isOpen =>
-  localStorage.setItem(TRY_OPEN_KEY, String(isOpen))
+// The narrow rail is for desktop only; on a phone the menu always shows in full.
+const isDesktop = useMediaQuery('(min-width: 1024px)');
+const isRail = computed(() => isCollapsed.value && isDesktop.value);
+const PREVIEW_OPEN_KEY = 'magpie-preview-open';
+// The panel was called Try Magpie before; keep what people chose then.
+const OLD_PREVIEW_OPEN_KEY = 'magpie-try-open';
+const wasPreviewOpen = () =>
+  (localStorage.getItem(PREVIEW_OPEN_KEY) ??
+    localStorage.getItem(OLD_PREVIEW_OPEN_KEY)) === 'true';
+const isPreviewDocked = ref(wasPreviewOpen());
+watch(isPreviewDocked, isOpen =>
+  localStorage.setItem(PREVIEW_OPEN_KEY, String(isOpen))
 );
-const showTryDocked = computed(() => isWide.value && isTryDocked.value);
-const openTry = () => {
+const showPreviewDocked = computed(() => isWide.value && isPreviewDocked.value);
+const openPreview = () => {
   if (isWide.value) {
-    isTryDocked.value = true;
+    isPreviewDocked.value = true;
   } else {
-    trySheet.value.open();
+    previewSheet.value.open();
   }
 };
 
 // The pages under the tab read whether Magpie is connected, and ask for fresh badges after a change.
+// The setup card is for accounts that haven't connected yet, so it loads either way; with no team the
+// agent answers 404 and every step reads as not done.
 const loadNeeds = async () => {
-  if (!agent.value?.connected) return;
-  const [overview, train] = await Promise.allSettled([
-    aiAgentAPI.overview(),
-    aiAgentAPI.train(),
+  const isConnected = Boolean(agent.value?.connected);
+  const [overview, train, releases, setupReply] = await Promise.allSettled([
+    isConnected ? aiAgentAPI.overview() : Promise.reject(),
+    isConnected ? aiAgentAPI.train() : Promise.reject(),
+    isConnected ? aiAgentAPI.releases() : Promise.reject(),
+    aiAgentAPI.setup(),
   ]);
   needs.value =
     overview.status === 'fulfilled' ? overview.value.data.needs : [];
   unpublished.value =
     train.status === 'fulfilled' ? train.value.data.unpublished : [];
+  // Nothing is published until the first release; if the list can't be read, don't claim that.
+  hasPublished.value =
+    releases.status === 'fulfilled' ? releases.value.data.live != null : false;
+  // An empty reply reads as every step to do; null means setup hasn't been asked for yet.
+  setup.value = setupReply.status === 'fulfilled' ? setupReply.value.data : {};
 };
 
 const loadAgent = async () => {
@@ -80,6 +107,8 @@ provide('aiAgent', {
   reloadNeeds: loadNeeds,
   published,
   onBeforePublish,
+  openPreview,
+  sidebar: { isCollapsed, toggleSidebar },
 });
 
 const countOf = kinds =>
@@ -98,12 +127,32 @@ const unpublishedSections = computed(() => [
   ),
 ]);
 
-const publish = async () => {
+// Setup steps in the order Get started shows them.
+const setupSteps = computed(() =>
+  setup.value ? setupStepsFrom(setup.value) : []
+);
+
+const channelGroups = computed(() => groupsFor(storeInboxes.value));
+const modeOfInbox = inboxId =>
+  agent.value?.inboxes?.find(inbox => inbox.inbox_id === inboxId)?.mode;
+// A channel type is live when Magpie answers on any of its inboxes, draft when it only writes drafts.
+const statusOf = group => {
+  const modes = group.inboxes.map(inbox => modeOfInbox(inbox.id));
+  if (modes.includes('auto')) return 'live';
+  return modes.includes('draft') ? 'draft' : 'off';
+};
+const channelStatus = computed(() =>
+  Object.fromEntries(
+    channelGroups.value.map(group => [group.key, statusOf(group)])
+  )
+);
+
+const publish = async note => {
   isPublishing.value = true;
   try {
     const saved = await Promise.all([...beforePublish].map(flush => flush()));
     if (saved.includes(false)) return;
-    await aiAgentAPI.publishTrain();
+    await aiAgentAPI.publishTrain(note);
     published.value += 1;
     useAlert(t('AI_AGENT.PUBLISH.PUBLISHED'));
     await loadNeeds();
@@ -114,12 +163,13 @@ const publish = async () => {
   }
 };
 
-// Until a channel is on, every page but Channels points there.
+// Until a channel is on, every page but Get started and Deploy points there.
+const SETUP_PAGES = ['ai_agent_get_started', 'ai_agent_deploy'];
 const needsSetup = computed(
   () =>
     agent.value?.available &&
     !agent.value.connected &&
-    route.name !== 'ai_agent_channels'
+    !SETUP_PAGES.includes(route.name)
 );
 
 watch(() => route.name, loadNeeds);
@@ -131,19 +181,22 @@ onMounted(loadAgent);
     class="flex flex-col w-full h-full overflow-auto bg-n-surface-1 lg:flex-row lg:overflow-hidden"
   >
     <aside
-      class="shrink-0 px-4 pt-4 lg:w-52 lg:py-6 lg:border-e lg:border-n-weak"
+      class="flex flex-col gap-3 shrink-0 px-4 pt-4 lg:py-6 lg:border-e lg:border-n-weak"
+      :class="isRail ? 'lg:w-16' : 'lg:w-52'"
     >
-      <AgentNav :badges="badges" :unpublished-sections="unpublishedSections" />
-      <Button
-        v-if="agent?.connected && !showTryDocked"
-        :label="t('AI_AGENT.TRY.OPEN')"
-        icon="i-lucide-message-square-text"
-        variant="outline"
-        color="slate"
-        size="sm"
-        class="hidden lg:flex w-full mt-6"
-        @click="openTry"
+      <VersionChip
+        v-if="!isRail"
+        :unpublished-count="unpublishedSections.length"
+        :has-published="hasPublished"
       />
+      <AgentNav
+        :badges="badges"
+        :unpublished-sections="unpublishedSections"
+        :channel-status="channelStatus"
+        :channel-groups="channelGroups.map(group => group.key)"
+        :collapsed="isRail"
+      />
+      <SetupCard v-if="!isRail" :steps="setupSteps" class="mt-auto" />
     </aside>
     <main
       class="flex-1 min-w-0 px-4 pt-6 pb-24 md:pb-6 lg:px-8 lg:overflow-y-auto"
@@ -169,20 +222,11 @@ onMounted(loadAgent);
         </p>
         <Button
           :label="t('AI_AGENT.LAYOUT.SETUP_ACTION')"
-          @click="router.push({ name: 'ai_agent_channels' })"
+          icon="i-lucide-circle-play"
+          @click="router.push({ name: 'ai_agent_get_started' })"
         />
       </section>
       <template v-else>
-        <div v-if="agent.connected" class="flex justify-end mb-4 lg:hidden">
-          <Button
-            :label="t('AI_AGENT.TRY.OPEN')"
-            icon="i-lucide-message-square-text"
-            variant="outline"
-            color="slate"
-            size="sm"
-            @click="openTry"
-          />
-        </div>
         <PublishBar
           :sections="unpublishedSections"
           :failing-tests="badges.tests"
@@ -194,13 +238,17 @@ onMounted(loadAgent);
     </main>
     <aside
       v-if="agent?.available && agent.connected"
-      v-show="showTryDocked"
+      v-show="showPreviewDocked"
       class="w-80 shrink-0 border-s border-n-weak lg:flex"
     >
-      <TryPanel class="w-full" closable @close="isTryDocked = false" />
+      <PreviewPanel class="w-full" closable @close="isPreviewDocked = false" />
     </aside>
-    <SidePanel ref="trySheet" :title="t('AI_AGENT.TRY.TITLE')" width="md">
-      <TryPanel class="-mx-6 -my-5" :show-title="false" />
+    <SidePanel
+      ref="previewSheet"
+      :title="t('AI_AGENT.PREVIEW.TITLE')"
+      width="md"
+    >
+      <PreviewPanel class="-mx-6 -my-5" :show-title="false" />
     </SidePanel>
   </div>
 </template>

@@ -88,7 +88,8 @@ RSpec.describe 'AI Agent Train API', type: :request do
   end
 
   it 'publishes every section' do
-    stub = stub_request(:post, "#{internal}/publish").to_return(status: 200, headers: json, body: { published: ['basics'], unpublished: [] }.to_json)
+    stub = stub_request(:post, "#{internal}/publish").with(body: { by: admin.available_name }.to_json)
+                                                     .to_return(status: 200, headers: json, body: { published: ['basics'], unpublished: [] }.to_json)
     call(:post, '/publish')
     expect(stub).to have_been_requested
     expect(response.parsed_body).to eq('published' => ['basics'], 'unpublished' => [])

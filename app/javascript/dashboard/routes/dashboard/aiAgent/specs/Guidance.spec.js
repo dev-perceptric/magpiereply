@@ -3,11 +3,16 @@ import { flushPromises, mount } from '@vue/test-utils';
 import { withFullI18n } from 'test-i18n';
 import aiAgentAPI from 'dashboard/api/aiAgent';
 import Guidance from '../pages/Guidance.vue';
+import { statText } from './statText';
 
 withFullI18n();
 
 vi.mock('dashboard/api/aiAgent', () => ({
-  default: { trainSection: vi.fn(), updateTrainSection: vi.fn() },
+  default: {
+    trainSection: vi.fn(),
+    updateTrainSection: vi.fn(),
+    itemStats: vi.fn(),
+  },
 }));
 
 const BASICS = { name: 'Magpie', tone: 'neutral', length: 'standard' };
@@ -65,9 +70,38 @@ describe('Guidance page', () => {
     HTMLDialogElement.prototype.close = vi.fn();
   });
 
+  it('loads stats for its kind once and shows them on the matching row', async () => {
+    aiAgentAPI.itemStats.mockResolvedValue({
+      data: {
+        items: { abc: { used: 8, solved: 50, handed_off: 25 } },
+        days: 28,
+      },
+    });
+    const wrapper = await mountPage({
+      items: [item(), item({ id: 'xyz', title: 'Other' })],
+    });
+    expect(aiAgentAPI.itemStats).toHaveBeenCalledTimes(1);
+    expect(aiAgentAPI.itemStats).toHaveBeenCalledWith('guidance');
+    const lines = wrapper.findAll('[data-test="item-stats"]');
+    expect(lines.map(statText)).toEqual([
+      'Used 8 · Solved 50% · Handed off 25%',
+      'Used 0 · Solved -- · Handed off --',
+    ]);
+  });
+
+  it('leaves rows at -- without an alert when stats fail', async () => {
+    aiAgentAPI.itemStats.mockRejectedValue(new Error('down'));
+    const wrapper = await mountPage({ items: [item()] });
+    expect(statText(wrapper.find('[data-test="item-stats"]'))).toContain(
+      'Used -- · Solved -- · Handed off --'
+    );
+    expect(wrapper.find('[role="alert"]').exists()).toBe(false);
+  });
+
   it('shows the five categories in order with their empty states', async () => {
     const wrapper = await mountPage();
     expect(wrapper.findAll('h2').map(h => h.text())).toEqual([
+      'Shape how Magpie talks and answers',
       'Basics',
       'Communication style',
       'Context and clarification',
@@ -83,7 +117,7 @@ describe('Guidance page', () => {
 
   it('adds a guideline to its category and saves the whole list', async () => {
     const wrapper = await mountPage();
-    const spamSection = wrapper.findAll('section')[4];
+    const spamSection = wrapper.findAll('section')[5];
     await buttonByText(spamSection, 'New').trigger('click');
     await wrapper.find('input[aria-label="Title"]').setValue('Crypto');
     await wrapper.find('textarea').setValue('Treat crypto offers as spam.');
@@ -136,7 +170,7 @@ describe('Guidance page', () => {
         data: { error: 'Guidance can hold 8,000 characters in all.' },
       },
     });
-    await buttonByText(wrapper.findAll('section')[1], 'New').trigger('click');
+    await buttonByText(wrapper.findAll('section')[2], 'New').trigger('click');
     await wrapper.find('input[aria-label="Title"]').setValue('A');
     await wrapper.find('textarea').setValue('B');
     await wrapper.find('form').trigger('submit');
@@ -152,7 +186,7 @@ describe('Guidance page', () => {
     aiAgentAPI.updateTrainSection.mockRejectedValue({
       response: { status: 422, data: { error: 'Too long.' } },
     });
-    await buttonByText(wrapper.findAll('section')[1], 'New').trigger('click');
+    await buttonByText(wrapper.findAll('section')[2], 'New').trigger('click');
     await wrapper.find('input[aria-label="Title"]').setValue('Ghost');
     await wrapper.find('textarea').setValue('Boo');
     await wrapper.find('form').trigger('submit');
@@ -190,7 +224,7 @@ describe('Guidance page', () => {
 
   it('disables Save over 1,000 characters', async () => {
     const wrapper = await mountPage();
-    await buttonByText(wrapper.findAll('section')[1], 'New').trigger('click');
+    await buttonByText(wrapper.findAll('section')[2], 'New').trigger('click');
     await wrapper.find('input[aria-label="Title"]').setValue('A');
     await wrapper.find('textarea').setValue('x'.repeat(1001));
     expect(wrapper.text()).toContain('1,001 / 1,000');

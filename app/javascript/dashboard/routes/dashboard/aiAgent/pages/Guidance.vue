@@ -3,10 +3,13 @@ import { computed, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import Dialog from 'dashboard/components-next/dialog/Dialog.vue';
 import { useTrainSection } from '../composables/useTrainSection';
+import { useItemStats } from '../composables/useItemStats';
 import { MAX_GUIDANCE_TOTAL, MAX_GUIDELINES } from '../constants/limits';
 import GuidanceBasics from '../components/GuidanceBasics.vue';
 import GuidanceCategory from '../components/GuidanceCategory.vue';
 import GuidanceEditor from '../components/GuidanceEditor.vue';
+import AgentPageHeader from '../components/AgentPageHeader.vue';
+import IntroBanner from '../components/IntroBanner.vue';
 
 const CATEGORIES = [
   'communication_style',
@@ -19,6 +22,7 @@ const CATEGORIES = [
 const { t } = useI18n();
 const basics = useTrainSection('basics');
 const guidance = useTrainSection('guidance');
+const { statFor } = useItemStats('guidance');
 
 const items = computed(() => guidance.draft.value?.items ?? []);
 const itemsIn = category => items.value.filter(i => i.category === category);
@@ -72,9 +76,13 @@ const confirmDelete = async () => {
 
 <template>
   <div class="flex flex-col gap-8 max-w-3xl">
-    <h1 class="text-heading-1 text-n-slate-12">
-      {{ t('AI_AGENT.EMPTY.GUIDANCE.TITLE') }}
-    </h1>
+    <AgentPageHeader :title="t('AI_AGENT.EMPTY.GUIDANCE.TITLE')" />
+    <IntroBanner
+      storage-key="guidance"
+      icon="i-lucide-compass"
+      :title="t('AI_AGENT.INTRO.GUIDANCE.TITLE')"
+      :body="t('AI_AGENT.INTRO.GUIDANCE.BODY')"
+    />
 
     <section class="flex flex-col gap-3">
       <h2 class="text-heading-2 text-n-slate-12">
@@ -103,6 +111,7 @@ const confirmDelete = async () => {
         :items="itemsIn(category)"
         :can-add="items.length < MAX_GUIDELINES"
         :is-saving="guidance.saving.value"
+        :stat-for="statFor"
         @new="openEditor(null, $event)"
         @edit="openEditor($event)"
         @delete="askDelete"

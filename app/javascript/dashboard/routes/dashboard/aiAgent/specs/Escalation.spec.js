@@ -3,11 +3,16 @@ import { flushPromises, mount } from '@vue/test-utils';
 import { withFullI18n } from 'test-i18n';
 import aiAgentAPI from 'dashboard/api/aiAgent';
 import Escalation from '../pages/Escalation.vue';
+import { statText } from './statText';
 
 withFullI18n();
 
 vi.mock('dashboard/api/aiAgent', () => ({
-  default: { trainSection: vi.fn(), updateTrainSection: vi.fn() },
+  default: {
+    trainSection: vi.fn(),
+    updateTrainSection: vi.fn(),
+    itemStats: vi.fn(),
+  },
 }));
 
 const reply = (value, updatedAt, extra = {}) => ({
@@ -91,6 +96,36 @@ describe('Escalation page', () => {
   });
   afterEach(() => wrapper?.unmount());
 
+  it('loads stats for its kind once and shows them on the matching row', async () => {
+    aiAgentAPI.itemStats.mockResolvedValue({
+      data: {
+        items: { r1: { used: 3, solved: 67, handed_off: 33 } },
+        days: 28,
+      },
+    });
+    wrapper = await mountPage({
+      rules: [rule(), rule({ id: 'r2' })],
+      guidance: [],
+    });
+    expect(aiAgentAPI.itemStats).toHaveBeenCalledTimes(1);
+    expect(aiAgentAPI.itemStats).toHaveBeenCalledWith('rule');
+    expect(statText(ruleRow(0))).toContain(
+      'Used 3 · Solved 67% · Handed off 33%'
+    );
+    expect(statText(ruleRow(1))).toContain(
+      'Used 0 · Solved -- · Handed off --'
+    );
+  });
+
+  it('shows -- on every rule when stats fail, without an alert', async () => {
+    aiAgentAPI.itemStats.mockRejectedValue(new Error('down'));
+    wrapper = await mountPage({ rules: [rule()], guidance: [] });
+    expect(statText(ruleRow(0))).toContain(
+      'Used -- · Solved -- · Handed off --'
+    );
+    expect(wrapper.find('[role="alert"]').exists()).toBe(false);
+  });
+
   it('builds a rule and saves it with the team id', async () => {
     wrapper = await mountPage();
     await buttonByText('New rule').trigger('click');
@@ -143,7 +178,7 @@ describe('Escalation page', () => {
 
   it('describes a rule as a sentence', async () => {
     wrapper = await mountPage({ rules: [rule()], guidance: [] }, 't1');
-    expect(ruleRow(0).text()).toContain(
+    expect(statText(ruleRow(0))).toContain(
       'When Urgency is Urgent, hand to Billing as Urgent'
     );
   });
@@ -164,7 +199,7 @@ describe('Escalation page', () => {
       },
       't1'
     );
-    expect(ruleRow(0).text()).toContain(
+    expect(statText(ruleRow(0))).toContain(
       'When Channel is Email and Country is not Canada, stay out of the chat'
     );
   });

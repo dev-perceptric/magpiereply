@@ -1,8 +1,9 @@
 <script setup>
-import { computed } from 'vue';
+import { computed, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useLocale } from 'shared/composables/useLocale';
 import Button from 'dashboard/components-next/button/Button.vue';
+import PublishDialog from './PublishDialog.vue';
 
 const props = defineProps({
   // Page keys of the Train sections with changes that aren't live, such as 'guidance'.
@@ -14,6 +15,18 @@ const props = defineProps({
 const emit = defineEmits(['publish']);
 const { t } = useI18n();
 const { resolvedLocale } = useLocale();
+
+const dialog = ref(null);
+// The dialog stays open while publishing, so a failed publish keeps the note.
+// It closes once the publish is done and nothing is left unpublished.
+watch(
+  () => props.isPublishing,
+  (isPublishing, wasPublishing) => {
+    if (wasPublishing && !isPublishing && !props.sections.length) {
+      dialog.value?.close();
+    }
+  }
+);
 
 const sectionNames = computed(() => {
   const names = props.sections.map(key =>
@@ -51,8 +64,14 @@ const sectionNames = computed(() => {
       "
       :color="failingTests > 0 ? 'ruby' : 'blue'"
       :is-loading="isPublishing"
+      icon="i-lucide-rocket"
       size="sm"
-      @click="emit('publish')"
+      @click="dialog.open()"
+    />
+    <PublishDialog
+      ref="dialog"
+      :is-publishing="isPublishing"
+      @publish="emit('publish', $event)"
     />
   </div>
 </template>

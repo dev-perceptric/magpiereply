@@ -65,12 +65,12 @@ export async function saveSection<S extends SectionName>(
   return result.rows[0] ? toRow(section, result.rows[0]) : 'stale';
 }
 
-const UNPUBLISHED = `
+export const UNPUBLISHED = `
   select d.section from agent.train_sections d
   left join agent.train_sections l on l.team_id = d.team_id and l.state = 'live' and l.section = d.section
   where d.team_id = $1 and d.state = 'draft' and d.value is distinct from l.value`;
 
-function inOrder(sections: SectionName[]): SectionName[] {
+export function inOrder(sections: SectionName[]): SectionName[] {
   return SECTIONS.filter(section => sections.includes(section));
 }
 
@@ -82,37 +82,6 @@ export async function unpublishedSections(
     teamId,
   ]);
   return inOrder(result.rows.map(row => row.section));
-}
-
-// Copies every changed draft section to live in one transaction and says which ones it changed.
-export async function publishTrain(
-  db: Db,
-  teamId: number
-): Promise<SectionName[]> {
-  const client = await db.connect();
-  try {
-    await client.query('begin');
-    const changed = await client.query<{ section: SectionName }>(UNPUBLISHED, [
-      teamId,
-    ]);
-    const sections = changed.rows.map(row => row.section);
-    if (sections.length > 0) {
-      await client.query(
-        `insert into agent.train_sections (team_id, state, section, value)
-         select team_id, 'live', section, value from agent.train_sections
-         where team_id = $1 and state = 'draft' and section = any($2::text[])
-         on conflict (team_id, state, section) do update set value = excluded.value, updated_at = now()`,
-        [teamId, sections]
-      );
-    }
-    await client.query('commit');
-    return inOrder(sections);
-  } catch (error) {
-    await client.query('rollback');
-    throw error;
-  } finally {
-    client.release();
-  }
 }
 
 export async function sectionPair<S extends SectionName>(

@@ -28,6 +28,8 @@ import type { ReaderClient } from './reader.js';
 import { listPortals, snippetBodies } from './content.js';
 import { contentRoutes, portalJson, questionRoutes, sourceJson, trainRoutes } from './train/routes.js';
 import { overviewFor } from './overview.js';
+import { deploySummaryFor, setupFor } from './setup.js';
+import { isUseKind, itemStats, STATS_DAYS } from './uses.js';
 import { PREVIEW_LIMIT_MESSAGE, PreviewUnavailable, reservePreview, runPreview } from './preview.js';
 import {
   addFile,
@@ -145,6 +147,7 @@ const PreviewBody = z.object({
   customer: z.object({ email: z.string().email().max(320).optional(), verified: z.boolean() }),
   use_draft: z.boolean(),
   contact_id: z.number().int().positive().nullable().optional(),
+  channel: z.enum(['chat', 'email']).default('chat'),
 });
 
 const InboxBody = z
@@ -271,6 +274,7 @@ export function createInternalRoutes(deps: InternalDeps): Hono {
           connections,
           accountId: accountId.data,
           contactId: body.data.contact_id ?? null,
+          channel: body.data.channel,
         }),
       );
     } catch (error) {
@@ -285,6 +289,31 @@ export function createInternalRoutes(deps: InternalDeps): Hono {
     const state = await getAccountState(deps.db, accountId.data);
     if (!state) return c.json({ error: 'not connected' }, 409);
     return c.json(await overviewFor(deps.db, state.teamId));
+  });
+
+  internal.get('/accounts/:accountId/setup', async c => {
+    const accountId = AccountId.safeParse(c.req.param('accountId'));
+    if (!accountId.success) return c.json({ error: 'invalid account' }, 422);
+    const state = await getAccountState(deps.db, accountId.data);
+    if (!state) return c.json({ error: 'not found' }, 404);
+    return c.json({ steps: await setupFor(deps.db, state.teamId) });
+  });
+
+  internal.get('/accounts/:accountId/deploy', async c => {
+    const accountId = AccountId.safeParse(c.req.param('accountId'));
+    if (!accountId.success) return c.json({ error: 'invalid account' }, 422);
+    const state = await getAccountState(deps.db, accountId.data);
+    if (!state) return c.json({ error: 'not found' }, 404);
+    return c.json(await deploySummaryFor(deps.db, state.teamId));
+  });
+
+  internal.get('/accounts/:accountId/stats/:kind', async c => {
+    const accountId = AccountId.safeParse(c.req.param('accountId'));
+    const kind = c.req.param('kind');
+    if (!accountId.success || !isUseKind(kind)) return c.json({ error: 'invalid request' }, 422);
+    const state = await getAccountState(deps.db, accountId.data);
+    if (!state) return c.json({ error: 'not connected' }, 409);
+    return c.json({ items: await itemStats(deps.db, state.teamId, kind), days: STATS_DAYS });
   });
 
   const appsDeps = (): AppsDeps => ({ db: deps.db, encryptionKey: deps.encryptionKey, ...deps.apps! });

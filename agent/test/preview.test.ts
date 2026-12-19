@@ -91,7 +91,28 @@ describe('trying Magpie out', () => {
       attributes: {},
       rule: null,
       procedure: null,
+      guidance: [],
     });
+  });
+
+  it('passes the channel and returns guideline titles', async () => {
+    const { brain, requests } = fakeBrain({ guidance: ['g1', 'gone'] });
+    const response = await internalApp(db, { brain, appClientFor }).request(
+      `/internal/accounts/${ACCOUNT_ID}/preview`,
+      internalCall('POST', {
+        messages: [{ role: 'customer', content: 'hi' }],
+        customer: { verified: false },
+        use_draft: true,
+        channel: 'email',
+      }),
+    );
+    expect(requests[0]!.channel).toBe('email');
+    expect((await response.json()).guidance).toEqual([{ title: 'Text' }]);
+  });
+
+  it('never records uses', async () => {
+    await ask(fakeBrain({ guidance: ['g1'], procedure: { id: 'p1', title: 'Refund' } }).brain);
+    expect(await count('item_uses')).toBe(0);
   });
 
   it('uses the live Train settings when the draft is not asked for', async () => {
@@ -183,6 +204,7 @@ const INPUT: PreviewInput = {
   connections: [],
   accountId: ACCOUNT_ID,
   contactId: null,
+  channel: 'chat',
 };
 
 function brainDetecting(values: Record<string, string>, result: Partial<BrainTurnResult> = {}, detectCost = '0.001') {

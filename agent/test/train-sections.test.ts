@@ -1,10 +1,10 @@
 import { afterAll, beforeEach, describe, expect, it } from 'vitest';
 import type { Db } from '../src/db.js';
+import { publishTrain } from '../src/train/releases.js';
 import { trainForBrain } from '../src/train/for-brain.js';
 import { parseSection } from '../src/train/schemas.js';
 import {
   getSection,
-  publishTrain,
   saveSection,
   sectionPair,
   unpublishedSections,
@@ -117,12 +117,12 @@ describe('train sections', () => {
       'basics',
       'guidance',
     ]);
-    expect(await publishTrain(db, team.teamId)).toEqual(['basics', 'guidance']);
+    expect((await publishTrain(db, team.teamId, { note: '', by: null })).sections).toEqual(['basics', 'guidance']);
     expect(await unpublishedSections(db, team.teamId)).toEqual([]);
     expect(
       (await getSection(db, team.teamId, 'live', 'guidance')).value.items
     ).toEqual([GUIDELINE]);
-    expect(await publishTrain(db, team.teamId)).toEqual([]);
+    expect((await publishTrain(db, team.teamId, { note: '', by: null })).sections).toEqual([]);
   });
 
   it('sectionPair says whether the draft differs from live', async () => {
@@ -136,7 +136,7 @@ describe('train sections', () => {
     expect((await sectionPair(db, team.teamId, 'guidance')).unpublished).toBe(
       true
     );
-    await publishTrain(db, team.teamId);
+    await publishTrain(db, team.teamId, { note: '', by: null });
     expect((await sectionPair(db, team.teamId, 'guidance')).unpublished).toBe(
       false
     );
@@ -152,6 +152,7 @@ describe('train sections', () => {
     );
     expect((await trainForBrain(db, team.teamId, 'draft')).guidance).toEqual([
       {
+        id: GUIDELINE.id,
         category: GUIDELINE.category,
         title: GUIDELINE.title,
         text: GUIDELINE.text,
