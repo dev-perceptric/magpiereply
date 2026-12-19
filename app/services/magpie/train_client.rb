@@ -1,5 +1,8 @@
 # The agent service's Train sections: a draft copy admins edit and the live copy customers meet once published.
 class Magpie::TrainClient < Magpie::AgentClient
+  # The agent refuses a publisher name longer than this.
+  MAX_BY_LENGTH = 100
+
   def train(account_id)
     request(:get, "/internal/accounts/#{account_id}/train")
   end
@@ -19,7 +22,7 @@ class Magpie::TrainClient < Magpie::AgentClient
   end
 
   def publish_train(account_id, note: nil, by: nil)
-    request(:post, "/internal/accounts/#{account_id}/train/publish", { note: note, by: by }.compact)
+    request(:post, "/internal/accounts/#{account_id}/train/publish", { note: note, by: by&.truncate(MAX_BY_LENGTH, omission: '') }.compact)
   end
 
   def releases(account_id)
@@ -28,7 +31,8 @@ class Magpie::TrainClient < Magpie::AgentClient
 
   # The agent's 404 is rewritten so the person never reads "That website or file was already removed."
   def rollback_release(account_id, number, by:)
-    request(:post, "/internal/accounts/#{account_id}/train/releases/#{number.to_i}/rollback", { by: by }.compact, keep_not_found: true)
+    request(:post, "/internal/accounts/#{account_id}/train/releases/#{number.to_i}/rollback",
+            { by: by&.truncate(MAX_BY_LENGTH, omission: '') }.compact, keep_not_found: true)
   rescue Rejected => e
     raise unless e.status == :not_found
 

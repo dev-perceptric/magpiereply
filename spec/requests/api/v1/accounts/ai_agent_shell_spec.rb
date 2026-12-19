@@ -2,7 +2,7 @@ require 'rails_helper'
 
 RSpec.describe 'AI Agent shell API', type: :request do
   let(:account) { create(:account) }
-  let(:admin) { create(:user, :administrator, account: account, name: 'Priya Shah') }
+  let(:admin) { create(:user, :administrator, account: account, display_name: 'Priya Shah') }
   let(:agent_user) { create(:user, account: account, role: :agent) }
   let(:agent_url) { 'http://agent-api:8080' }
   let(:env) { { MAGPIE_AGENT_URL: agent_url, MAGPIE_AGENT_KEY: 'k' * 40 } }
@@ -52,6 +52,32 @@ RSpec.describe 'AI Agent shell API', type: :request do
     call(:post, '/releases/1/rollback')
     expect(stub).to have_been_requested
     expect(response.parsed_body).to eq('release' => release.deep_stringify_keys)
+  end
+
+  it 'syncs the sidebar attributes after a rollback that restored attributes' do
+    urgency = { key: 'urgency', name: 'Urgency', description: '', enabled: true, values: [{ name: 'Low' }, { name: 'High' }] }
+    stub_request(:post, "#{internal}/train/releases/1/rollback")
+      .to_return(status: 200, headers: json, body: { release: release.merge(sections: ['attributes']) }.to_json)
+    stub_request(:get, "#{internal}/train/attributes").to_return(status: 200, headers: json,
+                                                                 body: { live: { value: { items: [urgency] } } }.to_json)
+    call(:post, '/releases/1/rollback')
+    expect(response).to have_http_status(:ok)
+    expect(account.custom_attribute_definitions.find_by(attribute_key: 'magpie_urgency')&.attribute_values).to eq(%w[Low High])
+  end
+
+  it 'leaves the sidebar alone when a rollback did not restore attributes' do
+    stub_request(:post, "#{internal}/train/releases/1/rollback")
+      .to_return(status: 200, headers: json, body: { release: release }.to_json)
+    call(:post, '/releases/1/rollback')
+    expect(a_request(:get, "#{internal}/train/attributes")).not_to have_been_made
+  end
+
+  it 'shortens a very long admin name to the 100 characters the agent accepts' do
+    admin.update!(display_name: 'P' * 130)
+    stub = stub_request(:post, "#{internal}/train/publish").with(body: { by: 'P' * 100 }.to_json)
+                                                           .to_return(status: 200, headers: json, body: { published: [] }.to_json)
+    call(:post, '/train/publish')
+    expect(stub).to have_been_requested
   end
 
   it 'rollback answers 404 with the sentence for a missing version' do
