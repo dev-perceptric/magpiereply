@@ -113,3 +113,4 @@ config/llm_models.json.published.json
 brain/.pytest_cache/
 brain/**/__pycache__/
 brain/.venv/
+brain/parlant-data/
