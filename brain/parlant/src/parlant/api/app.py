@@ -368,7 +368,9 @@ async def create_api_app(
         )
 
     static_dir = os.path.join(os.path.dirname(__file__), "chat/dist")
-    api_app.mount("/chat", StaticFiles(directory=static_dir, html=True), name="static")
+    # MagpieReply: chat/dist (the bundled web UI) is not vendored, and Server.__aenter__ builds this app even though
+    # the brain never serves it, so don't require the directory to exist.
+    api_app.mount("/chat", StaticFiles(directory=static_dir, html=True, check_dir=False), name="static")
 
     @api_app.get("/", include_in_schema=False)
     async def root() -> Response:

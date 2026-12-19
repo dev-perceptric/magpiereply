@@ -15,12 +15,11 @@ because those files are not vendored.
 ## What was left out
 
 - `tests/`, `docs/`, `examples/`, `widget/`, `scripts/`, `__pycache__`.
-- `src/parlant/api/chat/` (50 MB bundled web UI). The only reference is
-  `api/app.py` `create_api_app`, which mounts `chat/dist` as static files for
-  Parlant's own HTTP app. That app is only built by `bin/server.py` `load_app`,
-  which the SDK `Server.__aenter__` path does not call and we never start.
-  If something ever builds Parlant's HTTP app, `StaticFiles` will fail on the
-  missing `chat/dist` directory.
+- `src/parlant/api/chat/` (50 MB bundled web UI). `api/app.py` `create_api_app`
+  mounts `chat/dist` as static files for Parlant's own HTTP app, and
+  `Server.__aenter__` builds that app (`start_parlant` → `load_app`) even though
+  the brain never serves it. The mount is marked `# MagpieReply:` and passes
+  `check_dir=False`, so the missing directory doesn't stop startup.
 
 ## Pulling a new release
 

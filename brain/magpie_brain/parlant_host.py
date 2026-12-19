@@ -1,0 +1,185 @@
+"""Runs one Parlant server inside the brain process (ENGINE=parlant).
+
+Parlant's own API port is never bound: we start the server, set it up the way Parlant does just before serving, and
+stop there. Only its tool server listens, on 127.0.0.1 at the tool port, because Parlant calls SDK tools over HTTP.
+"""
+
+from __future__ import annotations
+
+import os
+from pathlib import Path
+from typing import Any, Mapping
+
+# Parlant fixes its home directory (caches, logs) when parlant.sdk is first imported, and falls back to
+# ./parlant-data in the working directory. Point it at $DATA_DIR/parlant first; Parlant creates it if missing.
+PARLANT_HOME = Path(os.environ.get("DATA_DIR", "/data")) / "parlant"
+os.environ["PARLANT_HOME"] = str(PARLANT_HOME)
+
+import parlant.sdk as p  # noqa: E402
+from lagom import Container  # noqa: E402
+from parlant.bin.server import PARLANT_HOME_DIR  # noqa: E402
+from parlant.core.engines.compass.optimization_policy import CompassOptimizationPolicy  # noqa: E402
+from parlant.core.nlp.embedding import Embedder, EmbeddingResult  # noqa: E402
+from parlant.core.nlp.model_routing import ModelProvider, ModelRouteQualifiers  # noqa: E402
+from parlant.core.nlp.tokenization import EstimatingTokenizer, estimate_tokens  # noqa: E402
+
+from .config import Config  # noqa: E402
+from .knowledge import VOYAGE_MODEL, Embed, voyage_embedder  # noqa: E402
+
+REACT_MODEL = "anthropic:claude-sonnet-5-5"
+SMALL_MODEL = "anthropic:claude-haiku-5-5"
+SMALL_ROUTES = ("matching.*", "review.*", "indexing", "compaction")
+# voyage-3.5's default output size and context length.
+VOYAGE_DIMENSIONS = 1024
+VOYAGE_MAX_TOKENS = 32_000
+
+
+class FastPolicy(CompassOptimizationPolicy):
+    """Turns off the waits Parlant adds for chat UIs: we answer one finished conversation per request."""
+
+    def get_process_delay(self, k: int) -> int:
+        return 0
+
+    def get_hedge_timeout(self, route: str, *, qualifiers: ModelRouteQualifiers | None = None) -> float | None:
+        return None
+
+    def get_min_prefill_fan_out(self, hints: Mapping[str, Any] = {}) -> int:
+        return 0
+
+
+class LocalTokenizer(EstimatingTokenizer):
+    """Parlant's own tiktoken estimate (o200k_base). Anthropic's tokenizer makes a network call per count."""
+
+    async def estimate_token_count(self, prompt: str) -> int:
+        return estimate_tokens(prompt)
+
+
+class VoyageEmbedder(Embedder):
+    """Our Voyage call (knowledge.voyage_embedder) behind Parlant's embedder interface."""
+
+    def __init__(self, embed: Embed) -> None:
+        self._embed = embed
+        self._tokenizer = LocalTokenizer()
+
+    async def embed(self, texts: list[str], hints: Mapping[str, Any] = {}) -> EmbeddingResult:
+        # Parlant compares rule text with conversation text and doesn't say which side a text is on, so both sides
+        # are embedded the same way.
+        vectors = await self._embed(texts, "document")
+        return EmbeddingResult(vectors=vectors)
+
+    @property
+    def id(self) -> str:
+        return VOYAGE_MODEL
+
+    @property
+    def max_tokens(self) -> int:
+        return VOYAGE_MAX_TOKENS
+
+    @property
+    def tokenizer(self) -> EstimatingTokenizer:
+        return self._tokenizer
+
+    @property
+    def dimensions(self) -> int:
+        return VOYAGE_DIMENSIONS
+
+
+def returning(model: Any) -> ModelProvider:
+    """A ModelProvider that always hands Parlant the same object."""
+
+    async def provide(context: Any) -> Any:
+        return model
+
+    return provide
+
+
+def production_models(api_key_env: str = "ANTHROPIC_API_KEY", voyage_key_env: str = "VOYAGE_API_KEY") -> dict:
+    """The models= route map for p.Server: Sonnet replies, Haiku for everything small, our Voyage, a local tokenizer.
+
+    react is pinned with no effort qualifiers, so a turn never switches model midway (that would replay Haiku's
+    thinking blocks to Sonnet).
+    """
+    anthropic_args = {"api_key": p.SecretValue(os.environ[api_key_env])}
+    embedder = VoyageEmbedder(voyage_embedder(os.environ[voyage_key_env]))
+    models: dict = {
+        "*": "anthropic",
+        "react": p.ModelConfig(REACT_MODEL, args=anthropic_args),
+        "embedding.*": p.ModelConfig(returning(embedder)),
+        "tokenizer": p.ModelConfig(returning(LocalTokenizer())),
+    }
+    for route in SMALL_ROUTES:
+        models[route] = p.ModelConfig(SMALL_MODEL, args=anthropic_args)
+    return models
+
+
+async def _configure_container(container: Container) -> Container:
+    container[CompassOptimizationPolicy] = FastPolicy()
+    return container
+
+
+class ParlantHost:
+    def __init__(self, *, data_dir: Path, tool_port: int, models: dict) -> None:
+        home = (data_dir / "parlant").resolve()
+        if home != PARLANT_HOME_DIR.resolve():
+            raise RuntimeError(
+                f"PARLANT_HOME is {PARLANT_HOME_DIR}, fixed when Parlant was imported, but this host wants {home}. "
+                "Set DATA_DIR before importing magpie_brain.parlant_host."
+            )
+        self._server = p.Server(
+            models=models,
+            session_store="transient",
+            customer_store="transient",
+            hot_reload=False,
+            diagnostic_reports=False,
+            tool_service_port=tool_port,
+            configure_container=_configure_container,
+        )
+
+    @classmethod
+    def create(
+        cls,
+        *,
+        data_dir: Path,
+        tool_port: int,
+        react: ModelProvider,
+        small: ModelProvider,
+        embedder: Embedder,
+        tokenizer: EstimatingTokenizer,
+    ) -> ParlantHost:
+        """A host on the given models; tests pass fakes here."""
+        models: dict = {
+            "*": "anthropic",
+            "react": p.ModelConfig(react),
+            "embedding.*": p.ModelConfig(returning(embedder)),
+            "tokenizer": p.ModelConfig(returning(tokenizer)),
+        }
+        for route in SMALL_ROUTES:
+            models[route] = p.ModelConfig(small)
+        return cls(data_dir=data_dir, tool_port=tool_port, models=models)
+
+    @property
+    def server(self) -> p.Server:
+        return self._server
+
+    @property
+    def container(self) -> Container:
+        return self._server.container
+
+    async def start(self) -> None:
+        """Starts Parlant and runs its pre-serve setup (what Server.__aexit__ does before uvicorn), without serving."""
+        await self._server.__aenter__()
+        await self._server._process_indexing_enrichment()
+        await self._server._process_training()
+        await self._server._setup_retrievers()
+        self._server._finished_setup = True
+
+    async def stop(self) -> None:
+        # Server.__aexit__ without an exception starts serving the API; with one, it only shuts down.
+        try:
+            raise RuntimeError("brain shutting down")
+        except RuntimeError as shutdown:
+            await self._server.__aexit__(type(shutdown), shutdown, shutdown.__traceback__)
+
+
+def production_host(config: Config) -> ParlantHost:
+    return ParlantHost(data_dir=config.data_dir, tool_port=config.parlant_tool_port, models=production_models())
