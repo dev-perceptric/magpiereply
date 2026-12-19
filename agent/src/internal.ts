@@ -28,6 +28,7 @@ import type { ReaderClient } from './reader.js';
 import { listPortals, snippetBodies } from './content.js';
 import { contentRoutes, portalJson, questionRoutes, sourceJson, trainRoutes } from './train/routes.js';
 import { overviewFor } from './overview.js';
+import { deploySummaryFor, setupFor } from './setup.js';
 import { isUseKind, itemStats, STATS_DAYS } from './uses.js';
 import { PREVIEW_LIMIT_MESSAGE, PreviewUnavailable, reservePreview, runPreview } from './preview.js';
 import {
@@ -288,6 +289,22 @@ export function createInternalRoutes(deps: InternalDeps): Hono {
     const state = await getAccountState(deps.db, accountId.data);
     if (!state) return c.json({ error: 'not connected' }, 409);
     return c.json(await overviewFor(deps.db, state.teamId));
+  });
+
+  internal.get('/accounts/:accountId/setup', async c => {
+    const accountId = AccountId.safeParse(c.req.param('accountId'));
+    if (!accountId.success) return c.json({ error: 'invalid account' }, 422);
+    const state = await getAccountState(deps.db, accountId.data);
+    if (!state) return c.json({ error: 'not found' }, 404);
+    return c.json({ steps: await setupFor(deps.db, state.teamId) });
+  });
+
+  internal.get('/accounts/:accountId/deploy', async c => {
+    const accountId = AccountId.safeParse(c.req.param('accountId'));
+    if (!accountId.success) return c.json({ error: 'invalid account' }, 422);
+    const state = await getAccountState(deps.db, accountId.data);
+    if (!state) return c.json({ error: 'not found' }, 404);
+    return c.json(await deploySummaryFor(deps.db, state.teamId));
   });
 
   internal.get('/accounts/:accountId/stats/:kind', async c => {
