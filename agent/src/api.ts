@@ -11,6 +11,8 @@ const db = createDb(config.DATABASE_URL);
 await migrate(db);
 const boss = await startQueue(config.DATABASE_URL);
 
+const brain = config.BRAIN_URL && config.BRAIN_API_KEY ? createBrainClient(config.BRAIN_URL, config.BRAIN_API_KEY) : undefined;
+
 const app = createHttpApp({
   db,
   encryptionKey: config.ENCRYPTION_KEY,
@@ -26,11 +28,11 @@ const app = createHttpApp({
         enqueueSync: teamId => enqueueSync(boss, { teamId }),
         enqueueReplay: evalRunId => enqueueReplay(boss, { evalRunId }),
         enqueueQuestions: evalRunId => enqueueQuestions(boss, { evalRunId }),
-        enqueueDraft: setId => enqueueDraft(boss, { setId }),
-        enqueueBuild: setId => enqueueBuild(boss, { setId }),
+        // The worker runs these jobs only with a brain, so without one the routes answer 503.
+        ...(brain ? { enqueueDraft: (setId: number) => enqueueDraft(boss, { setId }), enqueueBuild: (setId: number) => enqueueBuild(boss, { setId }) } : {}),
         apps: { publicUrl: config.PUBLIC_URL, env: process.env },
         appClientFor: token => createAppClient(config.APP_URL, token),
-        brain: config.BRAIN_URL && config.BRAIN_API_KEY ? createBrainClient(config.BRAIN_URL, config.BRAIN_API_KEY) : undefined,
+        brain,
       }
     : undefined,
   apps: { publicUrl: config.PUBLIC_URL, env: process.env, publicAppUrl: config.APP_PUBLIC_URL ?? config.APP_URL },

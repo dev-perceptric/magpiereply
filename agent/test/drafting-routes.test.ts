@@ -134,6 +134,18 @@ describe('POST /ask', () => {
   });
 });
 
+describe('with no brain configured', () => {
+  it('answers 503 to ask, draft and builds and reserves nothing', async () => {
+    const bare = internalApp(db);
+    const send = (path: string, body: unknown) => bare.request(`${BASE}${path}`, internalCall('POST', body));
+    expect((await send('/ask', { request: 'Hi', page: null, turn_id: null, by: 'Ada' })).status).toBe(UNAVAILABLE);
+    expect((await send('/draft', { section: 'guidance', instructions: '', conversations: [], by: 'Ada' })).status).toBe(UNAVAILABLE);
+    expect((await send('/builds', { conversations: [], by: 'Ada' })).status).toBe(UNAVAILABLE);
+    expect((await db.query('select 1 from agent.usage where team_id = $1', [teamId])).rowCount).toBe(0);
+    expect((await db.query('select 1 from agent.change_sets where team_id = $1', [teamId])).rowCount).toBe(0);
+  });
+});
+
 describe('POST /draft', () => {
   const conversation = (id: number) => ({ id, messages: [{ role: 'customer', content: `Question ${id}` }] });
 
@@ -236,6 +248,21 @@ describe('sets, keep, drop and usage', () => {
     const body = await json(await call(`/sets/${setId}/keep`, 'POST', { by: 'Ada' }));
     expect(body).toMatchObject({ kept: 2, failed: [] });
     expect(body.changes.map((item: { status: string }) => item.status)).toEqual(['kept', 'kept']);
+  });
+
+  it('keep all keeps the rest and names the change that failed', async () => {
+    const { setId, ids } = await propose([
+      change({ op: 'update', item_id: 'p1', value: { text: 'Refunds within 60 days.' } }),
+      change(),
+    ]);
+    const draft = await getSection(db, teamId, 'draft', 'guidance');
+    await saveSection(db, teamId, 'guidance', { items: [{ ...POLICY, text: 'Changed by a teammate.' }] }, draft.updatedAt);
+    const body = await json(await call(`/sets/${setId}/keep`, 'POST', { by: 'Ada' }));
+    expect(body.kept).toBe(1);
+    expect(body.failed).toEqual([{ id: ids[0], error: 'This changed after the draft was made. Drop it, or ask again.' }]);
+    expect(body.changes.map((item: { status: string }) => item.status)).toEqual(['pending', 'kept']);
+    const titles = (await getSection(db, teamId, 'draft', 'guidance')).value.items.map(item => `${item.title}: ${item.text}`);
+    expect(titles).toEqual(['Refund window: Changed by a teammate.', 'Shipping: We ship in 2 days.']);
   });
 
   it('drop all drops what is pending', async () => {
