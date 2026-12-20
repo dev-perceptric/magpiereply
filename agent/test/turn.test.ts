@@ -3,7 +3,7 @@ import { AppApiError, type AppClient, type AppConversation, type AppMessage } fr
 import type { BrainClient, BrainTurnRequest, BrainTurnResult } from '../src/brain.js';
 import type { Db } from '../src/db.js';
 import { customerOf, handleTurn, historyOf } from '../src/jobs/turn.js';
-import { createTestTeam, ENCRYPTION_KEY, freshDb } from './helpers.js';
+import { POLICY_DEFAULTS, createTestTeam, ENCRYPTION_KEY, freshDb } from './helpers.js';
 import { latestDraft } from '../src/repo.js';
 import { saveSection } from '../src/train/sections.js';
 import { publishTrain } from '../src/train/releases.js';
@@ -635,7 +635,7 @@ describe('handleTurn records uses', () => {
 
   it('records the guidelines, procedure and sources a reply used', async () => {
     const { teamId } = await createTestTeam(db);
-    await saveSection(db, teamId, 'guidance', { items: [{ id: 'g1', category: 'other', title: 'Be brief', text: 'Short.', enabled: true }] }, null);
+    await saveSection(db, teamId, 'guidance', { items: [{ id: 'g1', category: 'other', title: 'Be brief', text: 'Short.', enabled: true, ...POLICY_DEFAULTS }] }, null);
     await publishTrain(db, teamId, { note: '', by: null });
     const { appClientFor } = fakeApp();
     const { brain, requests } = fakeBrain({

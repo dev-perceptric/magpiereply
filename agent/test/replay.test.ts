@@ -4,7 +4,7 @@ import type { BrainClient } from '../src/brain.js';
 import type { Db } from '../src/db.js';
 import { evalCases, listEvalRuns, runReplay, startReplay } from '../src/jobs/replay.js';
 import { saveSection } from '../src/train/sections.js';
-import { createTestTeam, ENCRYPTION_KEY, freshDb } from './helpers.js';
+import { POLICY_DEFAULTS, createTestTeam, ENCRYPTION_KEY, freshDb } from './helpers.js';
 
 let db: Db;
 
@@ -95,7 +95,7 @@ describe('replay tests', () => {
       db,
       teamId,
       'guidance',
-      { items: [{ id: 'g1', category: 'other', title: 'Brevity', text: 'Keep it short.', enabled: true }] },
+      { items: [{ id: 'g1', category: 'other', title: 'Brevity', text: 'Keep it short.', enabled: true, ...POLICY_DEFAULTS }] },
       null,
     );
     await saveSection(db, teamId, 'escalation', { rules: [], guidance: [{ id: 'e1', text: 'A refund is over $50', enabled: true }] }, null);

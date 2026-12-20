@@ -3,10 +3,10 @@ import type { Db } from '../src/db.js';
 import { listReleases, publishTrain, rollbackTo } from '../src/train/releases.js';
 import { getSection, saveSection, unpublishedSections } from '../src/train/sections.js';
 import type { GuidanceItem } from '../src/train/types.js';
-import { createTestTeam, freshDb } from './helpers.js';
+import { POLICY_DEFAULTS, createTestTeam, freshDb } from './helpers.js';
 
 const BASICS = { name: 'Pip', tone: 'warm', length: 'short' } as const;
-const GUIDELINE: GuidanceItem = { id: 'g1', category: 'other', title: 'Say sorry once', text: 'Apologize at most once per chat.', enabled: true };
+const GUIDELINE: GuidanceItem = { id: 'g1', category: 'other', title: 'Say sorry once', text: 'Apologize at most once per chat.', enabled: true, ...POLICY_DEFAULTS };
 
 let db: Db;
 let teamId: number;

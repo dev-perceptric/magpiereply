@@ -1,3 +1,4 @@
+import type { GuidanceItem } from '../src/train/types.js';
 import { createHmac, randomBytes } from 'node:crypto';
 import { createDb, migrate, type Db } from '../src/db.js';
 import { encrypt, hashHookId, newHookId } from '../src/crypto.js';
@@ -79,3 +80,9 @@ export const internalCall = (method: string, body?: unknown) => ({
   headers: { authorization: `Bearer ${INTERNAL_KEY}`, 'content-type': 'application/json' },
   body: body === undefined ? undefined : JSON.stringify(body),
 });
+
+// The Policy fields a guidance item written before Policies has no value for.
+export const POLICY_DEFAULTS: Pick<
+  GuidanceItem,
+  'when' | 'weight' | 'priority' | 'labels' | 'links' | 'observation_ids' | 'saved_reply_ids'
+> = { when: '', weight: 'medium', priority: 0, labels: [], links: [], observation_ids: [], saved_reply_ids: [] };

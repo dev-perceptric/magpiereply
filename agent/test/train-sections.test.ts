@@ -10,7 +10,7 @@ import {
   unpublishedSections,
 } from '../src/train/sections.js';
 import type { GuidanceItem, Procedure } from '../src/train/types.js';
-import { createTestTeam, freshDb } from './helpers.js';
+import { POLICY_DEFAULTS, createTestTeam, freshDb } from './helpers.js';
 
 let db: Db;
 let team: { teamId: number };
@@ -20,6 +20,7 @@ const GUIDELINE: GuidanceItem = {
   category: 'communication_style',
   title: 'Say sorry once',
   text: 'Apologize at most once per chat.',
+  ...POLICY_DEFAULTS,
   enabled: true,
 };
 const PROCEDURE: Procedure = {

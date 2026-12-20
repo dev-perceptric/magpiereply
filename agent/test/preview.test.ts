@@ -6,7 +6,7 @@ import { saveSection } from '../src/train/sections.js';
 import type { AppClient } from '../src/chatwoot.js';
 import { runPreview, reservePreview, type PreviewInput } from '../src/preview.js';
 import type { ConversationAttribute } from '../src/train/types.js';
-import { freshDb, internalApp, internalCall } from './helpers.js';
+import { POLICY_DEFAULTS, freshDb, internalApp, internalCall } from './helpers.js';
 
 let db: Db;
 const ACCOUNT_ID = 4;
@@ -68,7 +68,7 @@ beforeEach(async () => {
   await db.query('truncate agent.teams restart identity cascade');
   await internalApp(db).request(`/internal/accounts/${ACCOUNT_ID}/connect`, internalCall('POST', { name: 'Acme', bot_id: BOT_ID, bot_token: 't', bot_secret: 's' }));
   await saveSection(db, 1, 'basics', { name: 'Pip', tone: 'formal', length: 'standard' }, null);
-  await saveSection(db, 1, 'guidance', { items: [{ id: 'g1', category: 'other', title: 'Text', text: 'Draft text.', enabled: true }] }, null);
+  await saveSection(db, 1, 'guidance', { items: [{ id: 'g1', category: 'other', title: 'Text', text: 'Draft text.', enabled: true, ...POLICY_DEFAULTS }] }, null);
 });
 
 afterAll(async () => {

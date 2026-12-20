@@ -7,7 +7,7 @@ import { handleTurn } from '../src/jobs/turn.js';
 import { latestDraft } from '../src/repo.js';
 import { saveSection } from '../src/train/sections.js';
 import { publishTrain } from '../src/train/releases.js';
-import { ENCRYPTION_KEY, freshDb } from './helpers.js';
+import { POLICY_DEFAULTS, ENCRYPTION_KEY, freshDb } from './helpers.js';
 
 let db: Db;
 const KEY = 'internal-key-that-is-at-least-32-chars';
@@ -151,7 +151,7 @@ describe('a mode for each channel', () => {
   it('worker sends live Train settings', async () => {
     await setInboxMode('draft');
     const team = await teamId();
-    const guidance = (text: string) => ({ items: [{ id: 'g1', category: 'other' as const, title: 'Text', text, enabled: true }] });
+    const guidance = (text: string) => ({ items: [{ id: 'g1', category: 'other' as const, title: 'Text', text, enabled: true, ...POLICY_DEFAULTS }] });
     await saveSection(db, team, 'basics', { name: 'Pip', tone: 'warm', length: 'standard' }, null);
     const first = await saveSection(db, team, 'guidance', guidance('Published text.'), null);
     await publishTrain(db, team, { note: '', by: null });

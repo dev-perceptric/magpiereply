@@ -7,6 +7,9 @@ export const SECTIONS = [
   'attributes',
   'escalation',
   'procedures',
+  'observations',
+  'saved_replies',
+  'glossary',
 ] as const;
 export type SectionName = (typeof SECTIONS)[number];
 export type TrainState = 'draft' | 'live';
@@ -22,11 +25,40 @@ export type GuidanceCategory =
   | 'content_sources'
   | 'spam'
   | 'other';
+export type GuidanceWeight = 'low' | 'medium' | 'high';
+export type PolicyLinkKind = 'needs' | 'overrides' | 'never_with' | 'also_apply';
+export type PolicyLink = { kind: PolicyLinkKind; target: string };
 export type GuidanceItem = {
   id: string;
   category: GuidanceCategory;
   title: string;
   text: string;
+  enabled: boolean;
+  when: string;
+  weight: GuidanceWeight;
+  priority: number;
+  labels: string[];
+  links: PolicyLink[];
+  observation_ids: string[];
+  saved_reply_ids: string[];
+};
+export type Observation = {
+  id: string;
+  title: string;
+  condition: string;
+  enabled: boolean;
+};
+export type SavedReply = {
+  id: string;
+  text: string;
+  observation_ids: string[];
+  enabled: boolean;
+};
+export type GlossaryItem = {
+  id: string;
+  term: string;
+  meaning: string;
+  synonyms: string[];
   enabled: boolean;
 };
 // enabled: built-in keys, or `custom:<attribute_key>`; labels: display names for the custom keys, filled by Rails.
@@ -106,6 +138,9 @@ export type SectionValues = {
   attributes: { items: ConversationAttribute[] };
   escalation: { rules: EscalationRule[]; guidance: EscalationGuideline[] };
   procedures: { items: Procedure[] };
+  observations: { items: Observation[] };
+  saved_replies: { items: SavedReply[] };
+  glossary: { items: GlossaryItem[] };
 };
 
 export const DEFAULTS: SectionValues = {
@@ -118,4 +153,7 @@ export const DEFAULTS: SectionValues = {
   attributes: { items: [] },
   escalation: { rules: [], guidance: [] },
   procedures: { items: [] },
+  observations: { items: [] },
+  saved_replies: { items: [] },
+  glossary: { items: [] },
 };

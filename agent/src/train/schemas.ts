@@ -27,6 +27,21 @@ export const MAX_PROCEDURE_WHEN = 300;
 export const MAX_STEPS = 30;
 export const MAX_BRANCH_STEPS = 10;
 export const MAX_STEP_TEXT = 500;
+export const MAX_WHEN = 300;
+export const MAX_POLICY_LABELS = 5;
+export const MAX_LINKS = 5;
+export const MAX_REFS = 5;
+export const MAX_PRIORITY = 10;
+export const MAX_OBSERVATIONS = 40;
+export const MAX_OBSERVATION_TITLE = 80;
+export const MAX_CONDITION = 300;
+export const MAX_SAVED_REPLIES = 50;
+export const MAX_SAVED_REPLY = 1000;
+export const MAX_TERMS = 100;
+export const MAX_TERM = 60;
+export const MAX_MEANING = 300;
+export const MAX_SYNONYMS = 10;
+export const POLICY_LABEL = /^[a-z0-9][a-z0-9_-]{0,29}$/;
 const MAX_INBOXES = 500;
 const ID = /^[A-Za-z0-9_-]{1,40}$/;
 const FIELD = /^(?:channel|(?:attribute|customer):[\p{L}\p{N}_:.-]{1,80})$/u;
@@ -82,7 +97,64 @@ const guidanceItem = z.object({
     `A guideline can be ${MAX_GUIDELINE_TEXT.toLocaleString('en-US')} characters at most.`
   ),
   enabled: z.boolean(),
+  when: text(
+    MAX_WHEN,
+    `"When" can be ${MAX_WHEN} characters at most.`
+  ).default(''),
+  weight: z.enum(['low', 'medium', 'high']).default('medium'),
+  priority: z
+    .number()
+    .int()
+    .min(0, `Priority runs from 0 to ${MAX_PRIORITY}.`)
+    .max(MAX_PRIORITY, `Priority runs from 0 to ${MAX_PRIORITY}.`)
+    .default(0),
+  labels: z
+    .array(
+      z
+        .string()
+        .regex(
+          POLICY_LABEL,
+          'A label uses lowercase letters, numbers, dashes and underscores (30 characters at most).'
+        )
+    )
+    .max(MAX_POLICY_LABELS, `A policy can have ${MAX_POLICY_LABELS} labels at most.`)
+    .default([]),
+  links: z
+    .array(
+      z.object({
+        kind: z.enum(['needs', 'overrides', 'never_with', 'also_apply']),
+        target: id,
+      })
+    )
+    .max(MAX_LINKS, `A policy can have ${MAX_LINKS} links at most.`)
+    .default([]),
+  observation_ids: z
+    .array(id)
+    .max(MAX_REFS, `A policy can use ${MAX_REFS} observations at most.`)
+    .default([]),
+  saved_reply_ids: z
+    .array(id)
+    .max(MAX_REFS, `A policy can use ${MAX_REFS} saved replies at most.`)
+    .default([]),
 });
+
+// True when following links of one kind from any policy leads back to where it started.
+function hasLoop(items: { id: string; links: { kind: string; target: string }[] }[], kind: string) {
+  const next = new Map(
+    items.map(item => [item.id, item.links.filter(l => l.kind === kind).map(l => l.target)])
+  );
+  const state = new Map<string, 1 | 2>(); // 1 = on the current path, 2 = done
+  const visit = (node: string): boolean => {
+    if (state.get(node) === 2) return false;
+    if (state.get(node) === 1) return true;
+    state.set(node, 1);
+    for (const target of next.get(node) ?? []) if (visit(target)) return true;
+    state.set(node, 2);
+    return false;
+  };
+  return [...next.keys()].some(visit);
+}
+
 const guidance = z
   .object({
     items: z
@@ -101,6 +173,31 @@ const guidance = z
       ctx.addIssue({
         code: 'custom',
         message: `Guidance can hold ${MAX_GUIDANCE_TOTAL.toLocaleString('en-US')} characters in all.`,
+      });
+    }
+    const ids = new Set(value.items.map(item => item.id));
+    for (const item of value.items) {
+      for (const link of item.links) {
+        if (link.target === item.id) {
+          ctx.addIssue({ code: 'custom', message: "A policy can't link to itself." });
+        } else if (!ids.has(link.target)) {
+          ctx.addIssue({
+            code: 'custom',
+            message: "A link points to a policy that isn't on this page.",
+          });
+        }
+      }
+    }
+    if (hasLoop(value.items, 'needs')) {
+      ctx.addIssue({
+        code: 'custom',
+        message: '"Only when" links go in a circle, so none of those policies could apply.',
+      });
+    }
+    if (hasLoop(value.items, 'overrides')) {
+      ctx.addIssue({
+        code: 'custom',
+        message: '"Takes priority over" links go in a circle.',
       });
     }
   });
@@ -332,6 +429,74 @@ const procedures = z
     uniqueBy(value.items, item => item.id, 'Two procedures share an id.', ctx)
   );
 
+const observation = z.object({
+  id,
+  title: required(
+    MAX_OBSERVATION_TITLE,
+    `An observation title can be ${MAX_OBSERVATION_TITLE} characters at most.`
+  ),
+  condition: required(
+    MAX_CONDITION,
+    `An observation condition can be ${MAX_CONDITION} characters at most.`
+  ),
+  enabled: z.boolean(),
+});
+const observations = z
+  .object({
+    items: z
+      .array(observation)
+      .max(MAX_OBSERVATIONS, `Magpie can hold ${MAX_OBSERVATIONS} observations at most.`),
+  })
+  .superRefine((value, ctx) =>
+    uniqueBy(value.items, item => item.id, 'Two observations share an id.', ctx)
+  );
+
+const savedReply = z.object({
+  id,
+  text: required(
+    MAX_SAVED_REPLY,
+    `A saved reply can be ${MAX_SAVED_REPLY.toLocaleString('en-US')} characters at most.`
+  ).refine(
+    value => !value.includes('{{') && !value.includes('{%'),
+    "A saved reply can't use {{ or {%."
+  ),
+  observation_ids: z
+    .array(id)
+    .max(MAX_REFS, `A saved reply can use ${MAX_REFS} observations at most.`),
+  enabled: z.boolean(),
+});
+const savedReplies = z
+  .object({
+    items: z
+      .array(savedReply)
+      .max(MAX_SAVED_REPLIES, `Magpie can hold ${MAX_SAVED_REPLIES} saved replies at most.`),
+  })
+  .superRefine((value, ctx) =>
+    uniqueBy(value.items, item => item.id, 'Two saved replies share an id.', ctx)
+  );
+
+const glossaryItem = z.object({
+  id,
+  term: required(MAX_TERM, `A term can be ${MAX_TERM} characters at most.`),
+  meaning: required(
+    MAX_MEANING,
+    `A meaning can be ${MAX_MEANING} characters at most.`
+  ),
+  synonyms: z
+    .array(required(MAX_TERM, `A synonym can be ${MAX_TERM} characters at most.`))
+    .max(MAX_SYNONYMS, `A term can have ${MAX_SYNONYMS} synonyms at most.`),
+  enabled: z.boolean(),
+});
+const glossary = z
+  .object({
+    items: z
+      .array(glossaryItem)
+      .max(MAX_TERMS, `The glossary can hold ${MAX_TERMS} terms at most.`),
+  })
+  .superRefine((value, ctx) =>
+    uniqueBy(value.items, item => item.id, 'Two glossary terms share an id.', ctx)
+  );
+
 export const SCHEMAS = {
   basics,
   guidance,
@@ -339,6 +504,9 @@ export const SCHEMAS = {
   attributes,
   escalation,
   procedures,
+  observations,
+  saved_replies: savedReplies,
+  glossary,
 } as const;
 
 export function parseSection<S extends SectionName>(

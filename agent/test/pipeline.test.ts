@@ -6,7 +6,7 @@ import { prepareTurn } from '../src/train/pipeline.js';
 import { saveSection } from '../src/train/sections.js';
 import { publishTrain } from '../src/train/releases.js';
 import type { ConversationAttribute, GuidanceItem, SectionName, SectionValues } from '../src/train/types.js';
-import { createTestTeam, freshDb } from './helpers.js';
+import { POLICY_DEFAULTS, createTestTeam, freshDb } from './helpers.js';
 
 let db: Db;
 let teamId: number;
@@ -22,7 +22,7 @@ const URGENCY: ConversationAttribute = {
   ],
   enabled: true,
 };
-const GUIDELINE: GuidanceItem = { id: 'g1', category: 'spam', title: 'Crypto', text: 'Crypto offers are spam.', enabled: true };
+const GUIDELINE: GuidanceItem = { id: 'g1', category: 'spam', title: 'Crypto', text: 'Crypto offers are spam.', enabled: true, ...POLICY_DEFAULTS };
 const CONVERSATION: AppConversation = { id: 55, meta: { sender: { id: 9, name: 'Maya' } } };
 const HISTORY = [{ role: 'customer' as const, content: 'My site is down!' }];
 
