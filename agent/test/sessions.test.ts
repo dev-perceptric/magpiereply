@@ -121,6 +121,39 @@ describe('sessions', () => {
     expect((await get('', 99)).status).toBe(404);
   });
 
+  it('reaches every conversation that matches a word, across pages', async () => {
+    // 130 conversations, 4 matching turns each (520 turns), more than the old 500 cap.
+    for (let i = 1; i <= 130; i += 1) {
+      for (let j = 0; j < 4; j += 1) await save(i, { conversationId: i, customerMessage: 'my zebra is late' });
+    }
+    await save(1, { conversationId: 999, customerMessage: 'unrelated' });
+    const seen: number[] = [];
+    let before = '';
+    for (let page = 0; page < 5; page += 1) {
+      const body = (await (await get(`?q=zebra${before}`)).json()) as any;
+      seen.push(...body.sessions.map((s: any) => s.conversation_id));
+      if (!body.next_before) break;
+      before = `&before=${encodeURIComponent(body.next_before)}`;
+    }
+    expect(new Set(seen).size).toBe(130);
+    expect(seen).toHaveLength(130);
+  });
+
+  it('keeps the newest 200 turns of a long conversation and says so', async () => {
+    await db.query(
+      `insert into agent.turns (team_id, conversation_id, channel, engine, mode, outcome, customer_message)
+       select $1, 5, 'chat', 'parlant', 'auto', 'replied', 'm' || g from generate_series(1, 205) g`,
+      [teamId],
+    );
+    const body = (await (await get('/5')).json()) as any;
+    expect(body.truncated).toBe(true);
+    expect(body.turns).toHaveLength(200);
+    expect(body.turns[0].customer_message).toBe('m6');
+    expect(body.turns[199].customer_message).toBe('m205');
+    await save(1, { conversationId: 6 });
+    expect(((await (await get('/6')).json()) as any).truncated).toBeUndefined();
+  });
+
   it('refuses a 120-day range and bad values', async () => {
     const from = new Date(Date.now() - 120 * 86_400_000).toISOString();
     expect((await get(`?from=${encodeURIComponent(from)}`)).status).toBe(400);

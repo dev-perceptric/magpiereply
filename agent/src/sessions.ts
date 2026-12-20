@@ -15,7 +15,6 @@ const MAX_TURNS = 200;
 const DEFAULT_DAYS = 30;
 const MAX_RANGE_DAYS = 90;
 const DAY_MS = 86_400_000;
-const SEARCH_LIMIT = 500;
 
 const AccountId = z.coerce.number().int().positive();
 const ConversationId = z.coerce.number().int().positive();
@@ -81,15 +80,13 @@ export function sessionRoutes(deps: InternalDeps): Hono {
       params.push(value);
       return `$${params.length}`;
     };
-    const where = ['t.team_id = $1', 't.created_at >= $2', 't.created_at <= $3'];
     const having: string[] = [];
 
     if (q.q !== undefined) {
       const like = add(`%${escapeLike(q.q)}%`);
-      const hit = `select m.conversation_id from agent.turns m where m.team_id = $1 and m.created_at >= $2 and m.created_at <= $3 and (m.customer_message ilike ${like} or m.reply ilike ${like}) limit ${SEARCH_LIMIT}`;
       // A conversation id typed as digits: "4521" matches, "45a21" and 16 digits do not.
       const exact = /^\d{1,15}$/.test(q.q) ? `t.conversation_id = ${add(q.q)}::bigint or ` : '';
-      where.push(`(${exact}t.conversation_id in (${hit}))`);
+      having.push(`(${exact}bool_or(t.customer_message ilike ${like} or t.reply ilike ${like}))`);
     }
     if (q.channel) having.push(`bool_or(t.channel = ${add(q.channel)})`);
     if (q.label) having.push(`bool_or(${add(q.label)} = any(t.labels))`);
@@ -99,6 +96,8 @@ export function sessionRoutes(deps: InternalDeps): Hono {
     const outcomeSql = `case when coalesce(c.handed_off, false) then 'handed_off' when coalesce(${solvedSql('c.')}, false) then 'solved' else 'open' end`;
     if (q.outcome) having.push(`${outcomeSql} = ${add(q.outcome)}`);
 
+    const inRange = 'x.team_id = $1 and x.created_at >= $2 and x.created_at <= $3';
+    // The grouped part reads only narrow columns; the wide ones (reply, labels) are looked up for the page's rows alone.
     const result = await deps.db.query<{
       conversation_id: string;
       channel: string;
@@ -112,24 +111,35 @@ export function sessionRoutes(deps: InternalDeps): Hono {
       outcome: Session['outcome'];
       last_reply: string | null;
     }>(
-      `select t.conversation_id,
-              (array_agg(t.channel order by t.id desc))[1] as channel,
-              (array_agg(t.inbox_id order by t.id desc))[1] as inbox_id,
-              ${isoSql('min(t.created_at)')} as first_at,
-              ${isoSql('max(t.created_at)')} as last_at,
-              count(*)::int as turns,
-              coalesce(sum(t.cost_usd), 0) as cost_usd,
-              (select array_agg(distinct l order by l) from agent.turns x, unnest(x.labels) as l where x.team_id = t.team_id and x.conversation_id = t.conversation_id and x.created_at >= $2 and x.created_at <= $3) as labels,
-              (bool_or(t.handoff) or coalesce(c.handed_off, false)) as handoff,
-              ${outcomeSql} as outcome,
-              (array_agg(t.reply order by t.id desc) filter (where t.reply is not null))[1] as last_reply
-       from agent.turns t
-       left join agent.conversations c on c.team_id = t.team_id and c.conversation_id = t.conversation_id
-       where ${where.join(' and ')}
-       group by t.team_id, t.conversation_id, c.team_id, c.conversation_id
-       ${having.length ? `having ${having.join(' and ')}` : ''}
-       order by max(t.created_at) desc, t.conversation_id desc
-       limit ${PAGE + 1}`,
+      `with page as (
+         select t.conversation_id, min(t.created_at) as first_at, max(t.created_at) as last_at, count(*)::int as turns,
+                coalesce(sum(t.cost_usd), 0) as cost_usd,
+                (bool_or(t.handoff) or coalesce(c.handed_off, false)) as handoff,
+                ${outcomeSql} as outcome
+         from agent.turns t
+         left join agent.conversations c on c.team_id = t.team_id and c.conversation_id = t.conversation_id
+         where t.team_id = $1 and t.created_at >= $2 and t.created_at <= $3
+         group by t.team_id, t.conversation_id, c.team_id, c.conversation_id
+         ${having.length ? `having ${having.join(' and ')}` : ''}
+         order by max(t.created_at) desc, t.conversation_id desc
+         limit ${PAGE + 1}
+       )
+       select p.conversation_id, latest.channel, latest.inbox_id, ${isoSql('p.first_at')} as first_at, ${isoSql('p.last_at')} as last_at,
+              p.turns, p.cost_usd, labels.labels, p.handoff, p.outcome, reply.last_reply
+       from page p
+       left join lateral (
+         select x.channel, x.inbox_id from agent.turns x
+         where ${inRange} and x.conversation_id = p.conversation_id order by x.id desc limit 1
+       ) latest on true
+       left join lateral (
+         select x.reply as last_reply from agent.turns x
+         where ${inRange} and x.conversation_id = p.conversation_id and x.reply is not null order by x.id desc limit 1
+       ) reply on true
+       left join lateral (
+         select array_agg(distinct l order by l) as labels from agent.turns x, unnest(x.labels) as l
+         where ${inRange} and x.conversation_id = p.conversation_id
+       ) labels on true
+       order by p.last_at desc, p.conversation_id desc`,
       params,
     );
 
@@ -166,13 +176,15 @@ export function sessionRoutes(deps: InternalDeps): Hono {
               labels, cost_usd, tokens_in, tokens_out, seconds, reply, customer_message, matched, tools, sources, "check", usage
        from agent.turns
        where team_id = $1 and conversation_id = $2
-       order by id limit ${MAX_TURNS}`,
+       order by id desc limit ${MAX_TURNS + 1}`,
       [teamId, conversationId.data],
     );
     if (result.rows.length === 0) return c.json({ error: 'not found' }, HTTP_NOT_FOUND);
+    const truncated = result.rows.length > MAX_TURNS;
     return c.json({
       conversation_id: conversationId.data,
-      turns: result.rows.map(row => ({
+      ...(truncated ? { truncated: true } : {}),
+      turns: result.rows.slice(0, MAX_TURNS).reverse().map(row => ({
         ...row,
         id: Number(row.id),
         run_id: row.run_id === null ? null : Number(row.run_id),
