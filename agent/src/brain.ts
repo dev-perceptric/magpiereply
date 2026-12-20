@@ -51,6 +51,8 @@ export interface BrainTurnResult {
   masked_messages?: number;
   // The address Magpie offered to send a verification code to; the agent sends it with the reply.
   verification_email?: string | null;
+  // Labels Magpie applied (policy labels, plus needs-human on a hand-off); the agent copies them onto the conversation.
+  labels?: string[];
   // In a preview, a tool that would have changed something says so, with what it would have done.
   tools: Array<{ name: string; arguments: Record<string, unknown>; preview?: boolean; would?: Record<string, unknown> }>;
   proposals: BrainProposal[];

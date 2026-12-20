@@ -11,9 +11,9 @@ import type { ConversationAttribute, EscalationRule, RuleAction } from '../src/t
 
 let db: Db;
 
-function fakeApp(options: { messages?: AppMessage[]; teams?: Array<{ id: number; name: string }>; failNote?: boolean; failOpen?: { times: number }; conversation?: AppConversation; getContact?: AppClient['getContact'] } = {}) {
+function fakeApp(options: { messages?: AppMessage[]; teams?: Array<{ id: number; name: string }>; failNote?: boolean; failOpen?: { times: number }; labels?: string[]; failLabels?: boolean; conversation?: AppConversation; getContact?: AppClient['getContact'] } = {}) {
   const calls = { tokens: [] as string[], notes: [] as Array<{ accountId: number; conversationId: number; content: string }>, opened: [] as number[],
-    assigned: [] as Array<{ conversationId: number; teamId: number }>, priorities: [] as string[] };
+    assigned: [] as Array<{ conversationId: number; teamId: number }>, priorities: [] as string[], labelWrites: [] as string[][] };
   const appClientFor = (token: string): AppClient => {
     calls.tokens.push(token);
     return {
@@ -45,6 +45,11 @@ function fakeApp(options: { messages?: AppMessage[]; teams?: Array<{ id: number;
       },
       sendVerificationEmail: async () => undefined,
       setConversationAttributes: async () => undefined,
+      listConversationLabels: async () => options.labels ?? [],
+      setConversationLabels: async (_accountId, _conversationId, labels) => {
+        if (options.failLabels) throw new Error('labels unavailable');
+        calls.labelWrites.push(labels);
+      },
       getContact: options.getContact ?? (async () => ({ id: 9 })),
       listPortals: async () => [],
       listPublishedArticles: async () => [],
@@ -726,5 +731,51 @@ describe('handleTurn records uses', () => {
     const chat = fakeBrain();
     await handleTurn({ db, encryptionKey: ENCRYPTION_KEY, appClientFor: fakeApp().appClientFor, brain: chat.brain }, { id: 'u4', data: { teamId, conversationId: 55 } });
     expect(chat.requests[0]!.channel).toBe('chat');
+  });
+});
+
+describe('handleTurn copies labels', () => {
+  async function run(brainResult: Partial<BrainTurnResult>, options: Parameters<typeof fakeApp>[0] = {}) {
+    const { teamId } = await createTestTeam(db);
+    const { appClientFor, calls } = fakeApp(options);
+    const { brain } = fakeBrain(brainResult);
+    await handleTurn({ db, encryptionKey: ENCRYPTION_KEY, appClientFor, brain }, { id: 'l1', data: { teamId, conversationId: 55 } });
+    return calls;
+  }
+
+  it("adds the brain's labels", async () => {
+    const calls = await run({ labels: ['refund'] });
+    expect(calls.labelWrites).toEqual([['refund']]);
+    const step = (await db.query("select output from agent.run_steps where name = 'labels'")).rows[0];
+    expect(step.output).toEqual({ added: ['refund'] });
+  });
+
+  it('keeps labels a teammate added', async () => {
+    const calls = await run({ labels: ['refund'] }, { labels: ['vip'] });
+    expect(calls.labelWrites).toEqual([['refund', 'vip']]);
+  });
+
+  it('skips the write when nothing is new', async () => {
+    const calls = await run({ labels: ['refund'] }, { labels: ['refund'] });
+    expect(calls.labelWrites).toEqual([]);
+  });
+
+  it('labels a rule hand-off', async () => {
+    const { teamId } = await createTestTeam(db);
+    await publishRules(teamId, [urgentRule({ kind: 'hand_off', team_id: null, priority: null })]);
+    const { appClientFor, calls } = fakeApp({ labels: ['vip'] });
+    const { brain } = urgentBrain();
+    await handleTurn({ db, encryptionKey: ENCRYPTION_KEY, appClientFor, brain }, { id: 'l2', data: { teamId, conversationId: 55 } });
+    expect(calls.labelWrites).toEqual([['needs-human', 'vip']]);
+  });
+
+  it('a label failure never fails the turn', async () => {
+    const { teamId } = await createTestTeam(db);
+    const { appClientFor } = fakeApp({ failLabels: true });
+    const { brain } = fakeBrain({ labels: ['refund'] });
+    await handleTurn({ db, encryptionKey: ENCRYPTION_KEY, appClientFor, brain }, { id: 'l3', data: { teamId, conversationId: 55 } });
+    expect((await latestDraft(db, teamId, 55))?.reply).toContain('two charges');
+    const step = (await db.query("select output from agent.run_steps where name = 'labels'")).rows[0];
+    expect(step.output).toEqual({ error: 'labels unavailable' });
   });
 });

@@ -27,7 +27,7 @@ import type { TurnJob } from '../queue.js';
 import { addRunCost, countAutoReply, getFlag, MAX_AUTO_REPLIES, monthSpend } from '../trust.js';
 import { connectionsForTurn, type AppsDeps } from '../apps.js';
 import { recordUses, type UseKind } from '../uses.js';
-import { TOOL_NAMES, type ToolName } from '../train/types.js';
+import { NEEDS_HUMAN, TOOL_NAMES, type ToolName } from '../train/types.js';
 import { checkCode, MAX_CODES_PER_CONVERSATION, sendCode, verificationState } from '../verify.js';
 
 const HISTORY_LIMIT = 20;
@@ -229,6 +229,7 @@ async function answerWithBrain(
 
   const named = result.handoff ? prepared.teams.find(candidate => candidate.name === result.handoff!.team) : undefined;
   if (auto && named) await assignNamedTeam(deps, app, { ...ids, conversationId }, named);
+  await applyLabels(deps, app, { ...ids, conversationId }, result.labels ?? []);
 
   // Save first, so a retry never sends these messages to the brain twice.
   const draftId = await saveDraft(deps.db, {
@@ -287,6 +288,7 @@ async function actOnRule(
     const target = action.team_id === null ? undefined : teams.find(candidate => candidate.id === action.team_id);
     if (target) await app.assignTeam(ids.accountId, ids.conversationId, target.id);
     if (action.priority) await app.setPriority(ids.accountId, ids.conversationId, action.priority);
+    await applyLabels(deps, app, ids, [NEEDS_HUMAN]);
     if (target) note = `Magpie handed this to ${target.name}: ${matched}.`;
     else if (action.team_id === null) note = `Magpie handed this over: ${matched}.`;
     else note = `Magpie handed this over: ${matched}. The team in this rule no longer exists, so no team was assigned.`;
@@ -320,6 +322,28 @@ async function assignNamedTeam(
     output: { team: target.name, ...(error ? { error } : {}) },
     durationMs: Date.now() - start,
   });
+}
+
+// Adds Magpie's labels to the conversation's own, never removing one a teammate set. A failure is recorded; the
+// turn goes on.
+export async function applyLabels(
+  deps: TurnDeps,
+  app: AppClient,
+  ids: { accountId: number; runId: number; conversationId: number },
+  labels: string[],
+): Promise<void> {
+  if (labels.length === 0) return;
+  const start = Date.now();
+  let output: Record<string, unknown>;
+  try {
+    const current = await app.listConversationLabels(ids.accountId, ids.conversationId);
+    const added = [...new Set(labels)].filter(label => !current.includes(label)).sort();
+    if (added.length > 0) await app.setConversationLabels(ids.accountId, ids.conversationId, [...new Set([...current, ...added])].sort());
+    output = { added };
+  } catch (failure) {
+    output = { error: (failure as Error).message };
+  }
+  await recordStep(deps.db, { runId: ids.runId, name: 'labels', output, durationMs: Date.now() - start });
 }
 
 // Saves what Magpie detected and writes it to the conversation's custom attributes in the app. A failure writing

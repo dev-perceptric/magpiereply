@@ -76,6 +76,10 @@ export interface AppClient {
   setConversationAttributes(accountId: number, conversationId: number, attributes: Record<string, unknown>): Promise<void>;
   // A reply the customer sees. Only ever called when a teammate clicks Send in the side panel.
   sendReply(accountId: number, conversationId: number, content: string): Promise<void>;
+  // The conversation's labels.
+  listConversationLabels(accountId: number, conversationId: number): Promise<string[]>;
+  // Replaces the conversation's whole label list, so pass the merged one.
+  setConversationLabels(accountId: number, conversationId: number, labels: string[]): Promise<void>;
   getContact(accountId: number, contactId: number): Promise<AppContact>;
   listTeams(accountId: number): Promise<Array<{ id: number; name: string }>>;
   // Assigns the conversation to a team.
@@ -153,6 +157,13 @@ export function createAppClient(baseUrl: string, botToken: string): AppClient {
       await request(baseUrl, botToken, 'POST', `/api/v1/accounts/${accountId}/conversations/${conversationId}/custom_attributes`, {
         custom_attributes: attributes,
       });
+    },
+    async listConversationLabels(accountId, conversationId) {
+      const data = await request<{ payload: string[] }>(baseUrl, botToken, 'GET', `/api/v1/accounts/${accountId}/conversations/${conversationId}/labels`);
+      return data.payload;
+    },
+    async setConversationLabels(accountId, conversationId, labels) {
+      await request(baseUrl, botToken, 'POST', `/api/v1/accounts/${accountId}/conversations/${conversationId}/labels`, { labels });
     },
     async sendReply(accountId, conversationId, content) {
       await request(baseUrl, botToken, 'POST', `/api/v1/accounts/${accountId}/conversations/${conversationId}/messages`, {

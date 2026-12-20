@@ -29,6 +29,8 @@ function setup(conversation: AppConversation) {
     sendReply: async () => undefined,
     sendVerificationEmail: async () => undefined,
     setConversationAttributes: async () => undefined,
+    listConversationLabels: async () => [],
+    setConversationLabels: async () => undefined,
     getContact: async () => ({ id: 5 }),
     listPortals: async () => [],
     listPublishedArticles: async () => [],

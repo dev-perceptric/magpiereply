@@ -57,6 +57,8 @@ describe('replay tests', () => {
       },
       sendVerificationEmail: async () => undefined,
       setConversationAttributes: async () => undefined,
+      listConversationLabels: async () => [],
+      setConversationLabels: async () => undefined,
       getContact: async () => ({ id: 9 }),
       listPortals: async () => [],
       listPublishedArticles: async () => [],
