@@ -17,7 +17,7 @@ import {
   upsertTeam,
 } from './repo.js';
 import { evalCases, listEvalRuns, startReplay } from './jobs/replay.js';
-import { autoGate, getFlag, listRuns, monthSpend, runSteps, setMonthlyCap, summaryFor } from './trust.js';
+import { autoGate, getFlag, listRuns, monthSpend, runSteps, setCaps, setMonthlyCap, summaryFor } from './trust.js';
 import { accessFor, AppError, connectionsForTurn, IMPORT_PROVIDER, importAppName, disconnect, isProvider, listConnections, startConnect, type AppsDeps } from './apps.js';
 import { BAD_SHOP_MESSAGE, startShopifyConnect } from './shopify-auth.js';
 import type { BrainClient } from './brain.js';
@@ -29,6 +29,7 @@ import { listPortals, snippetBodies } from './content.js';
 import { contentRoutes, portalJson, questionRoutes, sourceJson, trainRoutes } from './train/routes.js';
 import { overviewFor } from './overview.js';
 import { sessionRoutes } from './sessions.js';
+import { spendRoutes } from './spend.js';
 import { deploySummaryFor, setupFor } from './setup.js';
 import { isUseKind, itemStats, STATS_DAYS } from './uses.js';
 import { PREVIEW_LIMIT_MESSAGE, PreviewUnavailable, reservePreview, runPreview } from './preview.js';
@@ -166,6 +167,7 @@ async function accountJson(db: Db, state: { teamId: number; mode: string; inboxI
 }
 
 const CapBody = z.object({ monthly_cap_usd: z.number().min(0).max(100_000) });
+const CapsBody = CapBody.extend({ conversation_cap_usd: z.number().min(0.01).max(1000).nullable() });
 
 function sameKey(given: string, expected: string): boolean {
   const a = Buffer.from(given);
@@ -388,6 +390,16 @@ export function createInternalRoutes(deps: InternalDeps): Hono {
     return c.json({ monthly_cap_usd: body.data.monthly_cap_usd });
   });
 
+  internal.put('/accounts/:accountId/caps', async c => {
+    const accountId = AccountId.safeParse(c.req.param('accountId'));
+    const body = CapsBody.safeParse(await c.req.json().catch(() => null));
+    if (!accountId.success || !body.success) return c.json({ error: 'invalid request' }, 422);
+    const state = await getAccountState(deps.db, accountId.data);
+    if (!state) return c.json({ error: 'not connected' }, 409);
+    await setCaps(deps.db, state.teamId, { monthlyCapUsd: body.data.monthly_cap_usd, conversationCapUsd: body.data.conversation_cap_usd });
+    return c.json({ monthly_cap_usd: body.data.monthly_cap_usd, conversation_cap_usd: body.data.conversation_cap_usd });
+  });
+
   internal.get('/accounts/:accountId/runs', async c => {
     const accountId = AccountId.safeParse(c.req.param('accountId'));
     const before = c.req.query('before');
@@ -571,6 +583,7 @@ export function createInternalRoutes(deps: InternalDeps): Hono {
 
   internal.route('/accounts/:accountId/train', trainRoutes(deps));
   internal.route('/accounts/:accountId/sessions', sessionRoutes(deps));
+  internal.route('/accounts/:accountId/spend', spendRoutes(deps));
   internal.route('/accounts/:accountId', contentRoutes(deps));
   internal.route('/accounts/:accountId', questionRoutes(deps));
 

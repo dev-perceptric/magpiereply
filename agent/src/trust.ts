@@ -44,6 +44,18 @@ export async function setMonthlyCap(db: Db, teamId: number, capUsd: number): Pro
   await db.query('update agent.teams set monthly_cap_usd = $2, updated_at = now() where id = $1', [teamId, capUsd]);
 }
 
+export async function setCaps(
+  db: Db,
+  teamId: number,
+  caps: { monthlyCapUsd: number; conversationCapUsd: number | null },
+): Promise<void> {
+  await db.query('update agent.teams set monthly_cap_usd = $2, conversation_cap_usd = $3, updated_at = now() where id = $1', [
+    teamId,
+    caps.monthlyCapUsd,
+    caps.conversationCapUsd,
+  ]);
+}
+
 export async function countAutoReply(db: Db, teamId: number, conversationId: number): Promise<void> {
   await db.query('update agent.conversations set auto_replies = auto_replies + 1 where team_id = $1 and conversation_id = $2', [
     teamId,
