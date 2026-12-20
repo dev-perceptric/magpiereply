@@ -33,7 +33,6 @@ import {
   type TurnJob,
 } from './queue.js';
 
-
 const config = loadConfig();
 const db = createDb(config.DATABASE_URL);
 await migrate(db);

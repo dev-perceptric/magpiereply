@@ -68,19 +68,44 @@ export interface TurnRecord {
   usage: ModelUsage[];
 }
 
-const cut = (text: string | null): string | null => (text === null ? null : text.slice(0, TEXT_LIMIT));
+// Postgres rejects NUL in text and jsonb, and lone surrogates in jsonb. Strip them from every string, keys included.
+// eslint-disable-next-line no-control-regex
+const BAD_CHARS = /\u0000|[\ud800-\udbff](?![\udc00-\udfff])|(?<![\ud800-\udbff])[\udc00-\udfff]/g;
+const clean = (text: string): string => text.replace(BAD_CHARS, '');
+
+function cleanDeep<T>(value: T): T {
+  if (typeof value === 'string') return clean(value) as T;
+  if (Array.isArray(value)) return value.map(cleanDeep) as T;
+  if (value !== null && typeof value === 'object') {
+    return Object.fromEntries(Object.entries(value).map(([key, item]) => [clean(key), cleanDeep(item)])) as T;
+  }
+  return value;
+}
+
+// Cuts at a number of characters (code points), never in the middle of a pair.
+const head = (text: string, size: number): string => Array.from(text).slice(0, Math.max(size, 0)).join('');
+const cut = (text: string | null): string | null => (text === null ? null : head(clean(text), TEXT_LIMIT));
+
+// A value over the limit as JSON becomes a cut string of that JSON, so it stays valid JSON within the limit.
+function cutJson(value: unknown): { value: unknown; truncated: boolean } {
+  const json = JSON.stringify(value ?? null);
+  if (json.length <= TOOL_RESULT_LIMIT) return { value, truncated: false };
+  let size = TOOL_RESULT_LIMIT - 2;
+  let text = JSON.stringify(head(json, size));
+  while (text.length > TOOL_RESULT_LIMIT) {
+    size -= text.length - TOOL_RESULT_LIMIT;
+    text = JSON.stringify(head(json, size));
+  }
+  return { value: JSON.parse(text), truncated: true };
+}
 
 function cutTool(tool: ToolResult): ToolResult {
-  const json = JSON.stringify(tool.result ?? null);
-  if (json.length <= TOOL_RESULT_LIMIT) return tool;
-  // A cut string, so the stored result stays valid JSON within the limit (quotes and escapes add a little).
-  let size = TOOL_RESULT_LIMIT - 2;
-  let result = JSON.stringify(json.slice(0, size));
-  while (result.length > TOOL_RESULT_LIMIT) {
-    size -= result.length - TOOL_RESULT_LIMIT;
-    result = JSON.stringify(json.slice(0, Math.max(size, 0)));
-  }
-  return { ...tool, result: JSON.parse(result), truncated: true };
+  const cleaned = cleanDeep(tool);
+  const result = cutJson(cleaned.result);
+  const args = cutJson(cleaned.arguments);
+  const out: ToolResult = { ...cleaned, arguments: args.value, result: result.value };
+  if (result.truncated || args.truncated) out.truncated = true;
+  return out;
 }
 
 // Saves one turn. It never throws: a turn that can't be recorded must not break the reply, so it logs and returns 0.
@@ -102,18 +127,18 @@ export async function recordTurn(db: Db, turn: TurnRecord): Promise<number> {
         turn.mode,
         turn.outcome,
         turn.handoff,
-        turn.labels,
+        cleanDeep(turn.labels),
         turn.costUsd,
         turn.tokensIn,
         turn.tokensOut,
         turn.seconds,
         cut(turn.reply),
         cut(turn.customerMessage),
-        JSON.stringify(turn.matched.slice(0, MATCHED_LIMIT)),
+        JSON.stringify(cleanDeep(turn.matched.slice(0, MATCHED_LIMIT))),
         JSON.stringify(turn.tools.map(cutTool)),
-        JSON.stringify(turn.sources),
-        turn.check === null ? null : JSON.stringify(turn.check),
-        JSON.stringify(turn.usage),
+        JSON.stringify(cleanDeep(turn.sources)),
+        turn.check === null ? null : JSON.stringify(cleanDeep(turn.check)),
+        JSON.stringify(cleanDeep(turn.usage)),
       ],
     );
     return Number(result.rows[0]!.id);
@@ -132,16 +157,16 @@ export async function conversationSpend(db: Db, teamId: number, conversationId: 
   return Number(result.rows[0]!.total);
 }
 
-// Deletes turns older than `days`, 5,000 at a time. Returns how many went.
-export async function purgeTurns(db: Db, days = TURN_KEEP_DAYS): Promise<number> {
+// Deletes turns older than `days`, `batch` at a time. Returns how many went. Cross-team on purpose: retention applies to everyone.
+export async function purgeTurns(db: Db, days = TURN_KEEP_DAYS, batch = PURGE_BATCH): Promise<number> {
   let total = 0;
   for (;;) {
     const result = await db.query(
       `delete from agent.turns where id in (
          select id from agent.turns where created_at < now() - make_interval(days => $1) order by id limit $2)`,
-      [days, PURGE_BATCH],
+      [days, batch],
     );
     total += result.rowCount ?? 0;
-    if ((result.rowCount ?? 0) < PURGE_BATCH) return total;
+    if ((result.rowCount ?? 0) < batch) return total;
   }
 }

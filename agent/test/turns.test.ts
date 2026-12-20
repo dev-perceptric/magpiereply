@@ -40,7 +40,8 @@ beforeEach(async () => {
 
 describe('turns', () => {
   it('saves a turn and reads it back', async () => {
-    const id = await recordTurn(db, record({ runId: null }));
+    const runId = Number((await db.query('insert into agent.runs (team_id, conversation_id) values ($1, 55) returning id', [teamId])).rows[0].id);
+    const id = await recordTurn(db, record({ runId }));
     expect(id).toBeGreaterThan(0);
     const row = (await db.query('select * from agent.turns where id = $1', [id])).rows[0];
     expect(row).toMatchObject({
@@ -60,7 +61,13 @@ describe('turns', () => {
       reply: 'Hi there',
       customer_message: 'Charged twice',
       check: { passed: true, unsupported: [] },
+      run_id: String(runId),
     });
+    expect(row.tools[0]).not.toHaveProperty('truncated');
+    await db.query('delete from agent.runs where id = $1', [runId]);
+    expect((await db.query('select run_id from agent.turns where id = $1', [id])).rows[0].run_id).toBeNull();
+    const noCheck = await recordTurn(db, record({ check: null }));
+    expect((await db.query('select "check" from agent.turns where id = $1', [noCheck])).rows[0].check).toBeNull();
     expect(row.matched[0].title).toBe('Refunds');
     expect(row.tools[0].name).toBe('orders');
     expect(row.sources[0].id).toBe('s1');
@@ -94,12 +101,43 @@ describe('turns', () => {
     expect(await conversationSpend(db, teamId, 77)).toBe(0);
   });
 
-  it('purges turns older than 180 days', async () => {
-    const old = await recordTurn(db, record({ conversationId: 1 }));
-    const recent = await recordTurn(db, record({ conversationId: 2 }));
-    await db.query("update agent.turns set created_at = now() - interval '181 days' where id = $1", [old]);
+  it('cuts long tool arguments', async () => {
+    const id = await recordTurn(db, record({ tools: [{ name: 'orders', arguments: { q: 'x'.repeat(10000) }, result: {}, refused: false }] }));
+    const tool = (await db.query('select tools from agent.turns where id = $1', [id])).rows[0].tools[0];
+    expect(tool.truncated).toBe(true);
+    expect(JSON.stringify(tool.arguments).length).toBeLessThanOrEqual(2000);
+  });
+
+  it('saves emoji cut at any offset and strips NUL characters', async () => {
+    for (const pad of ['', 'a']) {
+      const id = await recordTurn(db, record({ tools: [{ name: 'orders', arguments: {}, result: { t: pad + '😀'.repeat(3000) }, refused: false }], reply: pad + '😀'.repeat(5000) }));
+      expect(id).toBeGreaterThan(0);
+      const row = (await db.query('select reply, tools from agent.turns where id = $1', [id])).rows[0];
+      expect(row.tools[0].truncated).toBe(true);
+      expect(Array.from(row.reply)).toHaveLength(4000);
+    }
+    const id = await recordTurn(
+      db,
+      record({
+        customerMessage: 'hi\u0000there \ud83d',
+        labels: ['a\u0000b'],
+        tools: [{ name: 'o', arguments: { 'k\u0000': 'v\u0000w' }, result: 'r\u0000', refused: false }],
+      }),
+    );
+    expect(id).toBeGreaterThan(0);
+    const row = (await db.query('select customer_message, labels, tools from agent.turns where id = $1', [id])).rows[0];
+    expect(row.customer_message).toBe('hithere ');
+    expect(row.labels).toEqual(['ab']);
+    expect(row.tools[0].arguments).toEqual({ k: 'vw' });
+  });
+
+  it('purges turns older than 180 days, in several batches', async () => {
+    const old: number[] = [];
+    for (let i = 0; i < 4; i += 1) old.push(await recordTurn(db, record({ conversationId: i + 1 })));
+    const recent = await recordTurn(db, record({ conversationId: 9 }));
+    await db.query("update agent.turns set created_at = now() - interval '181 days' where id = any($1)", [old]);
     await db.query("update agent.turns set created_at = now() - interval '179 days' where id = $1", [recent]);
-    expect(await purgeTurns(db)).toBe(1);
+    expect(await purgeTurns(db, 180, 3)).toBe(4);
     const left = (await db.query('select id from agent.turns')).rows;
     expect(left.map(r => Number(r.id))).toEqual([recent]);
   });
