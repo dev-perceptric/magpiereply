@@ -7,6 +7,9 @@ import { esc, h, icon, mark } from './kit.mjs';
 const assetsDir = new URL('../assets/', import.meta.url);
 const versioned = name => `/assets/${name}?v=${createHash('sha1').update(readFileSync(new URL(name, assetsDir))).digest('hex').slice(0, 10)}`;
 
+// Outside libraries, copied in by tools/vendor.mjs. They load before site.js, which uses them.
+const VENDOR_SCRIPTS = ['gsap.min.js', 'ScrollTrigger.min.js', 'lenis.min.js', 'motion.min.js'];
+
 const SIGNUP = 'https://app.magpiereply.com/app/auth/signup';
 const LOGIN = 'https://app.magpiereply.com/app/login';
 export const LINKS = { SIGNUP, LOGIN, DEMO: '/#demo', CONTACT: 'mailto:hello@magpiereply.com' };
@@ -92,11 +95,14 @@ export function page({ path, title, description, body, scripts = [], noindex = f
     '<link rel="icon" href="/assets/logo_thumbnail.svg" type="image/svg+xml">\n',
     '<link rel="preconnect" href="https://fonts.googleapis.com">\n<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>\n',
     '<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Roboto+Mono:wght@400;500&display=swap" rel="stylesheet">\n',
+    `<link rel="stylesheet" href="${versioned('vendor/open-props.min.css')}">\n<link rel="stylesheet" href="${versioned('vendor/lenis.css')}">\n`,
     `<link rel="stylesheet" href="${versioned('site.css')}">\n</head>\n<body>\n`,
     nav(path),
     `\n<main>\n${body}\n</main>\n`,
     footer(),
-    `\n<script src="${versioned('site.js')}" defer></script>\n`,
+    '\n',
+    VENDOR_SCRIPTS.map(name => `<script src="${versioned(`vendor/${name}`)}" defer></script>\n`),
+    `<script src="${versioned('site.js')}" defer></script>\n`,
     scripts.map(src => `<script src="${src.startsWith('/assets/') ? versioned(src.slice(8)) : src}" defer></script>\n`),
     chatWidget(),
     '</body>\n</html>\n',

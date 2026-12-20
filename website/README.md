@@ -17,10 +17,22 @@ The build writes plain HTML next to the other files (`/pricing/` → `pricing/in
 | `src/` | page builder: `build.mjs`, `layout.mjs` (head, nav, footer), `sections.mjs`, `visuals.mjs` (product screens), `kit.mjs` (icons, logos) and `pages/` |
 | `assets/site.css` | every style |
 | `assets/site.js` | nav, Product menu, reveal on scroll, pricing period switch |
+| `assets/vendor/` | outside libraries copied in by `tools/vendor.mjs`: GSAP with ScrollTrigger (reveals), Lenis (smooth scrolling), Motion (menu animation) and Open Props (CSS values such as `--ease-out-3`) |
+| `src/icons.json` | the Lucide icons that `icon()` draws, also written by `tools/vendor.mjs` |
 | `assets/demo.js` | the homepage's live demo, which runs on prepared answers and never calls the real Magpie |
 | `assets/logos/` | brand logos from Simple Icons (CC0) |
 | `assets/photos/` | photos, as `.webp` |
 | `.htaccess` | Hostinger server settings |
+
+## Outside libraries
+
+The libraries live in `package.json` and are copied into the site, so building and serving it never needs `node_modules`. To update one, or to add a new icon to the list in `tools/vendor.mjs`:
+
+```bash
+cd website && npm install && npm run vendor && node src/build.mjs
+```
+
+[HyperUI](https://www.hyperui.dev) is a gallery of free sections (heroes, pricing, footers) to borrow layouts from. Its code uses Tailwind, which this site doesn't, so rebuild any section you borrow in `site.css` and the section builders.
 
 ## Keeping the site in step with the app
 

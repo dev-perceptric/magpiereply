@@ -1,4 +1,4 @@
-// Every page: nav border on scroll, the Product menu, reveal on scroll and the pricing period switch.
+// Every page: nav border on scroll, the Product menu, smooth scrolling, reveal on scroll and the pricing period switch.
 (() => {
   const nav = document.getElementById('nav');
   const onScroll = () => nav && nav.classList.toggle('scrolled', window.scrollY > 8);
@@ -45,15 +45,38 @@
     nav.querySelectorAll('.nav-links > a, .nav-act a').forEach(link => link.addEventListener('mouseenter', closeSoon));
   }
 
-  const reveal = new IntersectionObserver(entries => {
-    entries.forEach(entry => {
-      if (entry.isIntersecting) {
-        entry.target.classList.add('in');
-        reveal.unobserve(entry.target);
-      }
+  // Smooth scrolling (Lenis), reveals on scroll (GSAP ScrollTrigger) and the menu's link animation (Motion).
+  // People who ask for less motion get none of it, and the sections simply show.
+  const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const { gsap, ScrollTrigger, Lenis, Motion } = window;
+  const showAll = () => document.querySelectorAll('.rv').forEach(el => el.classList.add('in'));
+  if (calm || !gsap || !ScrollTrigger) {
+    showAll();
+  } else {
+    gsap.registerPlugin(ScrollTrigger);
+    document.documentElement.classList.add('gsap');
+    if (Lenis) {
+      const lenis = new Lenis({ anchors: true });
+      lenis.on('scroll', ScrollTrigger.update);
+      gsap.ticker.add(time => lenis.raf(time * 1000));
+      gsap.ticker.lagSmoothing(0);
+    }
+    gsap.set('.rv', { opacity: 0, y: 18 });
+    ScrollTrigger.batch('.rv', {
+      start: 'top 92%',
+      once: true,
+      onEnter: batch => gsap.to(batch, { opacity: 1, y: 0, duration: 0.7, ease: 'power3.out', stagger: 0.08, overwrite: true }),
     });
-  }, { rootMargin: '0px 0px -8% 0px' });
-  document.querySelectorAll('.rv').forEach(el => reveal.observe(el));
+  }
+
+  if (!calm && Motion && mega) {
+    const links = mega.querySelectorAll('.mega-link, .mega-simple a, .mega-card');
+    new MutationObserver(() => {
+      if (mega.classList.contains('open')) {
+        Motion.animate(links, { opacity: [0, 1], y: [6, 0] }, { duration: 0.25, delay: Motion.stagger(0.02), ease: 'easeOut' });
+      }
+    }).observe(mega, { attributes: true, attributeFilter: ['class'] });
+  }
 
   document.querySelectorAll('[data-period-switch]').forEach(group => {
     const buttons = group.querySelectorAll('button');
