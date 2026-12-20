@@ -210,6 +210,9 @@ Rails.application.routes.draw do
             end
             resource :summary, only: [:show], controller: 'ai_agents/summaries'
             resources :runs, only: [:index, :show], controller: 'ai_agents/runs'
+            resources :sessions, only: [:index, :show], controller: 'ai_agents/sessions'
+            resource :spend, only: [:show], controller: 'ai_agents/spends'
+            resource :caps, only: [:update], controller: 'ai_agents/caps'
             resources :tests, only: [:index, :show, :create], controller: 'ai_agents/tests'
             resources :questions, only: [:index, :create, :destroy], controller: 'ai_agents/questions' do
               post :run, on: :collection

@@ -16,7 +16,7 @@ class Magpie::AgentClient
 
   # Statuses where the agent's own sentence reaches the person: someone else saved first, too many try-outs,
   # another service didn't answer it ("Couldn't load your Notion list."), a check that can't run now.
-  SPOKEN_STATUSES = { 409 => :conflict, 429 => :too_many_requests, 502 => :bad_gateway, 503 => :service_unavailable }.freeze
+  SPOKEN_STATUSES = { 400 => :bad_request, 409 => :conflict, 429 => :too_many_requests, 502 => :bad_gateway, 503 => :service_unavailable }.freeze
 
   TIMEOUT_SECONDS = 10
   # Listing or starting an import makes several round trips to the other service, a token refresh included.
@@ -50,6 +50,24 @@ class Magpie::AgentClient
 
   def run(account_id, run_id)
     request(:get, "/internal/accounts/#{account_id}/runs/#{run_id.to_i}")
+  end
+
+  def sessions(account_id, filters = {})
+    query = filters.to_h.compact_blank.to_query
+    request(:get, "/internal/accounts/#{account_id}/sessions#{"?#{query}" if query.present?}")
+  end
+
+  def session_turns(account_id, conversation_id)
+    request(:get, "/internal/accounts/#{account_id}/sessions/#{conversation_id.to_i}")
+  end
+
+  def spend(account_id, days: nil)
+    request(:get, "/internal/accounts/#{account_id}/spend#{"?days=#{days.to_i}" if days.present?}")
+  end
+
+  def set_caps(account_id, monthly_cap_usd:, conversation_cap_usd:)
+    request(:put, "/internal/accounts/#{account_id}/caps",
+            { monthly_cap_usd: monthly_cap_usd, conversation_cap_usd: conversation_cap_usd })
   end
 
   def tests(account_id)
