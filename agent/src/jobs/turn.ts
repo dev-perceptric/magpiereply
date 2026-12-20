@@ -429,6 +429,7 @@ async function sendAutoReply(
   await recordStep(deps.db, { runId: ids.runId, name: 'auto_send', durationMs: Date.now() - sendStart });
 }
 
+// Posts the note, opens the chat for people and adds needs-human, so the hand-off shows in the inbox.
 async function handToPeople(
   deps: TurnDeps,
   app: AppClient,
@@ -438,6 +439,7 @@ async function handToPeople(
 ): Promise<void> {
   await postNote(deps, app, ids, conversationId, note);
   await app.openConversation(ids.accountId, conversationId);
+  await applyLabels(deps, app, { ...ids, conversationId }, [NEEDS_HUMAN]);
 }
 
 // " to Billing", or nothing when the account has no team to name.

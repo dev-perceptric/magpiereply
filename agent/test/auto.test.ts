@@ -11,8 +11,8 @@ let db: Db;
 
 const CUSTOMER = (id: number, content: string): AppMessage => ({ id, content, message_type: 0, private: false, created_at: id });
 
-function fakeApp(options: { messages?: AppMessage[]; failSend?: boolean } = {}) {
-  const calls = { sent: [] as string[], notes: [] as string[], opened: [] as number[] };
+function fakeApp(options: { messages?: AppMessage[]; failSend?: boolean; failLabels?: boolean } = {}) {
+  const calls = { sent: [] as string[], notes: [] as string[], opened: [] as number[], labelWrites: [] as string[][] };
   const appClientFor = (): AppClient => ({
     getConversation: async () => ({
       id: 55,
@@ -29,7 +29,10 @@ function fakeApp(options: { messages?: AppMessage[]; failSend?: boolean } = {}) 
     sendVerificationEmail: async () => undefined,
     setConversationAttributes: async () => undefined,
     listConversationLabels: async () => [],
-    setConversationLabels: async () => undefined,
+    setConversationLabels: async (_account, _conversation, labels) => {
+      if (options.failLabels) throw new Error('labels unavailable');
+      calls.labelWrites.push(labels);
+    },
     getContact: async () => ({ id: 9 }),
     listPortals: async () => [],
     listPublishedArticles: async () => [],
@@ -151,6 +154,7 @@ describe('Auto mode', () => {
     expect(asked()).toBe(2);
     expect(third.calls.notes[0]).toBe('Magpie answered 2 times and the customer is still writing. Over to you.');
     expect(third.calls.opened).toEqual([55]);
+    expect(third.calls.labelWrites).toEqual([['needs-human']]);
     expect((await db.query('select handed_off from agent.conversations')).rows[0].handed_off).toBe(true);
   });
 
@@ -186,6 +190,20 @@ describe('Auto mode', () => {
     expect(asked()).toBe(0);
     expect(app.calls.notes[0]).toBe("Magpie reached this month's limit of $0.01, so a person needs to answer.");
     expect(app.calls.opened).toEqual([55]);
+    expect(app.calls.labelWrites).toEqual([['needs-human']]);
+  });
+
+  it('still hands over at the monthly limit when the label write fails', async () => {
+    const teamId = await autoTeam();
+    await db.query('update agent.teams set monthly_cap_usd = 0.01 where id = $1', [teamId]);
+    await db.query("insert into agent.runs (team_id, conversation_id, status, cost_usd) values ($1, 1, 'done', 0.01)", [teamId]);
+    const app = fakeApp({ failLabels: true });
+    await turn(teamId, app, fakeBrain().brain);
+
+    expect(app.calls.notes[0]).toBe("Magpie reached this month's limit of $0.01, so a person needs to answer.");
+    expect(app.calls.opened).toEqual([55]);
+    const step = (await db.query("select output from agent.run_steps where name = 'labels'")).rows[0];
+    expect(step.output).toEqual({ error: 'labels unavailable' });
   });
 
   it('never sends a reply that was not checked', () => {
