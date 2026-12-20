@@ -9,6 +9,7 @@ import { runReplay } from './jobs/replay.js';
 import { syncKnowledge } from './jobs/sync-knowledge.js';
 import { handleTurn } from './jobs/turn.js';
 import { sourcesDueForRead } from './sources.js';
+import { purgeChangeSets } from './drafting/store.js';
 import { purgeTurns } from './turns.js';
 import {
   enqueueRead,
@@ -103,10 +104,12 @@ if (config.READER_URL && config.READER_API_KEY) {
   });
   await boss.schedule(REFRESH_QUEUE, REFRESH_SCHEDULE);
 }
-// Turn records are kept 180 days.
+// Turn records are kept 180 days, AI change sets 90.
 await boss.work(PURGE_TURNS_QUEUE, async () => {
   const removed = await purgeTurns(db);
   if (removed > 0) console.log(`[worker] purged ${removed} old turn records`);
+  const sets = await purgeChangeSets(db);
+  if (sets > 0) console.log(`[worker] purged ${sets} old AI change sets`);
 });
 await boss.schedule(PURGE_TURNS_QUEUE, PURGE_TURNS_SCHEDULE);
 
