@@ -354,6 +354,22 @@ The Content tab is covered in Phase 1–3 of the plan. Screen details:
 
 ---
 
+## 5a. Policies, Observations, Saved replies and Glossary
+
+These four pages extend the Guidance page above. The full design and the build steps are in `docs/superpowers/plans/2026-12-20-ai-agent-rules.md`, and the Parlant background is in `docs/research/2026-12-20-parlant-feature-map.md`.
+
+**Policies.** Guidance is now called "Policies" on screen. The section key and the route stay `guidance`. A policy gains a "When" line, a weight, a priority, labels, links to other policies, and the observations and saved replies it uses. Policies you saved before this change keep working, and the missing fields fill in with defaults when they load.
+
+**Observations.** A short note on what the customer is doing, such as "customer is angry". Policies and saved replies can point to one.
+
+**Saved replies.** Fixed wording Magpie can use word for word. A saved reply can't contain `{{` or `{%`.
+
+**Glossary.** Terms your team uses, with a meaning and optional synonyms, so Magpie reads your shop talk the way you do.
+
+All four publish together with the rest of Train, and only enabled items reach the brain.
+
+---
+
 ## 6. Train › Attributes
 
 **Fin [seen]:**

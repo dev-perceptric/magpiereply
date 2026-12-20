@@ -4,6 +4,7 @@ import { AppApiError, type AppClient } from '../src/chatwoot.js';
 import type { AppContact } from '../src/train/customer-data.js';
 import { unpublishedSections } from '../src/train/sections.js';
 import type { Procedure } from '../src/train/types.js';
+import { trainForBrain } from '../src/train/for-brain.js';
 import { createTestTeam, freshDb, internalApp, internalCall } from './helpers.js';
 
 const ACCOUNT = 42;
@@ -12,13 +13,14 @@ const base = `/internal/accounts/${ACCOUNT}/train`;
 const basicsPath = `${base}/basics`;
 
 let db: Db;
+let teamId: number;
 let app: ReturnType<typeof internalApp>;
 const call = (method: string, path: string, body?: unknown) => app.request(path, internalCall(method, body));
 
 describe('train routes', () => {
   beforeEach(async () => {
     db = await freshDb();
-    await createTestTeam(db, { accountId: ACCOUNT });
+    teamId = (await createTestTeam(db, { accountId: ACCOUNT })).teamId;
     app = internalApp(db);
   });
   afterAll(async () => {
@@ -201,6 +203,96 @@ describe('train routes', () => {
       expect(res.status).toBe(503);
       expect((await res.json()).error).toBe("We couldn't check your procedures. Try again in a moment.");
       expect(await unpublishedSections(db, (await db.query('select id from agent.teams')).rows[0].id)).toContain('procedures');
+    });
+  });
+
+  describe('policies and the new sections', () => {
+    const put = async (section: string, value: unknown) =>
+      expect((await call('PUT', `${base}/${section}`, { value, updated_at: null })).status).toBe(200);
+
+    it('publishes a v2 policy and the new sections to the brain, enabled items only', async () => {
+      await put('guidance', {
+        items: [
+          {
+            id: 'g1', category: 'other', title: 'Refunds', text: 'Be kind', enabled: true,
+            when: 'customer asks for a refund', weight: 'high', priority: 7, labels: ['billing'],
+            links: [{ kind: 'needs', target: 'g2' }], observation_ids: ['o1'], saved_reply_ids: ['s1'],
+          },
+          { id: 'g2', category: 'other', title: 'Check order', text: 'Look up the order', enabled: true },
+        ],
+      });
+      await put('observations', {
+        items: [
+          { id: 'o1', title: 'Angry', condition: 'customer is angry', enabled: true },
+          { id: 'o2', title: 'Off', condition: 'x', enabled: false },
+        ],
+      });
+      await put('saved_replies', {
+        items: [
+          { id: 's1', text: 'Sorry about that.', observation_ids: ['o1'], enabled: true },
+          { id: 's2', text: 'Off', observation_ids: [], enabled: false },
+        ],
+      });
+      await put('glossary', {
+        items: [
+          { id: 't1', term: 'MRR', meaning: 'Monthly revenue', synonyms: ['monthly recurring revenue'], enabled: true },
+          { id: 't2', term: 'Off', meaning: 'x', synonyms: [], enabled: false },
+        ],
+      });
+
+      // Before publish the live copy is still empty.
+      expect((await trainForBrain(db, teamId, 'live')).glossary).toEqual([]);
+
+      const res = await call('POST', `${base}/publish`);
+      expect(res.status).toBe(200);
+      expect((await res.json()).published).toEqual(expect.arrayContaining(['guidance', 'observations', 'saved_replies', 'glossary']));
+
+      const train = await trainForBrain(db, teamId, 'live');
+      expect(train.guidance).toHaveLength(2);
+      expect(train.guidance[0]).toMatchObject({
+        id: 'g1', when: 'customer asks for a refund', weight: 'high', priority: 7, labels: ['billing'],
+        links: [{ kind: 'needs', target: 'g2' }], observation_ids: ['o1'], saved_reply_ids: ['s1'],
+      });
+      expect(train.guidance[1]).toMatchObject({ id: 'g2', when: '', weight: 'medium', priority: 0, labels: [], links: [] });
+      expect(train.observations).toEqual([{ id: 'o1', title: 'Angry', condition: 'customer is angry' }]);
+      expect(train.saved_replies).toEqual([{ id: 's1', text: 'Sorry about that.', observation_ids: ['o1'] }]);
+      expect(train.glossary).toEqual([
+        { id: 't1', term: 'MRR', meaning: 'Monthly revenue', synonyms: ['monthly recurring revenue'] },
+      ]);
+    });
+
+    it('publishes a v1 guidance row stored before the change, with defaults filled in', async () => {
+      await db.query(
+        "insert into agent.train_sections (team_id, state, section, value) values ($1, 'draft', 'guidance', $2::jsonb)",
+        [teamId, JSON.stringify({ items: [{ id: 'old', category: 'other', title: 'Old', text: 'Be polite', enabled: true }] })],
+      );
+      const res = await call('POST', `${base}/publish`);
+      expect(res.status).toBe(200);
+      const train = await trainForBrain(db, teamId, 'live');
+      expect(train.guidance).toEqual([
+        {
+          id: 'old', category: 'other', title: 'Old', text: 'Be polite',
+          when: '', weight: 'medium', priority: 0, labels: [], links: [], observation_ids: [], saved_reply_ids: [],
+        },
+      ]);
+    });
+
+    it('refuses a needs loop and a template in a saved reply', async () => {
+      const loop = await call('PUT', `${base}/guidance`, {
+        updated_at: null,
+        value: {
+          items: [
+            { id: 'a', category: 'other', title: 'A', text: 'a', enabled: true, links: [{ kind: 'needs', target: 'b' }] },
+            { id: 'b', category: 'other', title: 'B', text: 'b', enabled: true, links: [{ kind: 'needs', target: 'a' }] },
+          ],
+        },
+      });
+      expect(loop.status).toBe(422);
+      const jinja = await call('PUT', `${base}/saved_replies`, {
+        updated_at: null,
+        value: { items: [{ id: 's', text: 'Hi {{ name }}', observation_ids: [], enabled: true }] },
+      });
+      expect(jinja.status).toBe(422);
     });
   });
 

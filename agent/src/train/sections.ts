@@ -6,6 +6,7 @@ import {
   type SectionValues,
   type TrainState,
 } from './types.js';
+import { parseSection } from './schemas.js';
 
 // Admins edit draft rows; publishing copies them to live rows, the only ones customers ever meet.
 
@@ -25,6 +26,12 @@ function toRow<S extends SectionName>(
 ): SectionRow<S> {
   if (!row)
     return { value: structuredClone(DEFAULTS[section]), updatedAt: null };
+  // A policy saved before the new fields existed gets their defaults here. A row that no longer parses is returned as stored.
+  if (section === 'guidance') {
+    const parsed = parseSection('guidance', row.value);
+    if (parsed.ok)
+      return { value: parsed.value as SectionValues[S], updatedAt: row.updated_at };
+  }
   return { value: row.value as SectionValues[S], updatedAt: row.updated_at };
 }
 
