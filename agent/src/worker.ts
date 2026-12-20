@@ -4,6 +4,7 @@ import { createBrainClient } from './brain.js';
 import { createDb, migrate } from './db.js';
 import { createReaderClient } from './reader.js';
 import { readSource } from './jobs/read-source.js';
+import { runBuild } from './jobs/build.js';
 import { runDraft } from './jobs/draft.js';
 import { runQuestions } from './jobs/questions.js';
 import { runReplay } from './jobs/replay.js';
@@ -13,6 +14,7 @@ import { sourcesDueForRead } from './sources.js';
 import { purgeChangeSets } from './drafting/store.js';
 import { purgeTurns } from './turns.js';
 import {
+  BUILD_QUEUE,
   DRAFT_QUEUE,
   enqueueRead,
   enqueueSync,
@@ -87,6 +89,15 @@ if (brain) {
   });
   await boss.work<DraftJob>(DRAFT_QUEUE, { localConcurrency: 4 }, async jobs => {
     for (const job of jobs) await runDraft({ db, brain }, job.data.setId);
+  });
+  // A build takes minutes, so two at a time is plenty.
+  await boss.work<DraftJob>(BUILD_QUEUE, { localConcurrency: 2 }, async jobs => {
+    for (const job of jobs) {
+      await runBuild(
+        { db, encryptionKey: config.ENCRYPTION_KEY, appClientFor, brain, publicAppUrl: config.APP_PUBLIC_URL ?? config.APP_URL },
+        job.data.setId,
+      );
+    }
   });
   await boss.send(SYNC_QUEUE, {}); // once now, so a fresh start doesn't wait 15 minutes
 }

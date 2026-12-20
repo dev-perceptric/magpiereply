@@ -4,7 +4,7 @@ import { createDb, migrate } from './db.js';
 import { createAppClient } from './chatwoot.js';
 import { createBrainClient } from './brain.js';
 import { createHttpApp } from './http.js';
-import { enqueueDraft, enqueueQuestions, enqueueRead, enqueueReplay, enqueueSync, enqueueTurn, startQueue } from './queue.js';
+import { enqueueBuild, enqueueDraft, enqueueQuestions, enqueueRead, enqueueReplay, enqueueSync, enqueueTurn, startQueue } from './queue.js';
 
 const config = loadConfig();
 const db = createDb(config.DATABASE_URL);
@@ -27,6 +27,7 @@ const app = createHttpApp({
         enqueueReplay: evalRunId => enqueueReplay(boss, { evalRunId }),
         enqueueQuestions: evalRunId => enqueueQuestions(boss, { evalRunId }),
         enqueueDraft: setId => enqueueDraft(boss, { setId }),
+        enqueueBuild: setId => enqueueBuild(boss, { setId }),
         apps: { publicUrl: config.PUBLIC_URL, env: process.env },
         appClientFor: token => createAppClient(config.APP_URL, token),
         brain: config.BRAIN_URL && config.BRAIN_API_KEY ? createBrainClient(config.BRAIN_URL, config.BRAIN_API_KEY) : undefined,

@@ -280,6 +280,16 @@ export async function listActiveTeams(db: Db): Promise<ActiveTeam[]> {
   }));
 }
 
+// One team for a sync, whatever its mode. Builds start on teams that are still off.
+export async function teamForSync(db: Db, teamId: number): Promise<ActiveTeam | null> {
+  const result = await db.query<{ id: string; account_id: string; bot_token_enc: string; knowledge_hash: string | null }>(
+    'select id, account_id, bot_token_enc, knowledge_hash from agent.teams where id = $1',
+    [teamId],
+  );
+  const row = result.rows[0];
+  return row ? { id: Number(row.id), accountId: Number(row.account_id), botTokenEnc: row.bot_token_enc, knowledgeHash: row.knowledge_hash } : null;
+}
+
 export async function saveKnowledgeHash(db: Db, teamId: number, hash: string): Promise<void> {
   await db.query('update agent.teams set knowledge_hash = $2, knowledge_synced_at = now() where id = $1', [teamId, hash]);
 }

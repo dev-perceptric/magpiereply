@@ -2,7 +2,9 @@ import { Hono, type Context } from 'hono';
 import { z } from 'zod';
 import type { InternalDeps } from '../internal.js';
 import { newestConversations } from '../jobs/draft.js';
+import { listPortals } from '../content.js';
 import { getAccountState } from '../repo.js';
+import { listSources } from '../sources.js';
 import { turnForAsk } from '../turns.js';
 import { dropChange, dropSet, keepChange, keepSet } from './apply.js';
 import { aiUsage, limitMessage, reserveAiRequest, type AiKind } from './limits.js';
@@ -24,6 +26,9 @@ const MAX_CONVERSATIONS = 150;
 const MAX_MESSAGES = 20;
 const MAX_MESSAGE = 2000;
 const SET_FULL = 'You have too many drafts waiting. Keep or drop some first.';
+const BUILD_RUNNING = "Magpie is still building. It'll be ready in a few minutes.";
+const BUILD_READING = "Magpie is still reading your content. Build once it's ready.";
+const BUILD_EMPTY = 'Add a website, a file or a help center first, or let Magpie read past conversations.';
 const NOT_READY = 'Magpie is not set up on this server.';
 
 const Id = z.coerce.number().int().positive();
@@ -46,6 +51,7 @@ const DraftBody = z.object({
   conversations: z.array(Conversation).max(MAX_CONVERSATIONS).default([]),
   by,
 });
+const BuildBody = z.object({ conversations: z.array(Conversation).max(MAX_CONVERSATIONS).default([]), by });
 const KeepBody = z.object({ section: Section, value: z.unknown().optional(), by });
 const ByBody = z.object({ by });
 
@@ -68,7 +74,7 @@ export function draftingRoutes(deps: InternalDeps): Hono {
   async function start(
     c: Context,
     teamId: number,
-    kind: Exclude<AiKind, 'build'>,
+    kind: AiKind,
     set: { section?: z.infer<typeof Section> | null; request: string; turnId?: number | null; by: string | null; input?: unknown },
   ): Promise<Response> {
     const reserved = await reserveAiRequest(deps.db, teamId, kind);
@@ -83,7 +89,7 @@ export function draftingRoutes(deps: InternalDeps): Hono {
       return c.json({ error: SET_FULL }, HTTP_CONFLICT);
     }
     try {
-      await deps.enqueueDraft!(setId);
+      await (kind === 'build' ? deps.enqueueBuild! : deps.enqueueDraft!)(setId);
     } catch (error) {
       await deps.db.query('delete from agent.usage where id = $1', [reserved]);
       await finishSet(deps.db, setId, { status: 'failed', error: NOT_READY });
@@ -142,6 +148,25 @@ export function draftingRoutes(deps: InternalDeps): Hono {
       by: body.data.by ?? null,
       input: { conversations: newestConversations(body.data.conversations) },
     });
+  });
+
+  ai.post('/builds', async c => {
+    const teamId = await teamFor(c);
+    if (typeof teamId !== 'number') return teamId;
+    const body = BuildBody.safeParse(await c.req.json().catch(() => null));
+    if (!body.success) return c.json({ error: 'invalid request', issues: body.error.issues }, HTTP_UNPROCESSABLE);
+    if (!deps.enqueueBuild) return c.json({ error: NOT_READY }, HTTP_UNAVAILABLE);
+    const running = await deps.db.query(
+      "select 1 from agent.change_sets where team_id = $1 and origin = 'build' and status = 'working' limit 1",
+      [teamId],
+    );
+    if (running.rows.length > 0) return c.json({ error: BUILD_RUNNING }, HTTP_CONFLICT);
+    const sources = await listSources(deps.db, teamId);
+    if (sources.some(source => source.status === 'reading')) return c.json({ error: BUILD_READING }, HTTP_CONFLICT);
+    const readable = sources.some(source => source.status === 'ready' && source.useForMagpie);
+    const helpCenter = (await listPortals(deps.db, teamId)).some(portal => portal.useForMagpie && portal.articles > 0);
+    if (!readable && !helpCenter && body.data.conversations.length === 0) return c.json({ error: BUILD_EMPTY }, HTTP_UNPROCESSABLE);
+    return start(c, teamId, 'build', { request: '', by: body.data.by ?? null, input: { conversations: body.data.conversations } });
   });
 
   // The set a change belongs to, for this team only.

@@ -70,6 +70,7 @@ export interface InternalDeps {
   enqueueQuestions: (evalRunId: number) => Promise<void>;
   // Ask AI and Draft with AI (and builds) run as jobs; without it, those routes answer 503.
   enqueueDraft?: (setId: number) => Promise<void>;
+  enqueueBuild?: (setId: number) => Promise<void>;
   // The team's apps (Stripe, Linear, HubSpot, Shopify); left out where they aren't needed.
   apps?: Omit<AppsDeps, 'db' | 'encryptionKey'>;
   // For the AI Agent tab's try-outs; without it, previews answer 503.
