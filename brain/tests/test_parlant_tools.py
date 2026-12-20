@@ -8,6 +8,9 @@ from magpie_brain.apps import Connection, ReadOnlyTools
 from magpie_brain.engine import Customer, Message, ReplyRequest, _run_tool
 from magpie_brain.parlant_agents import TeamAgents
 from magpie_brain.parlant_tools import (
+    CHECKED_SUFFIX,
+    CHECKED_TOOLS,
+    PLAIN_TOOLS,
     TURNS,
     TurnContext,
     attach_tools,
@@ -476,7 +479,7 @@ async def test_attach_tools_adds_one_always_on_observation(scripted_host):
         assert len({association.rule_id for association in linked}) == 1
         return sorted(association.tool_id.tool_name for association in linked)
 
-    base = ["call_linear", "list_recent_charges", "propose_refund", "send_verification_code", "shopify_orders", "transfer_to_human"]
+    base = ["call_linear", "list_recent_charges", "propose_refund_checked", "send_verification_code", "shopify_orders", "transfer_to_human"]
     assert await tools_of(plain.agent_id) == base
     assert await tools_of(with_procedures.agent_id) == sorted([*base, "start_procedure"])
 
@@ -500,3 +503,35 @@ async def test_a_caller_cannot_change_the_shared_refusal_dicts(turn):
     result.data["say"] = "changed"
 
     assert NOT_ALLOWED["say"] == "That tool isn't available."
+
+
+async def test_flagged_tool_gets_checked_twin(scripted_host):
+    host = scripted_host
+    agents = TeamAgents(host, decorators=[attach_tools])
+    handle = await agents.agent_for("team-a", Train(consequential_tools=["shopify_orders"]), "chat")
+
+    associations = await host.container[RuleToolAssociationStore].list_associations()
+    rules = {rule.id for rule in await host.container[RuleStore].list_rules(groups=[GroupIds.for_agent_id(handle.agent_id)])}
+    names = sorted(a.tool_id.tool_name for a in associations if a.rule_id in rules)
+
+    assert "shopify_orders_checked" in names
+    assert "propose_refund" in names
+    assert "shopify_orders" not in names
+    assert "propose_refund_checked" not in names
+
+
+def test_checked_twins_are_consequential():
+    assert CHECKED_SUFFIX == "_checked"
+    assert "transfer_to_human" not in CHECKED_TOOLS
+    assert set(CHECKED_TOOLS) == set(PLAIN_TOOLS) - {"transfer_to_human"}
+    assert all(entry.tool.consequential is True for entry in CHECKED_TOOLS.values())
+    assert all(entry.tool.consequential is False for entry in PLAIN_TOOLS.values())
+    assert all(entry.tool.name == name + CHECKED_SUFFIX for name, entry in CHECKED_TOOLS.items())
+
+
+async def test_twin_records_magpie_name(turn):
+    context = turn(stripe=SpyStripe())
+
+    await call(CHECKED_TOOLS["propose_refund"], charge_id="pi_trial_maya_2")
+
+    assert [used["name"] for used in context.tools_used] == ["propose_refund"]

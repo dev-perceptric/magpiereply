@@ -173,7 +173,7 @@ async def test_handoff_tool_sets_handoff_and_note(parlant):
 async def test_preview_turn_proposes_nothing(parlant):
     parlant.react.calls = [("list_recent_charges", {}), ("propose_refund", {"charge_id": "pi_trial_maya_2"})]
 
-    out = await answer(parlant, reply_request(preview=True), stripe=FixtureStripe(FIXTURE))
+    out = await answer(parlant, reply_request(preview=True, train=Train(consequential_tools=[])), stripe=FixtureStripe(FIXTURE))
 
     assert out["proposals"] == []
     assert [tool["name"] for tool in out["tools"]] == ["list_recent_charges", "propose_refund"]
@@ -192,7 +192,7 @@ async def test_unverified_customer_gets_no_charges_whatever_the_model_passes(par
     stripe = SpyStripe(FIXTURE)
     parlant.react.calls = [("list_recent_charges", {}), ("propose_refund", {"charge_id": "pi_trial_maya_2"})]
 
-    out = await answer(parlant, reply_request(verified=False), stripe=stripe)
+    out = await answer(parlant, reply_request(verified=False, train=Train(consequential_tools=[])), stripe=stripe)
 
     assert stripe.asked == []
     assert [tool["refused"] for tool in out["tools"]] == ["not_verified", "not_verified"]

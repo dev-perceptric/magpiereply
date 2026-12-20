@@ -154,8 +154,10 @@ class TurnReact(ReactGenerator):
             builder.usage = usage
         if raw["steps_done"] < len(self.calls):
             name, arguments = self.calls[raw["steps_done"]]
-            assert name in raw["tools"], f"{name} is not offered: {raw['tools']}"
-            builder.tool_call(f"call-{raw['steps_done']}-{name}", name=name, args=arguments)
+            # A tool a team marked consequential is offered as its _checked twin; the script names the Magpie tool.
+            offered = name if name in raw["tools"] else f"{name}_checked"
+            assert offered in raw["tools"], f"{name} is not offered: {raw['tools']}"
+            builder.tool_call(f"call-{raw['steps_done']}-{offered}", name=offered, args=arguments)
             return []
         text = self.reply(raw["prompt"])
         builder.text_delta(text)

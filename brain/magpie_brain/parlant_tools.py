@@ -224,19 +224,46 @@ async def linear_tool_list(turn: TurnContext) -> str:
     return "\n".join([header, *lines])
 
 
+CHECKED_SUFFIX = "_checked"
+
+# Parlant fixes `consequential` when @p.tool runs and shares one registry keyed by name, so a team's switch needs a
+# second entry with its own name. The twin runs the same function, which records the Magpie name.
+PLAIN_TOOLS: dict[str, p.ToolEntry] = {
+    "list_recent_charges": list_recent_charges,
+    "propose_refund": propose_refund,
+    "shopify_orders": shopify_orders,
+    "send_verification_code": send_verification_code,
+    "transfer_to_human": transfer_to_human,
+    "start_procedure": start_procedure,
+    "call_linear": call_linear,
+}
+
+# A second check never stands between a customer and a person, so transfer_to_human has no twin.
+CHECKED_TOOLS: dict[str, p.ToolEntry] = {
+    name: p.tool(name=name + CHECKED_SUFFIX, consequential=True)(entry.function)
+    for name, entry in PLAIN_TOOLS.items()
+    if name != "transfer_to_human"
+}
+
+ALWAYS_ATTACHED = [
+    "list_recent_charges",
+    "propose_refund",
+    "shopify_orders",
+    "send_verification_code",
+    "transfer_to_human",
+    "call_linear",
+]
+
+
 async def attach_tools(agent: p.Agent, handle: AgentHandle, train: Train) -> None:
-    """A TeamAgents decorator: one always-on observation on the team's agent that carries every tool. Each tool checks
-    on every call whether the turn allows it, so attaching them all is safe."""
+    """A TeamAgents decorator: one always-on observation on the team's agent that carries every tool, the checked twin
+    in place of the plain tool for each the team marked consequential. Each tool checks on every call whether the turn
+    allows it, so attaching them all is safe."""
+    names = [*ALWAYS_ATTACHED, START_PROCEDURE] if train.procedures else ALWAYS_ATTACHED
     tools = [
-        list_recent_charges,
-        propose_refund,
-        shopify_orders,
-        send_verification_code,
-        transfer_to_human,
-        call_linear,
+        CHECKED_TOOLS[name] if name in train.consequential_tools and name in CHECKED_TOOLS else PLAIN_TOOLS[name]
+        for name in names
     ]
-    if train.procedures:
-        tools.append(start_procedure)
     await agent.create_observation(
         condition=TOOLS_CONDITION,
         title=TOOLS_TITLE,
