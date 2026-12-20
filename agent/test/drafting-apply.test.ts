@@ -190,6 +190,14 @@ describe('dropChange', () => {
 });
 
 describe('keepSet and dropSet', () => {
+  it('adds a test question and marks its change kept', async () => {
+    const question = { question: 'Do you ship to Canada?', expected: 'Yes, in 5 days.' };
+    const { setId } = await propose([change({ section: 'tests', value: question }), change({})]);
+    expect(await keepSet(db, teamId, setId, 'Ada')).toEqual({ kept: 2, failed: [] });
+    expect((await listQuestions(db, teamId)).map(item => ({ question: item.question, expected: item.expected }))).toEqual([question]);
+    expect(await statusOf(setId)).toEqual(['kept', 'kept']);
+  });
+
   it('keeps a whole set with one save per section and reports failures', async () => {
     // Seven long policies leave room for 977 more characters of policy text: the short ones fit, the long one doesn't.
     const long = Array.from({ length: LONG_POLICIES }, (_, index) => ({ ...POLICY, id: `long${index}`, title: `Long ${index}`, text: 'x'.repeat(POLICY_LIMIT) }));
@@ -232,5 +240,39 @@ describe('keepSet and dropSet', () => {
     expect(await dropSet(db, otherTeam, setId, 'Eve')).toBe(0);
     expect(await statusOf(setId)).toEqual(['pending']);
     expect((await getSection(db, otherTeam, 'draft', 'guidance')).value.items).toEqual([]);
+  });
+});
+
+// A trigger that fails the step after the question is added: marking the change kept.
+async function failMarkingKept(work: () => Promise<unknown>) {
+  await db.query(`create or replace function agent.fail_keep() returns trigger language plpgsql as $$
+    begin raise exception 'keep failed'; end $$`);
+  await db.query(`create trigger fail_keep before update on agent.changes for each row when (new.status = 'kept')
+    execute function agent.fail_keep()`);
+  try {
+    await expect(work()).rejects.toThrow('keep failed');
+  } finally {
+    await db.query('drop trigger fail_keep on agent.changes');
+    await db.query('drop function agent.fail_keep()');
+  }
+}
+
+describe('a keep that fails after the question step', () => {
+  const QUESTION = { question: 'Do you ship to Canada?', expected: 'Yes, in 5 days.' };
+
+  it('leaves no question behind from one change', async () => {
+    const { setId, ids } = await propose([change({ section: 'tests', value: QUESTION })]);
+    await failMarkingKept(() => keepChange(db, teamId, ids[0]!, { by: 'Ada', section: 'tests' }));
+    expect(await listQuestions(db, teamId)).toEqual([]);
+    expect(await statusOf(setId)).toEqual(['pending']);
+  });
+
+  it('leaves no question behind from a whole set, so a retry adds it once', async () => {
+    const { setId } = await propose([change({ section: 'tests', value: QUESTION })]);
+    await failMarkingKept(() => keepSet(db, teamId, setId, 'Ada'));
+    expect(await listQuestions(db, teamId)).toEqual([]);
+    expect(await statusOf(setId)).toEqual(['pending']);
+    expect(await keepSet(db, teamId, setId, 'Ada')).toEqual({ kept: 1, failed: [] });
+    expect(await listQuestions(db, teamId)).toHaveLength(1);
   });
 });

@@ -197,7 +197,8 @@ export async function keepChange(
     }
 
     if (change.section === 'tests') {
-      const added = await addQuestion(db, teamId, change.value as { question: string; expected: string });
+      // On Keep's own client, so the question and the change's status commit or roll back together.
+      const added = await addQuestion(client, teamId, change.value as { question: string; expected: string });
       if (added === 'full') return questionsFull;
     } else {
       const { failed } = await applyToSection(client, teamId, change.section, [change]);
@@ -222,10 +223,10 @@ export async function dropChange(db: Db, teamId: number, changeId: number, by: s
 }
 
 // Adds Tests questions in order, reporting the ones past the limit.
-async function addQuestions(db: Db, teamId: number, changes: Pending[]): Promise<SectionOutcome> {
+async function addQuestions(client: PoolClient, teamId: number, changes: Pending[]): Promise<SectionOutcome> {
   return changes.reduce(async (previous, change) => {
     const done = await previous;
-    const added = await addQuestion(db, teamId, change.value as { question: string; expected: string });
+    const added = await addQuestion(client, teamId, change.value as { question: string; expected: string });
     if (added === 'full') return { ...done, failed: [...done.failed, { id: change.id, failure: questionsFull }] };
     return { ...done, kept: [...done.kept, change.id] };
   }, Promise.resolve<SectionOutcome>({ kept: [], failed: [] }));
@@ -250,7 +251,7 @@ export async function keepSet(
     // One section after another on the same client, so each reads the draft the last one saved.
     const outcome = await [...bySection].reduce(async (previous, [section, changes]) => {
       const done = await previous;
-      const result = section === 'tests' ? await addQuestions(db, teamId, changes) : await applyToSection(client, teamId, section, changes);
+      const result = section === 'tests' ? await addQuestions(client, teamId, changes) : await applyToSection(client, teamId, section, changes);
       return { kept: [...done.kept, ...result.kept], failed: [...done.failed, ...result.failed] };
     }, Promise.resolve<SectionOutcome>({ kept: [], failed: [] }));
     const { kept } = outcome;
