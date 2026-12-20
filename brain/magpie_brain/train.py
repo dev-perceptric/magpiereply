@@ -108,6 +108,29 @@ def _fenced(text: str) -> str:
     return text.replace(OPEN_TAG, "team_instructions").replace(CLOSE_TAG, "/team_instructions")
 
 
+def guidance_that_can_apply(train: Train) -> list[tuple[int, GuidanceLine]]:
+    """The guidance lines as (number, line), numbered from 1 over every line so labels keep their place, without the
+    lines whose gate is gone. A line with no "When" that applies only on observations, none of which is here (deleted
+    or switched off), would otherwise apply everywhere. So would a line that "needs" a policy that is not here, or
+    that is itself left out."""
+    observation_ids = {item.id for item in train.observations}
+    left_out: set[int] = set()
+    for index, line in enumerate(train.guidance):
+        gated_by_observations = not line.when.strip() and line.observation_ids
+        if gated_by_observations and not any(i in observation_ids for i in line.observation_ids):
+            left_out.add(index)
+    changed = True
+    while changed:
+        live_ids = {line.id for index, line in enumerate(train.guidance) if line.id and index not in left_out}
+        changed = False
+        for index, line in enumerate(train.guidance):
+            needs = [link.target for link in line.links if link.kind == "needs"]
+            if index not in left_out and any(target not in live_ids for target in needs):
+                left_out.add(index)
+                changed = True
+    return [(index + 1, line) for index, line in enumerate(train.guidance) if index not in left_out]
+
+
 def _guidance_line(label: str, line: GuidanceLine, conditions: dict[str, str]) -> str:
     title = f"{line.title} (important)" if line.weight == "high" else line.title
     text = f"When {line.when.strip()}, {line.text}" if line.when.strip() else line.text
@@ -127,7 +150,7 @@ def team_block(train: Train) -> str:
         LENGTH_LINES[train.length],
     ]
     conditions = {item.id: item.condition.strip() for item in train.observations if item.condition.strip()}
-    labelled = [(f"G{number}", line) for number, line in enumerate(train.guidance, start=1)]
+    labelled = [(f"G{number}", line) for number, line in guidance_that_can_apply(train)]
     for category, heading in CATEGORY_HEADINGS.items():
         items = [(label, line) for label, line in labelled if line.category == category]
         if items:

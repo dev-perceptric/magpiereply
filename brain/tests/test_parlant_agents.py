@@ -471,10 +471,10 @@ async def test_glossary_terms_created(host):
 
 
 async def test_unknown_and_disabled_refs_are_skipped(host):
-    links = [PolicyLink(kind="needs", target="missing")]
+    links = [PolicyLink(kind="overrides", target="missing")]
     _, rules = await build(
         host,
-        guidance=[line("a", observation_ids=["missing"], saved_reply_ids=["missing"], links=links)],
+        guidance=[line("a", saved_reply_ids=["missing"], links=links)],
         saved_replies=[SavedReplyModel(id="r2", text="Hi.", observation_ids=["missing"])],
     )
 
@@ -488,3 +488,67 @@ async def test_unknown_and_disabled_refs_are_skipped(host):
 def test_glossary_change_builds_new_agent():
     term = TermModel(id="t1", term="Plus", meaning="The paid plan.")
     assert agent_id_for("team-a", train(), "chat") != agent_id_for("team-a", train(glossary=[term]), "chat")
+
+
+@pytest.mark.parametrize(
+    "guidance",
+    [
+        [line("a", links=[PolicyLink(kind="never_with", target="b")]), line("b", links=[PolicyLink(kind="never_with", target="a")])],
+        [
+            line("a", links=[PolicyLink(kind="never_with", target="b")]),
+            line("b", links=[PolicyLink(kind="never_with", target="c")]),
+            line("c", links=[PolicyLink(kind="never_with", target="a")]),
+        ],
+        [line("a", links=[PolicyLink(kind="also_apply", target="b")]), line("b", links=[PolicyLink(kind="also_apply", target="a")])],
+        [line("a", links=[PolicyLink(kind="needs", target="b"), PolicyLink(kind="never_with", target="b")]), line("b")],
+        [line("a", links=[PolicyLink(kind="never_with", target="b"), PolicyLink(kind="needs", target="b")]), line("b")],
+    ],
+    ids=["never_with_both_ways", "never_with_chain", "also_apply_both_ways", "needs_then_never_with", "never_with_then_needs"],
+)
+async def test_links_parlant_refuses_are_skipped(host, guidance):
+    _, rules = await build(host, guidance=guidance)
+
+    # Every policy is built; only the link Parlant refused is missing.
+    first = rule_with(rules, "Text a.")
+    kind = {"needs": RelationshipKind.DEPENDENCY, "never_with": RelationshipKind.EXCLUSION, "also_apply": RelationshipKind.ENTAILMENT}[
+        guidance[0].links[0].kind
+    ]
+    store = host.container[RelationshipStore]
+    assert len(await store.list_relationships(kind=kind, source_id=first.id, indirect=False)) == 1
+    assert all(rule_with(rules, f"Text {item.id}.") for item in guidance)
+
+
+async def test_saved_reply_parlant_refuses_is_skipped(host):
+    _, rules = await build(
+        host,
+        saved_replies=[
+            SavedReplyModel(id="bad", text="Use code {#SAVE10} today"),
+            SavedReplyModel(id="good", text="Sorry about that."),
+        ],
+        guidance=[line("a", saved_reply_ids=["bad", "good"])],
+    )
+
+    store = host.container[CannedResponseStore]
+    listed = await store.list_canned_responses(groups=[GroupIds.for_rule_id(rule_with(rules, "Text a.").id)])
+    assert [c.value for c in listed] == ["Sorry about that."]
+
+
+async def test_gated_policy_without_a_live_gate_is_not_built(host):
+    _, rules = await build(
+        host,
+        observations=[ObservationModel(id="o1", title="Late", condition="the order is late")],
+        guidance=[
+            line("gone", observation_ids=["missing"]),
+            line("needs-gone", links=[PolicyLink(kind="needs", target="gone")]),
+            line("needs-off", links=[PolicyLink(kind="needs", target="off")]),
+            line("half", observation_ids=["missing", "o1"]),
+            line("when", when="the customer is angry", observation_ids=["missing"]),
+        ],
+    )
+
+    contents = " ".join(rule.content or "" for rule in rules)
+    for skipped in ("gone", "needs-gone", "needs-off"):
+        assert f"Text {skipped}." not in contents
+    for kept in ("half", "when"):
+        found = await relationships(host, RelationshipKind.DEPENDENCY_ANY, rule_with(rules, f"Text {kept}."))
+        assert len(found) == 1

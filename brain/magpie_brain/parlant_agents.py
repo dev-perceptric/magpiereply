@@ -43,6 +43,7 @@ from .train import (
     _fenced,
     _fenced_procedures,
     _step_line,
+    guidance_that_can_apply,
 )
 
 logger = logging.getLogger(__name__)
@@ -295,11 +296,17 @@ class TeamAgents:
                 synonyms=[_fenced(synonym) for synonym in term.synonyms],
             )
 
-        replies = {
-            reply.id: await agent.create_canned_response(template=_fenced(reply.text)) for reply in train.saved_replies
-        }
+        replies = {}
+        for reply in train.saved_replies:
+            try:
+                replies[reply.id] = await agent.create_canned_response(template=_fenced(reply.text))
+            except ValueError as error:
+                # Parlant reads a reply as a Jinja template; one it can't read is left out rather than failing the build.
+                logger.warning("Skipped saved reply %s: %s", reply.id, error)
         replies_for_observation: dict[str, list] = {}
         for reply in train.saved_replies:
+            if reply.id not in replies:
+                continue
             for observation_id in reply.observation_ids:
                 replies_for_observation.setdefault(observation_id, []).append(replies[reply.id])
 
@@ -322,7 +329,7 @@ class TeamAgents:
 
         guidance_ids: dict[str, str] = {}
         policies: dict[str, p.Policy] = {}
-        for number, line in enumerate(train.guidance, start=1):
+        for number, line in guidance_that_can_apply(train):
             policy = await agent.create_policy(
                 content=guidance_content(f"G{number}", line.title, line.text),
                 title=_fenced(line.title),
@@ -349,7 +356,12 @@ class TeamAgents:
                 target = policies.get(link.target)
                 if source is None or target is None or target is source:
                     continue
-                await LINKS[link.kind](source, target)
+                try:
+                    await LINKS[link.kind](source, target)
+                except (p.SDKError, ValueError) as error:
+                    # Parlant refuses some combinations (a loop of exclusions or entailments, or needing and excluding
+                    # the same policy). Leave that link out rather than failing the whole build.
+                    logger.warning("Skipped %s link from %s to %s: %s", link.kind, line.id, link.target, error)
 
         escalation = [text.strip() for text in train.escalation_guidance if text.strip()]
         for number, text in enumerate(escalation, start=1):

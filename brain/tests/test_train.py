@@ -1,6 +1,7 @@
 from magpie_brain.train import (
     GuidanceLine,
     ObservationModel,
+    PolicyLink,
     ProcedureModel,
     ProcedureStep,
     SavedReplyModel,
@@ -170,3 +171,20 @@ def test_new_text_cannot_close_fence():
 def test_old_payload_loads_with_defaults():
     train = Train.model_validate({"guidance": [{"id": "a", "category": "other", "title": "T", "text": "x"}]})
     assert train.observations == [] and train.guidance[0].links == [] and train.guidance[0].weight == "medium"
+
+
+def test_gated_line_without_a_live_gate_is_left_out():
+    train = Train(
+        guidance=[
+            GuidanceLine(id="a", category="other", title="Gone", text="Only on a gone observation.", observation_ids=["gone"]),
+            GuidanceLine(id="b", category="other", title="Needs", text="Needs a.", links=[PolicyLink(kind="needs", target="a")]),
+            GuidanceLine(id="c", category="other", title="Kept", text="Has a when.", when="the order is late", observation_ids=["gone"]),
+            GuidanceLine(id="d", category="other", title="Plain", text="No gate."),
+        ],
+    )
+    block = team_block(train)
+    assert "Only on a gone observation." not in block
+    assert "Needs a." not in block
+    # Labels keep their place, so the Sources line still maps G3 and G4 to the right lines.
+    assert "- [G3] Kept: When the order is late, Has a when." in block
+    assert "- [G4] Plain: No gate." in block
