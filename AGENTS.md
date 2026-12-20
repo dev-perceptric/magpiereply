@@ -11,6 +11,20 @@ MagpieReply is a fork of Chatwoot's open source core. Read [docs/magpiereply.md]
 - Every feature plan states what it adds to the monthly bill (servers plus every paid service, Claude tokens included) at Beta (50 teams) and Growth (500 teams). Mark prices not confirmed on the vendor's own page as "check".
 - PRs don't need a Linear ticket until the team sets one up.
 
+## Agent skills
+
+### Issue tracker
+
+Issues live in this repo's GitHub Issues, through the `gh` CLI. See `docs/agents/issue-tracker.md`.
+
+### Triage labels
+
+The five default labels: `needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human` and `wontfix`. See `docs/agents/triage-labels.md`.
+
+### Domain docs
+
+Single-context: one `GLOSSARY.md` at the root and decisions in `docs/decisions/`. See `docs/agents/domain.md`.
+
 # Upstream Chatwoot Guidelines
 
 `CLAUDE.md` is a symlink to this file. Keep shared, repository-wide instructions here and detailed procedures in linked docs. Add nested `AGENTS.md` files only for subtree-specific differences; avoid duplicating root rules.
