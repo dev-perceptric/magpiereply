@@ -108,16 +108,25 @@ async def test_build_adds_only_except_agent_and_basics():
 async def test_one_failed_stage_keeps_the_rest():
     claude = StageClaude({0: [GLOSS], 1: RuntimeError("boom"), 2: [REPLY], 3: [PROC]})
     out = await run_build(request([CONVERSATION]), FakeKnowledge([ARTICLE]), claude, MODEL, None)
-    assert out["failed_stages"] == [1]
+    assert out["failed_stages"] == [2]
     assert [c["section"] for c in out["changes"]] == ["glossary", "saved_replies", "procedures"]
 
 
 async def test_a_stage_with_text_only_fails():
     claude = StageClaude({0: [GLOSS], 2: None, 3: [PROC]})
     out = await run_build(request(), FakeKnowledge([ARTICLE]), claude, MODEL, None)
-    assert out["failed_stages"] == [2]
+    assert out["failed_stages"] == [3]
     assert [c["section"] for c in out["changes"]] == ["glossary", "procedures"]
     assert len(out["usage"]) == 4
+
+
+async def test_failed_stages_are_logged_with_their_number(capsys):
+    claude = StageClaude({1: RuntimeError("secret customer text"), 3: None})
+    await run_build(request(), FakeKnowledge([ARTICLE]), claude, MODEL, None)
+    out = capsys.readouterr().out
+    assert "build stage 2 failed: RuntimeError" in out
+    assert "build stage 4 failed: no propose_changes call" in out
+    assert "build stage 1" not in out and "build stage 3" not in out
 
 
 async def test_all_stages_failing_is_a_502():

@@ -105,14 +105,16 @@ async def run_build(
     usage: list[dict[str, Any]] = []
     total = Decimal(0)
     failed: list[int] = []
-    for index, result in enumerate(results):
+    for index, result in enumerate(results, start=1):
         if isinstance(result, BaseException):
+            print(f"[brain] build stage {index} failed: {type(result).__name__}: {str(result)[:300]}", flush=True)
             failed.append(index)
             continue
         stage_changes, stage_usage = result
         usage.append(usage_entry(model, stage_usage))
         total += cost_of(model, stage_usage)
         if stage_changes is None:
+            print(f"[brain] build stage {index} failed: no propose_changes call", flush=True)
             failed.append(index)
         else:
             changes.extend(stage_changes)
