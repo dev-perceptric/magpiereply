@@ -2,7 +2,8 @@
 
 An agent is built the first time a request needs it and reused until the Train settings change: a publish changes the
 settings' hash, so the next request builds a new agent. Magpie's own rules become always-on policies; the team's
-guidance, escalation lines and procedures become policies Parlant matches per turn.
+guidance, escalation lines and procedures become policies Parlant matches per turn. Observations stay at Parlant's
+default priority 0, which is harmless: a deprioritized rule still satisfies the policies that depend on it.
 """
 
 from __future__ import annotations
@@ -338,7 +339,8 @@ class TeamAgents:
                 content=guidance_content(f"G{number}", line.title, line.text),
                 title=_fenced(line.title),
                 weight=WEIGHTS[line.weight],
-                # Parlant ranks policies only through "overrides" links; a numeric priority would outprioritize them.
+                # Parlant does support a numeric priority, but Magpie ranks team policies only through "overrides" links; a
+                # differing number would outprioritize some of them against the core rules.
                 priority=CORE_RULE_PRIORITY,
                 labels=line.labels,
                 trigger_effort=p.Effort.HIGH if line.raise_effort else None,

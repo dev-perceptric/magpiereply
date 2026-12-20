@@ -613,3 +613,29 @@ async def test_team_policies_share_core_priority(host):
     assert not resolution.deprioritized
     kept = {evaluation.rule.id for evaluation in resolution.evaluations}
     assert {rule_with(rules, "Text lo.").id, rule_with(rules, "Text hi.").id} <= kept
+
+
+async def test_every_policy_kind_shares_core_priority_under_overrides(host):
+    winner = line("win", links=[PolicyLink(kind="overrides", target="lose")])
+    loser = line("lose")
+    _, rules = await build(
+        host,
+        guidance=[winner, loser],
+        escalation_guidance=["The customer asks for a manager."],
+        procedures=[REFUND_PROCEDURE],
+    )
+
+    escalation = rule_with(rules, "The customer asks for a manager.")
+    procedure = rule_with(rules, f'procedure "{REFUND_PROCEDURE.id}"')
+    assert escalation.priority == CORE_RULE_PRIORITY
+    assert procedure.priority == CORE_RULE_PRIORITY
+
+    evaluations = [RuleEvaluation(rule=rule, reasoning="matches") for rule in rules]
+    resolution = await host.container[RelationalResolver].resolve_turn_relationships(rules, evaluations)
+    # Observations sit at priority 0 and are always deprioritized when matched, so only policies are compared.
+    observations = {rule.id for rule in rules if not rule.content}
+    deprioritized = {evaluation.rule.id for evaluation in resolution.deprioritized} - observations
+    assert deprioritized == {rule_with(rules, "Text lose.").id}
+    kept = {evaluation.rule.id for evaluation in resolution.evaluations}
+    assert {escalation.id, procedure.id, rule_with(rules, "Text win.").id} <= kept
+    assert {rule.id for rule in rules if (rule.title or "").startswith("Rule ")} <= kept
