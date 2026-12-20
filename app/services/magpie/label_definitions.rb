@@ -15,9 +15,10 @@ class Magpie::LabelDefinitions
   private
 
   def ensure_label(title)
-    @account.labels.find_or_create_by!(title: title) do |label|
-      label.show_on_sidebar = true
-      label.description = I18n.t('magpie.ai_agent.label_description')
+    label = @account.labels.find_or_create_by(title: title) do |new_label|
+      new_label.show_on_sidebar = true
+      new_label.description = I18n.t('magpie.ai_agent.label_description')
     end
+    Rails.logger.warn("Magpie label #{title.inspect} skipped: #{label.errors.full_messages.to_sentence}") unless label.persisted?
   end
 end

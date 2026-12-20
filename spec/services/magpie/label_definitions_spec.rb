@@ -22,4 +22,9 @@ RSpec.describe Magpie::LabelDefinitions do
     2.times { described_class.new(account).sync(nil) }
     expect(account.labels.pluck(:title)).to eq(['needs-human'])
   end
+
+  it 'skips a title Label cannot accept and still creates the others' do
+    described_class.new(account).sync([{ 'enabled' => true, 'labels' => %w[a refund] }])
+    expect(account.labels.pluck(:title)).to contain_exactly('needs-human', 'refund')
+  end
 end

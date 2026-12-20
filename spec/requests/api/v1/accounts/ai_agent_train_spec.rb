@@ -261,6 +261,14 @@ RSpec.describe 'AI Agent Train API', type: :request do
       expect(a_request(:get, "#{internal}/guidance")).not_to have_been_made
     end
 
+    it 'still succeeds when the guidance request fails' do
+      stub_request(:post, "#{internal}/publish").to_return(status: 200, headers: json, body: { published: ['guidance'], unpublished: [] }.to_json)
+      stub_request(:get, "#{internal}/guidance").to_return(status: 500, headers: json, body: '{}')
+      call(:post, '/publish')
+      expect(response).to have_http_status(:ok)
+      expect(account.labels.pluck(:title)).to eq(['needs-human'])
+    end
+
     it 'creates the labels of live guidance after a rollback that restored guidance' do
       stub_request(:post, "#{internal}/releases/1/rollback").to_return(status: 200, headers: json,
                                                                        body: { release: { number: 1, sections: ['guidance'] } }.to_json)
