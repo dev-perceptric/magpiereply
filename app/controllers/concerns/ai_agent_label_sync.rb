@@ -2,11 +2,12 @@
 module AiAgentLabelSync
   private
 
+  # The release already happened, so a label problem is logged and never fails the response.
   def sync_labels_after_release(sections)
-    guidance = Array(sections).include?('guidance') ? live_guidance_items : []
-    Magpie::LabelDefinitions.new(Current.account).sync(guidance)
+    definitions = Magpie::LabelDefinitions.new(Current.account)
+    definitions.sync
+    definitions.sync(live_guidance_items) if Array(sections).include?('guidance')
   rescue StandardError => e
-    # The release already happened, so a label problem must not fail the response.
     Rails.logger.error("Magpie label sync failed: #{e.class}: #{e.message}")
   end
 
