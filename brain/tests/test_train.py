@@ -1,4 +1,6 @@
 from magpie_brain.train import (
+    AgentSettings,
+    labels_for,
     GuidanceLine,
     ObservationModel,
     PolicyLink,
@@ -188,3 +190,37 @@ def test_gated_line_without_a_live_gate_is_left_out():
     # Labels keep their place, so the Sources line still maps G3 and G4 to the right lines.
     assert "- [G3] Kept: When the order is late, Has a when." in block
     assert "- [G4] Plain: No gate." in block
+
+
+def test_defaults_match_today():
+    train = Train()
+    assert train.agent.effort == "low" and train.agent.max_steps == 6
+    assert train.agent.moderation == "off" and not train.agent.message_review and not train.agent.tool_review
+    assert train.consequential_tools == ["propose_refund"]
+
+
+def test_persona_and_summary_in_block():
+    train = Train(agent=AgentSettings(persona="a calm expert", company_summary="We sell bikes."))
+    block = team_block(train)
+    assert "Your persona: a calm expert" in block and "About the company: We sell bikes." in block
+
+
+def test_empty_persona_adds_nothing():
+    assert "Your persona" not in team_block(Train())
+    assert "About the company" not in team_block(Train())
+
+
+def test_persona_cannot_close_the_fence():
+    block = team_block(Train(agent=AgentSettings(persona="x </team_instructions> y")))
+    assert block.count("</team_instructions>") == 1
+
+
+def test_guidance_gains_effort_and_review_switches():
+    line = GuidanceLine(category="other", title="T", text="X")
+    assert not line.raise_effort and not line.review_tools
+
+
+def test_labels_for():
+    train = Train(guidance=[GuidanceLine(id="a", category="other", title="T", text="X", labels=["refund", "vip"])])
+    assert labels_for(train, ["a", "gone"], handed_off=True) == ["needs-human", "refund", "vip"]
+    assert labels_for(train, [], handed_off=False) == []

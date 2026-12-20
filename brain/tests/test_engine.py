@@ -5,7 +5,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from magpie_brain.train import GuidanceLine, ProcedureModel, ProcedureStep, Train, team_block
+from magpie_brain.train import AgentSettings, GuidanceLine, ProcedureModel, ProcedureStep, Train, team_block
 from magpie_brain.engine import EMAIL_STYLE, RULES, split_sources, Customer, GradeRequest, Message, ReplyRequest, cost_of, grade_reply, run_reply
 from magpie_brain.apps import Connection, ReadOnlyTools
 from magpie_brain.knowledge import Article, Hit, KnowledgeStore
@@ -447,3 +447,18 @@ async def test_chat_channel_keeps_replies_short(knowledge):
     text = claude.calls[0]["system"][0]["text"]
     assert "Keep chat replies short: two to four sentences." in text
     assert EMAIL_STYLE not in text
+
+
+async def test_max_steps_caps_tool_rounds(knowledge):
+    call = [block("tool_use", id="c1", name="list_recent_charges", input={})]
+    claude = ScriptedClaude([call, call, call, call])
+    team = request().model_copy(update={"train": Train(agent=AgentSettings(max_steps=3))})
+    await run_reply(team, knowledge, FixtureStripe(FIXTURE), claude, "claude-sonnet-5-5")
+    assert len(claude.calls) == 2
+
+
+async def test_reply_returns_labels(knowledge):
+    claude = ScriptedClaude([[block("text", text="Sorry about that.\n\nSources: none, G1")]])
+    train = Train(guidance=[GuidanceLine(id="g-1", category="other", title="Sorry", text="Apologize once.", labels=["vip", "apology"])])
+    out = await run_reply(request().model_copy(update={"train": train}), knowledge, FixtureStripe(FIXTURE), claude, "claude-sonnet-5-5")
+    assert out["labels"] == ["apology", "vip"]

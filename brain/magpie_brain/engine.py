@@ -22,12 +22,11 @@ from pydantic import BaseModel, Field
 from .customer import Fact, customer_block
 from .knowledge import Hit, KnowledgeStore, format_hits
 from .apps import Connection, ReadOnlyTools, shopify_for, stripe_for, team_data_tools
-from .train import START_PROCEDURE, GuidanceLine, Train, handoff_tool, procedure_steps, procedures_block, start_procedure_tool, team_block
+from .train import START_PROCEDURE, GuidanceLine, Train, handoff_tool, labels_for, procedure_steps, procedures_block, start_procedure_tool, team_block
 from .safety import Mask
 from .shopify import ShopifyBackend, ShopifyError
 from .stripe import StripeBackend, approval_for, find_duplicates
 
-MAX_TOOL_ROUNDS = 5
 
 # Dollars per million tokens (omniscient/scripts/cost-model.mjs, October 2026).
 PRICES = {
@@ -326,7 +325,7 @@ async def run_reply(
     tokens = {"input_tokens": 0, "cached_input_tokens": 0, "output_tokens": 0}
     reply_parts: list[str] = []
 
-    for _ in range(MAX_TOOL_ROUNDS):
+    for _ in range(request.train.agent.max_steps - 1):
         response = await client.messages.create(model=model, max_tokens=800, system=system, tools=tools, messages=messages)
         cost += cost_of(model, response.usage)
         tokens["input_tokens"] += response.usage.input_tokens
@@ -363,6 +362,7 @@ async def run_reply(
         "reply": reply or None,
         "sources": sources,
         "guidance": guidance,
+        "labels": labels_for(request.train, guidance, bool(log.handoff)),
         "check": check,
         "handoff_note": handoff_note,
         "guard": guard,

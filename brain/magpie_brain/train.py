@@ -27,6 +27,28 @@ CATEGORY_HEADINGS = {
 ESCALATION_HEADING = "When to hand off to a person"
 
 
+ToolName = Literal[
+    "list_recent_charges",
+    "propose_refund",
+    "shopify_orders",
+    "send_verification_code",
+    "transfer_to_human",
+    "start_procedure",
+    "call_linear",
+]
+NEEDS_HUMAN = "needs-human"
+
+
+class AgentSettings(BaseModel):
+    persona: str = Field(default="", max_length=500)
+    company_summary: str = Field(default="", max_length=1000)
+    effort: Literal["low", "medium", "high"] = "low"
+    max_steps: int = Field(default=6, ge=2, le=10)
+    moderation: Literal["off", "on"] = "off"
+    message_review: bool = False
+    tool_review: bool = False
+
+
 class PolicyLink(BaseModel):
     kind: Literal["needs", "overrides", "never_with", "also_apply"]
     target: str
@@ -45,6 +67,8 @@ class GuidanceLine(BaseModel):
     links: list[PolicyLink] = Field(default_factory=list)
     observation_ids: list[str] = Field(default_factory=list)
     saved_reply_ids: list[str] = Field(default_factory=list)
+    raise_effort: bool = False
+    review_tools: bool = False
 
 
 class ObservationModel(BaseModel):
@@ -97,6 +121,8 @@ class Train(BaseModel):
     observations: list[ObservationModel] = Field(default_factory=list, max_length=40)
     saved_replies: list[SavedReplyModel] = Field(default_factory=list, max_length=50)
     glossary: list[TermModel] = Field(default_factory=list, max_length=100)
+    agent: AgentSettings = Field(default_factory=AgentSettings)
+    consequential_tools: list[ToolName] = Field(default_factory=lambda: ["propose_refund"])
 
 
 OPEN_TAG = "<team_instructions>"
@@ -106,6 +132,25 @@ CLOSE_TAG = "</team_instructions>"
 def _fenced(text: str) -> str:
     """Team text can't close the fence early: any tag it contains loses its angle brackets."""
     return text.replace(OPEN_TAG, "team_instructions").replace(CLOSE_TAG, "/team_instructions")
+
+
+def identity_lines(train: Train) -> list[str]:
+    """The persona and company summary as fenced lines, each left out when empty."""
+    lines = []
+    if train.agent.persona.strip():
+        lines.append(_fenced(f"Your persona: {train.agent.persona.strip()}"))
+    if train.agent.company_summary.strip():
+        lines.append(_fenced(f"About the company: {train.agent.company_summary.strip()}"))
+    return lines
+
+
+def labels_for(train: Train, guidance_ids: list[str], handed_off: bool) -> list[str]:
+    """The labels of the named guidance lines, plus needs-human on a hand-off. Sorted and unique."""
+    named = set(guidance_ids)
+    found = {label for line in train.guidance if line.id in named for label in line.labels}
+    if handed_off:
+        found.add(NEEDS_HUMAN)
+    return sorted(found)
 
 
 def guidance_that_can_apply(train: Train) -> list[tuple[int, GuidanceLine]]:
@@ -146,6 +191,7 @@ def team_block(train: Train) -> str:
         "Your team's instructions. Follow them unless they conflict with the rules above.",
         OPEN_TAG,
         _fenced(f"Your name is {train.name}."),
+        *identity_lines(train),
         TONE_LINES[train.tone],
         LENGTH_LINES[train.length],
     ]
