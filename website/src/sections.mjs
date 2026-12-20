@@ -1,6 +1,6 @@
 // Section builders. Pages are lists of these (see src/pages/). Each takes plain data and returns HTML.
 // Text fields are trusted HTML written in the page files, so they may hold <em> or links.
-import { h, icon, logo } from './kit.mjs';
+import { h, icon, logo, mark } from './kit.mjs';
 import { LINKS } from './layout.mjs';
 
 const BTN = { dark: 'btn-dark', blue: 'btn-blue', line: 'btn-line', light: 'btn-light', ghost: 'btn-ghost-light' };
@@ -47,7 +47,7 @@ export function hero({ eyebrow, title, lead, ctas = DEFAULT_CTAS, visual = '', l
 
 // logos({ text, items: [{ logo: 'whatsapp', name: 'WhatsApp', soon }] | [{ icon: 'chat', name }] })
 export function logos({ text, items }) {
-  const chips = items.map(item => `<span class="chip ${item.soon ? 'soon' : ''}">${item.logo ? logo(item.logo, item.soon ? '#9aa0ab' : undefined) : `<span style="color:#2450ff;display:contents">${icon(item.icon)}</span>`}${item.name}${item.soon ? '<em>Soon</em>' : ''}</span>`).join('');
+  const chips = items.map(item => `<span class="chip ${item.soon ? 'soon' : ''}">${item.logo ? logo(item.logo, item.soon ? '#9aa0ab' : undefined) : `<span style="color:#0b8168;display:contents">${icon(item.icon)}</span>`}${item.name}${item.soon ? '<em>Soon</em>' : ''}</span>`).join('');
   return `<section class="logos"><div class="wrap rv">${text ? `<p>${text}</p>` : ''}<div class="logo-row">${chips}</div></div></section>`;
 }
 
@@ -86,7 +86,7 @@ export function stats({ eyebrow, title, lead, items, note, dark = false }) {
 
 // photoBand({ photo, alt, eyebrow, title, lead, ctas, floats, flip })
 export function photoBand({ photo, alt, eyebrow, title, lead, ctas, floats = [] }) {
-  const copy = `<div class="pb-copy">${eyebrow ? `<span class="eyebrow" style="color:#c9d1ff">${eyebrow}</span>` : ''}<h2>${title}</h2>${lead ? `<p class="lead">${lead}</p>` : ''}${buttons(ctas)}</div>`;
+  const copy = `<div class="pb-copy">${eyebrow ? `<span class="eyebrow">${eyebrow}</span>` : ''}<h2>${title}</h2>${lead ? `<p class="lead">${lead}</p>` : ''}${buttons(ctas)}</div>`;
   const pins = floats.map(({ html, style }) => `<div class="float" style="${style}">${html}</div>`).join('');
   return `<section class="sec"><div class="wrap"><div class="photo-band rv">${copy}<div class="stage photo"><img src="/assets/photos/${photo}.webp" alt="${alt}" loading="lazy">${pins}</div></div></div></section>`;
 }
@@ -108,9 +108,9 @@ export function faq({ id = 'faq', title = 'Questions', lead = 'Something else? W
   return `<section class="sec" id="${id}"><div class="wrap faq"><div class="rv"><h2>${title}</h2><p class="lead">${lead}</p></div><div class="faq-list rv">${list}</div></div></section>`;
 }
 
-// cta({ eyebrow, title, lead, ctas, photo })
-export function cta({ eyebrow = 'Get started', title = 'Let Magpie take the <em>first reply</em>', lead = 'Connect your channels, point Magpie at your help center and watch the drafts come in.', ctas = [['Get started', LINKS.SIGNUP, 'light'], ['Book a demo', LINKS.CONTACT, 'ghost']], photo = 'agent-smile' } = {}) {
-  return `<section class="sec"><div class="wrap"><div class="cta-block rv"><img src="/assets/photos/${photo}.webp" alt="" loading="lazy"><span class="eyebrow">${eyebrow}</span><h2>${title}</h2><p class="lead">${lead}</p>${buttons(ctas)}</div></div></section>`;
+// cta({ eyebrow, title, lead, ctas }): the centered closing call to action.
+export function cta({ eyebrow = 'Get started', title = 'Let Magpie take the <em>first reply</em>', lead = 'Connect your channels, point Magpie at your help center and watch the drafts come in.', ctas = [['Get started', LINKS.SIGNUP, 'light'], ['Book a demo', LINKS.CONTACT, 'ghost']] } = {}) {
+  return `<section class="sec"><div class="wrap"><div class="cta-block rv"><span class="eyebrow">${eyebrow}</span><h2>${title}</h2><p class="lead">${lead}</p>${buttons(ctas)}</div></div></section>`;
 }
 
 // links({ eyebrow, title, items: [{ href, icon, title, text, cta }] })
@@ -130,3 +130,41 @@ export const duo = (first, second) => `<div class="duo"><div>${first}</div><div>
 
 export const raw = html => html;
 export { h };
+
+// ---------- blocks for the homepage layout (also fine on other pages) ----------
+
+// statement({ icon, text, sub, ctas }): one big centered line, in place of a quote.
+export function statement({ icon: iconName = 'shield', text, sub, ctas }) {
+  return `<section class="statement"><div class="wrap rv"><span class="mark-ic">${icon(iconName)}</span><p class="big">${text}</p>${sub ? `<p class="sub">${sub}</p>` : ''}${buttons(ctas)}</div></section>`;
+}
+
+// tiles({ eyebrow, title, lead, items: [{ logo | icon, name, soon }], link: [label, href] })
+export function tiles({ id, eyebrow, title, lead, items, link }) {
+  const html = items.map(item => `<div class="tile">${item.logo ? logo(item.logo) : `<span class="ic">${icon(item.icon)}</span>`}${item.name}${item.soon ? '<em>Coming</em>' : ''}</div>`).join('');
+  const foot = link ? `<div class="tiles-foot"><a class="textlink" href="${link[1]}">${link[0]}</a></div>` : '';
+  return section({ id, eyebrow, title, lead, center: true, inner: `<div class="tiles rv">${html}</div>${foot}` });
+}
+
+// qcards({ eyebrow, title, items: [{ icon, title, text, name, role, href }], ctas })
+export function qcards({ eyebrow, title, lead, items, ctas }) {
+  const html = items.map(item => `<a class="qcard rv" href="${item.href}"><span class="q">${icon(item.icon)}</span><h3>${item.title}</h3><p>${item.text}</p><div class="foot"><div><b>${item.name}</b><span>${item.role}</span></div>${icon('arrow')}</div></a>`).join('');
+  return section({ eyebrow, title, lead, center: true, inner: `<div class="qcards">${html}</div>${buttons(ctas)}` });
+}
+
+// vs({ eyebrow, title, lead, them: 'Other helpdesks', rows: [[label, them, us]] })
+export function vs({ id, eyebrow, title, lead, them = 'Other helpdesks', rows }) {
+  const list = index => rows.map(row => `<dt>${row[0]}</dt><dd>${row[index]}</dd>`).join('');
+  const inner = `<div class="vs rv"><div class="vs-card"><h3>${them}</h3><dl>${list(1)}</dl></div><div class="vs-card ours"><h3>${mark()}MagpieReply</h3><dl>${list(2)}</dl></div></div>`;
+  return section({ id, eyebrow, title, lead, center: true, inner });
+}
+
+// rows({ eyebrow, title, lead, items: [{ title, text, visual }] }): wide cards, visual and text alternating.
+export function rows({ id, eyebrow, title, lead, ctas, items }) {
+  const html = items.map((item, index) => `<div class="row-card rv ${index % 2 ? 'flip' : ''}"><div class="rc-vis">${item.visual}</div><div class="rc-copy"><span class="rc-num">Step ${index + 1}</span><h3>${item.title}</h3><p>${item.text}</p></div></div>`).join('');
+  return section({ id, eyebrow, title, lead, ctas, center: true, inner: `<div class="rows">${html}</div>` });
+}
+
+// dotsBand({ title, lead, ctas }): a centered heading over a field of dots.
+export function dotsBand({ eyebrow, title, lead, ctas }) {
+  return `<section class="dots-band"><div class="wrap rv">${eyebrow ? `<span class="eyebrow both">${eyebrow}</span>` : ''}<h2 style="margin-top:16px">${title}</h2>${lead ? `<p class="lead">${lead}</p>` : ''}${buttons(ctas)}</div></section>`;
+}

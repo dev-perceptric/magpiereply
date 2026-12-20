@@ -157,7 +157,7 @@ export function allChannels({ cols = 4, only, gutter = 100 } = {}) {
 }
 
 export function widgetSettings() {
-  const swatches = ['#8a5a2b', '#2450ff', '#0b1220', '#0ca678', '#c2255c'];
+  const swatches = ['#8a5a2b', '#0b8168', '#0b1220', '#0ca678', '#c2255c'];
   const body = `<div class="ui-card-b" style="display:grid;gap:12px;font-size:12.5px"><div><span class="ui-label">Color</span><div style="display:flex;gap:6px;margin-top:6px">${swatches.map((color, index) => `<span style="width:24px;height:24px;border-radius:6px;background:${color};${index === 0 ? 'box-shadow:0 0 0 2px #fff,0 0 0 4px #8a5a2b' : ''}"></span>`).join('')}</div></div><div><span class="ui-label">Greeting</span><div class="ui-field" style="margin-top:6px;color:var(--ink)">Hi! We usually reply in a few minutes.</div></div><div style="display:flex;justify-content:space-between;align-items:center"><span>Position</span><span style="display:flex;gap:5px">${pill('Left')}${pill('Right', 'blue')}</span></div><div style="display:flex;justify-content:space-between;align-items:center"><span>Show popular articles</span><span class="ui-switch on"></span></div><div style="display:flex;justify-content:space-between;align-items:center"><span>Identity check for signed-in users</span><span class="ui-switch on"></span></div></div>`;
   return card({ title: 'Website chat · Appearance', iconName: 'chat', body });
 }
@@ -229,7 +229,7 @@ export function toolAccess() {
 
 // Slack thread created for a conversation (Slack integration that comes with the inbox).
 export function slackThread() {
-  const msg = (name, color, text, time, bot = false) => `<div style="display:grid;grid-template-columns:32px 1fr;gap:10px;padding:8px 14px">${bot ? `<span class="ui-av" style="background:#2450ff;border-radius:7px">${icon('chat', 16)}</span>` : `<span class="ui-av" style="background:${color};border-radius:7px">${esc(name.split(' ').map(part => part[0]).join(''))}</span>`}<div><div style="display:flex;gap:8px;align-items:baseline"><b>${name}</b>${bot ? pill('APP') : ''}<small style="color:var(--ink-3);font-size:11px">${time}</small></div><div style="font-size:12.5px;margin-top:2px">${text}</div></div></div>`;
+  const msg = (name, color, text, time, bot = false) => `<div style="display:grid;grid-template-columns:32px 1fr;gap:10px;padding:8px 14px">${bot ? `<span class="ui-av" style="background:#0b8168;border-radius:7px">${icon('chat', 16)}</span>` : `<span class="ui-av" style="background:${color};border-radius:7px">${esc(name.split(' ').map(part => part[0]).join(''))}</span>`}<div><div style="display:flex;gap:8px;align-items:baseline"><b>${name}</b>${bot ? pill('APP') : ''}<small style="color:var(--ink-3);font-size:11px">${time}</small></div><div style="font-size:12.5px;margin-top:2px">${text}</div></div></div>`;
   const body = `<div style="padding:6px 0">${msg('MagpieReply', '', '<b>Priya Nair</b> on Website chat: "Third late order this month. I want a manager."', '10:41', true)}<div style="margin-left:56px;border-left:2px solid #ecebe6">${msg('Keren Ito', '#c2255c', 'Hi Priya, I am sorry about this. I am sending a free reship of order #5110 today.', '10:44')}</div></div><div class="ui-quote">Replies in the Slack thread go back to the customer.</div>`;
   return card({ title: '#support-escalations', logoName: 'slack', right: '<span class="ui-label">Slack</span>', body, cls: 'wide' });
 }
@@ -272,7 +272,7 @@ export function agentControls() {
 export function teamsApart() {
   const rows = [
     ['Tidewell Coffee', '#8a5a2b', 'Help center, 2 websites, Stripe'],
-    ['Ledgerly', '#2450ff', 'Help center, 14 files, Stripe, Linear'],
+    ['Ledgerly', '#0b8168', 'Help center, 14 files, Stripe, Linear'],
   ];
   const list = rows.map(([name, color, sub]) => `<div>${avatar(name, { color, size: 'sm' })}<div><b>${name}</b><small>${sub}</small></div><span class="r">${pill(`${icon('lock')}Own data`, '')}</span></div>`).join('');
   return card({ title: 'Teams', iconName: 'users', body: `<div class="ui-lines">${list}</div><div class="ui-quote">Each team's Magpie sees only its own conversations, knowledge and apps.</div>` });

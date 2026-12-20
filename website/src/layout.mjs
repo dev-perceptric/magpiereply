@@ -1,7 +1,7 @@
 // The page shell: head, nav with the Product menu, footer. Every page goes through page().
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
-import { esc, h, icon, logo, mark } from './kit.mjs';
+import { esc, h, icon, mark } from './kit.mjs';
 
 // Each stylesheet and script URL carries a hash of its contents, so browsers fetch the new file after every change.
 const assetsDir = new URL('../assets/', import.meta.url);
@@ -57,44 +57,22 @@ function nav(path) {
   return `<header class="nav" id="nav"><div class="wrap nav-row">
   <a class="logo" href="/" aria-label="MagpieReply home">${mark()}MagpieReply</a>
   <nav class="nav-links" aria-label="Main"><button type="button" id="prodBtn" aria-expanded="false" aria-controls="mega">Product<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2.5 4.5 6 8l3.5-3.5"/></svg></button>${link('/industries/', 'Use cases')}${link('/integrations/', 'Integrations')}${link('/security/', 'Security')}${link('/pricing/', 'Pricing')}</nav>
-  <div class="nav-act"><a class="signin" href="${LOGIN}">Sign in</a><a class="btn btn-dark btn-sm" href="${SIGNUP}">Get started</a></div>
+  <div class="nav-act"><a class="signin" href="${LOGIN}">Sign in</a><a class="btn btn-blue btn-sm" href="${SIGNUP}">Get started</a></div>
   <button class="menu-btn" id="menuBtn" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="mega">${icon('list')}</button>
 </div>${mega()}</header>`;
 }
 
-// The footer's big wordmark: letters rise in, a blue shine sweeps across, and real bits of the product float
-// around it (channel logos, customer faces, Magpie's statuses). Decorative only, so hidden from screen readers.
-function footerStage() {
-  const letters = [...'MagpieReply'].map((letter, index) => `<span style="--i:${index}">${letter}</span>`).join('');
-  const face = (id, name) => `<i class="ft-face" style="background-image:url(/assets/faces/${id}.webp)" title="${name}"></i>`;
-  const chip = (html, cls, style) => `<div class="ft-chip ${cls}" style="${style}">${html}</div>`;
-  const check = '<span class="ft-ok">✓</span>';
-  const floats = [
-    chip(`${logo('whatsapp')}WhatsApp`, 'a', 'left:2%;top:6%'),
-    chip(`${face('1065084', 'Maya')}<span>Charged twice?</span>`, 'b', 'left:18%;top:-4%'),
-    chip(`${check}Fact check passed`, 'c', 'left:41%;top:2%'),
-    chip(`${logo('instagram')}Instagram`, 'd', 'right:22%;top:-6%'),
-    chip(`${face('2379004', 'Sam')}<span>Solved by Magpie</span>`, 'e', 'right:2%;top:8%'),
-    chip(`${logo('gmail')}Email`, 'f', 'left:8%;bottom:4%'),
-    chip(`${logo('stripe')}Stripe lookup`, 'g', 'left:34%;bottom:-2%'),
-    chip(`${face('774909', 'Priya')}<span>Handed to Keren</span>`, 'h', 'right:26%;bottom:2%'),
-    chip(`${logo('telegram')}Telegram`, 'i', 'right:4%;bottom:6%'),
-  ].join('');
-  return `<div class="ft-stage rv" aria-hidden="true"><div class="ft-glow"></div><div class="ft-floats">${floats}</div><div class="ft-word"><span class="ft-letters">${letters}</span><span class="ft-shine">MagpieReply</span></div></div>`;
-}
-
+// The footer: centered mark and wordmark, rows of links, a round link to email and the copyright line.
 function footer() {
-  const col = (title, links) => `<div class="ft-col"><h5>${title}</h5>${links.map(([href, label]) => `<a href="${href}">${label}</a>`).join('')}</div>`;
+  const row = links => `<nav class="ft-row">${links.map(([href, label]) => `<a href="${href}">${label}</a>`).join('')}</nav>`;
   return `<footer class="footer"><div class="wrap">
-  <div class="ft-top">
-    <div class="ft-brand"><a class="logo" href="/">${mark('#fff')}MagpieReply</a><p>The support inbox with an AI agent that checks its facts before it answers.</p><div class="ctas"><a class="btn btn-light btn-sm" href="${SIGNUP}">Get started</a></div></div>
-    ${col('Product', [['/ai-agent/', 'Magpie AI agent'], ['/inbox/', 'Shared inbox'], ['/help-center/', 'Help center'], ['/channels/', 'Channels'], ['/integrations/', 'Integrations'], ['/pricing/', 'Pricing']])}
-    ${col('Features', [['/features/fact-check/', 'Fact check'], ['/features/draft-and-auto/', 'Draft and Auto'], ['/features/knowledge/', 'Knowledge'], ['/features/tests-and-traces/', 'Tests and Traces'], ['/features/automations/', 'Automations'], ['/features/reports/', 'Reports']])}
-    ${col('Use cases', [['/online-stores/', 'Online stores'], ['/b2b-software/', 'B2B software'], ['/industries/', 'All industries'], ['/compare/intercom/', 'vs Intercom'], ['/compare/zendesk/', 'vs Zendesk']])}
-    ${col('Company', [['/security/', 'Security'], ['mailto:hello@magpiereply.com', 'Contact'], ['/privacy/', 'Privacy'], ['/terms/', 'Terms']])}
-  </div>
-  ${footerStage()}
-  <div class="ft-bottom"><span>© 2026 MagpieReply</span><span><a href="mailto:hello@magpiereply.com">hello@magpiereply.com</a></span></div>
+  <a class="logo" href="/" aria-label="MagpieReply home">${mark()}MagpieReply</a>
+  <p class="ft-tag">The support inbox with an AI agent that checks its facts before it answers.</p>
+  ${row([['/ai-agent/', 'Magpie AI agent'], ['/inbox/', 'Shared inbox'], ['/help-center/', 'Help center'], ['/channels/', 'Channels'], ['/integrations/', 'Integrations'], ['/pricing/', 'Pricing']])}
+  ${row([['/features/fact-check/', 'Fact check'], ['/features/draft-and-auto/', 'Draft and Auto'], ['/features/knowledge/', 'Knowledge'], ['/features/tests-and-traces/', 'Tests and Traces'], ['/features/automations/', 'Automations'], ['/features/reports/', 'Reports']])}
+  ${row([['/online-stores/', 'Online stores'], ['/b2b-software/', 'B2B software'], ['/industries/', 'All industries'], ['/compare/intercom/', 'vs Intercom'], ['/compare/zendesk/', 'vs Zendesk'], ['/security/', 'Security'], ['/privacy/', 'Privacy'], ['/terms/', 'Terms']])}
+  <div class="ft-social"><a href="mailto:hello@magpiereply.com" aria-label="Email us">${icon('mail')}</a><a href="${LOGIN}" aria-label="Sign in">${icon('users')}</a><a href="/#demo" aria-label="Try the demo">${icon('chat')}</a></div>
+  <p class="ft-copy">© 2026 MagpieReply · <a href="mailto:hello@magpiereply.com">hello@magpiereply.com</a></p>
 </div></footer>`;
 }
 
@@ -104,7 +82,7 @@ function chatWidget() {
   return `<script>window.chatwootSettings={position:'right',type:'standard'};(function(d,t){var B='https://app.magpiereply.com',g=d.createElement(t),s=d.getElementsByTagName(t)[0];g.src=B+'/packs/js/sdk.js';g.defer=true;g.async=true;s.parentNode.insertBefore(g,s);g.onload=function(){window.chatwootSDK.run({websiteToken:'${CHAT_TOKEN}',baseUrl:B})}})(document,'script');</script>\n`;
 }
 
-export function page({ path, title, description, body, announce = true, scripts = [], noindex = false }) {
+export function page({ path, title, description, body, scripts = [], noindex = false }) {
   const fullTitle = path === '/' ? title : `${title} | MagpieReply`;
   return h(
     '<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n',
@@ -113,9 +91,8 @@ export function page({ path, title, description, body, announce = true, scripts 
     `<meta property="og:title" content="${esc(fullTitle)}">\n<meta property="og:description" content="${esc(description)}">\n<meta property="og:image" content="https://magpiereply.com/assets/og.png">\n<meta property="og:type" content="website">\n<meta name="twitter:card" content="summary_large_image">\n`,
     '<link rel="icon" href="/assets/logo_thumbnail.svg" type="image/svg+xml">\n',
     '<link rel="preconnect" href="https://fonts.googleapis.com">\n<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>\n',
-    '<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">\n',
+    '<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Roboto+Mono:wght@400;500&display=swap" rel="stylesheet">\n',
     `<link rel="stylesheet" href="${versioned('site.css')}">\n</head>\n<body>\n`,
-    announce && `<div class="announce">Magpie, our AI agent, is in early access. Watch it answer a customer.<a href="/#demo">Try the demo</a></div>\n`,
     nav(path),
     `\n<main>\n${body}\n</main>\n`,
     footer(),

@@ -4,7 +4,7 @@ import { comingNext, scene, useCasePage } from './_shared.mjs';
 import { chatWidget, contactCard, handoffCard, inboxScene, knowledgeCard, ruleCard, threadWindow } from './_visuals.mjs';
 
 // Ledgerly is the software company in the homepage demo.
-const LEDGERLY = { title: 'Ledgerly', color: '#2450ff' };
+const LEDGERLY = { title: 'Ledgerly', color: '#0b8168' };
 
 const ROWS = [
   { name: 'Dana Ruiz', color: '#2b8a3e', ch: 'email', time: '9m', text: 'Why did our bill go up this month?', pills: [V.STATUS.drafted] },

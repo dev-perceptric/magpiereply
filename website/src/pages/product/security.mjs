@@ -31,7 +31,7 @@ export default {
       lead: "Magpie checks who it's talking to, only reads from your apps and shows its work on every reply. You set the limits, and you can switch it off at any time.",
       ctas: [['Ask a security question', SECURITY_EMAIL, 'dark'], ['See the rules', '#rules', 'line']],
       note: ['Read-only apps', 'Private data masked', 'Off in one click'],
-      visual: stage({ variant: 'blue', content: pair(V.widget({ title: 'Ledgerly', sub: 'Magpie answers right away', messages: [['in', 'I was charged $49 twice this month?'], ['out', "You're right, Maya: $49 was charged twice on November 1. Would you like me to refund the extra charge?"]] }).replace('background:#8a5a2b">T<', 'background:#2450ff">L<'), P.replyChecks()) }),
+      visual: stage({ variant: 'blue', content: pair(V.widget({ title: 'Ledgerly', sub: 'Magpie answers right away', messages: [['in', 'I was charged $49 twice this month?'], ['out', "You're right, Maya: $49 was charged twice on November 1. Would you like me to refund the extra charge?"]] }).replace('background:#8a5a2b">T<', 'background:#0b8168">L<'), P.replyChecks()) }),
     }),
     bento({
       id: 'rules',

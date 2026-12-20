@@ -79,4 +79,4 @@ magpiereply.com is registered elsewhere, so add the DNS records or nameservers h
 
 ## Running cost
 
-Hostinger web hosting: $0 extra a month at Beta (50 teams) and Growth (500 teams) if it shares a plan already paid for. On its own, a Premium Web Hosting plan is about $3 to $12 a month depending on the term (check). Fonts (Geist and Geist Mono) load from Google Fonts at no cost.
+Hostinger web hosting: $0 extra a month at Beta (50 teams) and Growth (500 teams) if it shares a plan already paid for. On its own, a Premium Web Hosting plan is about $3 to $12 a month depending on the term (check). Fonts (Inter and Roboto Mono) load from Google Fonts at no cost.

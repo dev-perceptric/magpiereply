@@ -12,7 +12,7 @@ cd website && node src/build.mjs && python3 -m http.server 8080
 |---|---|
 | `src/kit.mjs` | `icon(name)`, `logo(name)` (brand logos from `assets/logos/`, CC0), `mark()`, `esc()` |
 | `src/layout.mjs` | head, nav with the Product menu, footer; `LINKS` (signup, login, demo, contact) |
-| `src/sections.mjs` | section builders: `hero`, `logos`, `split`, `bento`, `features`, `steps`, `stats`, `photoBand`, `compare`, `faq`, `cta`, `links`, `prose`, `section`, plus `stage`, `pair`, `duo`, `buttons`, `stateTag` |
+| `src/sections.mjs` | section builders: `hero`, `logos`, `split`, `bento`, `features`, `steps`, `stats`, `photoBand`, `compare`, `faq`, `cta`, `links`, `prose`, `section`, plus the homepage blocks `statement`, `tiles`, `qcards`, `vs`, `rows`, `dotsBand`, and `stage`, `pair`, `duo`, `buttons`, `stateTag` |
 | `src/visuals.mjs` | product screens in the app's own look (`V.*`) |
 | `assets/site.css` | every style, including the screens kit (`.ui-*`) |
 | `assets/site.js` | nav, menu, reveal on scroll, pricing period switch |
@@ -39,12 +39,16 @@ export default {
 };
 ```
 
+## Look
+
+A near-white page (`#fcfcfc`), ink `#222`, one green (`#0b8168`, darker `#075f50` for outline buttons and links, tint `#e9f3f2`), thin `#e3e3e3` borders, pill buttons, Inter with light-weight headings, and Roboto Mono for labels in screens. The tokens are at the top of `assets/site.css`; the green theme layer near the end overrides the older rules.
+
 ## Rules for visuals
 
 - Show the product. Every section with a visual uses a product screen from `V.*` on a `stage`, a real photo (`photoBand`, `stage({ variant: 'photo', photo: 'team' })`) or real brand logos. No icon-only illustrations and no line drawings.
-- Put screens on a `stage`. Variants: default (lavender), `warm`, `blue`, `ink` (dark), `photo`, `flat`.
+- Put screens on a `stage`. Variants: default (white panel), `warm` (light gray), `blue` (green tint), `ink` (dark green), `photo`, `flat`.
 - Two screens together: `pair(a, b)` stacks them with an offset; `duo(a, b)` puts them side by side with the second overlapping (good for a phone next to a card). Avoid `floats`; they crowd on smaller screens.
 - Content in screens must be true to the product: what Magpie does today (see `docs/ai-agent-plan.md` and the phase docs), real limits (5 websites of 50 pages, 50 files up to 20 MB, Auto after a replay test of 10+ replies at 90%, refunds proposed only, $50 approval line, 2 auto replies then a person). The demo companies are Tidewell Coffee (online store) and Ledgerly (B2B software).
-- Headings use `<em>` for one emphasized phrase, set in the serif italic.
+- Headings may wrap one phrase in `<em>`; it renders like the rest of the heading.
 - Tag features with `state`: `live` (works today), `beta` (Early access: Magpie phases 1 to 3), `soon` (Coming).
 - Copy follows the site's voice: plain words, short sentences, no hype.

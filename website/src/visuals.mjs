@@ -19,7 +19,7 @@ export const channelName = ch => CHANNELS[ch].name;
 
 export function channelMark(ch) {
   const c = CHANNELS[ch];
-  return c.logo ? logo(c.logo) : `<span style="color:#2450ff;display:contents">${icon(c.icon)}</span>`;
+  return c.logo ? logo(c.logo) : `<span style="color:#0b8168;display:contents">${icon(c.icon)}</span>`;
 }
 
 const initials = name => name.split(' ').map(part => part[0]).join('').slice(0, 2);
@@ -172,7 +172,7 @@ export function replay({ same = 24, fine = 3, wrong = 1 } = {}) {
 
 export function usage() {
   const days = [['Mon', 46, 20], ['Tue', 58, 18], ['Wed', 52, 24], ['Thu', 70, 16], ['Fri', 64, 22], ['Sat', 38, 10], ['Sun', 30, 8]];
-  const chart = `<div class="ui-chart">${days.map(([day, solved, handed]) => `<div><i class="b" style="height:${handed}%"></i><i style="height:${solved}%"></i><span>${day}</span></div>`).join('')}</div><div class="ui-legend"><span style="--c:#2450ff">Solved by Magpie</span><span style="--c:#b9c6ff">Handed off</span></div>`;
+  const chart = `<div class="ui-chart">${days.map(([day, solved, handed]) => `<div><i class="b" style="height:${handed}%"></i><i style="height:${solved}%"></i><span>${day}</span></div>`).join('')}</div><div class="ui-legend"><span style="--c:#0b8168">Solved by Magpie</span><span style="--c:#b9c6ff">Handed off</span></div>`;
   const metrics = `<div class="ui-metrics"><div><small>Solved alone</small><b>61%</b><em>+8 pts</em></div><div><small>Drafts sent as is</small><b>78%</b><em>+5 pts</em></div><div><small>First reply</small><b>6 s</b><em>was 4 h</em></div></div>`;
   return card({ title: 'Magpie this week', iconName: 'chart', right: '<span class="ui-label">Usage</span>', body: metrics + chart, cls: 'wide' });
 }
@@ -294,4 +294,24 @@ export function inboxOnly({ rows = STORE_ROWS, name = 'Sam Patel', ch = 'email',
     sys('Solved by Magpie · CSAT 5 of 5'),
   ];
   return app({ cols: [inboxList(rows, { active: 2 }), thread({ name, ch, messages: list, footer: composer(), badges: [STATUS.solved] })], minHeight: 480 });
+}
+
+// The homepage hero: an app window with a customer question, Magpie's answer and its fact check,
+// plus the website chat widget floating at the side.
+export function heroShowcase() {
+  const ok = icon('check', 14);
+  const checks = ['Ships to Canada', 'Canada Standard is $14', '5 to 10 business days'].map(claim => `<div class="row">${claim}</div>`).join('');
+  const win = `<div class="show-win"><div class="show-bar"><i></i><b></b></div><div class="show-body">
+    <div class="bub-who r"><b>Sam Patel</b> · Email</div>
+    <div class="bub cust">Hi, do you ship to Canada, and what does it cost?</div>
+    <div class="bub-who">${avatar('Magpie', { bot: true, size: 'sm' })}<b>Magpie</b> · Auto mode</div>
+    <div class="bub agent">Yes. We ship from Portland to the US, Canada and the UK. Canada Standard is $14 and takes 5 to 10 business days.</div>
+    <div class="show-check">${ok}Fact check passed</div>
+    <div class="show-src"><div class="h">${icon('book', 14)}Shipping and delivery</div>${checks}</div>
+  </div></div>`;
+  const chat = `<div class="show-chat"><div class="show-chat-h">${avatar('Tidewell', { color: '#8a5a2b' })}<div><b>Tidewell Coffee</b><br>Magpie answers right away</div></div>
+    <p>Hi! Ask me about your order, shipping or your subscription.</p>
+    <span class="opt">Where is my order?</span><span class="opt">Skip next month's delivery</span><span class="opt go">Talk to a person</span>
+    <div class="field">Write a message...<i>↑</i></div></div>`;
+  return `<div class="show">${win}${chat}</div>`;
 }
