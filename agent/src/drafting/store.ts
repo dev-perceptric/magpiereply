@@ -51,7 +51,7 @@ const sourceSchema = z.object({
 });
 
 // A Tests question as Keep hands it to addQuestion.
-const testSchema = z.object({
+export const testSchema = z.object({
   question: z.string().trim().min(1).max(MAX_QUESTION),
   expected: z.string().trim().min(1).max(MAX_EXPECTED),
 });
@@ -120,7 +120,7 @@ async function readDraft(db: Db, teamId: number): Promise<Draft> {
   };
 }
 
-function hasToolStep(steps: Step[]): boolean {
+export function hasToolStep(steps: Step[]): boolean {
   return steps.some(step => step.kind === 'tool' || hasToolStep(step.then ?? []) || hasToolStep(step.otherwise ?? []));
 }
 

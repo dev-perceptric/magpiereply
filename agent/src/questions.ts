@@ -4,6 +4,7 @@ import type { Db } from './db.js';
 export const MAX_QUESTIONS = 50;
 export const MAX_QUESTION = 500;
 export const MAX_EXPECTED = 1000;
+export const QUESTIONS_FULL = `You can keep ${MAX_QUESTIONS} questions. Delete one to add another.`;
 
 export type TestQuestion = { id: number; question: string; expected: string; createdAt: string };
 
