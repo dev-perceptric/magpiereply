@@ -33,6 +33,42 @@ describe('guidance v2', () => {
     ] });
     expect(r).toEqual({ ok: false, error: '"Takes priority over" links go in a circle.' });
   });
+  it('rejects never_with both ways', () => {
+    const r = parseSection('guidance', { items: [
+      item({ id: 'a', links: [{ kind: 'never_with', target: 'b' }] }),
+      item({ id: 'b', links: [{ kind: 'never_with', target: 'a' }] }),
+    ] });
+    expect(r).toEqual({ ok: false, error: '"Never together with" links go both ways or in a circle. Keep one direction.' });
+  });
+  it('rejects a never_with loop through three policies', () => {
+    const r = parseSection('guidance', { items: [
+      item({ id: 'a', links: [{ kind: 'never_with', target: 'b' }] }),
+      item({ id: 'b', links: [{ kind: 'never_with', target: 'c' }] }),
+      item({ id: 'c', links: [{ kind: 'never_with', target: 'a' }] }),
+    ] });
+    expect(r).toEqual({ ok: false, error: '"Never together with" links go both ways or in a circle. Keep one direction.' });
+  });
+  it('rejects an also_apply loop', () => {
+    const r = parseSection('guidance', { items: [
+      item({ id: 'a', links: [{ kind: 'also_apply', target: 'b' }] }),
+      item({ id: 'b', links: [{ kind: 'also_apply', target: 'a' }] }),
+    ] });
+    expect(r).toEqual({ ok: false, error: '"Also apply" links go in a circle.' });
+  });
+  it('rejects needs and never_with to the same policy', () => {
+    const r = parseSection('guidance', { items: [
+      item({ id: 'a', links: [{ kind: 'never_with', target: 'b' }, { kind: 'needs', target: 'b' }] }),
+      item({ id: 'b' }),
+    ] });
+    expect(r).toEqual({ ok: false, error: 'A policy can\'t use "Only when" and "Never together with" on the same policy.' });
+  });
+  it('allows a policy that needs another to be excluded by it', () => {
+    const r = parseSection('guidance', { items: [
+      item({ id: 'a', links: [{ kind: 'needs', target: 'b' }] }),
+      item({ id: 'b', links: [{ kind: 'never_with', target: 'a' }] }),
+    ] });
+    expect(r.ok).toBe(true);
+  });
   it('rejects a bad label', () => {
     expect(parseSection('guidance', { items: [item({ labels: ['Has Space'] })] }).ok).toBe(false);
   });
@@ -46,7 +82,11 @@ describe('new sections', () => {
   });
   it('rejects jinja in saved replies', () => {
     expect(parseSection('saved_replies', { items: [{ id: 'r1', text: 'Hi {{ name }}', observation_ids: [], enabled: true }] }))
-      .toEqual({ ok: false, error: "A saved reply can't use {{ or {%." });
+      .toEqual({ ok: false, error: "Saved replies can't use {{, {% or {#." });
+  });
+  it('rejects a jinja comment in saved replies', () => {
+    expect(parseSection('saved_replies', { items: [{ id: 'r1', text: 'Use code {#SAVE10} today', observation_ids: [], enabled: true }] }))
+      .toEqual({ ok: false, error: "Saved replies can't use {{, {% or {#." });
   });
   it('rejects duplicate ids', () => {
     const o = { id: 'o1', title: 'A', condition: 'B', enabled: true };

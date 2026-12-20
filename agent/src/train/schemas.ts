@@ -90,11 +90,11 @@ const guidanceItem = z.object({
   ]),
   title: required(
     MAX_GUIDELINE_TITLE,
-    `A guideline title can be ${MAX_GUIDELINE_TITLE} characters at most.`
+    `A policy title can be ${MAX_GUIDELINE_TITLE} characters at most.`
   ),
   text: required(
     MAX_GUIDELINE_TEXT,
-    `A guideline can be ${MAX_GUIDELINE_TEXT.toLocaleString('en-US')} characters at most.`
+    `A policy can be ${MAX_GUIDELINE_TEXT.toLocaleString('en-US')} characters at most.`
   ),
   enabled: z.boolean(),
   when: text(
@@ -161,18 +161,18 @@ const guidance = z
       .array(guidanceItem)
       .max(
         MAX_GUIDELINES,
-        `Guidance can hold ${MAX_GUIDELINES} guidelines at most.`
+        `You can have ${MAX_GUIDELINES} policies at most.`
       ),
   })
   .superRefine((value, ctx) => {
-    uniqueBy(value.items, item => item.id, 'Two guidelines share an id.', ctx);
+    uniqueBy(value.items, item => item.id, 'Two policies share an id.', ctx);
     if (
       value.items.reduce((total, item) => total + item.text.length, 0) >
       MAX_GUIDANCE_TOTAL
     ) {
       ctx.addIssue({
         code: 'custom',
-        message: `Guidance can hold ${MAX_GUIDANCE_TOTAL.toLocaleString('en-US')} characters in all.`,
+        message: `Policies can hold ${MAX_GUIDANCE_TOTAL.toLocaleString('en-US')} characters in all.`,
       });
     }
     const ids = new Set(value.items.map(item => item.id));
@@ -198,6 +198,32 @@ const guidance = z
       ctx.addIssue({
         code: 'custom',
         message: '"Takes priority over" links go in a circle.',
+      });
+    }
+    // Parlant refuses these three when it builds the agent.
+    if (hasLoop(value.items, 'never_with')) {
+      ctx.addIssue({
+        code: 'custom',
+        message: '"Never together with" links go both ways or in a circle. Keep one direction.',
+      });
+    }
+    if (hasLoop(value.items, 'also_apply')) {
+      ctx.addIssue({
+        code: 'custom',
+        message: '"Also apply" links go in a circle.',
+      });
+    }
+    const needsAndNeverWith = value.items.some(item =>
+      item.links.some(
+        link =>
+          link.kind === 'needs' &&
+          item.links.some(other => other.kind === 'never_with' && other.target === link.target)
+      )
+    );
+    if (needsAndNeverWith) {
+      ctx.addIssue({
+        code: 'custom',
+        message: 'A policy can\'t use "Only when" and "Never together with" on the same policy.',
       });
     }
   });
@@ -457,8 +483,8 @@ const savedReply = z.object({
     MAX_SAVED_REPLY,
     `A saved reply can be ${MAX_SAVED_REPLY.toLocaleString('en-US')} characters at most.`
   ).refine(
-    value => !value.includes('{{') && !value.includes('{%'),
-    "A saved reply can't use {{ or {%."
+    value => !value.includes('{{') && !value.includes('{%') && !value.includes('{#'),
+    "Saved replies can't use {{, {% or {#."
   ),
   observation_ids: z
     .array(id)

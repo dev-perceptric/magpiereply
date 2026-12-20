@@ -165,14 +165,14 @@ describe('train sections', () => {
 });
 
 describe('parseSection', () => {
-  it('refuses a 41st guideline with a sentence', () => {
+  it('refuses a 41st policy with a sentence', () => {
     const items = Array.from({ length: 41 }, (_, i) => ({
       ...GUIDELINE,
       id: `g${i}`,
     }));
     expect(parseSection('guidance', { items })).toEqual({
       ok: false,
-      error: 'Guidance can hold 40 guidelines at most.',
+      error: 'You can have 40 policies at most.',
     });
   });
 
@@ -184,7 +184,7 @@ describe('parseSection', () => {
     }));
     expect(parseSection('guidance', { items })).toMatchObject({
       ok: false,
-      error: 'Guidance can hold 8,000 characters in all.',
+      error: 'Policies can hold 8,000 characters in all.',
     });
   });
 
@@ -345,7 +345,7 @@ describe('parseSection', () => {
     });
     expect(parseSection('guidance', { items: [{ ...GUIDELINE, text: '   ' }] })).toEqual({
       ok: false,
-      error: "A guideline can't be empty.",
+      error: "A policy can't be empty.",
     });
   });
 
