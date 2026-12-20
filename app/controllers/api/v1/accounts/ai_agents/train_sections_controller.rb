@@ -20,6 +20,7 @@ class Api::V1::Accounts::AiAgents::TrainSectionsController < Api::V1::Accounts::
   }.freeze
 
   include AiAgentAttributeSync
+  include AiAgentLabelSync
 
   before_action :ensure_known_section, only: [:show, :update]
 
@@ -41,6 +42,7 @@ class Api::V1::Accounts::AiAgents::TrainSectionsController < Api::V1::Accounts::
   def publish
     result = train_client.publish_train(Current.account.id, note: params[:note].presence, by: Current.user.available_name)
     sync_attribute_definitions_if_changed(result['published'])
+    sync_labels_after_release(result['published'])
     render json: result
   end
 

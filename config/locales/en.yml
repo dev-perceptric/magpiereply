@@ -42,6 +42,7 @@ en:
       invalid_seats: 'Extra seats must be a whole number.'
       seats_in_use: 'That plan has %{seats} seats, but %{in_use} people are on this account. Remove people or add seats first.'
     ai_agent:
+      label_description: 'Magpie adds this label when one of its policies applies.'
       bot_description: 'Drafts replies from your help center, websites and files for your team to send.'
       inbox_change_missing: 'Send a mode or an audience.'
       invalid_channel: 'Preview as chat or email.'

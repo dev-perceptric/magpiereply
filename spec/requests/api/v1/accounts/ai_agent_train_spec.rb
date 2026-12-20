@@ -240,4 +240,35 @@ RSpec.describe 'AI Agent Train API', type: :request do
       expect(account.custom_attribute_definitions.exists?(attribute_key: 'magpie_urgency')).to be(false)
     end
   end
+
+  describe 'publishing labels' do
+    let(:vip) { { enabled: true, labels: ['vip'] } }
+
+    def publish(published)
+      stub_request(:post, "#{internal}/publish").to_return(status: 200, headers: json, body: { published: published, unpublished: [] }.to_json)
+      stub_request(:get, "#{internal}/guidance").to_return(status: 200, headers: json, body: { live: { value: { items: [vip] } } }.to_json)
+      call(:post, '/publish')
+    end
+
+    it 'creates the labels of live guidance after a publish that changed guidance' do
+      publish(['guidance'])
+      expect(account.labels.pluck(:title)).to contain_exactly('needs-human', 'vip')
+    end
+
+    it 'creates only needs-human, without asking for guidance, when guidance was not published' do
+      publish(['basics'])
+      expect(account.labels.pluck(:title)).to eq(['needs-human'])
+      expect(a_request(:get, "#{internal}/guidance")).not_to have_been_made
+    end
+
+    it 'creates the labels of live guidance after a rollback that restored guidance' do
+      stub_request(:post, "#{internal}/releases/1/rollback").to_return(status: 200, headers: json,
+                                                                       body: { release: { number: 1, sections: ['guidance'] } }.to_json)
+      stub_request(:get, "#{internal}/guidance").to_return(status: 200, headers: json, body: { live: { value: { items: [vip] } } }.to_json)
+      with_modified_env(**env) do
+        post "/api/v1/accounts/#{account.id}/ai_agent/releases/1/rollback", headers: admin.create_new_auth_token, as: :json
+      end
+      expect(account.labels.pluck(:title)).to contain_exactly('needs-human', 'vip')
+    end
+  end
 end
