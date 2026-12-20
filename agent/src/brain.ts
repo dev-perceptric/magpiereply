@@ -1,5 +1,6 @@
 // The client for the brain (brain/ in this repo): one reply from the Magpie engine.
 import type { BrainTrain } from './train/for-brain.js';
+import type { Matched, ModelUsage, ToolResult } from './turns.js';
 
 export interface BrainTurnRequest {
   team_id: string;
@@ -17,6 +18,8 @@ export interface BrainTurnRequest {
   preview?: boolean;
   // Email answers read like email; chat is the default.
   channel?: 'chat' | 'email';
+  // The conversation's spend before this turn and its cap; the brain stops mid-turn when the turn would pass the cap.
+  budget?: { spent_usd: string; cap_usd: string } | null;
 }
 
 export interface BrainProposal {
@@ -54,13 +57,21 @@ export interface BrainTurnResult {
   // Labels Magpie applied (policy labels, plus needs-human on a hand-off); the agent copies them onto the conversation.
   labels?: string[];
   // In a preview, a tool that would have changed something says so, with what it would have done.
-  tools: Array<{ name: string; arguments: Record<string, unknown>; preview?: boolean; would?: Record<string, unknown> }>;
+  tools: Array<{ name: string; arguments: Record<string, unknown>; preview?: boolean; would?: Record<string, unknown>; refused?: boolean }>;
   proposals: BrainProposal[];
   handoff: { team: string | null; reason: string } | null;
   // The procedure Magpie followed for this reply, if any.
   procedure?: { id: string; title: string } | null;
   // The ids of the guidelines the reply followed.
   guidance?: string[];
+  // The rules Magpie matched for this turn, and whether each one was used.
+  matched?: Matched[];
+  // Every tool call with its result, by plain tool name.
+  tool_results?: ToolResult[];
+  // Tokens and cost per model.
+  usage?: ModelUsage[];
+  // 'budget' when the brain stopped mid-turn because the conversation reached its cap.
+  stopped?: 'budget' | null;
   seconds: number;
   cost_usd: string | null;
   tokens: { input_tokens?: number; cached_input_tokens?: number; output_tokens?: number };
@@ -127,7 +138,9 @@ export function createBrainClient(baseUrl: string, apiKey: string): BrainClient 
       if (!response.ok) {
         throw new BrainError(`brain turn failed with ${response.status}`, response.status);
       }
-      return (await response.json()) as BrainTurnResult;
+      const body = (await response.json()) as BrainTurnResult;
+      // An older brain leaves the newer keys out: fill them so callers never see undefined.
+      return { ...body, matched: body.matched ?? [], tool_results: body.tool_results ?? [], usage: body.usage ?? [], stopped: body.stopped ?? null };
     },
     async grade(request) {
       const response = await fetch(new URL('/magpie/grade', baseUrl), {

@@ -13,3 +13,40 @@ describe('detect', () => {
     vi.unstubAllGlobals();
   });
 });
+
+describe('runTurn', () => {
+  const request = { team_id: '1', customer: { id: 'c', name: 'Ann', email: null, verified: false }, history: [] };
+  const base = { reply: 'Hi', sources: [], check: null, handoff_note: null, tools: [], proposals: [], handoff: null, seconds: 1, cost_usd: '0', tokens: {} };
+
+  it('sends the budget', async () => {
+    let body: unknown;
+    vi.stubGlobal('fetch', async (_url: unknown, init: RequestInit) => {
+      body = JSON.parse(String(init.body));
+      return new Response(JSON.stringify(base));
+    });
+    await createBrainClient('http://brain', 'key').runTurn({ ...request, budget: { spent_usd: '0.42', cap_usd: '1.00' } });
+    expect(body).toMatchObject({ budget: { spent_usd: '0.42', cap_usd: '1.00' } });
+    vi.unstubAllGlobals();
+  });
+
+  it('fills defaults when an older brain leaves the new keys out', async () => {
+    vi.stubGlobal('fetch', async () => new Response(JSON.stringify(base)));
+    const result = await createBrainClient('http://brain', 'key').runTurn(request);
+    expect(result).toMatchObject({ matched: [], tool_results: [], usage: [], stopped: null });
+    vi.unstubAllGlobals();
+  });
+
+  it('keeps the new keys when the brain sends them', async () => {
+    const full = {
+      ...base,
+      matched: [{ id: 'p1', title: 'Refunds', kind: 'policy', method: 'quick', selected: true, rationale: 'Asked about a refund' }],
+      tool_results: [{ name: 'lookup_order', arguments: { id: 1 }, result: { ok: true }, refused: false }],
+      usage: [{ model: 'm', input_tokens: 10, cached_input_tokens: 2, output_tokens: 3, cost_usd: '0.001' }],
+      stopped: 'budget',
+    };
+    vi.stubGlobal('fetch', async () => new Response(JSON.stringify(full)));
+    const result = await createBrainClient('http://brain', 'key').runTurn(request);
+    expect(result).toMatchObject({ matched: full.matched, tool_results: full.tool_results, usage: full.usage, stopped: 'budget' });
+    vi.unstubAllGlobals();
+  });
+});
