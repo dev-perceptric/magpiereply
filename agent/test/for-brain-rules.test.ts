@@ -9,6 +9,8 @@ const sections = (): TrainSections => ({
   attributes: DEFAULTS.attributes,
   escalation: DEFAULTS.escalation,
   procedures: DEFAULTS.procedures,
+  agent: DEFAULTS.agent,
+  tools: DEFAULTS.tools,
   guidance: {
     items: [
       {
