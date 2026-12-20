@@ -26,4 +26,14 @@ describe('TrainItemList', () => {
       'Use "SKU"'
     );
   });
+
+  it('builds the switch label with itemLabel when given', () => {
+    const wrapper = mountList({
+      itemLabel: item => item.text.slice(0, 3),
+      items: [{ id: 'a', text: 'Hello there', enabled: true }],
+    });
+    expect(wrapper.find('[role="switch"]').attributes('aria-label')).toBe(
+      'Use "Hel"'
+    );
+  });
 });

@@ -1,0 +1,143 @@
+<script setup>
+import { computed, onMounted, ref } from 'vue';
+import { useI18n } from 'vue-i18n';
+import Button from 'dashboard/components-next/button/Button.vue';
+import SidePanel from 'dashboard/components-next/side-panel/SidePanel.vue';
+import TextArea from 'dashboard/components-next/textarea/TextArea.vue';
+import Switch from 'dashboard/components-next/switch/Switch.vue';
+import { newId } from '../constants/ids';
+import { MAX_REFS, MAX_SAVED_REPLY } from '../constants/limits';
+
+const props = defineProps({
+  // An existing saved reply, or null for a new one.
+  item: { type: Object, default: null },
+  // Enabled observations to pick from: { id, title }.
+  // null while that section hasn't loaded; ids are kept untouched until then.
+  observations: { type: Array, default: null },
+  error: { type: String, default: '' },
+  isSaving: { type: Boolean, default: false },
+});
+const emit = defineEmits(['save', 'close']);
+const { t } = useI18n();
+
+const panelRef = ref(null);
+const id = props.item?.id ?? newId();
+const text = ref(props.item?.text ?? '');
+const enabled = ref(props.item?.enabled ?? true);
+// Only ids still on offer are kept; stale ones can't be seen or counted.
+const observationIds = ref(
+  props.observations
+    ? (props.item?.observation_ids ?? []).filter(i =>
+        props.observations.some(o => o.id === i)
+      )
+    : [...(props.item?.observation_ids ?? [])]
+);
+const atLimit = refId =>
+  observationIds.value.length >= MAX_REFS &&
+  !observationIds.value.includes(refId);
+
+const hasTemplate = computed(
+  () => text.value.includes('{{') || text.value.includes('{%')
+);
+const tooLong = computed(() => text.value.length > MAX_SAVED_REPLY);
+const invalid = computed(
+  () => !text.value.trim() || tooLong.value || hasTemplate.value
+);
+const hint = computed(() =>
+  hasTemplate.value
+    ? t('AI_AGENT.SAVED_REPLIES.EDITOR.TEMPLATE_ERROR')
+    : t('AI_AGENT.SAVED_REPLIES.EDITOR.COUNT', {
+        count: text.value.length,
+        max: MAX_SAVED_REPLY,
+      })
+);
+
+const submit = () => {
+  if (invalid.value) return;
+  emit('save', {
+    id,
+    text: text.value.trim(),
+    observation_ids: observationIds.value,
+    enabled: enabled.value,
+  });
+};
+
+onMounted(() => panelRef.value?.open());
+</script>
+
+<template>
+  <SidePanel
+    ref="panelRef"
+    :title="
+      item
+        ? t('AI_AGENT.SAVED_REPLIES.EDITOR.EDIT_TITLE')
+        : t('AI_AGENT.SAVED_REPLIES.EDITOR.NEW_TITLE')
+    "
+    @close="emit('close')"
+  >
+    <form
+      id="saved-reply-form"
+      class="flex flex-col gap-4"
+      @submit.prevent="submit"
+    >
+      <TextArea
+        id="saved-reply-text"
+        v-model="text"
+        auto-height
+        :label="t('AI_AGENT.SAVED_REPLIES.EDITOR.TEXT')"
+        :message="hint"
+        :message-type="hasTemplate || tooLong ? 'error' : 'info'"
+      />
+      <fieldset class="flex flex-col gap-2 p-0 m-0 border-0">
+        <legend class="mb-1 text-label text-n-slate-12">
+          {{ t('AI_AGENT.SAVED_REPLIES.EDITOR.OBSERVATIONS') }}
+        </legend>
+        <p
+          v-if="observations && !observations.length"
+          class="mb-0 text-body-main text-n-slate-11"
+        >
+          {{ t('AI_AGENT.SAVED_REPLIES.EDITOR.OBSERVATIONS_EMPTY') }}
+        </p>
+        <label
+          v-for="o in observations ?? []"
+          :key="o.id"
+          class="flex items-center gap-2 text-body-main text-n-slate-12"
+        >
+          <input
+            v-model="observationIds"
+            type="checkbox"
+            class="m-0"
+            :value="o.id"
+            :disabled="atLimit(o.id)"
+          />
+          <span class="truncate">{{ o.title }}</span>
+        </label>
+      </fieldset>
+      <label class="flex items-center gap-2 text-body-main text-n-slate-12">
+        <Switch v-model="enabled" />
+        {{ t('AI_AGENT.SAVED_REPLIES.EDITOR.ON') }}
+      </label>
+      <p v-if="error" role="alert" class="mb-0 text-body-main text-n-ruby-11">
+        {{ error }}
+      </p>
+    </form>
+    <template #footer>
+      <div class="flex justify-end gap-2">
+        <Button
+          type="button"
+          :label="t('AI_AGENT.SAVED_REPLIES.EDITOR.CANCEL')"
+          variant="faded"
+          color="slate"
+          @click="panelRef?.close()"
+        />
+        <Button
+          type="submit"
+          form="saved-reply-form"
+          :label="t('AI_AGENT.SAVED_REPLIES.EDITOR.SAVE')"
+          :disabled="invalid"
+          :is-loading="isSaving"
+        />
+      </div>
+    </template>
+  </SidePanel>
+</template>

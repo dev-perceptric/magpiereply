@@ -984,6 +984,26 @@
       },
       "CONFIRM_DELETE": "Delete this observation?",
       "DELETE_USED_BY": "These policies use it. They keep working without it:"
+    },
+    "SAVED_REPLIES": {
+      "NEW": "New saved reply",
+      "SEARCH": "Search saved replies",
+      "NO_MATCH": "No saved replies match.",
+      "EMPTY_TITLE": "No saved replies yet",
+      "EMPTY_BODY": "Add a reply you like, such as how you greet a customer who is upset.",
+      "CONFIRM_DELETE": "Delete this saved reply?",
+      "EDITOR": {
+        "NEW_TITLE": "New saved reply",
+        "EDIT_TITLE": "Edit saved reply",
+        "TEXT": "Reply",
+        "COUNT": "{count} / {max}",
+        "TEMPLATE_ERROR": "Saved replies can't use {'{'}{'{'} or {'{'}%.",
+        "OBSERVATIONS": "Use when these observations match",
+        "OBSERVATIONS_EMPTY": "No observations are on yet.",
+        "ON": "On",
+        "SAVE": "Save",
+        "CANCEL": "Cancel"
+      }
     }
   }
 }

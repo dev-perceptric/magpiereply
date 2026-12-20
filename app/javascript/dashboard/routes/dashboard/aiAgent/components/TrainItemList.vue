@@ -15,6 +15,8 @@ const props = defineProps({
   addLabel: { type: String, required: true },
   // The item field that names it in the switch label.
   itemLabelKey: { type: String, default: 'title' },
+  // Optional: builds the switch label from the item, for long text.
+  itemLabel: { type: Function, default: null },
   searchLabel: { type: String, default: '' },
   noMatchLabel: { type: String, default: '' },
   max: { type: Number, default: Infinity },
@@ -117,7 +119,7 @@ const countLabel = computed(() =>
           :disabled="isSaving"
           :aria-label="
             t('AI_AGENT.TRAIN_LIST.ON_LABEL', {
-              title: item[itemLabelKey] ?? '',
+              title: itemLabel ? itemLabel(item) : (item[itemLabelKey] ?? ''),
             })
           "
           @update:model-value="emit('toggle', item.id, $event)"
