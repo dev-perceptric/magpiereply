@@ -323,6 +323,7 @@ async def run_reply(
     log = ToolLog()
     cost = Decimal("0")
     tokens = {"input_tokens": 0, "cached_input_tokens": 0, "output_tokens": 0}
+    by_model = ModelUsage()
     reply_parts: list[str] = []
 
     # Max steps counts model calls: up to max_steps - 1 rounds with tools, and the last call may only answer, so a
@@ -334,6 +335,7 @@ async def run_reply(
             model=model, max_tokens=800, system=system, tools=tools, messages=messages, **answer_only
         )
         cost += cost_of(model, response.usage)
+        by_model.add(model, response.usage, cost_of(model, response.usage))
         tokens["input_tokens"] += response.usage.input_tokens
         tokens["cached_input_tokens"] += getattr(response.usage, "cache_read_input_tokens", 0) or 0
         tokens["output_tokens"] += response.usage.output_tokens
@@ -358,6 +360,7 @@ async def run_reply(
         )
         guard = {"flagged": attack}
         cost += cost_of(review_model, usage)
+        by_model.add(review_model, usage, cost_of(review_model, usage))
         tokens["input_tokens"] += usage.input_tokens
         tokens["cached_input_tokens"] += getattr(usage, "cache_read_input_tokens", 0) or 0
         tokens["output_tokens"] += usage.output_tokens
@@ -381,7 +384,50 @@ async def run_reply(
         "seconds": round(time.monotonic() - started, 2),
         "cost_usd": f"{cost:.5f}",
         "tokens": tokens,
+        "matched": prompt_matched(request.train.guidance, guidance),
+        "tool_results": log.results(),
+        "usage": by_model.entries(),
+        "stopped": None,
     }
+
+
+def prompt_matched(lines: list[GuidanceLine], followed: list[str]) -> list[dict[str, Any]]:
+    """The Magpie engine knows only the guidelines its Sources line names, so each is a policy it used."""
+    by_id = {line.id: line for line in lines if line.id}
+    return [
+        {"id": line_id, "title": by_id[line_id].title, "kind": "policy", "method": "prompt", "selected": True, "rationale": None}
+        for line_id in followed
+        if line_id in by_id
+    ]
+
+
+class ModelUsage:
+    """Tokens and cost per model, in the order each model was first used. Each entry is priced like cost_usd, so the
+    entries add up to it."""
+
+    def __init__(self) -> None:
+        self._models: dict[str, dict[str, Any]] = {}
+
+    def add(self, model: str, usage: Any, cost: Decimal) -> None:
+        entry = self._models.setdefault(
+            model, {"input_tokens": 0, "cached_input_tokens": 0, "output_tokens": 0, "cost": Decimal("0")}
+        )
+        entry["input_tokens"] += usage.input_tokens
+        entry["cached_input_tokens"] += getattr(usage, "cache_read_input_tokens", 0) or 0
+        entry["output_tokens"] += usage.output_tokens
+        entry["cost"] += cost
+
+    def entries(self) -> list[dict[str, Any]]:
+        return [
+            {
+                "model": model,
+                "input_tokens": entry["input_tokens"],
+                "cached_input_tokens": entry["cached_input_tokens"],
+                "output_tokens": entry["output_tokens"],
+                "cost_usd": f"{entry['cost']:.5f}",
+            }
+            for model, entry in self._models.items()
+        ]
 
 
 @dataclass
@@ -414,6 +460,13 @@ class ToolLog:
         if output.get("handoff") and self.handoff is None:
             self.handoff = output["handoff"]
         return output
+
+    def results(self) -> list[dict[str, Any]]:
+        """Every call with the output the model saw, by plain tool name; a refused call is marked refused."""
+        return [
+            {"name": used["name"], "arguments": used["arguments"], "result": logged["output"], "refused": bool(used["refused"])}
+            for used, logged in zip(self.tools_used, self.outputs)
+        ]
 
 
 async def run_tool_call(

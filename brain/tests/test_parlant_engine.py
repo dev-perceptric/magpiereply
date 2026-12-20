@@ -42,6 +42,10 @@ RESPONSE_KEYS = {
     "seconds",
     "cost_usd",
     "tokens",
+    "matched",
+    "tool_results",
+    "usage",
+    "stopped",
 }
 REFUND_HIT = Hit(article_id="12", title="Refunds", url="https://help.example.com/12", text="Refunds take 5 to 10 business days.", score=0.9)
 
@@ -135,6 +139,7 @@ async def test_response_has_exactly_todays_keys(parlant):
     assert set(out) == RESPONSE_KEYS
     assert out["reply"] == "FAKE REPLY"
     assert out["masked_messages"] == 0
+    assert out["stopped"] is None
     assert TURNS == {}
 
 
@@ -394,3 +399,49 @@ def test_parlant_usage_is_priced_like_anthropic_usage():
     assert _parlant_cost("anthropic:claude-haiku-5-5", usage) == expected
     # A dated model id is priced as its model.
     assert _parlant_cost("anthropic:claude-haiku-5-5-20261001", usage) == expected
+
+
+async def test_parlant_matched_rule_reaches_response(parlant):
+    refunds = GuidanceLine(id="g-refunds", category="other", title="Refund timing", text="Give the refund timing.")
+
+    out = await answer(parlant, reply_request("When do I get my money back?", train=Train(guidance=[refunds])))
+
+    refund = next(entry for entry in out["matched"] if entry["id"] == "g-refunds")
+    assert refund == {
+        "id": "g-refunds",
+        "title": "Refund timing",
+        "kind": "policy",
+        # The fake turn runs at the default effort, where a medium-weight policy is left to recall.
+        "method": "quick",
+        "selected": True,
+        "rationale": "",
+    }
+    assert any(entry["kind"] == "core" and entry["id"] is None and entry["method"] == "code" for entry in out["matched"])
+
+
+async def test_tool_results_use_plain_names(parlant_with_tool_review):
+    parlant = parlant_with_tool_review
+    parlant.react.calls = [("list_recent_charges", {}), ("propose_refund", {"charge_id": "pi_trial_maya_2"})]
+
+    out = await answer(parlant, reply_request(train=Train()), stripe=FixtureStripe(FIXTURE))
+
+    # The model called the _checked twin; the record keeps the plain name.
+    assert "propose_refund_checked" in {name for offered in parlant.react.offered for name in offered}
+    assert [result["name"] for result in out["tool_results"]] == ["list_recent_charges", "propose_refund"]
+    proposed = out["tool_results"][1]
+    assert proposed["arguments"] == {"charge_id": "pi_trial_maya_2"}
+    assert proposed["result"]["proposal"]["charge_id"] == "pi_trial_maya_2"
+    assert proposed["refused"] is False
+
+
+async def test_parlant_usage_adds_up_to_cost(parlant):
+    parlant.react.usage = sonnet_usage(1200, 100, cached_input_tokens=200)
+    claude = ScriptedClaude([passed_review()])
+
+    out = await answer(parlant, reply_request("How long do refunds take?"), claude=claude, review_model="claude-haiku-5-5")
+
+    assert out["usage"] == [
+        {"model": "claude-sonnet-5-5", "input_tokens": 1000, "cached_input_tokens": 200, "output_tokens": 100, "cost_usd": "0.00304"},
+        {"model": "claude-haiku-5-5", "input_tokens": 1000, "cached_input_tokens": 0, "output_tokens": 100, "cost_usd": "0.00015"},
+    ]
+    assert sum(Decimal(entry["cost_usd"]) for entry in out["usage"]) == Decimal(out["cost_usd"])

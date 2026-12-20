@@ -476,3 +476,49 @@ async def test_reply_returns_labels(knowledge):
     train = Train(guidance=[GuidanceLine(id="g-1", category="other", title="Sorry", text="Apologize once.", labels=["vip", "apology"])])
     out = await run_reply(request().model_copy(update={"train": train}), knowledge, FixtureStripe(FIXTURE), claude, "claude-sonnet-5-5")
     assert out["labels"] == ["apology", "vip"]
+
+
+async def test_magpie_engine_matched_is_prompt(knowledge):
+    claude = ScriptedClaude([[block("text", text="Sorry about that.\n\nSources: none, G2")]])
+    train = Train(
+        guidance=[
+            GuidanceLine(id="g-1", category="other", title="Greet", text="Say hi."),
+            GuidanceLine(id="g-2", category="other", title="Sorry", text="Apologize once."),
+        ]
+    )
+    out = await run_reply(request().model_copy(update={"train": train}), knowledge, FixtureStripe(FIXTURE), claude, "claude-sonnet-5-5")
+    assert out["matched"] == [{"id": "g-2", "title": "Sorry", "kind": "policy", "method": "prompt", "selected": True, "rationale": None}]
+    assert out["stopped"] is None
+
+
+async def test_tool_results_pair_each_call_with_its_output(knowledge):
+    claude = ScriptedClaude([
+        [block("tool_use", id="c1", name="list_recent_charges", input={})],
+        [block("tool_use", id="c2", name="propose_refund", input={"charge_id": "pi_not_there"})],
+        [block("text", text="Let me check.")],
+    ])
+    out = await run_reply(request(), knowledge, FixtureStripe(FIXTURE), claude, "claude-sonnet-5-5")
+    listed, refused = out["tool_results"]
+    assert listed["name"] == "list_recent_charges"
+    assert listed["arguments"] == {}
+    assert listed["refused"] is False
+    assert listed["result"]["charges"]
+    assert refused == {
+        "name": "propose_refund",
+        "arguments": {"charge_id": "pi_not_there"},
+        "result": {"error": "not_a_duplicate", "say": "That charge isn't a duplicate on this account."},
+        "refused": True,
+    }
+
+
+async def test_usage_adds_up_to_cost(knowledge):
+    claude = ScriptedClaude([
+        [block("text", text="Refunds take 5 to 10 business days.\n\nSources: none")],
+        [block("tool_use", id="r1", name="report", input={"unsupported": [], "handoff_note": "", "attack": False})],
+    ])
+    out = await run_reply(request(), knowledge, FixtureStripe(FIXTURE), claude, "claude-sonnet-5-5", review_model="claude-haiku-5-5")
+    assert out["usage"] == [
+        {"model": "claude-sonnet-5-5", "input_tokens": 1000, "cached_input_tokens": 0, "output_tokens": 100, "cost_usd": "0.00300"},
+        {"model": "claude-haiku-5-5", "input_tokens": 1000, "cached_input_tokens": 0, "output_tokens": 100, "cost_usd": "0.00015"},
+    ]
+    assert sum(Decimal(entry["cost_usd"]) for entry in out["usage"]) == Decimal(out["cost_usd"])

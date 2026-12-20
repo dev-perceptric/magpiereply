@@ -29,12 +29,13 @@ from parlant.core.sessions import Event, EventKind, EventSource, Session, Sessio
 from parlant.core.tracer import Tracer
 
 from .config import Config
-from .engine import PRICES, Message, ReplyRequest, cost_of, mask_history, review_reply, split_sources
+from .engine import PRICES, Message, ModelUsage, ReplyRequest, cost_of, mask_history, review_reply, split_sources
 from .knowledge import KnowledgeStore
 from .parlant_agents import TeamAgents
 from .parlant_host import ParlantHost, production_host
 from .parlant_knowledge import attach_retriever
 from .parlant_tools import TURNS, TurnContext, attach_tools
+from .parlant_trace import matched_rules
 from .safety import Mask
 from .stripe import StripeBackend
 from .train import NEEDS_HUMAN
@@ -99,16 +100,18 @@ async def run_parlant_reply(
     request, masked = await mask_history(request, mask)
     turn = TurnContext.for_request(request, stripe, knowledge=knowledge)
     try:
-        replies, usage, labels = await _engine_turn(request, host, agents, turn)
+        replies, usage, labels, matched = await _engine_turn(request, host, agents, turn)
     except Exception as error:
         logger.exception("Parlant turn failed for team %s", request.team_id)
         raise HTTPException(status_code=502, detail="brain_engine_failed") from error
 
     cost = Decimal("0")
     tokens = {"input_tokens": 0, "cached_input_tokens": 0, "output_tokens": 0}
+    by_model = ModelUsage()
     for key, info in usage:
         cost += _parlant_cost(key, info)
         _add_tokens(tokens, _anthropic_usage(info))
+        by_model.add(_price_name(key) or key.split(":", 1)[-1], _anthropic_usage(info), _parlant_cost(key, info))
 
     reply, sources, guidance = split_sources("\n\n".join(replies), turn.hits, request.train.guidance)
     check: dict[str, Any] | None = None
@@ -128,6 +131,7 @@ async def run_parlant_reply(
         guard = {"flagged": attack}
         cost += cost_of(review_model, review_usage)
         _add_tokens(tokens, review_usage)
+        by_model.add(review_model, review_usage, cost_of(review_model, review_usage))
         if not reply:
             check = None
 
@@ -148,14 +152,19 @@ async def run_parlant_reply(
         "seconds": round(time.monotonic() - started, 2),
         "cost_usd": f"{cost:.5f}",
         "tokens": tokens,
+        "matched": matched,
+        "tool_results": turn.results(),
+        "usage": by_model.entries(),
+        "stopped": None,
     }
 
 
 async def _engine_turn(
     request: ReplyRequest, host: ParlantHost, agents: TeamAgents, turn: TurnContext
-) -> tuple[list[str], list[tuple[str, UsageInfo]], set[str]]:
+) -> tuple[list[str], list[tuple[str, UsageInfo]], set[str], list[dict]]:
     """Runs one Compass turn for the request in a new session. Returns the reply messages, the usage Parlant
-    reported for the turn, as ("provider:model", usage) pairs, and the labels the session ended with."""
+    reported for the turn, as ("provider:model", usage) pairs, the labels the session ended with, and the team's
+    rules the turn matched (see matched_rules)."""
     handle = await agents.agent_for(request.team_id, request.train, request.channel)
     container = host.container
     store = container[SessionStore]
@@ -172,7 +181,7 @@ async def _engine_turn(
         p.Server._current_server_var.set(host.server)
         with tracer.fresh_trace("magpie_reply"):
             trace_id = tracer.trace_id
-            with host.usage.recording(trace_id) as recorded:
+            with host.rules.recording(trace_id) as rule_events, host.usage.recording(trace_id) as recorded:
                 emitter = await container[EventEmitterFactory].create_event_emitter(
                     emitting_agent_id=handle.agent_id, session_id=session.id
                 )
@@ -197,8 +206,9 @@ async def _engine_turn(
         await store.delete_session(session.id)
 
     replies = [str(event.data["message"]) for event in events if _is_reply(event)]
+    matched = matched_rules(rule_events, agents.rule_refs(handle.agent_id))
     if finished:
-        return replies, usage, labels
+        return replies, usage, labels, matched
     errors = [event.data for event in events if event.kind == EventKind.STATUS and event.data.get("status") == "error"]
     if not replies:
         if failure is not None:
@@ -211,7 +221,7 @@ async def _engine_turn(
         failure or errors,
         exc_info=failure,
     )
-    return replies, usage, labels
+    return replies, usage, labels, matched
 
 
 def _is_reply(event: Event) -> bool:

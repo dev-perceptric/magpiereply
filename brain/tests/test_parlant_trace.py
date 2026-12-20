@@ -1,5 +1,4 @@
 import asyncio
-from contextlib import contextmanager
 
 from magpie_brain.parlant_agents import TeamAgents
 from magpie_brain.parlant_trace import RuleRecorder
@@ -197,24 +196,16 @@ async def test_refs_map_team_ids(host):  # noqa: F811
 
 async def test_host_tracer_feeds_the_recorder(parlant):  # noqa: F811
     refunds = GuidanceLine(id="g-refunds", category="other", title="Refund timing", text="Give the refund timing.")
-    host = parlant.host
-    captured: dict = {}
-    usage_recording = host.usage.recording
 
-    @contextmanager
-    def recording_both(trace_id):
-        with host.rules.recording(trace_id), usage_recording(trace_id) as recorded:
-            yield recorded
-            handle = next(iter(parlant.agents._agents.values()))
-            captured["matched"] = host.rules.matched_for(trace_id, parlant.agents.rule_refs(handle.agent_id))
+    # The engine records the turn's rule events on the host's RuleRecorder and returns what matched.
+    out = await answer(parlant, reply_request("When do I get my money back?", train=Train(guidance=[refunds])))
 
-    host.usage.recording = recording_both
-    await answer(parlant, reply_request("When do I get my money back?", train=Train(guidance=[refunds])))
-
-    matched = captured["matched"]
+    matched = out["matched"]
     refund = next(entry for entry in matched if entry["id"] == "g-refunds")
     assert refund["kind"] == "policy"
     assert refund["selected"] is True
     # The fake turn runs at the default effort, where a medium-weight policy is left to recall.
     assert refund["method"] == "quick"
     assert any(entry["kind"] == "core" and entry["method"] == "code" for entry in matched)
+    # Nothing stays open once the turn ends.
+    assert parlant.host.rules._open == {}
