@@ -6,6 +6,7 @@ import { withFullI18n } from 'test-i18n';
 import aiAgentAPI from 'dashboard/api/aiAgent';
 import { routes } from '../aiAgent.routes';
 import AgentLayout from '../AgentLayout.vue';
+import AgentNav from '../components/AgentNav.vue';
 import PublishBar from '../components/PublishBar.vue';
 import VersionChip from '../components/VersionChip.vue';
 import SetupCard from '../components/SetupCard.vue';
@@ -87,6 +88,7 @@ const mountLayout = async (page, options = {}) => {
     connected = true,
     live = 1,
     noTeam = false,
+    unpublished = ['guidance'],
   } = options;
   aiAgentAPI.show.mockResolvedValue({
     data: { available: true, connected, inboxes: agentInboxes },
@@ -109,7 +111,7 @@ const mountLayout = async (page, options = {}) => {
       ],
     },
   });
-  aiAgentAPI.train.mockResolvedValue({ data: { unpublished: ['guidance'] } });
+  aiAgentAPI.train.mockResolvedValue({ data: { unpublished } });
   aiAgentAPI.publishTrain.mockReset();
   aiAgentAPI.publishTrain.mockResolvedValue({
     data: { published: ['guidance'], unpublished: [] },
@@ -321,6 +323,23 @@ describe('AgentLayout Preview on a wide screen', () => {
     localStorage.setItem('magpie-try-open', 'true');
     const wrapper = await mountLayout(pageWithPreviewButton);
     expect(isShown(dockedPanel(wrapper))).toBe(true);
+  });
+});
+
+describe('AgentLayout Agent page', () => {
+  beforeEach(() => localStorage.clear());
+
+  it('shows the Agent link as unpublished when basics is unpublished', async () => {
+    const wrapper = await mountLayout(pageWhoseSave(true), {
+      unpublished: ['basics'],
+    });
+    const nav = wrapper.findComponent(AgentNav);
+    expect(nav.props('unpublishedSections')).toEqual(['agent']);
+    const link = nav
+      .findAllComponents({ name: 'RouterLink' })
+      .find(l => l.props('to').name === 'ai_agent_agent');
+    expect(link.attributes('aria-label')).toContain('Not published');
+    expect(link.find('span.size-2.rounded-full').exists()).toBe(true);
   });
 });
 

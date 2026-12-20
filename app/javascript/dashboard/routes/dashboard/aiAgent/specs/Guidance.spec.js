@@ -118,7 +118,6 @@ describe('Guidance page', () => {
     const wrapper = await mountPage();
     expect(wrapper.findAll('h2').map(h => h.text())).toEqual([
       'Shape how Magpie talks and answers',
-      'Basics',
       'Communication style',
       'Context and clarification',
       'Content and sources',
@@ -133,7 +132,7 @@ describe('Guidance page', () => {
 
   it('adds a guideline to its category and saves the whole list', async () => {
     const wrapper = await mountPage();
-    const spamSection = wrapper.findAll('section')[5];
+    const spamSection = wrapper.findAll('section')[4];
     await buttonByText(spamSection, 'New').trigger('click');
     await wrapper.find('input[aria-label="Title"]').setValue('Crypto');
     await wrapper
@@ -169,15 +168,11 @@ describe('Guidance page', () => {
     );
   });
 
-  it('changing the length saves basics', async () => {
+  it('no longer shows the name, tone and length', async () => {
     const wrapper = await mountPage();
-    await buttonByText(wrapper, 'Short').trigger('click');
-    await flushPromises();
-    expect(aiAgentAPI.updateTrainSection).toHaveBeenCalledWith(
-      'basics',
-      { name: 'Magpie', tone: 'neutral', length: 'short' },
-      't1'
-    );
+    expect(wrapper.find('input[aria-label="Name"]').exists()).toBe(false);
+    expect(buttonByText(wrapper, 'Short')).toBeUndefined();
+    expect(aiAgentAPI.trainSection).not.toHaveBeenCalledWith('basics');
   });
 
   it('keeps the editor open and shows the error when the save fails', async () => {
@@ -188,7 +183,7 @@ describe('Guidance page', () => {
         data: { error: 'Guidance can hold 8,000 characters in all.' },
       },
     });
-    await buttonByText(wrapper.findAll('section')[2], 'New').trigger('click');
+    await buttonByText(wrapper.findAll('section')[1], 'New').trigger('click');
     await wrapper.find('input[aria-label="Title"]').setValue('A');
     await wrapper.find('textarea#policy-do').setValue('B');
     await wrapper.find('form').trigger('submit');
@@ -204,7 +199,7 @@ describe('Guidance page', () => {
     aiAgentAPI.updateTrainSection.mockRejectedValue({
       response: { status: 422, data: { error: 'Too long.' } },
     });
-    await buttonByText(wrapper.findAll('section')[2], 'New').trigger('click');
+    await buttonByText(wrapper.findAll('section')[1], 'New').trigger('click');
     await wrapper.find('input[aria-label="Title"]').setValue('Ghost');
     await wrapper.find('textarea#policy-do').setValue('Boo');
     await wrapper.find('form').trigger('submit');
@@ -267,7 +262,7 @@ describe('Guidance page', () => {
 
   it('disables Save over 1,000 characters', async () => {
     const wrapper = await mountPage();
-    await buttonByText(wrapper.findAll('section')[2], 'New').trigger('click');
+    await buttonByText(wrapper.findAll('section')[1], 'New').trigger('click');
     await wrapper.find('input[aria-label="Title"]').setValue('A');
     await wrapper.find('textarea#policy-do').setValue('x'.repeat(1001));
     expect(wrapper.text()).toContain('1,001 / 1,000');
@@ -281,7 +276,7 @@ describe('Guidance page', () => {
     });
 
     const open = async wrapper => {
-      await buttonByText(wrapper.findAll('section')[5], 'New').trigger('click');
+      await buttonByText(wrapper.findAll('section')[4], 'New').trigger('click');
       await wrapper.find('input[aria-label="Title"]').setValue('Refunds');
       await wrapper.find('textarea#policy-do').setValue('Offer a refund.');
     };

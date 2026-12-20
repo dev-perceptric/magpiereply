@@ -1,8 +1,8 @@
 // Each Train section as the agent stores it, with the sidebar page that edits it:
 // the key under AI_AGENT.NAV and the page's icon. Name, tone and length (basics)
-// are edited on the Guidance page.
+// are edited on the Agent page.
 export const TRAIN_SECTIONS = {
-  basics: { key: 'GUIDANCE', icon: 'i-lucide-compass' },
+  basics: { key: 'AGENT', icon: 'i-lucide-bot' },
   guidance: { key: 'GUIDANCE', icon: 'i-lucide-compass' },
   observations: { key: 'OBSERVATIONS', icon: 'i-lucide-eye' },
   saved_replies: { key: 'SAVED_REPLIES', icon: 'i-lucide-quote' },

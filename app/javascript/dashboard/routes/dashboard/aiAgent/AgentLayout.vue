@@ -119,8 +119,8 @@ const badges = computed(() => ({
   tests: countOf(['test_failing']),
 }));
 
-// Name, tone and length are edited on the Guidance page, so they count as Guidance.
-const PAGE_OF_SECTION = { basics: 'guidance', customer_data: 'data' };
+// Name, tone and length are edited on the Agent page, so they count as Agent.
+const PAGE_OF_SECTION = { basics: 'agent', customer_data: 'data' };
 const unpublishedSections = computed(() => [
   ...new Set(
     unpublished.value.map(section => PAGE_OF_SECTION[section] || section)

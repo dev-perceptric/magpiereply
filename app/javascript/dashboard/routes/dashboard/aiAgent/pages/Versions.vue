@@ -41,7 +41,7 @@ const load = async () => {
 const timeOf = release =>
   dynamicTime(Math.floor(new Date(release.created_at).getTime() / 1000));
 
-// Name and tone (basics) and guidance share the Guidance page, so they share a chip.
+// Name and tone (basics) and the agent section share the Agent page, so they share a chip.
 const sectionsOf = release => {
   const byKey = new Map();
   release.sections.forEach(name => {

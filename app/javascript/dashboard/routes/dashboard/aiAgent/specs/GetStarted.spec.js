@@ -17,7 +17,7 @@ const router = createRouter({
     { path: '/', name: 'home', component: page },
     { path: '/overview', name: 'ai_agent_overview', component: page },
     { path: '/content', name: 'ai_agent_content', component: page },
-    { path: '/guidance', name: 'ai_agent_guidance', component: page },
+    { path: '/agent', name: 'ai_agent_agent', component: page },
     { path: '/deploy/:channel', name: 'ai_agent_deploy', component: page },
     { path: '/inboxes', name: 'settings_inbox_list', component: page },
     { path: '/inboxes/new', name: 'settings_inbox_new', component: page },
@@ -131,7 +131,7 @@ describe('GetStarted page', () => {
     expect(route.name).toBe('ai_agent_deploy');
     expect(route.params.channel).toBe('chat');
     expect((await goFrom(1)).name).toBe('ai_agent_content');
-    expect((await goFrom(2)).name).toBe('ai_agent_guidance');
+    expect((await goFrom(2)).name).toBe('ai_agent_agent');
     route = await goFrom(4);
     expect(route.name).toBe('ai_agent_deploy');
     expect(route.params.channel).toBe('chat');

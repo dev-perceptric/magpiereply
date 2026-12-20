@@ -84,13 +84,17 @@ describe('Versions', () => {
   it('names sections as the nav does, with the nav icons', async () => {
     const { wrapper } = await mountPage({
       releases: [
-        release(1, { sections: ['basics', 'customer_data', 'procedures'] }),
+        release(1, {
+          sections: ['basics', 'guidance', 'customer_data', 'procedures'],
+        }),
       ],
       live: 1,
     });
     const text = rows(wrapper)[0].text();
+    expect(text).toContain('Agent');
     expect(text).toContain('Policies');
     expect(text).toContain('Data');
+    expect(rows(wrapper)[0].find('.i-lucide-bot').exists()).toBe(true);
     expect(text).toContain('Procedures');
     expect(rows(wrapper)[0].find('.i-lucide-compass').exists()).toBe(true);
     expect(rows(wrapper)[0].find('.i-lucide-database').exists()).toBe(true);

@@ -5,7 +5,6 @@ import Dialog from 'dashboard/components-next/dialog/Dialog.vue';
 import { useTrainSection } from '../composables/useTrainSection';
 import { useItemStats } from '../composables/useItemStats';
 import { MAX_GUIDANCE_TOTAL, MAX_GUIDELINES } from '../constants/limits';
-import GuidanceBasics from '../components/GuidanceBasics.vue';
 import GuidanceCategory from '../components/GuidanceCategory.vue';
 import GuidanceEditor from '../components/GuidanceEditor.vue';
 import AgentPageHeader from '../components/AgentPageHeader.vue';
@@ -20,7 +19,6 @@ const CATEGORIES = [
 ];
 
 const { t } = useI18n();
-const basics = useTrainSection('basics');
 const guidance = useTrainSection('guidance');
 const observations = useTrainSection('observations');
 const savedReplies = useTrainSection('saved_replies');
@@ -62,8 +60,6 @@ const savedReplyChoices = computed(() =>
     : null
 );
 const saveItems = next => guidance.save({ items: next });
-const changeBasics = change =>
-  basics.save({ ...basics.draft.value, ...change });
 
 // The editor: `editing` is { item, category } while it is open.
 const editing = ref(null);
@@ -114,25 +110,6 @@ const confirmDelete = async () => {
       :title="t('AI_AGENT.INTRO.GUIDANCE.TITLE')"
       :body="t('AI_AGENT.INTRO.GUIDANCE.BODY')"
     />
-
-    <section class="flex flex-col gap-3">
-      <h2 class="text-heading-2 text-n-slate-12">
-        {{ t('AI_AGENT.GUIDANCE.BASICS.TITLE') }}
-      </h2>
-      <GuidanceBasics
-        v-if="basics.draft.value"
-        :basics="basics.draft.value"
-        :is-saving="basics.saving.value"
-        @change="changeBasics"
-      />
-      <p
-        v-if="basics.error.value"
-        role="alert"
-        class="mb-0 text-body-main text-n-ruby-11"
-      >
-        {{ basics.error.value }}
-      </p>
-    </section>
 
     <template v-if="guidance.draft.value">
       <GuidanceCategory

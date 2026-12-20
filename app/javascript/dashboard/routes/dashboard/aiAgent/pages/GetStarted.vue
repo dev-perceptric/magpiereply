@@ -35,7 +35,7 @@ const ACTIONS = {
       ? goToDeploy(firstGroup.value.key)
       : router.push({ name: 'settings_inbox_list' }),
   content: () => router.push({ name: 'ai_agent_content' }),
-  tone: () => router.push({ name: 'ai_agent_guidance' }),
+  tone: () => router.push({ name: 'ai_agent_agent' }),
   preview: () => openPreview(),
   widget: installWidget,
 };

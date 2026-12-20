@@ -1,6 +1,7 @@
 <script setup>
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
+import LevelMeter from './LevelMeter.vue';
 
 const props = defineProps({
   // A guidance item; fields saved before policies existed may be missing.
@@ -41,22 +42,7 @@ const counts = computed(() => [
 
 <template>
   <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
-    <span
-      class="flex items-end gap-0.5 h-3"
-      role="img"
-      :aria-label="weightLabel"
-    >
-      <span
-        v-for="bar in 3"
-        :key="bar"
-        :data-test="bar <= lit ? 'weight-bar-on' : 'weight-bar-off'"
-        class="w-1 rounded-sm"
-        :class="[
-          bar <= lit ? 'bg-n-slate-11' : 'bg-n-slate-5',
-          bar === 1 ? 'h-1' : bar === 2 ? 'h-2' : 'h-3',
-        ]"
-      />
-    </span>
+    <LevelMeter :level="lit" :label="weightLabel" />
     <template v-for="chip in counts" :key="chip.key">
       <span
         v-if="chip.count > 0"

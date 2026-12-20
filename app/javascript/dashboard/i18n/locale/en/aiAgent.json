@@ -1039,6 +1039,37 @@
         "SAVE": "Save",
         "CANCEL": "Cancel"
       }
+    },
+    "AGENT": {
+      "INSTRUCTIONS": {
+        "TITLE": "Instructions",
+        "PERSONA": "Persona",
+        "PERSONA_HINT": "How Magpie should come across, such as a calm, patient expert.",
+        "COMPANY_SUMMARY": "Company summary",
+        "COMPANY_SUMMARY_HINT": "A few lines about your business that Magpie can lean on in every chat."
+      },
+      "BEHAVIOR": {
+        "TITLE": "Behavior",
+        "EFFORT": "Effort",
+        "EFFORT_LEVEL": "{level} effort",
+        "EFFORTS": {
+          "LOW": {
+            "LABEL": "Low",
+            "HINT": "Fast and low cost. Right for most teams."
+          },
+          "MEDIUM": {
+            "LABEL": "Medium",
+            "HINT": "Checks your policies more closely."
+          },
+          "HIGH": {
+            "LABEL": "High",
+            "HINT": "Gives every important policy its own check."
+          }
+        },
+        "COST": "About {cost} more a turn",
+        "MAX_STEPS": "Max steps",
+        "MAX_STEPS_HINT": "The most lookups and actions Magpie can take before it answers."
+      }
     }
   }
 }
