@@ -1,3 +1,4 @@
+import { NO_DRAFTING } from './helpers.js';
 import { createServer } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { afterAll, beforeEach, describe, expect, it } from 'vitest';
@@ -91,6 +92,7 @@ function fakeBrain(result: Partial<BrainTurnReply> = {}, detect: Record<string, 
     },
     grade: async () => ({ verdict: 'same', reason: '', cost_usd: '0' }),
     detect: async () => ({ values: detect, cost_usd: '0' }),
+    ...NO_DRAFTING,
     putKnowledge: async () => ({ articles: 0, pieces: 0 }),
   };
   return { brain, requests };

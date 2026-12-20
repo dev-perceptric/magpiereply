@@ -1,3 +1,4 @@
+import { NO_DRAFTING } from './helpers.js';
 import { afterAll, beforeEach, describe, expect, it } from 'vitest';
 import type { AppClient, AppConversation } from '../src/chatwoot.js';
 import type { BrainClient, BrainTurnRequest } from '../src/brain.js';
@@ -62,6 +63,7 @@ function setup(conversation: AppConversation) {
     },
     grade: async () => ({ verdict: 'same', reason: '', cost_usd: '0' }),
     detect: async () => ({ values: {}, cost_usd: '0' }),
+    ...NO_DRAFTING,
     putKnowledge: async () => ({ articles: 0, pieces: 0 }),
   };
   return { appClientFor, brain, opened, notes, requests };

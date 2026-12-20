@@ -1,6 +1,7 @@
 // The client for the brain (brain/ in this repo): one reply from the Magpie engine.
 import type { BrainTrain } from './train/for-brain.js';
 import type { Matched, ModelUsage, ToolResult } from './turns.js';
+import type { AiSection, AiTrain, PastConversation, ProposedChange } from './drafting/types.js';
 
 export interface BrainTurnRequest {
   team_id: string;
@@ -114,6 +115,51 @@ export interface BrainDetectResult {
   cost_usd: string;
 }
 
+// The turn Fix this starts from, as the brain's /magpie/ask reads it.
+export interface BrainTurnContext {
+  id: number;
+  conversation_id: number | null;
+  customer_message: string;
+  reply: string;
+  outcome: string;
+  engine: string;
+  matched: Array<{ title: string; selected: boolean }>;
+  tools: string[];
+  sources: string[];
+  unsupported: string[];
+}
+
+export interface BrainAskRequest {
+  team_id: string;
+  request: string;
+  page: AiSection | null;
+  train: AiTrain;
+  turn: BrainTurnContext | null;
+}
+
+export interface BrainDraftRequest {
+  team_id: string;
+  section: Exclude<AiSection, 'basics'>;
+  instructions: string;
+  train: AiTrain;
+  // At most 40; the brain answers 422 for more.
+  conversations: PastConversation[];
+}
+
+export interface BrainBuildRequest {
+  team_id: string;
+  train: AiTrain;
+  conversations: PastConversation[];
+}
+
+// What the brain's ask, draft and build endpoints answer. Build also names the stages (1 to 4) that failed.
+export interface BrainDraftResult {
+  changes: ProposedChange[];
+  usage: ModelUsage[];
+  cost_usd: string;
+  failed_stages?: number[];
+}
+
 export interface BrainClient {
   runTurn(request: BrainTurnRequest): Promise<BrainTurnReply>;
   // Replay tests: Magpie's reply now against the one a teammate sent.
@@ -122,6 +168,10 @@ export interface BrainClient {
   detect(request: BrainDetectRequest): Promise<BrainDetectResult>;
   // Replaces everything the brain knows for this team.
   putKnowledge(teamId: string, articles: BrainArticle[]): Promise<{ articles: number; pieces: number }>;
+  // Ask AI, Draft with AI and Build my agent: proposed changes to a team's Train setup. Nothing here changes anything.
+  ask(request: BrainAskRequest): Promise<BrainDraftResult>;
+  draft(request: BrainDraftRequest): Promise<BrainDraftResult>;
+  build(request: BrainBuildRequest): Promise<BrainDraftResult>;
 }
 
 export class BrainError extends Error {
@@ -139,8 +189,30 @@ const BRAIN_TIMEOUT_MS = 60_000;
 // Detection is a small call that runs before the answer, so a hung one must not hold the customer up.
 export const DETECT_TIMEOUT_MS = 15_000;
 
+// A drafting call is one small model call; a build is four staged calls over a large corpus.
+export const ASK_TIMEOUT_MS = 50_000;
+export const DRAFT_TIMEOUT_MS = 75_000;
+export const BUILD_TIMEOUT_MS = 900_000;
+
 export function createBrainClient(baseUrl: string, apiKey: string): BrainClient {
+  async function drafting(path: string, request: unknown, timeoutMs: number): Promise<BrainDraftResult> {
+    const response = await fetch(new URL(path, baseUrl), {
+      method: 'POST',
+      headers: { authorization: `Bearer ${apiKey}`, 'content-type': 'application/json' },
+      body: JSON.stringify(request),
+      signal: AbortSignal.timeout(timeoutMs),
+    });
+    if (!response.ok) {
+      throw new BrainError(`brain ${path} failed with ${response.status}`, response.status);
+    }
+    const body = (await response.json()) as Partial<BrainDraftResult>;
+    return { ...body, changes: body.changes ?? [], usage: body.usage ?? [], cost_usd: body.cost_usd ?? '0', failed_stages: body.failed_stages ?? [] };
+  }
+
   return {
+    ask: request => drafting('/magpie/ask', request, ASK_TIMEOUT_MS),
+    draft: request => drafting('/magpie/draft', request, DRAFT_TIMEOUT_MS),
+    build: request => drafting('/magpie/build', request, BUILD_TIMEOUT_MS),
     async runTurn(request) {
       const response = await fetch(new URL('/magpie/reply', baseUrl), {
         method: 'POST',

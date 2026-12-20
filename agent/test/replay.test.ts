@@ -1,3 +1,4 @@
+import { NO_DRAFTING } from './helpers.js';
 import { DEFAULTS } from '../src/train/types.js';
 import { afterAll, beforeEach, describe, expect, it } from 'vitest';
 import type { AppClient, AppMessage } from '../src/chatwoot.js';
@@ -74,7 +75,8 @@ describe('replay tests', () => {
       },
       grade: async request => ({ verdict: request.reference.includes('5 to 10') ? 'wrong' : 'fine', reason: 'compared', cost_usd: '0.001' }),
       detect: async () => ({ values: {}, cost_usd: '0' }),
-      putKnowledge: async () => ({ articles: 0, pieces: 0 }),
+      ...NO_DRAFTING,
+    putKnowledge: async () => ({ articles: 0, pieces: 0 }),
     };
 
     const evalRunId = await startReplay(db, teamId);

@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { createBrainClient, DETECT_TIMEOUT_MS } from '../src/brain.js';
+import { ASK_TIMEOUT_MS, BUILD_TIMEOUT_MS, createBrainClient, DETECT_TIMEOUT_MS, DRAFT_TIMEOUT_MS } from '../src/brain.js';
 
 afterEach(() => vi.restoreAllMocks());
 
@@ -61,6 +61,52 @@ describe('runTurn', () => {
     vi.stubGlobal('fetch', async () => new Response(JSON.stringify(full)));
     const result = await createBrainClient('http://brain', 'key').runTurn(request);
     expect(result).toMatchObject({ matched: full.matched, tool_results: full.tool_results, usage: full.usage, stopped: 'budget' });
+    vi.unstubAllGlobals();
+  });
+});
+
+describe('drafting calls', () => {
+  const result = { changes: [], usage: [], cost_usd: '0.00100' };
+  const train = {
+    basics: { name: 'Pip', tone: 'formal' as const, length: 'standard' as const },
+    agent: { persona: '', company_summary: '' },
+    guidance: [],
+    observations: [],
+    saved_replies: [],
+    glossary: [],
+    escalation: [],
+    procedures: [],
+    tests: [],
+  };
+
+  it('sends ask, draft and build with their timeouts', async () => {
+    const timeout = vi.spyOn(AbortSignal, 'timeout');
+    const seen: Array<{ url: string; body: unknown }> = [];
+    vi.stubGlobal('fetch', async (url: URL, init: RequestInit) => {
+      seen.push({ url: url.pathname, body: JSON.parse(String(init.body)) });
+      return new Response(JSON.stringify(result));
+    });
+    const brain = createBrainClient('http://brain', 'key');
+    await brain.ask({ team_id: '1', request: 'Hi', page: null, train, turn: null });
+    await brain.draft({ team_id: '1', section: 'guidance', instructions: '', train, conversations: [] });
+    await brain.build({ team_id: '1', train, conversations: [] });
+    expect(seen.map(call => call.url)).toEqual(['/magpie/ask', '/magpie/draft', '/magpie/build']);
+    expect(timeout.mock.calls.map(args => args[0])).toEqual([ASK_TIMEOUT_MS, DRAFT_TIMEOUT_MS, BUILD_TIMEOUT_MS]);
+    expect([ASK_TIMEOUT_MS, DRAFT_TIMEOUT_MS, BUILD_TIMEOUT_MS]).toEqual([50_000, 75_000, 900_000]);
+    vi.unstubAllGlobals();
+  });
+
+  it('throws a brain error when the brain answers 502', async () => {
+    vi.stubGlobal('fetch', async () => new Response(JSON.stringify({ detail: 'drafting failed' }), { status: 502 }));
+    const brain = createBrainClient('http://brain', 'key');
+    await expect(brain.ask({ team_id: '1', request: 'Hi', page: null, train, turn: null })).rejects.toMatchObject({ status: 502 });
+    vi.unstubAllGlobals();
+  });
+
+  it('fills defaults the brain leaves out', async () => {
+    vi.stubGlobal('fetch', async () => new Response(JSON.stringify({ changes: [], cost_usd: '0.1' })));
+    const built = await createBrainClient('http://brain', 'key').build({ team_id: '1', train, conversations: [] });
+    expect(built).toMatchObject({ usage: [], failed_stages: [] });
     vi.unstubAllGlobals();
   });
 });

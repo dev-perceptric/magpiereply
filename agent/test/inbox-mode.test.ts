@@ -1,3 +1,4 @@
+import { NO_DRAFTING } from './helpers.js';
 import { DEFAULTS } from '../src/train/types.js';
 import { afterAll, beforeEach, describe, expect, it } from 'vitest';
 import type { AppClient } from '../src/chatwoot.js';
@@ -100,6 +101,7 @@ function fakeBrain() {
     },
     grade: async () => ({ verdict: 'same', reason: '', cost_usd: '0' }),
     detect: async () => ({ values: {}, cost_usd: '0' }),
+    ...NO_DRAFTING,
     putKnowledge: async () => ({ articles: 0, pieces: 0 }),
   };
   return { brain, requests };

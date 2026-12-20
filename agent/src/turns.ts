@@ -1,4 +1,5 @@
 import type { Db } from './db.js';
+import type { BrainTurnContext } from './brain.js';
 
 export const TURN_OUTCOMES = [
   'replied',
@@ -185,4 +186,38 @@ export async function purgeTurns(db: Db, days = TURN_KEEP_DAYS, batch = PURGE_BA
     total += result.rowCount ?? 0;
     if ((result.rowCount ?? 0) < batch) return total;
   }
+}
+
+// One of the team's turns, as Fix this hands it to the brain. Null when the turn isn't the team's.
+export async function turnForAsk(db: Db, teamId: number, turnId: number): Promise<BrainTurnContext | null> {
+  const result = await db.query<{
+    id: string;
+    conversation_id: string;
+    customer_message: string | null;
+    reply: string | null;
+    outcome: string;
+    engine: string;
+    matched: Matched[];
+    tools: ToolResult[];
+    sources: Array<{ title: string }>;
+    check: { unsupported?: string[] } | null;
+  }>(
+    `select id, conversation_id, customer_message, reply, outcome, engine, matched, tools, sources, "check"
+       from agent.turns where team_id = $1 and id = $2`,
+    [teamId, turnId],
+  );
+  const row = result.rows[0];
+  if (!row) return null;
+  return {
+    id: Number(row.id),
+    conversation_id: Number(row.conversation_id),
+    customer_message: row.customer_message ?? '',
+    reply: row.reply ?? '',
+    outcome: row.outcome,
+    engine: row.engine,
+    matched: row.matched.map(entry => ({ title: entry.title, selected: entry.selected })),
+    tools: row.tools.map(tool => tool.name),
+    sources: row.sources.map(source => source.title),
+    unsupported: row.check?.unsupported ?? [],
+  };
 }
