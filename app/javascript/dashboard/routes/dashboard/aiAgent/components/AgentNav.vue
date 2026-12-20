@@ -27,6 +27,13 @@ const GET_STARTED = {
   icon: 'i-lucide-circle-play',
 };
 
+const AGENT = {
+  name: 'ai_agent_agent',
+  key: 'AGENT',
+  icon: 'i-lucide-bot',
+  section: 'agent',
+};
+
 const GROUPS = [
   {
     key: 'TRAIN',
@@ -68,6 +75,12 @@ const GROUPS = [
         key: 'GLOSSARY',
         icon: 'i-lucide-book-a',
         section: 'glossary',
+      },
+      {
+        name: 'ai_agent_tools',
+        key: 'TOOLS',
+        icon: 'i-lucide-wrench',
+        section: 'tools',
       },
       {
         name: 'ai_agent_attributes',
@@ -164,6 +177,29 @@ const LINK_CLASSES =
       >
         {{ t(`AI_AGENT.NAV.${GET_STARTED.key}`) }}
       </span>
+    </router-link>
+    <router-link
+      :to="{ name: AGENT.name }"
+      :class="LINK_CLASSES"
+      :aria-label="
+        unpublishedSections.includes(AGENT.section)
+          ? `${t(`AI_AGENT.NAV.${AGENT.key}`)}, ${t('AI_AGENT.NAV.BADGES.TRAIN')}`
+          : undefined
+      "
+      :exact-active-class="ACTIVE_CLASSES"
+    >
+      <span :class="AGENT.icon" class="size-4 shrink-0" aria-hidden="true" />
+      <span
+        class="flex-1 whitespace-nowrap"
+        :class="{ 'lg:sr-only': collapsed }"
+      >
+        {{ t(`AI_AGENT.NAV.${AGENT.key}`) }}
+      </span>
+      <span
+        v-if="unpublishedSections.includes(AGENT.section)"
+        class="size-2 rounded-full bg-n-brand"
+        aria-hidden="true"
+      />
     </router-link>
     <div v-for="group in GROUPS" :key="group.key" class="flex flex-col gap-1">
       <button

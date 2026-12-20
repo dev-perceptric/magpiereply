@@ -36,6 +36,8 @@ vi.mock('../pages/Deploy.vue', () => ({ default: { template: '<div />' } }));
 vi.mock('../pages/Performance.vue', () => ({
   default: { template: '<div />' },
 }));
+vi.mock('../pages/Agent.vue', () => ({ default: { template: '<div />' } }));
+vi.mock('../pages/Tools.vue', () => ({ default: { template: '<div />' } }));
 vi.mock('../pages/Traces.vue', () => ({ default: { template: '<div />' } }));
 
 const webInbox = { id: 1, name: 'Site', channel_type: 'Channel::WebWidget' };
@@ -91,5 +93,17 @@ describe('the rule pages', () => {
       expect(resolved.path).toBe(`/app/accounts/1/ai-agent/${path}`);
       expect(resolved.meta.permissions).toEqual(['administrator']);
     });
+  });
+});
+
+describe('the Agent and Tools routes', () => {
+  it('resolve by name to their paths', () => {
+    const router = createRouter({ history: createMemoryHistory(), routes });
+    expect(
+      router.resolve({ name: 'ai_agent_agent', params: { accountId: 1 } }).path
+    ).toBe('/app/accounts/1/ai-agent/agent');
+    expect(
+      router.resolve({ name: 'ai_agent_tools', params: { accountId: 1 } }).path
+    ).toBe('/app/accounts/1/ai-agent/tools');
   });
 });

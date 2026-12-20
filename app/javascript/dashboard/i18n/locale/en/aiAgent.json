@@ -81,6 +81,8 @@
     "NAV": {
       "LABEL": "AI Agent pages",
       "OVERVIEW": "Overview",
+      "AGENT": "Agent",
+      "TOOLS": "Tools",
       "CONTENT": "Content",
       "DATA": "Data",
       "GUIDANCE": "Policies",
@@ -761,6 +763,14 @@
       "GLOSSARY": {
         "TITLE": "Glossary",
         "INTRO": "Words your customers use, so Magpie understands them."
+      },
+      "AGENT": {
+        "TITLE": "Agent",
+        "INTRO": "Who Magpie is and how carefully it works before it answers."
+      },
+      "TOOLS": {
+        "TITLE": "Tools",
+        "INTRO": "Actions Magpie can take in a chat. Turn on a check for any tool that moves money or changes data."
       },
       "ATTRIBUTES": {
         "TITLE": "Attributes"

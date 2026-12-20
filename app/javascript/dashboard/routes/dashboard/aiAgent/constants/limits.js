@@ -20,6 +20,10 @@ export const MAX_SYNONYMS = 10;
 // Same pattern the agent checks.
 export const POLICY_LABEL = /^[a-z0-9][a-z0-9_-]{0,29}$/;
 export const MAX_AGENT_NAME = 40;
+export const MAX_PERSONA = 500;
+export const MAX_COMPANY_SUMMARY = 1000;
+export const MIN_STEPS = 2;
+export const MAX_AGENT_STEPS = 10;
 export const MAX_SNIPPET_TITLE = 120;
 export const MAX_SNIPPET_BODY = 5000;
 export const MAX_CUSTOMER_FIELDS = 30;

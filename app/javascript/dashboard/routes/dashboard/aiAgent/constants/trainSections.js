@@ -7,6 +7,8 @@ export const TRAIN_SECTIONS = {
   observations: { key: 'OBSERVATIONS', icon: 'i-lucide-eye' },
   saved_replies: { key: 'SAVED_REPLIES', icon: 'i-lucide-quote' },
   glossary: { key: 'GLOSSARY', icon: 'i-lucide-book-a' },
+  agent: { key: 'AGENT', icon: 'i-lucide-bot' },
+  tools: { key: 'TOOLS', icon: 'i-lucide-wrench' },
   customer_data: { key: 'DATA', icon: 'i-lucide-database' },
   attributes: { key: 'ATTRIBUTES', icon: 'i-lucide-tags' },
   escalation: { key: 'ESCALATION', icon: 'i-lucide-arrow-up-right' },

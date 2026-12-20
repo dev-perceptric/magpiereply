@@ -24,19 +24,21 @@ const linkNames = wrapper => links(wrapper).map(link => link.props('to').name);
 describe('AgentNav', () => {
   beforeEach(() => localStorage.clear());
 
-  it('shows Get started, then Train, Test, Deploy and Analyze groups', () => {
+  it('shows Get started, Agent, then Train, Test, Deploy and Analyze groups', () => {
     const wrapper = mountNav({}, [], { channelGroups: ['chat', 'email'] });
     expect(
       wrapper.findAll('button[aria-expanded]').map(button => button.text())
     ).toEqual(['Train', 'Test', 'Deploy', 'Analyze']);
     expect(linkNames(wrapper)).toEqual([
       'ai_agent_get_started',
+      'ai_agent_agent',
       'ai_agent_content',
       'ai_agent_data',
       'ai_agent_guidance',
       'ai_agent_observations',
       'ai_agent_saved_replies',
       'ai_agent_glossary',
+      'ai_agent_tools',
       'ai_agent_attributes',
       'ai_agent_escalation',
       'ai_agent_procedures',
@@ -58,6 +60,7 @@ describe('AgentNav', () => {
       'Observations',
       'Saved replies',
       'Glossary',
+      'Tools',
       'Attributes',
       'Escalation',
       'Procedures',
@@ -142,6 +145,23 @@ describe('AgentNav', () => {
     expect(byName('ai_agent_data').attributes('aria-label')).toBeUndefined();
   });
 
+  it('marks Agent unpublished', () => {
+    const wrapper = mountNav({}, ['agent']);
+    const agent = links(wrapper).find(
+      link => link.props('to').name === 'ai_agent_agent'
+    );
+    expect(agent.attributes('aria-label')).toContain('Not published');
+    expect(agent.find('span.size-2.rounded-full').exists()).toBe(true);
+  });
+
+  it('marks unpublished Tools', () => {
+    const wrapper = mountNav({}, ['tools']);
+    const tools = links(wrapper).find(
+      link => link.props('to').name === 'ai_agent_tools'
+    );
+    expect(tools.attributes('aria-label')).toContain('Not published');
+  });
+
   it('marks unpublished Observations', () => {
     const wrapper = mountNav({}, ['observations']);
     const byName = name =>
@@ -177,6 +197,8 @@ describe('AgentNav', () => {
       ['overview', 'ai_agent_overview'],
       ['content', 'ai_agent_content'],
       ['data', 'ai_agent_data'],
+      ['agent', 'ai_agent_agent'],
+      ['tools', 'ai_agent_tools'],
       ['guidance', 'ai_agent_guidance'],
       ['observations', 'ai_agent_observations'],
       ['saved-replies', 'ai_agent_saved_replies'],

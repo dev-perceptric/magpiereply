@@ -3,6 +3,8 @@ import { frontendURL } from '../../../helper/URLHelper';
 import { groupsFor } from './constants/channelGroups';
 import AgentLayout from './AgentLayout.vue';
 import GetStarted from './pages/GetStarted.vue';
+import Agent from './pages/Agent.vue';
+import Tools from './pages/Tools.vue';
 import Overview from './pages/Overview.vue';
 import Content from './pages/Content.vue';
 import Data from './pages/Data.vue';
@@ -34,6 +36,7 @@ export const routes = [
         component: GetStarted,
         meta,
       },
+      { path: 'agent', name: 'ai_agent_agent', component: Agent, meta },
       {
         path: 'overview',
         name: 'ai_agent_overview',
@@ -66,6 +69,7 @@ export const routes = [
         component: Glossary,
         meta,
       },
+      { path: 'tools', name: 'ai_agent_tools', component: Tools, meta },
       {
         path: 'attributes',
         name: 'ai_agent_attributes',
