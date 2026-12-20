@@ -1,4 +1,4 @@
-import { afterAll, beforeEach, describe, expect, it } from 'vitest';
+import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Db } from '../src/db.js';
 import { monthSpend } from '../src/trust.js';
 import { recordTurn, type TurnRecord } from '../src/turns.js';
@@ -18,12 +18,23 @@ function turn(overrides: Partial<TurnRecord> = {}): TurnRecord {
   };
 }
 
-async function save(daysAgo: number, overrides: Partial<TurnRecord> = {}) {
-  const id = await recordTurn(db, turn(overrides));
-  await db.query("update agent.turns set created_at = date_trunc('day', now() at time zone 'UTC') at time zone 'UTC' - make_interval(days => $1) + interval '1 hour' where id = $2", [daysAgo, id]);
+async function setTime(id: number, at: Date) {
+  await db.query('update agent.turns set created_at = $1 where id = $2', [at.toISOString(), id]);
 }
 
+async function save(daysAgo: number, overrides: Partial<TurnRecord> = {}) {
+  const id = await recordTurn(db, turn(overrides));
+  await setTime(id, new Date(Date.UTC(2026, 11, 20 - daysAgo, 1)));
+}
+
+const NOW = new Date('2026-12-20T12:00:00Z');
+afterEach(() => {
+  vi.useRealTimers();
+});
+
 beforeEach(async () => {
+  vi.useFakeTimers({ toFake: ['Date'] });
+  vi.setSystemTime(NOW);
   db ??= await freshDb();
   await db.query('truncate agent.teams restart identity cascade');
   teamId = (await createTestTeam(db)).teamId;
@@ -38,7 +49,7 @@ describe('spend report', () => {
     await save(1, { costUsd: 0.2, channel: 'email' });
     await save(0, { costUsd: 0.5 });
     const body = (await (await get('?days=7')).json()) as any;
-    const day = (n: number) => new Date(Date.now() - n * 86_400_000).toISOString().slice(0, 10);
+    const day = (n: number) => new Date(NOW.getTime() - n * 86_400_000).toISOString().slice(0, 10);
     expect(Number(body.days.find((d: any) => d.date === day(1)).cost_usd)).toBeCloseTo(0.3);
     expect(Number(body.days.find((d: any) => d.date === day(0)).cost_usd)).toBeCloseTo(0.5);
     const by = Object.fromEntries(body.channels.map((c: any) => [c.channel, Number(c.cost_usd)]));
@@ -51,7 +62,8 @@ describe('spend report', () => {
     for (const n of [7, 30, 90]) {
       const body = (await (await get(`?days=${n}`)).json()) as any;
       expect(body.days).toHaveLength(n);
-      expect(body.days.at(-1).date).toBe(new Date().toISOString().slice(0, 10));
+      expect(body.days.at(-1).date).toBe('2026-12-20');
+      expect(body.days[0].date).toBe(new Date(NOW.getTime() - (n - 1) * 86_400_000).toISOString().slice(0, 10));
     }
     const body = (await (await get()).json()) as any;
     expect(body.days).toHaveLength(30);
@@ -79,12 +91,43 @@ describe('spend report', () => {
     await db.query("insert into agent.usage (team_id, kind, cost_usd) values ($1, 'preview', 0.05)", [teamId]);
     await db.query('update agent.teams set conversation_cap_usd = 2.5 where id = $1', [teamId]);
     const body = (await (await get()).json()) as any;
-    expect(Number(body.other.tests_usd)).toBeCloseTo(0.4);
+    expect(body.month).toMatchObject({ turns_usd: '0.25000', tests_usd: '0.40000', preview_usd: '0.05000', cap_usd: expect.stringMatching(/^\d+\.\d\d$/) });
+    expect(body.other).toEqual({ tests_usd: '0.40000', preview_usd: '0.05000' });
     expect(Number(body.other.preview_usd)).toBeCloseTo(0.05);
-    expect(body.month.cost_usd).toBeCloseTo(await monthSpend(db, teamId));
-    expect(body.month.cap_usd).toBeGreaterThan(0);
+    expect(Number(body.month.cost_usd)).toBeCloseTo(await monthSpend(db, teamId));
     expect(body.month.cap_reached).toBe(false);
-    expect(Number(body.conversation_cap_usd)).toBe(2.5);
+    expect(body.conversation_cap_usd).toBe('2.50');
+  });
+
+  it('reports zeros for a team with no turns', async () => {
+    const body = (await (await get('?days=7')).json()) as any;
+    expect(body.days).toHaveLength(7);
+    expect(body.days.every((d: any) => d.cost_usd === '0.00000')).toBe(true);
+    expect(body.channels).toEqual([]);
+    expect(body.top_conversations).toEqual([]);
+    expect(body.other).toEqual({ tests_usd: '0.00000', preview_usd: '0.00000' });
+    expect(body.month).toMatchObject({ cost_usd: '0.00000', turns_usd: '0.00000', cap_reached: false });
+    expect(body.conversation_cap_usd).toBeNull();
+  });
+
+  it('includes the first moment of the range and excludes the one before', async () => {
+    // days=7 on 2026-12-20 starts 2026-12-14 00:00 UTC.
+    const before = await recordTurn(db, turn({ conversationId: 1, costUsd: 1 }));
+    await setTime(before, new Date('2026-12-13T23:59:59.999Z'));
+    const first = await recordTurn(db, turn({ conversationId: 2, costUsd: 0.5 }));
+    await setTime(first, new Date('2026-12-14T00:00:00Z'));
+    const body = (await (await get('?days=7')).json()) as any;
+    expect(body.days[0]).toEqual({ date: '2026-12-14', cost_usd: '0.50000' });
+    expect(body.top_conversations.map((c: any) => c.conversation_id)).toEqual([2]);
+    expect(body.channels).toEqual([{ channel: 'chat', cost_usd: '0.50000' }]);
+  });
+
+  it('starts the month at 00:00 UTC on the first', async () => {
+    await db.query("insert into agent.usage (team_id, kind, cost_usd, created_at) values ($1, 'preview', 1, '2026-11-30T23:59:59Z'), ($1, 'preview', 2, '2026-12-01T00:00:00Z')", [teamId]);
+    const body = (await (await get()).json()) as any;
+    expect(body.month.preview_usd).toBe('2.00000');
+    expect(body.month.cost_usd).toBe('2.00000');
+    expect(body.other.preview_usd).toBe('3.00000');
   });
 
   it('does not count another team', async () => {

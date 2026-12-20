@@ -380,6 +380,7 @@ export function createInternalRoutes(deps: InternalDeps): Hono {
     });
   });
 
+  // Old alias of PUT /caps: sets only the monthly cap and leaves the conversation cap alone.
   internal.put('/accounts/:accountId/cap', async c => {
     const accountId = AccountId.safeParse(c.req.param('accountId'));
     const body = CapBody.safeParse(await c.req.json().catch(() => null));

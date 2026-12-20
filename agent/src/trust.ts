@@ -25,13 +25,16 @@ export async function setFlag(db: Db, name: FlagName, value: boolean): Promise<v
 }
 
 // This calendar month's spend (UTC): turns plus replay tests.
-export async function monthSpend(db: Db, teamId: number): Promise<number> {
+// Start of the calendar month in UTC, whatever the database session time zone is.
+export const monthStartUtc = (now: Date): Date => new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1));
+
+export async function monthSpend(db: Db, teamId: number, now: Date = new Date()): Promise<number> {
   const result = await db.query<{ total: string }>(
-    `select coalesce((select sum(cost_usd) from agent.runs where team_id = $1 and started_at >= date_trunc('month', now())), 0)
-          + coalesce((select sum(cost_usd) from agent.eval_runs where team_id = $1 and started_at >= date_trunc('month', now())), 0)
-          + coalesce((select sum(cost_usd) from agent.usage where team_id = $1 and created_at >= date_trunc('month', now())), 0)
+    `select coalesce((select sum(cost_usd) from agent.runs where team_id = $1 and started_at >= $2), 0)
+          + coalesce((select sum(cost_usd) from agent.eval_runs where team_id = $1 and started_at >= $2), 0)
+          + coalesce((select sum(cost_usd) from agent.usage where team_id = $1 and created_at >= $2), 0)
           as total`,
-    [teamId],
+    [teamId, monthStartUtc(now).toISOString()],
   );
   return Number(result.rows[0]!.total);
 }
