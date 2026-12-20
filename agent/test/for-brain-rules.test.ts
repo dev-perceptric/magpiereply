@@ -65,6 +65,8 @@ describe('brainTrainFrom rules', () => {
         links: [{ kind: 'needs', target: 'g2' }],
         observation_ids: ['o1'],
         saved_reply_ids: ['s1'],
+        raise_effort: false,
+        review_tools: false,
       },
     ]);
     expect(train.observations).toEqual([{ id: 'o1', title: 'Angry', condition: 'customer is angry' }]);

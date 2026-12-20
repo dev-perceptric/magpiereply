@@ -9,7 +9,7 @@ const item = (over = {}) => ({ id: 'a', category: 'other', title: 'T', text: 'Do
 describe('guidance v2', () => {
   it('parses a v1 guidance item', () => {
     const r = parseSection('guidance', { items: [item()] });
-    expect(r).toEqual({ ok: true, value: { items: [{ ...item(), when: '', weight: 'medium', priority: 0, labels: [], links: [], observation_ids: [], saved_reply_ids: [] }] } });
+    expect(r).toEqual({ ok: true, value: { items: [{ ...item(), when: '', weight: 'medium', priority: 0, labels: [], links: [], observation_ids: [], saved_reply_ids: [], raise_effort: false, review_tools: false }] } });
   });
   it('rejects a link to a missing policy', () => {
     expect(parseSection('guidance', { items: [item({ links: [{ kind: 'needs', target: 'zz' }] })] }))

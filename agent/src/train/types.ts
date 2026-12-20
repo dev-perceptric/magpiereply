@@ -10,8 +10,22 @@ export const SECTIONS = [
   'observations',
   'saved_replies',
   'glossary',
+  'agent',
+  'tools',
 ] as const;
 export type SectionName = (typeof SECTIONS)[number];
+export const TOOL_NAMES = [
+  'list_recent_charges',
+  'propose_refund',
+  'shopify_orders',
+  'send_verification_code',
+  'transfer_to_human',
+  'start_procedure',
+  'call_linear',
+] as const;
+export type ToolName = (typeof TOOL_NAMES)[number];
+// The label Magpie applies on every hand-off.
+export const NEEDS_HUMAN = 'needs-human';
 export type TrainState = 'draft' | 'live';
 
 export type Basics = {
@@ -41,6 +55,8 @@ export type GuidanceItem = {
   links: PolicyLink[];
   observation_ids: string[];
   saved_reply_ids: string[];
+  raise_effort: boolean;
+  review_tools: boolean;
 };
 export type Observation = {
   id: string;
@@ -131,6 +147,17 @@ export type Procedure = {
   inbox_ids: number[] | 'all';
 };
 
+export type AgentSettings = {
+  persona: string;
+  company_summary: string;
+  effort: 'low' | 'medium' | 'high';
+  max_steps: number;
+  moderation: 'off' | 'on';
+  message_review: boolean;
+  tool_review: boolean;
+};
+export type ToolSettings = { consequential: ToolName[] };
+
 export type SectionValues = {
   basics: Basics;
   guidance: { items: GuidanceItem[] };
@@ -141,6 +168,8 @@ export type SectionValues = {
   observations: { items: Observation[] };
   saved_replies: { items: SavedReply[] };
   glossary: { items: GlossaryItem[] };
+  agent: AgentSettings;
+  tools: ToolSettings;
 };
 
 export const DEFAULTS: SectionValues = {
@@ -156,4 +185,14 @@ export const DEFAULTS: SectionValues = {
   observations: { items: [] },
   saved_replies: { items: [] },
   glossary: { items: [] },
+  agent: {
+    persona: '',
+    company_summary: '',
+    effort: 'low',
+    max_steps: 6,
+    moderation: 'off',
+    message_review: false,
+    tool_review: false,
+  },
+  tools: { consequential: ['propose_refund'] },
 };

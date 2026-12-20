@@ -1,7 +1,7 @@
 import type { Db } from './db.js';
 import { solvedSql } from './overview.js';
 
-export const USE_KINDS = ['guidance', 'rule', 'procedure', 'source'] as const;
+export const USE_KINDS = ['guidance', 'rule', 'procedure', 'source', 'tool'] as const;
 export type UseKind = (typeof USE_KINDS)[number];
 
 export const STATS_DAYS = 28;

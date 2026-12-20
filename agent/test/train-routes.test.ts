@@ -272,7 +272,7 @@ describe('train routes', () => {
       expect(train.guidance).toEqual([
         {
           id: 'old', category: 'other', title: 'Old', text: 'Be polite',
-          when: '', weight: 'medium', priority: 0, labels: [], links: [], observation_ids: [], saved_reply_ids: [],
+          when: '', weight: 'medium', priority: 0, labels: [], links: [], observation_ids: [], saved_reply_ids: [], raise_effort: false, review_tools: false,
         },
       ]);
     });

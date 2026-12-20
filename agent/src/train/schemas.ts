@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { TOOL_NAMES } from './types.js';
 import type { SectionName, SectionValues } from './types.js';
 
 export const MAX_NAME = 40;
@@ -41,6 +42,10 @@ export const MAX_TERMS = 100;
 export const MAX_TERM = 60;
 export const MAX_MEANING = 300;
 export const MAX_SYNONYMS = 10;
+export const MAX_PERSONA = 500;
+export const MAX_COMPANY_SUMMARY = 1000;
+export const MIN_STEPS = 2;
+export const MAX_AGENT_STEPS = 10;
 export const POLICY_LABEL = /^[a-z0-9][a-z0-9_-]{0,29}$/;
 const MAX_INBOXES = 500;
 const ID = /^[A-Za-z0-9_-]{1,40}$/;
@@ -136,6 +141,8 @@ const guidanceItem = z.object({
     .array(id)
     .max(MAX_REFS, `A policy can use ${MAX_REFS} saved replies at most.`)
     .default([]),
+  raise_effort: z.boolean().default(false),
+  review_tools: z.boolean().default(false),
 });
 
 // True when following links of one kind from any policy leads back to where it started.
@@ -523,6 +530,39 @@ const glossary = z
     uniqueBy(value.items, item => item.id, 'Two glossary terms share an id.', ctx)
   );
 
+const stepsMessage = `Max steps runs from ${MIN_STEPS} to ${MAX_AGENT_STEPS}.`;
+const agent = z.object({
+  persona: text(MAX_PERSONA, `The persona can be ${MAX_PERSONA} characters at most.`).default(''),
+  company_summary: text(
+    MAX_COMPANY_SUMMARY,
+    `The company summary can be ${MAX_COMPANY_SUMMARY.toLocaleString('en-US')} characters at most.`
+  ).default(''),
+  effort: z.enum(['low', 'medium', 'high']).default('low'),
+  max_steps: z
+    .number()
+    .int(stepsMessage)
+    .min(MIN_STEPS, stepsMessage)
+    .max(MAX_AGENT_STEPS, stepsMessage)
+    .default(6),
+  moderation: z.enum(['off', 'on']).default('off'),
+  message_review: z.boolean().default(false),
+  tool_review: z.boolean().default(false),
+});
+
+const tools = z
+  .object({
+    consequential: z.array(z.enum(TOOL_NAMES)).default(['propose_refund']),
+  })
+  .superRefine((value, ctx) => {
+    if (value.consequential.includes('transfer_to_human')) {
+      ctx.addIssue({
+        code: 'custom',
+        message: "Handing off to a person can't wait for a check.",
+      });
+    }
+    uniqueBy(value.consequential, name => name, 'A tool is listed twice.', ctx);
+  });
+
 export const SCHEMAS = {
   basics,
   guidance,
@@ -533,6 +573,8 @@ export const SCHEMAS = {
   observations,
   saved_replies: savedReplies,
   glossary,
+  agent,
+  tools,
 } as const;
 
 export function parseSection<S extends SectionName>(

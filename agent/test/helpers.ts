@@ -84,5 +84,5 @@ export const internalCall = (method: string, body?: unknown) => ({
 // The Policy fields a guidance item written before Policies has no value for.
 export const POLICY_DEFAULTS: Pick<
   GuidanceItem,
-  'when' | 'weight' | 'priority' | 'labels' | 'links' | 'observation_ids' | 'saved_reply_ids'
-> = { when: '', weight: 'medium', priority: 0, labels: [], links: [], observation_ids: [], saved_reply_ids: [] };
+  'when' | 'weight' | 'priority' | 'labels' | 'links' | 'observation_ids' | 'saved_reply_ids' | 'raise_effort' | 'review_tools'
+> = { when: '', weight: 'medium', priority: 0, labels: [], links: [], observation_ids: [], saved_reply_ids: [], raise_effort: false, review_tools: false };
