@@ -10,6 +10,7 @@ Routes (all need "Authorization: Bearer <BRAIN_API_KEY>" except health):
 - POST /magpie/grade                  replay tests: Magpie's reply now against the one a teammate sent
 - POST /magpie/detect                tags a conversation with the team's attributes (one small call)
 - POST /magpie/ask                   Ask AI: a person's words (and maybe a turn) in; proposed changes to their setup out
+- POST /magpie/build                Build my agent: knowledge and past conversations in; a first setup as proposed changes out
 - POST /magpie/draft                 Draft with AI: knowledge and past conversations in; proposed new items for one page out
 """
 
@@ -23,6 +24,7 @@ from fastapi import Depends, FastAPI, Header, HTTPException
 from pydantic import BaseModel, Field
 
 from .ask import AskRequest, DraftRequest, run_ask, run_draft
+from .builder import BuildRequest, run_build
 from .config import load_config
 from .detect import DetectRequest, detect_attributes
 from .engine import GradeRequest, ReplyRequest, grade_reply, run_reply
@@ -103,6 +105,16 @@ def create_app() -> FastAPI:
             return await run_draft(body, knowledge, claude, config.ask_model, mask)
         except Exception as error:
             print(f"[brain] draft failed: {type(error).__name__}", flush=True)
+            raise HTTPException(status_code=502, detail="drafting failed") from error
+
+    @api.post("/magpie/build", dependencies=[Depends(require_key)])
+    async def post_build(body: BuildRequest) -> dict:
+        try:
+            return await run_build(body, knowledge, claude, config.builder_model, mask)
+        except HTTPException:
+            raise
+        except Exception as error:
+            print(f"[brain] build failed: {type(error).__name__}", flush=True)
             raise HTTPException(status_code=502, detail="drafting failed") from error
 
     print(
