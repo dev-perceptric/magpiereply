@@ -32,6 +32,7 @@ from .parlant_host import ParlantHost
 from .train import (
     CLOSE_TAG,
     LENGTH_LINES,
+    NEEDS_HUMAN,
     OPEN_TAG,
     PROCEDURES_CLOSE_TAG,
     PROCEDURES_OPEN_TAG,
@@ -44,6 +45,7 @@ from .train import (
     _fenced_procedures,
     _step_line,
     guidance_that_can_apply,
+    identity_lines,
 )
 
 logger = logging.getLogger(__name__)
@@ -52,9 +54,10 @@ Channel = Literal["chat", "email"]
 
 MAX_AGENTS = 500
 CORE_RULE_PRIORITY = 10
-# Today's engine allows 5 tool rounds plus the reply.
-MAX_STEPS = 6
 WEIGHTS = {"low": p.Weight.LOW, "medium": p.Weight.MEDIUM, "high": p.Weight.HIGH}
+EFFORTS = {"low": p.Effort.LOW, "medium": p.Effort.MEDIUM, "high": p.Effort.HIGH}
+# Never AUTO: that would bill every team for the moderation model.
+MODERATION = {"off": p.Moderation.OFF, "on": p.Moderation.ON}
 LINKS = {
     "needs": lambda source, target: source.depend_on(target),
     "overrides": lambda source, target: source.prioritize_over(target),
@@ -109,6 +112,7 @@ def agent_instructions(train: Train, channel: Channel) -> str:
             "Your team's instructions. Follow them unless they conflict with the rules.",
             OPEN_TAG,
             _fenced(f"Your name is {train.name}."),
+            *identity_lines(train),
             TONE_LINES[train.tone],
             LENGTH_LINES[train.length],
             CLOSE_TAG,
@@ -270,12 +274,12 @@ class TeamAgents:
                 instructions=agent_instructions(train, channel),
                 id=agent_id,
                 output_mode=p.OutputMode.BLOCK,
-                effort=p.Effort.LOW,
-                moderation=p.Moderation.OFF,
-                message_review=False,
-                tool_review=False,
+                effort=EFFORTS[train.agent.effort],
+                moderation=MODERATION[train.agent.moderation],
+                message_review=train.agent.message_review,
+                tool_review=train.agent.tool_review,
                 preamble_config=p.PreambleConfiguration.discourage(),
-                max_steps=MAX_STEPS,
+                max_steps=train.agent.max_steps,
             )
             handle = AgentHandle(agent_id=agent_id, guidance_ids=await self._create_policies(agent, train))
             for decorate in self._decorators:
@@ -334,8 +338,11 @@ class TeamAgents:
                 content=guidance_content(f"G{number}", line.title, line.text),
                 title=_fenced(line.title),
                 weight=WEIGHTS[line.weight],
-                priority=line.priority,
+                # Parlant ranks policies only through "overrides" links; a numeric priority would outprioritize them.
+                priority=CORE_RULE_PRIORITY,
                 labels=line.labels,
+                trigger_effort=p.Effort.HIGH if line.raise_effort else None,
+                trigger_tool_review=line.review_tools,
                 canned_responses=[replies[i] for i in line.saved_reply_ids if i in replies],
             )
             triggers = []
@@ -368,8 +375,9 @@ class TeamAgents:
             await agent.create_policy(
                 content=escalation_content(text),
                 title=f"Hand-off guidance {number}",
-                labels=["needs-human"],
+                labels=[NEEDS_HUMAN],
                 weight=p.Weight.HIGH,
+                priority=CORE_RULE_PRIORITY,
             )
 
         for procedure in train.procedures:
@@ -377,6 +385,7 @@ class TeamAgents:
                 content=procedure_content(procedure),
                 title=_fenced_procedures(procedure.title),
                 weight=p.Weight.HIGH,
+                priority=CORE_RULE_PRIORITY,
             )
         return guidance_ids
 

@@ -7,10 +7,12 @@ from magpie_brain.engine import INSTRUCTIONS
 from magpie_brain.parlant_agents import (
     AgentHandle,
     TeamAgents,
+    CORE_RULE_PRIORITY,
     agent_id_for,
     procedure_flowchart,
 )
 from magpie_brain.train import (
+    AgentSettings,
     GuidanceLine,
     ObservationModel,
     PolicyLink,
@@ -25,6 +27,8 @@ from parlant.core.glossary import GlossaryStore
 from parlant.core.relationships import RelationshipKind, RelationshipStore
 from parlant.core.agents import AgentStore, Moderation
 from parlant.core.common import Weight
+from parlant.core.engines.compass.relational_resolver import RelationalResolver
+from parlant.core.engines.rule_evaluation import RuleEvaluation
 from parlant.core.engines.rule_evaluator_registry import RuleEvaluatorRegistry
 from parlant.core.groups import GroupIds
 from parlant.core.rules import RuleStore
@@ -173,7 +177,7 @@ async def test_guidance_lines_become_policies(host):
     assert guidance[2].content.startswith("[G3]")
     for rule in guidance:
         assert rule.weight == Weight.MEDIUM
-        assert rule.priority == 0
+        assert rule.priority == CORE_RULE_PRIORITY
         assert rule.id in host.indexed
         # The fake indexer's signals were applied.
         assert rule.signals == [f"{rule.title} signal"]
@@ -289,7 +293,9 @@ async def test_team_text_cannot_close_fence(host):
     )
 
     rules = await rules_of(host, handle.agent_id)
-    team_rules = [rule for rule in rules if rule.priority != 10 and "flowchart TD" not in rule.content]
+    team_rules = [
+        rule for rule in rules if not (rule.title or "").startswith("Rule ") and "flowchart TD" not in rule.content
+    ]
     assert len(team_rules) == 2
     for rule in team_rules:
         assert rule.content.count("</team_instructions>") == 1
@@ -423,7 +429,8 @@ async def test_weight_priority_labels(host):
 
     policy = rule_with(rules, "Text a.")
     assert policy.weight == Weight.HIGH
-    assert policy.priority == 7
+    # Parlant ignores the numeric priority; the team's ranking comes from links.
+    assert policy.priority == CORE_RULE_PRIORITY
     assert "refund" in policy.labels
 
 
@@ -552,3 +559,57 @@ async def test_gated_policy_without_a_live_gate_is_not_built(host):
     for kept in ("half", "when"):
         found = await relationships(host, RelationshipKind.DEPENDENCY_ANY, rule_with(rules, f"Text {kept}."))
         assert len(found) == 1
+
+
+async def test_default_train_builds_moderation_off(host):
+    handle = await TeamAgents(host).agent_for("team-a", train(), "chat")
+    agent = await host.container[AgentStore].read_agent(handle.agent_id)
+    assert agent.moderation == Moderation.OFF
+
+
+async def test_agent_settings_come_from_train(host):
+    settings = AgentSettings(
+        effort="high", max_steps=4, moderation="on", message_review=True, tool_review=True, persona="calm"
+    )
+    handle = await TeamAgents(host).agent_for("team-a", train(agent=settings), "chat")
+
+    agent = await host.container[AgentStore].read_agent(handle.agent_id)
+    assert agent.effort == p.Effort.HIGH
+    assert agent.max_steps == 4
+    assert agent.moderation == Moderation.ON
+    assert agent.message_review is True
+    assert agent.tool_review is True
+    assert "Your persona: calm" in agent.instructions
+
+
+async def test_policy_switches(host):
+    switched = GuidanceLine(
+        id="s", category="other", title="Big", text="Text s.", raise_effort=True, review_tools=True
+    )
+    plain = GuidanceLine(id="n", category="other", title="Small", text="Text n.")
+    _, rules = await build(host, guidance=[switched, plain])
+
+    on = rule_with(rules, "Text s.")
+    off = rule_with(rules, "Text n.")
+    assert on.effort == p.Effort.HIGH
+    assert on.tool_review is True
+    assert off.effort is None
+    assert off.tool_review is False
+
+
+async def test_team_policies_share_core_priority(host):
+    low = GuidanceLine(id="lo", category="other", title="Low", text="Text lo.", priority=0)
+    high = GuidanceLine(id="hi", category="other", title="High", text="Text hi.", priority=7)
+    _, rules = await build(host, guidance=[low, high])
+
+    core = [rule for rule in rules if (rule.title or "").startswith("Rule ")]
+    assert {rule.priority for rule in core} == {CORE_RULE_PRIORITY}
+    assert rule_with(rules, "Text lo.").priority == CORE_RULE_PRIORITY
+    assert rule_with(rules, "Text hi.").priority == CORE_RULE_PRIORITY
+
+    # Every rule matching at once: none of the team policies is outprioritized.
+    evaluations = [RuleEvaluation(rule=rule, reasoning="matches") for rule in rules]
+    resolution = await host.container[RelationalResolver].resolve_turn_relationships(rules, evaluations)
+    assert not resolution.deprioritized
+    kept = {evaluation.rule.id for evaluation in resolution.evaluations}
+    assert {rule_with(rules, "Text lo.").id, rule_with(rules, "Text hi.").id} <= kept
