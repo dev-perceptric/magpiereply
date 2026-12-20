@@ -1,29 +1,35 @@
 import type { Db } from '../db.js';
 import { getSection } from './sections.js';
 import { proceduresFor } from './procedures.js';
-import type { Basics, GuidanceCategory, SectionValues, Step, TrainState } from './types.js';
+import type { Basics, GuidanceItem, SectionValues, Step, TrainState } from './types.js';
 
 export type BrainTrain = {
   name: string;
   tone: Basics['tone'];
   length: Basics['length'];
-  guidance: Array<{ id: string; category: GuidanceCategory; title: string; text: string }>; // enabled only
+  guidance: Array<Omit<GuidanceItem, 'enabled'>>; // enabled only
+  observations: Array<{ id: string; title: string; condition: string }>; // enabled only
+  saved_replies: Array<{ id: string; text: string; observation_ids: string[] }>; // enabled only
+  glossary: Array<{ id: string; term: string; meaning: string; synonyms: string[] }>; // enabled only
   escalation_guidance: string[]; // enabled only
   procedures: Array<{ id: string; title: string; when: string; steps: Step[] }>; // enabled ones for the channel
   handoff_teams?: string[]; // the account's team names Magpie may hand off to; left out where no turn is running (replay, preview)
 };
 
-export type TrainSections = Pick<SectionValues, 'basics' | 'guidance' | 'customer_data' | 'attributes' | 'escalation' | 'procedures'>;
+export type TrainSections = Pick<SectionValues, 'basics' | 'guidance' | 'customer_data' | 'attributes' | 'escalation' | 'procedures' | 'observations' | 'saved_replies' | 'glossary'>;
 
 // Reads each section once, for a caller that needs more than the brain's view (the turn pipeline).
 export async function readTrainSections(db: Db, teamId: number, state: TrainState): Promise<TrainSections> {
-  const [basics, guidance, customerData, attributes, escalation, procedures] = await Promise.all([
+  const [basics, guidance, customerData, attributes, escalation, procedures, observations, savedReplies, glossary] = await Promise.all([
     getSection(db, teamId, state, 'basics'),
     getSection(db, teamId, state, 'guidance'),
     getSection(db, teamId, state, 'customer_data'),
     getSection(db, teamId, state, 'attributes'),
     getSection(db, teamId, state, 'escalation'),
     getSection(db, teamId, state, 'procedures'),
+    getSection(db, teamId, state, 'observations'),
+    getSection(db, teamId, state, 'saved_replies'),
+    getSection(db, teamId, state, 'glossary'),
   ]);
   return {
     basics: basics.value,
@@ -32,6 +38,9 @@ export async function readTrainSections(db: Db, teamId: number, state: TrainStat
     attributes: attributes.value,
     escalation: escalation.value,
     procedures: procedures.value,
+    observations: observations.value,
+    saved_replies: savedReplies.value,
+    glossary: glossary.value,
   };
 }
 
@@ -42,7 +51,16 @@ export function brainTrainFrom(sections: TrainSections, teamNames?: string[], in
     length: sections.basics.length,
     guidance: sections.guidance.items
       .filter(item => item.enabled)
-      .map(({ id, category, title, text }) => ({ id, category, title, text })),
+      .map(({ enabled: _enabled, ...item }) => item),
+    observations: sections.observations.items
+      .filter(item => item.enabled)
+      .map(({ id, title, condition }) => ({ id, title, condition })),
+    saved_replies: sections.saved_replies.items
+      .filter(item => item.enabled)
+      .map(({ id, text, observation_ids }) => ({ id, text, observation_ids })),
+    glossary: sections.glossary.items
+      .filter(item => item.enabled)
+      .map(({ id, term, meaning, synonyms }) => ({ id, term, meaning, synonyms })),
     escalation_guidance: sections.escalation.guidance.filter(item => item.enabled).map(item => item.text),
     procedures: proceduresFor(sections.procedures.items, inboxId).map(({ id, title, when, steps }) => ({ id, title, when, steps })),
     ...(teamNames ? { handoff_teams: teamNames } : {}),

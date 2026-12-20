@@ -164,8 +164,11 @@ describe('a mode for each channel', () => {
       name: 'Pip',
       tone: 'warm',
       length: 'standard',
-      guidance: [{ id: 'g1', category: 'other', title: 'Text', text: 'Published text.' }],
+      guidance: [{ id: 'g1', category: 'other', title: 'Text', text: 'Published text.', ...POLICY_DEFAULTS }],
       escalation_guidance: [],
+      observations: [],
+      saved_replies: [],
+      glossary: [],
       procedures: [],
       handoff_teams: [],
     });

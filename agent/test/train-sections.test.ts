@@ -157,6 +157,7 @@ describe('train sections', () => {
         category: GUIDELINE.category,
         title: GUIDELINE.title,
         text: GUIDELINE.text,
+        ...POLICY_DEFAULTS,
       },
     ]);
     expect((await trainForBrain(db, team.teamId, 'live')).guidance).toEqual([]);
