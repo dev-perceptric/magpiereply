@@ -1174,7 +1174,61 @@
       "EMPTY_BODY": "Conversations Magpie works on show up here, newest first. Try a wider date range or fewer filters."
     },
     "SPEND": {
-      "TITLE": "Spend"
+      "TITLE": "Spend",
+      "ERROR": "Couldn't load spend. Please try again in a moment.",
+      "MONTH": {
+        "HINT": "Counted from the 1st of the month (UTC). This is what your monthly limit checks.",
+        "TURNS": "Replies to customers",
+        "TESTS": "Tests",
+        "PREVIEW": "Preview try-outs",
+        "OTHER": "Other, like setup checks"
+      },
+      "RANGE": {
+        "LABEL": "Date range",
+        "TITLE": "Last {days} days",
+        "7": "Last 7 days",
+        "30": "Last 30 days",
+        "90": "Last 90 days"
+      },
+      "RANGE_TOTAL": "{total} spent on replies in the last {days} days",
+      "CHART": {
+        "DESCRIPTION": "Spend per day over the last {days} days. Total {total}.",
+        "BAR": "{day}: {cost}"
+      },
+      "CHANNELS": {
+        "TITLE": "Cost by channel",
+        "EMPTY": "No replies in this range yet.",
+        "chat": "Chat",
+        "email": "Email"
+      },
+      "RANGE_OTHER": {
+        "TITLE": "Tests and Preview",
+        "TESTS": "Tests",
+        "PREVIEW": "Preview try-outs"
+      },
+      "TOP": {
+        "TITLE": "Costliest conversations",
+        "EMPTY": "No conversations in this range yet.",
+        "CONVERSATION": "Conversation #{id}",
+        "COLUMNS": {
+          "CONVERSATION": "Conversation",
+          "TURNS": "Turns",
+          "COST": "Cost"
+        }
+      },
+      "CAPS": {
+        "TITLE": "Limits",
+        "MONTHLY": "Monthly limit",
+        "MONTHLY_HINT": "In dollars. When Magpie reaches this, it stops answering until next month.",
+        "MONTHLY_ERROR": "Enter an amount from $0 to $100,000.",
+        "CONVERSATION": "Limit per conversation",
+        "CONVERSATION_PLACEHOLDER": "No limit",
+        "CONVERSATION_HINT": "When a conversation reaches this, Magpie hands it to your team.",
+        "CONVERSATION_ERROR": "Enter an amount from $0.01 to $1,000, or leave it empty for no limit.",
+        "SAVE": "Save limits",
+        "SAVED": "Limits saved.",
+        "SAVE_ERROR": "Couldn't save your limits. Please try again."
+      }
     },
     "TURNS": {
       "OUTCOME": {

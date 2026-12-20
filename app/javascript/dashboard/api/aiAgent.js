@@ -37,8 +37,8 @@ class AiAgentAPI extends ApiClient {
     return axios.get(`${this.url}/sessions/${conversationId}`);
   }
 
-  spend(days = 30) {
-    return axios.get(`${this.url}/spend`, { params: { days } });
+  spend(days = 30, config = {}) {
+    return axios.get(`${this.url}/spend`, { params: { days }, ...config });
   }
 
   setCaps({ monthlyCapUsd, conversationCapUsd }) {

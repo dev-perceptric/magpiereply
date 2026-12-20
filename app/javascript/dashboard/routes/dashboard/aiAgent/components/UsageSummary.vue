@@ -6,6 +6,8 @@ import Button from 'dashboard/components-next/button/Button.vue';
 
 const props = defineProps({
   summary: { type: Object, required: true },
+  // Off shows only the month against the limit, as on the Spend page.
+  showActivity: { type: Boolean, default: true },
 });
 
 const { t } = useI18n();
@@ -65,7 +67,7 @@ const openSessions = () => router.push({ name: 'ai_agent_sessions' });
   <div
     class="flex flex-col gap-4 p-4 outline outline-1 -outline-offset-1 outline-n-weak rounded-xl"
   >
-    <div class="flex items-center justify-between gap-3">
+    <div v-if="showActivity" class="flex items-center justify-between gap-3">
       <span class="text-heading-3 text-n-slate-12">
         {{ t('AI_AGENT_SETTINGS.USAGE.HEADER') }}
       </span>
@@ -100,8 +102,9 @@ const openSessions = () => router.push({ name: 'ai_agent_sessions' });
       >
         {{ t('AI_AGENT_SETTINGS.USAGE.CAP_REACHED') }}
       </span>
+      <slot />
     </div>
-    <div class="flex flex-col gap-2">
+    <div v-if="showActivity" class="flex flex-col gap-2">
       <span class="text-body-main font-medium text-n-slate-12">
         {{ t('AI_AGENT_SETTINGS.USAGE.LAST_30_DAYS') }}
       </span>
