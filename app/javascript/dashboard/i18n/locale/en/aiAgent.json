@@ -1004,6 +1004,28 @@
         "SAVE": "Save",
         "CANCEL": "Cancel"
       }
+    },
+    "GLOSSARY": {
+      "NEW": "New term",
+      "SEARCH": "Search terms",
+      "NO_MATCH": "No terms match.",
+      "EMPTY_TITLE": "No terms yet",
+      "EMPTY_BODY": "Add a word your customers use, like a plan name, and say what it means.",
+      "CONFIRM_DELETE": "Delete this term?",
+      "EDITOR": {
+        "NEW_TITLE": "New term",
+        "EDIT_TITLE": "Edit term",
+        "TERM": "Term",
+        "MEANING": "Meaning",
+        "MEANING_COUNT": "{count} / {max}",
+        "SYNONYMS": "Other words customers use",
+        "SYNONYMS_HINT": "Type a word and press Enter.",
+        "SYNONYMS_MAX": "A term can have 10 other words at most.",
+        "REMOVE": "Remove {word}",
+        "ON": "On",
+        "SAVE": "Save",
+        "CANCEL": "Cancel"
+      }
     }
   }
 }
