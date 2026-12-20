@@ -26,8 +26,9 @@ const props = defineProps({
   // The other policies, for the links.
   policies: { type: Array, default: () => [] },
   // Enabled observations and saved replies to pick from: { id, title }.
-  observations: { type: Array, default: () => [] },
-  savedReplies: { type: Array, default: () => [] },
+  // null while that section hasn't loaded; ids are kept untouched until then.
+  observations: { type: Array, default: null },
+  savedReplies: { type: Array, default: null },
   error: { type: String, default: '' },
   isSaving: { type: Boolean, default: false },
 });
@@ -45,7 +46,7 @@ const priority = ref(props.item?.priority ?? 0);
 const labelsText = ref((props.item?.labels ?? []).join(', '));
 // Only ids still on offer are kept; stale ones can't be seen or counted.
 const offered = (ids, list) =>
-  (ids ?? []).filter(i => list.some(o => o.id === i));
+  list ? (ids ?? []).filter(i => list.some(o => o.id === i)) : [...(ids ?? [])];
 const observationIds = ref(
   offered(props.item?.observation_ids, props.observations)
 );
@@ -209,13 +210,13 @@ onMounted(() => panelRef.value?.open());
           {{ t('AI_AGENT.GUIDANCE.EDITOR.OBSERVATIONS') }}
         </legend>
         <p
-          v-if="!observations.length"
+          v-if="observations && !observations.length"
           class="mb-0 text-body-main text-n-slate-11"
         >
           {{ t('AI_AGENT.GUIDANCE.EDITOR.OBSERVATIONS_EMPTY') }}
         </p>
         <label
-          v-for="o in observations"
+          v-for="o in observations ?? []"
           :key="o.id"
           class="flex items-center gap-2 text-body-main text-n-slate-12"
         >
@@ -234,13 +235,13 @@ onMounted(() => panelRef.value?.open());
           {{ t('AI_AGENT.GUIDANCE.EDITOR.SAVED_REPLIES') }}
         </legend>
         <p
-          v-if="!savedReplies.length"
+          v-if="savedReplies && !savedReplies.length"
           class="mb-0 text-body-main text-n-slate-11"
         >
           {{ t('AI_AGENT.GUIDANCE.EDITOR.SAVED_REPLIES_EMPTY') }}
         </p>
         <label
-          v-for="r in savedReplies"
+          v-for="r in savedReplies ?? []"
           :key="r.id"
           class="flex items-center gap-2 text-body-main text-n-slate-12"
         >

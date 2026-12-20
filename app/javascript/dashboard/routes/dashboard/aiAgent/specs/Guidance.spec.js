@@ -33,16 +33,17 @@ const SAVED_REPLIES = {
   items: [{ id: 's1', text: 'Hello', observation_ids: [], enabled: true }],
 };
 
-const mountPage = async (guidance = { items: [] }) => {
+const mountPage = async (guidance = { items: [] }, failing = []) => {
   const values = {
     basics: BASICS,
     guidance,
     observations: OBSERVATIONS,
     saved_replies: SAVED_REPLIES,
   };
-  aiAgentAPI.trainSection.mockImplementation(async section =>
-    reply(values[section])
-  );
+  aiAgentAPI.trainSection.mockImplementation(async section => {
+    if (failing.includes(section)) throw new Error('down');
+    return reply(values[section]);
+  });
   aiAgentAPI.updateTrainSection.mockImplementation(async (section, value) =>
     reply(value)
   );
@@ -250,6 +251,10 @@ describe('Guidance page', () => {
   });
 
   describe('policy fields', () => {
+    afterEach(() => {
+      OBSERVATIONS.items = OBSERVATIONS_DEFAULT;
+    });
+
     const open = async wrapper => {
       await buttonByText(wrapper.findAll('section')[5], 'New').trigger('click');
       await wrapper.find('input[aria-label="Title"]').setValue('Refunds');
@@ -370,10 +375,9 @@ describe('Guidance page', () => {
       }
       expect(wrapper.find('input[value="o5"]').element.disabled).toBe(true);
       expect(wrapper.find('input[value="o0"]').element.disabled).toBe(false);
-      OBSERVATIONS.items = OBSERVATIONS_DEFAULT;
     });
 
-    it('drops stale reference ids on save', async () => {
+    it('drops stale reference ids when the editor opens', async () => {
       const stale = ['g1', 'g2', 'g3', 'g4', 'g5'];
       const wrapper = await mountPage({
         items: [item({ observation_ids: [...stale, 'o1'] })],
@@ -388,6 +392,22 @@ describe('Guidance page', () => {
         c => c[0] === 'guidance'
       )[1];
       expect(value.items[0].observation_ids).toEqual(['o1']);
+    });
+
+    it('keeps references when the pickers have not loaded', async () => {
+      const refs = item({ observation_ids: ['o1'], saved_reply_ids: ['s1'] });
+      const wrapper = await mountPage({ items: [refs] }, [
+        'observations',
+        'saved_replies',
+      ]);
+      await buttonByText(wrapper, 'Edit').trigger('click');
+      await wrapper.find('form').trigger('submit');
+      await flushPromises();
+      const value = aiAgentAPI.updateTrainSection.mock.calls.find(
+        c => c[0] === 'guidance'
+      )[1];
+      expect(value.items[0].observation_ids).toEqual(['o1']);
+      expect(value.items[0].saved_reply_ids).toEqual(['s1']);
     });
   });
 });

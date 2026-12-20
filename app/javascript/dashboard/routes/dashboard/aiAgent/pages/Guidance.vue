@@ -42,14 +42,17 @@ const usageLabel = computed(() =>
 );
 // What the editor offers in its pickers: only items that are switched on.
 const enabledOnly = list => (list ?? []).filter(i => i.enabled !== false);
+// null until the section has loaded, so the editor keeps ids it can't check yet.
 const observationChoices = computed(() =>
-  enabledOnly(observations.draft.value?.items)
+  observations.draft.value ? enabledOnly(observations.draft.value.items) : null
 );
 const savedReplyChoices = computed(() =>
-  enabledOnly(savedReplies.draft.value?.items).map(r => ({
-    id: r.id,
-    title: r.text.split('\n')[0],
-  }))
+  savedReplies.draft.value
+    ? enabledOnly(savedReplies.draft.value.items).map(r => ({
+        id: r.id,
+        title: r.text.split('\n')[0],
+      }))
+    : null
 );
 const saveItems = next => guidance.save({ items: next });
 const changeBasics = change =>
