@@ -317,6 +317,59 @@ describe('Guidance page', () => {
       ]);
     });
 
+    const expectKept = async (dependent, expected) => {
+      const wrapper = await mountPage({
+        items: [
+          item({ id: 'base', title: 'Base' }),
+          item({ id: 'b2', title: 'Second' }),
+          dependent,
+        ],
+      });
+      await askDeleteBase(wrapper);
+      expect(wrapper.find('dialog').text()).not.toContain('every chat');
+      await wrapper.find('form').trigger('submit');
+      await flushPromises();
+      const [, value] = aiAgentAPI.updateTrainSection.mock.calls.find(
+        c => c[0] === 'guidance'
+      );
+      expect(value.items.find(i => i.id === 'dep')).toEqual(expected);
+    };
+
+    it('keeps a policy that still needs another policy', async () => {
+      const dep = item({
+        id: 'dep',
+        title: 'Dependent',
+        links: [
+          { kind: 'needs', target: 'base' },
+          { kind: 'needs', target: 'b2' },
+        ],
+      });
+      await expectKept(dep, {
+        ...dep,
+        links: [{ kind: 'needs', target: 'b2' }],
+      });
+    });
+
+    it('keeps a policy with its own observations', async () => {
+      const dep = item({
+        id: 'dep',
+        title: 'Dependent',
+        observation_ids: ['o1'],
+        links: [{ kind: 'needs', target: 'base' }],
+      });
+      await expectKept(dep, { ...dep, links: [] });
+    });
+
+    it('skips a dependent that is already off', async () => {
+      const dep = item({
+        id: 'dep',
+        title: 'Dependent',
+        enabled: false,
+        links: [{ kind: 'needs', target: 'base' }],
+      });
+      await expectKept(dep, { ...dep, links: [] });
+    });
+
     it('does not warn when the dependent has its own When', async () => {
       const wrapper = await mountPage({
         items: [

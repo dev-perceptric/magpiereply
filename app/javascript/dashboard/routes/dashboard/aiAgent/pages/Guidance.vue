@@ -92,13 +92,17 @@ const askDelete = item => {
 const dependents = computed(() => {
   const id = pendingDelete.value?.id;
   if (!id) return [];
-  return items.value.filter(
-    i =>
+  return items.value.filter(i => {
+    const needs = (i.links ?? []).filter(l => l.kind === 'needs');
+    return (
       i.id !== id &&
-      (i.links ?? []).some(l => l.kind === 'needs' && l.target === id) &&
+      i.enabled !== false &&
+      needs.some(l => l.target === id) &&
+      needs.every(l => l.target === id) &&
       !i.when?.trim() &&
       !i.observation_ids?.length
-  );
+    );
+  });
 });
 // Links that point at the deleted policy go too, or the save is refused.
 const confirmDelete = async () => {
