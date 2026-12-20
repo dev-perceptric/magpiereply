@@ -22,6 +22,8 @@ from fastapi import HTTPException
 from parlant.core.customers import CustomerId
 from parlant.core.emissions import EventEmitterFactory
 from parlant.core.engines.compass.engine import CompassEngine
+# Where the matcher keeps the rules it admitted to the session (private in Parlant, so read in one place).
+from parlant.core.engines.compass.matcher import _DISCOVERED_RULE_IDS_PATH as DISCOVERED_RULE_IDS_PATH
 from parlant.core.engines.types import Context
 from parlant.core.nlp.common import UsageInfo
 from parlant.core import metadata as metadata_utils
@@ -159,6 +161,13 @@ async def run_parlant_reply(
     }
 
 
+def _admitted_rule_ids(session_metadata) -> set[str]:
+    """The rules Parlant kept in the session's discovered set after relationships (exclusions, unmet dependencies)
+    were applied. The matcher writes it under compass.discovered_rule_ids."""
+    ids = metadata_utils.internal_value(session_metadata, DISCOVERED_RULE_IDS_PATH, [])
+    return {str(rule_id) for rule_id in ids} if isinstance(ids, list) else set()
+
+
 async def _engine_turn(
     request: ReplyRequest, host: ParlantHost, agents: TeamAgents, turn: TurnContext
 ) -> tuple[list[str], list[tuple[str, UsageInfo]], set[str], list[dict]]:
@@ -195,18 +204,20 @@ async def _engine_turn(
                 usage = list(recorded)
         events = await store.list_events(session_id=session.id, trace_id=trace_id)
         try:
-            labels = set((await store.read_session(session.id)).labels)
+            ended = await store.read_session(session.id)
+            labels = set(ended.labels)
+            admitted = _admitted_rule_ids(ended.metadata)
         except Exception:
-            # Labels only help people sort the inbox, so a failed read never costs the customer the reply. A
-            # hand-off still gets needs-human from the caller.
+            # Labels and matched rules only help people sort and read the inbox, so a failed read never costs the
+            # customer the reply. A hand-off still gets needs-human from the caller; recall-only rules go unlisted.
             logger.exception("Couldn't read the labels of the Parlant session for team %s", request.team_id)
-            labels = set()
+            labels, admitted = set(), set()
     finally:
         TURNS.pop(session.id, None)
         await store.delete_session(session.id)
 
     replies = [str(event.data["message"]) for event in events if _is_reply(event)]
-    matched = matched_rules(rule_events, agents.rule_refs(handle.agent_id))
+    matched = matched_rules(rule_events, agents.rule_refs(handle.agent_id), admitted=admitted)
     if finished:
         return replies, usage, labels, matched
     errors = [event.data for event in events if event.kind == EventKind.STATUS and event.data.get("status") == "error"]

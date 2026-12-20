@@ -9,7 +9,7 @@ records them, the way UsageLedger keeps usage.
 from __future__ import annotations
 
 from contextlib import contextmanager
-from typing import Iterator, Literal, Mapping, TypedDict
+from typing import Collection, Iterator, Literal, Mapping, TypedDict
 
 from parlant.core.tracer import AttributeValue, LocalTracer
 
@@ -67,17 +67,22 @@ class RuleRecorder(LocalTracer):
         finally:
             del self._open[trace_id]
 
-    def matched_for(self, trace_id: str, refs: Mapping[str, RuleRef]) -> list[dict]:
+    def matched_for(self, trace_id: str, refs: Mapping[str, RuleRef], *, admitted: Collection[str]) -> list[dict]:
         """The matched rules of an open recording (see matched_rules). Call it inside the recording block."""
-        return matched_rules(self._open.get(trace_id, []), refs)
+        return matched_rules(self._open.get(trace_id, []), refs, admitted=admitted)
 
 
-def matched_rules(events: list[RuleEvent], refs: Mapping[str, RuleRef]) -> list[dict]:
+def matched_rules(events: list[RuleEvent], refs: Mapping[str, RuleRef], *, admitted: Collection[str]) -> list[dict]:
     """One entry per known rule that reached a decision or that recall brought into the turn, in the order each first
     did. Parlant's recall-only rules (low effort or weight) join the turn through discovery and never get a decision
-    event, so a rule recalled yes with no decision counts as selected. method comes from the strongest match event
-    (quick when only a relationship brought the rule in), selected from the last decision, and rationale from the
-    decision or, when that is empty, the model's reasoning."""
+    event. Parlant also drops a recall admission that is excluded or whose dependencies are unmet, without an event,
+    so a rule recalled yes with no decision counts as selected only when it is in admitted: the rule ids Parlant kept
+    in the session's discovered set (compass.discovered_rule_ids). Otherwise it is left out.
+
+    method comes from the strongest match event (quick when only a relationship brought the rule in), selected from
+    the last decision, and rationale from the decision or, when that is empty, the model's reasoning. A rule the model
+    ranked no is reported selected False from its ruled-out decision, even if Parlant keeps it as maybe-relevant."""
+    admitted = set(admitted)
     order: dict[str, None] = {}
     methods: dict[str, MatchMethod] = {}
     reasoning: dict[str, str] = {}
@@ -95,7 +100,7 @@ def matched_rules(events: list[RuleEvent], refs: Mapping[str, RuleRef]) -> list[
             methods[rule_id] = method
         if method == "model" and attributes.get("reasoning"):
             reasoning[rule_id] = str(attributes["reasoning"])
-        if name == "match.recall.yes":
+        if name == "match.recall.yes" and rule_id in admitted:
             order.setdefault(rule_id)
 
     matched = []
