@@ -27,12 +27,43 @@ CATEGORY_HEADINGS = {
 ESCALATION_HEADING = "When to hand off to a person"
 
 
+class PolicyLink(BaseModel):
+    kind: Literal["needs", "overrides", "never_with", "also_apply"]
+    target: str
+
+
 class GuidanceLine(BaseModel):
     # The team's own id for the line. The model never sees it: it sees the label G1, G2... instead.
     id: str | None = Field(default=None, max_length=100)
     category: Literal["communication_style", "clarification", "content_sources", "spam", "other"]
     title: str = Field(max_length=80)
     text: str = Field(max_length=1000)
+    when: str = Field(default="", max_length=300)
+    weight: Literal["low", "medium", "high"] = "medium"
+    priority: int = Field(default=0, ge=0, le=10)
+    labels: list[str] = Field(default_factory=list)
+    links: list[PolicyLink] = Field(default_factory=list)
+    observation_ids: list[str] = Field(default_factory=list)
+    saved_reply_ids: list[str] = Field(default_factory=list)
+
+
+class ObservationModel(BaseModel):
+    id: str
+    title: str
+    condition: str
+
+
+class SavedReplyModel(BaseModel):
+    id: str
+    text: str
+    observation_ids: list[str] = Field(default_factory=list)
+
+
+class TermModel(BaseModel):
+    id: str
+    term: str
+    meaning: str
+    synonyms: list[str] = Field(default_factory=list)
 
 
 ProcedureTool = Literal["stripe", "linear", "hubspot", "shopify"]
@@ -63,6 +94,9 @@ class Train(BaseModel):
     escalation_guidance: list[str] = Field(default_factory=list, max_length=20)
     handoff_teams: list[str] = Field(default_factory=list, max_length=50)
     procedures: list[ProcedureModel] = Field(default_factory=list, max_length=20)
+    observations: list[ObservationModel] = Field(default_factory=list, max_length=40)
+    saved_replies: list[SavedReplyModel] = Field(default_factory=list, max_length=50)
+    glossary: list[TermModel] = Field(default_factory=list, max_length=100)
 
 
 OPEN_TAG = "<team_instructions>"
@@ -74,6 +108,15 @@ def _fenced(text: str) -> str:
     return text.replace(OPEN_TAG, "team_instructions").replace(CLOSE_TAG, "/team_instructions")
 
 
+def _guidance_line(label: str, line: GuidanceLine, conditions: dict[str, str]) -> str:
+    title = f"{line.title} (important)" if line.weight == "high" else line.title
+    text = f"When {line.when.strip()}, {line.text}" if line.when.strip() else line.text
+    known = [conditions[i] for i in dict.fromkeys(line.observation_ids) if i in conditions]
+    if known:
+        text += f" Also applies when: {'; '.join(known)}."
+    return f"- [{label}] {title}: {text}"
+
+
 def team_block(train: Train) -> str:
     """The team's own system block. It sits after Magpie's rules, inside tags, and ends by saying the rules win."""
     lines = [
@@ -83,12 +126,21 @@ def team_block(train: Train) -> str:
         TONE_LINES[train.tone],
         LENGTH_LINES[train.length],
     ]
+    conditions = {item.id: item.condition.strip() for item in train.observations if item.condition.strip()}
     labelled = [(f"G{number}", line) for number, line in enumerate(train.guidance, start=1)]
     for category, heading in CATEGORY_HEADINGS.items():
         items = [(label, line) for label, line in labelled if line.category == category]
         if items:
             lines.extend(["", f"## {heading}"])
-            lines.extend(_fenced(f"- [{label}] {line.title}: {line.text}") for label, line in items)
+            lines.extend(_fenced(_guidance_line(label, line, conditions)) for label, line in items)
+    if train.glossary:
+        lines.extend(["", "## Words to know"])
+        for term in train.glossary:
+            also = f" (also: {', '.join(term.synonyms)})" if term.synonyms else ""
+            lines.append(_fenced(f"- {term.term}{also}: {term.meaning}"))
+    if train.saved_replies:
+        lines.extend(["", "## Example replies", "Copy their tone and wording where they fit."])
+        lines.extend(_fenced(f"- {reply.text}") for reply in train.saved_replies)
     escalation = [text for text in train.escalation_guidance if text.strip()]
     if escalation:
         lines.extend(["", f"## {ESCALATION_HEADING}"])
