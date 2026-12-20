@@ -24,7 +24,7 @@ RSpec.describe 'Settings: AI agent spend and caps', type: :request do
   end
 
   it 'sends both caps' do
-    stub = stub_request(:put, "#{internal}/caps").with(body: { monthly_cap_usd: 50.0, conversation_cap_usd: 1.5 }.to_json)
+    stub = stub_request(:put, "#{internal}/caps").with(body: { monthly_cap_usd: 50, conversation_cap_usd: 1.5 }.to_json)
                                                  .to_return(status: 200, headers: json, body: { monthly_cap_usd: 50,
                                                                                                 conversation_cap_usd: 1.5 }.to_json)
     send_as(admin, :put, '/caps', monthly_cap_usd: 50, conversation_cap_usd: 1.5)
@@ -34,7 +34,7 @@ RSpec.describe 'Settings: AI agent spend and caps', type: :request do
   end
 
   it 'accepts null to remove the conversation cap' do
-    stub = stub_request(:put, "#{internal}/caps").with(body: { monthly_cap_usd: 20.0, conversation_cap_usd: nil }.to_json)
+    stub = stub_request(:put, "#{internal}/caps").with(body: { monthly_cap_usd: 20, conversation_cap_usd: nil }.to_json)
                                                  .to_return(status: 200, headers: json, body: { monthly_cap_usd: 20,
                                                                                                 conversation_cap_usd: nil }.to_json)
     send_as(admin, :put, '/caps', monthly_cap_usd: 20, conversation_cap_usd: nil)
@@ -48,6 +48,34 @@ RSpec.describe 'Settings: AI agent spend and caps', type: :request do
     send_as(admin, :put, '/caps', monthly_cap_usd: 5, conversation_cap_usd: 0)
 
     expect(response).to have_http_status(:bad_request)
+  end
+
+  it 'passes a 422 from the agent service on as a 422' do
+    stub_request(:put, "#{internal}/caps").to_return(status: 422, headers: json, body: { error: 'invalid request' }.to_json)
+    send_as(admin, :put, '/caps', monthly_cap_usd: 5, conversation_cap_usd: 0)
+
+    expect(response).to have_http_status(:unprocessable_entity)
+  end
+
+  it 'answers 422 without calling the agent service when a key is missing' do
+    stub = stub_request(:put, "#{internal}/caps")
+    send_as(admin, :put, '/caps', monthly_cap_usd: 5)
+    expect(response).to have_http_status(:unprocessable_entity)
+
+    send_as(admin, :put, '/caps', conversation_cap_usd: 1)
+    expect(response).to have_http_status(:unprocessable_entity)
+    expect(stub).not_to have_been_requested
+  end
+
+  it 'answers 422 without calling the agent service when a value is not a number' do
+    stub = stub_request(:put, "#{internal}/caps")
+    [{ monthly_cap_usd: '50', conversation_cap_usd: 1 }, { monthly_cap_usd: 5, conversation_cap_usd: '' },
+     { monthly_cap_usd: [5], conversation_cap_usd: 1 }, { monthly_cap_usd: 5, conversation_cap_usd: { a: 1 } },
+     { monthly_cap_usd: nil, conversation_cap_usd: 1 }].each do |body|
+      send_as(admin, :put, '/caps', body)
+      expect(response).to have_http_status(:unprocessable_entity)
+    end
+    expect(stub).not_to have_been_requested
   end
 
   it 'refuses an agent who is not an administrator' do

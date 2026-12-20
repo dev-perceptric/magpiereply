@@ -15,7 +15,8 @@ class Magpie::AgentClient
   end
 
   # Statuses where the agent's own sentence reaches the person: someone else saved first, too many try-outs,
-  # another service didn't answer it ("Couldn't load your Notion list."), a check that can't run now.
+  # another service didn't answer it ("Couldn't load your Notion list."), a check that can't run now,
+  # a filter or date range the agent refused (400).
   SPOKEN_STATUSES = { 400 => :bad_request, 409 => :conflict, 429 => :too_many_requests, 502 => :bad_gateway, 503 => :service_unavailable }.freeze
 
   TIMEOUT_SECONDS = 10

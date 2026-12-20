@@ -47,6 +47,7 @@ en:
       inbox_change_missing: 'Send a mode or an audience.'
       invalid_channel: 'Preview as chat or email.'
       unreachable: 'Magpie AI is unreachable right now. Try again in a minute.'
+      caps_invalid: 'Send a monthly limit and a conversation limit, each as a number. The conversation limit can be empty.'
       source_missing: 'That website or file was already removed.'
       contact_missing: "We couldn't find that contact."
       question_missing: 'That question was already deleted.'
