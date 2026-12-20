@@ -370,6 +370,30 @@ All four publish together with the rest of Train, and only enabled items reach t
 
 ---
 
+## 5b. Agent and Tools
+
+The build steps for these two pages are in `docs/superpowers/plans/2026-12-20-ai-agent-tools.md`.
+
+**Agent.** A new page at `/ai-agent/agent`, right after Get started. It holds Instructions (persona and company summary), Behavior (name, tone and length, which moved here from Policies), Safety and Models. Safety and Models hold the effort level, the step limit, moderation, message review and tool review.
+
+Only some of these settings change replies today. MagpieReply still answers on the Magpie engine by default. On that engine, persona, company summary and the step limit take effect. The other settings are saved and published with the rest of Train. They start to work when the Parlant engine becomes the default:
+- Effort
+- Max steps on Parlant
+- Moderation
+- Message review
+- Tool review
+
+**Tools.** A new page at `/ai-agent/tools`, in Train right after Glossary. Each tool has a "Moves money or changes data" switch. A tool with the switch on gets a second check before it runs. Refunds start with the switch on. Hand-off to a person can never have it, so a customer can always reach someone.
+
+A policy also gains two switches, "Raise effort" and "Check tools twice". These settings wait for the Parlant engine, along with the consequential tools list:
+- Raise effort
+- Check tools twice
+- Consequential tools
+
+Priority on a policy applies to the Magpie engine only.
+
+---
+
 ## 6. Train › Attributes
 
 **Fin [seen]:**

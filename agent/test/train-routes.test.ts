@@ -5,7 +5,7 @@ import type { AppContact } from '../src/train/customer-data.js';
 import { unpublishedSections } from '../src/train/sections.js';
 import type { Procedure } from '../src/train/types.js';
 import { trainForBrain } from '../src/train/for-brain.js';
-import { createTestTeam, freshDb, internalApp, internalCall } from './helpers.js';
+import { POLICY_DEFAULTS, createTestTeam, freshDb, internalApp, internalCall } from './helpers.js';
 
 const ACCOUNT = 42;
 const BASICS = { name: 'Pip', tone: 'warm', length: 'short' };
@@ -293,6 +293,32 @@ describe('train routes', () => {
         value: { items: [{ id: 's', text: 'Hi {{ name }}', observation_ids: [], enabled: true }] },
       });
       expect(jinja.status).toBe(422);
+    });
+  });
+
+  describe('agent and tools publish path', () => {
+    it('publishes agent, tools and the policy switches to the brain', async () => {
+      const agent = { persona: 'Warm and brief.', company_summary: 'We sell tea.', effort: 'high', max_steps: 8, moderation: 'on', message_review: true, tool_review: true };
+      const guidance = {
+        items: [{ ...POLICY_DEFAULTS, id: 'g1', category: 'other', title: 'Refunds', text: 'Check refunds.', enabled: true, raise_effort: true, review_tools: true }],
+      };
+      for (const [section, value] of [['agent', agent], ['tools', { consequential: ['shopify_orders'] }], ['guidance', guidance]] as const) {
+        expect((await call('PUT', `${base}/${section}`, { value, updated_at: null })).status).toBe(200);
+      }
+      const res = await call('POST', `${base}/publish`);
+      expect(res.status).toBe(200);
+      const train = await trainForBrain(db, teamId, 'live');
+      expect(train.agent).toEqual(agent);
+      expect(train.consequential_tools).toEqual(['shopify_orders']);
+      expect(train.guidance[0]).toMatchObject({ raise_effort: true, review_tools: true });
+    });
+
+    it('a team with no agent or tools rows publishes and gets the defaults', async () => {
+      await call('PUT', basicsPath, { value: BASICS, updated_at: null });
+      expect((await call('POST', `${base}/publish`)).status).toBe(200);
+      const train = await trainForBrain(db, teamId, 'live');
+      expect(train.agent).toMatchObject({ effort: 'low', max_steps: 6, moderation: 'off', message_review: false, tool_review: false });
+      expect(train.consequential_tools).toEqual(['propose_refund']);
     });
   });
 
