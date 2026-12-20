@@ -21,7 +21,7 @@ from parlant.core.sessions import SessionStore
 from parlant.sdk import _CachedIndexer
 
 from parlant_fakes import ApproveEveryReview, RankEveryRule, TurnReact, fake_host, free_port, sonnet_usage
-from test_engine import ScriptedClaude, block
+from test_engine import OddClaude, ScriptedClaude, block
 
 FIXTURE = Path(__file__).resolve().parent.parent / "trial" / "stripe_fixture.json"
 MAYA = "maya.chen@example.com"
@@ -444,4 +444,18 @@ async def test_parlant_usage_adds_up_to_cost(parlant):
         {"model": "claude-sonnet-5-5", "input_tokens": 1000, "cached_input_tokens": 200, "output_tokens": 100, "cost_usd": "0.00304"},
         {"model": "claude-haiku-5-5", "input_tokens": 1000, "cached_input_tokens": 0, "output_tokens": 100, "cost_usd": "0.00015"},
     ]
+    assert sum(Decimal(entry["cost_usd"]) for entry in out["usage"]) == Decimal(out["cost_usd"])
+
+
+async def test_parlant_usage_adds_up_to_cost_when_each_call_rounds(parlant):
+    # Sonnet at 333 in and 7 out is $0.000736 a call, and the Haiku review $0.0000368: neither has 5 decimals.
+    parlant.react.usage = sonnet_usage(333, 7)
+    claude = OddClaude([passed_review()])
+
+    out = await answer(parlant, reply_request("How long do refunds take?"), claude=claude, review_model="claude-haiku-5-5")
+
+    sonnet, haiku = out["usage"]
+    calls = Decimal(sonnet["output_tokens"]) / 7
+    assert sonnet["cost_usd"] == f"{calls * Decimal('0.00074'):.5f}"
+    assert haiku["cost_usd"] == "0.00004"
     assert sum(Decimal(entry["cost_usd"]) for entry in out["usage"]) == Decimal(out["cost_usd"])

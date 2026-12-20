@@ -334,8 +334,7 @@ async def run_reply(
         response = await client.messages.create(
             model=model, max_tokens=800, system=system, tools=tools, messages=messages, **answer_only
         )
-        cost += cost_of(model, response.usage)
-        by_model.add(model, response.usage, cost_of(model, response.usage))
+        cost += by_model.add(model, response.usage, cost_of(model, response.usage))
         tokens["input_tokens"] += response.usage.input_tokens
         tokens["cached_input_tokens"] += getattr(response.usage, "cache_read_input_tokens", 0) or 0
         tokens["output_tokens"] += response.usage.output_tokens
@@ -359,8 +358,7 @@ async def run_reply(
             client, review_model, reply=reply or None, hits=hits, tool_outputs=log.outputs, asked=asked, handoff=log.handoff
         )
         guard = {"flagged": attack}
-        cost += cost_of(review_model, usage)
-        by_model.add(review_model, usage, cost_of(review_model, usage))
+        cost += by_model.add(review_model, usage, cost_of(review_model, usage))
         tokens["input_tokens"] += usage.input_tokens
         tokens["cached_input_tokens"] += getattr(usage, "cache_read_input_tokens", 0) or 0
         tokens["output_tokens"] += usage.output_tokens
@@ -401,14 +399,19 @@ def prompt_matched(lines: list[GuidanceLine], followed: list[str]) -> list[dict[
     ]
 
 
+# Costs are kept to 5 decimals, like cost_usd.
+COST_STEP = Decimal("0.00001")
+
+
 class ModelUsage:
-    """Tokens and cost per model, in the order each model was first used. Each entry is priced like cost_usd, so the
-    entries add up to it."""
+    """Tokens and cost per model, in the order each model was first used. add rounds each call's cost to 5 decimals
+    and returns it for the turn's total, so the entries add up exactly to cost_usd."""
 
     def __init__(self) -> None:
         self._models: dict[str, dict[str, Any]] = {}
 
-    def add(self, model: str, usage: Any, cost: Decimal) -> None:
+    def add(self, model: str, usage: Any, cost: Decimal) -> Decimal:
+        cost = cost.quantize(COST_STEP)
         entry = self._models.setdefault(
             model, {"input_tokens": 0, "cached_input_tokens": 0, "output_tokens": 0, "cost": Decimal("0")}
         )
@@ -416,6 +419,7 @@ class ModelUsage:
         entry["cached_input_tokens"] += getattr(usage, "cache_read_input_tokens", 0) or 0
         entry["output_tokens"] += usage.output_tokens
         entry["cost"] += cost
+        return cost
 
     def entries(self) -> list[dict[str, Any]]:
         return [

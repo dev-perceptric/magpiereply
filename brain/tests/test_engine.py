@@ -522,3 +522,28 @@ async def test_usage_adds_up_to_cost(knowledge):
         {"model": "claude-haiku-5-5", "input_tokens": 1000, "cached_input_tokens": 0, "output_tokens": 100, "cost_usd": "0.00015"},
     ]
     assert sum(Decimal(entry["cost_usd"]) for entry in out["usage"]) == Decimal(out["cost_usd"])
+
+
+class OddClaude(ScriptedClaude):
+    """ScriptedClaude whose every call costs an amount with more than 5 decimals."""
+
+    async def create(self, **kwargs):
+        response = await super().create(**kwargs)
+        response.usage = SimpleNamespace(input_tokens=333, output_tokens=7, cache_read_input_tokens=0, cache_creation_input_tokens=0)
+        return response
+
+
+async def test_usage_adds_up_to_cost_when_each_call_rounds(knowledge):
+    call = [block("tool_use", id="c1", name="list_recent_charges", input={})]
+    claude = OddClaude([
+        call,
+        call,
+        [block("text", text="Here are your charges.\n\nSources: none")],
+        [block("tool_use", id="r1", name="report", input={"unsupported": [], "handoff_note": "", "attack": False})],
+    ])
+    out = await run_reply(request(), knowledge, FixtureStripe(FIXTURE), claude, "claude-sonnet-5-5", review_model="claude-haiku-5-5")
+    # Each Sonnet call is $0.000736 and the Haiku review $0.0000368; each call is rounded to 5 decimals before it is
+    # added, so 3 x 0.00074 + 0.00004.
+    assert [entry["cost_usd"] for entry in out["usage"]] == ["0.00222", "0.00004"]
+    assert out["cost_usd"] == "0.00226"
+    assert sum(Decimal(entry["cost_usd"]) for entry in out["usage"]) == Decimal(out["cost_usd"])

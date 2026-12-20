@@ -111,9 +111,8 @@ async def run_parlant_reply(
     tokens = {"input_tokens": 0, "cached_input_tokens": 0, "output_tokens": 0}
     by_model = ModelUsage()
     for key, info in usage:
-        cost += _parlant_cost(key, info)
         _add_tokens(tokens, _anthropic_usage(info))
-        by_model.add(_price_name(key) or key.split(":", 1)[-1], _anthropic_usage(info), _parlant_cost(key, info))
+        cost += by_model.add(_price_name(key) or key.split(":", 1)[-1], _anthropic_usage(info), _parlant_cost(key, info))
 
     reply, sources, guidance = split_sources("\n\n".join(replies), turn.hits, request.train.guidance)
     check: dict[str, Any] | None = None
@@ -131,9 +130,8 @@ async def run_parlant_reply(
             handoff=turn.handoff,
         )
         guard = {"flagged": attack}
-        cost += cost_of(review_model, review_usage)
         _add_tokens(tokens, review_usage)
-        by_model.add(review_model, review_usage, cost_of(review_model, review_usage))
+        cost += by_model.add(review_model, review_usage, cost_of(review_model, review_usage))
         if not reply:
             check = None
 

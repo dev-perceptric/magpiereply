@@ -25,7 +25,8 @@ export interface Matched {
   kind: 'policy' | 'observation' | 'core' | 'escalation' | 'procedure';
   method: 'quick' | 'model' | 'code' | 'prompt';
   selected: boolean;
-  rationale: string;
+  // Null on the Magpie engine, which judges rules in its prompt and gives no reason.
+  rationale: string | null;
 }
 
 export interface ToolResult {

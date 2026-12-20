@@ -55,7 +55,7 @@ function fakeApp(options: { messages?: AppMessage[]; channel?: string } = {}) {
   return { appClientFor, calls };
 }
 
-const MATCHED = [{ id: 'p1', title: 'Order status', kind: 'policy' as const, method: 'prompt' as const, selected: true, rationale: '' }];
+const MATCHED = [{ id: 'p1', title: 'Order status', kind: 'policy' as const, method: 'prompt' as const, selected: true, rationale: null }];
 const TOOLS = [{ name: 'lookup_order', arguments: { id: 1 }, result: { status: 'shipped' }, refused: false }];
 const USAGE = [{ model: 'claude', input_tokens: INPUT_TOKENS, cached_input_tokens: CACHED_TOKENS, output_tokens: OUTPUT_TOKENS, cost_usd: '0.01200' }];
 

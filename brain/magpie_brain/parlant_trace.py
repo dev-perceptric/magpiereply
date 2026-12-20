@@ -59,7 +59,8 @@ class RuleRecorder(LocalTracer):
 
     @contextmanager
     def recording(self, trace_id: str) -> Iterator[list[RuleEvent]]:
-        """The rule events Parlant reports under trace_id until the block ends."""
+        """The rule events Parlant reports under trace_id until the block ends. Recordings for the same trace id
+        cannot nest: the inner one replaces the outer one's list, and the second exit raises KeyError."""
         events: list[RuleEvent] = []
         self._open[trace_id] = events
         try:
