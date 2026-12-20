@@ -27,6 +27,7 @@ import type { TurnJob } from '../queue.js';
 import { addRunCost, countAutoReply, getFlag, MAX_AUTO_REPLIES, monthSpend } from '../trust.js';
 import { connectionsForTurn, type AppsDeps } from '../apps.js';
 import { recordUses, type UseKind } from '../uses.js';
+import { TOOL_NAMES, type ToolName } from '../train/types.js';
 import { checkCode, MAX_CODES_PER_CONVERSATION, sendCode, verificationState } from '../verify.js';
 
 const HISTORY_LIMIT = 20;
@@ -517,10 +518,16 @@ async function recordUsesSafely(
   }
 }
 
+// A team's own tools (their Linear ones) all count under call_linear.
+function toolUseId(name: string): ToolName {
+  return (TOOL_NAMES as readonly string[]).includes(name) ? (name as ToolName) : 'call_linear';
+}
+
 function usesOf(result: BrainTurnResult): Array<{ kind: UseKind; itemId: string }> {
   return [
     ...(result.guidance ?? []).map(itemId => ({ kind: 'guidance' as const, itemId })),
     ...(result.procedure ? [{ kind: 'procedure' as const, itemId: result.procedure.id }] : []),
     ...(result.sources ?? []).map(source => ({ kind: 'source' as const, itemId: source.id })),
+    ...[...new Set((result.tools ?? []).map(tool => toolUseId(tool.name)))].map(itemId => ({ kind: 'tool' as const, itemId })),
   ];
 }

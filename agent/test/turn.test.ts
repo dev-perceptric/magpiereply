@@ -649,6 +649,24 @@ describe('handleTurn records uses', () => {
       { kind: 'guidance', item_id: 'g1' },
       { kind: 'procedure', item_id: 'p1' },
       { kind: 'source', item_id: '12' },
+      { kind: 'tool', item_id: 'list_recent_charges' },
+    ]);
+  });
+
+  it('records each distinct tool once, counting a team tool as call_linear', async () => {
+    const { teamId } = await createTestTeam(db);
+    const { appClientFor } = fakeApp();
+    const { brain } = fakeBrain({
+      tools: [
+        { name: 'propose_refund', arguments: {} },
+        { name: 'linear_search_issues', arguments: {} },
+        { name: 'propose_refund', arguments: {} },
+      ],
+    });
+    await handleTurn({ db, encryptionKey: ENCRYPTION_KEY, appClientFor, brain }, { id: 'u6', data: { teamId, conversationId: 55 } });
+    expect(await uses()).toEqual([
+      { kind: 'tool', item_id: 'call_linear' },
+      { kind: 'tool', item_id: 'propose_refund' },
     ]);
   });
 
