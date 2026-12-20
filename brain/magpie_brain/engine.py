@@ -325,8 +325,14 @@ async def run_reply(
     tokens = {"input_tokens": 0, "cached_input_tokens": 0, "output_tokens": 0}
     reply_parts: list[str] = []
 
-    for _ in range(request.train.agent.max_steps - 1):
-        response = await client.messages.create(model=model, max_tokens=800, system=system, tools=tools, messages=messages)
+    # Max steps counts model calls: up to max_steps - 1 rounds with tools, and the last call may only answer, so a
+    # turn that runs out of steps still ends with a real reply instead of "Let me check that."
+    last_step = request.train.agent.max_steps - 1
+    for step in range(request.train.agent.max_steps):
+        answer_only = {"tool_choice": {"type": "none"}} if step == last_step else {}
+        response = await client.messages.create(
+            model=model, max_tokens=800, system=system, tools=tools, messages=messages, **answer_only
+        )
         cost += cost_of(model, response.usage)
         tokens["input_tokens"] += response.usage.input_tokens
         tokens["cached_input_tokens"] += getattr(response.usage, "cache_read_input_tokens", 0) or 0

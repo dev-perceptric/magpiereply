@@ -451,10 +451,24 @@ async def test_chat_channel_keeps_replies_short(knowledge):
 
 async def test_max_steps_caps_tool_rounds(knowledge):
     call = [block("tool_use", id="c1", name="list_recent_charges", input={})]
-    claude = ScriptedClaude([call, call, call, call])
+    claude = ScriptedClaude([call, call, [block("text", text="Here's what I found.")], call])
     team = request().model_copy(update={"train": Train(agent=AgentSettings(max_steps=3))})
     await run_reply(team, knowledge, FixtureStripe(FIXTURE), claude, "claude-sonnet-5-5")
+    assert len(claude.calls) == 3
+    assert [kwargs.get("tool_choice") for kwargs in claude.calls] == [None, None, {"type": "none"}]
+
+
+async def test_last_step_answers_without_tools_when_the_model_keeps_asking(knowledge):
+    call = [block("text", text="Let me check that."), block("tool_use", id="c1", name="list_recent_charges", input={})]
+    answer = [block("text", text="I can see two charges of $49 on May 2.")]
+    claude = ScriptedClaude([call, answer])
+    team = request().model_copy(update={"train": Train(agent=AgentSettings(max_steps=2))})
+    out = await run_reply(team, knowledge, FixtureStripe(FIXTURE), claude, "claude-sonnet-5-5")
     assert len(claude.calls) == 2
+    assert "tool_choice" not in claude.calls[0]
+    assert claude.calls[1]["tool_choice"] == {"type": "none"}
+    assert [tool["name"] for tool in out["tools"]] == ["list_recent_charges"]
+    assert out["reply"] == "I can see two charges of $49 on May 2."
 
 
 async def test_reply_returns_labels(knowledge):
