@@ -29,8 +29,8 @@ class AiAgentAPI extends ApiClient {
     return axios.get(`${this.url}/runs/${id}`);
   }
 
-  sessions(filters = {}) {
-    return axios.get(`${this.url}/sessions`, { params: filters });
+  sessions(filters = {}, config = {}) {
+    return axios.get(`${this.url}/sessions`, { params: filters, ...config });
   }
 
   session(conversationId) {

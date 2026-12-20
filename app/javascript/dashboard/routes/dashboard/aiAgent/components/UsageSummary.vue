@@ -58,7 +58,7 @@ const stats = computed(() =>
   }))
 );
 
-const openTraces = () => router.push({ name: 'ai_agent_sessions' });
+const openSessions = () => router.push({ name: 'ai_agent_sessions' });
 </script>
 
 <template>
@@ -70,10 +70,10 @@ const openTraces = () => router.push({ name: 'ai_agent_sessions' });
         {{ t('AI_AGENT_SETTINGS.USAGE.HEADER') }}
       </span>
       <Button
-        :label="t('AI_AGENT_SETTINGS.USAGE.TRACES')"
+        :label="t('AI_AGENT_SETTINGS.USAGE.SESSIONS')"
         slate
         sm
-        @click="openTraces"
+        @click="openSessions"
       />
     </div>
     <div class="flex flex-col gap-2">

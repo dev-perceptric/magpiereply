@@ -18,3 +18,10 @@ export const METHOD_ICONS = {
   code: 'i-lucide-code',
   prompt: 'i-lucide-message-square',
 };
+
+// How a whole conversation stands: the label key under AI_AGENT.SESSIONS.OUTCOME and the Label color.
+export const SESSION_OUTCOMES = {
+  solved: { key: 'solved', color: 'teal' },
+  handed_off: { key: 'handed_off', color: OUTCOMES.handed_off.color },
+  open: { key: 'open', color: 'slate' },
+};

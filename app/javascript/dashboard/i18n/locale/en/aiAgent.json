@@ -15,7 +15,7 @@
       "SOLVED": "Solved by Magpie",
       "REOPENED": "Reopened",
       "FLAGGED": "Flagged messages",
-      "TRACES": "View traces"
+      "SESSIONS": "View sessions"
     },
     "TESTS": {
       "HEADER": "Replay past chats",
@@ -110,7 +110,7 @@
     },
     "TESTS": {
       "TITLE": "Tests",
-      "SEE_TRACES": "See traces",
+      "SEE_SESSIONS": "See sessions",
       "QUESTIONS": {
         "TITLE": "Question sets",
         "DESCRIPTION": "Write questions customers ask and what a good answer says. Magpie answers them with your unpublished changes, so you can check before you publish.",
@@ -1135,7 +1135,43 @@
     },
     "SESSIONS": {
       "TITLE": "Sessions",
-      "BACK": "Sessions"
+      "BACK": "Sessions",
+      "SEARCH": "Search conversations",
+      "CHANNEL_FILTER": "Channel",
+      "LABEL_FILTER": "Label",
+      "OUTCOME_FILTER": "Outcome",
+      "RANGE_FILTER": "Date range",
+      "MIN_COST": "Minimum cost in dollars",
+      "HANDED_OFF_ONLY": "Handed off",
+      "ALL": "All",
+      "RANGE": {
+        "7": "Last 7 days",
+        "30": "Last 30 days",
+        "90": "Last 90 days"
+      },
+      "CHANNEL": {
+        "chat": "Chat",
+        "email": "Email"
+      },
+      "OUTCOME": {
+        "solved": "Solved",
+        "handed_off": "Handed off",
+        "open": "Open"
+      },
+      "COLUMNS": {
+        "WHEN": "When",
+        "CONVERSATION": "Conversation",
+        "CHANNEL": "Channel",
+        "TURNS": "Turns",
+        "LABELS": "Labels",
+        "OUTCOME": "Outcome",
+        "COST": "Cost"
+      },
+      "CONVERSATION": "Conversation #{id}",
+      "LOAD_MORE": "Load more",
+      "ERROR": "Couldn't load sessions. Try again in a moment.",
+      "EMPTY_TITLE": "No sessions yet",
+      "EMPTY_BODY": "Conversations Magpie works on show up here, newest first. Try a wider date range or fewer filters."
     },
     "SPEND": {
       "TITLE": "Spend"
