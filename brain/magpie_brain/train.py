@@ -1,5 +1,6 @@
 """How a team has trained Magpie on the AI Agent tab's Train pages: name, tone, length, guidance and escalation guidance."""
 
+import re
 from typing import Any, Literal
 
 from pydantic import BaseModel, Field
@@ -37,6 +38,10 @@ ToolName = Literal[
     "call_linear",
 ]
 NEEDS_HUMAN = "needs-human"
+# On Parlant a tool the team marked consequential is offered as its checked twin, under this suffix.
+CHECKED_SUFFIX = "_checked"
+# A second check never stands between a customer and a person, so transfer_to_human has no twin.
+NEVER_CHECKED = "transfer_to_human"
 
 
 class AgentSettings(BaseModel):
@@ -236,6 +241,23 @@ PROCEDURES_OPEN_TAG = "<team_procedures>"
 PROCEDURES_CLOSE_TAG = "</team_procedures>"
 PROVIDER_NAMES = {"stripe": "Stripe", "linear": "Linear", "hubspot": "HubSpot", "shopify": "Shopify"}
 START_PROCEDURE = "start_procedure"
+
+
+def offered_tool_name(name: str, train: "Train") -> str:
+    """The name Parlant offers a tool under for this team, so instructions name the tool the model can call."""
+    if name in train.consequential_tools and name != NEVER_CHECKED:
+        return name + CHECKED_SUFFIX
+    return name
+
+
+def with_offered_tool_names(text: str, train: "Train") -> str:
+    """Magpie's own text with every tool the team flagged renamed to its checked twin, for Parlant. A name already
+    followed by more of a word (like the twin itself) is left as it is."""
+    for name in train.consequential_tools:
+        offered = offered_tool_name(name, train)
+        if offered != name:
+            text = re.sub(rf"\b{name}\b", offered, text)
+    return text
 
 
 def _fenced_procedures(text: str) -> str:

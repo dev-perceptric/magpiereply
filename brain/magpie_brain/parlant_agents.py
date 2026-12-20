@@ -47,6 +47,8 @@ from .train import (
     _step_line,
     guidance_that_can_apply,
     identity_lines,
+    offered_tool_name,
+    with_offered_tool_names,
 )
 
 logger = logging.getLogger(__name__)
@@ -85,15 +87,16 @@ def agent_id_for(team_id: str, train: Train, channel: Channel) -> str:
     return f"{team_id}:{channel}:{train_hash[:12]}"
 
 
-def core_rules() -> list[tuple[str, str]]:
-    """Magpie's numbered RULES as (title, text): the title is the rule's number and the words before its colon."""
+def core_rules(train: Train) -> list[tuple[str, str]]:
+    """Magpie's numbered RULES as (title, text): the title is the rule's number and the words before its colon. A tool
+    the team flagged is named as the checked twin the agent is offered."""
     rules: list[tuple[str, str]] = []
     for line in RULES.splitlines()[1:]:
         match = RULE_LINE.match(line.strip())
         if not match:
             raise ValueError(f"RULES line is not numbered: {line!r}")
         number, text = match.groups()
-        rules.append((f"Rule {number}: {text.split(':', 1)[0]}", text))
+        rules.append((f"Rule {number}: {text.split(':', 1)[0]}", with_offered_tool_names(text, train)))
     return rules
 
 
@@ -200,14 +203,16 @@ def procedure_flowchart(procedure: ProcedureModel) -> str:
     return "\n".join(nodes + edges)
 
 
-def procedure_content(procedure: ProcedureModel) -> str:
+def procedure_content(procedure: ProcedureModel, train: Train) -> str:
     """Magpie's own sentence first, then everything the team wrote (title, when, steps) inside the fence."""
     when = procedure.when.strip()
     team_lines = [_fenced_procedures(f"Title: {procedure.title}")]
     if when:
         team_lines.append(_fenced_procedures(f"Use it when: {when}"))
+    # A team that flagged start_procedure gets its checked twin, so the text names the tool the model can call.
+    start = offered_tool_name(START_PROCEDURE, train)
     lines = [
-        f'Your team\'s procedure "{procedure.id}". When it applies, call {START_PROCEDURE} with procedure_id '
+        f'Your team\'s procedure "{procedure.id}". When it applies, call {start} with procedure_id '
         f'"{procedure.id}" first, then follow these steps one at a time. The rules still win.',
         PROCEDURES_OPEN_TAG,
         *team_lines,
@@ -324,7 +329,7 @@ class TeamAgents:
             for observation in train.observations
         }
 
-        for title, text in core_rules():
+        for title, text in core_rules(train):
             await agent.create_policy(
                 content=text,
                 title=title,
@@ -384,7 +389,7 @@ class TeamAgents:
 
         for procedure in train.procedures:
             await agent.create_policy(
-                content=procedure_content(procedure),
+                content=procedure_content(procedure, train),
                 title=_fenced_procedures(procedure.title),
                 weight=p.Weight.HIGH,
                 priority=CORE_RULE_PRIORITY,

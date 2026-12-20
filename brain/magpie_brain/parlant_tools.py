@@ -23,7 +23,7 @@ from .knowledge import Hit, KnowledgeStore
 from .parlant_agents import AgentHandle
 from .shopify import ShopifyBackend
 from .stripe import StripeBackend
-from .train import START_PROCEDURE, Train
+from .train import CHECKED_SUFFIX, NEVER_CHECKED, START_PROCEDURE, Train, offered_tool_name
 
 logger = logging.getLogger(__name__)
 
@@ -102,7 +102,7 @@ async def list_recent_charges(context: p.ToolContext) -> p.ToolResult:
 
 @p.tool
 async def propose_refund(context: p.ToolContext, charge_id: str) -> p.ToolResult:
-    """Propose refunding a duplicate charge found by list_recent_charges. Nothing is refunded yet."""
+    """Propose refunding a duplicate charge found in the customer's recent charges. Nothing is refunded yet."""
     return await _run(context, "propose_refund", {"charge_id": charge_id})
 
 
@@ -220,11 +220,10 @@ async def linear_tool_list(turn: TurnContext) -> str:
             lines.append(f"- {definition['name']}: {definition['description']} Input: {schema}")
     if not lines:
         return ""
-    header = "Run one of these with call_linear, passing its name and its input as a JSON object:"
+    call = offered_tool_name("call_linear", turn.request.train)
+    header = f"Run one of these with {call}, passing its name and its input as a JSON object:"
     return "\n".join([header, *lines])
 
-
-CHECKED_SUFFIX = "_checked"
 
 # Parlant fixes `consequential` when @p.tool runs and shares one registry keyed by name, so a team's switch needs a
 # second entry with its own name. The twin runs the same function, which records the Magpie name.
@@ -242,7 +241,7 @@ PLAIN_TOOLS: dict[str, p.ToolEntry] = {
 CHECKED_TOOLS: dict[str, p.ToolEntry] = {
     name: p.tool(name=name + CHECKED_SUFFIX, consequential=True)(entry.function)
     for name, entry in PLAIN_TOOLS.items()
-    if name != "transfer_to_human"
+    if name != NEVER_CHECKED
 }
 
 ALWAYS_ATTACHED = [
@@ -260,10 +259,7 @@ async def attach_tools(agent: p.Agent, handle: AgentHandle, train: Train) -> Non
     in place of the plain tool for each the team marked consequential. Each tool checks on every call whether the turn
     allows it, so attaching them all is safe."""
     names = [*ALWAYS_ATTACHED, START_PROCEDURE] if train.procedures else ALWAYS_ATTACHED
-    tools = [
-        CHECKED_TOOLS[name] if name in train.consequential_tools and name in CHECKED_TOOLS else PLAIN_TOOLS[name]
-        for name in names
-    ]
+    tools = [CHECKED_TOOLS[name] if offered_tool_name(name, train) != name else PLAIN_TOOLS[name] for name in names]
     await agent.create_observation(
         condition=TOOLS_CONDITION,
         title=TOOLS_TITLE,

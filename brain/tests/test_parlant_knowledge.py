@@ -158,6 +158,15 @@ async def test_notes_match_run_reply(turn):
     assert data["notes"] == [NO_STRIPE, VERIFY]
 
 
+async def test_verify_note_names_the_checked_twin_when_flagged(turn):
+    flagged = Train(consequential_tools=["send_verification_code"])
+    turn(reply_request(verified=False, can_verify_email=True, train=flagged), knowledge=SpyKnowledge())
+
+    data = (await retrieve()).data
+
+    assert data["notes"] == [NO_STRIPE, VERIFY.replace("send_verification_code", "send_verification_code_checked")]
+
+
 async def test_failed_code_note(turn):
     turn(reply_request(verified=False, can_verify_email=True, verification="failed"), knowledge=SpyKnowledge())
 

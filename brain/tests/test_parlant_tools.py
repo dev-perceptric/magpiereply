@@ -352,6 +352,20 @@ async def test_linear_tool_list_lists_the_teams_tools(turn):
     assert '"query"' in catalog
 
 
+async def test_linear_tool_list_names_the_checked_twin_when_call_linear_is_flagged(turn):
+    flagged = reply_request(train=Train(consequential_tools=["call_linear"]))
+    catalog = await linear_tool_list(turn(flagged, team_tools=[FakeLinear()]))
+
+    assert catalog.startswith("Run one of these with call_linear_checked,")
+
+
+def test_tool_descriptions_name_no_other_tool():
+    """A flagged tool is offered under another name, and a description can't know which one the team sees."""
+    for name, entry in PLAIN_TOOLS.items():
+        description = entry.tool.description
+        assert not [other for other in PLAIN_TOOLS if other != name and other in description], name
+
+
 async def test_a_session_without_a_turn_gets_an_error():
     for tool, arguments in (
         (list_recent_charges, {}),

@@ -158,6 +158,9 @@ async def test_core_rules_are_always_on(host):
     # Always-on rules with titles need no indexing call.
     assert not set(host.indexed) & {rule.id for rule in core}
     assert any("call list_recent_charges" in (rule.content or "") for rule in core)
+    # propose_refund is flagged by default, so the rule names the checked twin the agent is offered.
+    assert any("call propose_refund_checked for the duplicate" in (rule.content or "") for rule in core)
+    assert not any("propose_refund " in (rule.content or "") for rule in core)
 
 
 async def test_guidance_lines_become_policies(host):
@@ -232,6 +235,15 @@ async def test_procedure_becomes_flowchart(host):
     assert "If the order is over #quot;$100#quot;:" in content
     assert "Hand off to Billing: Big refund." in content
     assert "Look it up in Stripe: Find the charge." in content
+
+
+async def test_procedure_names_the_checked_twin_when_start_procedure_is_flagged(host):
+    agents = TeamAgents(host)
+    flagged = train(procedures=[REFUND_PROCEDURE], consequential_tools=["start_procedure"])
+    handle = await agents.agent_for("team-a", flagged, "chat")
+
+    [procedure] = [rule for rule in await rules_of(host, handle.agent_id) if rule.title == "Refund a damaged order"]
+    assert "call start_procedure_checked with procedure_id" in procedure.content
 
 
 def test_flowchart_edges():

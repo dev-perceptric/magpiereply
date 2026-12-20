@@ -18,7 +18,7 @@ from .engine import NO_ARTICLES, reply_notes, search_query, signed_in_line
 from .knowledge import format_hits
 from .parlant_agents import AgentHandle
 from .parlant_tools import TURNS, TurnContext, linear_tool_list
-from .train import Train
+from .train import Train, with_offered_tool_names
 
 logger = logging.getLogger(__name__)
 
@@ -37,7 +37,10 @@ async def turn_knowledge(turn: TurnContext) -> dict[str, Any]:
     if request.customer.facts:
         data["customer"] = customer_block(request.customer.facts)
     data["signed_in"] = signed_in_line(verified)
-    notes = reply_notes(request, turn.stripe, turn.team_tools)
+    # The notes are run_reply's, so a tool the team flagged is renamed to the checked twin this agent is offered.
+    notes = [
+        with_offered_tool_names(note, request.train) for note in reply_notes(request, turn.stripe, turn.team_tools)
+    ]
     # run_reply offers each Linear tool as a tool of its own; here they run through call_linear, so list them.
     tool_list = await linear_tool_list(turn)
     if tool_list:
