@@ -56,6 +56,36 @@ RSpec.describe 'AI Agent Train API', type: :request do
     expect(stub).to have_been_requested
   end
 
+  describe 'policy fields and new sections' do
+    def expect_saved(section, value)
+      stub = stub_request(:put, "#{internal}/#{section}")
+             .with(body: { value: value, updated_at: 'v1' }.to_json)
+             .to_return(status: 200, headers: json, body: {}.to_json)
+      call(:put, "/#{section}", params: { value: value.merge(extra: 'x'), updated_at: 'v1' })
+      expect(response).to have_http_status(:ok)
+      expect(stub).to have_been_requested
+    end
+
+    it 'keeps the policy fields on guidance items' do
+      item = { id: 'g1', category: 'tone', title: 'Refunds', text: 'Offer a refund.', enabled: true, when: 'Asked about refunds',
+               weight: 'high', priority: 3, labels: ['billing'], links: [{ kind: 'needs', target: 'g2' }],
+               observation_ids: ['o1'], saved_reply_ids: ['r1'] }
+      expect_saved('guidance', { items: [item] })
+    end
+
+    it 'keeps observations' do
+      expect_saved('observations', { items: [{ id: 'o1', title: 'Refund ask', condition: 'Wants money back', enabled: true }] })
+    end
+
+    it 'keeps saved replies' do
+      expect_saved('saved_replies', { items: [{ id: 'r1', text: 'Sure, I can help.', enabled: true, observation_ids: ['o1'] }] })
+    end
+
+    it 'keeps the glossary' do
+      expect_saved('glossary', { items: [{ id: 't1', term: 'RMA', meaning: 'Return authorization', enabled: true, synonyms: ['return'] }] })
+    end
+  end
+
   it 'answers 404 for an unknown section without calling the agent' do
     call(:get, '/skills')
     expect(response).to have_http_status(:not_found)
