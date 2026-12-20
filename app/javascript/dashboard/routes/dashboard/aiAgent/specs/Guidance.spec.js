@@ -24,12 +24,11 @@ const reply = value => ({
   },
 });
 
-const OBSERVATIONS = {
-  items: [
-    { id: 'o1', title: 'Asks for refund', condition: 'x', enabled: true },
-    { id: 'o2', title: 'Off one', condition: 'y', enabled: false },
-  ],
-};
+const OBSERVATIONS_DEFAULT = [
+  { id: 'o1', title: 'Asks for refund', condition: 'x', enabled: true },
+  { id: 'o2', title: 'Off one', condition: 'y', enabled: false },
+];
+const OBSERVATIONS = { items: OBSERVATIONS_DEFAULT };
 const SAVED_REPLIES = {
   items: [{ id: 's1', text: 'Hello', observation_ids: [], enabled: true }],
 };
@@ -337,6 +336,58 @@ describe('Guidance page', () => {
       await wrapper.find('form').trigger('submit');
       await flushPromises();
       expect(aiAgentAPI.updateTrainSection).not.toHaveBeenCalled();
+    });
+
+    it('removing a link does not save', async () => {
+      const wrapper = await mountPage({
+        items: [
+          item({ links: [{ kind: 'needs', target: 'other' }] }),
+          item({ id: 'other', title: 'Other' }),
+        ],
+      });
+      await buttonByText(wrapper, 'Edit').trigger('click');
+      await wrapper.find('button[aria-label="Remove link"]').trigger('click');
+      await flushPromises();
+      expect(wrapper.find('select[aria-label="Link type"]').exists()).toBe(
+        false
+      );
+      expect(aiAgentAPI.updateTrainSection).not.toHaveBeenCalled();
+    });
+
+    it('disables unchecked boxes once five are checked', async () => {
+      const many = Array.from({ length: 6 }, (_, n) => ({
+        id: `o${n}`,
+        title: `Obs ${n}`,
+        condition: 'c',
+        enabled: true,
+      }));
+      OBSERVATIONS.items = many;
+      const wrapper = await mountPage();
+      await open(wrapper);
+      for (let n = 0; n < 5; n += 1) {
+        // eslint-disable-next-line no-await-in-loop
+        await wrapper.find(`input[value="o${n}"]`).setValue(true);
+      }
+      expect(wrapper.find('input[value="o5"]').element.disabled).toBe(true);
+      expect(wrapper.find('input[value="o0"]').element.disabled).toBe(false);
+      OBSERVATIONS.items = OBSERVATIONS_DEFAULT;
+    });
+
+    it('drops stale reference ids on save', async () => {
+      const stale = ['g1', 'g2', 'g3', 'g4', 'g5'];
+      const wrapper = await mountPage({
+        items: [item({ observation_ids: [...stale, 'o1'] })],
+      });
+      await buttonByText(wrapper, 'Edit').trigger('click');
+      expect(
+        wrapper.find('aside button[type="submit"]').attributes('disabled')
+      ).toBeUndefined();
+      await wrapper.find('form').trigger('submit');
+      await flushPromises();
+      const value = aiAgentAPI.updateTrainSection.mock.calls.find(
+        c => c[0] === 'guidance'
+      )[1];
+      expect(value.items[0].observation_ids).toEqual(['o1']);
     });
   });
 });

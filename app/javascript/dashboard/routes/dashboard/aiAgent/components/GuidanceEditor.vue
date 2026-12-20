@@ -43,8 +43,16 @@ const enabled = ref(props.item?.enabled ?? true);
 const weight = ref(props.item?.weight ?? 'medium');
 const priority = ref(props.item?.priority ?? 0);
 const labelsText = ref((props.item?.labels ?? []).join(', '));
-const observationIds = ref([...(props.item?.observation_ids ?? [])]);
-const savedReplyIds = ref([...(props.item?.saved_reply_ids ?? [])]);
+// Only ids still on offer are kept; stale ones can't be seen or counted.
+const offered = (ids, list) =>
+  (ids ?? []).filter(i => list.some(o => o.id === i));
+const observationIds = ref(
+  offered(props.item?.observation_ids, props.observations)
+);
+const savedReplyIds = ref(
+  offered(props.item?.saved_reply_ids, props.savedReplies)
+);
+const atLimit = (ids, refId) => ids.length >= MAX_REFS && !ids.includes(refId);
 const links = ref((props.item?.links ?? []).map(link => ({ ...link })));
 
 const LINK_KINDS = ['needs', 'overrides', 'never_with', 'also_apply'];
@@ -93,9 +101,7 @@ const invalid = computed(
     title.value.length > MAX_GUIDELINE_TITLE ||
     text.value.length > MAX_GUIDELINE_TEXT ||
     when.value.length > MAX_WHEN ||
-    labelsInvalid.value ||
-    observationIds.value.length > MAX_REFS ||
-    savedReplyIds.value.length > MAX_REFS
+    labelsInvalid.value
 );
 
 const addLink = () =>
@@ -218,6 +224,7 @@ onMounted(() => panelRef.value?.open());
             type="checkbox"
             class="m-0"
             :value="o.id"
+            :disabled="atLimit(observationIds, o.id)"
           />
           {{ o.title }}
         </label>
@@ -242,6 +249,7 @@ onMounted(() => panelRef.value?.open());
             type="checkbox"
             class="m-0"
             :value="r.id"
+            :disabled="atLimit(savedReplyIds, r.id)"
           />
           <span class="truncate">{{ r.title }}</span>
         </label>
@@ -266,6 +274,7 @@ onMounted(() => panelRef.value?.open());
             :aria-label="t('AI_AGENT.GUIDANCE.EDITOR.LINK_POLICY')"
           />
           <Button
+            type="button"
             icon="i-lucide-x"
             size="sm"
             variant="ghost"
