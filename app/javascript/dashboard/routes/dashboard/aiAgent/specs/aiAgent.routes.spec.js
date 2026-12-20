@@ -38,7 +38,9 @@ vi.mock('../pages/Performance.vue', () => ({
 }));
 vi.mock('../pages/Agent.vue', () => ({ default: { template: '<div />' } }));
 vi.mock('../pages/Tools.vue', () => ({ default: { template: '<div />' } }));
-vi.mock('../pages/Traces.vue', () => ({ default: { template: '<div />' } }));
+vi.mock('../pages/Sessions.vue', () => ({ default: { template: '<div />' } }));
+vi.mock('../pages/Session.vue', () => ({ default: { template: '<div />' } }));
+vi.mock('../pages/Spend.vue', () => ({ default: { template: '<div />' } }));
 
 const webInbox = { id: 1, name: 'Site', channel_type: 'Channel::WebWidget' };
 
@@ -105,5 +107,24 @@ describe('the Agent and Tools routes', () => {
     expect(
       router.resolve({ name: 'ai_agent_tools', params: { accountId: 1 } }).path
     ).toBe('/app/accounts/1/ai-agent/tools');
+  });
+});
+
+describe('the Sessions and Spend routes', () => {
+  const router = createRouter({ history: createMemoryHistory(), routes });
+
+  it('resolve by name to their paths', () => {
+    const at = (name, params = {}) =>
+      router.resolve({ name, params: { accountId: 1, ...params } }).path;
+    expect(at('ai_agent_sessions')).toBe('/app/accounts/1/ai-agent/sessions');
+    expect(at('ai_agent_session', { conversationId: 7 })).toBe(
+      '/app/accounts/1/ai-agent/sessions/7'
+    );
+    expect(at('ai_agent_spend')).toBe('/app/accounts/1/ai-agent/spend');
+  });
+
+  it('sends the old traces path to Sessions', async () => {
+    await router.push('/app/accounts/1/ai-agent/traces');
+    expect(router.currentRoute.value.name).toBe('ai_agent_sessions');
   });
 });

@@ -35,26 +35,6 @@
         "wrong": "Wrong"
       }
     },
-    "TRACES": {
-      "HEADER": "Traces",
-      "BACK": "Performance",
-      "EMPTY": "No turns yet.",
-      "CONVERSATION": "Conversation #{id}",
-      "LOAD_MORE": "Load more",
-      "OUTCOME": {
-        "pending": "Draft waiting",
-        "sent_by_person": "Sent by a teammate",
-        "sent_by_magpie": "Sent by Magpie",
-        "discarded": "Discarded",
-        "replaced": "Replaced",
-        "no_new_messages": "Nothing new",
-        "with_people": "With people",
-        "monthly_limit": "Monthly limit reached",
-        "two_tries": "Handed off after two answers",
-        "paused": "Paused"
-      },
-      "FAILED": "Failed"
-    },
     "APPS": {
       "HEADER": "Apps",
       "DESCRIPTION": "Magpie only reads, and only the signed-in customer's own records.",
@@ -118,7 +98,9 @@
         "LIVE": "Live",
         "DRAFT": "Draft",
         "OFF": "Off"
-      }
+      },
+      "SESSIONS": "Sessions",
+      "SPEND": "Spend"
     },
     "LAYOUT": {
       "UNAVAILABLE": "Magpie isn't set up on this MagpieReply server yet.",
@@ -1149,6 +1131,26 @@
           "FACT_CHECK": "Checking facts",
           "SEARCH": "Searching your content"
         }
+      }
+    },
+    "SESSIONS": {
+      "TITLE": "Sessions",
+      "BACK": "Sessions"
+    },
+    "SPEND": {
+      "TITLE": "Spend"
+    },
+    "TURNS": {
+      "OUTCOME": {
+        "replied": "Replied",
+        "drafted": "Drafted",
+        "held_back": "Held back",
+        "handed_off": "Handed off",
+        "rule_hand_off": "Handed off by a rule",
+        "monthly_limit": "Monthly limit reached",
+        "conversation_cap": "Conversation limit reached",
+        "budget_stop": "Stopped at the limit",
+        "no_reply": "No reply"
       }
     }
   }

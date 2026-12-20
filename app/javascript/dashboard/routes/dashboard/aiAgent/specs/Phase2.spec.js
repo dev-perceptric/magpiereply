@@ -2,7 +2,6 @@ import { flushPromises, mount } from '@vue/test-utils';
 import aiAgentAPI from 'dashboard/api/aiAgent';
 import UsageSummary from '../components/UsageSummary.vue';
 import ReplayTests from '../components/ReplayTests.vue';
-import Traces from '../pages/Traces.vue';
 
 vi.mock('vue-router', async importOriginal => ({
   ...(await importOriginal()),
@@ -15,8 +14,6 @@ vi.mock('dashboard/api/aiAgent', () => ({
     tests: vi.fn(),
     startTest: vi.fn(),
     testCases: vi.fn(),
-    runs: vi.fn(),
-    run: vi.fn(),
   },
 }));
 
@@ -90,45 +87,5 @@ describe('Settings → AI agent, phase 2', () => {
     await buttons[0].trigger('click');
     await flushPromises();
     expect(aiAgentAPI.startTest).toHaveBeenCalled();
-  });
-
-  it('lists turns and opens their steps', async () => {
-    aiAgentAPI.runs.mockResolvedValue({
-      data: {
-        runs: [
-          {
-            id: 9,
-            conversationId: 55,
-            status: 'done',
-            startedAt: '2026-11-11T10:00:00Z',
-            durationMs: 3200,
-            costUsd: 0.0042,
-            outcome: 'sent_by_magpie',
-            error: null,
-          },
-        ],
-      },
-    });
-    aiAgentAPI.run.mockResolvedValue({
-      data: {
-        steps: [
-          {
-            name: 'brain',
-            durationMs: 3000,
-            output: { reply: 'We ship to Canada.' },
-          },
-        ],
-      },
-    });
-    const wrapper = mount(Traces, { global });
-    await flushPromises();
-
-    expect(wrapper.text()).toContain('$0.0042');
-    expect(wrapper.find('a').attributes('href')).toBe(
-      '/app/accounts/4/conversations/55'
-    );
-    await wrapper.find('button.text-start').trigger('click');
-    await flushPromises();
-    expect(wrapper.text()).toContain('We ship to Canada.');
   });
 });

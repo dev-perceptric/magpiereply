@@ -58,7 +58,7 @@ const stats = computed(() =>
   }))
 );
 
-const openTraces = () => router.push({ name: 'ai_agent_traces' });
+const openTraces = () => router.push({ name: 'ai_agent_sessions' });
 </script>
 
 <template>

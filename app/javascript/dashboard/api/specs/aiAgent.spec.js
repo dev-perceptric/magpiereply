@@ -52,6 +52,7 @@ describe('#AiAgentAPI', () => {
     const axiosMock = {
       get: vi.fn(() => Promise.resolve()),
       post: vi.fn(() => Promise.resolve()),
+      put: vi.fn(() => Promise.resolve()),
     };
 
     beforeEach(() => {
@@ -61,6 +62,35 @@ describe('#AiAgentAPI', () => {
 
     afterEach(() => {
       window.axios = originalAxios;
+    });
+
+    it('#sessions', () => {
+      aiAgentAPI.sessions({ outcome: 'open', min_cost: 1 });
+      expect(axiosMock.get).toHaveBeenCalledWith('/api/v1/ai_agent/sessions', {
+        params: { outcome: 'open', min_cost: 1 },
+      });
+    });
+
+    it('#session', () => {
+      aiAgentAPI.session(12);
+      expect(axiosMock.get).toHaveBeenCalledWith(
+        '/api/v1/ai_agent/sessions/12'
+      );
+    });
+
+    it('#spend', () => {
+      aiAgentAPI.spend(90);
+      expect(axiosMock.get).toHaveBeenCalledWith('/api/v1/ai_agent/spend', {
+        params: { days: 90 },
+      });
+    });
+
+    it('#setCaps', () => {
+      aiAgentAPI.setCaps({ monthlyCapUsd: 50, conversationCapUsd: null });
+      expect(axiosMock.put).toHaveBeenCalledWith('/api/v1/ai_agent/caps', {
+        monthly_cap_usd: 50,
+        conversation_cap_usd: null,
+      });
     });
 
     it('#setup', () => {

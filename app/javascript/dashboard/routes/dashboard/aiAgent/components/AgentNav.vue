@@ -126,10 +126,20 @@ const GROUPS = [
         icon: 'i-lucide-layout-dashboard',
       },
       {
+        name: 'ai_agent_sessions',
+        key: 'SESSIONS',
+        icon: 'i-lucide-messages-square',
+        subpages: ['ai_agent_session'],
+      },
+      {
+        name: 'ai_agent_spend',
+        key: 'SPEND',
+        icon: 'i-lucide-wallet',
+      },
+      {
         name: 'ai_agent_performance',
         key: 'PERFORMANCE',
         icon: 'i-lucide-chart-line',
-        subpages: ['ai_agent_traces'],
       },
     ],
   },

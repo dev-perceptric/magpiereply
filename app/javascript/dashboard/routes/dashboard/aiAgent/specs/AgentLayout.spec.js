@@ -48,7 +48,9 @@ vi.mock('../pages/Tests.vue', () => ({ default: { template: '<div />' } }));
 vi.mock('../pages/Performance.vue', () => ({
   default: { template: '<div />' },
 }));
-vi.mock('../pages/Traces.vue', () => ({ default: { template: '<div />' } }));
+vi.mock('../pages/Sessions.vue', () => ({ default: { template: '<div />' } }));
+vi.mock('../pages/Session.vue', () => ({ default: { template: '<div />' } }));
+vi.mock('../pages/Spend.vue', () => ({ default: { template: '<div />' } }));
 vi.mock('dashboard/composables', () => ({ useAlert: vi.fn() }));
 
 // A page with an edit still waiting: it answers the publish with whether its save worked.
@@ -141,6 +143,8 @@ const mountLayout = async (page, options = {}) => {
           ['versions', 'ai_agent_versions'],
           ['settings/inboxes', 'settings_inbox_list'],
           ['performance', 'ai_agent_performance'],
+          ['sessions', 'ai_agent_sessions'],
+          ['spend', 'ai_agent_spend'],
         ].map(([path, name]) => ({ path, name, component: page })),
       },
     ],

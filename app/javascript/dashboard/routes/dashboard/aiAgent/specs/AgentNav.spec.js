@@ -46,6 +46,8 @@ describe('AgentNav', () => {
       'ai_agent_deploy',
       'ai_agent_deploy',
       'ai_agent_overview',
+      'ai_agent_sessions',
+      'ai_agent_spend',
       'ai_agent_performance',
     ]);
   });
@@ -210,7 +212,9 @@ describe('AgentNav', () => {
       ['deploy/:channel', 'ai_agent_deploy'],
       ['versions', 'ai_agent_versions'],
       ['performance', 'ai_agent_performance'],
-      ['traces', 'ai_agent_traces'],
+      ['sessions', 'ai_agent_sessions'],
+      ['sessions/:conversationId', 'ai_agent_session'],
+      ['spend', 'ai_agent_spend'],
       ['procedures/:procedureId', 'ai_agent_procedure'],
     ];
     const router = createRouter({
@@ -240,13 +244,22 @@ describe('AgentNav', () => {
       .map(link => link.text());
     expect(marked).toEqual(['Email']);
 
-    await router.push('/ai-agent/traces');
+    await router.push('/ai-agent/sessions/12');
     await flushPromises();
-    const onTraces = wrapper
+    const onSession = wrapper
       .findAll('a')
       .filter(link => link.classes().includes('font-medium'));
-    expect(onTraces.map(link => link.text())).toEqual(['Performance']);
-    expect(onTraces[0].attributes('aria-current')).toBe('page');
+    expect(onSession.map(link => link.text())).toEqual(['Sessions']);
+    expect(onSession[0].attributes('aria-current')).toBe('page');
+
+    expect(
+      wrapper
+        .findAll('a')
+        .map(link => link.text())
+        .filter(text =>
+          ['Overview', 'Sessions', 'Spend', 'Performance'].includes(text)
+        )
+    ).toEqual(['Overview', 'Sessions', 'Spend', 'Performance']);
 
     await router.push('/ai-agent/procedures/abc');
     await flushPromises();

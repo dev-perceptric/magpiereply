@@ -29,6 +29,25 @@ class AiAgentAPI extends ApiClient {
     return axios.get(`${this.url}/runs/${id}`);
   }
 
+  sessions(filters = {}) {
+    return axios.get(`${this.url}/sessions`, { params: filters });
+  }
+
+  session(conversationId) {
+    return axios.get(`${this.url}/sessions/${conversationId}`);
+  }
+
+  spend(days = 30) {
+    return axios.get(`${this.url}/spend`, { params: { days } });
+  }
+
+  setCaps({ monthlyCapUsd, conversationCapUsd }) {
+    return axios.put(`${this.url}/caps`, {
+      monthly_cap_usd: monthlyCapUsd,
+      conversation_cap_usd: conversationCapUsd,
+    });
+  }
+
   tests() {
     return axios.get(`${this.url}/tests`);
   }

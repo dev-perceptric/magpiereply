@@ -20,7 +20,9 @@ import Tests from './pages/Tests.vue';
 import Versions from './pages/Versions.vue';
 import Deploy from './pages/Deploy.vue';
 import Performance from './pages/Performance.vue';
-import Traces from './pages/Traces.vue';
+import Sessions from './pages/Sessions.vue';
+import Session from './pages/Session.vue';
+import Spend from './pages/Spend.vue';
 
 const meta = { permissions: ['administrator'] };
 
@@ -113,7 +115,24 @@ export const routes = [
         component: Performance,
         meta,
       },
-      { path: 'traces', name: 'ai_agent_traces', component: Traces, meta },
+      {
+        path: 'sessions',
+        name: 'ai_agent_sessions',
+        component: Sessions,
+        meta,
+      },
+      {
+        path: 'sessions/:conversationId',
+        name: 'ai_agent_session',
+        component: Session,
+        meta,
+      },
+      { path: 'spend', name: 'ai_agent_spend', component: Spend, meta },
+      {
+        path: 'traces',
+        name: 'ai_agent_traces',
+        redirect: to => ({ name: 'ai_agent_sessions', params: to.params }),
+      },
       // The old pages moved; bookmarks and links keep working.
       {
         path: 'channels',
