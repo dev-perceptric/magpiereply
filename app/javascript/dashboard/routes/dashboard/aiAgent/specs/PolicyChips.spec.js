@@ -55,4 +55,15 @@ describe('PolicyChips', () => {
     const two = show({ links: [{}, {}] });
     expect(two.find('[title="2 links"]').exists()).toBe(true);
   });
+
+  it('shows effort and check chips only when switched on', () => {
+    const off = show({});
+    expect(off.find('.i-lucide-gauge').exists()).toBe(false);
+    expect(off.find('.i-lucide-shield-check').exists()).toBe(false);
+    const lit = show({ raise_effort: true, review_tools: true });
+    expect(lit.find('.i-lucide-gauge').exists()).toBe(true);
+    expect(lit.find('.i-lucide-shield-check').exists()).toBe(true);
+    expect(lit.find('[title="Raises effort"]').exists()).toBe(true);
+    expect(lit.find('[title="Checks tools twice"]').exists()).toBe(true);
+  });
 });

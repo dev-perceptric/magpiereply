@@ -54,6 +54,20 @@ const counts = computed(() => [
       </span>
     </template>
     <span
+      v-if="item.raise_effort"
+      class="flex items-center gap-1 text-label-small text-n-slate-11"
+      :title="t('AI_AGENT.GUIDANCE.CHIPS.RAISE_EFFORT')"
+    >
+      <span class="size-3 i-lucide-gauge" aria-hidden="true" />
+    </span>
+    <span
+      v-if="item.review_tools"
+      class="flex items-center gap-1 text-label-small text-n-slate-11"
+      :title="t('AI_AGENT.GUIDANCE.CHIPS.REVIEW_TOOLS')"
+    >
+      <span class="size-3 i-lucide-shield-check" aria-hidden="true" />
+    </span>
+    <span
       v-for="label in item.labels ?? []"
       :key="label"
       class="flex items-center gap-1 px-1.5 rounded-md bg-n-alpha-2 text-label-small text-n-slate-11"

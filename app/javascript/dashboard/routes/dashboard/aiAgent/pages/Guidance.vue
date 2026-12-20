@@ -80,21 +80,41 @@ const toggle = (id, enabled) =>
 
 const deleteDialog = ref(null);
 const pendingDelete = ref(null);
+const turnDependentsOff = ref(true);
 const askDelete = item => {
   guidance.discardError();
   pendingDelete.value = item;
+  turnDependentsOff.value = true;
   deleteDialog.value?.open();
 };
+// Policies that need the deleted one and have no When or observations of
+// their own would start applying in every chat.
+const dependents = computed(() => {
+  const id = pendingDelete.value?.id;
+  if (!id) return [];
+  return items.value.filter(
+    i =>
+      i.id !== id &&
+      (i.links ?? []).some(l => l.kind === 'needs' && l.target === id) &&
+      !i.when?.trim() &&
+      !i.observation_ids?.length
+  );
+});
 // Links that point at the deleted policy go too, or the save is refused.
 const confirmDelete = async () => {
   const id = pendingDelete.value?.id;
+  const off = turnDependentsOff.value
+    ? new Set(dependents.value.map(i => i.id))
+    : new Set();
   const next = items.value
     .filter(i => i.id !== id)
-    .map(i =>
-      (i.links ?? []).some(l => l.target === id)
-        ? { ...i, links: i.links.filter(l => l.target !== id) }
-        : i
-    );
+    .map(i => {
+      const changed = (i.links ?? []).some(l => l.target === id);
+      const links = changed ? i.links.filter(l => l.target !== id) : i.links;
+      return changed || off.has(i.id)
+        ? { ...i, links, ...(off.has(i.id) && { enabled: false }) }
+        : i;
+    });
   if (await saveItems(next)) {
     deleteDialog.value?.close();
   }
@@ -161,6 +181,18 @@ const confirmDelete = async () => {
       @confirm="confirmDelete"
       @close="pendingDelete = null"
     >
+      <div v-if="dependents.length" class="flex flex-col gap-2">
+        <p class="mb-0 text-body-main text-n-slate-12">
+          {{ t('AI_AGENT.GUIDANCE.DELETE_DEPENDENTS') }}
+        </p>
+        <ul class="mb-0 text-body-main text-n-slate-11">
+          <li v-for="d in dependents" :key="d.id">{{ d.title }}</li>
+        </ul>
+        <label class="flex items-center gap-2 text-body-main text-n-slate-12">
+          <input v-model="turnDependentsOff" type="checkbox" class="m-0" />
+          {{ t('AI_AGENT.GUIDANCE.TURN_OFF_DEPENDENTS') }}
+        </label>
+      </div>
       <p
         v-if="guidance.error.value"
         role="alert"

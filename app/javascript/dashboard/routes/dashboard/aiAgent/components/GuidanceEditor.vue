@@ -43,6 +43,8 @@ const text = ref(props.item?.text ?? '');
 const enabled = ref(props.item?.enabled ?? true);
 const weight = ref(props.item?.weight ?? 'medium');
 const priority = ref(props.item?.priority ?? 0);
+const raiseEffort = ref(props.item?.raise_effort ?? false);
+const reviewTools = ref(props.item?.review_tools ?? false);
 const labelsText = ref((props.item?.labels ?? []).join(', '));
 // Ids of deleted items are dropped; switched-off ones stay.
 const offered = (ids, list) =>
@@ -113,6 +115,11 @@ const invalid = computed(
     labelsInvalid.value
 );
 
+const switches = [
+  { key: 'RAISE_EFFORT', model: raiseEffort },
+  { key: 'REVIEW_TOOLS', model: reviewTools },
+];
+
 const addLink = () =>
   links.value.push({ kind: 'needs', target: policyOptions.value[0]?.value });
 const removeLink = index => links.value.splice(index, 1);
@@ -128,6 +135,8 @@ const submit = () => {
     enabled: enabled.value,
     weight: weight.value,
     priority: Number(priority.value),
+    raise_effort: raiseEffort.value,
+    review_tools: reviewTools.value,
     labels: labels.value,
     links: links.value.filter(l => l.target),
     observation_ids: observationIds.value,
@@ -201,6 +210,24 @@ onMounted(() => panelRef.value?.open());
             :aria-label="t('AI_AGENT.GUIDANCE.EDITOR.PRIORITY')"
           />
         </label>
+      </div>
+      <p class="mb-0 -mt-2 text-body-main text-n-slate-11">
+        {{ t('AI_AGENT.GUIDANCE.EDITOR.PRIORITY_HINT') }}
+      </p>
+      <div v-for="sw in switches" :key="sw.key" class="flex items-start gap-2">
+        <Switch
+          v-model="sw.model.value"
+          class="mt-1"
+          :aria-label="t(`AI_AGENT.GUIDANCE.EDITOR.${sw.key}`)"
+        />
+        <div class="flex flex-col gap-0.5">
+          <span class="text-label text-n-slate-12">
+            {{ t(`AI_AGENT.GUIDANCE.EDITOR.${sw.key}`) }}
+          </span>
+          <span class="text-body-main text-n-slate-11">
+            {{ t(`AI_AGENT.GUIDANCE.EDITOR.${sw.key}_HINT`) }}
+          </span>
+        </div>
       </div>
       <Input
         v-model="labelsText"

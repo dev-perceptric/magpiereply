@@ -255,9 +255,119 @@ describe('Guidance page', () => {
     await flushPromises();
     expect(aiAgentAPI.updateTrainSection).toHaveBeenCalledWith(
       'guidance',
-      { items: [item({ links: [] })] },
+      { items: [item({ links: [], enabled: false })] },
       't1'
     );
+  });
+
+  describe('dependents of a deleted policy', () => {
+    const dependentItems = () => [
+      item({ id: 'base', title: 'Base' }),
+      item({
+        id: 'dep',
+        title: 'Dependent',
+        links: [{ kind: 'needs', target: 'base' }],
+      }),
+    ];
+    const askDeleteBase = async wrapper => {
+      await wrapper
+        .findAll('button')
+        .filter(b => b.text() === 'Delete')[0]
+        .trigger('click');
+    };
+
+    it('warns and turns dependents off by default', async () => {
+      const wrapper = await mountPage({ items: dependentItems() });
+      await askDeleteBase(wrapper);
+      const dialog = wrapper.find('dialog');
+      expect(dialog.text()).toContain(
+        'These policies will apply in every chat once this one is gone.'
+      );
+      expect(dialog.text()).toContain('Dependent');
+      expect(dialog.find('input[type="checkbox"]').element.checked).toBe(true);
+      await wrapper.find('form').trigger('submit');
+      await flushPromises();
+      expect(aiAgentAPI.updateTrainSection).toHaveBeenCalledWith(
+        'guidance',
+        {
+          items: [
+            item({
+              id: 'dep',
+              title: 'Dependent',
+              links: [],
+              enabled: false,
+            }),
+          ],
+        },
+        't1'
+      );
+    });
+
+    it('leaves dependents on when the box is unchecked', async () => {
+      const wrapper = await mountPage({ items: dependentItems() });
+      await askDeleteBase(wrapper);
+      await wrapper.find('dialog input[type="checkbox"]').setValue(false);
+      await wrapper.find('form').trigger('submit');
+      await flushPromises();
+      const [, value] = aiAgentAPI.updateTrainSection.mock.calls.find(
+        c => c[0] === 'guidance'
+      );
+      expect(value.items).toEqual([
+        item({ id: 'dep', title: 'Dependent', links: [] }),
+      ]);
+    });
+
+    it('does not warn when the dependent has its own When', async () => {
+      const wrapper = await mountPage({
+        items: [
+          item({ id: 'base', title: 'Base' }),
+          item({
+            id: 'dep',
+            title: 'Dependent',
+            when: 'Asks for a refund',
+            links: [{ kind: 'needs', target: 'base' }],
+          }),
+        ],
+      });
+      await askDeleteBase(wrapper);
+      expect(wrapper.find('dialog').text()).not.toContain('every chat');
+    });
+  });
+
+  describe('effort and check switches', () => {
+    it('shows both switches off for an older item', async () => {
+      const wrapper = await mountPage({ items: [item()] });
+      await buttonByText(wrapper, 'Edit').trigger('click');
+      const effort = wrapper.find(
+        'button[aria-label="Raise effort when this applies"]'
+      );
+      const check = wrapper.find(
+        'button[aria-label="Check twice before acting"]'
+      );
+      expect(effort.exists()).toBe(true);
+      expect(effort.attributes('aria-checked')).toBe('false');
+      expect(check.attributes('aria-checked')).toBe('false');
+      expect(wrapper.text()).toContain('About $0.001 more on those turns.');
+    });
+
+    it('saves both when turned on', async () => {
+      const wrapper = await mountPage({ items: [item()] });
+      await buttonByText(wrapper, 'Edit').trigger('click');
+      await wrapper
+        .find('button[aria-label="Raise effort when this applies"]')
+        .trigger('click');
+      await wrapper
+        .find('button[aria-label="Check twice before acting"]')
+        .trigger('click');
+      await wrapper.find('form').trigger('submit');
+      await flushPromises();
+      const [, value] = aiAgentAPI.updateTrainSection.mock.calls.find(
+        c => c[0] === 'guidance'
+      );
+      expect(value.items[0]).toEqual(
+        expect.objectContaining({ raise_effort: true, review_tools: true })
+      );
+    });
   });
 
   it('disables Save over 1,000 characters', async () => {

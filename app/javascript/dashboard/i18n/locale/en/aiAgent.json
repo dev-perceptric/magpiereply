@@ -547,6 +547,11 @@
           "HIGH": "High"
         },
         "PRIORITY": "Priority",
+        "PRIORITY_HINT": "Priority applies to the Magpie engine only.",
+        "RAISE_EFFORT": "Raise effort when this applies",
+        "RAISE_EFFORT_HINT": "Magpie thinks harder in chats where this policy applies. About $0.001 more on those turns.",
+        "REVIEW_TOOLS": "Check twice before acting",
+        "REVIEW_TOOLS_HINT": "Magpie runs a second check before any tool it uses in these chats.",
         "LABELS": "Labels",
         "LABELS_HINT": "Separate labels with commas.",
         "LABEL_INVALID": "Use lowercase letters, numbers, dashes and underscores.",
@@ -570,7 +575,11 @@
         "CANCEL": "Cancel"
       },
       "CONFIRM_DELETE": "Delete this policy?",
+      "DELETE_DEPENDENTS": "These policies will apply in every chat once this one is gone.",
+      "TURN_OFF_DEPENDENTS": "Turn them off too",
       "CHIPS": {
+        "RAISE_EFFORT": "Raises effort",
+        "REVIEW_TOOLS": "Checks tools twice",
         "WEIGHT": "Weight: {weight}",
         "LINKS": "{count} link | {count} links",
         "OBSERVATIONS": "{count} observation | {count} observations",
