@@ -1,6 +1,6 @@
 # How often Magpie used each guideline, rule, procedure or source in the last 28 days.
 class Api::V1::Accounts::AiAgents::StatsController < Api::V1::Accounts::AiAgents::BaseController
-  KINDS = %w[guidance rule procedure source].freeze
+  KINDS = %w[guidance rule procedure source tool].freeze
 
   before_action :ensure_known_kind
 

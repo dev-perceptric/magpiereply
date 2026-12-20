@@ -1,3 +1,4 @@
+import { DEFAULTS } from '../src/train/types.js';
 import { afterAll, beforeEach, describe, expect, it } from 'vitest';
 import type { AppClient } from '../src/chatwoot.js';
 import type { BrainClient, BrainTurnRequest } from '../src/brain.js';
@@ -166,6 +167,8 @@ describe('a mode for each channel', () => {
       length: 'standard',
       guidance: [{ id: 'g1', category: 'other', title: 'Text', text: 'Published text.', ...POLICY_DEFAULTS }],
       escalation_guidance: [],
+      agent: DEFAULTS.agent,
+      consequential_tools: DEFAULTS.tools.consequential,
       observations: [],
       saved_replies: [],
       glossary: [],

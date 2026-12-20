@@ -95,6 +95,13 @@ RSpec.describe 'AI Agent shell API', type: :request do
     expect(response.parsed_body).to eq(body.deep_stringify_keys)
   end
 
+  it 'passes the tool stats through' do
+    body = { items: { 'propose_refund' => { used: 4, solved: 3, handed_off: 1 } }, days: 28 }
+    stub_request(:get, "#{internal}/stats/tool").to_return(status: 200, headers: json, body: body.to_json)
+    call(:get, '/stats/tool')
+    expect(response.parsed_body).to eq(body.deep_stringify_keys)
+  end
+
   it 'stats refuses an unknown kind without calling the agent' do
     call(:get, '/stats/skills')
     expect(response).to have_http_status(:not_found)

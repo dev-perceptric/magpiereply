@@ -1,3 +1,4 @@
+import { DEFAULTS } from '../src/train/types.js';
 import { afterAll, beforeEach, describe, expect, it } from 'vitest';
 import type { AppClient, AppMessage } from '../src/chatwoot.js';
 import type { BrainClient } from '../src/brain.js';
@@ -121,6 +122,8 @@ describe('replay tests', () => {
         length: 'short',
         guidance: [{ id: 'g1', category: 'other', title: 'Brevity', text: 'Keep it short.', ...POLICY_DEFAULTS }],
         escalation_guidance: ['A refund is over $50'],
+        agent: DEFAULTS.agent,
+        consequential_tools: DEFAULTS.tools.consequential,
         observations: [],
         saved_replies: [],
         glossary: [],

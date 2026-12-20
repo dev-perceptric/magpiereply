@@ -1,10 +1,10 @@
 # Everything that changes how Magpie answers: one draft per section, published together.
 class Api::V1::Accounts::AiAgents::TrainSectionsController < Api::V1::Accounts::AiAgents::BaseController
-  SECTIONS = %w[basics guidance customer_data attributes escalation procedures observations saved_replies glossary].freeze
+  SECTIONS = %w[basics guidance customer_data attributes escalation procedures observations saved_replies glossary agent tools].freeze
   STEP = [:id, :kind, :text, :tool, :team].freeze
   PERMITTED = {
     'basics' => [:name, :tone, :length],
-    'guidance' => [{ items: [:id, :category, :title, :text, :enabled, :when, :weight, :priority, { labels: [] },
+    'guidance' => [{ items: [:id, :category, :title, :text, :enabled, :when, :weight, :priority, :raise_effort, :review_tools, { labels: [] },
                              { links: [:kind, :target] }, { observation_ids: [] }, { saved_reply_ids: [] }] }],
     'customer_data' => [{ enabled: [] }],
     'attributes' => [{ items: [:key, :name, :description, :purpose, :enabled, { values: [:name, :description] }] }],
@@ -14,7 +14,9 @@ class Api::V1::Accounts::AiAgents::TrainSectionsController < Api::V1::Accounts::
                                { steps: [*STEP, { then: STEP, otherwise: STEP }] }] }],
     'observations' => [{ items: [:id, :title, :condition, :enabled] }],
     'saved_replies' => [{ items: [:id, :text, :enabled, { observation_ids: [] }] }],
-    'glossary' => [{ items: [:id, :term, :meaning, :enabled, { synonyms: [] }] }]
+    'glossary' => [{ items: [:id, :term, :meaning, :enabled, { synonyms: [] }] }],
+    'agent' => [:persona, :company_summary, :effort, :max_steps, :moderation, :message_review, :tool_review],
+    'tools' => [{ consequential: [] }]
   }.freeze
 
   include AiAgentAttributeSync

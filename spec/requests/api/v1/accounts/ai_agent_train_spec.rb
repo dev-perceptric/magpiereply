@@ -68,7 +68,7 @@ RSpec.describe 'AI Agent Train API', type: :request do
 
     it 'keeps the policy fields on guidance items' do
       item = { id: 'g1', category: 'tone', title: 'Refunds', text: 'Offer a refund.', enabled: true, when: 'Asked about refunds',
-               weight: 'high', priority: 3, labels: ['billing'], links: [{ kind: 'needs', target: 'g2' }],
+               weight: 'high', priority: 3, raise_effort: true, review_tools: true, labels: ['billing'], links: [{ kind: 'needs', target: 'g2' }],
                observation_ids: ['o1'], saved_reply_ids: ['r1'] }
       expect_saved('guidance', { items: [item] })
     end
@@ -79,6 +79,15 @@ RSpec.describe 'AI Agent Train API', type: :request do
 
     it 'keeps saved replies' do
       expect_saved('saved_replies', { items: [{ id: 'r1', text: 'Sure, I can help.', enabled: true, observation_ids: ['o1'] }] })
+    end
+
+    it 'keeps the agent settings' do
+      expect_saved('agent', { persona: 'Warm and brief.', company_summary: 'We sell kettles.', effort: 'high', max_steps: 8,
+                              moderation: 'on', message_review: true, tool_review: true })
+    end
+
+    it 'keeps the consequential tools' do
+      expect_saved('tools', { consequential: ['propose_refund'] })
     end
 
     it 'keeps the glossary' do
