@@ -374,11 +374,18 @@ All four publish together with the rest of Train, and only enabled items reach t
 
 The build steps for these two pages are in `docs/superpowers/plans/2026-12-20-ai-agent-tools.md`.
 
-**Agent.** A new page at `/ai-agent/agent`, right after Get started. It holds Instructions (persona and company summary), Behavior (name, tone and length, which moved here from Policies), Safety and Models. Safety and Models hold the effort level, the step limit, moderation, message review and tool review.
+**Agent.** A new page at `/ai-agent/agent`, right after Get started. It has four cards, so you can find each setting by what it does:
+- **Instructions:** name, tone and length (these moved here from Policies), plus the persona and the company summary.
+- **Behavior:** effort and Max steps.
+- **Safety:** moderation, message review and tool review.
+- **Models:** a read-only list of the models Magpie uses, so you can see what runs your replies.
 
-Only some of these settings change replies today. MagpieReply still answers on the Magpie engine by default. On that engine, persona, company summary and the step limit take effect. The other settings are saved and published with the rest of Train. They start to work when the Parlant engine becomes the default:
+Only some of these settings change replies today, because MagpieReply still answers on the Magpie engine by default. On that engine, the name, tone, length, persona, company summary and Max steps all take effect.
+
+Max steps works on both engines. The Magpie engine already uses it, and its last step always writes the answer, so even a low limit ends with a real reply for the customer. Parlant reads the same setting once it becomes the default.
+
+The other settings are saved and published with the rest of Train, and they start to work when the Parlant engine becomes the default:
 - Effort
-- Max steps on Parlant
 - Moderation
 - Message review
 - Tool review
