@@ -9,9 +9,10 @@ from types import SimpleNamespace
 import pytest
 from fastapi import HTTPException
 
-from magpie_brain.engine import Customer, Message, ReplyRequest
+from magpie_brain.engine import Budget, Customer, Message, ReplyRequest
 from magpie_brain.knowledge import Hit
 from magpie_brain.parlant_engine import ParlantEngine, _parlant_cost, run_parlant_reply
+from magpie_brain.parlant_host import BUDGETS
 from magpie_brain.parlant_tools import TURNS
 from magpie_brain.stripe import FixtureStripe
 from magpie_brain.train import GuidanceLine, Train
@@ -459,3 +460,71 @@ async def test_parlant_usage_adds_up_to_cost_when_each_call_rounds(parlant):
     assert sonnet["cost_usd"] == f"{calls * Decimal('0.00074'):.5f}"
     assert haiku["cost_usd"] == "0.00004"
     assert sum(Decimal(entry["cost_usd"]) for entry in out["usage"]) == Decimal(out["cost_usd"])
+
+
+def budgeted(request, spent, cap):
+    return request.model_copy(update={"budget": Budget(spent_usd=Decimal(spent), cap_usd=Decimal(cap))})
+
+
+async def test_parlant_budget_denial_returns_stopped(parlant):
+    claude = ScriptedClaude([passed_review()])
+
+    out = await answer(parlant, budgeted(reply_request(), "1.00", "1.00"), claude=claude, review_model="claude-haiku-5-5")
+
+    assert set(out) == RESPONSE_KEYS
+    assert out["reply"] is None
+    assert out["stopped"] == "budget"
+    assert out["check"] is None
+    # The turn never reached the reply model, and the fact check didn't run.
+    assert parlant.react.prompts == []
+    assert claude.calls == []
+    assert TURNS == {}
+    assert BUDGETS == {}
+    assert list((await parlant.host.container[SessionStore].list_sessions()).items) == []
+
+
+async def test_parlant_budget_stop_mid_turn(parlant):
+    parlant.react.calls = [("list_recent_charges", {})]
+    parlant.react.usage = sonnet_usage(1000, 100)
+    claude = ScriptedClaude([passed_review()])
+
+    # The first Sonnet step costs $0.003 and takes the conversation from $0.998 to its $1.00 cap.
+    out = await answer(
+        parlant,
+        budgeted(reply_request(), "0.998", "1.00"),
+        stripe=FixtureStripe(FIXTURE),
+        claude=claude,
+        review_model="claude-haiku-5-5",
+    )
+
+    assert out["reply"] is None
+    assert out["stopped"] == "budget"
+    assert len(parlant.react.prompts) == 1
+    assert claude.calls == []
+    assert [result["name"] for result in out["tool_results"]] == ["list_recent_charges"]
+    assert out["usage"][0]["model"] == "claude-sonnet-5-5"
+    assert out["usage"][0]["cost_usd"] == "0.00300"
+    assert BUDGETS == {}
+
+
+async def test_parlant_no_budget_runs_as_before(parlant):
+    parlant.react.usage = sonnet_usage(1000, 100)
+
+    without = await answer(parlant, reply_request())
+    under = await answer(parlant, budgeted(reply_request(), "0.50", "1.00"))
+
+    for out in (without, under):
+        assert out["reply"] == "FAKE REPLY"
+        assert out["stopped"] is None
+    assert without["cost_usd"] == under["cost_usd"]
+    assert BUDGETS == {}
+
+
+async def test_engine_failure_still_502(parlant):
+    parlant.react.failing = True
+
+    with pytest.raises(HTTPException) as failure:
+        await answer(parlant, budgeted(reply_request(), "0.50", "1.00"))
+
+    assert failure.value.status_code == 502
+    assert BUDGETS == {}

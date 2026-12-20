@@ -6,7 +6,7 @@ from types import SimpleNamespace
 import pytest
 
 from magpie_brain.train import AgentSettings, GuidanceLine, ProcedureModel, ProcedureStep, Train, team_block
-from magpie_brain.engine import EMAIL_STYLE, RULES, split_sources, Customer, GradeRequest, Message, ReplyRequest, cost_of, grade_reply, run_reply
+from magpie_brain.engine import EMAIL_STYLE, RULES, Budget, split_sources, Customer, GradeRequest, Message, ReplyRequest, cost_of, grade_reply, run_reply
 from magpie_brain.apps import Connection, ReadOnlyTools
 from magpie_brain.knowledge import Article, Hit, KnowledgeStore
 from magpie_brain.stripe import FixtureStripe
@@ -547,3 +547,68 @@ async def test_usage_adds_up_to_cost_when_each_call_rounds(knowledge):
     assert [entry["cost_usd"] for entry in out["usage"]] == ["0.00222", "0.00004"]
     assert out["cost_usd"] == "0.00226"
     assert sum(Decimal(entry["cost_usd"]) for entry in out["usage"]) == Decimal(out["cost_usd"])
+
+
+def with_budget(spent, cap, base=None):
+    return (base or request()).model_copy(update={"budget": Budget(spent_usd=Decimal(spent), cap_usd=Decimal(cap))})
+
+
+async def test_budget_already_spent_stops_before_model(knowledge):
+    claude = ScriptedClaude([[block("text", text="Hello.")]])
+    out = await run_reply(with_budget("1.00", "1.00"), knowledge, FixtureStripe(FIXTURE), claude, "claude-sonnet-5-5")
+    assert claude.calls == []
+    assert out["reply"] is None
+    assert out["stopped"] == "budget"
+    assert out["cost_usd"] == "0.00000"
+    assert out["usage"] == []
+
+
+async def test_budget_stop_mid_turn(knowledge):
+    claude = ScriptedClaude([
+        [block("tool_use", id="c1", name="list_recent_charges", input={})],
+        [block("text", text="Here are your charges.\n\nSources: none")],
+    ])
+    # The first Sonnet call costs $0.003 and takes the conversation from $0.998 to its $1.00 cap.
+    out = await run_reply(with_budget("0.998", "1.00"), knowledge, FixtureStripe(FIXTURE), claude, "claude-sonnet-5-5")
+    assert len(claude.calls) == 1
+    assert out["reply"] is None
+    assert out["stopped"] == "budget"
+    assert out["cost_usd"] == "0.00300"
+    assert [result["name"] for result in out["tool_results"]] == ["list_recent_charges"]
+    assert out["check"] is None
+    assert out["sources"] == []
+
+
+async def test_budget_stop_skips_the_review(knowledge):
+    claude = ScriptedClaude([
+        [block("text", text="Here are your charges.\n\nSources: none")],
+        [block("tool_use", id="r1", name="report", input={"unsupported": [], "handoff_note": "", "attack": False})],
+    ])
+    out = await run_reply(
+        with_budget("0.998", "1.00"), knowledge, FixtureStripe(FIXTURE), claude, "claude-sonnet-5-5", review_model="claude-haiku-5-5"
+    )
+    assert len(claude.calls) == 1
+    assert out["reply"] is None
+    assert out["stopped"] == "budget"
+    assert out["cost_usd"] == "0.00300"
+
+
+async def test_no_budget_runs_as_before(knowledge):
+    def turn():
+        return ScriptedClaude([
+            [block("tool_use", id="c1", name="list_recent_charges", input={})],
+            [block("text", text="Here are your charges.\n\nSources: none")],
+        ])
+
+    without = await run_reply(request(), knowledge, FixtureStripe(FIXTURE), turn(), "claude-sonnet-5-5")
+    under = await run_reply(with_budget("0.50", "1.00"), knowledge, FixtureStripe(FIXTURE), turn(), "claude-sonnet-5-5")
+    for out in (without, under):
+        assert out["reply"] == "Here are your charges."
+        assert out["stopped"] is None
+        assert out["cost_usd"] == "0.00600"
+
+
+def test_budget_reads_the_agents_strings():
+    parsed = ReplyRequest.model_validate({**request().model_dump(), "budget": {"spent_usd": "0.41000", "cap_usd": "2.00"}})
+    assert parsed.budget == Budget(spent_usd=Decimal("0.41"), cap_usd=Decimal("2"))
+    assert request().budget is None

@@ -142,6 +142,16 @@ class Message(BaseModel):
     content: str = Field(min_length=1)
 
 
+class Budget(BaseModel):
+    """The conversation's spend before this turn and its cap, both in dollars."""
+
+    spent_usd: Decimal = Field(ge=0)
+    cap_usd: Decimal = Field(gt=0)
+
+    def reached(self, turn_cost: Decimal) -> bool:
+        return self.spent_usd + turn_cost >= self.cap_usd
+
+
 class ReplyRequest(BaseModel):
     team_id: str = Field(min_length=1)
     customer: Customer
@@ -158,6 +168,8 @@ class ReplyRequest(BaseModel):
     preview: bool = False
     # Where the customer is writing, so email answers read like email.
     channel: Literal["chat", "email"] = "chat"
+    # The conversation's cap, when the team set one: the turn stops before a model call once it is reached.
+    budget: Budget | None = None
 
 
 def cost_of(model: str, usage: Any) -> Decimal:
@@ -329,7 +341,11 @@ async def run_reply(
     # Max steps counts model calls: up to max_steps - 1 rounds with tools, and the last call may only answer, so a
     # turn that runs out of steps still ends with a real reply instead of "Let me check that."
     last_step = request.train.agent.max_steps - 1
+    stopped: Literal["budget"] | None = None
     for step in range(request.train.agent.max_steps):
+        if request.budget and request.budget.reached(cost):
+            stopped = "budget"
+            break
         answer_only = {"tool_choice": {"type": "none"}} if step == last_step else {}
         response = await client.messages.create(
             model=model, max_tokens=800, system=system, tools=tools, messages=messages, **answer_only
@@ -349,11 +365,17 @@ async def run_reply(
             results.append({"type": "tool_result", "tool_use_id": call.id, "content": json.dumps(output)})
         messages.append({"role": "user", "content": results})
 
+    # The fact check is a model call too, so a turn that reached the cap gets no review, and no reply goes out
+    # unchecked: the agent hands the conversation to a person instead.
     reply, sources, guidance = split_sources("\n\n".join(reply_parts), hits, request.train.guidance)
+    if not stopped and review_model and (reply or log.handoff) and request.budget and request.budget.reached(cost):
+        stopped = "budget"
+    if stopped:
+        reply, sources, guidance = "", [], []
     check: dict[str, Any] | None = None
     handoff_note: str | None = None
     guard: dict[str, bool] | None = None
-    if review_model and (reply or log.handoff):
+    if not stopped and review_model and (reply or log.handoff):
         check, handoff_note, attack, usage = await review_reply(
             client, review_model, reply=reply or None, hits=hits, tool_outputs=log.outputs, asked=asked, handoff=log.handoff
         )
@@ -385,7 +407,7 @@ async def run_reply(
         "matched": prompt_matched(request.train.guidance, guidance),
         "tool_results": log.results(),
         "usage": by_model.entries(),
-        "stopped": None,
+        "stopped": stopped,
     }
 
 

@@ -9,9 +9,13 @@ import pytest
 
 from magpie_brain.parlant_moderation import HaikuModerator
 from magpie_brain.parlant_host import (
+    BUDGETS,
+    BudgetWatch,
+    ConversationBudget,
     FastPolicy,
     LocalTokenizer,
     ParlantHost,
+    UsageLedger,
     VoyageEmbedder,
     production_models,
 )
@@ -222,5 +226,57 @@ async def test_start_hands_the_usage_reporter_to_the_moderator():
     await host.start()
     try:
         assert moderator.usage_reporter is not None
+    finally:
+        await host.stop()
+
+
+def cost_context(session_id="s1", trace_id="t1"):
+    from parlant.core.cost_control import CostContext
+
+    return CostContext(agent_id="a1", session_id=session_id, customer_id="c1", trace_id=trace_id)
+
+
+def haiku_usage(input_tokens):
+    from parlant.core.nlp.common import UsageInfo
+
+    return UsageInfo(input_tokens=input_tokens, output_tokens=0)
+
+
+async def test_conversation_budget_denies_steps_and_turns_once_the_cap_is_reached():
+    from decimal import Decimal
+
+    from parlant.core.cost_control import WorkKind
+
+    ledger = UsageLedger()
+    budget = ConversationBudget(ledger)
+    BUDGETS["s1"] = BudgetWatch(spent_usd=Decimal("0.99"), cap_usd=Decimal("1.00"))
+    try:
+        with ledger.recording("t1"):
+            assert (await budget.check(cost_context(), WorkKind.TURN)).allowed
+            assert not BUDGETS["s1"].stopped
+            # Haiku input is $0.1 a million: 100,000 tokens is the last cent.
+            ledger("t1", "anthropic:claude-haiku-5-5", haiku_usage(100_000))
+            # Another trace's usage never counts.
+            ledger("t2", "anthropic:claude-haiku-5-5", haiku_usage(10_000_000))
+            for work in (WorkKind.TURN, WorkKind.STEP):
+                verdict = await budget.check(cost_context(), work)
+                assert not verdict.allowed
+                assert verdict.reason == "conversation budget"
+            assert BUDGETS["s1"].stopped
+            # Background work is someone else's call, and a session without a budget runs as before.
+            assert (await budget.check(cost_context(), WorkKind.BACKGROUND)).allowed
+            assert (await budget.check(cost_context(session_id="s2"), WorkKind.STEP)).allowed
+    finally:
+        BUDGETS.clear()
+
+
+async def test_host_adds_the_conversation_budget(monkeypatch):
+    from parlant.core.cost_control import CompositeCostControlPolicy
+
+    host = fake_host(free_port())
+    await host.start()
+    try:
+        policies = host.container[CompositeCostControlPolicy]._policies
+        assert any(isinstance(policy, ConversationBudget) for policy in policies)
     finally:
         await host.stop()

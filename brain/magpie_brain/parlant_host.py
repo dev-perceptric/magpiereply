@@ -6,9 +6,13 @@ stop there. Only its tool server listens, on 127.0.0.1 at the tool port, because
 
 from __future__ import annotations
 
+import logging
 import os
 from contextlib import contextmanager
+from dataclasses import dataclass
+from decimal import Decimal
 from pathlib import Path
+from types import SimpleNamespace
 from typing import Any, Iterator, Mapping
 
 # Parlant fixes its home directory (caches, logs) when parlant.sdk is first imported, and falls back to
@@ -38,10 +42,13 @@ from parlant.core.tracer import CompositeTracer, Tracer  # noqa: E402
 from parlant.core.usage_reporter import UsageReporter  # noqa: E402
 
 from .config import Config  # noqa: E402
+from .engine import COST_STEP, PRICES, Budget, cost_of  # noqa: E402
 from .knowledge import EMBED_BATCH, VOYAGE_MODEL, Embed, voyage_embedder  # noqa: E402
 from .parlant_decide import HaikuDecisionMaker  # noqa: E402
 from .parlant_moderation import HaikuModerator  # noqa: E402
 from .parlant_trace import RuleRecorder  # noqa: E402
+
+logger = logging.getLogger(__name__)
 
 REACT_MODEL = "anthropic:claude-sonnet-5-5"
 SMALL_MODEL = "anthropic:claude-haiku-5-5"
@@ -79,6 +86,46 @@ class SingleUseSessions(CostControlPolicy):
         if work == WorkKind.BACKGROUND:
             return CostVerdict(allowed=False, reason="single-use session")
         return CostVerdict(allowed=True)
+
+
+@dataclass
+class BudgetWatch:
+    """One turn's conversation budget, and whether ConversationBudget stopped the turn."""
+
+    spent_usd: Decimal
+    cap_usd: Decimal
+    stopped: bool = False
+
+    @classmethod
+    def of(cls, budget: Budget) -> BudgetWatch:
+        return cls(spent_usd=budget.spent_usd, cap_usd=budget.cap_usd)
+
+
+# The budget of each running turn, by its Parlant session id (registered and removed like parlant_tools.TURNS).
+BUDGETS: dict[str, BudgetWatch] = {}
+
+
+class ConversationBudget(CostControlPolicy):
+    """Stops a turn once the conversation reaches its cap: what it spent before this turn plus what this turn's trace
+    has cost so far. Parlant asks before the turn (TURN) and before each react step (STEP), so a denial never cuts a
+    reply short; the turn ends with no message and _engine_turn reports it as stopped for budget. Sessions without a
+    registered budget, and BACKGROUND work, are left to the other policies."""
+
+    def __init__(self, ledger: UsageLedger) -> None:
+        self._ledger = ledger
+
+    async def check(self, context: CostContext, work: WorkKind) -> CostVerdict:
+        watch = BUDGETS.get(str(context.session_id))
+        if watch is None or work not in (WorkKind.TURN, WorkKind.STEP):
+            return CostVerdict(allowed=True)
+        live = sum(
+            (parlant_cost(key, info).quantize(COST_STEP) for key, info in self._ledger.so_far(context.trace_id)),
+            Decimal("0"),
+        )
+        if watch.spent_usd + live < watch.cap_usd:
+            return CostVerdict(allowed=True)
+        watch.stopped = True
+        return CostVerdict(allowed=False, reason="conversation budget", scope="session")
 
 
 class NeverCompact(Compacter):
@@ -141,6 +188,10 @@ class UsageLedger:
         if entries is not None:
             entries.append((key, usage))
 
+    def so_far(self, trace_id: str) -> list[tuple[str, UsageInfo]]:
+        """The entries recorded so far under trace_id; none when no recording is open for it."""
+        return list(self._open.get(trace_id, ()))
+
     @contextmanager
     def recording(self, trace_id: str) -> Iterator[list[tuple[str, UsageInfo]]]:
         """The ("provider:model", usage) entries Parlant reports under trace_id until the block ends."""
@@ -150,6 +201,44 @@ class UsageLedger:
             yield entries
         finally:
             del self._open[trace_id]
+
+
+_warned_models: set[str] = set()
+
+
+def anthropic_usage(info: UsageInfo) -> SimpleNamespace:
+    """Parlant's usage in the Anthropic shape cost_of reads. Parlant counts cached reads inside input_tokens and keeps
+    cache writes in extra meters; Anthropic reports the uncached input alone."""
+    extra = info.extra or {}
+    return SimpleNamespace(
+        input_tokens=info.input_tokens - info.cached_input_tokens,
+        output_tokens=info.output_tokens,
+        cache_read_input_tokens=info.cached_input_tokens,
+        cache_creation_input_tokens=int(extra.get("cache_write_5m_input_tokens", 0)),
+        cache_write_1h_input_tokens=int(extra.get("cache_write_1h_input_tokens", 0)),
+    )
+
+
+def price_name(key: str) -> str | None:
+    """The PRICES name for a "provider:model" usage key. Anthropic may answer with a dated model id
+    (claude-sonnet-5-5-20261001), which is priced as its model."""
+    model = key.split(":", 1)[-1]
+    if model in PRICES:
+        return model
+    return next((name for name in PRICES if model.startswith(f"{name}-")), None)
+
+
+def parlant_cost(key: str, info: UsageInfo) -> Decimal:
+    model = price_name(key)
+    if model is None:
+        if key not in _warned_models:
+            _warned_models.add(key)
+            logger.warning("No price for %s; its usage counts as $0", key)
+        return Decimal("0")
+    usage = anthropic_usage(info)
+    # cost_of prices cache writes at the 5-minute rate (1.25x input); 1-hour writes cost twice the input price.
+    one_hour_writes = Decimal(usage.cache_write_1h_input_tokens) * PRICES[model]["input"] * 2 / Decimal(1_000_000)
+    return cost_of(model, usage) + one_hour_writes
 
 
 def returning(model: Any) -> ModelProvider:
@@ -198,9 +287,10 @@ def _moderation_routes(moderator: p.ModerationService | None) -> dict:
     return {"moderation.agent": agent, "moderation.customer": p.ModelConfig("null")}
 
 
-async def _configure_container(container: Container, rules: RuleRecorder) -> Container:
+async def _configure_container(container: Container, rules: RuleRecorder, usage: UsageLedger) -> Container:
     container[CompassOptimizationPolicy] = FastPolicy()
     container[CompositeCostControlPolicy].add(SingleUseSessions())
+    container[CompositeCostControlPolicy].add(ConversationBudget(usage))
     container[Compacter] = Singleton(NeverCompact)
     # The engine's parts resolve the tracer after this hook, so they all report rule events to the recorder too.
     tracer = container[Tracer]
@@ -223,7 +313,7 @@ class ParlantHost:
         self.rules = RuleRecorder()
 
         async def configure_container(container: Container) -> Container:
-            return await _configure_container(container, self.rules)
+            return await _configure_container(container, self.rules, self.usage)
 
         self._server = p.Server(
             models=models,

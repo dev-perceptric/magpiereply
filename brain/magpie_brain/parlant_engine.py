@@ -13,8 +13,7 @@ import logging
 import time
 from contextlib import asynccontextmanager
 from decimal import Decimal
-from types import SimpleNamespace
-from typing import Any, AsyncIterator
+from typing import Any, AsyncIterator, Literal
 
 import anthropic
 import parlant.sdk as p
@@ -31,10 +30,13 @@ from parlant.core.sessions import Event, EventKind, EventSource, Session, Sessio
 from parlant.core.tracer import Tracer
 
 from .config import Config
-from .engine import PRICES, Message, ModelUsage, ReplyRequest, cost_of, mask_history, review_reply, split_sources
+from .engine import Message, ModelUsage, ReplyRequest, cost_of, mask_history, review_reply, split_sources
 from .knowledge import KnowledgeStore
 from .parlant_agents import TeamAgents
-from .parlant_host import ParlantHost, production_host
+from .parlant_host import BUDGETS, BudgetWatch, ParlantHost, production_host
+from .parlant_host import anthropic_usage as _anthropic_usage
+from .parlant_host import parlant_cost as _parlant_cost
+from .parlant_host import price_name as _price_name
 from .parlant_knowledge import attach_retriever
 from .parlant_tools import TURNS, TurnContext, attach_tools
 from .parlant_trace import matched_rules
@@ -48,8 +50,6 @@ HISTORY_TRACE = "history"
 # The model knows the customer only through the facts the retriever hands it, as in run_reply.
 CUSTOMER_NAME = "Customer"
 AGENT_NAME = "Agent"
-
-_warned_models: set[str] = set()
 
 
 class EngineTurnFailed(Exception):
@@ -102,7 +102,7 @@ async def run_parlant_reply(
     request, masked = await mask_history(request, mask)
     turn = TurnContext.for_request(request, stripe, knowledge=knowledge)
     try:
-        replies, usage, labels, matched = await _engine_turn(request, host, agents, turn)
+        replies, usage, labels, matched, stopped = await _engine_turn(request, host, agents, turn)
     except Exception as error:
         logger.exception("Parlant turn failed for team %s", request.team_id)
         raise HTTPException(status_code=502, detail="brain_engine_failed") from error
@@ -115,10 +115,15 @@ async def run_parlant_reply(
         cost += by_model.add(_price_name(key) or key.split(":", 1)[-1], _anthropic_usage(info), _parlant_cost(key, info))
 
     reply, sources, guidance = split_sources("\n\n".join(replies), turn.hits, request.train.guidance)
+    # As in run_reply, the fact check is a model call too: a turn that reached the cap is stopped before it.
+    if not stopped and review_model and (reply or turn.handoff) and request.budget and request.budget.reached(cost):
+        stopped = "budget"
+    if stopped:
+        reply, sources, guidance = "", [], []
     check: dict[str, Any] | None = None
     handoff_note: str | None = None
     guard: dict[str, bool] | None = None
-    if review_model and (reply or turn.handoff):
+    if not stopped and review_model and (reply or turn.handoff):
         asked = [message.content for message in request.history if message.role == "customer"]
         check, handoff_note, attack, review_usage = await review_reply(
             claude,
@@ -155,7 +160,7 @@ async def run_parlant_reply(
         "matched": matched,
         "tool_results": turn.results(),
         "usage": by_model.entries(),
-        "stopped": None,
+        "stopped": stopped,
     }
 
 
@@ -168,10 +173,11 @@ def _admitted_rule_ids(session_metadata) -> set[str]:
 
 async def _engine_turn(
     request: ReplyRequest, host: ParlantHost, agents: TeamAgents, turn: TurnContext
-) -> tuple[list[str], list[tuple[str, UsageInfo]], set[str], list[dict]]:
+) -> tuple[list[str], list[tuple[str, UsageInfo]], set[str], list[dict], Literal["budget"] | None]:
     """Runs one Compass turn for the request in a new session. Returns the reply messages, the usage Parlant
-    reported for the turn, as ("provider:model", usage) pairs, the labels the session ended with, and the team's
-    rules the turn matched (see matched_rules)."""
+    reported for the turn, as ("provider:model", usage) pairs, the labels the session ended with, the team's
+    rules the turn matched (see matched_rules), and "budget" when ConversationBudget stopped the turn (then
+    without a reply)."""
     handle = await agents.agent_for(request.team_id, request.train, request.channel)
     container = host.container
     store = container[SessionStore]
@@ -181,6 +187,9 @@ async def _engine_turn(
     # next turns, and this session has only one.
     session = await store.create_session(customer_id=customer_id, agent_id=handle.agent_id)
     TURNS[session.id] = turn
+    watch = BudgetWatch.of(request.budget) if request.budget else None
+    if watch is not None:
+        BUDGETS[session.id] = watch
     try:
         await _write_history(store, session, request.history)
         # Parlant's SDK objects (p.Session.current and the like) find the server through this; it isn't set in
@@ -212,12 +221,17 @@ async def _engine_turn(
             labels, admitted = set(), set()
     finally:
         TURNS.pop(session.id, None)
+        BUDGETS.pop(session.id, None)
         await store.delete_session(session.id)
 
     replies = [str(event.data["message"]) for event in events if _is_reply(event)]
     matched = matched_rules(rule_events, agents.rule_refs(handle.agent_id), admitted=admitted)
+    if watch is not None and watch.stopped and failure is None:
+        # Denied at the TURN gate (a `ready` status carrying cost_control) or at a STEP gate (the loop ends without
+        # a message). Either way the customer gets a person, never a half-made reply.
+        return [], usage, labels, matched, "budget"
     if finished:
-        return replies, usage, labels, matched
+        return replies, usage, labels, matched, None
     errors = [event.data for event in events if event.kind == EventKind.STATUS and event.data.get("status") == "error"]
     if not replies:
         if failure is not None:
@@ -230,7 +244,7 @@ async def _engine_turn(
         failure or errors,
         exc_info=failure,
     )
-    return replies, usage, labels, matched
+    return replies, usage, labels, matched, None
 
 
 def _is_reply(event: Event) -> bool:
@@ -272,41 +286,6 @@ async def _write_history(store: SessionStore, session: Session, history: list[Me
             trace_id=HISTORY_TRACE,
             data={"message": message.content, "participant": participant},
         )
-
-
-def _anthropic_usage(info: UsageInfo) -> SimpleNamespace:
-    """Parlant's usage in the Anthropic shape cost_of reads. Parlant counts cached reads inside input_tokens and keeps
-    cache writes in extra meters; Anthropic reports the uncached input alone."""
-    extra = info.extra or {}
-    return SimpleNamespace(
-        input_tokens=info.input_tokens - info.cached_input_tokens,
-        output_tokens=info.output_tokens,
-        cache_read_input_tokens=info.cached_input_tokens,
-        cache_creation_input_tokens=int(extra.get("cache_write_5m_input_tokens", 0)),
-        cache_write_1h_input_tokens=int(extra.get("cache_write_1h_input_tokens", 0)),
-    )
-
-
-def _price_name(key: str) -> str | None:
-    """The PRICES name for a "provider:model" usage key. Anthropic may answer with a dated model id
-    (claude-sonnet-5-5-20261001), which is priced as its model."""
-    model = key.split(":", 1)[-1]
-    if model in PRICES:
-        return model
-    return next((name for name in PRICES if model.startswith(f"{name}-")), None)
-
-
-def _parlant_cost(key: str, info: UsageInfo) -> Decimal:
-    model = _price_name(key)
-    if model is None:
-        if key not in _warned_models:
-            _warned_models.add(key)
-            logger.warning("No price for %s; its usage counts as $0", key)
-        return Decimal("0")
-    usage = _anthropic_usage(info)
-    # cost_of prices cache writes at the 5-minute rate (1.25x input); 1-hour writes cost twice the input price.
-    one_hour_writes = Decimal(usage.cache_write_1h_input_tokens) * PRICES[model]["input"] * 2 / Decimal(1_000_000)
-    return cost_of(model, usage) + one_hour_writes
 
 
 def _add_tokens(tokens: dict[str, int], usage: Any) -> None:
