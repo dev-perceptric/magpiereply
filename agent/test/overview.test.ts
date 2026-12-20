@@ -13,6 +13,8 @@ type Overview = {
   previous_30_days: { conversations: number; solved_by_magpie: number };
   weeks: Array<{ start: string; conversations: number; solved_by_magpie: number }>;
   needs: Array<{ kind: string; title: string; detail: string; link: string }>;
+  top_labels: Array<{ label: string; conversations: number }>;
+  month: { cost_usd: string; cap_usd: string };
 };
 
 const overview = async () =>
@@ -87,5 +89,33 @@ describe('the overview', () => {
     expect(body.weeks[WEEKS - 1]!.solved_by_magpie).toBe(1);
     expect(body.last_30_days).toEqual({ conversations: 1, solved_by_magpie: 1, handed_off: 0 });
     expect(body.previous_30_days).toEqual({ conversations: 1, solved_by_magpie: 0 });
+  });
+
+  it('overview counts top labels once per conversation over 30 days, five at most', async () => {
+    const turn = (conversation: number, labels: string[], age = '1 day') =>
+      db.query(
+        `insert into agent.turns (team_id, conversation_id, channel, engine, mode, outcome, labels, created_at)
+         values (1, $1, 'chat', 'magpie', 'auto', 'replied', $2, now() - $3::interval)`,
+        [conversation, labels, age],
+      );
+    await turn(1, ['refund', 'vip']);
+    await turn(1, ['refund']);
+    await turn(2, ['refund']);
+    await turn(3, ['shipping']);
+    await turn(4, ['old'], '40 days');
+    for (const name of ['a', 'b', 'c', 'd']) await turn(9, [name]);
+    await internalApp(db).request('/internal/accounts/5/connect', internalCall('POST', { name: 'Other', bot_id: 8, bot_token: 't', bot_secret: 's' }));
+    await db.query("insert into agent.turns (team_id, conversation_id, channel, engine, mode, outcome, labels) values (2, 1, 'chat', 'magpie', 'auto', 'replied', '{refund,refund2}')");
+    const body = await overview();
+    expect(body.top_labels[0]).toEqual({ label: 'refund', conversations: 2 });
+    expect(body.top_labels).toHaveLength(5);
+    expect(body.top_labels.map(row => row.label)).not.toContain('old');
+  });
+
+  it('overview month total matches monthSpend and shows the cap', async () => {
+    await db.query("insert into agent.runs (team_id, conversation_id, status, cost_usd) values (1, 5, 'done', 1.5)");
+    await db.query("update agent.teams set monthly_cap_usd = 25 where id = 1");
+    const body = await overview();
+    expect(body.month).toEqual({ cost_usd: '1.50000', cap_usd: '25.00' });
   });
 });

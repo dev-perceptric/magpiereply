@@ -13,6 +13,8 @@ const overview = (overrides = {}) => ({
   previous_30_days: { conversations: 1000, solved_by_magpie: 610 },
   weeks: [],
   needs: [],
+  top_labels: [],
+  month: { cost_usd: '12.34500', cap_usd: '50.00' },
   ...overrides,
 });
 
@@ -110,5 +112,42 @@ describe('Overview page', () => {
         item.text().includes('The last replay test passed 7 of 10')
       );
     expect(link.props('to').name).toBe('ai_agent_tests');
+  });
+
+  it('shows the month spend line with a link to Spend', async () => {
+    const wrapper = await mountPage(overview());
+    expect(wrapper.text()).toContain(
+      'This month Magpie has used $12.35 of your $50.00 limit.'
+    );
+    const names = wrapper
+      .findAllComponents(RouterLinkStub)
+      .map(link => link.props('to').name);
+    expect(names).toContain('ai_agent_spend');
+  });
+
+  it('lists top labels that open Sessions filtered for 30 days', async () => {
+    const wrapper = await mountPage(
+      overview({
+        top_labels: [
+          { label: 'refund', conversations: 12 },
+          { label: 'shipping', conversations: 1 },
+        ],
+      })
+    );
+    expect(wrapper.text()).toContain('Top labels, last 30 days');
+    expect(wrapper.text()).toContain('12 chats');
+    expect(wrapper.text()).toContain('1 chat');
+    const link = wrapper
+      .findAllComponents(RouterLinkStub)
+      .find(item => item.text().includes('refund'));
+    expect(link.props('to')).toEqual({
+      name: 'ai_agent_sessions',
+      query: { label: 'refund', days: '30' },
+    });
+  });
+
+  it('hides the labels card when there are none', async () => {
+    const wrapper = await mountPage(overview());
+    expect(wrapper.text()).not.toContain('Top labels');
   });
 });

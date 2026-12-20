@@ -3,11 +3,15 @@ import type { Db } from './db.js';
 import { isImportKind } from './sources.js';
 import { unpublishedSections } from './train/sections.js';
 import { listEvalRuns } from './jobs/replay.js';
-import { AUTO_MIN_PASS_RATE } from './trust.js';
+import { findTeam } from './repo.js';
+import { AUTO_MIN_PASS_RATE, monthSpend } from './trust.js';
 
 // The AI Agent tab's first screen: how Magpie did, week by week, and what needs a person's attention.
 
 const WEEKS = 8;
+const TOP_LABELS = 5;
+const COST_DECIMALS = 5;
+const CAP_DECIMALS = 2;
 
 type Need = {
   kind: 'source_failed' | 'app_failed' | 'test_failing' | 'unpublished';
@@ -44,6 +48,28 @@ async function weekly(db: Db, teamId: number) {
     [teamId],
   );
   return result.rows;
+}
+
+// The labels Magpie applied most in the last 30 days, counted once per conversation.
+// One team-scoped read on turns_team_created_idx (team_id, created_at), cut to 5 rows.
+async function topLabels(db: Db, teamId: number) {
+  const result = await db.query<{ label: string; conversations: number }>(
+    `select label, count(distinct t.conversation_id)::int as conversations
+     from agent.turns t cross join lateral unnest(t.labels) as label
+     where t.team_id = $1 and t.created_at > now() - interval '30 days'
+     group by label order by conversations desc, label limit ${TOP_LABELS}`,
+    [teamId],
+  );
+  return result.rows;
+}
+
+// The same month total and cap the Spend page's month bar shows.
+async function month(db: Db, teamId: number) {
+  const team = await findTeam(db, teamId);
+  return {
+    cost_usd: (await monthSpend(db, teamId)).toFixed(COST_DECIMALS),
+    cap_usd: (team?.monthlyCapUsd ?? 0).toFixed(CAP_DECIMALS),
+  };
 }
 
 async function needs(db: Db, teamId: number): Promise<Need[]> {
@@ -89,5 +115,7 @@ export async function overviewFor(db: Db, teamId: number) {
     previous_30_days: { conversations: previous.conversations, solved_by_magpie: previous.solved_by_magpie },
     weeks: await weekly(db, teamId),
     needs: await needs(db, teamId),
+    top_labels: await topLabels(db, teamId),
+    month: await month(db, teamId),
   };
 }

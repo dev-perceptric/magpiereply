@@ -192,6 +192,14 @@
       "EMPTY": "No chats yet. Turn Magpie on for a channel to get started.",
       "EMPTY_ON": "No chats yet. Magpie is on, so they'll show up here.",
       "EMPTY_ACTION": "Choose channels",
+      "SPEND": {
+        "LINE": "This month Magpie has used {cost} of your {cap} limit.",
+        "LINK": "See spend"
+      },
+      "TOP_LABELS": {
+        "TITLE": "Top labels, last 30 days",
+        "CHATS": "{count} chat | {count} chats"
+      },
       "NEEDS": {
         "TITLE": "Needs you"
       }

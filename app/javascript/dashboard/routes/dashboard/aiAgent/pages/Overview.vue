@@ -16,6 +16,14 @@ const anyChannelOn = computed(() =>
   (agent.value?.inboxes || []).some(inbox => inbox.mode !== 'off')
 );
 
+const money = value =>
+  new Intl.NumberFormat(locale.value, {
+    style: 'currency',
+    currency: 'USD',
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  }).format(Number(value) || 0);
+
 const percent = (solved, total) => Math.round((solved / total) * 100);
 const formatNumber = value => new Intl.NumberFormat(locale.value).format(value);
 
@@ -35,6 +43,16 @@ const summary = computed(() => {
   if (change > 0) key = 'UP';
   if (change < 0) key = 'DOWN';
   return `${solved} ${t(`AI_AGENT.OVERVIEW.SUMMARY.${key}`, { share, points: Math.abs(change) }, Math.abs(change))}`;
+});
+
+const topLabels = computed(() => overview.value.top_labels || []);
+const spendLine = computed(() => {
+  const { month } = overview.value;
+  if (!month) return '';
+  return t('AI_AGENT.OVERVIEW.SPEND.LINE', {
+    cost: money(month.cost_usd),
+    cap: money(month.cap_usd),
+  });
 });
 
 onMounted(async () => {
@@ -85,6 +103,51 @@ onMounted(async () => {
             {{ t('AI_AGENT.OVERVIEW.EMPTY_ACTION') }}
           </router-link>
         </template>
+      </section>
+      <section v-if="spendLine" class="flex items-center gap-2">
+        <span
+          class="i-lucide-wallet size-4 text-n-slate-11"
+          aria-hidden="true"
+        />
+        <p class="text-body-main text-n-slate-12">{{ spendLine }}</p>
+        <router-link
+          :to="{ name: 'ai_agent_spend' }"
+          class="text-body-main text-n-blue-11 hover:underline"
+        >
+          {{ t('AI_AGENT.OVERVIEW.SPEND.LINK') }}
+        </router-link>
+      </section>
+      <section v-if="topLabels.length" class="flex flex-col gap-3">
+        <h2 class="text-heading-3 text-n-slate-12">
+          {{ t('AI_AGENT.OVERVIEW.TOP_LABELS.TITLE') }}
+        </h2>
+        <ul class="flex flex-col gap-2">
+          <li
+            v-for="item in topLabels"
+            :key="item.label"
+            class="flex items-center justify-between gap-4"
+          >
+            <router-link
+              :to="{
+                name: 'ai_agent_sessions',
+                query: { label: item.label, days: '30' },
+              }"
+              class="flex items-center gap-2 text-body-main text-n-blue-11 hover:underline"
+            >
+              <span class="i-lucide-tag size-4" aria-hidden="true" />
+              {{ item.label }}
+            </router-link>
+            <span class="text-body-main text-n-slate-11">
+              {{
+                t(
+                  'AI_AGENT.OVERVIEW.TOP_LABELS.CHATS',
+                  { count: formatNumber(item.conversations) },
+                  item.conversations
+                )
+              }}
+            </span>
+          </li>
+        </ul>
       </section>
       <NeedsYouList :needs="overview.needs" />
     </template>
