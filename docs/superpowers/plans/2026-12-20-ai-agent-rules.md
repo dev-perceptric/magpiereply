@@ -27,7 +27,7 @@
   - `saved_replies`: `{ items: { id, text (1..1000), observation_ids: string[] (max 5), enabled }[] }`, max 50 items, default `{ items: [] }`.
   - `glossary`: `{ items: { id, term (1..60), meaning (1..300), synonyms: string[] (max 10, each 1..60), enabled }[] }`, max 100 items, default `{ items: [] }`.
 - Ids everywhere use the existing `ID` pattern `^[A-Za-z0-9_-]{1,40}$`.
-- A saved reply may not contain `{{` or `{%`, because Parlant treats templates as Jinja.
+- A saved reply may not contain `{{`, `{%` or `{#`, because Parlant treats templates as Jinja.
 - References that cross sections (`observation_ids`, `saved_reply_ids`) are not checked by zod. The brain drops any id that is unknown or points at a disabled item.
 - Links within guidance are checked by zod:
   - A link's target must be another item on the page.
