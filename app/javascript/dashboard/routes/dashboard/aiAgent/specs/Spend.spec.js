@@ -120,7 +120,7 @@ describe('Spend', () => {
     await flushPromises();
     expect(aiAgentAPI.spend).toHaveBeenLastCalledWith(90, expect.any(Object));
     expect(wrapper.findAll('[data-test="day-bar"]')).toHaveLength(90);
-    expect(wrapper.text()).toContain('Last 90 days');
+    expect(wrapper.find('h2').text()).toBe('Last 90 days');
   });
 
   it('links the ten costliest conversations to the turn view', async () => {
@@ -172,6 +172,98 @@ describe('Spend', () => {
     expect(wrapper.find('[data-test="conversation-cap"]').text()).toContain(
       'from $0.01 to $1,000'
     );
+  });
+
+  it.each(['5$', 'abc', '1.234'])(
+    'shows an error and sends nothing for a conversation limit of %s',
+    async value => {
+      const wrapper = await mountPage();
+      await capInputs(wrapper).conversation.setValue(value);
+      await wrapper.find('[data-test="save-caps"]').trigger('click');
+      await flushPromises();
+      expect(aiAgentAPI.setCaps).not.toHaveBeenCalled();
+      expect(wrapper.find('[data-test="conversation-cap"]').text()).toContain(
+        'up to 2 decimals'
+      );
+    }
+  );
+
+  it('rejects a monthly limit with more than 2 decimals', async () => {
+    const wrapper = await mountPage();
+    await capInputs(wrapper).monthly.setValue('10.555');
+    await wrapper.find('[data-test="save-caps"]').trigger('click');
+    await flushPromises();
+    expect(aiAgentAPI.setCaps).not.toHaveBeenCalled();
+    expect(wrapper.find('[data-test="monthly-cap"]').text()).toContain(
+      'up to 2 decimals'
+    );
+  });
+
+  it('accepts a monthly limit of 0 and sends it as 0', async () => {
+    aiAgentAPI.setCaps.mockResolvedValue({ data: {} });
+    const wrapper = await mountPage();
+    await capInputs(wrapper).monthly.setValue('0');
+    await wrapper.find('[data-test="save-caps"]').trigger('click');
+    await flushPromises();
+    expect(aiAgentAPI.setCaps).toHaveBeenCalledWith({
+      monthlyCapUsd: 0,
+      conversationCapUsd: 2,
+    });
+  });
+
+  it('shows the save error when saving the limits fails', async () => {
+    aiAgentAPI.setCaps.mockRejectedValue(new Error('boom'));
+    const wrapper = await mountPage();
+    await wrapper.find('[data-test="save-caps"]').trigger('click');
+    await flushPromises();
+    expect(wrapper.find('form [role="alert"]').text()).toContain(
+      "Couldn't save your limits"
+    );
+  });
+
+  it('draws an all-zero range without error', async () => {
+    const zeroDays = dayList(7).map(day => ({ ...day, cost_usd: '0.00000' }));
+    const wrapper = await mountPage(spendData(7, { days: zeroDays }));
+    expect(wrapper.findAll('[data-test="day-bar"]')).toHaveLength(7);
+    expect(wrapper.find('svg[role="img"]').attributes('aria-label')).toContain(
+      '$0.00'
+    );
+    wrapper
+      .findAll('[data-test="day-bar"] rect')
+      .forEach(rect => expect(rect.attributes('height')).toBe('0'));
+  });
+
+  it('keeps the month bar and unsaved limit edits while the range reloads', async () => {
+    const wrapper = await mountPage();
+    await capInputs(wrapper).monthly.setValue('75');
+    let finish;
+    aiAgentAPI.spend.mockReturnValue(
+      new Promise(resolve => {
+        finish = resolve;
+      })
+    );
+    await wrapper.find('[data-test="spend-range"] select').setValue('90');
+    await flushPromises();
+    expect(wrapper.find('[data-test="range-loading"]').exists()).toBe(true);
+    expect(wrapper.text()).toContain('This month: $12.50 of $50.00');
+    expect(capInputs(wrapper).monthly.element.value).toBe('75');
+    finish({ data: spendData(90) });
+    await flushPromises();
+    expect(wrapper.findAll('[data-test="day-bar"]')).toHaveLength(90);
+    expect(capInputs(wrapper).monthly.element.value).toBe('75');
+  });
+
+  it('goes back to the previous range when a range fetch fails', async () => {
+    const wrapper = await mountPage();
+    aiAgentAPI.spend.mockRejectedValue(new Error('boom'));
+    await wrapper.find('[data-test="spend-range"] select').setValue('90');
+    await flushPromises();
+    expect(wrapper.find('[data-test="spend-range"] select').element.value).toBe(
+      '30'
+    );
+    expect(wrapper.find('h2').text()).toBe('Last 30 days');
+    expect(wrapper.findAll('[data-test="day-bar"]')).toHaveLength(7);
+    expect(wrapper.text()).toContain("Couldn't load spend");
   });
 
   it('shows a message when spend cannot load', async () => {

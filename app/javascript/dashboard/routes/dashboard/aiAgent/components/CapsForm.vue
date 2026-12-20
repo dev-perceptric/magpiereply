@@ -25,40 +25,52 @@ const conversationError = ref('');
 const saveError = ref('');
 const saving = ref(false);
 
+// Separate sources, so a reload that brings back the same limits leaves
+// unsaved edits alone.
 watch(
-  () => [props.monthlyCapUsd, props.conversationCapUsd],
+  [() => props.monthlyCapUsd, () => props.conversationCapUsd],
   ([monthlyCap, conversationCap]) => {
     monthly.value = monthlyCap;
     conversation.value = conversationCap ?? '';
   }
 );
 
-const isBlank = value => value === '' || value === null;
+// Dollars with at most 2 decimals: "25", "25.5", "25.50" or ".50".
+const DOLLARS = /^(\d+(\.\d{0,2})?|\.\d{1,2})$/;
 
-// A number inside the range, or null when the value is missing or outside it.
-const amountWithin = (value, { min, max }) => {
-  if (isBlank(value)) return null;
-  const amount = Number(value);
-  return Number.isFinite(amount) && amount >= min && amount <= max
-    ? amount
-    : null;
+// Checks one field. Returns the amount as a number, or the error to show.
+const checkAmount = (value, { min, max }, rangeError) => {
+  const text = String(value ?? '').trim();
+  if (!DOLLARS.test(text)) {
+    return { error: t('AI_AGENT.SPEND.CAPS.FORMAT_ERROR') };
+  }
+  const amount = Number(text);
+  if (amount < min || amount > max) return { error: t(rangeError) };
+  return { amount };
 };
+
+const isBlank = value => String(value ?? '').trim() === '';
 
 const save = async () => {
   saveError.value = '';
-  const monthlyCap = amountWithin(monthly.value, MONTHLY_RANGE);
-  const conversationBlank = isBlank(conversation.value);
-  const conversationCap = conversationBlank
-    ? null
-    : amountWithin(conversation.value, CONVERSATION_RANGE);
-  monthlyError.value =
-    monthlyCap === null ? t('AI_AGENT.SPEND.CAPS.MONTHLY_ERROR') : '';
-  conversationError.value =
-    !conversationBlank && conversationCap === null
-      ? t('AI_AGENT.SPEND.CAPS.CONVERSATION_ERROR')
-      : '';
+  const monthlyCheck = checkAmount(
+    monthly.value,
+    MONTHLY_RANGE,
+    'AI_AGENT.SPEND.CAPS.MONTHLY_ERROR'
+  );
+  const conversationCheck = isBlank(conversation.value)
+    ? { amount: null }
+    : checkAmount(
+        conversation.value,
+        CONVERSATION_RANGE,
+        'AI_AGENT.SPEND.CAPS.CONVERSATION_ERROR'
+      );
+  monthlyError.value = monthlyCheck.error || '';
+  conversationError.value = conversationCheck.error || '';
   if (monthlyError.value || conversationError.value) return;
 
+  const monthlyCap = monthlyCheck.amount;
+  const conversationCap = conversationCheck.amount;
   saving.value = true;
   try {
     await aiAgentAPI.setCaps({
@@ -88,9 +100,8 @@ const save = async () => {
       <div data-test="monthly-cap">
         <Input
           v-model="monthly"
-          type="number"
-          min="0"
-          max="100000"
+          type="text"
+          inputmode="decimal"
           :label="t('AI_AGENT.SPEND.CAPS.MONTHLY')"
           :message="monthlyError || t('AI_AGENT.SPEND.CAPS.MONTHLY_HINT')"
           :message-type="monthlyError ? 'error' : 'info'"
@@ -99,9 +110,8 @@ const save = async () => {
       <div data-test="conversation-cap">
         <Input
           v-model="conversation"
-          type="number"
-          min="0.01"
-          max="1000"
+          type="text"
+          inputmode="decimal"
           :label="t('AI_AGENT.SPEND.CAPS.CONVERSATION')"
           :placeholder="t('AI_AGENT.SPEND.CAPS.CONVERSATION_PLACEHOLDER')"
           :message="

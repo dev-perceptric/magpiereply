@@ -1224,6 +1224,7 @@
         "CONVERSATION": "Limit per conversation",
         "CONVERSATION_PLACEHOLDER": "No limit",
         "CONVERSATION_HINT": "When a conversation reaches this, Magpie hands it to your team.",
+        "FORMAT_ERROR": "Enter a dollar amount with up to 2 decimals, like 25 or 25.50.",
         "CONVERSATION_ERROR": "Enter an amount from $0.01 to $1,000, or leave it empty for no limit.",
         "SAVE": "Save limits",
         "SAVED": "Limits saved.",

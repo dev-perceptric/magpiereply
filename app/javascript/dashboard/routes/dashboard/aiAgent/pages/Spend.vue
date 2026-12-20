@@ -19,9 +19,12 @@ const DAY_CHOICES = ['7', '30', '90'];
 const { t, locale } = useI18n();
 const { run } = useAbortableRequest();
 
+// `days` follows the range switch; `loadedDays` is the range the shown data covers.
 const days = ref(DEFAULT_DAYS);
+const loadedDays = ref(DEFAULT_DAYS);
 const spend = ref(null);
 const loading = ref(true);
+const rangeLoading = ref(false);
 const error = ref('');
 
 const money = value =>
@@ -32,9 +35,11 @@ const money = value =>
     maximumFractionDigits: 4,
   }).format(Number(value) || 0);
 
-const load = async ({ quiet = false } = {}) => {
+// Only the first load hides the page. Later loads keep the month bar and the
+// limits form in place, so unsaved limit edits stay.
+const load = async () => {
   error.value = '';
-  loading.value = !quiet;
+  rangeLoading.value = Boolean(spend.value);
   try {
     const response = await run(
       signal => aiAgentAPI.spend(Number(days.value), { signal }),
@@ -42,10 +47,13 @@ const load = async ({ quiet = false } = {}) => {
     );
     if (!response) return;
     spend.value = response.data;
+    loadedDays.value = days.value;
   } catch {
     error.value = t('AI_AGENT.SPEND.ERROR');
+    days.value = loadedDays.value;
   }
   loading.value = false;
+  rangeLoading.value = false;
 };
 
 const changeDays = value => {
@@ -133,10 +141,15 @@ onMounted(load);
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div class="flex flex-col gap-1">
             <h2 class="mb-0 text-heading-3 text-n-slate-12">
-              {{ t('AI_AGENT.SPEND.RANGE.TITLE', { days }) }}
+              {{ t('AI_AGENT.SPEND.RANGE.TITLE', { days: loadedDays }) }}
             </h2>
             <span class="text-body-main text-n-slate-11">
-              {{ t('AI_AGENT.SPEND.RANGE_TOTAL', { total: rangeTotal, days }) }}
+              {{
+                t('AI_AGENT.SPEND.RANGE_TOTAL', {
+                  total: rangeTotal,
+                  days: loadedDays,
+                })
+              }}
             </span>
           </div>
           <Select
@@ -147,122 +160,131 @@ onMounted(load);
             @update:model-value="changeDays"
           />
         </div>
-        <DailySpendChart
-          :days="spend.days"
-          :total="rangeTotal"
-          :format-money="money"
-        />
-        <div class="grid gap-6 sm:grid-cols-2">
-          <div class="flex flex-col gap-2" data-test="channels">
+        <div
+          v-if="rangeLoading"
+          class="flex justify-center py-20"
+          data-test="range-loading"
+        >
+          <Spinner />
+        </div>
+        <template v-else>
+          <DailySpendChart
+            :days="spend.days"
+            :total="rangeTotal"
+            :format-money="money"
+          />
+          <div class="grid gap-6 sm:grid-cols-2">
+            <div class="flex flex-col gap-2" data-test="channels">
+              <h3 class="mb-0 text-body-main font-medium text-n-slate-12">
+                {{ t('AI_AGENT.SPEND.CHANNELS.TITLE') }}
+              </h3>
+              <p
+                v-if="!spend.channels.length"
+                class="mb-0 text-body-main text-n-slate-11"
+              >
+                {{ t('AI_AGENT.SPEND.CHANNELS.EMPTY') }}
+              </p>
+              <dl v-else class="mb-0">
+                <div
+                  v-for="row in spend.channels"
+                  :key="row.channel"
+                  class="flex items-baseline justify-between gap-3 py-2 border-b border-n-weak"
+                >
+                  <dt class="text-body-main text-n-slate-11">
+                    {{ t(`AI_AGENT.SPEND.CHANNELS.${row.channel}`) }}
+                  </dt>
+                  <dd
+                    class="mb-0 text-body-main font-medium text-n-slate-12 tabular-nums"
+                  >
+                    {{ money(row.cost_usd) }}
+                  </dd>
+                </div>
+              </dl>
+            </div>
+            <div class="flex flex-col gap-2" data-test="range-other">
+              <h3 class="mb-0 text-body-main font-medium text-n-slate-12">
+                {{ t('AI_AGENT.SPEND.RANGE_OTHER.TITLE') }}
+              </h3>
+              <dl class="mb-0">
+                <div
+                  class="flex items-baseline justify-between gap-3 py-2 border-b border-n-weak"
+                >
+                  <dt class="text-body-main text-n-slate-11">
+                    {{ t('AI_AGENT.SPEND.RANGE_OTHER.TESTS') }}
+                  </dt>
+                  <dd
+                    class="mb-0 text-body-main font-medium text-n-slate-12 tabular-nums"
+                  >
+                    {{ money(spend.other.tests_usd) }}
+                  </dd>
+                </div>
+                <div
+                  class="flex items-baseline justify-between gap-3 py-2 border-b border-n-weak"
+                >
+                  <dt class="text-body-main text-n-slate-11">
+                    {{ t('AI_AGENT.SPEND.RANGE_OTHER.PREVIEW') }}
+                  </dt>
+                  <dd
+                    class="mb-0 text-body-main font-medium text-n-slate-12 tabular-nums"
+                  >
+                    {{ money(spend.other.preview_usd) }}
+                  </dd>
+                </div>
+              </dl>
+            </div>
+          </div>
+          <div class="flex flex-col gap-2">
             <h3 class="mb-0 text-body-main font-medium text-n-slate-12">
-              {{ t('AI_AGENT.SPEND.CHANNELS.TITLE') }}
+              {{ t('AI_AGENT.SPEND.TOP.TITLE') }}
             </h3>
             <p
-              v-if="!spend.channels.length"
+              v-if="!spend.top_conversations.length"
               class="mb-0 text-body-main text-n-slate-11"
             >
-              {{ t('AI_AGENT.SPEND.CHANNELS.EMPTY') }}
+              {{ t('AI_AGENT.SPEND.TOP.EMPTY') }}
             </p>
-            <dl v-else class="mb-0">
-              <div
-                v-for="row in spend.channels"
-                :key="row.channel"
-                class="flex items-baseline justify-between gap-3 py-2 border-b border-n-weak"
-              >
-                <dt class="text-body-main text-n-slate-11">
-                  {{ t(`AI_AGENT.SPEND.CHANNELS.${row.channel}`) }}
-                </dt>
-                <dd
-                  class="mb-0 text-body-main font-medium text-n-slate-12 tabular-nums"
+            <BaseTable
+              v-else
+              :headers="topHeaders"
+              :items="spend.top_conversations"
+            >
+              <template #row="{ items }">
+                <BaseTableRow
+                  v-for="row in items"
+                  :key="row.conversation_id"
+                  :item="row"
+                  data-test="top-conversation"
                 >
-                  {{ money(row.cost_usd) }}
-                </dd>
-              </div>
-            </dl>
+                  <BaseTableCell>
+                    <router-link
+                      :to="{
+                        name: 'ai_agent_session',
+                        params: { conversationId: row.conversation_id },
+                      }"
+                      class="text-n-blue-11 hover:underline"
+                    >
+                      {{
+                        t('AI_AGENT.SPEND.TOP.CONVERSATION', {
+                          id: row.conversation_id,
+                        })
+                      }}
+                    </router-link>
+                  </BaseTableCell>
+                  <BaseTableCell>{{ row.turns }}</BaseTableCell>
+                  <BaseTableCell align="end">
+                    {{ money(row.cost_usd) }}
+                  </BaseTableCell>
+                </BaseTableRow>
+              </template>
+            </BaseTable>
           </div>
-          <div class="flex flex-col gap-2" data-test="range-other">
-            <h3 class="mb-0 text-body-main font-medium text-n-slate-12">
-              {{ t('AI_AGENT.SPEND.RANGE_OTHER.TITLE') }}
-            </h3>
-            <dl class="mb-0">
-              <div
-                class="flex items-baseline justify-between gap-3 py-2 border-b border-n-weak"
-              >
-                <dt class="text-body-main text-n-slate-11">
-                  {{ t('AI_AGENT.SPEND.RANGE_OTHER.TESTS') }}
-                </dt>
-                <dd
-                  class="mb-0 text-body-main font-medium text-n-slate-12 tabular-nums"
-                >
-                  {{ money(spend.other.tests_usd) }}
-                </dd>
-              </div>
-              <div
-                class="flex items-baseline justify-between gap-3 py-2 border-b border-n-weak"
-              >
-                <dt class="text-body-main text-n-slate-11">
-                  {{ t('AI_AGENT.SPEND.RANGE_OTHER.PREVIEW') }}
-                </dt>
-                <dd
-                  class="mb-0 text-body-main font-medium text-n-slate-12 tabular-nums"
-                >
-                  {{ money(spend.other.preview_usd) }}
-                </dd>
-              </div>
-            </dl>
-          </div>
-        </div>
-        <div class="flex flex-col gap-2">
-          <h3 class="mb-0 text-body-main font-medium text-n-slate-12">
-            {{ t('AI_AGENT.SPEND.TOP.TITLE') }}
-          </h3>
-          <p
-            v-if="!spend.top_conversations.length"
-            class="mb-0 text-body-main text-n-slate-11"
-          >
-            {{ t('AI_AGENT.SPEND.TOP.EMPTY') }}
-          </p>
-          <BaseTable
-            v-else
-            :headers="topHeaders"
-            :items="spend.top_conversations"
-          >
-            <template #row="{ items }">
-              <BaseTableRow
-                v-for="row in items"
-                :key="row.conversation_id"
-                :item="row"
-                data-test="top-conversation"
-              >
-                <BaseTableCell>
-                  <router-link
-                    :to="{
-                      name: 'ai_agent_session',
-                      params: { conversationId: row.conversation_id },
-                    }"
-                    class="text-n-blue-11 hover:underline"
-                  >
-                    {{
-                      t('AI_AGENT.SPEND.TOP.CONVERSATION', {
-                        id: row.conversation_id,
-                      })
-                    }}
-                  </router-link>
-                </BaseTableCell>
-                <BaseTableCell>{{ row.turns }}</BaseTableCell>
-                <BaseTableCell align="end">
-                  {{ money(row.cost_usd) }}
-                </BaseTableCell>
-              </BaseTableRow>
-            </template>
-          </BaseTable>
-        </div>
+        </template>
       </section>
 
       <CapsForm
         :monthly-cap-usd="spend.month.cap_usd"
         :conversation-cap-usd="spend.conversation_cap_usd"
-        @saved="load({ quiet: true })"
+        @saved="load"
       />
     </template>
   </div>
