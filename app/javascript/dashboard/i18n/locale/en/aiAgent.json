@@ -1040,6 +1040,52 @@
         "CANCEL": "Cancel"
       }
     },
+    "TOOLS": {
+      "SOURCES": {
+        "BUILT_IN": "Built in",
+        "APP": "App",
+        "MCP": "MCP"
+      },
+      "NEEDS_APP": "Needs {app} connected on the Data page",
+      "USED_IN": "Used in:",
+      "EVERY_CHAT": "Every chat",
+      "PROCEDURE_CHATS": "Chats where a procedure applies",
+      "CONSEQUENTIAL": {
+        "LABEL": "Moves money or changes data",
+        "HINT": "Magpie confirms with the customer and runs a second check before using it. About {cost} more each time it runs.",
+        "LOCKED": "Handing a chat to a person never waits for a check, so customers always reach someone."
+      },
+      "ITEMS": {
+        "LIST_RECENT_CHARGES": {
+          "TITLE": "Recent charges",
+          "BODY": "Looks up a customer's latest Stripe charges."
+        },
+        "PROPOSE_REFUND": {
+          "TITLE": "Refunds",
+          "BODY": "Proposes a Stripe refund for a charge."
+        },
+        "SHOPIFY_ORDERS": {
+          "TITLE": "Shopify orders",
+          "BODY": "Looks up a customer's orders and their status in Shopify."
+        },
+        "SEND_VERIFICATION_CODE": {
+          "TITLE": "Verification code",
+          "BODY": "Emails the customer a code to confirm who they are."
+        },
+        "TRANSFER_TO_HUMAN": {
+          "TITLE": "Hand off to a person",
+          "BODY": "Passes the chat to your team."
+        },
+        "START_PROCEDURE": {
+          "TITLE": "Start a procedure",
+          "BODY": "Follows one of your procedures step by step."
+        },
+        "CALL_LINEAR": {
+          "TITLE": "Linear",
+          "BODY": "Creates or updates an issue in Linear."
+        }
+      }
+    },
     "AGENT": {
       "INSTRUCTIONS": {
         "TITLE": "Instructions",
