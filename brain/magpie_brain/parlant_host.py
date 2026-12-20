@@ -34,12 +34,14 @@ from parlant.core.nlp.embedding import Embedder, EmbeddingResult  # noqa: E402
 from parlant.core.nlp.model_routing import ModelProvider, ModelRouteQualifiers  # noqa: E402
 from parlant.core.nlp.common import UsageInfo  # noqa: E402
 from parlant.core.nlp.tokenization import EstimatingTokenizer, estimate_tokens  # noqa: E402
+from parlant.core.tracer import CompositeTracer, Tracer  # noqa: E402
 from parlant.core.usage_reporter import UsageReporter  # noqa: E402
 
 from .config import Config  # noqa: E402
 from .knowledge import EMBED_BATCH, VOYAGE_MODEL, Embed, voyage_embedder  # noqa: E402
 from .parlant_decide import HaikuDecisionMaker  # noqa: E402
 from .parlant_moderation import HaikuModerator  # noqa: E402
+from .parlant_trace import RuleRecorder  # noqa: E402
 
 REACT_MODEL = "anthropic:claude-sonnet-5-5"
 SMALL_MODEL = "anthropic:claude-haiku-5-5"
@@ -196,10 +198,16 @@ def _moderation_routes(moderator: p.ModerationService | None) -> dict:
     return {"moderation.agent": agent, "moderation.customer": p.ModelConfig("null")}
 
 
-async def _configure_container(container: Container) -> Container:
+async def _configure_container(container: Container, rules: RuleRecorder) -> Container:
     container[CompassOptimizationPolicy] = FastPolicy()
     container[CompositeCostControlPolicy].add(SingleUseSessions())
     container[Compacter] = Singleton(NeverCompact)
+    # The engine's parts resolve the tracer after this hook, so they all report rule events to the recorder too.
+    tracer = container[Tracer]
+    if isinstance(tracer, CompositeTracer):
+        tracer.append(rules)
+    else:
+        container[Tracer] = CompositeTracer([tracer, rules])
     return container
 
 
@@ -211,6 +219,12 @@ class ParlantHost:
                 f"PARLANT_HOME is {PARLANT_HOME_DIR}, fixed when Parlant was imported, but this host wants {home}. "
                 "Set DATA_DIR before importing magpie_brain.parlant_host."
             )
+        self.usage = UsageLedger()
+        self.rules = RuleRecorder()
+
+        async def configure_container(container: Container) -> Container:
+            return await _configure_container(container, self.rules)
+
         self._server = p.Server(
             models=models,
             session_store="transient",
@@ -218,10 +232,9 @@ class ParlantHost:
             hot_reload=False,
             diagnostic_reports=False,
             tool_service_port=tool_port,
-            configure_container=_configure_container,
+            configure_container=configure_container,
         )
         self._models = models
-        self.usage = UsageLedger()
 
     @classmethod
     def create(

@@ -30,6 +30,7 @@ from parlant.core.services.training_service import TrainingService
 
 from .engine import CHAT_STYLE, EMAIL_STYLE, INSTRUCTIONS, RULES
 from .parlant_host import ParlantHost
+from .parlant_trace import RuleRef
 from .train import (
     CLOSE_TAG,
     LENGTH_LINES,
@@ -75,6 +76,8 @@ class AgentHandle:
     agent_id: str
     # Parlant policy id -> the team's GuidanceLine.id, for the lines that have an id.
     guidance_ids: dict[str, str] = field(default_factory=dict)
+    # Parlant rule id -> what the rule is to the team, for every observation and policy the build created.
+    rule_refs: dict[str, RuleRef] = field(default_factory=dict)
 
 
 # Runs once per build, after the policies exist and before they are indexed. Tools (Task 4) and the knowledge
@@ -287,7 +290,9 @@ class TeamAgents:
                 preamble_config=p.PreambleConfiguration.discourage(),
                 max_steps=train.agent.max_steps,
             )
-            handle = AgentHandle(agent_id=agent_id, guidance_ids=await self._create_policies(agent, train))
+            refs: dict[str, RuleRef] = {}
+            guidance_ids = await self._create_policies(agent, train, refs)
+            handle = AgentHandle(agent_id=agent_id, guidance_ids=guidance_ids, rule_refs=refs)
             for decorate in self._decorators:
                 await decorate(agent, handle, train)
             await self._index(agent_id)
@@ -298,7 +303,17 @@ class TeamAgents:
             raise
         return handle
 
-    async def _create_policies(self, agent: p.Agent, train: Train) -> dict[str, str]:
+    def rule_refs(self, agent_id: str) -> dict[str, RuleRef]:
+        """The built agent's rules, keyed by Parlant rule id; empty for an agent that isn't built."""
+        handle = self._agents.get(agent_id)
+        return dict(handle.rule_refs) if handle is not None else {}
+
+    async def _create_policies(self, agent: p.Agent, train: Train, refs: dict[str, RuleRef]) -> dict[str, str]:
+        """Creates the team's rules and fills refs as each one is created. Returns guidance_ids."""
+
+        def keep(rule: p.Rule, ref_id: str | None, title: str, kind: str) -> None:
+            refs[str(rule.id)] = RuleRef(id=ref_id, title=title, kind=kind)  # type: ignore[typeddict-item]
+
         for term in train.glossary:
             await agent.create_term(
                 name=_fenced(term.term),
@@ -320,22 +335,23 @@ class TeamAgents:
             for observation_id in reply.observation_ids:
                 replies_for_observation.setdefault(observation_id, []).append(replies[reply.id])
 
-        observations = {
-            observation.id: await agent.create_observation(
+        observations = {}
+        for observation in train.observations:
+            observations[observation.id] = await agent.create_observation(
                 condition=_fenced(observation.condition),
                 title=_fenced(observation.title),
                 canned_responses=replies_for_observation.get(observation.id, []),
             )
-            for observation in train.observations
-        }
+            keep(observations[observation.id], observation.id, observation.title, "observation")
 
         for title, text in core_rules(train):
-            await agent.create_policy(
+            core = await agent.create_policy(
                 content=text,
                 title=title,
                 evaluation_func=p.MATCH_ALWAYS,
                 priority=CORE_RULE_PRIORITY,
             )
+            keep(core, None, title, "core")
 
         guidance_ids: dict[str, str] = {}
         policies: dict[str, p.Policy] = {}
@@ -352,11 +368,12 @@ class TeamAgents:
                 trigger_tool_review=line.review_tools,
                 canned_responses=[replies[i] for i in line.saved_reply_ids if i in replies],
             )
+            keep(policy, line.id, line.title, "policy")
             triggers = []
             if line.when.strip():
-                triggers.append(
-                    await agent.create_observation(condition=_fenced(line.when), title=_fenced(f"When: {line.title}"))
-                )
+                when = await agent.create_observation(condition=_fenced(line.when), title=_fenced(f"When: {line.title}"))
+                keep(when, line.id, f"When: {line.title}", "observation")
+                triggers.append(when)
             triggers += [observations[i] for i in line.observation_ids if i in observations]
             if triggers:
                 await policy.depend_on_any(*triggers)
@@ -379,21 +396,24 @@ class TeamAgents:
 
         escalation = [text.strip() for text in train.escalation_guidance if text.strip()]
         for number, text in enumerate(escalation, start=1):
-            await agent.create_policy(
+            title = f"Hand-off guidance {number}"
+            hand_off = await agent.create_policy(
                 content=escalation_content(text),
-                title=f"Hand-off guidance {number}",
+                title=title,
                 labels=[NEEDS_HUMAN],
                 weight=p.Weight.HIGH,
                 priority=CORE_RULE_PRIORITY,
             )
+            keep(hand_off, None, title, "escalation")
 
         for procedure in train.procedures:
-            await agent.create_policy(
+            procedure_policy = await agent.create_policy(
                 content=procedure_content(procedure, train),
                 title=_fenced_procedures(procedure.title),
                 weight=p.Weight.HIGH,
                 priority=CORE_RULE_PRIORITY,
             )
+            keep(procedure_policy, procedure.id, procedure.title, "procedure")
         return guidance_ids
 
     async def _index(self, agent_id: str) -> None:
