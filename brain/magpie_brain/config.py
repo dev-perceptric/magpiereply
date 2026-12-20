@@ -26,6 +26,10 @@ class Config:
     rerank_cache: str
     # Presidio masking of card, ID and contact numbers before Claude. On unless MASK_PERSONAL_DATA=off.
     mask_personal_data: bool
+    # Which engine answers /magpie/reply: "magpie" (today's) or "parlant" (the forked Parlant in brain/parlant).
+    engine: str
+    # Parlant's tool server, bound to 127.0.0.1 only.
+    parlant_tool_port: int
 
 
 def load_config(env: os._Environ[str] | dict[str, str] = os.environ) -> Config:
@@ -39,6 +43,10 @@ def load_config(env: os._Environ[str] | dict[str, str] = os.environ) -> Config:
         problems.append("STRIPE_MODE must be none, fixture or gateway")
     if stripe_mode == "gateway" and not (env.get("GATEWAY_URL") and env.get("GATEWAY_TOKEN")):
         problems.append("STRIPE_MODE=gateway needs GATEWAY_URL and GATEWAY_TOKEN")
+
+    engine = env.get("ENGINE", "magpie")
+    if engine not in ("magpie", "parlant"):
+        problems.append("ENGINE must be magpie or parlant")
 
     if problems:
         raise RuntimeError("Invalid configuration:\n" + "\n".join(problems))
@@ -55,4 +63,6 @@ def load_config(env: os._Environ[str] | dict[str, str] = os.environ) -> Config:
         rerank_model=env.get("RERANK_MODEL", "ms-marco-MiniLM-L-12-v2"),
         rerank_cache=env.get("RERANK_CACHE", "/opt/flashrank"),
         mask_personal_data=env.get("MASK_PERSONAL_DATA", "on") != "off",
+        engine=engine,
+        parlant_tool_port=int(env.get("PARLANT_TOOL_PORT", "8818")),
     )

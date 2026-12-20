@@ -25,6 +25,8 @@ import numpy as np
 
 VOYAGE_URL = "https://api.voyageai.com/v1/embeddings"
 VOYAGE_MODEL = "voyage-3.5"
+# Texts per Voyage request.
+EMBED_BATCH = 64
 PIECE_TARGET_CHARS = 900
 # Meaning decides; matching words only nudge. In the phase 0 trial, a heavier keyword share let words like
 # "you" and "hours" pull Tracking above Contacting us.
@@ -218,8 +220,8 @@ class KnowledgeStore:
         current = self.knowledge(team_id)
         known = {text_key(piece.text): current.vectors[index] for index, piece in enumerate(current.pieces)}
         missing = list(dict.fromkeys(text for text in texts if text_key(text) not in known))
-        for start in range(0, len(missing), 64):
-            batch = missing[start : start + 64]
+        for start in range(0, len(missing), EMBED_BATCH):
+            batch = missing[start : start + EMBED_BATCH]
             for text, vector in zip(batch, normalized(await self._embed(batch, "document"))):
                 known[text_key(text)] = vector
         pieces = [Piece(article_id=owner.id, title=owner.title, url=owner.url, text=text) for owner, text in zip(owners, texts)]

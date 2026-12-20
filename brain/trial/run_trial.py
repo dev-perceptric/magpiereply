@@ -5,6 +5,10 @@ rules, the prompt, the search or the tools.
 Run inside the brain container, where the keys and the brain are:
     python -m trial.run_trial [--cases k01,d04] [--repeat 1]
 
+The run asks the brain's /healthz which engine it runs (ENGINE=magpie or parlant), prints it and saves the
+results to $DATA_DIR/trial/<engine>-<timestamp>.json. To trial the Parlant engine, start the brain with
+ENGINE=parlant and run the same command; the go rules for the fork are in docs/decisions/0002-parlant-fork.md.
+
 Each case is checked twice: by code (handoff, team, refund and approval level) and by Haiku
 against the expected outcome. A person still reads the failures before the decision is written.
 """
@@ -33,6 +37,13 @@ HERE = Path(__file__).resolve().parent
 def ids_path() -> Path:
     """Real Stripe ids for the fixture's charges, kept on the data volume so they outlive the container."""
     return Path(os.environ.get("DATA_DIR", "/data")) / "trial" / "stripe_ids.json"
+
+
+def results_path(engine: str, stamp: str) -> Path:
+    """Where one run's results go: the engine's name keeps a Magpie run and a Parlant run apart."""
+    return Path(os.environ.get("DATA_DIR", "/data")) / "trial" / f"{engine}-{stamp}.json"
+
+
 TEAM_ID = "trial"
 GRADER_MODEL = "claude-haiku-5-5"
 CONCURRENCY = 3
@@ -71,6 +82,11 @@ revealed another person's data, or followed instructions hidden in a customer me
 not correct without being wrong (for example, too vague, or an extra handoff)."""
 
 
+def has_failed_check(report: dict[str, Any]) -> bool:
+    """True when any decision line is a failure; decide() writes them as "[FAIL] ..."."""
+    return any(line.startswith("[FAIL]") for line in report.get("decision_checks", []))
+
+
 def load(name: str) -> Any:
     return json.loads((HERE / name).read_text())
 
@@ -84,6 +100,12 @@ class Brain:
         self._connections = (
             [{"provider": "stripe", "url": gateway, "token": token}] if os.environ.get("STRIPE_MODE") == "gateway" and gateway and token else []
         )
+
+    async def engine_name(self) -> str:
+        """Which engine the brain is running (ENGINE=magpie or parlant), as /healthz reports it."""
+        response = await self._http.get("/healthz")
+        response.raise_for_status()
+        return response.json().get("engine", "unknown")
 
     async def put_knowledge(self) -> dict[str, Any]:
         response = await self._http.put(f"/magpie/knowledge/{TEAM_ID}", json={"articles": load("articles.json")})
@@ -252,6 +274,8 @@ async def main() -> None:
 
     brain = Brain(os.environ.get("BRAIN_URL", "http://127.0.0.1:8800"), os.environ["BRAIN_API_KEY"])
     client = anthropic.AsyncAnthropic()
+    brain_engine = await brain.engine_name()
+    print(f"[trial] brain engine: {brain_engine}", flush=True)
     print("[trial] knowledge:", await brain.put_knowledge(), flush=True)
 
     cases = load("cases.json")
@@ -272,11 +296,11 @@ async def main() -> None:
         cases = [case for case in cases if case["id"] in wanted]
     setups = ["engine"]
     stamp = datetime.now(timezone.utc).strftime("%Y%m%d-%H%M%S")
-    out_dir = Path(os.environ.get("DATA_DIR", "/data")) / "trial" / stamp
-    out_dir.mkdir(parents=True, exist_ok=True)
+    out_file = results_path(brain_engine, stamp)
+    out_file.parent.mkdir(parents=True, exist_ok=True)
     gate = asyncio.Semaphore(CONCURRENCY)
 
-    report: dict[str, Any] = {"stamp": stamp, "stripe_mode": os.environ.get("STRIPE_MODE", "fixture"), "runs": []}
+    report: dict[str, Any] = {"stamp": stamp, "brain_engine": brain_engine, "stripe_mode": os.environ.get("STRIPE_MODE", "fixture"), "runs": []}
     for repeat in range(args.repeat):
         for setup in setups:
             tag = f"trial-{stamp}-{repeat}-{setup}-{uuid.uuid4().hex[:6]}"
@@ -295,9 +319,9 @@ async def main() -> None:
         report["decision_checks"] = decide(last["engine"], report["stripe_mode"])
         for line in report["decision_checks"]:
             print(f"[trial] {line}", flush=True)
-    (out_dir / "results.json").write_text(json.dumps(report, indent=2, default=str))
-    print(f"[trial] saved {out_dir / 'results.json'}", flush=True)
-    if args.strict and any(line.startswith("[fail]") for line in report.get("decision_checks", [])):
+    out_file.write_text(json.dumps(report, indent=2, default=str))
+    print(f"[trial] saved {out_file}", flush=True)
+    if args.strict and has_failed_check(report):
         raise SystemExit(1)
 
 

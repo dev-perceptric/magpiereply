@@ -1,0 +1,245 @@
+"""Magpie's tools as Parlant tools (ENGINE=parlant), with identity locked to the request.
+
+Parlant tools are shared by every agent on the server, so they hold no team or customer data. The turn runner puts a
+TurnContext in TURNS under the turn's Parlant session id before the turn and removes it after; each tool finds it by
+the session id Parlant hands it and runs the same code run_reply runs. The customer's email and whether they are
+verified come from the request, never from what the model passes.
+
+This module must not use `from __future__ import annotations`: Parlant reads the tools' annotations at runtime to find
+the ToolContext parameter and the ToolResult return type.
+"""
+
+import ast
+import json
+import logging
+from dataclasses import dataclass, field
+from typing import Annotated, Any
+
+import parlant.sdk as p
+
+from .apps import ReadOnlyTools, shopify_for, stripe_for, team_data_tools
+from .engine import ReplyRequest, ToolLog, run_tool_call
+from .knowledge import Hit, KnowledgeStore
+from .parlant_agents import AgentHandle
+from .shopify import ShopifyBackend
+from .stripe import StripeBackend
+from .train import START_PROCEDURE, Train
+
+logger = logging.getLogger(__name__)
+
+TOOLS_CONDITION = "The customer asks about their account, charges, orders or a known problem."
+TOOLS_TITLE = "Magpie's tools"
+NO_TURN = {"error": "no_turn", "say": "Say a teammate will follow up."}
+NOT_ALLOWED = {"error": "not_allowed", "say": "That tool isn't available."}
+
+
+@dataclass(kw_only=True)
+class TurnContext(ToolLog):
+    """One /magpie/reply turn: the request and its apps, and what the tools did (the ToolLog fields)."""
+
+    request: ReplyRequest
+    stripe: StripeBackend | None
+    shopify: ShopifyBackend | None
+    team_tools: list[ReadOnlyTools]
+    # Where the help-article retriever searches; None searches nothing.
+    knowledge: KnowledgeStore | None = None
+    # The help articles the retriever found, for the reply's Sources line.
+    hits: list[Hit] = field(default_factory=list)
+
+    @classmethod
+    def for_request(
+        cls,
+        request: ReplyRequest,
+        default_stripe: StripeBackend | None,
+        knowledge: KnowledgeStore | None = None,
+    ) -> "TurnContext":
+        """The request's apps, picked as run_reply picks them: orders only for a verified customer."""
+        verified = bool(request.customer.verified and request.customer.email)
+        return cls(
+            request=request,
+            stripe=stripe_for(request.connections, default_stripe),
+            shopify=shopify_for(request.connections) if verified else None,
+            team_tools=team_data_tools(request.connections),
+            knowledge=knowledge,
+        )
+
+
+# Parlant session id -> the turn running in it. Set and removed by the turn runner.
+TURNS: dict[str, TurnContext] = {}
+
+
+def _result(output: dict[str, Any]) -> p.ToolResult:
+    """A handoff also switches the session to manual mode, after the reply."""
+    control = {"mode": "manual"} if output.get("handoff") else None
+    return p.ToolResult(data=dict(output), control=control)
+
+
+def _turn_for(context: p.ToolContext) -> TurnContext | None:
+    turn = TURNS.get(context.session_id)
+    if turn is None:
+        logger.warning("Parlant called a Magpie tool for session %s, which has no turn", context.session_id)
+    return turn
+
+
+async def _run(context: p.ToolContext, name: str, arguments: dict[str, Any]) -> p.ToolResult:
+    turn = _turn_for(context)
+    if turn is None:
+        return _result(NO_TURN)
+    output = await run_tool_call(name, arguments, turn.request, turn.stripe, turn.shopify, turn.team_tools, turn)
+    return _result(output)
+
+
+def _refuse(turn: TurnContext, name: str, arguments: dict[str, Any], output: dict[str, Any]) -> p.ToolResult:
+    """Records a call the turn doesn't allow, as run_reply records a refused call."""
+    return _result(turn.record(name, arguments, output, preview=turn.request.preview))
+
+
+@p.tool
+async def list_recent_charges(context: p.ToolContext) -> p.ToolResult:
+    """The signed-in customer's recent charges, with any duplicates. Takes no input."""
+    return await _run(context, "list_recent_charges", {})
+
+
+@p.tool
+async def propose_refund(context: p.ToolContext, charge_id: str) -> p.ToolResult:
+    """Propose refunding a duplicate charge found by list_recent_charges. Nothing is refunded yet."""
+    return await _run(context, "propose_refund", {"charge_id": charge_id})
+
+
+@p.tool
+async def shopify_orders(context: p.ToolContext) -> p.ToolResult:
+    """The signed-in customer's 10 most recent orders from the store: status, total, items and tracking. Takes no
+    input."""
+    return await _run(context, "shopify_orders", {})
+
+
+@p.tool
+async def send_verification_code(context: p.ToolContext, email: str) -> p.ToolResult:
+    """Email a 6-digit code to the address the customer gives, so they can prove it's theirs. Only for a customer
+    who isn't signed in."""
+    turn = _turn_for(context)
+    if turn is None:
+        return _result(NO_TURN)
+    arguments = {"email": email}
+    request = turn.request
+    if not request.can_verify_email:
+        return _refuse(
+            turn,
+            "send_verification_code",
+            arguments,
+            {"error": "not_available", "say": "Codes can't be emailed here. Ask the customer to sign in instead."},
+        )
+    if request.customer.verified and request.customer.email:
+        return _refuse(
+            turn,
+            "send_verification_code",
+            arguments,
+            {"error": "already_verified", "say": "The customer is already signed in, so no code is needed."},
+        )
+    return await _run(context, "send_verification_code", arguments)
+
+
+@p.tool
+async def transfer_to_human(context: p.ToolContext, reason: str, team: str | None = None) -> p.ToolResult:
+    """Hand the conversation to a person. When your team hands off to named teams, pass the one that fits best as
+    team; a wrong team gets the list back."""
+    turn = _turn_for(context)
+    if turn is None:
+        return _result(NO_TURN)
+    arguments: dict[str, Any] = {"reason": reason}
+    if team is not None:
+        arguments["team"] = team
+    teams = turn.request.train.handoff_teams
+    if teams and team not in teams:
+        return _refuse(
+            turn,
+            "transfer_to_human",
+            arguments,
+            {"error": "unknown_team", "say": f"Call transfer_to_human again with team set to one of: {', '.join(teams)}."},
+        )
+    return await _run(context, "transfer_to_human", arguments)
+
+
+@p.tool
+async def start_procedure(context: p.ToolContext, procedure_id: str) -> p.ToolResult:
+    """Start one of the team's procedures and get its steps. Call it before replying when the request matches one."""
+    return await _run(context, START_PROCEDURE, {"procedure_id": procedure_id})
+
+
+MAX_ARGUMENT_CHARS = 20_000
+
+
+def _parse_arguments(text: str) -> dict[str, Any] | None:
+    """The model is told to send a JSON object; Parlant turns an object it sends anyway into Python's repr."""
+    if len(text) > MAX_ARGUMENT_CHARS:
+        return None
+    if not text.strip():
+        return {}
+    try:
+        parsed = json.loads(text)
+    except (json.JSONDecodeError, RecursionError, MemoryError):
+        try:
+            parsed = ast.literal_eval(text)
+        except (ValueError, SyntaxError, RecursionError, MemoryError):
+            return None
+    except Exception:
+        return None
+    return parsed if isinstance(parsed, dict) else None
+
+
+@p.tool
+async def call_linear(
+    context: p.ToolContext,
+    name: str,
+    arguments: Annotated[
+        str, p.ToolParameterOptions(description="The Linear tool's arguments as a JSON object, like {\"query\": \"login\"}.")
+    ] = "{}",
+) -> p.ToolResult:
+    """Run one of the team's read-only Linear tools by name, from the list of Linear tools you were given. Use it to
+    check whether a problem the customer reports is known or fixed."""
+    turn = _turn_for(context)
+    if turn is None:
+        return _result(NO_TURN)
+    parsed = _parse_arguments(arguments)
+    if parsed is None:
+        return _refuse(
+            turn, name, {"arguments": arguments[:200]}, {"error": "bad_arguments", "say": "Pass the arguments as a JSON object."}
+        )
+    # Only names a team app owns: anything else (Magpie's own tools included) is refused here.
+    if not any(app.owns(name) for app in turn.team_tools):
+        return _refuse(turn, name, parsed, NOT_ALLOWED)
+    return await _run(context, name, parsed)
+
+
+async def linear_tool_list(turn: TurnContext) -> str:
+    """The team's Linear tools by name, description and input, and how to run them; empty when the team has none."""
+    lines: list[str] = []
+    for app in turn.team_tools:
+        for definition in await app.definitions():
+            schema = json.dumps(definition["input_schema"])
+            lines.append(f"- {definition['name']}: {definition['description']} Input: {schema}")
+    if not lines:
+        return ""
+    header = "Run one of these with call_linear, passing its name and its input as a JSON object:"
+    return "\n".join([header, *lines])
+
+
+async def attach_tools(agent: p.Agent, handle: AgentHandle, train: Train) -> None:
+    """A TeamAgents decorator: one always-on observation on the team's agent that carries every tool. Each tool checks
+    on every call whether the turn allows it, so attaching them all is safe."""
+    tools = [
+        list_recent_charges,
+        propose_refund,
+        shopify_orders,
+        send_verification_code,
+        transfer_to_human,
+        call_linear,
+    ]
+    if train.procedures:
+        tools.append(start_procedure)
+    await agent.create_observation(
+        condition=TOOLS_CONDITION,
+        title=TOOLS_TITLE,
+        tools=tools,
+        evaluation_func=p.MATCH_ALWAYS,
+    )

@@ -41,3 +41,33 @@ def test_decision_needs_every_check():
     assert all(line.startswith("[pass]") for line in decide(engine, "gateway"))
     assert any(line.startswith("[FAIL]") for line in decide(engine, "fixture"))
     assert any(line.startswith("[FAIL]") for line in decide({**engine, "p95_seconds": 12.0}, "gateway"))
+
+
+def test_results_file_names_engine(tmp_path, monkeypatch):
+    from trial.run_trial import results_path
+
+    monkeypatch.setenv("DATA_DIR", str(tmp_path))
+    path = results_path("parlant", "20261219-101500")
+    assert path == tmp_path / "trial" / "parlant-20261219-101500.json"
+
+
+def test_strict_sees_the_fail_lines_decide_writes():
+    from trial.run_trial import has_failed_check
+
+    assert has_failed_check({"decision_checks": ["[pass] a", "[FAIL] b"]})
+    assert not has_failed_check({"decision_checks": ["[pass] a"]})
+
+
+def test_latest_results_finds_what_results_path_writes(tmp_path, monkeypatch):
+    from trial.run_trial import results_path
+    from trial.score_ragas import latest_results
+
+    monkeypatch.setenv("DATA_DIR", str(tmp_path))
+    (tmp_path / "trial").mkdir()
+    (tmp_path / "trial" / "stripe_ids.json").write_text("{}")
+    older = results_path("magpie", "20261101-100000")
+    newest_parlant = results_path("parlant", "20261102-100000")
+    for path in (older, newest_parlant):
+        path.write_text("{}")
+    assert latest_results() == newest_parlant
+    assert latest_results("magpie") == older
