@@ -54,7 +54,7 @@ const mountPage = async () => {
 };
 
 const choice = (wrapper, text) =>
-  wrapper.findAll('[role="radio"]').find(b => b.text().includes(text));
+  wrapper.findAll('button[aria-pressed]').find(b => b.text().includes(text));
 
 describe('Agent page', () => {
   beforeEach(() => vi.clearAllMocks());
@@ -117,6 +117,73 @@ describe('Agent page', () => {
       'agent',
       { ...AGENT, max_steps: 2 },
       't1'
+    );
+  });
+
+  it('reverts an empty max steps field and saves nothing', async () => {
+    const wrapper = await mountPage();
+    const input = wrapper.find('input[type="number"]');
+    await input.setValue('');
+    await input.trigger('change');
+    await flushPromises();
+    expect(aiAgentAPI.updateTrainSection).not.toHaveBeenCalled();
+    expect(input.element.value).toBe('6');
+  });
+
+  it('marks the chosen effort as pressed in a plain group', async () => {
+    const wrapper = await mountPage();
+    expect(wrapper.find('[role="radiogroup"]').exists()).toBe(false);
+    expect(wrapper.find('[role="group"]').exists()).toBe(true);
+    expect(choice(wrapper, 'Low').attributes('aria-pressed')).toBe('true');
+    expect(choice(wrapper, 'High').attributes('aria-pressed')).toBe('false');
+  });
+
+  it('keeps half-typed text in the other box when the draft changes', async () => {
+    const wrapper = await mountPage();
+    await wrapper.find('textarea#agent-company-summary').setValue('Half typed');
+    await choice(wrapper, 'High').trigger('click');
+    await flushPromises();
+    expect(wrapper.find('textarea#agent-company-summary').element.value).toBe(
+      'Half typed'
+    );
+  });
+
+  it('saves moderation on', async () => {
+    const wrapper = await mountPage();
+    await wrapper.find('button[aria-label="Moderation"]').trigger('click');
+    await flushPromises();
+    expect(aiAgentAPI.updateTrainSection).toHaveBeenCalledWith(
+      'agent',
+      { ...AGENT, moderation: 'on' },
+      't1'
+    );
+  });
+
+  it('saves message review on', async () => {
+    const wrapper = await mountPage();
+    await wrapper.find('button[aria-label="Message review"]').trigger('click');
+    await flushPromises();
+    expect(aiAgentAPI.updateTrainSection).toHaveBeenCalledWith(
+      'agent',
+      { ...AGENT, message_review: true },
+      't1'
+    );
+  });
+
+  it('shows the cost of tool review', async () => {
+    const wrapper = await mountPage();
+    expect(wrapper.text()).toContain('About $0.001 more a turn');
+    expect(wrapper.text()).toContain('About $0.0002 more a turn');
+  });
+
+  it('lists four models and no inputs for them', async () => {
+    const wrapper = await mountPage();
+    const models = wrapper.find('[data-test="agent-models"]');
+    expect(models.findAll('li')).toHaveLength(4);
+    expect(models.find('input, select, textarea').exists()).toBe(false);
+    expect(models.text()).toContain('Claude Sonnet 5.5');
+    expect(wrapper.text()).toContain(
+      "MagpieReply picks these models. You don't need to change them."
     );
   });
 

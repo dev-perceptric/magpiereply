@@ -1069,6 +1069,31 @@
         "COST": "About {cost} more a turn",
         "MAX_STEPS": "Max steps",
         "MAX_STEPS_HINT": "The most lookups and actions Magpie can take before it answers."
+      },
+      "SAFETY": {
+        "TITLE": "Safety",
+        "MODERATION": {
+          "LABEL": "Moderation",
+          "HINT": "Checks each reply for harmful content before it's sent."
+        },
+        "MESSAGE_REVIEW": {
+          "LABEL": "Message review",
+          "HINT": "A second look at each reply before it's sent, to catch anything that breaks your policies."
+        },
+        "TOOL_REVIEW": {
+          "LABEL": "Tool review",
+          "HINT": "A second look before Magpie runs any tool. Tools you mark on the Tools page are always checked."
+        }
+      },
+      "MODELS": {
+        "TITLE": "Models",
+        "NOTE": "MagpieReply picks these models. You don't need to change them.",
+        "JOBS": {
+          "REPLIES": "Writing replies",
+          "RULES": "Matching your policies",
+          "FACT_CHECK": "Checking facts",
+          "SEARCH": "Searching your content"
+        }
       }
     }
   }

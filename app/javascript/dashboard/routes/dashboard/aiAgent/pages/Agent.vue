@@ -6,6 +6,8 @@ import { useTrainSection } from '../composables/useTrainSection';
 import { MAX_COMPANY_SUMMARY, MAX_PERSONA } from '../constants/limits';
 import AgentPageHeader from '../components/AgentPageHeader.vue';
 import AgentBehavior from '../components/AgentBehavior.vue';
+import AgentSafety from '../components/AgentSafety.vue';
+import AgentModels from '../components/AgentModels.vue';
 import GuidanceBasics from '../components/GuidanceBasics.vue';
 
 const { t } = useI18n();
@@ -21,9 +23,15 @@ const persona = ref('');
 const companySummary = ref('');
 watch(
   () => agent.draft.value,
-  value => {
-    persona.value = value?.persona ?? '';
-    companySummary.value = value?.company_summary ?? '';
+  (value, previous) => {
+    // Sync only a field whose saved value changed, so half-typed text in the
+    // other box survives.
+    if (!previous || value?.persona !== previous.persona) {
+      persona.value = value?.persona ?? '';
+    }
+    if (!previous || value?.company_summary !== previous.company_summary) {
+      companySummary.value = value?.company_summary ?? '';
+    }
   },
   { immediate: true }
 );
@@ -95,6 +103,24 @@ const commit = (key, text) => {
         :is-saving="agent.saving.value"
         @change="changeAgent"
       />
+    </section>
+    <section v-if="agent.draft.value" class="flex flex-col gap-3">
+      <h2 class="flex items-center gap-2 m-0 text-heading-2 text-n-slate-12">
+        <span class="i-lucide-shield-check size-5" aria-hidden="true" />
+        {{ t('AI_AGENT.AGENT.SAFETY.TITLE') }}
+      </h2>
+      <AgentSafety
+        :agent="agent.draft.value"
+        :is-saving="agent.saving.value"
+        @change="changeAgent"
+      />
+    </section>
+    <section class="flex flex-col gap-3">
+      <h2 class="flex items-center gap-2 m-0 text-heading-2 text-n-slate-12">
+        <span class="i-lucide-cpu size-5" aria-hidden="true" />
+        {{ t('AI_AGENT.AGENT.MODELS.TITLE') }}
+      </h2>
+      <AgentModels />
     </section>
     <p
       v-if="agent.error.value"

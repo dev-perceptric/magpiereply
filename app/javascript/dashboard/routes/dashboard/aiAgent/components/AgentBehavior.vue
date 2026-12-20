@@ -25,10 +25,12 @@ watch(
 );
 
 const commitSteps = () => {
+  const blank = steps.value === '' || steps.value == null;
   const parsed = Math.round(Number(steps.value));
-  const next = Number.isFinite(parsed)
-    ? Math.min(MAX_AGENT_STEPS, Math.max(MIN_STEPS, parsed))
-    : props.agent.max_steps;
+  const next =
+    !blank && Number.isFinite(parsed)
+      ? Math.min(MAX_AGENT_STEPS, Math.max(MIN_STEPS, parsed))
+      : props.agent.max_steps;
   steps.value = next;
   if (next !== props.agent.max_steps) emit('change', { max_steps: next });
 };
@@ -41,7 +43,7 @@ const commitSteps = () => {
         {{ t('AI_AGENT.AGENT.BEHAVIOR.EFFORT') }}
       </span>
       <div
-        role="radiogroup"
+        role="group"
         aria-labelledby="agent-effort"
         class="grid gap-2 sm:grid-cols-3"
       >
@@ -49,8 +51,7 @@ const commitSteps = () => {
           v-for="(effort, index) in EFFORTS"
           :key="effort"
           type="button"
-          role="radio"
-          :aria-checked="agent.effort === effort"
+          :aria-pressed="agent.effort === effort"
           :disabled="isSaving"
           class="flex flex-col items-start gap-2 p-3 text-start rounded-lg outline outline-1 focus-visible:outline-2 focus-visible:outline-n-brand"
           :class="
