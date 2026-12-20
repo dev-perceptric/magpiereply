@@ -3,7 +3,8 @@ import { computed, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import Button from 'dashboard/components-next/button/Button.vue';
 import Label from 'dashboard/components-next/label/Label.vue';
-import { METHOD_ICONS, OUTCOMES } from '../constants/turns';
+import { OUTCOMES } from '../constants/turns';
+import MatchedRules from './MatchedRules.vue';
 
 const props = defineProps({
   turn: { type: Object, required: true },
@@ -12,11 +13,6 @@ const props = defineProps({
 const BRAIN_ENGINES = ['magpie', 'parlant'];
 const SAFE_PROTOCOLS = ['http:', 'https:'];
 const LIMIT_OUTCOMES = ['conversation_cap', 'monthly_limit', 'budget_stop'];
-const RULE_PAGES = {
-  policy: 'ai_agent_guidance',
-  observation: 'ai_agent_observations',
-  escalation: 'ai_agent_escalation',
-};
 
 const { t, locale } = useI18n();
 const openTools = ref(new Set());
@@ -24,25 +20,6 @@ const openTools = ref(new Set());
 const ranBrain = computed(() => BRAIN_ENGINES.includes(props.turn.engine));
 const outcome = computed(
   () => OUTCOMES[props.turn.outcome] || OUTCOMES.no_reply
-);
-const matched = computed(() => props.turn.matched || []);
-const usedRules = computed(() => matched.value.filter(rule => rule.selected));
-const unusedRules = computed(() =>
-  matched.value.filter(rule => !rule.selected)
-);
-const ruleGroups = computed(() =>
-  [
-    {
-      key: 'rules-used',
-      title: t('AI_AGENT.TURNS.RULES_USED'),
-      rules: usedRules.value,
-    },
-    {
-      key: 'rules-unused',
-      title: t('AI_AGENT.TURNS.RULES_UNUSED'),
-      rules: unusedRules.value,
-    },
-  ].filter(group => group.rules.length)
 );
 const tools = computed(() => props.turn.tools || []);
 const sources = computed(() => props.turn.sources || []);
@@ -66,18 +43,6 @@ const when = computed(() =>
     timeStyle: 'short',
   }).format(new Date(props.turn.created_at))
 );
-
-const ruleLink = rule => {
-  if (rule.id === null || rule.id === undefined) return null;
-  if (rule.kind === 'procedure') {
-    return { name: 'ai_agent_procedure', params: { procedureId: rule.id } };
-  }
-  const name = RULE_PAGES[rule.kind];
-  return name ? { name } : null;
-};
-
-const ruleKey = (rule, index) =>
-  `${rule.kind}-${rule.id ?? rule.title}-${index}`;
 
 const toggleTool = index => {
   const next = new Set(openTools.value);
@@ -190,46 +155,7 @@ const usageTokens = entry =>
       </p>
     </section>
 
-    <section
-      v-for="group in ruleGroups"
-      :key="group.key"
-      class="flex flex-col gap-2"
-      :data-test="group.key"
-    >
-      <h3 class="m-0 text-label-small text-n-slate-11">{{ group.title }}</h3>
-      <ul class="flex flex-col gap-2 m-0 p-0 list-none">
-        <li
-          v-for="(rule, index) in group.rules"
-          :key="ruleKey(rule, index)"
-          class="flex flex-col gap-0.5"
-        >
-          <div class="flex flex-wrap items-center gap-2 text-body-main">
-            <span
-              :class="METHOD_ICONS[rule.method]"
-              class="size-4 text-n-slate-11"
-              aria-hidden="true"
-            />
-            <router-link
-              v-if="ruleLink(rule)"
-              :to="ruleLink(rule)"
-              class="text-n-blue-11 hover:underline"
-            >
-              {{ rule.title }}
-            </router-link>
-            <span v-else class="text-n-slate-12">{{ rule.title }}</span>
-            <span class="text-label-small text-n-slate-11">
-              {{ t(`AI_AGENT.TURNS.METHOD.${rule.method}`) }}
-            </span>
-          </div>
-          <p
-            v-if="rule.rationale"
-            class="m-0 ps-6 text-body-main text-n-slate-11"
-          >
-            {{ rule.rationale }}
-          </p>
-        </li>
-      </ul>
-    </section>
+    <MatchedRules :rules="turn.matched || []" />
 
     <section v-if="tools.length" class="flex flex-col gap-2" data-test="tools">
       <h3 class="m-0 text-label-small text-n-slate-11">

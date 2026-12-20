@@ -319,6 +319,49 @@ describe('PreviewPanel', () => {
     expect(text).toContain('Would hand this chat to a person');
   });
 
+  it('What Magpie did shows labels, cost and matched rules with their methods', async () => {
+    aiAgentAPI.preview.mockResolvedValue(
+      answer('Done.', [], {
+        labels: ['billing'],
+        cost_usd: '0.00400',
+        matched: [
+          {
+            id: '12',
+            title: 'Refund rules',
+            kind: 'policy',
+            method: 'quick',
+            selected: true,
+            rationale: 'Asked for money back',
+          },
+          {
+            id: null,
+            title: 'Be kind',
+            kind: 'core',
+            method: 'model',
+            selected: false,
+            rationale: null,
+          },
+        ],
+      })
+    );
+    const wrapper = mountPanel();
+    await send(wrapper, 'Help');
+    await showTimeline(wrapper);
+    const text = wrapper.text();
+    expect(text).toContain('Would add labels');
+    expect(text).toContain('billing');
+    expect(text).toContain('This try-out cost $0.004');
+    expect(wrapper.find('[data-test="rules-used"]').text()).toContain(
+      'Quick match'
+    );
+    expect(wrapper.find('[data-test="rules-used"]').text()).toContain(
+      'Asked for money back'
+    );
+    expect(wrapper.find('[data-test="rules-unused"]').text()).toContain(
+      'Model check'
+    );
+  });
+
   it('lists each fact once: no Tagged step beside the attribute rows', async () => {
     aiAgentAPI.preview.mockResolvedValue(
       answer('Done.', ['Tagged: Urgency High', 'Looked up recent charges'], {

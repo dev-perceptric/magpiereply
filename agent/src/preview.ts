@@ -8,6 +8,7 @@ import { prepareTurn } from './train/pipeline.js';
 import type { MatchedRule } from './train/escalation.js';
 import type { PreparedTurn, Team } from './train/pipeline.js';
 import type { AppContact } from './train/customer-data.js';
+import type { Matched } from './turns.js';
 
 // A try-out from the AI Agent tab: the brain answers as it would for a customer, but nothing is written to a
 // conversation, Stripe or Linear. It never touches agent.events, agent.runs or the app.
@@ -34,6 +35,9 @@ export type PreviewResult = {
   rule: { name: string; because: string } | null;
   procedure: string | null;
   guidance: Array<{ title: string }>; // the guidelines the reply followed
+  labels: string[]; // the labels the reply would add
+  cost_usd: string; // what this try-out cost, 5 decimals
+  matched: Matched[]; // the rules the brain checked and whether each was used
 };
 
 // Each try-out first takes one of the hour's 60 places, under a per-team lock so parallel requests can't all
@@ -98,7 +102,7 @@ export async function runPreview(
 
   if (prepared.rule) {
     await saveCost(db, usageId, detectionCost);
-    return ruleResult(prepared.rule, prepared.teams, attributes);
+    return ruleResult(prepared.rule, prepared.teams, attributes, detectionCost);
   }
 
   const result = await brain.runTurn({
@@ -131,6 +135,9 @@ export async function runPreview(
     rule: null,
     procedure: result.procedure?.title ?? null,
     guidance: guidanceTitles(prepared.train.guidance, result.guidance ?? []),
+    labels: result.labels ?? [],
+    cost_usd: (detectionCost + Number(result.cost_usd ?? 0)).toFixed(5),
+    matched: result.matched ?? [],
   };
 }
 
@@ -153,7 +160,7 @@ async function attributeNames(db: Db, teamId: number, state: 'draft' | 'live'): 
 }
 
 // A matching rule answers for Magpie: nothing goes to the brain, and the panel says what would have happened.
-function ruleResult(rule: MatchedRule, teams: Team[], attributes: Record<string, string>): PreviewResult {
+function ruleResult(rule: MatchedRule, teams: Team[], attributes: Record<string, string>, detectionCost: number): PreviewResult {
   const { action } = rule;
   let label = `Would stay out of the chat (rule: ${rule.name})`;
   if (action.kind === 'hand_off') {
@@ -169,6 +176,9 @@ function ruleResult(rule: MatchedRule, teams: Team[], attributes: Record<string,
     rule: { name: rule.name, because: rule.because },
     procedure: null,
     guidance: [],
+    labels: [],
+    cost_usd: detectionCost.toFixed(5),
+    matched: [],
   };
 }
 

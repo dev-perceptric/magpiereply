@@ -140,6 +140,9 @@ const send = async () => {
         handoff: data.handoff,
         attributes: data.attributes ?? {},
         rule: data.rule ?? null,
+        labels: data.labels ?? [],
+        matched: data.matched ?? [],
+        cost_usd: data.cost_usd,
       },
     ];
   } catch (failure) {

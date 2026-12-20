@@ -1,17 +1,29 @@
 <script setup>
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
+import Label from 'dashboard/components-next/label/Label.vue';
+import MatchedRules from './MatchedRules.vue';
 
 const props = defineProps({
   // What Magpie did for one answer, as the preview API returns it.
   turn: { type: Object, default: null },
 });
 
-const { t } = useI18n();
+const { t, locale } = useI18n();
 
 const attributes = computed(() => Object.entries(props.turn?.attributes ?? {}));
 const guidance = computed(() => props.turn?.guidance ?? []);
 const sources = computed(() => props.turn?.sources ?? []);
+const labels = computed(() => props.turn?.labels ?? []);
+const matched = computed(() => props.turn?.matched ?? []);
+const cost = computed(() =>
+  new Intl.NumberFormat(locale.value, {
+    style: 'currency',
+    currency: 'USD',
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 4,
+  }).format(Number(props.turn?.cost_usd) || 0)
+);
 // The server's "Tagged: …" step repeats the attribute rows, and a matched rule's only step repeats the
 // rule and hand-off rows, so each fact shows once.
 const TAGGED_PREFIX = 'Tagged: ';
@@ -100,6 +112,9 @@ const steps = computed(() => {
           </ul>
         </div>
       </li>
+      <li v-if="matched.length" data-matched>
+        <MatchedRules :rules="matched" />
+      </li>
       <li
         v-for="(step, index) in steps"
         :key="`step-${index}`"
@@ -113,12 +128,44 @@ const steps = computed(() => {
         {{ step.label }}
       </li>
       <li
+        v-if="labels.length"
+        data-labels
+        class="flex items-start gap-2 text-body-main text-n-slate-12"
+      >
+        <span
+          class="i-lucide-tag size-4 mt-0.5 shrink-0 text-n-slate-11"
+          aria-hidden="true"
+        />
+        <div class="flex flex-col gap-1">
+          {{ t('AI_AGENT.PREVIEW.LABELS') }}
+          <div class="flex flex-wrap gap-1">
+            <Label
+              v-for="label in labels"
+              :key="label"
+              :label="label"
+              compact
+            />
+          </div>
+        </div>
+      </li>
+      <li
         v-if="turn.handoff"
         data-handoff
         class="flex items-start gap-2 text-body-main text-n-amber-11"
       >
         <span class="i-lucide-user size-4 mt-0.5 shrink-0" aria-hidden="true" />
         {{ t('AI_AGENT.PREVIEW.HANDOFF') }}
+      </li>
+      <li
+        v-if="turn.cost_usd !== undefined"
+        data-cost
+        class="flex items-start gap-2 text-body-main text-n-slate-11"
+      >
+        <span
+          class="i-lucide-coins size-4 mt-0.5 shrink-0"
+          aria-hidden="true"
+        />
+        {{ t('AI_AGENT.PREVIEW.COST', { cost }) }}
       </li>
     </ul>
   </div>

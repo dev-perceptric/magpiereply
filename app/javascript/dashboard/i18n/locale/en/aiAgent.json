@@ -171,6 +171,8 @@
       "GUIDANCE": "Followed '{title}'",
       "SOURCES": "Used {count} source | Used {count} sources",
       "HANDOFF": "Would hand this chat to a person",
+      "LABELS": "Would add labels",
+      "COST": "This try-out cost {cost}",
       "HANDOFF_IN_CHAT": "Magpie would hand this chat to a person",
       "SEE_WHAT_MAGPIE_DID": "See what Magpie did",
       "THINKING": "Magpie is writing…",

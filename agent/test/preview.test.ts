@@ -96,7 +96,19 @@ describe('trying Magpie out', () => {
       rule: null,
       procedure: null,
       guidance: [],
+      labels: [],
+      cost_usd: '0.00400',
+      matched: [],
     });
+  });
+
+  it('returns the labels, cost and matched rules from the brain', async () => {
+    const matched = [{ id: '12', title: 'Refund rules', kind: 'policy' as const, method: 'quick' as const, selected: true, rationale: 'Asked for money back' }];
+    const { brain } = fakeBrain({ labels: ['billing'], matched });
+    const body = await (await ask(brain)).json();
+    expect(body.labels).toEqual(['billing']);
+    expect(body.matched).toEqual(matched);
+    expect(body.cost_usd).toBe('0.00400');
   });
 
   it('passes the channel and returns guideline titles', async () => {
