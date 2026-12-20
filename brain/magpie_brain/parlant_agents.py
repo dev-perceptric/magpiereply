@@ -53,6 +53,13 @@ MAX_AGENTS = 500
 CORE_RULE_PRIORITY = 10
 # Today's engine allows 5 tool rounds plus the reply.
 MAX_STEPS = 6
+WEIGHTS = {"low": p.Weight.LOW, "medium": p.Weight.MEDIUM, "high": p.Weight.HIGH}
+LINKS = {
+    "needs": lambda source, target: source.depend_on(target),
+    "overrides": lambda source, target: source.prioritize_over(target),
+    "never_with": lambda source, target: source.exclude(target),
+    "also_apply": lambda source, target: source.entail(target),
+}
 RULE_LINE = re.compile(r"^(\d+)\. (.+)$")
 
 
@@ -281,6 +288,30 @@ class TeamAgents:
         return handle
 
     async def _create_policies(self, agent: p.Agent, train: Train) -> dict[str, str]:
+        for term in train.glossary:
+            await agent.create_term(
+                name=_fenced(term.term),
+                description=_fenced(term.meaning),
+                synonyms=[_fenced(synonym) for synonym in term.synonyms],
+            )
+
+        replies = {
+            reply.id: await agent.create_canned_response(template=_fenced(reply.text)) for reply in train.saved_replies
+        }
+        replies_for_observation: dict[str, list] = {}
+        for reply in train.saved_replies:
+            for observation_id in reply.observation_ids:
+                replies_for_observation.setdefault(observation_id, []).append(replies[reply.id])
+
+        observations = {
+            observation.id: await agent.create_observation(
+                condition=_fenced(observation.condition),
+                title=_fenced(observation.title),
+                canned_responses=replies_for_observation.get(observation.id, []),
+            )
+            for observation in train.observations
+        }
+
         for title, text in core_rules():
             await agent.create_policy(
                 content=text,
@@ -290,15 +321,35 @@ class TeamAgents:
             )
 
         guidance_ids: dict[str, str] = {}
+        policies: dict[str, p.Policy] = {}
         for number, line in enumerate(train.guidance, start=1):
             policy = await agent.create_policy(
                 content=guidance_content(f"G{number}", line.title, line.text),
                 title=_fenced(line.title),
-                weight=p.Weight.MEDIUM,
-                priority=0,
+                weight=WEIGHTS[line.weight],
+                priority=line.priority,
+                labels=line.labels,
+                canned_responses=[replies[i] for i in line.saved_reply_ids if i in replies],
             )
+            triggers = []
+            if line.when.strip():
+                triggers.append(
+                    await agent.create_observation(condition=_fenced(line.when), title=_fenced(f"When: {line.title}"))
+                )
+            triggers += [observations[i] for i in line.observation_ids if i in observations]
+            if triggers:
+                await policy.depend_on_any(*triggers)
             if line.id:
                 guidance_ids[str(policy.id)] = line.id
+                policies[line.id] = policy
+
+        for line in train.guidance:
+            source = policies.get(line.id or "")
+            for link in line.links:
+                target = policies.get(link.target)
+                if source is None or target is None or target is source:
+                    continue
+                await LINKS[link.kind](source, target)
 
         escalation = [text.strip() for text in train.escalation_guidance if text.strip()]
         for number, text in enumerate(escalation, start=1):

@@ -10,7 +10,19 @@ from magpie_brain.parlant_agents import (
     agent_id_for,
     procedure_flowchart,
 )
-from magpie_brain.train import GuidanceLine, ProcedureModel, ProcedureStep, Train
+from magpie_brain.train import (
+    GuidanceLine,
+    ObservationModel,
+    PolicyLink,
+    ProcedureModel,
+    ProcedureStep,
+    SavedReplyModel,
+    TermModel,
+    Train,
+)
+from parlant.core.canned_responses import CannedResponseStore
+from parlant.core.glossary import GlossaryStore
+from parlant.core.relationships import RelationshipKind, RelationshipStore
 from parlant.core.agents import AgentStore, Moderation
 from parlant.core.common import Weight
 from parlant.core.engines.rule_evaluator_registry import RuleEvaluatorRegistry
@@ -377,3 +389,102 @@ async def test_failed_build_leaves_nothing_behind(host):
 
     handle = await agents.agent_for("team-a", train(), "chat")
     assert len(await rules_of(host, handle.agent_id)) == 9
+
+
+def line(id: str, **changes) -> GuidanceLine:
+    return GuidanceLine(id=id, category="other", title=f"Title {id}", text=f"Text {id}.", **changes)
+
+
+async def build(host, **changes):
+    handle = await TeamAgents(host).agent_for("team-a", train(**changes), "chat")
+    return handle, await rules_of(host, handle.agent_id)
+
+
+def rule_with(rules, text):
+    return next(rule for rule in rules if text in (rule.content or "") or text in (rule.condition or ""))
+
+
+async def relationships(host, kind, source):
+    return await host.container[RelationshipStore].list_relationships(kind=kind, source_id=source.id)
+
+
+async def test_when_becomes_observation_dependency(host):
+    _, rules = await build(host, guidance=[line("a", when="an item arrived broken")])
+
+    observation = rule_with(rules, "an item arrived broken")
+    policy = rule_with(rules, "Text a.")
+    found = await relationships(host, RelationshipKind.DEPENDENCY_ANY, policy)
+    assert [r.target.id for r in found] == [observation.id]
+    assert observation.id != policy.id
+
+
+async def test_weight_priority_labels(host):
+    _, rules = await build(host, guidance=[line("a", weight="high", priority=7, labels=["refund"])])
+
+    policy = rule_with(rules, "Text a.")
+    assert policy.weight == Weight.HIGH
+    assert policy.priority == 7
+    assert "refund" in policy.labels
+
+
+async def test_links_become_relationships(host):
+    links = [
+        PolicyLink(kind="needs", target="b"),
+        PolicyLink(kind="overrides", target="c"),
+        PolicyLink(kind="never_with", target="d"),
+        PolicyLink(kind="also_apply", target="e"),
+    ]
+    _, rules = await build(host, guidance=[line("a", links=links), line("b"), line("c"), line("d"), line("e")])
+
+    source = rule_with(rules, "Text a.")
+    for kind, target in [
+        (RelationshipKind.DEPENDENCY, "b"),
+        (RelationshipKind.PRIORITY, "c"),
+        (RelationshipKind.EXCLUSION, "d"),
+        (RelationshipKind.ENTAILMENT, "e"),
+    ]:
+        found = await relationships(host, kind, source)
+        assert [r.target.id for r in found] == [rule_with(rules, f"Text {target}.").id]
+
+
+async def test_saved_replies_attach_to_rules(host):
+    _, rules = await build(
+        host,
+        observations=[ObservationModel(id="o1", title="Broken", condition="an item arrived broken")],
+        saved_replies=[SavedReplyModel(id="r1", text="Sorry about that.", observation_ids=["o1"])],
+        guidance=[line("a", saved_reply_ids=["r1"])],
+    )
+
+    store = host.container[CannedResponseStore]
+    for rule in (rule_with(rules, "an item arrived broken"), rule_with(rules, "Text a.")):
+        listed = await store.list_canned_responses(groups=[GroupIds.for_rule_id(rule.id)])
+        assert [c.value for c in listed] == ["Sorry about that."]
+
+
+async def test_glossary_terms_created(host):
+    handle, _ = await build(
+        host, glossary=[TermModel(id="t1", term="Plus", meaning="The paid plan.", synonyms=["Pro"])]
+    )
+
+    terms = await host.container[GlossaryStore].list_terms(groups=[GroupIds.for_agent_id(handle.agent_id)])
+    assert [(t.name, t.description, list(t.synonyms)) for t in terms] == [("Plus", "The paid plan.", ["Pro"])]
+
+
+async def test_unknown_and_disabled_refs_are_skipped(host):
+    links = [PolicyLink(kind="needs", target="missing")]
+    _, rules = await build(
+        host,
+        guidance=[line("a", observation_ids=["missing"], saved_reply_ids=["missing"], links=links)],
+        saved_replies=[SavedReplyModel(id="r2", text="Hi.", observation_ids=["missing"])],
+    )
+
+    policy = rule_with(rules, "Text a.")
+    for kind in RelationshipKind:
+        assert await relationships(host, kind, policy) == []
+    store = host.container[CannedResponseStore]
+    assert await store.list_canned_responses(groups=[GroupIds.for_rule_id(policy.id)]) == []
+
+
+def test_glossary_change_builds_new_agent():
+    term = TermModel(id="t1", term="Plus", meaning="The paid plan.")
+    assert agent_id_for("team-a", train(), "chat") != agent_id_for("team-a", train(glossary=[term]), "chat")
