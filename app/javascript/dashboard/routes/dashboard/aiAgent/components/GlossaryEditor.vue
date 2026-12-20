@@ -61,6 +61,7 @@ const invalid = computed(
 
 const submit = () => {
   if (invalid.value) return;
+  addSynonym();
   emit('save', {
     id,
     term: term.value.trim(),
@@ -109,7 +110,7 @@ onMounted(() => panelRef.value?.open());
         "
         :message-type="meaning.length > MAX_MEANING ? 'error' : 'info'"
       />
-      <div class="flex flex-col gap-2" @keydown.enter.prevent="addSynonym">
+      <div class="flex flex-col gap-2">
         <Input
           id="glossary-synonym"
           v-model="draftSynonym"
@@ -118,6 +119,7 @@ onMounted(() => panelRef.value?.open());
           :maxlength="MAX_TERM"
           :message="synonymMessage"
           :message-type="overLimit ? 'error' : 'info'"
+          @keydown.enter.prevent="addSynonym"
         />
         <ul
           v-if="synonyms.length"

@@ -25,7 +25,7 @@ const props = defineProps({
   category: { type: String, required: true },
   // The other policies, for the links.
   policies: { type: Array, default: () => [] },
-  // Enabled observations and saved replies to pick from: { id, title }.
+  // Observations and saved replies to pick from: { id, title, enabled }.
   // null while that section hasn't loaded; ids are kept untouched until then.
   observations: { type: Array, default: null },
   savedReplies: { type: Array, default: null },
@@ -44,7 +44,7 @@ const enabled = ref(props.item?.enabled ?? true);
 const weight = ref(props.item?.weight ?? 'medium');
 const priority = ref(props.item?.priority ?? 0);
 const labelsText = ref((props.item?.labels ?? []).join(', '));
-// Only ids still on offer are kept; stale ones can't be seen or counted.
+// Ids of deleted items are dropped; switched-off ones stay.
 const offered = (ids, list) =>
   list ? (ids ?? []).filter(i => list.some(o => o.id === i)) : [...(ids ?? [])];
 const observationIds = ref(
@@ -54,7 +54,12 @@ const savedReplyIds = ref(
   offered(props.item?.saved_reply_ids, props.savedReplies)
 );
 const atLimit = (ids, refId) => ids.length >= MAX_REFS && !ids.includes(refId);
-const links = ref((props.item?.links ?? []).map(link => ({ ...link })));
+// Links to policies that are gone are dropped, or the save would be refused.
+const links = ref(
+  (props.item?.links ?? [])
+    .filter(link => props.policies.some(p => p.id === link.target))
+    .map(link => ({ ...link }))
+);
 
 const LINK_KINDS = ['needs', 'overrides', 'never_with', 'also_apply'];
 const WEIGHTS = ['low', 'medium', 'high'];
@@ -90,11 +95,14 @@ const labels = computed(() =>
     .map(l => l.trim())
     .filter(Boolean)
 );
-const labelsInvalid = computed(
-  () =>
-    labels.value.length > MAX_POLICY_LABELS ||
-    labels.value.some(l => !POLICY_LABEL.test(l))
-);
+const tooManyLabels = computed(() => labels.value.length > MAX_POLICY_LABELS);
+const badLabel = computed(() => labels.value.some(l => !POLICY_LABEL.test(l)));
+const labelsInvalid = computed(() => tooManyLabels.value || badLabel.value);
+const labelsMessage = computed(() => {
+  if (tooManyLabels.value) return t('AI_AGENT.GUIDANCE.EDITOR.LABELS_MAX');
+  if (badLabel.value) return t('AI_AGENT.GUIDANCE.EDITOR.LABEL_INVALID');
+  return t('AI_AGENT.GUIDANCE.EDITOR.LABELS_HINT');
+});
 const invalid = computed(
   () =>
     !title.value.trim() ||
@@ -198,11 +206,7 @@ onMounted(() => panelRef.value?.open());
         v-model="labelsText"
         :aria-label="t('AI_AGENT.GUIDANCE.EDITOR.LABELS')"
         :label="t('AI_AGENT.GUIDANCE.EDITOR.LABELS')"
-        :message="
-          labelsInvalid
-            ? t('AI_AGENT.GUIDANCE.EDITOR.LABEL_INVALID')
-            : t('AI_AGENT.GUIDANCE.EDITOR.LABELS_HINT')
-        "
+        :message="labelsMessage"
         :message-type="labelsInvalid ? 'error' : 'info'"
       />
       <fieldset class="flex flex-col gap-2 p-0 m-0 border-0">
@@ -228,6 +232,9 @@ onMounted(() => panelRef.value?.open());
             :disabled="atLimit(observationIds, o.id)"
           />
           {{ o.title }}
+          <span v-if="!o.enabled" class="text-n-slate-10">
+            {{ t('AI_AGENT.GUIDANCE.EDITOR.OFF') }}
+          </span>
         </label>
       </fieldset>
       <fieldset class="flex flex-col gap-2 p-0 m-0 border-0">
@@ -253,6 +260,9 @@ onMounted(() => panelRef.value?.open());
             :disabled="atLimit(savedReplyIds, r.id)"
           />
           <span class="truncate">{{ r.title }}</span>
+          <span v-if="!r.enabled" class="text-n-slate-10 shrink-0">
+            {{ t('AI_AGENT.GUIDANCE.EDITOR.OFF') }}
+          </span>
         </label>
       </fieldset>
       <div class="flex flex-col gap-2">

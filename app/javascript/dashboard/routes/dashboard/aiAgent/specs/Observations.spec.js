@@ -154,6 +154,7 @@ describe('Observations page', () => {
     expect(dialog.text()).toContain('Be kind');
     expect(dialog.text()).toContain('Offer refund');
     expect(dialog.text()).not.toContain('Unrelated');
+    expect(dialog.text()).toContain('stops applying until you give it one');
   });
 
   it('deletes after confirming', async () => {

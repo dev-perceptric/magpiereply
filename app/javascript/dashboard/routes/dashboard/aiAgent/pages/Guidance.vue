@@ -40,17 +40,24 @@ const usageLabel = computed(() =>
     max: MAX_GUIDANCE_TOTAL.toLocaleString(),
   })
 );
-// What the editor offers in its pickers: only items that are switched on.
-const enabledOnly = list => (list ?? []).filter(i => i.enabled !== false);
-// null until the section has loaded, so the editor keeps ids it can't check yet.
+// What the editor offers in its pickers, switched-off items included so their
+// ids stay on the policy. null until the section has loaded, so the editor
+// keeps ids it can't check yet.
 const observationChoices = computed(() =>
-  observations.draft.value ? enabledOnly(observations.draft.value.items) : null
+  observations.draft.value
+    ? observations.draft.value.items.map(o => ({
+        id: o.id,
+        title: o.title,
+        enabled: o.enabled !== false,
+      }))
+    : null
 );
 const savedReplyChoices = computed(() =>
   savedReplies.draft.value
-    ? enabledOnly(savedReplies.draft.value.items).map(r => ({
+    ? savedReplies.draft.value.items.map(r => ({
         id: r.id,
         title: r.text.split('\n')[0],
+        enabled: r.enabled !== false,
       }))
     : null
 );
@@ -82,9 +89,17 @@ const askDelete = item => {
   pendingDelete.value = item;
   deleteDialog.value?.open();
 };
+// Links that point at the deleted policy go too, or the save is refused.
 const confirmDelete = async () => {
   const id = pendingDelete.value?.id;
-  if (await saveItems(items.value.filter(i => i.id !== id))) {
+  const next = items.value
+    .filter(i => i.id !== id)
+    .map(i =>
+      (i.links ?? []).some(l => l.target === id)
+        ? { ...i, links: i.links.filter(l => l.target !== id) }
+        : i
+    );
+  if (await saveItems(next)) {
     deleteDialog.value?.close();
   }
 };

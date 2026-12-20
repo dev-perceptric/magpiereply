@@ -108,13 +108,15 @@ describe('Saved replies page', () => {
     );
   });
 
-  it('only offers enabled observations', async () => {
+  it('lists switched-off observations and marks them off', async () => {
     const wrapper = await mountPage({
       observations: [obs('o1', 'Upset'), obs('o2', 'Off one', false)],
     });
     await buttonByText(wrapper, 'New saved reply').trigger('click');
     expect(wrapper.find('input[value="o1"]').exists()).toBe(true);
-    expect(wrapper.find('input[value="o2"]').exists()).toBe(false);
+    const off = wrapper.find('input[value="o2"]');
+    expect(off.exists()).toBe(true);
+    expect(off.element.closest('label').textContent).toContain('(off)');
   });
 
   it('disables unchecked boxes at 5 observations', async () => {
@@ -135,13 +137,13 @@ describe('Saved replies page', () => {
     ).toBeUndefined();
   });
 
-  it.each(['Hi {{ name }}', 'Hi {% if x %}'])(
+  it.each(['Hi {{ name }}', 'Hi {% if x %}', 'Use code {#SAVE10}'])(
     'blocks the save when the text has template marks: %s',
     async text => {
       const wrapper = await mountPage();
       await buttonByText(wrapper, 'New saved reply').trigger('click');
       await wrapper.find('textarea#saved-reply-text').setValue(text);
-      expect(wrapper.text()).toContain("Saved replies can't use {{ or {%.");
+      expect(wrapper.text()).toContain("Saved replies can't use {{, {% or {#.");
       await wrapper.find('form').trigger('submit');
       await flushPromises();
       expect(aiAgentAPI.updateTrainSection).not.toHaveBeenCalled();

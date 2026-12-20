@@ -240,6 +240,31 @@ describe('Guidance page', () => {
     );
   });
 
+  it('asks to delete a policy', async () => {
+    const wrapper = await mountPage({ items: [item()] });
+    expect(wrapper.find('dialog').text()).toContain('Delete this policy?');
+  });
+
+  it('removes links to a deleted policy from the others', async () => {
+    const wrapper = await mountPage({
+      items: [
+        item({ links: [{ kind: 'needs', target: 'other' }] }),
+        item({ id: 'other', title: 'Other' }),
+      ],
+    });
+    await wrapper
+      .findAll('button')
+      .filter(b => b.text() === 'Delete')[1]
+      .trigger('click');
+    await wrapper.find('form').trigger('submit');
+    await flushPromises();
+    expect(aiAgentAPI.updateTrainSection).toHaveBeenCalledWith(
+      'guidance',
+      { items: [item({ links: [] })] },
+      't1'
+    );
+  });
+
   it('disables Save over 1,000 characters', async () => {
     const wrapper = await mountPage();
     await buttonByText(wrapper.findAll('section')[2], 'New').trigger('click');
@@ -316,11 +341,54 @@ describe('Guidance page', () => {
       );
     });
 
-    it('lists only enabled observations as choices', async () => {
+    it('lists switched-off observations and marks them off', async () => {
       const wrapper = await mountPage();
       await open(wrapper);
       expect(wrapper.find('input[value="o1"]').exists()).toBe(true);
-      expect(wrapper.find('input[value="o2"]').exists()).toBe(false);
+      const off = wrapper.find('input[value="o2"]');
+      expect(off.exists()).toBe(true);
+      expect(off.element.closest('label').textContent).toContain('(off)');
+    });
+
+    it('keeps switched-off references and drops deleted ones', async () => {
+      const wrapper = await mountPage({
+        items: [item({ observation_ids: ['o2', 'gone', 'o1'] })],
+      });
+      await buttonByText(wrapper, 'Edit').trigger('click');
+      expect(wrapper.find('input[value="o2"]').element.checked).toBe(true);
+      await wrapper.find('form').trigger('submit');
+      await flushPromises();
+      const value = aiAgentAPI.updateTrainSection.mock.calls.find(
+        c => c[0] === 'guidance'
+      )[1];
+      expect(value.items[0].observation_ids).toEqual(['o2', 'o1']);
+    });
+
+    it('drops links to policies that are gone when the editor opens', async () => {
+      const wrapper = await mountPage({
+        items: [item({ links: [{ kind: 'needs', target: 'gone' }] })],
+      });
+      await buttonByText(wrapper, 'Edit').trigger('click');
+      expect(wrapper.find('select[aria-label="Link type"]').exists()).toBe(
+        false
+      );
+      await wrapper.find('form').trigger('submit');
+      await flushPromises();
+      const value = aiAgentAPI.updateTrainSection.mock.calls.find(
+        c => c[0] === 'guidance'
+      )[1];
+      expect(value.items[0].links).toEqual([]);
+    });
+
+    it('says when there are more than five labels', async () => {
+      const wrapper = await mountPage();
+      await open(wrapper);
+      await wrapper
+        .find('input[aria-label="Labels"]')
+        .setValue('a, b, c, d, e, f');
+      const text = wrapper.find('aside').text();
+      expect(text).toContain('A policy can have 5 labels at most.');
+      expect(text).not.toContain('Use lowercase letters');
     });
 
     it('shows weight bars and label chips on the card', async () => {

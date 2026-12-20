@@ -42,4 +42,17 @@ describe('PolicyChips', () => {
     expect(w.findAll('.i-lucide-tag')).toHaveLength(2);
     expect(w.text()).toContain('refund');
   });
+
+  it('names one and many in the chip titles', () => {
+    const one = show({
+      links: [{}],
+      observation_ids: ['a'],
+      saved_reply_ids: ['b'],
+    });
+    expect(one.find('[title="1 link"]').exists()).toBe(true);
+    expect(one.find('[title="1 observation"]').exists()).toBe(true);
+    expect(one.find('[title="1 saved reply"]').exists()).toBe(true);
+    const two = show({ links: [{}, {}] });
+    expect(two.find('[title="2 links"]').exists()).toBe(true);
+  });
 });

@@ -61,7 +61,7 @@ const counts = computed(() => [
       <span
         v-if="chip.count > 0"
         class="flex items-center gap-1 text-label-small text-n-slate-11"
-        :title="t(chip.label, { count: chip.count })"
+        :title="t(chip.label, chip.count)"
       >
         <span class="size-3" :class="chip.icon" aria-hidden="true" />
         {{ chip.count }}

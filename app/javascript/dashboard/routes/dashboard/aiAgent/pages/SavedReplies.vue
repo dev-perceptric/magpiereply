@@ -15,10 +15,15 @@ const savedReplies = useTrainSection('saved_replies');
 const observations = useTrainSection('observations');
 
 const items = computed(() => savedReplies.draft.value?.items ?? []);
+// Switched-off observations are offered too, so their ids stay on the reply.
 // null until the section has loaded, so the editor keeps ids it can't check yet.
 const observationChoices = computed(() =>
   observations.draft.value
-    ? observations.draft.value.items.filter(o => o.enabled)
+    ? observations.draft.value.items.map(o => ({
+        id: o.id,
+        title: o.title,
+        enabled: o.enabled !== false,
+      }))
     : null
 );
 const observationNames = item =>

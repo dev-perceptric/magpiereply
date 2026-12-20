@@ -132,7 +132,7 @@ describe('Deploy page', () => {
     expect(stageRow(wrapper, 'Inboxes').text()).toContain('Website chat');
     expect(stageRow(wrapper, 'Mode').text()).toContain('Draft');
     expect(stageRow(wrapper, 'Following guidance').text()).toContain(
-      '5 guidelines'
+      '5 policies'
     );
     expect(stageRow(wrapper, 'Procedures').text()).toContain('1 on');
     expect(stageRow(wrapper, 'Hands off').text()).toContain(

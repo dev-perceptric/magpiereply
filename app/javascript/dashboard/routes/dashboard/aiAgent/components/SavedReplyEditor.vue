@@ -11,7 +11,7 @@ import { MAX_REFS, MAX_SAVED_REPLY } from '../constants/limits';
 const props = defineProps({
   // An existing saved reply, or null for a new one.
   item: { type: Object, default: null },
-  // Enabled observations to pick from: { id, title }.
+  // Observations to pick from: { id, title, enabled }.
   // null while that section hasn't loaded; ids are kept untouched until then.
   observations: { type: Array, default: null },
   error: { type: String, default: '' },
@@ -24,7 +24,7 @@ const panelRef = ref(null);
 const id = props.item?.id ?? newId();
 const text = ref(props.item?.text ?? '');
 const enabled = ref(props.item?.enabled ?? true);
-// Only ids still on offer are kept; stale ones can't be seen or counted.
+// Ids of deleted observations are dropped; switched-off ones stay.
 const observationIds = ref(
   props.observations
     ? (props.item?.observation_ids ?? []).filter(i =>
@@ -36,8 +36,9 @@ const atLimit = refId =>
   observationIds.value.length >= MAX_REFS &&
   !observationIds.value.includes(refId);
 
-const hasTemplate = computed(
-  () => text.value.includes('{{') || text.value.includes('{%')
+// Parlant reads a reply as a Jinja template, where these start a tag.
+const hasTemplate = computed(() =>
+  ['{{', '{%', '{#'].some(mark => text.value.includes(mark))
 );
 const tooLong = computed(() => text.value.length > MAX_SAVED_REPLY);
 const invalid = computed(
@@ -111,6 +112,9 @@ onMounted(() => panelRef.value?.open());
             :disabled="atLimit(o.id)"
           />
           <span class="truncate">{{ o.title }}</span>
+          <span v-if="!o.enabled" class="text-n-slate-10 shrink-0">
+            {{ t('AI_AGENT.SAVED_REPLIES.EDITOR.OFF') }}
+          </span>
         </label>
       </fieldset>
       <label class="flex items-center gap-2 text-body-main text-n-slate-12">

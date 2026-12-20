@@ -548,6 +548,8 @@
         "LABELS": "Labels",
         "LABELS_HINT": "Separate labels with commas.",
         "LABEL_INVALID": "Use lowercase letters, numbers, dashes and underscores.",
+        "LABELS_MAX": "A policy can have 5 labels at most.",
+        "OFF": "(off)",
         "OBSERVATIONS": "Observations",
         "OBSERVATIONS_EMPTY": "No observations yet.",
         "SAVED_REPLIES": "Saved replies",
@@ -565,12 +567,12 @@
         },
         "CANCEL": "Cancel"
       },
-      "CONFIRM_DELETE": "Delete this guideline?",
+      "CONFIRM_DELETE": "Delete this policy?",
       "CHIPS": {
         "WEIGHT": "Weight: {weight}",
-        "LINKS": "{count} links",
-        "OBSERVATIONS": "{count} observations",
-        "SAVED_REPLIES": "{count} saved replies",
+        "LINKS": "{count} link | {count} links",
+        "OBSERVATIONS": "{count} observation | {count} observations",
+        "SAVED_REPLIES": "{count} saved reply | {count} saved replies",
         "LABEL": "Label {label}"
       }
     },
@@ -918,7 +920,7 @@
       },
       "GUIDANCE": {
         "TITLE": "Shape how Magpie talks and answers",
-        "BODY": "Write short guidelines in plain words. Magpie reads them top to bottom on every answer."
+        "BODY": "Write short policies in plain words. Magpie reads them top to bottom on every answer."
       }
     },
     "DEPLOY": {
@@ -951,7 +953,7 @@
         "IMPORTS": "{count} import | {count} imports",
         "ARTICLES": "{count} help article | {count} help articles"
       },
-      "GUIDELINES": "{count} guideline | {count} guidelines",
+      "GUIDELINES": "{count} policy | {count} policies",
       "PROCEDURES_ON": "{count} on",
       "HANDS_OFF": "{count} rule, then Magpie picks the team | {count} rules, then Magpie picks the team",
       "INBOXES_PANEL": "Inboxes",
@@ -983,7 +985,7 @@
         "CANCEL": "Cancel"
       },
       "CONFIRM_DELETE": "Delete this observation?",
-      "DELETE_USED_BY": "These policies use it. They keep working without it:"
+      "DELETE_USED_BY": "These policies use it. A policy with no \"When\" and no other observation stops applying until you give it one:"
     },
     "SAVED_REPLIES": {
       "NEW": "New saved reply",
@@ -997,9 +999,10 @@
         "EDIT_TITLE": "Edit saved reply",
         "TEXT": "Reply",
         "COUNT": "{count} / {max}",
-        "TEMPLATE_ERROR": "Saved replies can't use {'{'}{'{'} or {'{'}%.",
+        "TEMPLATE_ERROR": "Saved replies can't use {'{'}{'{'}, {'{'}% or {'{'}#.",
         "OBSERVATIONS": "Use when these observations match",
-        "OBSERVATIONS_EMPTY": "No observations are on yet.",
+        "OBSERVATIONS_EMPTY": "No observations yet.",
+        "OFF": "(off)",
         "ON": "On",
         "SAVE": "Save",
         "CANCEL": "Cancel"

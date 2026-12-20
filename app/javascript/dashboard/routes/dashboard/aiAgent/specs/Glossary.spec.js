@@ -112,6 +112,32 @@ describe('Glossary page', () => {
     expect(wrapper.find('input#glossary-synonym').element.value).toBe('');
   });
 
+  it('saves a synonym still in the box', async () => {
+    const wrapper = await mountPage();
+    await buttonByText(wrapper, 'New term').trigger('click');
+    await wrapper.find('input#glossary-term').setValue('Pro plan');
+    await wrapper.find('textarea#glossary-meaning').setValue('Our paid plan.');
+    await addSynonym(wrapper, 'pro');
+    await wrapper.find('input#glossary-synonym').setValue('pro tier');
+    await wrapper.find('form').trigger('submit');
+    await flushPromises();
+    const value = aiAgentAPI.updateTrainSection.mock.calls[0][1];
+    expect(value.items[0].synonyms).toEqual(['pro', 'pro tier']);
+  });
+
+  it('lets Enter press a chip remove button', async () => {
+    const wrapper = await mountPage();
+    await buttonByText(wrapper, 'New term').trigger('click');
+    await addSynonym(wrapper, 'pro');
+    const event = new KeyboardEvent('keydown', {
+      key: 'Enter',
+      bubbles: true,
+      cancelable: true,
+    });
+    wrapper.find('[aria-label="Remove pro"]').element.dispatchEvent(event);
+    expect(event.defaultPrevented).toBe(false);
+  });
+
   it('removes a synonym chip', async () => {
     const wrapper = await mountPage();
     await buttonByText(wrapper, 'New term').trigger('click');
