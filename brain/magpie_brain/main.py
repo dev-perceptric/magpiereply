@@ -5,7 +5,8 @@ Routes (all need "Authorization: Bearer <BRAIN_API_KEY>" except health):
 - PUT  /magpie/knowledge/{team_id}    replace a team's knowledge (help center, website pages and files)
 - POST /magpie/reply                  one reply (the Magpie engine, or Parlant when ENGINE=parlant): the conversation
                                       so far in; the reply, its sources, the fact check,
-                                      the attack check, tools, proposals, handoff and handoff note out
+                                      the attack check, tools, proposals, handoff and handoff note out, with the
+                                      engine that answered ("magpie" or "parlant")
 - POST /magpie/grade                  replay tests: Magpie's reply now against the one a teammate sent
 - POST /magpie/detect                tags a conversation with the team's attributes (one small call)
 """

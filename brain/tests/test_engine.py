@@ -491,6 +491,12 @@ async def test_magpie_engine_matched_is_prompt(knowledge):
     assert out["stopped"] is None
 
 
+async def test_magpie_engine_names_itself(knowledge):
+    claude = ScriptedClaude([[block("text", text="Hello.\n\nSources: none")]])
+    out = await run_reply(request(), knowledge, FixtureStripe(FIXTURE), claude, "claude-sonnet-5-5")
+    assert out["engine"] == "magpie"
+
+
 async def test_tool_results_pair_each_call_with_its_output(knowledge):
     claude = ScriptedClaude([
         [block("tool_use", id="c1", name="list_recent_charges", input={})],

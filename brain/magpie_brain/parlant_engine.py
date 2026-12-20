@@ -161,6 +161,7 @@ async def run_parlant_reply(
         "tool_results": turn.results(),
         "usage": by_model.entries(),
         "stopped": stopped,
+        "engine": "parlant",
     }
 
 
@@ -226,9 +227,14 @@ async def _engine_turn(
 
     replies = [str(event.data["message"]) for event in events if _is_reply(event)]
     matched = matched_rules(rule_events, agents.rule_refs(handle.agent_id), admitted=admitted)
-    if watch is not None and watch.stopped and failure is None:
+    if watch is not None and watch.stopped:
         # Denied at the TURN gate (a `ready` status carrying cost_control) or at a STEP gate (the loop ends without
-        # a message). Either way the customer gets a person, never a half-made reply.
+        # a message). Either way the customer gets a person, never a half-made reply. Parlant may still raise after
+        # the denial; the stop is what the agent acts on, with the cost so far, and the failure is only logged.
+        if failure is not None:
+            logger.error(
+                "Parlant failed after the budget stop for team %s: %s", request.team_id, failure, exc_info=failure
+            )
         return [], usage, labels, matched, "budget"
     if finished:
         return replies, usage, labels, matched, None

@@ -16,6 +16,7 @@ from magpie_brain.parlant_host import BUDGETS
 from magpie_brain.parlant_tools import TURNS
 from magpie_brain.stripe import FixtureStripe
 from magpie_brain.train import GuidanceLine, Train
+from parlant.core.engines.compass.engine import CompassEngine
 from parlant.core.nlp.common import UsageInfo
 from parlant.core.nlp.react import Usage
 from parlant.core.sessions import SessionStore
@@ -47,6 +48,7 @@ RESPONSE_KEYS = {
     "tool_results",
     "usage",
     "stopped",
+    "engine",
 }
 REFUND_HIT = Hit(article_id="12", title="Refunds", url="https://help.example.com/12", text="Refunds take 5 to 10 business days.", score=0.9)
 
@@ -141,6 +143,7 @@ async def test_response_has_exactly_todays_keys(parlant):
     assert out["reply"] == "FAKE REPLY"
     assert out["masked_messages"] == 0
     assert out["stopped"] is None
+    assert out["engine"] == "parlant"
     assert TURNS == {}
 
 
@@ -481,6 +484,26 @@ async def test_parlant_budget_denial_returns_stopped(parlant):
     assert TURNS == {}
     assert BUDGETS == {}
     assert list((await parlant.host.container[SessionStore].list_sessions()).items) == []
+
+
+async def test_parlant_budget_denial_then_engine_failure_still_stops_for_budget(parlant, monkeypatch, caplog):
+    engine = parlant.host.container[CompassEngine]
+    process = engine.process
+
+    async def denied_then_failing(*args, **kwargs):
+        await process(*args, **kwargs)
+        raise RuntimeError("Parlant broke after the denial")
+
+    monkeypatch.setattr(engine, "process", denied_then_failing)
+
+    with caplog.at_level(logging.ERROR):
+        out = await answer(parlant, budgeted(reply_request(), "1.00", "1.00"))
+
+    assert out["reply"] is None
+    assert out["stopped"] == "budget"
+    assert out["cost_usd"] == "0.00000"
+    assert "Parlant broke after the denial" in caplog.text
+    assert BUDGETS == {}
 
 
 async def test_parlant_budget_stop_mid_turn(parlant):

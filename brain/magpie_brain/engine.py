@@ -408,6 +408,7 @@ async def run_reply(
         "tool_results": log.results(),
         "usage": by_model.entries(),
         "stopped": stopped,
+        "engine": "magpie",
     }
 
 
