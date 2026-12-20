@@ -1187,7 +1187,46 @@
         "conversation_cap": "Conversation limit reached",
         "budget_stop": "Stopped at the limit",
         "no_reply": "No reply"
-      }
+      },
+      "TITLE": "Conversation #{id}",
+      "OPEN_IN_INBOX": "Open in the inbox",
+      "TRUNCATED": "Showing the newest {count} turns. Older turns are left out.",
+      "ERROR": "Couldn't load this conversation. Try again in a moment.",
+      "EMPTY": "Magpie hasn't worked on this conversation yet.",
+      "ENGINE": {
+        "magpie": "Magpie engine",
+        "parlant": "Parlant engine",
+        "rule": "Escalation rule",
+        "none": "No engine"
+      },
+      "COST": "{cost} · {tokensIn} in, {tokensOut} out",
+      "CUSTOMER": "Customer",
+      "REPLY": "Magpie's reply",
+      "HANDOFF": "Hand-off",
+      "HANDOFF_NOTE": "Magpie passed this chat to your team.",
+      "NO_REPLY": "Magpie didn't write a reply this turn.",
+      "RULES_USED": "Used",
+      "RULES_UNUSED": "Checked, not used",
+      "METHOD": {
+        "quick": "Quick match",
+        "model": "Model check",
+        "code": "Code check",
+        "prompt": "Named in the reply"
+      },
+      "TOOLS": "Tools run",
+      "REFUSED": "Refused",
+      "SHOW_DETAILS": "Show details",
+      "HIDE_DETAILS": "Hide details",
+      "TOOL_INPUT": "Inputs",
+      "TOOL_RESULT": "Result",
+      "TOOL_CUT": "This was long, so only the start was saved.",
+      "SOURCES": "Sources",
+      "CHECK": "Fact check",
+      "CHECK_PASSED": "Passed. Every line is backed by your content.",
+      "CHECK_FAILED": "Failed. These lines aren't backed by your content:",
+      "LABELS": "Labels added",
+      "USAGE": "Cost by model",
+      "USAGE_ROW": "{tokensIn} in, {tokensOut} out"
     }
   }
 }
