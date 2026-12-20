@@ -27,6 +27,13 @@ vi.mock('../pages/Overview.vue', () => ({ default: { template: '<div />' } }));
 vi.mock('../pages/Content.vue', () => ({ default: { template: '<div />' } }));
 vi.mock('../pages/Data.vue', () => ({ default: { template: '<div />' } }));
 vi.mock('../pages/Guidance.vue', () => ({ default: { template: '<div />' } }));
+vi.mock('../pages/Observations.vue', () => ({
+  default: { template: '<div />' },
+}));
+vi.mock('../pages/SavedReplies.vue', () => ({
+  default: { template: '<div />' },
+}));
+vi.mock('../pages/Glossary.vue', () => ({ default: { template: '<div />' } }));
 vi.mock('../pages/Attributes.vue', () => ({
   default: { template: '<div />' },
 }));
@@ -119,6 +126,9 @@ const mountLayout = async (page, options = {}) => {
           ['content', 'ai_agent_content'],
           ['data', 'ai_agent_data'],
           ['guidance', 'ai_agent_guidance'],
+          ['observations', 'ai_agent_observations'],
+          ['saved-replies', 'ai_agent_saved_replies'],
+          ['glossary', 'ai_agent_glossary'],
           ['attributes', 'ai_agent_attributes'],
           ['escalation', 'ai_agent_escalation'],
           ['procedures', 'ai_agent_procedures'],
@@ -316,7 +326,7 @@ describe('AgentLayout publishing', () => {
   it('names the unpublished sections in the bar', async () => {
     const wrapper = await mountLayout(pageWhoseSave(true));
     expect(wrapper.findComponent(PublishBar).text()).toContain(
-      "Changes in Guidance aren't live yet."
+      "Changes in Policies aren't live yet."
     );
   });
 

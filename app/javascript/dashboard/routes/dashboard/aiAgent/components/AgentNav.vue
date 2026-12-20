@@ -52,6 +52,24 @@ const GROUPS = [
         section: 'guidance',
       },
       {
+        name: 'ai_agent_observations',
+        key: 'OBSERVATIONS',
+        icon: 'i-lucide-eye',
+        section: 'observations',
+      },
+      {
+        name: 'ai_agent_saved_replies',
+        key: 'SAVED_REPLIES',
+        icon: 'i-lucide-quote',
+        section: 'saved_replies',
+      },
+      {
+        name: 'ai_agent_glossary',
+        key: 'GLOSSARY',
+        icon: 'i-lucide-book-a',
+        section: 'glossary',
+      },
+      {
         name: 'ai_agent_attributes',
         key: 'ATTRIBUTES',
         icon: 'i-lucide-tags',

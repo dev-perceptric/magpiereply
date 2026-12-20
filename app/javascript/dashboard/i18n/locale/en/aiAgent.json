@@ -83,7 +83,10 @@
       "OVERVIEW": "Overview",
       "CONTENT": "Content",
       "DATA": "Data",
-      "GUIDANCE": "Guidance",
+      "GUIDANCE": "Policies",
+      "OBSERVATIONS": "Observations",
+      "SAVED_REPLIES": "Saved replies",
+      "GLOSSARY": "Glossary",
       "ATTRIBUTES": "Attributes",
       "ESCALATION": "Escalation",
       "PROCEDURES": "Procedures",
@@ -708,7 +711,19 @@
     },
     "EMPTY": {
       "GUIDANCE": {
-        "TITLE": "Guidance"
+        "TITLE": "Policies"
+      },
+      "OBSERVATIONS": {
+        "TITLE": "Observations",
+        "INTRO": "Situations Magpie watches for. Policies and saved replies can use them."
+      },
+      "SAVED_REPLIES": {
+        "TITLE": "Saved replies",
+        "INTRO": "Example replies Magpie copies the tone and wording of. It still writes each reply to fit the chat."
+      },
+      "GLOSSARY": {
+        "TITLE": "Glossary",
+        "INTRO": "Words your customers use, so Magpie understands them."
       },
       "ATTRIBUTES": {
         "TITLE": "Attributes"

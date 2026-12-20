@@ -13,6 +13,13 @@ vi.mock('../pages/Overview.vue', () => ({ default: { template: '<div />' } }));
 vi.mock('../pages/Content.vue', () => ({ default: { template: '<div />' } }));
 vi.mock('../pages/Data.vue', () => ({ default: { template: '<div />' } }));
 vi.mock('../pages/Guidance.vue', () => ({ default: { template: '<div />' } }));
+vi.mock('../pages/Observations.vue', () => ({
+  default: { template: '<div />' },
+}));
+vi.mock('../pages/SavedReplies.vue', () => ({
+  default: { template: '<div />' },
+}));
+vi.mock('../pages/Glossary.vue', () => ({ default: { template: '<div />' } }));
 vi.mock('../pages/Attributes.vue', () => ({
   default: { template: '<div />' },
 }));
@@ -69,5 +76,20 @@ describe('the old channels link', () => {
   it('opens Get started when the account has no inboxes', async () => {
     const route = await openChannels();
     expect(route.name).toBe('ai_agent_get_started');
+  });
+});
+
+describe('the rule pages', () => {
+  it('resolve by name to their paths, for admins', () => {
+    const router = createRouter({ history: createMemoryHistory(), routes });
+    [
+      ['ai_agent_observations', 'observations'],
+      ['ai_agent_saved_replies', 'saved-replies'],
+      ['ai_agent_glossary', 'glossary'],
+    ].forEach(([name, path]) => {
+      const resolved = router.resolve({ name, params: { accountId: 1 } });
+      expect(resolved.path).toBe(`/app/accounts/1/ai-agent/${path}`);
+      expect(resolved.meta.permissions).toEqual(['administrator']);
+    });
   });
 });

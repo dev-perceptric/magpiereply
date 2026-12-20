@@ -89,7 +89,7 @@ describe('Versions', () => {
       live: 1,
     });
     const text = rows(wrapper)[0].text();
-    expect(text).toContain('Guidance');
+    expect(text).toContain('Policies');
     expect(text).toContain('Data');
     expect(text).toContain('Procedures');
     expect(rows(wrapper)[0].find('.i-lucide-compass').exists()).toBe(true);

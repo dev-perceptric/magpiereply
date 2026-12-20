@@ -7,6 +7,9 @@ import Overview from './pages/Overview.vue';
 import Content from './pages/Content.vue';
 import Data from './pages/Data.vue';
 import Guidance from './pages/Guidance.vue';
+import Observations from './pages/Observations.vue';
+import SavedReplies from './pages/SavedReplies.vue';
+import Glossary from './pages/Glossary.vue';
 import Attributes from './pages/Attributes.vue';
 import Escalation from './pages/Escalation.vue';
 import Procedures from './pages/Procedures.vue';
@@ -43,6 +46,24 @@ export const routes = [
         path: 'guidance',
         name: 'ai_agent_guidance',
         component: Guidance,
+        meta,
+      },
+      {
+        path: 'observations',
+        name: 'ai_agent_observations',
+        component: Observations,
+        meta,
+      },
+      {
+        path: 'saved-replies',
+        name: 'ai_agent_saved_replies',
+        component: SavedReplies,
+        meta,
+      },
+      {
+        path: 'glossary',
+        name: 'ai_agent_glossary',
+        component: Glossary,
         meta,
       },
       {

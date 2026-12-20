@@ -29,7 +29,7 @@ describe('PublishBar', () => {
 
   it('publishes when asked', async () => {
     const wrapper = mountBar({ sections: ['guidance'], failingTests: 0 });
-    expect(wrapper.text()).toContain("Changes in Guidance aren't live yet.");
+    expect(wrapper.text()).toContain("Changes in Policies aren't live yet.");
     await wrapper.find('button').trigger('click');
     expect(wrapper.emitted('publish')).toBeUndefined();
   });
@@ -81,7 +81,7 @@ describe('PublishBar', () => {
       failingTests: 0,
     });
     expect(wrapper.text()).toContain(
-      "Changes in Guidance and Procedures aren't live yet."
+      "Changes in Policies and Procedures aren't live yet."
     );
   });
 

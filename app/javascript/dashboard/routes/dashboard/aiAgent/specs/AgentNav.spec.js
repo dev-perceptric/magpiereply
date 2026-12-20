@@ -34,6 +34,9 @@ describe('AgentNav', () => {
       'ai_agent_content',
       'ai_agent_data',
       'ai_agent_guidance',
+      'ai_agent_observations',
+      'ai_agent_saved_replies',
+      'ai_agent_glossary',
       'ai_agent_attributes',
       'ai_agent_escalation',
       'ai_agent_procedures',
@@ -51,7 +54,10 @@ describe('AgentNav', () => {
     expect(train.map(link => link.text())).toEqual([
       'Content',
       'Data',
-      'Guidance',
+      'Policies',
+      'Observations',
+      'Saved replies',
+      'Glossary',
       'Attributes',
       'Escalation',
       'Procedures',
@@ -136,6 +142,21 @@ describe('AgentNav', () => {
     expect(byName('ai_agent_data').attributes('aria-label')).toBeUndefined();
   });
 
+  it('marks unpublished Observations', () => {
+    const wrapper = mountNav({}, ['observations']);
+    const byName = name =>
+      links(wrapper).find(link => link.props('to').name === name);
+    expect(byName('ai_agent_observations').attributes('aria-label')).toContain(
+      'Not published'
+    );
+    expect(
+      byName('ai_agent_observations').find('span.size-2.rounded-full').exists()
+    ).toBe(true);
+    expect(
+      byName('ai_agent_glossary').attributes('aria-label')
+    ).toBeUndefined();
+  });
+
   it('names what a badge counts', () => {
     const wrapper = mountNav({ tests: 1 });
     const badge = wrapper.find('[aria-label="1 failing test"]');
@@ -157,6 +178,9 @@ describe('AgentNav', () => {
       ['content', 'ai_agent_content'],
       ['data', 'ai_agent_data'],
       ['guidance', 'ai_agent_guidance'],
+      ['observations', 'ai_agent_observations'],
+      ['saved-replies', 'ai_agent_saved_replies'],
+      ['glossary', 'ai_agent_glossary'],
       ['attributes', 'ai_agent_attributes'],
       ['escalation', 'ai_agent_escalation'],
       ['procedures', 'ai_agent_procedures'],
