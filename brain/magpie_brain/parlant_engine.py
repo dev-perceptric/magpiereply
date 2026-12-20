@@ -185,7 +185,13 @@ async def _engine_turn(
                     finished, failure = False, error
                 usage = list(recorded)
         events = await store.list_events(session_id=session.id, trace_id=trace_id)
-        labels = set((await store.read_session(session.id)).labels)
+        try:
+            labels = set((await store.read_session(session.id)).labels)
+        except Exception:
+            # Labels only help people sort the inbox, so a failed read never costs the customer the reply. A
+            # hand-off still gets needs-human from the caller.
+            logger.exception("Couldn't read the labels of the Parlant session for team %s", request.team_id)
+            labels = set()
     finally:
         TURNS.pop(session.id, None)
         await store.delete_session(session.id)

@@ -1,4 +1,5 @@
 import asyncio
+import inspect
 import logging
 import re
 from decimal import Decimal
@@ -194,6 +195,29 @@ async def test_matched_rule_label_reaches_response(parlant):
     out = await answer(parlant, reply_request("When do I get my money back?", train=Train(guidance=[refunds])))
 
     assert out["labels"] == ["refund"]
+
+
+async def test_failed_label_read_keeps_the_reply_and_the_handoff_label(parlant, monkeypatch, caplog):
+    store = parlant.host.container[SessionStore]
+    read_session = store.read_session
+
+    async def read_fails_for_labels(session_id, *args, **kwargs):
+        # Parlant reads the session all through the turn; only Magpie's read of the labels afterwards fails.
+        if inspect.stack()[1].function == "_engine_turn":
+            raise RuntimeError("session store unavailable")
+        return await read_session(session_id, *args, **kwargs)
+
+    monkeypatch.setattr(store, "read_session", read_fails_for_labels)
+    parlant.react.calls = [("transfer_to_human", {"reason": "chargeback"})]
+    refunds = GuidanceLine(id="g-refunds", category="other", title="Refund timing", text="Give the refund timing.", labels=["refund"])
+
+    with caplog.at_level(logging.ERROR, logger="magpie_brain.parlant_engine"):
+        out = await answer(parlant, reply_request("I'll file a chargeback", train=Train(guidance=[refunds])))
+
+    assert out["reply"] == "FAKE REPLY"
+    assert out["labels"] == ["needs-human"]
+    assert "Couldn't read the labels" in caplog.text
+    assert "session store unavailable" in caplog.text
 
 
 async def test_no_labels_without_a_labelled_rule_or_handoff(parlant):
