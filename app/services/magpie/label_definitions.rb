@@ -12,6 +12,12 @@ class Magpie::LabelDefinitions
     ([NEEDS_HUMAN] + titles).uniq.each { |title| ensure_label(title) }
   end
 
+  # needs-human first, so it exists even when the agent service can't hand over the live guidance.
+  def sync_live(train_client = Magpie::TrainClient.new)
+    sync
+    sync(train_client.train_section(@account.id, 'guidance').dig('live', 'value', 'items'))
+  end
+
   private
 
   def ensure_label(title)

@@ -27,4 +27,20 @@ RSpec.describe Magpie::LabelDefinitions do
     described_class.new(account).sync([{ 'enabled' => true, 'labels' => %w[a refund] }])
     expect(account.labels.pluck(:title)).to contain_exactly('needs-human', 'refund')
   end
+
+  describe '#sync_live' do
+    let(:train_client) { instance_double(Magpie::TrainClient) }
+
+    it 'creates needs-human and the labels of the live guidance' do
+      allow(train_client).to receive(:train_section).with(account.id, 'guidance').and_return('live' => { 'value' => { 'items' => items } })
+      described_class.new(account).sync_live(train_client)
+      expect(account.labels.pluck(:title)).to contain_exactly('needs-human', 'refund')
+    end
+
+    it 'creates needs-human before the guidance request fails' do
+      allow(train_client).to receive(:train_section).and_raise(Magpie::AgentClient::Error)
+      expect { described_class.new(account).sync_live(train_client) }.to raise_error(Magpie::AgentClient::Error)
+      expect(account.labels.pluck(:title)).to eq(['needs-human'])
+    end
+  end
 end

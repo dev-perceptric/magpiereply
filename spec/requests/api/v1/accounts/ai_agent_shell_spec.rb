@@ -14,6 +14,11 @@ RSpec.describe 'AI Agent shell API', type: :request do
   end
   let(:steps) { { channel_on: true, content: true, tone: false, preview: false } }
 
+  # Every publish and rollback reads the live guidance to make its labels.
+  before do
+    stub_request(:get, "#{internal}/train/guidance").to_return(status: 200, headers: json, body: { live: { value: { items: [] } } }.to_json)
+  end
+
   def call(method, path, user: admin, params: nil)
     with_modified_env(**env) do
       public_send(method, "#{base}#{path}", params: params, headers: user.create_new_auth_token, as: :json)

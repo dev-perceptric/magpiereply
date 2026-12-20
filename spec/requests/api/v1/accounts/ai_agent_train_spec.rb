@@ -11,6 +11,11 @@ RSpec.describe 'AI Agent Train API', type: :request do
   let(:internal) { "#{agent_url}/internal/accounts/#{account.id}/train" }
   let(:basics) { { name: 'Pip', tone: 'warm', length: 'short' } }
 
+  # Every publish and rollback reads the live guidance to make its labels; examples that care stub their own.
+  before do
+    stub_request(:get, "#{internal}/guidance").to_return(status: 200, headers: json, body: { live: { value: { items: [] } } }.to_json)
+  end
+
   def call(method, path, user: admin, params: nil)
     with_modified_env(**env) do
       public_send(method, "#{base}#{path}", params: params, headers: user.create_new_auth_token, as: :json)
@@ -88,6 +93,10 @@ RSpec.describe 'AI Agent Train API', type: :request do
 
     it 'keeps the consequential tools' do
       expect_saved('tools', { consequential: ['propose_refund'] })
+    end
+
+    it 'keeps an empty consequential list, so clearing every tool is saved' do
+      expect_saved('tools', { consequential: [] })
     end
 
     it 'keeps the glossary' do
@@ -255,10 +264,20 @@ RSpec.describe 'AI Agent Train API', type: :request do
       expect(account.labels.pluck(:title)).to contain_exactly('needs-human', 'vip')
     end
 
-    it 'creates only needs-human, without asking for guidance, when guidance was not published' do
+    it 'creates the labels of live guidance on every publish, so teams that published guidance earlier see them too' do
       publish(['basics'])
-      expect(account.labels.pluck(:title)).to eq(['needs-human'])
-      expect(a_request(:get, "#{internal}/guidance")).not_to have_been_made
+      expect(account.labels.pluck(:title)).to contain_exactly('needs-human', 'vip')
+    end
+
+    it 'still succeeds and reports the account when making labels fails' do
+      allow(Magpie::LabelDefinitions).to receive(:new).and_raise(ActiveRecord::StatementInvalid, 'boom')
+      tracker = instance_double(ChatwootExceptionTracker, capture_exception: true)
+      allow(ChatwootExceptionTracker).to receive(:new).and_return(tracker)
+      allow(Rails.logger).to receive(:error)
+      publish(['basics'])
+      expect(response).to have_http_status(:ok)
+      expect(ChatwootExceptionTracker).to have_received(:new).with(an_instance_of(ActiveRecord::StatementInvalid), account: account)
+      expect(Rails.logger).to have_received(:error).with(/account #{account.id}/)
     end
 
     it 'still succeeds when the guidance request fails' do
@@ -269,9 +288,9 @@ RSpec.describe 'AI Agent Train API', type: :request do
       expect(account.labels.pluck(:title)).to eq(['needs-human'])
     end
 
-    it 'creates the labels of live guidance after a rollback that restored guidance' do
+    it 'creates the labels of live guidance after any rollback' do
       stub_request(:post, "#{internal}/releases/1/rollback").to_return(status: 200, headers: json,
-                                                                       body: { release: { number: 1, sections: ['guidance'] } }.to_json)
+                                                                       body: { release: { number: 1, sections: ['basics'] } }.to_json)
       stub_request(:get, "#{internal}/guidance").to_return(status: 200, headers: json, body: { live: { value: { items: [vip] } } }.to_json)
       with_modified_env(**env) do
         post "/api/v1/accounts/#{account.id}/ai_agent/releases/1/rollback", headers: admin.create_new_auth_token, as: :json

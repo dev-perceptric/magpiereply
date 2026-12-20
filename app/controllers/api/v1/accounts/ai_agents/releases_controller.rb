@@ -10,7 +10,7 @@ class Api::V1::Accounts::AiAgents::ReleasesController < Api::V1::Accounts::AiAge
   def rollback
     result = train_client.rollback_release(Current.account.id, params[:number], by: Current.user.available_name)
     sync_attribute_definitions_if_changed(result.dig('release', 'sections'))
-    sync_labels_after_release(result.dig('release', 'sections'))
+    sync_labels_after_release
     render json: result
   end
 end

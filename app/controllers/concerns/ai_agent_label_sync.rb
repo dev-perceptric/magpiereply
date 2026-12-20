@@ -2,16 +2,12 @@
 module AiAgentLabelSync
   private
 
-  # The release already happened, so a label problem is logged and never fails the response.
-  def sync_labels_after_release(sections)
-    definitions = Magpie::LabelDefinitions.new(Current.account)
-    definitions.sync
-    definitions.sync(live_guidance_items) if Array(sections).include?('guidance')
+  # Every release syncs, so labels added before this sync existed still appear once the team publishes anything.
+  # The release already happened, so a label problem is reported and never fails the response.
+  def sync_labels_after_release
+    Magpie::LabelDefinitions.new(Current.account).sync_live(train_client)
   rescue StandardError => e
-    Rails.logger.error("Magpie label sync failed: #{e.class}: #{e.message}")
-  end
-
-  def live_guidance_items
-    train_client.train_section(Current.account.id, 'guidance').dig('live', 'value', 'items')
+    ChatwootExceptionTracker.new(e, account: Current.account).capture_exception
+    Rails.logger.error("Magpie label sync failed for account #{Current.account.id}: #{e.class}: #{e.message}")
   end
 end
