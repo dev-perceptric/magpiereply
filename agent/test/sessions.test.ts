@@ -1,0 +1,131 @@
+import { afterAll, beforeEach, describe, expect, it } from 'vitest';
+import type { Db } from '../src/db.js';
+import { recordTurn, type TurnRecord } from '../src/turns.js';
+import { createTestTeam, freshDb, internalApp, internalCall } from './helpers.js';
+
+let db: Db;
+let teamId: number;
+
+const get = (path: string, account = 1) => internalApp(db).request(`/internal/accounts/${account}/sessions${path}`, internalCall('GET'));
+
+function turn(overrides: Partial<TurnRecord> = {}): TurnRecord {
+  return {
+    teamId,
+    runId: null,
+    conversationId: 1,
+    inboxId: 3,
+    channel: 'chat',
+    engine: 'parlant',
+    mode: 'auto',
+    outcome: 'replied',
+    handoff: false,
+    labels: [],
+    costUsd: 0.01,
+    tokensIn: 1,
+    tokensOut: 1,
+    seconds: 1,
+    reply: 'Hello',
+    customerMessage: 'Hi',
+    matched: [],
+    tools: [],
+    sources: [],
+    check: null,
+    usage: [],
+    ...overrides,
+  };
+}
+
+// Saves a turn, then moves its time so tests control the order.
+async function save(minutesAgo: number, overrides: Partial<TurnRecord> = {}) {
+  const id = await recordTurn(db, turn(overrides));
+  await db.query("update agent.turns set created_at = now() - make_interval(mins => $1) where id = $2", [minutesAgo, id]);
+}
+
+beforeEach(async () => {
+  db ??= await freshDb();
+  await db.query('truncate agent.teams restart identity cascade');
+  teamId = (await createTestTeam(db)).teamId;
+});
+afterAll(async () => {
+  await db?.end();
+});
+
+describe('sessions', () => {
+  it('lists sessions newest first', async () => {
+    await save(30, { conversationId: 1, labels: ['a'], reply: 'old' });
+    await save(20, { conversationId: 1, labels: ['b'], reply: 'first reply', costUsd: 0.02 });
+    await save(10, { conversationId: 2, reply: 'newest' });
+    await db.query('insert into agent.conversations (team_id, conversation_id, handed_off) values ($1, 1, true)', [teamId]);
+    const body = (await (await get('')).json()) as any;
+    expect(body.sessions.map((s: any) => s.conversation_id)).toEqual([2, 1]);
+    expect(body.next_before).toBeNull();
+    expect(body.sessions[1]).toMatchObject({ turns: 2, labels: ['a', 'b'], handoff: true, outcome: 'handed_off', last_reply: 'first reply', channel: 'chat', inbox_id: 3 });
+    expect(body.sessions[1].cost_usd).toBeCloseTo(0.03);
+    expect(body.sessions[0].outcome).toBe('open');
+  });
+
+  it('marks solved conversations', async () => {
+    await save(5, { conversationId: 9 });
+    await db.query('insert into agent.conversations (team_id, conversation_id, resolved_at, auto_replies) values ($1, 9, now(), 1)', [teamId]);
+    const body = (await (await get('?outcome=solved')).json()) as any;
+    expect(body.sessions.map((s: any) => s.conversation_id)).toEqual([9]);
+    expect(body.sessions[0].outcome).toBe('solved');
+    expect(((await (await get('?outcome=open')).json()) as any).sessions).toEqual([]);
+  });
+
+  it('combines filters and pages by last turn', async () => {
+    for (let i = 1; i <= 60; i += 1) await save(i, { conversationId: i, channel: 'email', labels: ['vip'], handoff: true, costUsd: 1 });
+    await save(1, { conversationId: 100, channel: 'chat', labels: ['vip'], handoff: true });
+    await save(1, { conversationId: 101, channel: 'email', labels: ['other'], handoff: true });
+    await save(1, { conversationId: 102, channel: 'email', labels: ['vip'], handoff: false });
+    const query = 'channel=email&label=vip&handoff=true&min_cost=0.5';
+    const first = (await (await get(`?${query}`)).json()) as any;
+    expect(first.sessions).toHaveLength(50);
+    expect(first.sessions[0].conversation_id).toBe(1);
+    expect(first.next_before).toBe(first.sessions[49].last_at);
+    const second = (await (await get(`?${query}&before=${encodeURIComponent(first.next_before)}`)).json()) as any;
+    expect(second.sessions.map((s: any) => s.conversation_id)).toEqual([51, 52, 53, 54, 55, 56, 57, 58, 59, 60]);
+    expect(second.next_before).toBeNull();
+  });
+
+  it('searches by words and by conversation id', async () => {
+    await save(5, { conversationId: 11, customerMessage: 'Where is my refund?' });
+    await save(4, { conversationId: 12, customerMessage: 'hi', reply: 'Your REFUND is on its way' });
+    await save(3, { conversationId: 13, customerMessage: 'other', reply: '100% done' });
+    const ids = async (q: string) => ((await (await get(`?q=${encodeURIComponent(q)}`)).json()) as any).sessions.map((s: any) => s.conversation_id);
+    expect(await ids('refund')).toEqual([12, 11]);
+    expect(await ids('13')).toEqual([13]);
+    expect(await ids('%')).toEqual([13]);
+  });
+
+  it('shows one conversation\'s turns in order', async () => {
+    await save(5, { conversationId: 7, customerMessage: 'one' });
+    await save(4, { conversationId: 7, customerMessage: 'two', check: { passed: true, unsupported: [] } });
+    await save(3, { conversationId: 8, customerMessage: 'elsewhere' });
+    const response = await get('/7');
+    const body = (await response.json()) as any;
+    expect(response.status).toBe(200);
+    expect(body.conversation_id).toBe(7);
+    expect(body.turns.map((t: any) => t.customer_message)).toEqual(['one', 'two']);
+    expect(body.turns[1]).toMatchObject({ check: { passed: true, unsupported: [] }, outcome: 'replied', cost_usd: 0.01, seconds: 1, labels: [] });
+    expect((await get('/999')).status).toBe(404);
+  });
+
+  it('keeps teams apart', async () => {
+    const other = await createTestTeam(db, { accountId: 2, inboxId: 4 });
+    await recordTurn(db, turn({ teamId: other.teamId, conversationId: 7, customerMessage: 'secret' }));
+    await save(1, { conversationId: 8 });
+    expect(((await (await get('?q=secret')).json()) as any).sessions).toEqual([]);
+    expect(((await (await get('')).json()) as any).sessions.map((s: any) => s.conversation_id)).toEqual([8]);
+    expect((await get('/7')).status).toBe(404);
+    expect((await get('', 99)).status).toBe(404);
+  });
+
+  it('refuses a 120-day range and bad values', async () => {
+    const from = new Date(Date.now() - 120 * 86_400_000).toISOString();
+    expect((await get(`?from=${encodeURIComponent(from)}`)).status).toBe(400);
+    expect((await get('?channel=sms')).status).toBe(400);
+    expect((await get('?min_cost=abc')).status).toBe(400);
+    expect((await get('?before=yesterday')).status).toBe(400);
+  });
+});

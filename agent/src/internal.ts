@@ -28,6 +28,7 @@ import type { ReaderClient } from './reader.js';
 import { listPortals, snippetBodies } from './content.js';
 import { contentRoutes, portalJson, questionRoutes, sourceJson, trainRoutes } from './train/routes.js';
 import { overviewFor } from './overview.js';
+import { sessionRoutes } from './sessions.js';
 import { deploySummaryFor, setupFor } from './setup.js';
 import { isUseKind, itemStats, STATS_DAYS } from './uses.js';
 import { PREVIEW_LIMIT_MESSAGE, PreviewUnavailable, reservePreview, runPreview } from './preview.js';
@@ -569,6 +570,7 @@ export function createInternalRoutes(deps: InternalDeps): Hono {
   });
 
   internal.route('/accounts/:accountId/train', trainRoutes(deps));
+  internal.route('/accounts/:accountId/sessions', sessionRoutes(deps));
   internal.route('/accounts/:accountId', contentRoutes(deps));
   internal.route('/accounts/:accountId', questionRoutes(deps));
 
