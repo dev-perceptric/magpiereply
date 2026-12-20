@@ -12,12 +12,14 @@ export const READ_QUEUE = 'read_source';
 export const IMPORT_READ_QUEUE = 'read_import';
 export const REFRESH_QUEUE = 'refresh_websites';
 export const READ_RETRY_LIMIT = 2;
+// A turn is tried this many more times after the first; the last failure is recorded as a failed turn.
+export const TURN_RETRY_LIMIT = 3;
 // Websites are read again once a day.
 export const REFRESH_SCHEDULE = '17 3 * * *';
 
-// Turn records older than 180 days are deleted once a day.
+// Turn records older than 180 days are deleted once a day, at a different minute from the website refresh.
 export const PURGE_TURNS_QUEUE = 'purge-turns';
-export const PURGE_TURNS_SCHEDULE = '17 3 * * *';
+export const PURGE_TURNS_SCHEDULE = '47 3 * * *';
 
 export const REPLAY_QUEUE = 'replay_test';
 export const QUESTIONS_QUEUE = 'question_test';
@@ -59,7 +61,7 @@ export async function startQueue(databaseUrl: string): Promise<PgBoss> {
   // conversation, so a burst of customer messages becomes a single turn.
   await boss.createQueue(TURN_QUEUE, {
     policy: 'stately',
-    retryLimit: 3,
+    retryLimit: TURN_RETRY_LIMIT,
     retryDelay: 5,
     retryBackoff: true,
     expireInSeconds: 120,

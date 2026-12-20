@@ -10,6 +10,8 @@ export const TURN_OUTCOMES = [
   'conversation_cap',
   'budget_stop',
   'no_reply',
+  // Every try of the turn failed: no reply went out and people need to look. The row's reply holds the error.
+  'failed',
 ] as const;
 export type TurnOutcome = (typeof TURN_OUTCOMES)[number];
 
@@ -17,6 +19,7 @@ export const TURN_KEEP_DAYS = 180;
 const TEXT_LIMIT = 4000;
 const TOOL_RESULT_LIMIT = 2000;
 const MATCHED_LIMIT = 100;
+const MATCHED_TEXT_LIMIT = 500;
 const PURGE_BATCH = 5000;
 
 export interface Matched {
@@ -87,6 +90,16 @@ function cleanDeep<T>(value: T): T {
 const head = (text: string, size: number): string => Array.from(text).slice(0, Math.max(size, 0)).join('');
 const cut = (text: string | null): string | null => (text === null ? null : head(clean(text), TEXT_LIMIT));
 
+// A matched rule's title and rationale come from team-written rules and the model; each is cut so one entry stays small.
+function cutMatched(entry: Matched): Matched {
+  const cleaned = cleanDeep(entry);
+  return {
+    ...cleaned,
+    title: head(cleaned.title, MATCHED_TEXT_LIMIT),
+    rationale: cleaned.rationale === null ? null : head(cleaned.rationale, MATCHED_TEXT_LIMIT),
+  };
+}
+
 // A value over the limit as JSON becomes a cut string of that JSON, so it stays valid JSON within the limit.
 function cutJson(value: unknown): { value: unknown; truncated: boolean } {
   const json = JSON.stringify(value ?? null);
@@ -135,7 +148,7 @@ export async function recordTurn(db: Db, turn: TurnRecord): Promise<number> {
         turn.seconds,
         cut(turn.reply),
         cut(turn.customerMessage),
-        JSON.stringify(cleanDeep(turn.matched.slice(0, MATCHED_LIMIT))),
+        JSON.stringify(turn.matched.slice(0, MATCHED_LIMIT).map(cutMatched)),
         JSON.stringify(turn.tools.map(cutTool)),
         JSON.stringify(cleanDeep(turn.sources)),
         turn.check === null ? null : JSON.stringify(cleanDeep(turn.check)),
@@ -160,6 +173,8 @@ export async function conversationSpend(db: Db, teamId: number, conversationId: 
 
 // Deletes turns older than `days`, `batch` at a time. Returns how many went. Cross-team on purpose: retention applies to everyone.
 export async function purgeTurns(db: Db, days = TURN_KEEP_DAYS, batch = PURGE_BATCH): Promise<number> {
+  // A batch of 0 would delete nothing and loop forever.
+  if (!Number.isInteger(batch) || batch <= 0) throw new RangeError(`purge batch must be a positive whole number, got ${batch}`);
   let total = 0;
   for (;;) {
     const result = await db.query(

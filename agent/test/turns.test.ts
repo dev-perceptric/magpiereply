@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import type { Db } from '../src/db.js';
 import { conversationSpend, purgeTurns, recordTurn, type TurnRecord } from '../src/turns.js';
+import { PURGE_TURNS_SCHEDULE, REFRESH_SCHEDULE } from '../src/queue.js';
 import { createTestTeam, freshDb } from './helpers.js';
 
 let db: Db;
@@ -91,6 +92,22 @@ describe('turns', () => {
     expect(row.matched).toHaveLength(100);
   });
 
+  it('cuts each matched title and rationale at 500 characters, never inside an emoji', async () => {
+    const long = `${'r'.repeat(499)}😀😀`;
+    const matched = [{ id: 'g1', title: 't'.repeat(900), kind: 'policy' as const, method: 'model' as const, selected: true, rationale: long }];
+    const id = await recordTurn(db, record({ matched }));
+    const row = (await db.query('select matched from agent.turns where id = $1', [id])).rows[0];
+    expect(row.matched[0].title).toBe('t'.repeat(500));
+    expect(row.matched[0].rationale).toBe(`${'r'.repeat(499)}😀`);
+    expect(row.matched[0]).toMatchObject({ id: 'g1', kind: 'policy', method: 'model', selected: true });
+  });
+
+  it('keeps a null rationale', async () => {
+    const id = await recordTurn(db, record({ matched: [{ id: null, title: 'Core', kind: 'core', method: 'prompt', selected: true, rationale: null }] }));
+    const row = (await db.query('select matched from agent.turns where id = $1', [id])).rows[0];
+    expect(row.matched[0].rationale).toBeNull();
+  });
+
   it('never throws', async () => {
     expect(await recordTurn(db, record({ teamId: 999999 }))).toBe(0);
   });
@@ -140,5 +157,33 @@ describe('turns', () => {
     expect(await purgeTurns(db, 180, 3)).toBe(4);
     const left = (await db.query('select id from agent.turns')).rows;
     expect(left.map(r => Number(r.id))).toEqual([recent]);
+  });
+
+  it('refuses a purge batch that is not a positive whole number', async () => {
+    await recordTurn(db, record());
+    for (const batch of [0, -5, 1.5]) await expect(purgeTurns(db, 180, batch)).rejects.toThrow(RangeError);
+    expect((await db.query('select count(*)::int as n from agent.turns')).rows[0].n).toBe(1);
+  });
+
+  it('finds old turns through an index on their age', async () => {
+    const client = await db.connect();
+    try {
+      // The test table is tiny, so the planner would read it whole, or fall back to scanning the team index by its
+      // second column. With both ruled out (and rolled back), the plan shows the purge's filter has an index to seek.
+      await client.query('begin');
+      await client.query('set local enable_seqscan = off');
+      await client.query('drop index agent.turns_team_created_idx');
+      const plan = await client.query(
+        'explain select id from agent.turns where created_at < now() - make_interval(days => 180) order by id limit 5000',
+      );
+      expect(plan.rows.map(row => row['QUERY PLAN']).join('\n')).toContain('turns_created_brin_idx');
+    } finally {
+      await client.query('rollback');
+      client.release();
+    }
+  });
+
+  it('purges at a different minute from the website refresh', () => {
+    expect(PURGE_TURNS_SCHEDULE.split(' ')[0]).not.toBe(REFRESH_SCHEDULE.split(' ')[0]);
   });
 });

@@ -18,6 +18,7 @@ const { t, locale } = useI18n();
 const openTools = ref(new Set());
 
 const ranBrain = computed(() => BRAIN_ENGINES.includes(props.turn.engine));
+const failed = computed(() => props.turn.outcome === 'failed');
 const outcome = computed(
   () => OUTCOMES[props.turn.outcome] || OUTCOMES.no_reply
 );
@@ -132,7 +133,26 @@ const usageTokens = entry =>
       </p>
     </section>
 
-    <section v-if="showsReply" class="flex flex-col gap-1" data-test="reply">
+    <section v-if="failed" class="flex flex-col gap-1" data-test="failure">
+      <h3 class="m-0 text-label-small text-n-slate-11">
+        {{ t('AI_AGENT.TURNS.FAILED') }}
+      </h3>
+      <p class="m-0 text-body-main text-n-slate-12">
+        {{ t('AI_AGENT.TURNS.FAILED_NOTE') }}
+      </p>
+      <p
+        v-if="turn.reply"
+        class="m-0 text-body-main text-n-ruby-11 font-mono whitespace-pre-wrap break-words"
+      >
+        {{ turn.reply }}
+      </p>
+    </section>
+
+    <section
+      v-else-if="showsReply"
+      class="flex flex-col gap-1"
+      data-test="reply"
+    >
       <template v-if="turn.reply">
         <h3 class="m-0 text-label-small text-n-slate-11">
           {{ t('AI_AGENT.TURNS.REPLY') }}

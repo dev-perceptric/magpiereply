@@ -16,26 +16,27 @@ RSpec.describe 'Settings: AI agent spend and caps', type: :request do
 
   it 'passes the number of days on' do
     stub = stub_request(:get, "#{internal}/spend").with(query: { 'days' => '90' })
-                                                  .to_return(status: 200, headers: json, body: { month: { cost_usd: 2 } }.to_json)
+                                                  .to_return(status: 200, headers: json, body: { month: { cost_usd: '2.00000' } }.to_json)
     send_as(admin, :get, '/spend', days: 90)
 
     expect(stub).to have_been_requested.once
-    expect(response.parsed_body).to eq('month' => { 'cost_usd' => 2 })
+    expect(response.parsed_body).to eq('month' => { 'cost_usd' => '2.00000' })
   end
 
   it 'sends both caps' do
     stub = stub_request(:put, "#{internal}/caps").with(body: { monthly_cap_usd: 50, conversation_cap_usd: 1.5 }.to_json)
-                                                 .to_return(status: 200, headers: json, body: { monthly_cap_usd: 50,
-                                                                                                conversation_cap_usd: 1.5 }.to_json)
+                                                 .to_return(status: 200, headers: json, body: { monthly_cap_usd: '50.00',
+                                                                                                conversation_cap_usd: '1.50' }.to_json)
     send_as(admin, :put, '/caps', monthly_cap_usd: 50, conversation_cap_usd: 1.5)
 
     expect(stub).to have_been_requested.once
     expect(response).to have_http_status(:ok)
+    expect(response.parsed_body).to eq('monthly_cap_usd' => '50.00', 'conversation_cap_usd' => '1.50')
   end
 
   it 'accepts null to remove the conversation cap' do
     stub = stub_request(:put, "#{internal}/caps").with(body: { monthly_cap_usd: 20, conversation_cap_usd: nil }.to_json)
-                                                 .to_return(status: 200, headers: json, body: { monthly_cap_usd: 20,
+                                                 .to_return(status: 200, headers: json, body: { monthly_cap_usd: '20.00',
                                                                                                 conversation_cap_usd: nil }.to_json)
     send_as(admin, :put, '/caps', monthly_cap_usd: 20, conversation_cap_usd: nil)
 

@@ -1,4 +1,6 @@
+import en from 'dashboard/i18n/locale/en/aiAgent.json';
 import { TRAIN_SECTIONS } from '../constants/trainSections';
+import { OUTCOMES } from '../constants/turns';
 import { TOOLS } from '../constants/tools';
 import { AGENT_MODELS, COSTS, EFFORTS } from '../constants/agentSettings';
 import {
@@ -69,6 +71,31 @@ describe('Agent and Tools constants', () => {
     expect(TOOLS.find(tool => tool.name === 'call_linear')).toMatchObject({
       app: 'linear',
       stepTool: 'linear',
+    });
+  });
+});
+
+describe('Turn outcome constants', () => {
+  it('shows a failed turn in ruby', () => {
+    expect(OUTCOMES.failed).toEqual({ key: 'failed', color: 'ruby' });
+  });
+
+  it('has copy for every outcome the agent records', () => {
+    const outcomes = [
+      'replied',
+      'drafted',
+      'held_back',
+      'handed_off',
+      'rule_hand_off',
+      'monthly_limit',
+      'conversation_cap',
+      'budget_stop',
+      'no_reply',
+      'failed',
+    ];
+    expect(Object.keys(OUTCOMES)).toEqual(outcomes);
+    outcomes.forEach(outcome => {
+      expect(en.AI_AGENT.TURNS.OUTCOME[OUTCOMES[outcome].key]).toBeTruthy();
     });
   });
 });

@@ -122,6 +122,7 @@ function fakeBrain(result: Partial<BrainTurnReply> = {}, options: { fail?: boole
       if (options.fail) throw new Error('brain unavailable');
       return {
         matched: [],
+        engine: 'magpie',
         tool_results: [],
         usage: [],
         stopped: null,

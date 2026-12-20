@@ -46,6 +46,7 @@ function turnDeps(result: Partial<BrainTurnReply>, messages: Array<{ id: number;
       tool_results: [],
       usage: [],
       stopped: null,
+      engine: 'magpie',
       reply: null,
       sources: [],
       check: null,

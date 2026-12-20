@@ -60,7 +60,7 @@ describe('sessions', () => {
     expect(body.sessions.map((s: any) => s.conversation_id)).toEqual([2, 1]);
     expect(body.next_before).toBeNull();
     expect(body.sessions[1]).toMatchObject({ turns: 2, labels: ['a', 'b'], handoff: true, outcome: 'handed_off', last_reply: 'first reply', channel: 'chat', inbox_id: 3 });
-    expect(body.sessions[1].cost_usd).toBeCloseTo(0.03);
+    expect(body.sessions[1].cost_usd).toBe('0.03000');
     expect(body.sessions[0].outcome).toBe('open');
   });
 
@@ -107,7 +107,7 @@ describe('sessions', () => {
     expect(response.status).toBe(200);
     expect(body.conversation_id).toBe(7);
     expect(body.turns.map((t: any) => t.customer_message)).toEqual(['one', 'two']);
-    expect(body.turns[1]).toMatchObject({ check: { passed: true, unsupported: [] }, outcome: 'replied', cost_usd: 0.01, seconds: 1, labels: [] });
+    expect(body.turns[1]).toMatchObject({ check: { passed: true, unsupported: [] }, outcome: 'replied', cost_usd: '0.01000', seconds: 1, labels: [] });
     expect((await get('/999')).status).toBe(404);
   });
 
@@ -152,6 +152,28 @@ describe('sessions', () => {
     expect(body.turns[199].customer_message).toBe('m205');
     await save(1, { conversationId: 6 });
     expect(((await (await get('/6')).json()) as any).truncated).toBeUndefined();
+  });
+
+  it('shows a conversation whose only turn failed as open, without the error as its last reply', async () => {
+    await save(5, { conversationId: 21, reply: 'Your order shipped.' });
+    await save(4, { conversationId: 21, outcome: 'failed', engine: 'none', reply: 'brain turn failed with 502', costUsd: 0 });
+    await save(3, { conversationId: 22, outcome: 'failed', engine: 'none', reply: 'brain turn failed with 502', costUsd: 0 });
+    const open = (await (await get('?outcome=open')).json()) as any;
+    expect(open.sessions.map((s: any) => [s.conversation_id, s.outcome, s.last_reply])).toEqual([
+      [22, 'open', null],
+      [21, 'open', 'Your order shipped.'],
+    ]);
+    expect(((await (await get('?outcome=handed_off')).json()) as any).sessions).toEqual([]);
+    const detail = (await (await get('/22')).json()) as any;
+    expect(detail.turns[0]).toMatchObject({ outcome: 'failed', reply: 'brain turn failed with 502', cost_usd: '0.00000' });
+  });
+
+  it('filters by a label up to 255 characters long', async () => {
+    const label = 'l'.repeat(255);
+    await save(2, { conversationId: 31, labels: [label] });
+    const body = (await (await get(`?label=${label}`)).json()) as any;
+    expect(body.sessions.map((s: any) => s.conversation_id)).toEqual([31]);
+    expect((await get(`?label=${label}l`)).status).toBe(400);
   });
 
   it('refuses a 120-day range and bad values', async () => {

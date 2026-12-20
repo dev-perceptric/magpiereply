@@ -26,6 +26,7 @@ function fakeBrain(result: Partial<BrainTurnReply> = {}) {
         tool_results: [],
         usage: [],
         stopped: null,
+        engine: 'magpie',
         reply: 'I found a duplicate $34.00 charge.',
         sources: [{ id: '12', title: 'Refunds', url: null }],
         check: { passed: true, unsupported: [] },

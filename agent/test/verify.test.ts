@@ -38,6 +38,7 @@ function fakeBrain(result: Partial<BrainTurnReply>) {
       requests.push(request);
       return {
         matched: [],
+        engine: 'magpie',
         tool_results: [],
         usage: [],
         stopped: null,

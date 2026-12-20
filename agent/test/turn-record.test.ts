@@ -6,6 +6,7 @@ import type { AppClient, AppMessage } from '../src/chatwoot.js';
 import type { BrainClient, BrainTurnReply, BrainTurnRequest } from '../src/brain.js';
 import type { Db } from '../src/db.js';
 import { handleTurn, type TurnDeps } from '../src/jobs/turn.js';
+import { TURN_RETRY_LIMIT } from '../src/queue.js';
 import { MAX_AUTO_REPLIES, setMonthlyCap } from '../src/trust.js';
 import { saveSection } from '../src/train/sections.js';
 import { publishTrain } from '../src/train/releases.js';
@@ -81,6 +82,7 @@ function fakeBrain(result: Partial<BrainTurnReply> = {}, detect: Record<string, 
         tool_results: TOOLS,
         usage: USAGE,
         stopped: null,
+        engine: 'parlant',
         seconds: SECONDS,
         cost_usd: '0.01200',
         tokens: { input_tokens: INPUT_TOKENS, cached_input_tokens: CACHED_TOKENS, output_tokens: OUTPUT_TOKENS },
@@ -96,7 +98,7 @@ function fakeBrain(result: Partial<BrainTurnReply> = {}, detect: Record<string, 
 
 const turn = (teamId: number, app: ReturnType<typeof fakeApp>, brain: BrainClient, extra: Partial<TurnDeps> = {}) =>
   handleTurn(
-    { db, encryptionKey: ENCRYPTION_KEY, appClientFor: app.appClientFor, brain, engine: 'parlant', ...extra },
+    { db, encryptionKey: ENCRYPTION_KEY, appClientFor: app.appClientFor, brain, ...extra },
     { id: 'j1', data: { teamId, conversationId: CONVERSATION_ID, inboxId: INBOX_ID } },
   );
 
@@ -163,10 +165,10 @@ describe('turn records', () => {
     });
   });
 
-  it('records a drafted turn', async () => {
+  it('records a drafted turn with the engine the brain names', async () => {
     const { teamId } = await createTestTeam(db);
     const app = fakeApp({ channel: 'Channel::Email' });
-    await turn(teamId, app, fakeBrain().brain, { engine: 'magpie' });
+    await turn(teamId, app, fakeBrain({ engine: 'magpie' }).brain);
 
     const rows = await turns();
     expect(rows).toHaveLength(1);
@@ -318,6 +320,81 @@ describe('the conversation cap', () => {
   });
 });
 
+describe('failed turns', () => {
+  const failingBrain = (message: string): BrainClient => ({
+    ...fakeBrain().brain,
+    runTurn: async () => {
+      throw new Error(message);
+    },
+  });
+  const attempt = (teamId: number, app: ReturnType<typeof fakeApp>, brain: BrainClient, retryCount: number) =>
+    handleTurn(
+      { db, encryptionKey: ENCRYPTION_KEY, appClientFor: app.appClientFor, brain },
+      { id: 'j1', data: { teamId, conversationId: CONVERSATION_ID, inboxId: INBOX_ID }, retryCount },
+    );
+
+  it('records nothing while the queue will try again', async () => {
+    const { teamId } = await createTestTeam(db);
+    for (let retry = 0; retry < TURN_RETRY_LIMIT; retry += 1) {
+      await expect(attempt(teamId, fakeApp(), failingBrain('brain unavailable'), retry)).rejects.toThrow('brain unavailable');
+    }
+    expect(await turns()).toEqual([]);
+  });
+
+  it('records a failed turn with the error on the last try', async () => {
+    const { teamId } = await createTestTeam(db);
+    await setMode(teamId, 'auto');
+    const app = fakeApp({ channel: 'Channel::Email' });
+    const error = `brain unavailable ${'x'.repeat(5000)}`;
+    await expect(attempt(teamId, app, failingBrain(error), TURN_RETRY_LIMIT)).rejects.toThrow('brain unavailable');
+
+    const rows = await turns();
+    expect(rows).toHaveLength(1);
+    expect(rows[0]).toMatchObject({
+      outcome: 'failed',
+      engine: 'none',
+      channel: 'email',
+      mode: 'auto',
+      handoff: false,
+      cost_usd: '0.00000',
+      customer_message: 'Where is my order?',
+      run_id: '1',
+    });
+    expect(rows[0].reply).toBe(error.slice(0, 4000));
+    expect(app.calls.sent).toEqual([]);
+  });
+
+  it('names the engine when the brain answered before the turn failed', async () => {
+    const { teamId } = await createTestTeam(db);
+    const app = fakeApp();
+    // The draft can't be saved after the brain answered, so the turn fails before its record is written.
+    await db.query('alter table agent.drafts add constraint no_drafts check (false) not valid');
+    try {
+      await expect(attempt(teamId, app, fakeBrain({ engine: 'magpie' }).brain, TURN_RETRY_LIMIT)).rejects.toThrow();
+    } finally {
+      await db.query('alter table agent.drafts drop constraint no_drafts');
+    }
+    expect(await turns()).toMatchObject([{ outcome: 'failed', engine: 'magpie', mode: 'draft', channel: 'chat' }]);
+  });
+
+  it('adds no second record when the turn was already recorded', async () => {
+    const { teamId } = await createTestTeam(db);
+    await setMode(teamId, 'auto');
+    const app = fakeApp();
+    // The reply is saved and recorded, then sending it fails on every try.
+    const failingSend = (): AppClient => ({
+      ...app.appClientFor(),
+      sendReply: async () => {
+        throw new Error('app down');
+      },
+    });
+    const failing = { ...app, appClientFor: failingSend };
+    await expect(attempt(teamId, failing, fakeBrain().brain, 0)).rejects.toThrow('app down');
+    await expect(attempt(teamId, failing, fakeBrain().brain, TURN_RETRY_LIMIT)).rejects.toThrow('app down');
+    expect((await turns()).map(row => row.outcome)).toEqual(['replied']);
+  });
+});
+
 describe('from the brain to Sessions', () => {
   it('shows a turn from a stub brain server with every field', async () => {
     const { teamId } = await createTestTeam(db);
@@ -337,6 +414,7 @@ describe('from the brain to Sessions', () => {
       tool_results: TOOLS,
       usage: USAGE,
       stopped: null,
+      engine: 'parlant',
       seconds: SECONDS,
       cost_usd: '0.01200',
       tokens: { input_tokens: INPUT_TOKENS, cached_input_tokens: CACHED_TOKENS, output_tokens: OUTPUT_TOKENS },
@@ -368,7 +446,7 @@ describe('from the brain to Sessions', () => {
         handoff: false,
         last_reply: 'It shipped yesterday.',
       });
-      expect(list.sessions[0].cost_usd).toBeCloseTo(0.012);
+      expect(list.sessions[0].cost_usd).toBe('0.01200');
 
       const detail = (await (await internalApp(db).request(`/internal/accounts/1/sessions/${CONVERSATION_ID}`, internalCall('GET'))).json()) as any;
       expect(detail.conversation_id).toBe(CONVERSATION_ID);
@@ -380,7 +458,7 @@ describe('from the brain to Sessions', () => {
         outcome: 'replied',
         handoff: false,
         labels: ['shipping'],
-        cost_usd: 0.012,
+        cost_usd: '0.01200',
         tokens_in: ALL_INPUT_TOKENS,
         tokens_out: OUTPUT_TOKENS,
         seconds: SECONDS,

@@ -32,7 +32,14 @@ describe('runTurn', () => {
   it('fills defaults when an older brain leaves the new keys out', async () => {
     vi.stubGlobal('fetch', async () => new Response(JSON.stringify(base)));
     const result = await createBrainClient('http://brain', 'key').runTurn(request);
-    expect(result).toMatchObject({ matched: [], tool_results: [], usage: [], stopped: null });
+    expect(result).toMatchObject({ matched: [], tool_results: [], usage: [], stopped: null, engine: 'magpie' });
+    vi.unstubAllGlobals();
+  });
+
+  it('reads the engine that answered', async () => {
+    vi.stubGlobal('fetch', async () => new Response(JSON.stringify({ ...base, engine: 'parlant' })));
+    const result = await createBrainClient('http://brain', 'key').runTurn(request);
+    expect(result.engine).toBe('parlant');
     vi.unstubAllGlobals();
   });
 

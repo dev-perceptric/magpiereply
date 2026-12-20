@@ -24,7 +24,7 @@ import {
 import { recordGap } from '../content.js';
 import type { MatchedRule } from '../train/escalation.js';
 import type { PreparedTurn, Team as AppTeam } from '../train/pipeline.js';
-import type { TurnJob } from '../queue.js';
+import { TURN_RETRY_LIMIT, type TurnJob } from '../queue.js';
 import { addRunCost, countAutoReply, getFlag, MAX_AUTO_REPLIES, monthSpend } from '../trust.js';
 import { connectionsForTurn, type AppsDeps } from '../apps.js';
 import { recordUses, type UseKind } from '../uses.js';
@@ -44,8 +44,6 @@ export interface TurnDeps {
   apps?: Omit<AppsDeps, 'db' | 'encryptionKey'>;
   // The app can send email, so Magpie may offer customers a verification code.
   verificationEmails?: boolean;
-  // Which brain engine answers, for the turn record. The brain's response doesn't say.
-  engine?: 'magpie' | 'parlant';
 }
 
 // What a turn record holds when the brain was never asked. Each path sets its outcome and what it did.
@@ -65,6 +63,14 @@ const SKIPPED_TURN = {
   check: null,
   usage: [],
 } satisfies Omit<TurnRecord, 'teamId' | 'runId' | 'conversationId' | 'inboxId' | 'channel' | 'mode' | 'outcome' | 'customerMessage'>;
+
+// What a turn learned before it failed, for the failed-turn record: each part is filled in as the turn gets to it.
+interface TurnSoFar {
+  channel?: TurnRecord['channel'];
+  mode?: TurnRecord['mode'];
+  engine?: TurnRecord['engine'];
+  customerMessage?: string;
+}
 
 function conversationCapNote(capUsd: number): string {
   return `Magpie reached this conversation's limit of $${capUsd.toFixed(2)}, so a person needs to answer.`;
@@ -86,6 +92,7 @@ export async function handleTurn(deps: TurnDeps, job: { id: string; data: TurnJo
     attempt: (job.retryCount ?? 0) + 1,
   });
 
+  const soFar: TurnSoFar = {};
   try {
     const app = deps.appClientFor(decrypt(team.botTokenEnc, deps.encryptionKey));
 
@@ -105,7 +112,7 @@ export async function handleTurn(deps: TurnDeps, job: { id: string; data: TurnJo
       // In Auto mode the conversation may be waiting in Pending; people need to see it.
       if (mode === 'auto') await app.openConversation(team.accountId, job.data.conversationId);
     } else if (deps.brain) {
-      await answerWithBrain(deps, deps.brain, app, { team, runId, mode, inboxId: job.data.inboxId ?? null }, job.data.conversationId, messages);
+      await answerWithBrain(deps, deps.brain, app, { team, runId, mode, inboxId: job.data.inboxId ?? null, soFar }, job.data.conversationId, messages);
     } else {
       const noteStart = Date.now();
       await app.createPrivateNote(team.accountId, job.data.conversationId, `Magpie received this (run #${runId}).`);
@@ -114,16 +121,46 @@ export async function handleTurn(deps: TurnDeps, job: { id: string; data: TurnJo
 
     await finishRun(deps.db, runId, { status: 'done' });
   } catch (error) {
-    await finishRun(deps.db, runId, { status: 'failed', error: (error as Error).message });
+    const message = (error as Error).message;
+    await finishRun(deps.db, runId, { status: 'failed', error: message });
+    // The last try: the queue gives up after this, so the turn shows in Sessions as failed, with the error.
+    if ((job.retryCount ?? 0) >= TURN_RETRY_LIMIT && !(await jobRecordedTurn(deps.db, team.id, job.data.conversationId, job.id))) {
+      await recordTurn(deps.db, {
+        teamId: team.id,
+        runId,
+        conversationId: job.data.conversationId,
+        inboxId: job.data.inboxId ?? null,
+        channel: soFar.channel ?? 'chat',
+        mode: soFar.mode ?? (mode === 'auto' ? 'auto' : 'draft'),
+        customerMessage: soFar.customerMessage ?? null,
+        ...SKIPPED_TURN,
+        engine: soFar.engine ?? 'none',
+        outcome: 'failed',
+        reply: message,
+      });
+    }
     throw error; // the queue retries with growing waits, then gives up and leaves it to people
   }
+}
+
+// Whether any try of this job already wrote the turn's record. A failure after that (say, sending the reply) adds no
+// second record for the same customer turn. Both reads go through the conversation's indexes.
+async function jobRecordedTurn(db: Db, teamId: number, conversationId: number, jobId: string): Promise<boolean> {
+  const result = await db.query(
+    `select 1 from agent.turns t
+       join agent.runs r on r.id = t.run_id and r.team_id = $1 and r.conversation_id = $2 and r.job_id = $3
+      where t.team_id = $1 and t.conversation_id = $2
+      limit 1`,
+    [teamId, conversationId, jobId],
+  );
+  return result.rows.length > 0;
 }
 
 async function answerWithBrain(
   deps: TurnDeps,
   brain: BrainClient,
   app: AppClient,
-  ctx: { team: Team; runId: number; mode: InboxMode; inboxId: number | null },
+  ctx: { team: Team; runId: number; mode: InboxMode; inboxId: number | null; soFar?: TurnSoFar },
   conversationId: number,
   messages: AppMessage[],
 ): Promise<void> {
@@ -152,6 +189,9 @@ async function answerWithBrain(
   const auto = mode === 'auto' && !(await getFlag(deps.db, 'auto_paused'));
   const conversation = await app.getConversation(team.accountId, conversationId);
   const channel = conversation.meta.channel === EMAIL_CHANNEL ? 'email' : 'chat';
+  const customerMessage = fresh.map(message => message.content).join('\n\n');
+  const soFar = ctx.soFar ?? {};
+  Object.assign(soFar, { channel, mode: auto ? 'auto' : 'draft', customerMessage } satisfies TurnSoFar);
   // One record per customer turn, written right after the state that marks the messages as handled, so a retry
   // (which finds nothing fresh) never records the turn twice.
   const record = (facts: TurnFacts) =>
@@ -162,7 +202,7 @@ async function answerWithBrain(
       inboxId: ctx.inboxId,
       channel,
       mode: auto ? 'auto' : 'draft',
-      customerMessage: fresh.map(message => message.content).join('\n\n'),
+      customerMessage,
       ...SKIPPED_TURN,
       ...facts,
     });
@@ -248,6 +288,7 @@ async function answerWithBrain(
     channel,
     budget: capUsd === null ? null : { spent_usd: spentUsd.toFixed(5), cap_usd: capUsd.toFixed(2) },
   });
+  soFar.engine = result.engine;
   await recordUsesSafely(deps.db, team.id, conversationId, usesOf(result));
   const tokensIn = (result.tokens.input_tokens ?? 0) + (result.tokens.cached_input_tokens ?? 0);
   const tokensOut = result.tokens.output_tokens ?? 0;
@@ -280,7 +321,7 @@ async function answerWithBrain(
   });
   await addRunCost(deps.db, runId, Number(result.cost_usd ?? 0));
   const brainTurn = {
-    engine: deps.engine ?? 'magpie',
+    engine: result.engine,
     costUsd: Number(result.cost_usd ?? 0),
     tokensIn,
     tokensOut,

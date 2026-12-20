@@ -7,7 +7,7 @@ import { solvedSql } from './overview.js';
 const HTTP_BAD_REQUEST = 400;
 const HTTP_NOT_FOUND = 404;
 const HTTP_UNPROCESSABLE = 422;
-const MAX_LABEL = 100;
+const MAX_LABEL = 255;
 const MAX_MIN_COST = 1_000_000;
 const MAX_QUERY = 200;
 const PAGE = 50;
@@ -39,7 +39,7 @@ export interface Session {
   first_at: string;
   last_at: string;
   turns: number;
-  cost_usd: number;
+  cost_usd: string; // 5 decimals, like Spend
   labels: string[];
   handoff: boolean;
   outcome: 'solved' | 'handed_off' | 'open';
@@ -113,7 +113,7 @@ export function sessionRoutes(deps: InternalDeps): Hono {
     }>(
       `with page as (
          select t.conversation_id, min(t.created_at) as first_at, max(t.created_at) as last_at, count(*)::int as turns,
-                coalesce(sum(t.cost_usd), 0) as cost_usd,
+                coalesce(sum(t.cost_usd), 0)::numeric(14,5)::text as cost_usd,
                 (bool_or(t.handoff) or coalesce(c.handed_off, false)) as handoff,
                 ${outcomeSql} as outcome
          from agent.turns t
@@ -133,7 +133,8 @@ export function sessionRoutes(deps: InternalDeps): Hono {
        ) latest on true
        left join lateral (
          select x.reply as last_reply from agent.turns x
-         where ${inRange} and x.conversation_id = p.conversation_id and x.reply is not null order by x.id desc limit 1
+         where ${inRange} and x.conversation_id = p.conversation_id and x.reply is not null and x.outcome <> 'failed'
+         order by x.id desc limit 1
        ) reply on true
        left join lateral (
          select array_agg(distinct l order by l) as labels from agent.turns x, unnest(x.labels) as l
@@ -151,7 +152,7 @@ export function sessionRoutes(deps: InternalDeps): Hono {
         first_at: row.first_at,
         last_at: row.last_at,
         turns: row.turns,
-        cost_usd: Number(row.cost_usd),
+        cost_usd: row.cost_usd,
         labels: row.labels ?? [],
         handoff: row.handoff,
         outcome: row.outcome,
@@ -190,7 +191,6 @@ export function sessionRoutes(deps: InternalDeps): Hono {
         run_id: row.run_id === null ? null : Number(row.run_id),
         conversation_id: Number(row.conversation_id),
         inbox_id: row.inbox_id === null ? null : Number(row.inbox_id),
-        cost_usd: Number(row.cost_usd),
         seconds: row.seconds === null ? null : Number(row.seconds),
       })),
     });

@@ -17,11 +17,11 @@ RSpec.describe 'Settings: AI agent sessions', type: :request do
   it 'passes the filters on and drops unknown keys' do
     stub = stub_request(:get, "#{internal}/sessions")
            .with(query: { 'channel' => 'chat', 'outcome' => 'open', 'min_cost' => '0.5', 'q' => 'refund' })
-           .to_return(status: 200, headers: json, body: { sessions: [{ conversation_id: 9 }] }.to_json)
+           .to_return(status: 200, headers: json, body: { sessions: [{ conversation_id: 9, cost_usd: '0.01200' }] }.to_json)
     get_as(admin, '/sessions', channel: 'chat', outcome: 'open', min_cost: '0.5', q: 'refund', team_id: '3', sort: 'x')
 
     expect(stub).to have_been_requested.once
-    expect(response.parsed_body).to eq('sessions' => [{ 'conversation_id' => 9 }])
+    expect(response.parsed_body).to eq('sessions' => [{ 'conversation_id' => 9, 'cost_usd' => '0.01200' }])
   end
 
   it 'shows the turns of one conversation' do

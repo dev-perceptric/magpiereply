@@ -72,17 +72,22 @@ export interface BrainTurnResult {
   usage?: ModelUsage[];
   // 'budget' when the brain stopped mid-turn because the conversation reached its cap.
   stopped?: 'budget' | null;
+  // The engine that answered. An older brain leaves it out; it only ran the Magpie engine then.
+  engine?: BrainEngine;
   seconds: number;
   cost_usd: string | null;
   tokens: { input_tokens?: number; cached_input_tokens?: number; output_tokens?: number };
 }
 
-// What runTurn returns: the client fills the four newer keys, so callers never see them missing.
+export type BrainEngine = 'magpie' | 'parlant';
+
+// What runTurn returns: the client fills the newer keys, so callers never see them missing.
 export interface BrainTurnReply extends BrainTurnResult {
   matched: Matched[];
   tool_results: ToolResult[];
   usage: ModelUsage[];
   stopped: 'budget' | null;
+  engine: BrainEngine;
 }
 
 export interface BrainArticle {
@@ -148,7 +153,14 @@ export function createBrainClient(baseUrl: string, apiKey: string): BrainClient 
       }
       const body = (await response.json()) as BrainTurnResult;
       // An older brain leaves the newer keys out: fill them so callers never see undefined.
-      return { ...body, matched: body.matched ?? [], tool_results: body.tool_results ?? [], usage: body.usage ?? [], stopped: body.stopped ?? null };
+      return {
+        ...body,
+        matched: body.matched ?? [],
+        tool_results: body.tool_results ?? [],
+        usage: body.usage ?? [],
+        stopped: body.stopped ?? null,
+        engine: body.engine === 'parlant' ? 'parlant' : 'magpie',
+      };
     },
     async grade(request) {
       const response = await fetch(new URL('/magpie/grade', baseUrl), {

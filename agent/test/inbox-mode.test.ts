@@ -84,6 +84,7 @@ function fakeBrain() {
         tool_results: [],
         usage: [],
         stopped: null,
+        engine: 'magpie',
         reply: 'Yes, in 5 business days.',
         sources: [],
         check: { passed: true, unsupported: [] },

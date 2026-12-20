@@ -70,7 +70,7 @@ describe('replay tests', () => {
     const brain: BrainClient = {
       runTurn: async request => {
         histories.push(request.history.map(message => message.content));
-        return { matched: [], tool_results: [], usage: [], stopped: null, reply: 'In 2 days.', sources: [], check: null, handoff_note: null, tools: [], proposals: [], handoff: null, seconds: 1, cost_usd: '0.004', tokens: {} };
+        return { matched: [], tool_results: [], usage: [], stopped: null, engine: 'magpie', reply: 'In 2 days.', sources: [], check: null, handoff_note: null, tools: [], proposals: [], handoff: null, seconds: 1, cost_usd: '0.004', tokens: {} };
       },
       grade: async request => ({ verdict: request.reference.includes('5 to 10') ? 'wrong' : 'fine', reason: 'compared', cost_usd: '0.001' }),
       detect: async () => ({ values: {}, cost_usd: '0' }),
@@ -110,7 +110,7 @@ describe('replay tests', () => {
     const brain = {
       runTurn: async (request: Parameters<BrainClient['runTurn']>[0]) => {
         trains.push(request.train);
-        return { matched: [], tool_results: [], usage: [], stopped: null, reply: 'Soon.', sources: [], check: null, handoff_note: null, tools: [], proposals: [], handoff: null, seconds: 1, cost_usd: '0', tokens: {} };
+        return { matched: [], tool_results: [], usage: [], stopped: null, engine: 'magpie', reply: 'Soon.', sources: [], check: null, handoff_note: null, tools: [], proposals: [], handoff: null, seconds: 1, cost_usd: '0', tokens: {} };
       },
       grade: async () => ({ verdict: 'fine', reason: 'ok', cost_usd: '0' }),
     } as unknown as BrainClient;

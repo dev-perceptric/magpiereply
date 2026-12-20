@@ -24,7 +24,7 @@ const fullTurn = (over = {}) => ({
   outcome: 'replied',
   handoff: false,
   labels: ['refund'],
-  cost_usd: 0.0125,
+  cost_usd: '0.01250',
   tokens_in: 1200,
   tokens_out: 300,
   seconds: 2.5,
@@ -87,7 +87,7 @@ const skippedTurn = over =>
     engine: 'none',
     outcome: 'monthly_limit',
     labels: [],
-    cost_usd: 0,
+    cost_usd: '0.00000',
     tokens_in: 0,
     tokens_out: 0,
     seconds: null,
@@ -281,6 +281,24 @@ describe('Session turn view', () => {
       );
     }
   );
+
+  it('shows a failed turn with what went wrong', async () => {
+    const { wrapper } = await mountPage({
+      conversation_id: 42,
+      turns: [
+        skippedTurn({
+          outcome: 'failed',
+          reply: 'brain turn failed with 502',
+        }),
+      ],
+    });
+    expect(wrapper.text()).toContain('Failed');
+    const failure = wrapper.find('[data-test="failure"]');
+    expect(failure.text()).toContain('What went wrong');
+    expect(failure.text()).toContain('no reply went out');
+    expect(failure.text()).toContain('brain turn failed with 502');
+    expect(wrapper.find('[data-test="reply"]').exists()).toBe(false);
+  });
 
   it('renders a javascript: source as plain text', async () => {
     const { wrapper } = await mountPage({

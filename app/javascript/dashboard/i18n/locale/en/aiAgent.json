@@ -1251,7 +1251,8 @@
         "monthly_limit": "Monthly limit reached",
         "conversation_cap": "Conversation limit reached",
         "budget_stop": "Stopped at the limit",
-        "no_reply": "No reply"
+        "no_reply": "No reply",
+        "failed": "Failed"
       },
       "TITLE": "Conversation #{id}",
       "OPEN_IN_INBOX": "Open in the inbox",
@@ -1271,6 +1272,8 @@
       "HANDOFF_NOTE": "Magpie passed this chat to your team.",
       "HANDOFF_LIMIT_NOTE": "Magpie reached a spending limit and passed this chat to your team.",
       "NO_REPLY": "Magpie didn't write a reply this turn.",
+      "FAILED": "What went wrong",
+      "FAILED_NOTE": "Magpie tried this turn a few times and couldn't finish it, so no reply went out. Someone on your team needs to answer.",
       "RULES_USED": "Used",
       "RULES_UNUSED": "Checked, not used",
       "METHOD": {

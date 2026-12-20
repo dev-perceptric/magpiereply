@@ -46,6 +46,7 @@ function setup(conversation: AppConversation) {
         tool_results: [],
         usage: [],
         stopped: null,
+        engine: 'magpie',
         reply: 'Hi there.',
         sources: [],
         check: { passed: true, unsupported: [] },

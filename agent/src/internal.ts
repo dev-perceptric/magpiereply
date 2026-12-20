@@ -398,7 +398,12 @@ export function createInternalRoutes(deps: InternalDeps): Hono {
     const state = await getAccountState(deps.db, accountId.data);
     if (!state) return c.json({ error: 'not connected' }, 409);
     await setCaps(deps.db, state.teamId, { monthlyCapUsd: body.data.monthly_cap_usd, conversationCapUsd: body.data.conversation_cap_usd });
-    return c.json({ monthly_cap_usd: body.data.monthly_cap_usd, conversation_cap_usd: body.data.conversation_cap_usd });
+    // Money goes out as text with 2 decimals, like Spend's caps.
+    const conversationCap = body.data.conversation_cap_usd;
+    return c.json({
+      monthly_cap_usd: body.data.monthly_cap_usd.toFixed(2),
+      conversation_cap_usd: conversationCap === null ? null : conversationCap.toFixed(2),
+    });
   });
 
   internal.get('/accounts/:accountId/runs', async c => {

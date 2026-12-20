@@ -9,6 +9,8 @@ export const OUTCOMES = {
   conversation_cap: { key: 'conversation_cap', color: 'ruby' },
   budget_stop: { key: 'budget_stop', color: 'ruby' },
   no_reply: { key: 'no_reply', color: 'slate' },
+  // Every try failed; the turn's reply field holds the error.
+  failed: { key: 'failed', color: 'ruby' },
 };
 
 // How a rule was matched: quick recall, model check, code check or the prompt.

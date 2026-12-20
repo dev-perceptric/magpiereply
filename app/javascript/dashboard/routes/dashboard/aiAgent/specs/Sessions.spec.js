@@ -20,7 +20,7 @@ const session = (id, over = {}) => ({
   first_at: '2026-12-19T10:00:00.000000Z',
   last_at: '2026-12-19T11:00:00.000000Z',
   turns: 2,
-  cost_usd: 0.0123,
+  cost_usd: '0.01230',
   labels: ['refund'],
   handoff: false,
   outcome: 'solved',

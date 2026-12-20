@@ -142,17 +142,17 @@ describe('spend report', () => {
 describe('caps', () => {
   const caps = async () => (await db.query('select monthly_cap_usd, conversation_cap_usd from agent.teams where id = $1', [teamId])).rows[0];
 
-  it('sets both caps', async () => {
+  it('sets both caps and returns them as money text', async () => {
     const res = await put('caps', { monthly_cap_usd: 40, conversation_cap_usd: 1.5 });
     expect(res.status).toBe(200);
-    expect(await res.json()).toEqual({ monthly_cap_usd: 40, conversation_cap_usd: 1.5 });
+    expect(await res.json()).toEqual({ monthly_cap_usd: '40.00', conversation_cap_usd: '1.50' });
     expect(Number((await caps()).conversation_cap_usd)).toBe(1.5);
   });
 
   it('clears the conversation cap with null', async () => {
     await put('caps', { monthly_cap_usd: 40, conversation_cap_usd: 1.5 });
     const res = await put('caps', { monthly_cap_usd: 40, conversation_cap_usd: null });
-    expect(await res.json()).toEqual({ monthly_cap_usd: 40, conversation_cap_usd: null });
+    expect(await res.json()).toEqual({ monthly_cap_usd: '40.00', conversation_cap_usd: null });
     expect((await caps()).conversation_cap_usd).toBeNull();
   });
 

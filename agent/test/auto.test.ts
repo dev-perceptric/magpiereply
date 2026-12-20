@@ -53,6 +53,7 @@ function fakeBrain(result: Partial<BrainTurnReply> = {}) {
         tool_results: [],
         usage: [],
         stopped: null,
+        engine: 'magpie',
         reply: 'Yes, we ship to Canada in 5 business days.',
         sources: [{ id: '12', title: 'Shipping to Canada', url: null }],
         check: { passed: true, unsupported: [] },

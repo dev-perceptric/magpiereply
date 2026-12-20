@@ -38,8 +38,6 @@ const db = createDb(config.DATABASE_URL);
 await migrate(db);
 const boss = await startQueue(config.DATABASE_URL);
 const brain = config.BRAIN_URL && config.BRAIN_API_KEY ? createBrainClient(config.BRAIN_URL, config.BRAIN_API_KEY) : undefined;
-// The engine the brain runs, for turn records. The brain's response doesn't name it.
-const engine = (process.env.BRAIN_ENGINE ?? 'magpie') === 'parlant' ? 'parlant' : 'magpie';
 
 await boss.work<TurnJob>(TURN_QUEUE, { localConcurrency: 4 }, async jobs => {
   for (const job of jobs) {
@@ -51,7 +49,6 @@ await boss.work<TurnJob>(TURN_QUEUE, { localConcurrency: 4 }, async jobs => {
         brain,
         apps: { publicUrl: config.PUBLIC_URL, env: process.env },
         verificationEmails: config.VERIFICATION_EMAILS === 'on',
-        engine,
       },
       job,
     );
