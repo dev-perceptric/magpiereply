@@ -2,7 +2,7 @@
 import { computed, onMounted, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
-import { useMapGetter } from 'dashboard/composables/store';
+import { useMapGetter, useStore } from 'dashboard/composables/store';
 import { useAbortableRequest } from 'dashboard/composables/useAbortableRequest';
 import { dynamicTime } from 'shared/helpers/timeHelper';
 import aiAgentAPI from 'dashboard/api/aiAgent';
@@ -18,12 +18,14 @@ import SessionFilters from '../components/SessionFilters.vue';
 import { SESSION_OUTCOMES } from '../constants/turns';
 
 const DEFAULT_DAYS = '30';
+const DAY_CHOICES = ['7', '30', '90'];
 const MS_PER_DAY = 24 * 60 * 60 * 1000;
 const FILTER_KEYS = ['q', 'channel', 'label', 'outcome', 'handoff', 'min_cost'];
 
 const { t, locale } = useI18n();
 const route = useRoute();
 const router = useRouter();
+const store = useStore();
 const { run } = useAbortableRequest();
 const accountLabels = useMapGetter('labels/getLabels');
 
@@ -39,7 +41,9 @@ const filters = computed(() => ({
   ...Object.fromEntries(
     FILTER_KEYS.map(key => [key, asText(route.query[key])])
   ),
-  days: asText(route.query.days) || DEFAULT_DAYS,
+  days: DAY_CHOICES.includes(asText(route.query.days))
+    ? asText(route.query.days)
+    : DEFAULT_DAYS,
 }));
 
 const requestFilters = before => {
@@ -47,8 +51,10 @@ const requestFilters = before => {
   FILTER_KEYS.forEach(key => {
     if (filters.value[key] !== '') params[key] = filters.value[key];
   });
+  const to = Date.now();
+  params.to = new Date(to).toISOString();
   params.from = new Date(
-    Date.now() - Number(filters.value.days) * MS_PER_DAY
+    to - Number(filters.value.days) * MS_PER_DAY
   ).toISOString();
   if (before) params.before = before;
   return params;
@@ -80,9 +86,8 @@ const load = async ({ more = false } = {}) => {
     nextBefore.value = cursor;
     loading.value = false;
     loadingMore.value = false;
-  } catch (failure) {
-    error.value =
-      failure?.response?.data?.error || t('AI_AGENT.SESSIONS.ERROR');
+  } catch {
+    error.value = t('AI_AGENT.SESSIONS.ERROR');
     loading.value = false;
     loadingMore.value = false;
   }
@@ -113,7 +118,10 @@ const headers = computed(() =>
   )
 );
 
-onMounted(load);
+onMounted(() => {
+  store.dispatch('labels/get');
+  load();
+});
 </script>
 
 <template>
@@ -127,16 +135,16 @@ onMounted(load);
     <p v-if="error" role="alert" class="text-body-main text-n-ruby-11">
       {{ error }}
     </p>
-    <div v-else-if="loading" class="flex justify-center py-20">
+    <div v-if="loading" class="flex justify-center py-20">
       <Spinner />
     </div>
     <EmptyStateLayout
-      v-else-if="!sessions.length"
+      v-else-if="!sessions.length && !error"
       :title="t('AI_AGENT.SESSIONS.EMPTY_TITLE')"
       :subtitle="t('AI_AGENT.SESSIONS.EMPTY_BODY')"
       :show-backdrop="false"
     />
-    <template v-else>
+    <template v-else-if="sessions.length">
       <BaseTable :headers="headers" :items="sessions">
         <template #row="{ items }">
           <BaseTableRow

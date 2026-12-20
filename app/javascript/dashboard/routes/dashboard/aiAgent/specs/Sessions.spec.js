@@ -9,7 +9,7 @@ withFullI18n();
 
 vi.mock('dashboard/api/aiAgent', () => ({ default: { sessions: vi.fn() } }));
 vi.mock('dashboard/composables/store', () => ({
-  useStore: () => ({ getters: {} }),
+  useStore: () => ({ getters: {}, dispatch: vi.fn() }),
   useMapGetter: () => ref([{ id: 1, title: 'refund' }]),
 }));
 
@@ -77,6 +77,37 @@ describe('Sessions', () => {
     const [params] = aiAgentAPI.sessions.mock.calls.at(-1);
     expect(params.channel).toBe('email');
     expect(params.from).toBeTruthy();
+  });
+
+  it('sends from and to exactly 90 days apart for the 90 day range', async () => {
+    await mountPage({ sessions: [], next_before: null }, '/sessions?days=90');
+    const [params] = aiAgentAPI.sessions.mock.calls[0];
+    expect(new Date(params.to) - new Date(params.from)).toBe(
+      90 * 24 * 60 * 60 * 1000
+    );
+  });
+
+  it('falls back to 30 days for a days value that is not offered', async () => {
+    await mountPage({ sessions: [], next_before: null }, '/sessions?days=abc');
+    const [params] = aiAgentAPI.sessions.mock.calls[0];
+    expect(new Date(params.to) - new Date(params.from)).toBe(
+      30 * 24 * 60 * 60 * 1000
+    );
+  });
+
+  it('keeps shown rows and shows the copy when Load more fails', async () => {
+    const { wrapper } = await mountPage({
+      sessions: [session(11)],
+      next_before: '2026-12-19T11:00:00.000000Z',
+    });
+    aiAgentAPI.sessions.mockRejectedValue({
+      response: { data: { error: 'raw server text' } },
+    });
+    await wrapper.find('[data-test="load-more"]').trigger('click');
+    await flushPromises();
+    expect(wrapper.findAll('[data-test="session"]')).toHaveLength(1);
+    expect(wrapper.text()).toContain("Couldn't load sessions");
+    expect(wrapper.text()).not.toContain('raw server text');
   });
 
   it('reads filters from the URL query', async () => {
