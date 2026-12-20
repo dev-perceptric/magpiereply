@@ -1249,15 +1249,16 @@
       "EMPTY": "Magpie hasn't worked on this conversation yet.",
       "ENGINE": {
         "magpie": "Magpie engine",
-        "parlant": "Parlant engine",
+        "parlant": "Rules engine",
         "rule": "Escalation rule",
         "none": "No engine"
       },
-      "COST": "{cost} · {tokensIn} in, {tokensOut} out",
+      "COST": "{cost} · {tokensIn} tokens in, {tokensOut} tokens out",
       "CUSTOMER": "Customer",
       "REPLY": "Magpie's reply",
       "HANDOFF": "Hand-off",
       "HANDOFF_NOTE": "Magpie passed this chat to your team.",
+      "HANDOFF_LIMIT_NOTE": "Magpie reached a spending limit and passed this chat to your team.",
       "NO_REPLY": "Magpie didn't write a reply this turn.",
       "RULES_USED": "Used",
       "RULES_UNUSED": "Checked, not used",
@@ -1278,9 +1279,10 @@
       "CHECK": "Fact check",
       "CHECK_PASSED": "Passed. Every line is backed by your content.",
       "CHECK_FAILED": "Failed. These lines aren't backed by your content:",
+      "CHECK_FAILED_PLAIN": "Failed. Some of the reply isn't backed by your content.",
       "LABELS": "Labels added",
       "USAGE": "Cost by model",
-      "USAGE_ROW": "{tokensIn} in, {tokensOut} out"
+      "USAGE_ROW": "{tokensIn} tokens in, {tokensOut} tokens out"
     }
   }
 }

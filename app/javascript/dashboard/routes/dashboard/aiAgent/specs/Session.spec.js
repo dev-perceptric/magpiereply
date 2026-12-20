@@ -8,6 +8,8 @@ withFullI18n();
 
 vi.mock('dashboard/api/aiAgent', () => ({ default: { session: vi.fn() } }));
 
+// Built from parts so the no-script-url lint rule doesn't read the test data as code.
+const SCRIPT_URL = ['javascript', 'alert(1)'].join(':');
 const LONG_RESULT = { orders: 'x'.repeat(3000) };
 
 const fullTurn = (over = {}) => ({
@@ -142,9 +144,9 @@ describe('Session turn view', () => {
 
     const card = wrapper.find('[data-test="turn"]');
     expect(card.text()).toContain('Replied');
-    expect(card.text()).toContain('Parlant engine');
+    expect(card.text()).toContain('Rules engine');
     expect(card.text()).toContain('$0.0125');
-    expect(card.text()).toContain('1,200 in, 300 out');
+    expect(card.text()).toContain('1,200 tokens in, 300 tokens out');
     expect(card.text()).toContain('Where is my refund?');
     expect(card.text()).toContain('Your refund is on its way.');
 
@@ -175,17 +177,19 @@ describe('Session turn view', () => {
     const usage = card.find('[data-test="usage"]');
     expect(usage.text()).toContain('claude-haiku');
     expect(usage.text()).toContain('$0.0125');
+    expect(usage.text()).toContain('1,200 tokens in, 300 tokens out');
   });
 
-  it('shows only time, outcome and message for a turn that skipped the brain', async () => {
+  it('shows only time, outcome, message and labels for a turn that skipped the brain', async () => {
     const { wrapper } = await mountPage({
       conversation_id: 42,
-      turns: [skippedTurn()],
+      turns: [skippedTurn({ labels: ['needs-human'] })],
     });
     const card = wrapper.find('[data-test="turn"]');
     expect(card.find('[data-test="turn-time"]').exists()).toBe(true);
     expect(card.text()).toContain('Monthly limit reached');
     expect(card.text()).toContain('Where is my refund?');
+    expect(card.find('[data-test="labels"]').text()).toContain('needs-human');
     [
       'cost',
       'engine',
@@ -195,7 +199,6 @@ describe('Session turn view', () => {
       'tools',
       'sources',
       'check',
-      'labels',
       'usage',
     ].forEach(section =>
       expect(card.find(`[data-test="${section}"]`).exists()).toBe(false)
@@ -252,13 +255,61 @@ describe('Session turn view', () => {
   it('shows the hand-off note when Magpie passed the chat on', async () => {
     const { wrapper } = await mountPage({
       conversation_id: 42,
-      turns: [fullTurn({ reply: null, handoff: true, outcome: 'budget_stop' })],
+      turns: [fullTurn({ reply: null, handoff: true, outcome: 'handed_off' })],
     });
     const card = wrapper.find('[data-test="turn"]');
     expect(card.find('[data-test="reply"]').text()).toContain(
       'Magpie passed this chat to your team.'
     );
     expect(card.find('.i-lucide-user-round').exists()).toBe(true);
+  });
+
+  it.each(['conversation_cap', 'monthly_limit', 'budget_stop'])(
+    'says a spending limit was reached for a %s hand-off',
+    async outcome => {
+      const turn =
+        outcome === 'budget_stop'
+          ? fullTurn({ reply: null, handoff: true, outcome })
+          : skippedTurn({ handoff: true, outcome, labels: ['needs-human'] });
+      const { wrapper } = await mountPage({
+        conversation_id: 42,
+        turns: [turn],
+      });
+      const reply = wrapper.find('[data-test="reply"]');
+      expect(reply.text()).toContain(
+        'Magpie reached a spending limit and passed this chat to your team.'
+      );
+    }
+  );
+
+  it('renders a javascript: source as plain text', async () => {
+    const { wrapper } = await mountPage({
+      conversation_id: 42,
+      turns: [
+        fullTurn({
+          sources: [
+            { id: 's1', title: 'Sneaky', url: SCRIPT_URL },
+            { id: 's2', title: 'Broken', url: 'not a url' },
+          ],
+        }),
+      ],
+    });
+    const sources = wrapper.find('[data-test="sources"]');
+    expect(sources.text()).toContain('Sneaky');
+    expect(sources.text()).toContain('Broken');
+    expect(sources.find('a').exists()).toBe(false);
+    expect(sources.find('[href]').exists()).toBe(false);
+  });
+
+  it('shows a failed check with no lines and no empty list', async () => {
+    const { wrapper } = await mountPage({
+      conversation_id: 42,
+      turns: [fullTurn({ check: { passed: false, unsupported: [] } })],
+    });
+    const check = wrapper.find('[data-test="check"]');
+    expect(check.text()).toContain('Failed');
+    expect(check.text()).not.toContain("These lines aren't backed");
+    expect(check.find('ul').exists()).toBe(false);
   });
 
   it('notes when older turns are left out', async () => {

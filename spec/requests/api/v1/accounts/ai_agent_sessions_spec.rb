@@ -32,6 +32,14 @@ RSpec.describe 'Settings: AI agent sessions', type: :request do
     expect(response.parsed_body).to eq('conversation_id' => 9, 'turns' => [{ 'id' => 1 }])
   end
 
+  it 'passes a 404 for a conversation with no turns on as a 404' do
+    stub_request(:get, "#{internal}/sessions/9").to_return(status: 404, headers: json, body: { error: 'not found' }.to_json)
+    get_as(admin, '/sessions/9')
+
+    expect(response).to have_http_status(:not_found)
+    expect(response.parsed_body['error']).to eq('not found')
+  end
+
   it 'passes a 400 from the agent service on as a 400' do
     stub_request(:get, "#{internal}/sessions").with(query: { 'from' => 'nope' })
                                               .to_return(status: 400, headers: json, body: { error: 'invalid request' }.to_json)

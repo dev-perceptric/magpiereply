@@ -59,7 +59,8 @@ class Magpie::AgentClient
   end
 
   def session_turns(account_id, conversation_id)
-    request(:get, "/internal/accounts/#{account_id}/sessions/#{conversation_id.to_i}")
+    # A conversation with no turns yet is a 404, so the turn view can show its empty note.
+    request(:get, "/internal/accounts/#{account_id}/sessions/#{conversation_id.to_i}", keep_not_found: true)
   end
 
   def spend(account_id, days: nil)

@@ -10,6 +10,8 @@ const props = defineProps({
 });
 
 const BRAIN_ENGINES = ['magpie', 'parlant'];
+const SAFE_PROTOCOLS = ['http:', 'https:'];
+const LIMIT_OUTCOMES = ['conversation_cap', 'monthly_limit', 'budget_stop'];
 const RULE_PAGES = {
   policy: 'ai_agent_guidance',
   observation: 'ai_agent_observations',
@@ -84,6 +86,25 @@ const toggleTool = index => {
   openTools.value = next;
 };
 
+// Keeps a link only when it is a web address, so an imported `javascript:` URL renders as plain text.
+const safeUrl = value => {
+  try {
+    return SAFE_PROTOCOLS.includes(new URL(value).protocol) ? value : null;
+  } catch {
+    return null;
+  }
+};
+
+const showsReply = computed(
+  () => ranBrain.value || Boolean(props.turn.reply) || props.turn.handoff
+);
+const handoffNote = computed(() =>
+  LIMIT_OUTCOMES.includes(props.turn.outcome)
+    ? t('AI_AGENT.TURNS.HANDOFF_LIMIT_NOTE')
+    : t('AI_AGENT.TURNS.HANDOFF_NOTE')
+);
+const unsupportedLines = computed(() => props.turn.check?.unsupported || []);
+
 const asJson = value => JSON.stringify(value ?? null, null, 2);
 
 const usageTokens = entry =>
@@ -146,7 +167,7 @@ const usageTokens = entry =>
       </p>
     </section>
 
-    <section v-if="ranBrain" class="flex flex-col gap-1" data-test="reply">
+    <section v-if="showsReply" class="flex flex-col gap-1" data-test="reply">
       <template v-if="turn.reply">
         <h3 class="m-0 text-label-small text-n-slate-11">
           {{ t('AI_AGENT.TURNS.REPLY') }}
@@ -161,7 +182,7 @@ const usageTokens = entry =>
         </h3>
         <p class="flex items-center gap-2 m-0 text-body-main text-n-slate-12">
           <span class="i-lucide-user-round size-4" aria-hidden="true" />
-          {{ t('AI_AGENT.TURNS.HANDOFF_NOTE') }}
+          {{ handoffNote }}
         </p>
       </template>
       <p v-else class="m-0 text-body-main text-n-slate-11">
@@ -294,8 +315,8 @@ const usageTokens = entry =>
             aria-hidden="true"
           />
           <a
-            v-if="source.url"
-            :href="source.url"
+            v-if="safeUrl(source.url)"
+            :href="safeUrl(source.url)"
             target="_blank"
             rel="noopener noreferrer"
             class="text-n-blue-11 hover:underline"
@@ -321,11 +342,18 @@ const usageTokens = entry =>
       <template v-else>
         <p class="flex items-center gap-2 m-0 text-body-main text-n-ruby-11">
           <span class="i-lucide-circle-alert size-4" aria-hidden="true" />
-          {{ t('AI_AGENT.TURNS.CHECK_FAILED') }}
+          {{
+            unsupportedLines.length
+              ? t('AI_AGENT.TURNS.CHECK_FAILED')
+              : t('AI_AGENT.TURNS.CHECK_FAILED_PLAIN')
+          }}
         </p>
-        <ul class="flex flex-col gap-1 m-0 ps-6 list-disc">
+        <ul
+          v-if="unsupportedLines.length"
+          class="flex flex-col gap-1 m-0 ps-6 list-disc"
+        >
           <li
-            v-for="(line, index) in turn.check.unsupported || []"
+            v-for="(line, index) in unsupportedLines"
             :key="index"
             class="text-body-main text-n-slate-12"
           >
@@ -336,7 +364,7 @@ const usageTokens = entry =>
     </section>
 
     <section
-      v-if="ranBrain && labels.length"
+      v-if="labels.length"
       class="flex flex-col gap-2"
       data-test="labels"
     >
