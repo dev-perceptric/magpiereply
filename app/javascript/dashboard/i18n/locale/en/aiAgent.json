@@ -956,6 +956,34 @@
       "HANDS_OFF": "{count} rule, then Magpie picks the team | {count} rules, then Magpie picks the team",
       "INBOXES_PANEL": "Inboxes",
       "INSTALL_TITLE": "Install the chat widget"
+    },
+    "TRAIN_LIST": {
+      "SEARCH": "Search",
+      "EDIT": "Edit",
+      "DELETE": "Delete",
+      "ON_LABEL": "Use \"{title}\"",
+      "COUNT": "{count} of {max}",
+      "NO_MATCH": "No matches."
+    },
+    "OBSERVATIONS": {
+      "NEW": "New observation",
+      "SEARCH": "Search observations",
+      "NO_MATCH": "No observations match.",
+      "EMPTY_TITLE": "No observations yet",
+      "EMPTY_BODY": "Add a situation for Magpie to watch for, like a customer asking for a refund.",
+      "USED_BY": "Used by {count} policy | Used by {count} policies",
+      "EDITOR": {
+        "NEW_TITLE": "New observation",
+        "EDIT_TITLE": "Edit observation",
+        "TITLE": "Title",
+        "CONDITION": "Condition",
+        "CONDITION_HINT": "Describe the situation, like \"The customer asks for a refund.\"",
+        "ON": "On",
+        "SAVE": "Save",
+        "CANCEL": "Cancel"
+      },
+      "CONFIRM_DELETE": "Delete this observation?",
+      "DELETE_USED_BY": "These policies use it. They keep working without it:"
     }
   }
 }
