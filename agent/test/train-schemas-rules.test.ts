@@ -72,6 +72,12 @@ describe('guidance v2', () => {
   it('rejects a bad label', () => {
     expect(parseSection('guidance', { items: [item({ labels: ['Has Space'] })] }).ok).toBe(false);
   });
+  it('takes labels of 2 to 30 characters, the lengths the inbox accepts', () => {
+    expect(parseSection('guidance', { items: [item({ labels: ['a'] })] }).ok).toBe(false);
+    expect(parseSection('guidance', { items: [item({ labels: ['ab'] })] }).ok).toBe(true);
+    expect(parseSection('guidance', { items: [item({ labels: ['a'.repeat(30)] })] }).ok).toBe(true);
+    expect(parseSection('guidance', { items: [item({ labels: ['a'.repeat(31)] })] }).ok).toBe(false);
+  });
 });
 
 describe('new sections', () => {

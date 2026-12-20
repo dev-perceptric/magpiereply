@@ -554,7 +554,7 @@
         "REVIEW_TOOLS_HINT": "Magpie runs a second check before any tool it uses in these chats.",
         "LABELS": "Labels",
         "LABELS_HINT": "Separate labels with commas.",
-        "LABEL_INVALID": "Use lowercase letters, numbers, dashes and underscores.",
+        "LABEL_INVALID": "Use lowercase letters, numbers, dashes and underscores (2 to 30 characters).",
         "LABELS_MAX": "A policy can have 5 labels at most.",
         "OFF": "(off)",
         "OBSERVATIONS": "Observations",

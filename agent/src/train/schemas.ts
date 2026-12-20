@@ -46,7 +46,7 @@ export const MAX_PERSONA = 500;
 export const MAX_COMPANY_SUMMARY = 1000;
 export const MIN_STEPS = 2;
 export const MAX_AGENT_STEPS = 10;
-export const POLICY_LABEL = /^[a-z0-9][a-z0-9_-]{0,29}$/;
+export const POLICY_LABEL = /^[a-z0-9][a-z0-9_-]{1,29}$/;
 const MAX_INBOXES = 500;
 const ID = /^[A-Za-z0-9_-]{1,40}$/;
 const FIELD = /^(?:channel|(?:attribute|customer):[\p{L}\p{N}_:.-]{1,80})$/u;
@@ -119,7 +119,7 @@ const guidanceItem = z.object({
         .string()
         .regex(
           POLICY_LABEL,
-          'A label uses lowercase letters, numbers, dashes and underscores (30 characters at most).'
+          'A label uses lowercase letters, numbers, dashes and underscores (2 to 30 characters).'
         )
     )
     .max(MAX_POLICY_LABELS, `A policy can have ${MAX_POLICY_LABELS} labels at most.`)

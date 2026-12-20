@@ -18,7 +18,7 @@ export const MAX_TERM = 60;
 export const MAX_MEANING = 300;
 export const MAX_SYNONYMS = 10;
 // Same pattern the agent checks.
-export const POLICY_LABEL = /^[a-z0-9][a-z0-9_-]{0,29}$/;
+export const POLICY_LABEL = /^[a-z0-9][a-z0-9_-]{1,29}$/;
 export const MAX_AGENT_NAME = 40;
 export const MAX_PERSONA = 500;
 export const MAX_COMPANY_SUMMARY = 1000;

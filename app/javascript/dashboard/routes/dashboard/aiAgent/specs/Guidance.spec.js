@@ -499,6 +499,16 @@ describe('Guidance page', () => {
       );
     });
 
+    it('refuses a one-character label, which the inbox cannot hold', async () => {
+      const wrapper = await mountPage({ items: [item()] });
+      await buttonByText(wrapper, 'Edit').trigger('click');
+      const input = wrapper.find('input[aria-label="Labels"]');
+      await input.setValue('a, refund');
+      expect(wrapper.text()).toContain('2 to 30 characters');
+      await input.setValue('ab, refund');
+      expect(wrapper.text()).not.toContain('2 to 30 characters');
+    });
+
     it('lists switched-off observations and marks them off', async () => {
       const wrapper = await mountPage();
       await open(wrapper);
@@ -562,7 +572,7 @@ describe('Guidance page', () => {
       await open(wrapper);
       await wrapper.find('input[aria-label="Labels"]').setValue('bad label');
       expect(wrapper.find('aside').text()).toContain(
-        'Use lowercase letters, numbers, dashes and underscores.'
+        'Use lowercase letters, numbers, dashes and underscores (2 to 30 characters).'
       );
       await wrapper.find('form').trigger('submit');
       await flushPromises();
