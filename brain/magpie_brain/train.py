@@ -5,6 +5,8 @@ from typing import Any, Literal
 
 from pydantic import BaseModel, Field
 
+from .fence import strip_tag
+
 TONE_LINES = {
     "warm": "Sound warm and friendly.",
     "neutral": "Sound calm and plain.",
@@ -136,7 +138,7 @@ CLOSE_TAG = "</team_instructions>"
 
 def _fenced(text: str) -> str:
     """Team text can't close the fence early: any tag it contains loses its angle brackets."""
-    return text.replace(OPEN_TAG, "team_instructions").replace(CLOSE_TAG, "/team_instructions")
+    return strip_tag(text, "team_instructions")
 
 
 def identity_lines(train: Train) -> list[str]:
@@ -262,7 +264,7 @@ def with_offered_tool_names(text: str, train: "Train") -> str:
 
 def _fenced_procedures(text: str) -> str:
     """Procedure text can't close its fence early: any tag it contains loses its angle brackets."""
-    return text.replace(PROCEDURES_OPEN_TAG, "team_procedures").replace(PROCEDURES_CLOSE_TAG, "/team_procedures")
+    return strip_tag(text, "team_procedures")
 
 
 def procedures_block(procedures: list[ProcedureModel]) -> str:

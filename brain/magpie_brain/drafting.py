@@ -14,6 +14,7 @@ from typing import Any, Literal
 from pydantic import BaseModel, Field
 
 from .engine import cost_of
+from .fence import strip_tag
 from .knowledge import Piece
 from .safety import Mask
 
@@ -207,12 +208,12 @@ def change_tool(sections: Sequence[str], ops: Sequence[str]) -> dict[str, Any]:
 
 def fenced_material(text: str) -> str:
     """Wrap text in the material fence. Any copy of the tags inside loses its angle brackets, so it can't close the fence early."""
-    inner = text.replace(OPEN_TAG, "material").replace(CLOSE_TAG, "/material")
+    inner = strip_tag(text, "material")
     return f"{OPEN_TAG}\n{inner}\n{CLOSE_TAG}"
 
 
 def _clean(text: str) -> str:
-    return text.replace(OPEN_TAG, "material").replace(CLOSE_TAG, "/material")
+    return strip_tag(text, "material")
 
 
 @dataclass
