@@ -89,7 +89,8 @@ async def _turn_text(turn: TurnContext, mask: Mask | None) -> str:
     if turn.sources:
         lines.append("Sources: " + "; ".join(turn.sources))
     if turn.unsupported:
-        lines.append("Claims the fact check could not support: " + "; ".join(turn.unsupported))
+        claims = [await _masked(claim, mask) for claim in turn.unsupported]
+        lines.append("Claims the fact check could not support: " + "; ".join(claims))
     return fenced_material("\n".join(lines))
 
 
