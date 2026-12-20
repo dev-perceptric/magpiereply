@@ -95,7 +95,8 @@ yarn-debug.log*
 .claude/settings.local.json
 .cursor
 .codex/
-.claude/
+.claude/*
+!.claude/settings.json
 CLAUDE.local.md
 
 # Histoire deployment
