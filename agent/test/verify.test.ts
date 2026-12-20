@@ -1,6 +1,6 @@
 import { afterAll, beforeEach, describe, expect, it } from 'vitest';
 import type { AppClient, AppMessage } from '../src/chatwoot.js';
-import type { BrainClient, BrainTurnRequest, BrainTurnResult } from '../src/brain.js';
+import type { BrainClient, BrainTurnRequest, BrainTurnReply } from '../src/brain.js';
 import type { Db } from '../src/db.js';
 import { handleTurn } from '../src/jobs/turn.js';
 import { checkCode, sendCode } from '../src/verify.js';
@@ -31,12 +31,16 @@ function fakeApp(messages: AppMessage[]) {
   return { app, codes, sent };
 }
 
-function fakeBrain(result: Partial<BrainTurnResult>) {
+function fakeBrain(result: Partial<BrainTurnReply>) {
   const requests: BrainTurnRequest[] = [];
   const brain: BrainClient = {
     runTurn: async request => {
       requests.push(request);
       return {
+        matched: [],
+        tool_results: [],
+        usage: [],
+        stopped: null,
         reply: 'Hi',
         sources: [],
         check: { passed: true, unsupported: [] },

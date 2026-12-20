@@ -1,5 +1,5 @@
 import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { BrainClient, BrainTurnRequest, BrainTurnResult } from '../src/brain.js';
+import type { BrainClient, BrainTurnRequest, BrainTurnReply } from '../src/brain.js';
 import type { Db } from '../src/db.js';
 import { monthSpend, setMonthlyCap } from '../src/trust.js';
 import { saveSection } from '../src/train/sections.js';
@@ -16,12 +16,16 @@ const OK = 200;
 const TOO_MANY = 429;
 const PREVIEW_COST = 0.004;
 
-function fakeBrain(result: Partial<BrainTurnResult> = {}) {
+function fakeBrain(result: Partial<BrainTurnReply> = {}) {
   const requests: BrainTurnRequest[] = [];
   const brain: BrainClient = {
     runTurn: async request => {
       requests.push(request);
       return {
+        matched: [],
+        tool_results: [],
+        usage: [],
+        stopped: null,
         reply: 'I found a duplicate $34.00 charge.',
         sources: [{ id: '12', title: 'Refunds', url: null }],
         check: { passed: true, unsupported: [] },
@@ -207,7 +211,7 @@ const INPUT: PreviewInput = {
   channel: 'chat',
 };
 
-function brainDetecting(values: Record<string, string>, result: Partial<BrainTurnResult> = {}, detectCost = '0.001') {
+function brainDetecting(values: Record<string, string>, result: Partial<BrainTurnReply> = {}, detectCost = '0.001') {
   const { brain } = fakeBrain(result);
   const runTurn = vi.fn(brain.runTurn);
   const detect = vi.fn().mockResolvedValue({ values, cost_usd: detectCost });

@@ -9,6 +9,8 @@ export interface Team {
   botTokenEnc: string;
   botSecretEnc: string;
   monthlyCapUsd: number;
+  // The most one conversation may spend; null means no cap.
+  conversationCapUsd: number | null;
 }
 
 interface TeamRow {
@@ -20,6 +22,7 @@ interface TeamRow {
   bot_token_enc: string;
   bot_secret_enc: string;
   monthly_cap_usd: string;
+  conversation_cap_usd: string | null;
 }
 
 function toTeam(row: TeamRow): Team {
@@ -32,10 +35,11 @@ function toTeam(row: TeamRow): Team {
     botTokenEnc: row.bot_token_enc,
     botSecretEnc: row.bot_secret_enc,
     monthlyCapUsd: Number(row.monthly_cap_usd),
+    conversationCapUsd: row.conversation_cap_usd === null ? null : Number(row.conversation_cap_usd),
   };
 }
 
-const TEAM_COLUMNS = 'id, account_id, name, mode, bot_id, bot_token_enc, bot_secret_enc, monthly_cap_usd';
+const TEAM_COLUMNS = 'id, account_id, name, mode, bot_id, bot_token_enc, bot_secret_enc, monthly_cap_usd, conversation_cap_usd';
 
 export async function findTeamByHookHash(db: Db, hookIdHash: string): Promise<Team | null> {
   const result = await db.query<TeamRow>(`select ${TEAM_COLUMNS} from agent.teams where hook_id_hash = $1`, [hookIdHash]);

@@ -1,6 +1,6 @@
 import { afterAll, beforeEach, describe, expect, it } from 'vitest';
 import type { AppClient, AppMessage } from '../src/chatwoot.js';
-import type { BrainClient, BrainTurnResult } from '../src/brain.js';
+import type { BrainClient, BrainTurnReply, BrainTurnResult } from '../src/brain.js';
 import type { Db } from '../src/db.js';
 import { handleTurn, reasonToHoldBack } from '../src/jobs/turn.js';
 import { latestDraft } from '../src/repo.js';
@@ -43,12 +43,16 @@ function fakeApp(options: { messages?: AppMessage[]; failSend?: boolean; failLab
   return { appClientFor, calls };
 }
 
-function fakeBrain(result: Partial<BrainTurnResult> = {}) {
+function fakeBrain(result: Partial<BrainTurnReply> = {}) {
   let asked = 0;
   const brain: BrainClient = {
     runTurn: async () => {
       asked += 1;
       return {
+        matched: [],
+        tool_results: [],
+        usage: [],
+        stopped: null,
         reply: 'Yes, we ship to Canada in 5 business days.',
         sources: [{ id: '12', title: 'Shipping to Canada', url: null }],
         check: { passed: true, unsupported: [] },

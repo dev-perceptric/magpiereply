@@ -42,6 +42,10 @@ function setup(conversation: AppConversation) {
     runTurn: async request => {
       requests.push(request);
       return {
+        matched: [],
+        tool_results: [],
+        usage: [],
+        stopped: null,
         reply: 'Hi there.',
         sources: [],
         check: { passed: true, unsupported: [] },

@@ -36,6 +36,13 @@ describe('runTurn', () => {
     vi.unstubAllGlobals();
   });
 
+  it('fills defaults when the brain sends null for the new keys', async () => {
+    vi.stubGlobal('fetch', async () => new Response(JSON.stringify({ ...base, matched: null, tool_results: null, usage: null, stopped: null })));
+    const result = await createBrainClient('http://brain', 'key').runTurn(request);
+    expect(result).toMatchObject({ matched: [], tool_results: [], usage: [], stopped: null });
+    vi.unstubAllGlobals();
+  });
+
   it('keeps the new keys when the brain sends them', async () => {
     const full = {
       ...base,

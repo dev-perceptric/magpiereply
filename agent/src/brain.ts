@@ -77,6 +77,14 @@ export interface BrainTurnResult {
   tokens: { input_tokens?: number; cached_input_tokens?: number; output_tokens?: number };
 }
 
+// What runTurn returns: the client fills the four newer keys, so callers never see them missing.
+export interface BrainTurnReply extends BrainTurnResult {
+  matched: Matched[];
+  tool_results: ToolResult[];
+  usage: ModelUsage[];
+  stopped: 'budget' | null;
+}
+
 export interface BrainArticle {
   id: string;
   title: string;
@@ -102,7 +110,7 @@ export interface BrainDetectResult {
 }
 
 export interface BrainClient {
-  runTurn(request: BrainTurnRequest): Promise<BrainTurnResult>;
+  runTurn(request: BrainTurnRequest): Promise<BrainTurnReply>;
   // Replay tests: Magpie's reply now against the one a teammate sent.
   grade(request: { history: BrainTurnRequest['history']; candidate: string; reference: string }): Promise<BrainGrade>;
   // One small call: the value of each of the team's attributes for this conversation.

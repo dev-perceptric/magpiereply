@@ -80,6 +80,10 @@ function fakeBrain() {
     runTurn: async request => {
       requests.push(request);
       return {
+        matched: [],
+        tool_results: [],
+        usage: [],
+        stopped: null,
         reply: 'Yes, in 5 business days.',
         sources: [],
         check: { passed: true, unsupported: [] },

@@ -1,6 +1,7 @@
 import type { Db } from '../db.js';
 import type { AppClient, AppConversation, AppMessage } from '../chatwoot.js';
 import type { BrainClient, BrainTurnResult } from '../brain.js';
+import { conversationSpend, recordTurn, type TurnRecord } from '../turns.js';
 import { decrypt } from '../crypto.js';
 import { contactOf } from '../train/customer-data.js';
 import { prepareTurn } from '../train/pipeline.js';
@@ -43,6 +44,30 @@ export interface TurnDeps {
   apps?: Omit<AppsDeps, 'db' | 'encryptionKey'>;
   // The app can send email, so Magpie may offer customers a verification code.
   verificationEmails?: boolean;
+  // Which brain engine answers, for the turn record. The brain's response doesn't say.
+  engine?: 'magpie' | 'parlant';
+}
+
+// What a turn record holds when the brain was never asked. Each path sets its outcome and what it did.
+type TurnFacts = Partial<TurnRecord> & Pick<TurnRecord, 'outcome'>;
+const SKIPPED_TURN = {
+  engine: 'none',
+  handoff: false,
+  labels: [],
+  costUsd: 0,
+  tokensIn: 0,
+  tokensOut: 0,
+  seconds: null,
+  reply: null,
+  matched: [],
+  tools: [],
+  sources: [],
+  check: null,
+  usage: [],
+} satisfies Omit<TurnRecord, 'teamId' | 'runId' | 'conversationId' | 'inboxId' | 'channel' | 'mode' | 'outcome' | 'customerMessage'>;
+
+function conversationCapNote(capUsd: number): string {
+  return `Magpie reached this conversation's limit of $${capUsd.toFixed(2)}, so a person needs to answer.`;
 }
 
 // One turn: read the conversation and, when the customer wrote something new, ask the brain. In Draft mode the reply
@@ -125,13 +150,42 @@ async function answerWithBrain(
   }
   const lastMessageId = Math.max(...fresh.map(message => message.id));
   const auto = mode === 'auto' && !(await getFlag(deps.db, 'auto_paused'));
+  const conversation = await app.getConversation(team.accountId, conversationId);
+  const channel = conversation.meta.channel === EMAIL_CHANNEL ? 'email' : 'chat';
+  // One record per customer turn, written right after the state that marks the messages as handled, so a retry
+  // (which finds nothing fresh) never records the turn twice.
+  const record = (facts: TurnFacts) =>
+    recordTurn(deps.db, {
+      teamId: team.id,
+      runId,
+      conversationId,
+      inboxId: ctx.inboxId,
+      channel,
+      mode: auto ? 'auto' : 'draft',
+      customerMessage: fresh.map(message => message.content).join('\n\n'),
+      ...SKIPPED_TURN,
+      ...facts,
+    });
 
   if ((await monthSpend(deps.db, team.id)) >= team.monthlyCapUsd) {
     await recordStep(deps.db, { runId, name: 'skip', output: { reason: 'monthly_limit', capUsd: team.monthlyCapUsd }, durationMs: 0 });
     await saveConversationState(deps.db, team.id, conversationId, { ...state, lastMessageId });
-    if (mode === 'auto') {
+    const handsOff = mode === 'auto';
+    await record({ outcome: 'monthly_limit', handoff: handsOff, labels: handsOff ? [NEEDS_HUMAN] : [] });
+    if (handsOff) {
       await handToPeople(deps, app, ids, conversationId, `Magpie reached this month's limit of $${team.monthlyCapUsd}, so a person needs to answer.`);
     }
+    return;
+  }
+
+  // The conversation already spent its cap: a person takes it from here, and the brain is not asked.
+  const capUsd = team.conversationCapUsd;
+  const spentUsd = capUsd === null ? 0 : await conversationSpend(deps.db, team.id, conversationId);
+  if (capUsd !== null && spentUsd >= capUsd) {
+    await recordStep(deps.db, { runId, name: 'skip', output: { reason: 'conversation_cap', capUsd, spentUsd }, durationMs: 0 });
+    await saveConversationState(deps.db, team.id, conversationId, { ...state, lastMessageId, handedOff: true });
+    await record({ outcome: 'conversation_cap', handoff: true, labels: [NEEDS_HUMAN] });
+    await handToPeople(deps, app, ids, conversationId, conversationCapNote(capUsd));
     return;
   }
 
@@ -139,17 +193,18 @@ async function answerWithBrain(
   if (auto && (state.autoReplies ?? 0) >= MAX_AUTO_REPLIES) {
     await recordStep(deps.db, { runId, name: 'skip', output: { reason: 'two_tries' }, durationMs: 0 });
     await saveConversationState(deps.db, team.id, conversationId, { ...state, lastMessageId, handedOff: true });
+    await record({ outcome: 'handed_off', handoff: true, labels: [NEEDS_HUMAN] });
     await handToPeople(deps, app, ids, conversationId, `Magpie answered ${MAX_AUTO_REPLIES} times and the customer is still writing. Over to you.`);
     return;
   }
 
-  const conversation = await app.getConversation(team.accountId, conversationId);
   const audience = ctx.inboxId === null ? 'everyone' : await inboxAudience(deps.db, team.id, ctx.inboxId);
   if (!fitsAudience(audience, conversation)) {
     await recordStep(deps.db, { runId, name: 'skip', output: { reason: 'audience', audience }, durationMs: 0 });
     // Opened before the state is saved, so a failed open retries the job instead of stranding the chat in Pending.
     if (conversation.status === 'pending') await app.openConversation(team.accountId, conversationId);
     await saveConversationState(deps.db, team.id, conversationId, { ...state, lastMessageId, handedOff: true });
+    await record({ outcome: 'no_reply' });
     return;
   }
   const connections = deps.apps ? await connectionsForTurn({ db: deps.db, encryptionKey: deps.encryptionKey, ...deps.apps }, team.id) : [];
@@ -178,7 +233,7 @@ async function answerWithBrain(
   });
   if (prepared.rule) {
     await recordUsesSafely(deps.db, team.id, conversationId, [{ kind: 'rule', itemId: prepared.rule.id }]);
-    await actOnRule(deps, app, { ...ids, conversationId }, { state, lastMessageId }, prepared.rule, prepared.teams, conversation);
+    await actOnRule(deps, app, { ...ids, conversationId }, { state, lastMessageId }, prepared.rule, prepared.teams, conversation, record);
     return;
   }
   const brainStart = Date.now();
@@ -190,9 +245,12 @@ async function answerWithBrain(
     connections,
     can_verify_email: Boolean(deps.verificationEmails) && verify.codesSent < MAX_CODES_PER_CONVERSATION,
     verification,
-    channel: conversation.meta.channel === EMAIL_CHANNEL ? 'email' : 'chat',
+    channel,
+    budget: capUsd === null ? null : { spent_usd: spentUsd.toFixed(5), cap_usd: capUsd.toFixed(2) },
   });
   await recordUsesSafely(deps.db, team.id, conversationId, usesOf(result));
+  const tokensIn = (result.tokens.input_tokens ?? 0) + (result.tokens.cached_input_tokens ?? 0);
+  const tokensOut = result.tokens.output_tokens ?? 0;
   await recordStep(deps.db, {
     runId,
     name: 'brain',
@@ -217,10 +275,31 @@ async function answerWithBrain(
       costUsd: result.cost_usd,
     },
     durationMs: Date.now() - brainStart,
-    tokensIn: (result.tokens.input_tokens ?? 0) + (result.tokens.cached_input_tokens ?? 0),
-    tokensOut: result.tokens.output_tokens ?? 0,
+    tokensIn,
+    tokensOut,
   });
   await addRunCost(deps.db, runId, Number(result.cost_usd ?? 0));
+  const brainTurn = {
+    engine: deps.engine ?? 'magpie',
+    costUsd: Number(result.cost_usd ?? 0),
+    tokensIn,
+    tokensOut,
+    seconds: result.seconds,
+    reply: result.reply,
+    matched: result.matched,
+    tools: result.tool_results,
+    sources: result.sources ?? [],
+    check: result.check ?? null,
+    usage: result.usage,
+  } satisfies Partial<TurnRecord>;
+
+  // The brain stopped mid-turn because this turn would pass the conversation's cap: a person takes over.
+  if (result.stopped === 'budget') {
+    await saveConversationState(deps.db, team.id, conversationId, { ...state, lastMessageId, handedOff: true });
+    await record({ ...brainTurn, outcome: 'budget_stop', handoff: true, labels: [NEEDS_HUMAN] });
+    await handToPeople(deps, app, ids, conversationId, conversationCapNote(capUsd ?? spentUsd));
+    return;
+  }
   // Nothing in the knowledge backed this answer, and it went to people or went unanswered: the team can fill it in.
   if ((result.sources ?? []).length === 0 && (result.handoff || !result.reply)) {
     const newest = fresh.reduce((latest, message) => (message.id > latest.id ? message : latest));
@@ -256,6 +335,7 @@ async function answerWithBrain(
     pendingNote: sends ? (result.handoff ? handoffNote(result) : null) : draftNote(result, runId, holdBack),
   };
   await saveConversationState(deps.db, team.id, conversationId, state);
+  await record({ ...brainTurn, outcome: outcomeOf(result, auto, holdBack), handoff: Boolean(result.handoff), labels: result.labels ?? [] });
 
   if (sends) {
     await sendAutoReply(deps, app, ids, conversationId, result.reply!, draftId);
@@ -280,6 +360,7 @@ async function actOnRule(
   rule: MatchedRule,
   teams: AppTeam[],
   conversation: AppConversation,
+  record: (facts: TurnFacts) => Promise<number>,
 ): Promise<void> {
   const { action } = rule;
   const matched = `rule "${rule.name}" matched (${rule.because})`;
@@ -298,6 +379,8 @@ async function actOnRule(
   if (conversation.status === 'pending') await app.openConversation(ids.accountId, ids.conversationId);
   // The note is saved with the state, so a retry posts it once.
   await saveConversationState(deps.db, ids.teamId, ids.conversationId, { ...from.state, lastMessageId: from.lastMessageId, handedOff: true, pendingNote: note });
+  const handsOff = action.kind === 'hand_off';
+  await record({ outcome: 'rule_hand_off', engine: 'rule', handoff: handsOff, labels: handsOff ? [NEEDS_HUMAN] : [] });
   await postNote(deps, app, ids, ids.conversationId, note);
   await saveConversationState(deps.db, ids.teamId, ids.conversationId, { ...from.state, lastMessageId: from.lastMessageId, handedOff: true, pendingNote: null });
 }
@@ -400,6 +483,13 @@ export async function emailCode(
   } catch (error) {
     if (ids.runId) await recordStep(deps.db, { runId: ids.runId, name: 'verification_code', output: { sent: false, error: (error as Error).message }, durationMs: 0 });
   }
+}
+
+// How a turn the brain answered ended. A hand-off is never recorded as held back.
+function outcomeOf(result: BrainTurnResult, auto: boolean, holdBack: string | null): TurnRecord['outcome'] {
+  if (result.handoff) return 'handed_off';
+  if (auto) return holdBack === null ? 'replied' : 'held_back';
+  return result.reply ? 'drafted' : 'no_reply';
 }
 
 // Why Magpie won't send this reply on its own, or null when it may.

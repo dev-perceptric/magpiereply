@@ -1,6 +1,6 @@
 import { afterAll, beforeEach, describe, expect, it } from 'vitest';
 import type { AppClient } from '../src/chatwoot.js';
-import type { BrainClient, BrainTurnResult } from '../src/brain.js';
+import type { BrainClient, BrainTurnReply } from '../src/brain.js';
 import { answerGap, closeGap, listGaps, recordGap } from '../src/content.js';
 import type { Db } from '../src/db.js';
 import { createHttpApp } from '../src/http.js';
@@ -22,7 +22,7 @@ afterAll(async () => {
   await db?.end();
 });
 
-function turnDeps(result: Partial<BrainTurnResult>, messages: Array<{ id: number; content: string }>) {
+function turnDeps(result: Partial<BrainTurnReply>, messages: Array<{ id: number; content: string }>) {
   const appClientFor = (): AppClient => ({
     getConversation: async () => ({ id: 55, status: 'open', meta: { sender: { id: 9, name: 'Maya' }, channel: 'Channel::WebWidget' } }),
     listMessages: async () => messages.map(message => ({ ...message, message_type: 0, private: false, created_at: message.id })),
@@ -42,6 +42,10 @@ function turnDeps(result: Partial<BrainTurnResult>, messages: Array<{ id: number
   });
   const brain: BrainClient = {
     runTurn: async () => ({
+      matched: [],
+      tool_results: [],
+      usage: [],
+      stopped: null,
       reply: null,
       sources: [],
       check: null,

@@ -1,6 +1,6 @@
 import { afterAll, beforeEach, describe, expect, it } from 'vitest';
 import { AppApiError, type AppClient, type AppConversation, type AppMessage } from '../src/chatwoot.js';
-import type { BrainClient, BrainTurnRequest, BrainTurnResult } from '../src/brain.js';
+import type { BrainClient, BrainTurnRequest, BrainTurnReply } from '../src/brain.js';
 import type { Db } from '../src/db.js';
 import { customerOf, handleTurn, historyOf } from '../src/jobs/turn.js';
 import { POLICY_DEFAULTS, createTestTeam, ENCRYPTION_KEY, freshDb } from './helpers.js';
@@ -114,13 +114,17 @@ describe('handleTurn', () => {
   });
 });
 
-function fakeBrain(result: Partial<BrainTurnResult> = {}, options: { fail?: boolean } = {}) {
+function fakeBrain(result: Partial<BrainTurnReply> = {}, options: { fail?: boolean } = {}) {
   const requests: BrainTurnRequest[] = [];
   const brain: BrainClient = {
     runTurn: async request => {
       requests.push(request);
       if (options.fail) throw new Error('brain unavailable');
       return {
+        matched: [],
+        tool_results: [],
+        usage: [],
+        stopped: null,
         reply: 'I see two charges of $34.00. Shall I refund the duplicate?',
         sources: [],
         check: { passed: true, unsupported: [] },
@@ -459,7 +463,7 @@ async function publishRules(teamId: number, rules: EscalationRule[]) {
   await publishTrain(db, teamId, { note: '', by: null });
 }
 
-function urgentBrain(result: Partial<BrainTurnResult> = {}) {
+function urgentBrain(result: Partial<BrainTurnReply> = {}) {
   const made = fakeBrain(result);
   made.brain.detect = async () => ({ values: { urgency: 'Urgent' }, cost_usd: '0' });
   return made;
@@ -735,7 +739,7 @@ describe('handleTurn records uses', () => {
 });
 
 describe('handleTurn copies labels', () => {
-  async function run(brainResult: Partial<BrainTurnResult>, options: Parameters<typeof fakeApp>[0] = {}) {
+  async function run(brainResult: Partial<BrainTurnReply>, options: Parameters<typeof fakeApp>[0] = {}) {
     const { teamId } = await createTestTeam(db);
     const { appClientFor, calls } = fakeApp(options);
     const { brain } = fakeBrain(brainResult);
