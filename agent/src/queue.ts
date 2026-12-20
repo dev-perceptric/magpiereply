@@ -15,6 +15,10 @@ export const READ_RETRY_LIMIT = 2;
 // Websites are read again once a day.
 export const REFRESH_SCHEDULE = '17 3 * * *';
 
+// Turn records older than 180 days are deleted once a day.
+export const PURGE_TURNS_QUEUE = 'purge-turns';
+export const PURGE_TURNS_SCHEDULE = '17 3 * * *';
+
 export const REPLAY_QUEUE = 'replay_test';
 export const QUESTIONS_QUEUE = 'question_test';
 
@@ -67,6 +71,7 @@ export async function startQueue(databaseUrl: string): Promise<PgBoss> {
   await boss.createQueue(READ_QUEUE, readOptions);
   // An import stops reading pages after IMPORT_TIME_LIMIT_MS (10 minutes), leaving time to convert and save inside the expiry.
   await boss.createQueue(IMPORT_READ_QUEUE, readOptions);
+  await boss.createQueue(PURGE_TURNS_QUEUE, { policy: 'singleton', retryLimit: 1, expireInSeconds: 600 });
   await boss.createQueue(REFRESH_QUEUE, { policy: 'singleton', retryLimit: 1, expireInSeconds: 300 });
   // A replay test reads up to 30 past replies again; no retry, a failed run just shows as failed.
   await boss.createQueue(REPLAY_QUEUE, { policy: 'standard', retryLimit: 0, expireInSeconds: 1800 });

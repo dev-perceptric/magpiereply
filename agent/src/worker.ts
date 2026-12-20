@@ -9,10 +9,13 @@ import { runReplay } from './jobs/replay.js';
 import { syncKnowledge } from './jobs/sync-knowledge.js';
 import { handleTurn } from './jobs/turn.js';
 import { sourcesDueForRead } from './sources.js';
+import { purgeTurns } from './turns.js';
 import {
   enqueueRead,
   enqueueSync,
   IMPORT_READ_QUEUE,
+  PURGE_TURNS_QUEUE,
+  PURGE_TURNS_SCHEDULE,
   READ_QUEUE,
   READ_RETRY_LIMIT,
   REFRESH_QUEUE,
@@ -29,6 +32,7 @@ import {
   type SyncJob,
   type TurnJob,
 } from './queue.js';
+
 
 const config = loadConfig();
 const db = createDb(config.DATABASE_URL);
@@ -100,6 +104,12 @@ if (config.READER_URL && config.READER_API_KEY) {
   });
   await boss.schedule(REFRESH_QUEUE, REFRESH_SCHEDULE);
 }
+// Turn records are kept 180 days.
+await boss.work(PURGE_TURNS_QUEUE, async () => {
+  const removed = await purgeTurns(db);
+  if (removed > 0) console.log(`[worker] purged ${removed} old turn records`);
+});
+await boss.schedule(PURGE_TURNS_QUEUE, PURGE_TURNS_SCHEDULE);
 
 console.log(
   `[worker] waiting for turns${brain ? ', drafting with the brain, syncing help centers' : ''}${config.READER_URL ? ', reading websites, files and imports' : ''}`,
