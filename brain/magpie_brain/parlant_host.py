@@ -39,6 +39,7 @@ from parlant.core.usage_reporter import UsageReporter  # noqa: E402
 from .config import Config  # noqa: E402
 from .knowledge import EMBED_BATCH, VOYAGE_MODEL, Embed, voyage_embedder  # noqa: E402
 from .parlant_decide import HaikuDecisionMaker  # noqa: E402
+from .parlant_moderation import HaikuModerator  # noqa: E402
 
 REACT_MODEL = "anthropic:claude-sonnet-5-5"
 SMALL_MODEL = "anthropic:claude-haiku-5-5"
@@ -184,7 +185,15 @@ def production_models(api_key_env: str = "ANTHROPIC_API_KEY", voyage_key_env: st
         model_name=SMALL_MODEL.split(":", 1)[1],
     )
     models[DECISION_ROUTE] = p.ModelConfig(returning(decider))
+    # Agent replies get a Haiku check when an agent turns moderation on. Customer messages skip Parlant's moderation.
+    moderator = HaikuModerator(anthropic.AsyncAnthropic(api_key=os.environ[api_key_env]), SMALL_MODEL.split(":", 1)[1])
+    models.update(_moderation_routes(moderator))
     return models
+
+
+def _moderation_routes(moderator: p.ModerationService | None) -> dict:
+    agent = p.ModelConfig(returning(moderator)) if moderator is not None else p.ModelConfig("null")
+    return {"moderation.agent": agent, "moderation.customer": p.ModelConfig("null")}
 
 
 async def _configure_container(container: Container) -> Container:
@@ -224,6 +233,7 @@ class ParlantHost:
         small: ModelProvider,
         embedder: Embedder,
         tokenizer: EstimatingTokenizer,
+        moderator: p.ModerationService | None = None,
     ) -> ParlantHost:
         """A host on the given models; tests pass fakes here."""
         models: dict = {
@@ -234,6 +244,7 @@ class ParlantHost:
         }
         for route in SMALL_ROUTES:
             models[route] = p.ModelConfig(small)
+        models.update(_moderation_routes(moderator))
         return cls(data_dir=data_dir, tool_port=tool_port, models=models)
 
     @property
@@ -251,7 +262,7 @@ class ParlantHost:
         reporter.add_listener(self.usage)
         for config in self._models.values():
             model = getattr(getattr(config, "model", None), "model", None)
-            if isinstance(model, HaikuDecisionMaker):
+            if isinstance(model, (HaikuDecisionMaker, HaikuModerator)):
                 model.usage_reporter = reporter
         try:
             await self._server._process_indexing_enrichment()

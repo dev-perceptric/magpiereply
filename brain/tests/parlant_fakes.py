@@ -10,7 +10,7 @@ from pathlib import Path
 from typing import Any, Mapping
 
 import parlant.sdk as p
-from magpie_brain.parlant_host import DECISION_ROUTE, LocalTokenizer, ParlantHost, returning
+from magpie_brain.parlant_host import DECISION_ROUTE, LocalTokenizer, ParlantHost, _moderation_routes, returning
 
 from parlant.core.engines.compass.matching.rule_ranker import RuleRankSchema
 from parlant.core.nlp.common import UsageInfo
@@ -279,6 +279,7 @@ def fake_host(
     react: ReactGenerator | None = None,
     ranker: SchematicGenerator | None = None,
     decider: DecisionMaker | None = None,
+    moderator: p.ModerationService | None = None,
 ) -> ParlantHost:
     """A host on the fakes above (or the given react fake), in the test DATA_DIR. Not started. With a ranker, the
     rule ranker's route (matching.rank) uses it; with a decider, matching.rank[capability=decision] does, as
@@ -291,6 +292,7 @@ def fake_host(
             small=no_small_model,
             embedder=FakeEmbedder(),
             tokenizer=LocalTokenizer(),
+            moderator=moderator,
         )
     models: dict = {
         "*": "anthropic",
@@ -301,6 +303,7 @@ def fake_host(
     }
     for route in ("matching.*", "review.*", "indexing", "compaction"):
         models[route] = p.ModelConfig(no_small_model)
+    models.update(_moderation_routes(moderator))
     if decider is not None:
         models[DECISION_ROUTE] = p.ModelConfig(returning(decider))
     return ParlantHost(data_dir=Path(os.environ["DATA_DIR"]), tool_port=tool_port, models=models)

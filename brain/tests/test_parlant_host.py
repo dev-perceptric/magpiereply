@@ -7,6 +7,7 @@ from pathlib import Path
 
 import pytest
 
+from magpie_brain.parlant_moderation import HaikuModerator
 from magpie_brain.parlant_host import (
     FastPolicy,
     LocalTokenizer,
@@ -193,3 +194,33 @@ async def test_voyage_embedder_sends_groups_of_64_in_order():
 
 async def test_local_tokenizer_counts_without_network():
     assert await LocalTokenizer().estimate_token_count("Where is my order?") > 0
+
+
+async def test_moderation_routes_resolve():
+    host = fake_host(free_port())
+    await host.start()
+    try:
+        router = host.container[ModelRouter]
+        for route in ("moderation.agent", "moderation.customer"):
+            assert await router.get_moderation_service(context=None, route=route) is not None
+    finally:
+        await host.stop()
+
+
+def test_production_models_route_moderation(monkeypatch):
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "k")
+    monkeypatch.setenv("VOYAGE_API_KEY", "k")
+    models = production_models()
+
+    assert isinstance(models["moderation.agent"].model.model, HaikuModerator)
+    assert models["moderation.customer"].model == "null:null"
+
+
+async def test_start_hands_the_usage_reporter_to_the_moderator():
+    moderator = HaikuModerator(object(), "claude-haiku-5-5")
+    host = fake_host(free_port(), moderator=moderator)
+    await host.start()
+    try:
+        assert moderator.usage_reporter is not None
+    finally:
+        await host.stop()
