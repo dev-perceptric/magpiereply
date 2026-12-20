@@ -1,4 +1,7 @@
+import { createServer } from 'node:http';
+import type { AddressInfo } from 'node:net';
 import { afterAll, beforeEach, describe, expect, it } from 'vitest';
+import { createBrainClient } from '../src/brain.js';
 import type { AppClient, AppMessage } from '../src/chatwoot.js';
 import type { BrainClient, BrainTurnReply, BrainTurnRequest } from '../src/brain.js';
 import type { Db } from '../src/db.js';
@@ -7,7 +10,7 @@ import { MAX_AUTO_REPLIES, setMonthlyCap } from '../src/trust.js';
 import { saveSection } from '../src/train/sections.js';
 import { publishTrain } from '../src/train/releases.js';
 import type { ConversationAttribute } from '../src/train/types.js';
-import { createTestTeam, ENCRYPTION_KEY, freshDb } from './helpers.js';
+import { createTestTeam, ENCRYPTION_KEY, freshDb, internalApp, internalCall } from './helpers.js';
 
 let db: Db;
 
@@ -312,5 +315,85 @@ describe('the conversation cap', () => {
     const capped = fakeBrain();
     await turn(second.teamId, fakeApp(), capped.brain);
     expect(capped.requests[0]!.budget).toEqual({ spent_usd: '0.25000', cap_usd: '2.00' });
+  });
+});
+
+describe('from the brain to Sessions', () => {
+  it('shows a turn from a stub brain server with every field', async () => {
+    const { teamId } = await createTestTeam(db);
+    await setMode(teamId, 'auto');
+    const received: BrainTurnRequest[] = [];
+    const reply = {
+      reply: 'It shipped yesterday.',
+      sources: [{ id: '12', title: 'Shipping', url: null }],
+      check: { passed: true, unsupported: [] },
+      handoff_note: null,
+      guard: { flagged: false },
+      tools: [{ name: 'lookup_order', arguments: { id: 1 } }],
+      proposals: [],
+      handoff: null,
+      labels: ['shipping'],
+      matched: MATCHED,
+      tool_results: TOOLS,
+      usage: USAGE,
+      stopped: null,
+      seconds: SECONDS,
+      cost_usd: '0.01200',
+      tokens: { input_tokens: INPUT_TOKENS, cached_input_tokens: CACHED_TOKENS, output_tokens: OUTPUT_TOKENS },
+    };
+    const server = createServer((request, response) => {
+      let body = '';
+      request.on('data', chunk => (body += chunk));
+      request.on('end', () => {
+        received.push(JSON.parse(body) as BrainTurnRequest);
+        response.setHeader('content-type', 'application/json');
+        response.end(JSON.stringify(reply));
+      });
+    });
+    await new Promise<void>(resolve => server.listen(0, '127.0.0.1', resolve));
+    try {
+      const { port } = server.address() as AddressInfo;
+      const app = fakeApp();
+      await turn(teamId, app, createBrainClient(`http://127.0.0.1:${port}`, 'key'));
+      expect(received).toHaveLength(1);
+      expect(app.calls.sent).toEqual(['It shipped yesterday.']);
+
+      const list = (await (await internalApp(db).request('/internal/accounts/1/sessions', internalCall('GET'))).json()) as any;
+      expect(list.sessions).toHaveLength(1);
+      expect(list.sessions[0]).toMatchObject({
+        conversation_id: CONVERSATION_ID,
+        channel: 'chat',
+        turns: 1,
+        labels: ['shipping'],
+        handoff: false,
+        last_reply: 'It shipped yesterday.',
+      });
+      expect(list.sessions[0].cost_usd).toBeCloseTo(0.012);
+
+      const detail = (await (await internalApp(db).request(`/internal/accounts/1/sessions/${CONVERSATION_ID}`, internalCall('GET'))).json()) as any;
+      expect(detail.conversation_id).toBe(CONVERSATION_ID);
+      expect(detail.turns).toHaveLength(1);
+      expect(detail.turns[0]).toMatchObject({
+        channel: 'chat',
+        engine: 'parlant',
+        mode: 'auto',
+        outcome: 'replied',
+        handoff: false,
+        labels: ['shipping'],
+        cost_usd: 0.012,
+        tokens_in: ALL_INPUT_TOKENS,
+        tokens_out: OUTPUT_TOKENS,
+        seconds: SECONDS,
+        reply: 'It shipped yesterday.',
+        customer_message: 'Where is my order?',
+        matched: MATCHED,
+        tools: TOOLS,
+        sources: reply.sources,
+        check: reply.check,
+        usage: USAGE,
+      });
+    } finally {
+      await new Promise(resolve => server.close(resolve));
+    }
   });
 });

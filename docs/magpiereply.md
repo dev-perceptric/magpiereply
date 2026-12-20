@@ -96,6 +96,8 @@ What the fork costs to run before the AI agent ships: the app, Sidekiq, Postgres
 
 The AI agent adds its own cost when it ships: about $2,071 a month at Beta and $20,650 at Growth, assuming 1,000 conversations per team each month with about 2.5 agent replies each (`docs/ai-agent-plan.md`).
 
+Sessions and Spend save one record of every AI turn, so you can see what happened and what it cost. Records are kept 180 days, then a daily job deletes them. That adds about $1 a month at Beta and about $8 a month at Growth, all of it extra Postgres storage at about $0.25 a GB (check). Turns are about 4 KB each, which comes to about 3 GB at Beta and 30 GB at Growth once 180 days have built up. Claude token spend stays the same, because this adds no model calls. The plan is `docs/superpowers/plans/2026-12-20-ai-agent-sessions.md`.
+
 Content imports add no servers or paid services beyond the embeddings (`docs/superpowers/specs/2026-12-18-content-imports-design.md`):
 
 | Item | Beta (50 teams) | Growth (500 teams) |

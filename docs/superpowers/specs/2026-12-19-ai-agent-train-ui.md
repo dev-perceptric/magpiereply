@@ -725,6 +725,10 @@ Priority on a policy applies to the Magpie engine only.
   - `i-lucide-wallet` "Spent this month"
 - Topics and Monitors wait for a later plan.
 
+### Sessions and Spend
+
+Sessions replaces Traces under Analyze. It lists one row per conversation, and each row opens a turn view that shows the rules Magpie matched, the tools it ran, the sources it used, the fact check and the cost. Spend shows what you paid over 7, 30 or 90 days and lets you set a monthly limit and a limit for each conversation. When a conversation reaches its limit, Magpie hands the chat to your team and adds the `needs-human` label, so the customer always gets a person. Turn records are kept 180 days. The design and tasks are in `docs/superpowers/plans/2026-12-20-ai-agent-sessions.md`.
+
 ---
 
 ## Not copied
