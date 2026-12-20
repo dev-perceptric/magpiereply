@@ -22,6 +22,8 @@ const CATEGORIES = [
 const { t } = useI18n();
 const basics = useTrainSection('basics');
 const guidance = useTrainSection('guidance');
+const observations = useTrainSection('observations');
+const savedReplies = useTrainSection('saved_replies');
 const { statFor } = useItemStats('guidance');
 
 const items = computed(() => guidance.draft.value?.items ?? []);
@@ -37,6 +39,17 @@ const usageLabel = computed(() =>
     used: usedCharacters.value.toLocaleString(),
     max: MAX_GUIDANCE_TOTAL.toLocaleString(),
   })
+);
+// What the editor offers in its pickers: only items that are switched on.
+const enabledOnly = list => (list ?? []).filter(i => i.enabled !== false);
+const observationChoices = computed(() =>
+  enabledOnly(observations.draft.value?.items)
+);
+const savedReplyChoices = computed(() =>
+  enabledOnly(savedReplies.draft.value?.items).map(r => ({
+    id: r.id,
+    title: r.text.split('\n')[0],
+  }))
 );
 const saveItems = next => guidance.save({ items: next });
 const changeBasics = change =>
@@ -136,6 +149,9 @@ const confirmDelete = async () => {
       v-if="editing"
       :item="editing.item"
       :category="editing.category"
+      :policies="items"
+      :observations="observationChoices"
+      :saved-replies="savedReplyChoices"
       :error="guidance.error.value"
       :is-saving="guidance.saving.value"
       @save="saveGuideline"

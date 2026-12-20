@@ -529,15 +529,50 @@
       "ON_LABEL": "Use \"{title}\"",
       "USAGE": "{used} of {max} characters used",
       "EDITOR": {
-        "NEW_TITLE": "New guideline",
-        "EDIT_TITLE": "Edit guideline",
+        "NEW_TITLE": "New policy",
+        "EDIT_TITLE": "Edit policy",
         "TITLE": "Title",
-        "TEXT": "Text",
+        "TEXT": "Do",
         "COUNT": "{count} / {max}",
         "ON": "On",
-        "SAVE": "Save"
+        "SAVE": "Save",
+        "WHEN": "When",
+        "WHEN_HINT": "Leave empty to apply in every chat",
+        "WEIGHT": "Weight",
+        "WEIGHTS": {
+          "LOW": "Low",
+          "MEDIUM": "Medium",
+          "HIGH": "High"
+        },
+        "PRIORITY": "Priority",
+        "LABELS": "Labels",
+        "LABELS_HINT": "Separate labels with commas.",
+        "LABEL_INVALID": "Use lowercase letters, numbers, dashes and underscores.",
+        "OBSERVATIONS": "Observations",
+        "OBSERVATIONS_EMPTY": "No observations yet.",
+        "SAVED_REPLIES": "Saved replies",
+        "SAVED_REPLIES_EMPTY": "No saved replies yet.",
+        "LINKS": "Links",
+        "ADD_LINK": "Add link",
+        "REMOVE_LINK": "Remove link",
+        "LINK_KIND": "Link type",
+        "LINK_POLICY": "Policy",
+        "LINK_KINDS": {
+          "NEEDS": "Only when",
+          "OVERRIDES": "Takes priority over",
+          "NEVER_WITH": "Never together with",
+          "ALSO_APPLY": "Also apply"
+        },
+        "CANCEL": "Cancel"
       },
-      "CONFIRM_DELETE": "Delete this guideline?"
+      "CONFIRM_DELETE": "Delete this guideline?",
+      "CHIPS": {
+        "WEIGHT": "Weight: {weight}",
+        "LINKS": "{count} links",
+        "OBSERVATIONS": "{count} observations",
+        "SAVED_REPLIES": "{count} saved replies",
+        "LABEL": "Label {label}"
+      }
     },
     "ATTRIBUTES": {
       "CREATE": "Create attribute",

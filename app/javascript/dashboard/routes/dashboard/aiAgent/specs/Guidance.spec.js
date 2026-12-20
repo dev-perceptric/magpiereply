@@ -24,9 +24,25 @@ const reply = value => ({
   },
 });
 
+const OBSERVATIONS = {
+  items: [
+    { id: 'o1', title: 'Asks for refund', condition: 'x', enabled: true },
+    { id: 'o2', title: 'Off one', condition: 'y', enabled: false },
+  ],
+};
+const SAVED_REPLIES = {
+  items: [{ id: 's1', text: 'Hello', observation_ids: [], enabled: true }],
+};
+
 const mountPage = async (guidance = { items: [] }) => {
+  const values = {
+    basics: BASICS,
+    guidance,
+    observations: OBSERVATIONS,
+    saved_replies: SAVED_REPLIES,
+  };
   aiAgentAPI.trainSection.mockImplementation(async section =>
-    reply(section === 'basics' ? BASICS : guidance)
+    reply(values[section])
   );
   aiAgentAPI.updateTrainSection.mockImplementation(async (section, value) =>
     reply(value)
@@ -120,7 +136,9 @@ describe('Guidance page', () => {
     const spamSection = wrapper.findAll('section')[5];
     await buttonByText(spamSection, 'New').trigger('click');
     await wrapper.find('input[aria-label="Title"]').setValue('Crypto');
-    await wrapper.find('textarea').setValue('Treat crypto offers as spam.');
+    await wrapper
+      .find('textarea#policy-do')
+      .setValue('Treat crypto offers as spam.');
     await wrapper.find('form').trigger('submit');
     await flushPromises();
     expect(aiAgentAPI.updateTrainSection).toHaveBeenCalledWith(
@@ -172,11 +190,11 @@ describe('Guidance page', () => {
     });
     await buttonByText(wrapper.findAll('section')[2], 'New').trigger('click');
     await wrapper.find('input[aria-label="Title"]').setValue('A');
-    await wrapper.find('textarea').setValue('B');
+    await wrapper.find('textarea#policy-do').setValue('B');
     await wrapper.find('form').trigger('submit');
     await flushPromises();
     expect(wrapper.find('form').exists()).toBe(true);
-    expect(wrapper.find('form').text()).toContain(
+    expect(wrapper.find('aside').text()).toContain(
       'Guidance can hold 8,000 characters in all.'
     );
   });
@@ -188,10 +206,10 @@ describe('Guidance page', () => {
     });
     await buttonByText(wrapper.findAll('section')[2], 'New').trigger('click');
     await wrapper.find('input[aria-label="Title"]').setValue('Ghost');
-    await wrapper.find('textarea').setValue('Boo');
+    await wrapper.find('textarea#policy-do').setValue('Boo');
     await wrapper.find('form').trigger('submit');
     await flushPromises();
-    expect(wrapper.find('form textarea').element.value).toBe('Boo');
+    expect(wrapper.find('textarea#policy-do').element.value).toBe('Boo');
     await buttonByText(wrapper, 'Cancel').trigger('click');
     expect(wrapper.text()).not.toContain('Ghost');
     expect(wrapper.text()).toContain('0 of 8,000 characters used');
@@ -226,9 +244,99 @@ describe('Guidance page', () => {
     const wrapper = await mountPage();
     await buttonByText(wrapper.findAll('section')[2], 'New').trigger('click');
     await wrapper.find('input[aria-label="Title"]').setValue('A');
-    await wrapper.find('textarea').setValue('x'.repeat(1001));
+    await wrapper.find('textarea#policy-do').setValue('x'.repeat(1001));
     expect(wrapper.text()).toContain('1,001 / 1,000');
-    const save = wrapper.find('form button[type="submit"]');
+    const save = wrapper.find('aside button[type="submit"]');
     expect(save.attributes('disabled')).toBeDefined();
+  });
+
+  describe('policy fields', () => {
+    const open = async wrapper => {
+      await buttonByText(wrapper.findAll('section')[5], 'New').trigger('click');
+      await wrapper.find('input[aria-label="Title"]').setValue('Refunds');
+      await wrapper.find('textarea#policy-do').setValue('Offer a refund.');
+    };
+
+    it('opens a v1 item with an empty When and Medium weight', async () => {
+      const wrapper = await mountPage({ items: [item()] });
+      await buttonByText(wrapper, 'Edit').trigger('click');
+      expect(wrapper.find('textarea#policy-when').element.value).toBe('');
+      expect(wrapper.find('select[aria-label="Weight"]').element.value).toBe(
+        'medium'
+      );
+      expect(wrapper.find('select[aria-label="Priority"]').element.value).toBe(
+        '0'
+      );
+      expect(wrapper.find('aside').text()).toContain(
+        'Leave empty to apply in every chat'
+      );
+    });
+
+    it('saves every new field', async () => {
+      const wrapper = await mountPage({
+        items: [item(), item({ id: 'other', title: 'Other' })],
+      });
+      await buttonByText(wrapper, 'Edit').trigger('click');
+      await wrapper
+        .find('textarea#policy-when')
+        .setValue('Asks for money back');
+      await wrapper.find('select[aria-label="Weight"]').setValue('high');
+      await wrapper.find('select[aria-label="Priority"]').setValue(3);
+      await wrapper
+        .find('input[aria-label="Labels"]')
+        .setValue('refund, billing');
+      await wrapper.find('input[type="checkbox"][value="o1"]').setValue(true);
+      await wrapper.find('input[type="checkbox"][value="s1"]').setValue(true);
+      await buttonByText(wrapper, 'Add link').trigger('click');
+      await wrapper
+        .find('select[aria-label="Link type"]')
+        .setValue('overrides');
+      await wrapper.find('select[aria-label="Policy"]').setValue('other');
+      await wrapper.find('form').trigger('submit');
+      await flushPromises();
+      const [section, value] = aiAgentAPI.updateTrainSection.mock.calls.find(
+        c => c[0] === 'guidance'
+      );
+      expect(section).toBe('guidance');
+      expect(value.items[0]).toEqual(
+        expect.objectContaining({
+          id: 'abc',
+          when: 'Asks for money back',
+          weight: 'high',
+          priority: 3,
+          labels: ['refund', 'billing'],
+          links: [{ kind: 'overrides', target: 'other' }],
+          observation_ids: ['o1'],
+          saved_reply_ids: ['s1'],
+        })
+      );
+    });
+
+    it('lists only enabled observations as choices', async () => {
+      const wrapper = await mountPage();
+      await open(wrapper);
+      expect(wrapper.find('input[value="o1"]').exists()).toBe(true);
+      expect(wrapper.find('input[value="o2"]').exists()).toBe(false);
+    });
+
+    it('shows weight bars and label chips on the card', async () => {
+      const wrapper = await mountPage({
+        items: [item({ weight: 'high', labels: ['refund'], priority: 2 })],
+      });
+      expect(wrapper.findAll('[data-test="weight-bar-on"]')).toHaveLength(3);
+      expect(wrapper.text()).toContain('refund');
+    });
+
+    it('blocks a label with spaces and shows why', async () => {
+      const wrapper = await mountPage();
+      await open(wrapper);
+      await wrapper.find('input[aria-label="Labels"]').setValue('bad label');
+      expect(wrapper.find('aside').text()).toContain(
+        'Use lowercase letters, numbers, dashes and underscores.'
+      );
+      await wrapper.find('form').trigger('submit');
+      await flushPromises();
+      expect(aiAgentAPI.updateTrainSection).not.toHaveBeenCalled();
+    });
   });
 });

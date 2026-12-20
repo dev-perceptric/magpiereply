@@ -1,27 +1,71 @@
 <script setup>
 import { computed, onMounted, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
-import Dialog from 'dashboard/components-next/dialog/Dialog.vue';
+import Button from 'dashboard/components-next/button/Button.vue';
+import SidePanel from 'dashboard/components-next/side-panel/SidePanel.vue';
 import Input from 'dashboard/components-next/input/Input.vue';
 import TextArea from 'dashboard/components-next/textarea/TextArea.vue';
+import Select from 'dashboard/components-next/select/Select.vue';
 import Switch from 'dashboard/components-next/switch/Switch.vue';
 import { newId } from '../constants/ids';
-import { MAX_GUIDELINE_TEXT, MAX_GUIDELINE_TITLE } from '../constants/limits';
+import {
+  MAX_GUIDELINE_TEXT,
+  MAX_GUIDELINE_TITLE,
+  MAX_LINKS,
+  MAX_POLICY_LABELS,
+  MAX_PRIORITY,
+  MAX_REFS,
+  MAX_WHEN,
+  POLICY_LABEL,
+} from '../constants/limits';
 
 const props = defineProps({
   // An existing guideline, or null for a new one in `category`.
   item: { type: Object, default: null },
   category: { type: String, required: true },
+  // The other policies, for the links.
+  policies: { type: Array, default: () => [] },
+  // Enabled observations and saved replies to pick from: { id, title }.
+  observations: { type: Array, default: () => [] },
+  savedReplies: { type: Array, default: () => [] },
   error: { type: String, default: '' },
   isSaving: { type: Boolean, default: false },
 });
 const emit = defineEmits(['save', 'close']);
 const { t } = useI18n();
 
-const dialogRef = ref(null);
+const panelRef = ref(null);
+const id = props.item?.id ?? newId();
 const title = ref(props.item?.title ?? '');
+const when = ref(props.item?.when ?? '');
 const text = ref(props.item?.text ?? '');
 const enabled = ref(props.item?.enabled ?? true);
+const weight = ref(props.item?.weight ?? 'medium');
+const priority = ref(props.item?.priority ?? 0);
+const labelsText = ref((props.item?.labels ?? []).join(', '));
+const observationIds = ref([...(props.item?.observation_ids ?? [])]);
+const savedReplyIds = ref([...(props.item?.saved_reply_ids ?? [])]);
+const links = ref((props.item?.links ?? []).map(link => ({ ...link })));
+
+const LINK_KINDS = ['needs', 'overrides', 'never_with', 'also_apply'];
+const WEIGHTS = ['low', 'medium', 'high'];
+const weightOptions = WEIGHTS.map(value => ({
+  value,
+  label: t(`AI_AGENT.GUIDANCE.EDITOR.WEIGHTS.${value.toUpperCase()}`),
+}));
+const priorityOptions = Array.from({ length: MAX_PRIORITY + 1 }, (_, n) => ({
+  value: n,
+  label: String(n),
+}));
+const kindOptions = LINK_KINDS.map(value => ({
+  value,
+  label: t(`AI_AGENT.GUIDANCE.EDITOR.LINK_KINDS.${value.toUpperCase()}`),
+}));
+const policyOptions = computed(() =>
+  props.policies
+    .filter(p => p.id !== id)
+    .map(p => ({ value: p.id, label: p.title }))
+);
 
 const fmt = n => n.toLocaleString();
 const countLabel = computed(() =>
@@ -30,51 +74,84 @@ const countLabel = computed(() =>
     max: fmt(MAX_GUIDELINE_TEXT),
   })
 );
+
+const labels = computed(() =>
+  labelsText.value
+    .split(',')
+    .map(l => l.trim())
+    .filter(Boolean)
+);
+const labelsInvalid = computed(
+  () =>
+    labels.value.length > MAX_POLICY_LABELS ||
+    labels.value.some(l => !POLICY_LABEL.test(l))
+);
 const invalid = computed(
   () =>
     !title.value.trim() ||
     !text.value.trim() ||
     title.value.length > MAX_GUIDELINE_TITLE ||
-    text.value.length > MAX_GUIDELINE_TEXT
+    text.value.length > MAX_GUIDELINE_TEXT ||
+    when.value.length > MAX_WHEN ||
+    labelsInvalid.value ||
+    observationIds.value.length > MAX_REFS ||
+    savedReplyIds.value.length > MAX_REFS
 );
+
+const addLink = () =>
+  links.value.push({ kind: 'needs', target: policyOptions.value[0]?.value });
+const removeLink = index => links.value.splice(index, 1);
 
 const submit = () => {
   if (invalid.value) return;
   emit('save', {
-    id: props.item?.id ?? newId(),
+    id,
     category: props.item?.category ?? props.category,
     title: title.value.trim(),
+    when: when.value.trim(),
     text: text.value.trim(),
     enabled: enabled.value,
+    weight: weight.value,
+    priority: Number(priority.value),
+    labels: labels.value,
+    links: links.value.filter(l => l.target),
+    observation_ids: observationIds.value,
+    saved_reply_ids: savedReplyIds.value,
   });
 };
 
-onMounted(() => dialogRef.value?.open());
+onMounted(() => panelRef.value?.open());
 </script>
 
 <template>
-  <Dialog
-    ref="dialogRef"
+  <SidePanel
+    ref="panelRef"
     :title="
       item
         ? t('AI_AGENT.GUIDANCE.EDITOR.EDIT_TITLE')
         : t('AI_AGENT.GUIDANCE.EDITOR.NEW_TITLE')
     "
-    :confirm-button-label="t('AI_AGENT.GUIDANCE.EDITOR.SAVE')"
-    :disable-confirm-button="invalid"
-    :is-loading="isSaving"
-    @confirm="submit"
     @close="emit('close')"
   >
-    <div class="flex flex-col gap-4">
+    <form id="policy-form" class="flex flex-col gap-4" @submit.prevent="submit">
       <Input
         v-model="title"
         :aria-label="t('AI_AGENT.GUIDANCE.EDITOR.TITLE')"
         :label="t('AI_AGENT.GUIDANCE.EDITOR.TITLE')"
         :maxlength="MAX_GUIDELINE_TITLE"
       />
+      <TextArea
+        id="policy-when"
+        v-model="when"
+        auto-height
+        :label="t('AI_AGENT.GUIDANCE.EDITOR.WHEN')"
+        :max-length="MAX_WHEN"
+        :message="t('AI_AGENT.GUIDANCE.EDITOR.WHEN_HINT')"
+        :message-type="when.length > MAX_WHEN ? 'error' : 'info'"
+      />
       <div class="flex flex-col gap-1">
         <TextArea
+          id="policy-do"
           v-model="text"
           auto-height
           :label="t('AI_AGENT.GUIDANCE.EDITOR.TEXT')"
@@ -92,6 +169,122 @@ onMounted(() => dialogRef.value?.open());
           {{ countLabel }}
         </span>
       </div>
+      <div class="flex gap-4">
+        <label class="flex flex-col gap-1 text-label text-n-slate-12">
+          {{ t('AI_AGENT.GUIDANCE.EDITOR.WEIGHT') }}
+          <Select
+            v-model="weight"
+            :options="weightOptions"
+            :aria-label="t('AI_AGENT.GUIDANCE.EDITOR.WEIGHT')"
+          />
+        </label>
+        <label class="flex flex-col gap-1 text-label text-n-slate-12">
+          {{ t('AI_AGENT.GUIDANCE.EDITOR.PRIORITY') }}
+          <Select
+            v-model="priority"
+            :options="priorityOptions"
+            :aria-label="t('AI_AGENT.GUIDANCE.EDITOR.PRIORITY')"
+          />
+        </label>
+      </div>
+      <Input
+        v-model="labelsText"
+        :aria-label="t('AI_AGENT.GUIDANCE.EDITOR.LABELS')"
+        :label="t('AI_AGENT.GUIDANCE.EDITOR.LABELS')"
+        :message="
+          labelsInvalid
+            ? t('AI_AGENT.GUIDANCE.EDITOR.LABEL_INVALID')
+            : t('AI_AGENT.GUIDANCE.EDITOR.LABELS_HINT')
+        "
+        :message-type="labelsInvalid ? 'error' : 'info'"
+      />
+      <fieldset class="flex flex-col gap-2 p-0 m-0 border-0">
+        <legend class="mb-1 text-label text-n-slate-12">
+          {{ t('AI_AGENT.GUIDANCE.EDITOR.OBSERVATIONS') }}
+        </legend>
+        <p
+          v-if="!observations.length"
+          class="mb-0 text-body-main text-n-slate-11"
+        >
+          {{ t('AI_AGENT.GUIDANCE.EDITOR.OBSERVATIONS_EMPTY') }}
+        </p>
+        <label
+          v-for="o in observations"
+          :key="o.id"
+          class="flex items-center gap-2 text-body-main text-n-slate-12"
+        >
+          <input
+            v-model="observationIds"
+            type="checkbox"
+            class="m-0"
+            :value="o.id"
+          />
+          {{ o.title }}
+        </label>
+      </fieldset>
+      <fieldset class="flex flex-col gap-2 p-0 m-0 border-0">
+        <legend class="mb-1 text-label text-n-slate-12">
+          {{ t('AI_AGENT.GUIDANCE.EDITOR.SAVED_REPLIES') }}
+        </legend>
+        <p
+          v-if="!savedReplies.length"
+          class="mb-0 text-body-main text-n-slate-11"
+        >
+          {{ t('AI_AGENT.GUIDANCE.EDITOR.SAVED_REPLIES_EMPTY') }}
+        </p>
+        <label
+          v-for="r in savedReplies"
+          :key="r.id"
+          class="flex items-center gap-2 text-body-main text-n-slate-12"
+        >
+          <input
+            v-model="savedReplyIds"
+            type="checkbox"
+            class="m-0"
+            :value="r.id"
+          />
+          <span class="truncate">{{ r.title }}</span>
+        </label>
+      </fieldset>
+      <div class="flex flex-col gap-2">
+        <span class="text-label text-n-slate-12">
+          {{ t('AI_AGENT.GUIDANCE.EDITOR.LINKS') }}
+        </span>
+        <div
+          v-for="(link, index) in links"
+          :key="index"
+          class="flex items-center gap-2"
+        >
+          <Select
+            v-model="link.kind"
+            :options="kindOptions"
+            :aria-label="t('AI_AGENT.GUIDANCE.EDITOR.LINK_KIND')"
+          />
+          <Select
+            v-model="link.target"
+            :options="policyOptions"
+            :aria-label="t('AI_AGENT.GUIDANCE.EDITOR.LINK_POLICY')"
+          />
+          <Button
+            icon="i-lucide-x"
+            size="sm"
+            variant="ghost"
+            color="slate"
+            :aria-label="t('AI_AGENT.GUIDANCE.EDITOR.REMOVE_LINK')"
+            @click="removeLink(index)"
+          />
+        </div>
+        <div>
+          <Button
+            type="button"
+            :label="t('AI_AGENT.GUIDANCE.EDITOR.ADD_LINK')"
+            size="sm"
+            variant="faded"
+            :disabled="links.length >= MAX_LINKS || !policyOptions.length"
+            @click="addLink"
+          />
+        </div>
+      </div>
       <label class="flex items-center gap-2 text-body-main text-n-slate-12">
         <Switch v-model="enabled" />
         {{ t('AI_AGENT.GUIDANCE.EDITOR.ON') }}
@@ -99,6 +292,24 @@ onMounted(() => dialogRef.value?.open());
       <p v-if="error" role="alert" class="mb-0 text-body-main text-n-ruby-11">
         {{ error }}
       </p>
-    </div>
-  </Dialog>
+    </form>
+    <template #footer>
+      <div class="flex justify-end gap-2">
+        <Button
+          type="button"
+          :label="t('AI_AGENT.GUIDANCE.EDITOR.CANCEL')"
+          variant="faded"
+          color="slate"
+          @click="panelRef?.close()"
+        />
+        <Button
+          type="submit"
+          form="policy-form"
+          :label="t('AI_AGENT.GUIDANCE.EDITOR.SAVE')"
+          :disabled="invalid"
+          :is-loading="isSaving"
+        />
+      </div>
+    </template>
+  </SidePanel>
 </template>

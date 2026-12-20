@@ -3,6 +3,7 @@ import { useI18n } from 'vue-i18n';
 import Button from 'dashboard/components-next/button/Button.vue';
 import Switch from 'dashboard/components-next/switch/Switch.vue';
 import ItemStats from './ItemStats.vue';
+import PolicyChips from './PolicyChips.vue';
 
 defineProps({
   category: { type: String, required: true },
@@ -58,6 +59,7 @@ const firstLine = text => text.split('\n')[0];
           <span class="text-label-small text-n-slate-11 truncate">
             {{ firstLine(item.text) }}
           </span>
+          <PolicyChips :item="item" class="mt-1" />
           <ItemStats :stat="statFor(item.id)" layout="line" />
         </div>
         <Switch
