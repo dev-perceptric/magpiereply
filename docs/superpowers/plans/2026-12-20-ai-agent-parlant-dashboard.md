@@ -24,7 +24,11 @@
 | `components-next` | Dialogs, dropdowns, comboboxes, popovers, side panel, cards and tables in the app's own look |
 | Lucide through Iconify (`@iconify-json/lucide`, already installed) | An icon on every nav item, card, chip and empty state |
 | Parlant Dashboard (your screenshots) | The layout for the agent page: tabs with counts, one card per rule with small count chips, and grouped "Behavior / Safety / Models" settings |
-| shadcn/ui (React, designs only) | Patterns rebuilt in Vue: a ⌘K command menu for Ask AI, a side panel for editing a rule, tables with filter chips, and simple chart blocks |
+| shadcn-vue (`unovue/shadcn-vue`, MIT, copied in) | Layouts for the dashboard, sidebar, data tables with filters, ⌘K command menu and side panels, rebuilt inside `components-next` with our Tailwind tokens. It targets Tailwind 4 and we run 3.4, so we copy layouts and markup and skip the package |
+| Vue Flow (`@vue-flow/core` 1.48, MIT, installed) | Drag-and-drop graphs for the Procedures step editor and a map of how rules link |
+| Unovis (`@unovis/vue` 1.9, Apache-2.0, installed) | Charts for Spend, Overview and sessions per hour, the same library shadcn-vue's charts use |
+| Inspira UI (`unovue/inspira-ui`, MIT, copied in) | A few animated pieces for the "Build my agent" screen, such as a progress reveal while the builder reads the team's data. Tailwind 4 too, so copied and adapted |
+| Tremor (`tremorlabs/tremor`, design reference only) | Layout ideas for Spend and Overview cost charts. It's React and its last commit was October 2025, so we take no code from it |
 | Claude Sonnet (builder) and Haiku (Ask AI) | Drafting rules, saved replies, glossary terms and tests from the team's own data |
 
 ## The AI Agent tab after this plan
