@@ -24,7 +24,7 @@ async function setTime(id: number, at: Date) {
 
 async function save(daysAgo: number, overrides: Partial<TurnRecord> = {}) {
   const id = await recordTurn(db, turn(overrides));
-  await setTime(id, new Date(Date.UTC(2026, 11, 20 - daysAgo, 1)));
+  await setTime(id, new Date(Date.UTC(NOW.getUTCFullYear(), NOW.getUTCMonth(), NOW.getUTCDate() - daysAgo, 1)));
 }
 
 const NOW = new Date('2026-12-20T12:00:00Z');
@@ -87,12 +87,12 @@ describe('spend report', () => {
 
   it('month total matches monthSpend', async () => {
     await save(0, { costUsd: 0.25 });
-    await db.query('insert into agent.eval_runs (team_id, cost_usd) values ($1, 0.4)', [teamId]);
-    await db.query("insert into agent.usage (team_id, kind, cost_usd) values ($1, 'preview', 0.05)", [teamId]);
+    await db.query('insert into agent.eval_runs (team_id, cost_usd, started_at) values ($1, 0.4, $2)', [teamId, NOW.toISOString()]);
+    await db.query("insert into agent.usage (team_id, kind, cost_usd, created_at) values ($1, 'preview', 0.05, $2)", [teamId, NOW.toISOString()]);
     await db.query('update agent.teams set conversation_cap_usd = 2.5 where id = $1', [teamId]);
     const body = (await (await get()).json()) as any;
     expect(body.month).toMatchObject({ turns_usd: '0.25000', tests_usd: '0.40000', preview_usd: '0.05000', cap_usd: expect.stringMatching(/^\d+\.\d\d$/) });
-    expect(body.other).toEqual({ tests_usd: '0.40000', preview_usd: '0.05000' });
+    expect(body.other).toEqual({ tests_usd: '0.40000', preview_usd: '0.05000', drafting_usd: '0.00000' });
     expect(Number(body.other.preview_usd)).toBeCloseTo(0.05);
     expect(Number(body.month.cost_usd)).toBeCloseTo(await monthSpend(db, teamId));
     expect(body.month.cap_reached).toBe(false);
@@ -105,7 +105,7 @@ describe('spend report', () => {
     expect(body.days.every((d: any) => d.cost_usd === '0.00000')).toBe(true);
     expect(body.channels).toEqual([]);
     expect(body.top_conversations).toEqual([]);
-    expect(body.other).toEqual({ tests_usd: '0.00000', preview_usd: '0.00000' });
+    expect(body.other).toEqual({ tests_usd: '0.00000', preview_usd: '0.00000', drafting_usd: '0.00000' });
     expect(body.month).toMatchObject({ cost_usd: '0.00000', turns_usd: '0.00000', cap_reached: false });
     expect(body.conversation_cap_usd).toBeNull();
   });
@@ -169,5 +169,29 @@ describe('caps', () => {
     const row = await caps();
     expect(Number(row.monthly_cap_usd)).toBe(12);
     expect(Number(row.conversation_cap_usd)).toBe(1.5);
+  });
+
+  it('drafting is its own month part', async () => {
+    await db.query(
+      `insert into agent.usage (team_id, kind, cost_usd, created_at) values ($1, 'build', 0.5, $2), ($1, 'ask', 0.25, $2), ($1, 'draft', 0.125, $2), ($1, 'preview', 0.0625, $2)`,
+      [teamId, NOW.toISOString()],
+    );
+    const body = (await (await get()).json()) as any;
+    expect(body.month.drafting_usd).toBe('0.87500');
+    expect(body.other.drafting_usd).toBe('0.87500');
+  });
+
+  it('preview counts only try-outs', async () => {
+    await db.query("insert into agent.usage (team_id, kind, cost_usd, created_at) values ($1, 'build', 0.5, $2), ($1, 'preview', 0.0625, $2)", [teamId, NOW.toISOString()]);
+    const body = (await (await get()).json()) as any;
+    expect(body.month.preview_usd).toBe('0.06250');
+    expect(body.other.preview_usd).toBe('0.06250');
+  });
+
+  it('month total still matches monthSpend', async () => {
+    await db.query("insert into agent.usage (team_id, kind, cost_usd, created_at) values ($1, 'ask', 0.5, $2), ($1, 'preview', 0.125, $2)", [teamId, NOW.toISOString()]);
+    const body = (await (await get()).json()) as any;
+    expect(Number(body.month.cost_usd)).toBeCloseTo(await monthSpend(db, teamId, NOW));
+    expect(Number(body.month.cost_usd)).toBeCloseTo(0.625);
   });
 });

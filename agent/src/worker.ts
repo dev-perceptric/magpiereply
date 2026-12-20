@@ -4,13 +4,18 @@ import { createBrainClient } from './brain.js';
 import { createDb, migrate } from './db.js';
 import { createReaderClient } from './reader.js';
 import { readSource } from './jobs/read-source.js';
+import { runBuild } from './jobs/build.js';
+import { runDraft } from './jobs/draft.js';
 import { runQuestions } from './jobs/questions.js';
 import { runReplay } from './jobs/replay.js';
 import { syncKnowledge } from './jobs/sync-knowledge.js';
 import { handleTurn } from './jobs/turn.js';
 import { sourcesDueForRead } from './sources.js';
+import { purgeChangeSets } from './drafting/store.js';
 import { purgeTurns } from './turns.js';
 import {
+  BUILD_QUEUE,
+  DRAFT_QUEUE,
   enqueueRead,
   enqueueSync,
   IMPORT_READ_QUEUE,
@@ -26,6 +31,7 @@ import {
   SYNC_QUEUE,
   SYNC_SCHEDULE,
   TURN_QUEUE,
+  type DraftJob,
   type ReadJob,
   type QuestionsJob,
   type ReplayJob,
@@ -81,6 +87,18 @@ if (brain) {
       await runQuestions({ db, encryptionKey: config.ENCRYPTION_KEY, appClientFor, brain }, job.data.evalRunId);
     }
   });
+  await boss.work<DraftJob>(DRAFT_QUEUE, { localConcurrency: 4 }, async jobs => {
+    for (const job of jobs) await runDraft({ db, brain }, job.data.setId);
+  });
+  // A build takes minutes, so two at a time is plenty.
+  await boss.work<DraftJob>(BUILD_QUEUE, { localConcurrency: 2 }, async jobs => {
+    for (const job of jobs) {
+      await runBuild(
+        { db, encryptionKey: config.ENCRYPTION_KEY, appClientFor, brain, publicAppUrl: config.APP_PUBLIC_URL ?? config.APP_URL },
+        job.data.setId,
+      );
+    }
+  });
   await boss.send(SYNC_QUEUE, {}); // once now, so a fresh start doesn't wait 15 minutes
 }
 if (config.READER_URL && config.READER_API_KEY) {
@@ -103,10 +121,12 @@ if (config.READER_URL && config.READER_API_KEY) {
   });
   await boss.schedule(REFRESH_QUEUE, REFRESH_SCHEDULE);
 }
-// Turn records are kept 180 days.
+// Turn records are kept 180 days, AI change sets 90.
 await boss.work(PURGE_TURNS_QUEUE, async () => {
   const removed = await purgeTurns(db);
   if (removed > 0) console.log(`[worker] purged ${removed} old turn records`);
+  const sets = await purgeChangeSets(db);
+  if (sets > 0) console.log(`[worker] purged ${sets} old AI change sets`);
 });
 await boss.schedule(PURGE_TURNS_QUEUE, PURGE_TURNS_SCHEDULE);
 

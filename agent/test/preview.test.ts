@@ -1,3 +1,4 @@
+import { NO_DRAFTING } from './helpers.js';
 import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { BrainClient, BrainTurnRequest, BrainTurnReply } from '../src/brain.js';
 import type { Db } from '../src/db.js';
@@ -45,6 +46,7 @@ function fakeBrain(result: Partial<BrainTurnReply> = {}) {
     },
     grade: async () => ({ verdict: 'same', reason: '', cost_usd: '0' }),
     detect: async () => ({ values: {}, cost_usd: '0' }),
+    ...NO_DRAFTING,
     putKnowledge: async () => ({ articles: 0, pieces: 0 }),
   };
   return { brain, requests };

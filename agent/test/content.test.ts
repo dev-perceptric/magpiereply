@@ -1,3 +1,4 @@
+import { NO_DRAFTING } from './helpers.js';
 import { afterAll, beforeEach, describe, expect, it } from 'vitest';
 import type { AppArticle, AppClient, AppPortal } from '../src/chatwoot.js';
 import type { BrainArticle, BrainClient } from '../src/brain.js';
@@ -52,6 +53,7 @@ function setup(app: AppClient) {
     },
     grade: async () => ({ verdict: 'same', reason: '', cost_usd: '0' }),
     detect: async () => ({ values: {}, cost_usd: '0' }),
+    ...NO_DRAFTING,
     putKnowledge: async (_team, articles) => {
       sent.push(articles);
       return { articles: articles.length, pieces: articles.length };

@@ -24,6 +24,16 @@ export const PURGE_TURNS_SCHEDULE = '47 3 * * *';
 export const REPLAY_QUEUE = 'replay_test';
 export const QUESTIONS_QUEUE = 'question_test';
 
+// Ask AI and Draft with AI: one brain call each, run off the web request. No retry: a failed set shows as failed.
+export const DRAFT_QUEUE = 'ai_draft';
+
+// Build my agent: reads the team's content, then four staged brain calls. No retry: a failed set shows as failed.
+export const BUILD_QUEUE = 'build_agent';
+
+export interface DraftJob {
+  setId: number;
+}
+
 export interface ReplayJob {
   evalRunId: number;
 }
@@ -78,6 +88,8 @@ export async function startQueue(databaseUrl: string): Promise<PgBoss> {
   // A replay test reads up to 30 past replies again; no retry, a failed run just shows as failed.
   await boss.createQueue(REPLAY_QUEUE, { policy: 'standard', retryLimit: 0, expireInSeconds: 1800 });
   await boss.createQueue(QUESTIONS_QUEUE, { policy: 'standard', retryLimit: 0, expireInSeconds: 1800 });
+  await boss.createQueue(DRAFT_QUEUE, { policy: 'standard', retryLimit: 0, expireInSeconds: 300 });
+  await boss.createQueue(BUILD_QUEUE, { policy: 'standard', retryLimit: 0, expireInSeconds: 1800 });
   return boss;
 }
 
@@ -105,4 +117,12 @@ export async function enqueueReplay(boss: PgBoss, job: ReplayJob): Promise<void>
 
 export async function enqueueQuestions(boss: PgBoss, job: QuestionsJob): Promise<void> {
   await boss.send(QUESTIONS_QUEUE, job);
+}
+
+export async function enqueueDraft(boss: PgBoss, job: DraftJob): Promise<void> {
+  await boss.send(DRAFT_QUEUE, job);
+}
+
+export async function enqueueBuild(boss: PgBoss, job: DraftJob): Promise<void> {
+  await boss.send(BUILD_QUEUE, job);
 }

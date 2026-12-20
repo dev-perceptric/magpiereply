@@ -30,6 +30,9 @@ class Config:
     engine: str
     # Parlant's tool server, bound to 127.0.0.1 only.
     parlant_tool_port: int
+    # Claude for the builder (four staged calls) and for Ask AI and Draft with AI. Both must be priced in PRICES.
+    builder_model: str = "claude-sonnet-5-5"
+    ask_model: str = "claude-haiku-5-5"
 
 
 def load_config(env: os._Environ[str] | dict[str, str] = os.environ) -> Config:
@@ -48,6 +51,12 @@ def load_config(env: os._Environ[str] | dict[str, str] = os.environ) -> Config:
     if engine not in ("magpie", "parlant"):
         problems.append("ENGINE must be magpie or parlant")
 
+    from .engine import PRICES
+
+    for name, default in (("BUILDER_MODEL", "claude-sonnet-5-5"), ("ASK_MODEL", "claude-haiku-5-5")):
+        if env.get(name, default) not in PRICES:
+            problems.append(f"{name} must be a model in PRICES")
+
     if problems:
         raise RuntimeError("Invalid configuration:\n" + "\n".join(problems))
 
@@ -65,4 +74,6 @@ def load_config(env: os._Environ[str] | dict[str, str] = os.environ) -> Config:
         mask_personal_data=env.get("MASK_PERSONAL_DATA", "on") != "off",
         engine=engine,
         parlant_tool_port=int(env.get("PARLANT_TOOL_PORT", "8818")),
+        builder_model=env.get("BUILDER_MODEL", "claude-sonnet-5-5"),
+        ask_model=env.get("ASK_MODEL", "claude-haiku-5-5"),
     )

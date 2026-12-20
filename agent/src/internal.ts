@@ -29,6 +29,7 @@ import { listPortals, snippetBodies } from './content.js';
 import { contentRoutes, portalJson, questionRoutes, sourceJson, trainRoutes } from './train/routes.js';
 import { overviewFor } from './overview.js';
 import { sessionRoutes } from './sessions.js';
+import { draftingRoutes } from './drafting/routes.js';
 import { spendRoutes } from './spend.js';
 import { deploySummaryFor, setupFor } from './setup.js';
 import { isUseKind, itemStats, STATS_DAYS } from './uses.js';
@@ -67,6 +68,9 @@ export interface InternalDeps {
   enqueueSync: (teamId: number) => Promise<void>;
   enqueueReplay: (evalRunId: number) => Promise<void>;
   enqueueQuestions: (evalRunId: number) => Promise<void>;
+  // Ask AI and Draft with AI (and builds) run as jobs; without it, those routes answer 503.
+  enqueueDraft?: (setId: number) => Promise<void>;
+  enqueueBuild?: (setId: number) => Promise<void>;
   // The team's apps (Stripe, Linear, HubSpot, Shopify); left out where they aren't needed.
   apps?: Omit<AppsDeps, 'db' | 'encryptionKey'>;
   // For the AI Agent tab's try-outs; without it, previews answer 503.
@@ -589,6 +593,7 @@ export function createInternalRoutes(deps: InternalDeps): Hono {
 
   internal.route('/accounts/:accountId/train', trainRoutes(deps));
   internal.route('/accounts/:accountId/sessions', sessionRoutes(deps));
+  internal.route('/accounts/:accountId/ai', draftingRoutes(deps));
   internal.route('/accounts/:accountId/spend', spendRoutes(deps));
   internal.route('/accounts/:accountId', contentRoutes(deps));
   internal.route('/accounts/:accountId', questionRoutes(deps));

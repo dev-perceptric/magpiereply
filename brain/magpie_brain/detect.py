@@ -6,6 +6,7 @@ import anthropic
 from pydantic import BaseModel, Field
 
 from .engine import Message, cost_of
+from .fence import strip_tag
 
 HISTORY_LIMIT = 8
 UNKNOWN = "unknown"
@@ -40,7 +41,7 @@ class DetectRequest(BaseModel):
 
 def _fenced(text: str) -> str:
     """Team text can't close the fence early: any tag it contains loses its angle brackets."""
-    return text.replace(OPEN_TAG, "attribute_definitions").replace(CLOSE_TAG, "/attribute_definitions")
+    return strip_tag(text, "attribute_definitions")
 
 
 def _definitions(request: DetectRequest) -> str:

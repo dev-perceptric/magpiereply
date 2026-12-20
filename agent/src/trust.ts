@@ -28,7 +28,7 @@ export async function setFlag(db: Db, name: FlagName, value: boolean): Promise<v
 // Start of the calendar month in UTC, whatever the database session time zone is.
 export const monthStartUtc = (now: Date): Date => new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1));
 
-export async function monthSpend(db: Db, teamId: number, now: Date = new Date()): Promise<number> {
+export async function monthSpend(db: Pick<Db, 'query'>, teamId: number, now: Date = new Date()): Promise<number> {
   const result = await db.query<{ total: string }>(
     `select coalesce((select sum(cost_usd) from agent.runs where team_id = $1 and started_at >= $2), 0)
           + coalesce((select sum(cost_usd) from agent.eval_runs where team_id = $1 and started_at >= $2), 0)

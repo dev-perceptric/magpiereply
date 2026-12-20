@@ -1,3 +1,4 @@
+import type { PoolClient } from 'pg';
 import type { Db } from '../db.js';
 import {
   DEFAULTS,
@@ -35,8 +36,9 @@ function toRow<S extends SectionName>(
   return { value: row.value as SectionValues[S], updatedAt: row.updated_at };
 }
 
+// Both take a pool or a client inside a transaction, so Keep can read and save under a lock on its changes.
 export async function getSection<S extends SectionName>(
-  db: Db,
+  db: Db | PoolClient,
   teamId: number,
   state: TrainState,
   section: S
@@ -50,7 +52,7 @@ export async function getSection<S extends SectionName>(
 
 // Saves the draft only if nobody else saved it since this admin loaded it; otherwise answers 'stale'.
 export async function saveSection<S extends SectionName>(
-  db: Db,
+  db: Db | PoolClient,
   teamId: number,
   section: S,
   value: SectionValues[S],

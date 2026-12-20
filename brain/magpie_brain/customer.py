@@ -3,6 +3,8 @@ the contact and sends along, rendered as fenced data for the model."""
 
 from pydantic import BaseModel, Field
 
+from .fence import strip_tag
+
 OPEN_TAG = "<customer_data>"
 CLOSE_TAG = "</customer_data>"
 
@@ -14,7 +16,7 @@ class Fact(BaseModel):
 
 def _fenced(text: str) -> str:
     """A field can't close the fence early: any tag it contains loses its angle brackets."""
-    return text.replace(OPEN_TAG, "customer_data").replace(CLOSE_TAG, "/customer_data")
+    return strip_tag(text, "customer_data")
 
 
 def customer_block(facts: list[Fact]) -> str:

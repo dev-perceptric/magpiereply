@@ -1,9 +1,11 @@
+import pg, { type PoolClient } from 'pg';
 import type { Db } from './db.js';
 
 // Test questions a team keeps with what a good answer says. A question run answers each with the draft Train.
 export const MAX_QUESTIONS = 50;
 export const MAX_QUESTION = 500;
 export const MAX_EXPECTED = 1000;
+export const QUESTIONS_FULL = `You can keep ${MAX_QUESTIONS} questions. Delete one to add another.`;
 
 export type TestQuestion = { id: number; question: string; expected: string; createdAt: string };
 
@@ -22,29 +24,37 @@ export async function listQuestions(db: Db, teamId: number): Promise<TestQuestio
 }
 
 // Returns 'full' when the team already keeps the most questions it may.
-export async function addQuestion(db: Db, teamId: number, input: { question: string; expected: string }): Promise<TestQuestion | 'full'> {
+// Given a client, it runs inside that client's open transaction, so the question commits or rolls back with the caller's work.
+export async function addQuestion(
+  db: Db | PoolClient,
+  teamId: number,
+  input: { question: string; expected: string },
+): Promise<TestQuestion | 'full'> {
+  if (!(db instanceof pg.Pool)) return insertQuestion(db, teamId, input);
   const client = await db.connect();
   try {
     await client.query('begin');
-    // One add at a time per team, so two saves can't both pass the limit.
-    await client.query('select pg_advisory_xact_lock($1)', [teamId]);
-    const count = await client.query<{ count: string }>('select count(*) from agent.test_questions where team_id = $1', [teamId]);
-    if (Number(count.rows[0]!.count) >= MAX_QUESTIONS) {
-      await client.query('rollback');
-      return 'full';
-    }
-    const inserted = await client.query<QuestionRow>(
-      'insert into agent.test_questions (team_id, question, expected) values ($1, $2, $3) returning id, question, expected, created_at',
-      [teamId, input.question, input.expected],
-    );
-    await client.query('commit');
-    return toQuestion(inserted.rows[0]!);
+    const added = await insertQuestion(client, teamId, input);
+    await client.query(added === 'full' ? 'rollback' : 'commit');
+    return added;
   } catch (error) {
     await client.query('rollback');
     throw error;
   } finally {
     client.release();
   }
+}
+
+async function insertQuestion(client: PoolClient, teamId: number, input: { question: string; expected: string }): Promise<TestQuestion | 'full'> {
+  // One add at a time per team, so two saves can't both pass the limit.
+  await client.query('select pg_advisory_xact_lock($1)', [teamId]);
+  const count = await client.query<{ count: string }>('select count(*) from agent.test_questions where team_id = $1', [teamId]);
+  if (Number(count.rows[0]!.count) >= MAX_QUESTIONS) return 'full';
+  const inserted = await client.query<QuestionRow>(
+    'insert into agent.test_questions (team_id, question, expected) values ($1, $2, $3) returning id, question, expected, created_at',
+    [teamId, input.question, input.expected],
+  );
+  return toQuestion(inserted.rows[0]!);
 }
 
 export async function removeQuestion(db: Db, teamId: number, id: number): Promise<boolean> {

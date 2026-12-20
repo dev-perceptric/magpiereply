@@ -120,3 +120,13 @@ def test_main_uses_parlant_when_engine_is_parlant(brain_env, monkeypatch):
     # The lifespan stopped Parlant: its tool port is free again.
     with socket.socket() as probe:
         assert probe.connect_ex(("127.0.0.1", tool_port)) != 0
+
+
+def test_ask_and_draft_need_the_key(brain_env):
+    client = TestClient(main.create_app())
+    ask = {"team_id": "t", "request": "hi", "train": {}}
+    draft = {"team_id": "t", "section": "guidance", "train": {}}
+    for path, body in (("/magpie/ask", ask), ("/magpie/draft", draft)):
+        assert client.post(path, json=body).status_code == 401
+        assert client.post(path, json=body, headers={"Authorization": "Bearer wrong"}).status_code == 401
+    assert client.post("/magpie/draft", json={**draft, "section": "basics"}, headers=HEADERS).status_code == 422

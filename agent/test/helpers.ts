@@ -86,3 +86,10 @@ export const POLICY_DEFAULTS: Pick<
   GuidanceItem,
   'when' | 'weight' | 'priority' | 'labels' | 'links' | 'observation_ids' | 'saved_reply_ids' | 'raise_effort' | 'review_tools'
 > = { when: '', weight: 'medium', priority: 0, labels: [], links: [], observation_ids: [], saved_reply_ids: [], raise_effort: false, review_tools: false };
+
+// The brain's drafting calls, for test brains that never draft.
+export const NO_DRAFTING = {
+  ask: async () => Promise.reject(new Error('not used here')),
+  draft: async () => Promise.reject(new Error('not used here')),
+  build: async () => Promise.reject(new Error('not used here')),
+};

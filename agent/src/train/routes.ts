@@ -18,7 +18,7 @@ import {
   updateSnippet,
   type Portal,
 } from '../content.js';
-import { addQuestion, listQuestions, MAX_EXPECTED, MAX_QUESTION, MAX_QUESTIONS, removeQuestion, startQuestionRun, type TestQuestion } from '../questions.js';
+import { addQuestion, listQuestions, MAX_EXPECTED, MAX_QUESTION, QUESTIONS_FULL, removeQuestion, startQuestionRun, type TestQuestion } from '../questions.js';
 import { isImportKind, type KnowledgeSource } from '../sources.js';
 import { CUSTOMER_FIELDS, customerFacts } from './customer-data.js';
 import { checkProcedure, type ProcedureProblem } from './procedures.js';
@@ -343,7 +343,7 @@ export function questionRoutes(deps: InternalDeps): Hono {
     if (question.length > MAX_QUESTION) return c.json({ error: `Questions can be ${MAX_QUESTION} characters at most.` }, 422);
     if (expected.length > MAX_EXPECTED) return c.json({ error: 'Good answers can be 1,000 characters at most.' }, 422);
     const added = await addQuestion(deps.db, teamId, { question, expected });
-    if (added === 'full') return c.json({ error: `You can keep ${MAX_QUESTIONS} questions. Delete one to add another.` }, 409);
+    if (added === 'full') return c.json({ error: QUESTIONS_FULL }, 409);
     return c.json(questionJson(added), 201);
   });
 

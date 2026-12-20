@@ -4,12 +4,14 @@ import { createDb, migrate } from './db.js';
 import { createAppClient } from './chatwoot.js';
 import { createBrainClient } from './brain.js';
 import { createHttpApp } from './http.js';
-import { enqueueQuestions, enqueueRead, enqueueReplay, enqueueSync, enqueueTurn, startQueue } from './queue.js';
+import { enqueueBuild, enqueueDraft, enqueueQuestions, enqueueRead, enqueueReplay, enqueueSync, enqueueTurn, startQueue } from './queue.js';
 
 const config = loadConfig();
 const db = createDb(config.DATABASE_URL);
 await migrate(db);
 const boss = await startQueue(config.DATABASE_URL);
+
+const brain = config.BRAIN_URL && config.BRAIN_API_KEY ? createBrainClient(config.BRAIN_URL, config.BRAIN_API_KEY) : undefined;
 
 const app = createHttpApp({
   db,
@@ -26,9 +28,11 @@ const app = createHttpApp({
         enqueueSync: teamId => enqueueSync(boss, { teamId }),
         enqueueReplay: evalRunId => enqueueReplay(boss, { evalRunId }),
         enqueueQuestions: evalRunId => enqueueQuestions(boss, { evalRunId }),
+        // The worker runs these jobs only with a brain, so without one the routes answer 503.
+        ...(brain ? { enqueueDraft: (setId: number) => enqueueDraft(boss, { setId }), enqueueBuild: (setId: number) => enqueueBuild(boss, { setId }) } : {}),
         apps: { publicUrl: config.PUBLIC_URL, env: process.env },
         appClientFor: token => createAppClient(config.APP_URL, token),
-        brain: config.BRAIN_URL && config.BRAIN_API_KEY ? createBrainClient(config.BRAIN_URL, config.BRAIN_API_KEY) : undefined,
+        brain,
       }
     : undefined,
   apps: { publicUrl: config.PUBLIC_URL, env: process.env, publicAppUrl: config.APP_PUBLIC_URL ?? config.APP_URL },

@@ -577,6 +577,16 @@ export const SCHEMAS = {
   tools,
 } as const;
 
+// One item of each list section, for checking a change before it joins the draft. `escalation` is its guidance lines only.
+export const ITEM_SCHEMAS = {
+  guidance: guidanceItem,
+  observations: observation,
+  saved_replies: savedReply,
+  glossary: glossaryItem,
+  escalation: escalationGuideline,
+  procedures: procedure,
+} as const;
+
 export function parseSection<S extends SectionName>(
   section: S,
   body: unknown
