@@ -19,7 +19,7 @@ from parlant.core.nlp.react import Usage
 from parlant.core.sessions import SessionStore
 from parlant.sdk import _CachedIndexer
 
-from parlant_fakes import RankEveryRule, TurnReact, fake_host, free_port, sonnet_usage
+from parlant_fakes import ApproveEveryReview, RankEveryRule, TurnReact, fake_host, free_port, sonnet_usage
 from test_engine import ScriptedClaude, block
 
 FIXTURE = Path(__file__).resolve().parent.parent / "trial" / "stripe_fixture.json"
@@ -35,6 +35,7 @@ RESPONSE_KEYS = {
     "tools",
     "proposals",
     "handoff",
+    "labels",
     "procedure",
     "verification_email",
     "seconds",
@@ -78,10 +79,9 @@ def reply_request(
     )
 
 
-@pytest.fixture
-async def parlant(monkeypatch):
+async def parlant_on(monkeypatch, **fakes):
     react = TurnReact()
-    host = fake_host(free_port(), react=react, ranker=RankEveryRule())
+    host = fake_host(free_port(), react=react, ranker=RankEveryRule(), **fakes)
     engine = ParlantEngine(host)
     await host.start()
 
@@ -92,10 +92,27 @@ async def parlant(monkeypatch):
         )
 
     monkeypatch.setattr(host.server._cached_indexer, "index_rule", fake_index_rule)
+    return SimpleNamespace(host=host, agents=engine.agents, react=react)
+
+
+@pytest.fixture
+async def parlant(monkeypatch):
+    started = await parlant_on(monkeypatch)
     try:
-        yield SimpleNamespace(host=host, agents=engine.agents, react=react)
+        yield started
     finally:
-        await host.stop()
+        await started.host.stop()
+
+
+@pytest.fixture
+async def parlant_with_tool_review(monkeypatch):
+    reviewer = ApproveEveryReview()
+    started = await parlant_on(monkeypatch, tool_reviewer=reviewer)
+    started.reviewer = reviewer
+    try:
+        yield started
+    finally:
+        await started.host.stop()
 
 
 async def answer(parlant, request, *, knowledge=None, stripe=None, claude=None, review_model=None, mask=None):
@@ -167,7 +184,34 @@ async def test_handoff_tool_sets_handoff_and_note(parlant):
     assert out["handoff"] == {"team": "Billing", "reason": "chargeback"}
     assert out["handoff_note"] == "Maya wants to reverse a charge."
     assert out["tools"] == [{"name": "transfer_to_human", "arguments": {"reason": "chargeback", "team": "Billing"}, "refused": None}]
+    assert out["labels"] == ["needs-human"]
     assert "Handoff to Billing: chargeback" in claude.calls[0]["messages"][0]["content"]
+
+
+async def test_matched_rule_label_reaches_response(parlant):
+    refunds = GuidanceLine(id="g-refunds", category="other", title="Refund timing", text="Give the refund timing.", labels=["refund"])
+
+    out = await answer(parlant, reply_request("When do I get my money back?", train=Train(guidance=[refunds])))
+
+    assert out["labels"] == ["refund"]
+
+
+async def test_no_labels_without_a_labelled_rule_or_handoff(parlant):
+    out = await answer(parlant, reply_request())
+
+    assert out["labels"] == []
+
+
+async def test_default_train_checks_the_refund_and_records_the_plain_name(parlant_with_tool_review):
+    parlant = parlant_with_tool_review
+    parlant.react.calls = [("list_recent_charges", {}), ("propose_refund", {"charge_id": "pi_trial_maya_2"})]
+
+    out = await answer(parlant, reply_request(train=Train()), stripe=FixtureStripe(FIXTURE))
+
+    assert "propose_refund_checked" in {name for offered in parlant.react.offered for name in offered}
+    assert parlant.reviewer.prompts, "the review.tools step never ran"
+    assert [proposal["charge_id"] for proposal in out["proposals"]] == ["pi_trial_maya_2"]
+    assert [tool["name"] for tool in out["tools"]] == ["list_recent_charges", "propose_refund"]
 
 
 async def test_preview_turn_proposes_nothing(parlant):

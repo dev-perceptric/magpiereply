@@ -535,3 +535,16 @@ async def test_twin_records_magpie_name(turn):
     await call(CHECKED_TOOLS["propose_refund"], charge_id="pi_trial_maya_2")
 
     assert [used["name"] for used in context.tools_used] == ["propose_refund"]
+
+
+async def test_transfer_to_human_stays_plain_even_if_flagged(scripted_host):
+    host = scripted_host
+    agents = TeamAgents(host, decorators=[attach_tools])
+    handle = await agents.agent_for("team-a", Train(consequential_tools=["transfer_to_human"]), "chat")
+
+    associations = await host.container[RuleToolAssociationStore].list_associations()
+    rules = {rule.id for rule in await host.container[RuleStore].list_rules(groups=[GroupIds.for_agent_id(handle.agent_id)])}
+    names = sorted(a.tool_id.tool_name for a in associations if a.rule_id in rules)
+
+    assert "transfer_to_human" in names
+    assert "transfer_to_human_checked" not in names

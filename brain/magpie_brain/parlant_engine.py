@@ -37,6 +37,7 @@ from .parlant_knowledge import attach_retriever
 from .parlant_tools import TURNS, TurnContext, attach_tools
 from .safety import Mask
 from .stripe import StripeBackend
+from .train import NEEDS_HUMAN
 
 logger = logging.getLogger(__name__)
 
@@ -98,7 +99,7 @@ async def run_parlant_reply(
     request, masked = await mask_history(request, mask)
     turn = TurnContext.for_request(request, stripe, knowledge=knowledge)
     try:
-        replies, usage = await _engine_turn(request, host, agents, turn)
+        replies, usage, labels = await _engine_turn(request, host, agents, turn)
     except Exception as error:
         logger.exception("Parlant turn failed for team %s", request.team_id)
         raise HTTPException(status_code=502, detail="brain_engine_failed") from error
@@ -141,6 +142,7 @@ async def run_parlant_reply(
         "tools": turn.tools_used,
         "proposals": turn.proposals,
         "handoff": turn.handoff,
+        "labels": sorted(labels | ({NEEDS_HUMAN} if turn.handoff else set())),
         "procedure": turn.procedure,
         "verification_email": turn.verification_email,
         "seconds": round(time.monotonic() - started, 2),
@@ -151,9 +153,9 @@ async def run_parlant_reply(
 
 async def _engine_turn(
     request: ReplyRequest, host: ParlantHost, agents: TeamAgents, turn: TurnContext
-) -> tuple[list[str], list[tuple[str, UsageInfo]]]:
-    """Runs one Compass turn for the request in a new session. Returns the reply messages and the usage Parlant
-    reported for the turn, as ("provider:model", usage) pairs."""
+) -> tuple[list[str], list[tuple[str, UsageInfo]], set[str]]:
+    """Runs one Compass turn for the request in a new session. Returns the reply messages, the usage Parlant
+    reported for the turn, as ("provider:model", usage) pairs, and the labels the session ended with."""
     handle = await agents.agent_for(request.team_id, request.train, request.channel)
     container = host.container
     store = container[SessionStore]
@@ -183,13 +185,14 @@ async def _engine_turn(
                     finished, failure = False, error
                 usage = list(recorded)
         events = await store.list_events(session_id=session.id, trace_id=trace_id)
+        labels = set((await store.read_session(session.id)).labels)
     finally:
         TURNS.pop(session.id, None)
         await store.delete_session(session.id)
 
     replies = [str(event.data["message"]) for event in events if _is_reply(event)]
     if finished:
-        return replies, usage
+        return replies, usage, labels
     errors = [event.data for event in events if event.kind == EventKind.STATUS and event.data.get("status") == "error"]
     if not replies:
         if failure is not None:
@@ -202,7 +205,7 @@ async def _engine_turn(
         failure or errors,
         exc_info=failure,
     )
-    return replies, usage
+    return replies, usage, labels
 
 
 def _is_reply(event: Event) -> bool:

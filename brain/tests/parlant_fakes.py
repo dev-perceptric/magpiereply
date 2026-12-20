@@ -13,6 +13,7 @@ import parlant.sdk as p
 from magpie_brain.parlant_host import DECISION_ROUTE, LocalTokenizer, ParlantHost, _moderation_routes, returning
 
 from parlant.core.engines.compass.matching.rule_ranker import RuleRankSchema
+from parlant.core.engines.compass.reviewer import ReviewSchema
 from parlant.core.nlp.common import UsageInfo
 from parlant.core.nlp.decision import DecisionMaker, DecisionResult, PropositionAnswer
 from parlant.core.nlp.generation import SchematicGenerationResult, SchematicGenerator
@@ -247,6 +248,36 @@ class RankEveryRule(SchematicGenerator[RuleRankSchema]):
         return LocalTokenizer()
 
 
+class ApproveEveryReview(SchematicGenerator[ReviewSchema]):
+    """The reviewer's small model, offline: finds no breach, so every reviewed tool call goes ahead. Records the prompts."""
+
+    def __init__(self) -> None:
+        self.prompts: list[str] = []
+
+    @property
+    def schema(self) -> type[ReviewSchema]:
+        return ReviewSchema
+
+    async def generate(self, prompt, hints: Mapping[str, Any] = {}) -> SchematicGenerationResult[ReviewSchema]:
+        self.prompts.append(prompt if isinstance(prompt, str) else prompt.build())
+        return SchematicGenerationResult(
+            content=ReviewSchema(breaches_or_discrepancies=False),
+            info=GenerationInfo(schema_name="ReviewSchema", model="fake-reviewer", duration=0.0, usage=UsageInfo(0, 0)),
+        )
+
+    @property
+    def id(self) -> str:
+        return "fake-reviewer"
+
+    @property
+    def max_tokens(self) -> int:
+        return 8192
+
+    @property
+    def tokenizer(self) -> EstimatingTokenizer:
+        return LocalTokenizer()
+
+
 class DecideEveryRule(DecisionMaker):
     """The rule ranker's decision model, offline: every question is answered yes (probability 1.0). Records the
     questions of each call."""
@@ -282,11 +313,12 @@ def fake_host(
     ranker: SchematicGenerator | None = None,
     decider: DecisionMaker | None = None,
     moderator: p.ModerationService | None = None,
+    tool_reviewer: SchematicGenerator | None = None,
 ) -> ParlantHost:
     """A host on the fakes above (or the given react fake), in the test DATA_DIR. Not started. With a ranker, the
     rule ranker's route (matching.rank) uses it; with a decider, matching.rank[capability=decision] does, as
-    production_models routes HaikuDecisionMaker. Every other small-model route still fails the test."""
-    if ranker is None and decider is None:
+    production_models routes HaikuDecisionMaker. With a tool_reviewer, review.tools does. Every other small-model route still fails the test."""
+    if ranker is None and decider is None and tool_reviewer is None:
         return ParlantHost.create(
             data_dir=Path(os.environ["DATA_DIR"]),
             tool_port=tool_port,
@@ -305,6 +337,8 @@ def fake_host(
     }
     for route in ("matching.*", "review.*", "indexing", "compaction"):
         models[route] = p.ModelConfig(no_small_model)
+    if tool_reviewer is not None:
+        models["review.tools"] = p.ModelConfig(provider(tool_reviewer))
     models.update(_moderation_routes(moderator))
     if decider is not None:
         models[DECISION_ROUTE] = p.ModelConfig(returning(decider))
