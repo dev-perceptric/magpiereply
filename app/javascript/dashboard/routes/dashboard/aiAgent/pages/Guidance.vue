@@ -126,7 +126,7 @@ const confirmDelete = async () => {
 </script>
 
 <template>
-  <div class="flex flex-col gap-8 max-w-3xl">
+  <div class="flex flex-col gap-7 max-w-3xl">
     <AgentPageHeader :title="t('AI_AGENT.EMPTY.GUIDANCE.TITLE')" />
     <IntroBanner
       storage-key="guidance"

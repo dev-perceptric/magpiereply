@@ -228,10 +228,10 @@ const addContent = () => router.push({ name: 'ai_agent_content' });
           :key="option.key"
           type="button"
           :aria-pressed="channel === option.key"
-          class="flex items-center justify-center flex-1 gap-1.5 h-8 text-body-main border-e border-n-weak last:border-e-0 focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-n-brand"
+          class="flex items-center justify-center flex-1 gap-1.5 h-8 text-body-main border-e border-n-weak last:border-e-0 focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-n-teal-9"
           :class="
             channel === option.key
-              ? 'bg-n-blue-3 text-n-blue-11 font-medium'
+              ? 'bg-n-teal-3 text-n-teal-11 font-medium'
               : 'bg-n-solid-1 text-n-slate-11 hover:bg-n-alpha-2'
           "
           @click="changeChannel(option.key)"
@@ -260,7 +260,7 @@ const addContent = () => router.push({ name: 'ai_agent_content' });
             :id="testingAsId"
             v-model="testingAs"
             name="testing-as"
-            class="flex-1 min-w-0 h-8 px-2 rounded-md bg-n-solid-1 outline outline-1 outline-n-weak text-body-main text-n-slate-12 focus:outline-n-brand"
+            class="flex-1 min-w-0 h-8 px-2 rounded-md bg-n-solid-1 outline outline-1 outline-n-weak text-body-main text-n-slate-12 focus:outline-n-teal-9"
             @change="changeTestingAs"
           >
             <option
@@ -279,7 +279,7 @@ const addContent = () => router.push({ name: 'ai_agent_content' });
           type="email"
           :aria-label="t('AI_AGENT.PREVIEW.EMAIL')"
           :placeholder="t('AI_AGENT.PREVIEW.EMAIL')"
-          class="h-8 px-2.5 rounded-md bg-n-solid-1 outline outline-1 outline-n-weak text-body-main text-n-slate-12 focus:outline-n-brand"
+          class="h-8 px-2.5 rounded-md bg-n-solid-1 outline outline-1 outline-n-weak text-body-main text-n-slate-12 focus:outline-n-teal-9"
         />
         <ContactPicker
           v-if="testingAs === 'contact'"
@@ -292,7 +292,7 @@ const addContent = () => router.push({ name: 'ai_agent_content' });
           v-model="useDraft"
           type="checkbox"
           name="use-draft"
-          class="accent-n-brand"
+          class="accent-n-teal-9"
         />
         <span
           class="i-lucide-pencil-line size-4 shrink-0 text-n-slate-11"
@@ -338,6 +338,7 @@ const addContent = () => router.push({ name: 'ai_agent_content' });
             {{ t('AI_AGENT.PREVIEW.NO_CONTENT_BODY') }}
           </p>
           <Button
+            color="teal"
             :label="t('AI_AGENT.PREVIEW.ADD_CONTENT')"
             icon="i-lucide-plus"
             size="sm"
@@ -362,7 +363,7 @@ const addContent = () => router.push({ name: 'ai_agent_content' });
         <template v-for="(turn, index) in turns" :key="index">
           <p
             v-if="turn.role === 'customer'"
-            class="self-end max-w-[85%] px-3 py-2 rounded-lg bg-n-brand text-white text-body-main whitespace-pre-line"
+            class="self-end max-w-[85%] px-3 py-2 rounded-lg bg-n-teal-9 text-white text-body-main whitespace-pre-line"
           >
             {{ turn.content }}
           </p>
@@ -383,7 +384,7 @@ const addContent = () => router.push({ name: 'ai_agent_content' });
             </span>
             <button
               type="button"
-              class="flex items-center gap-1 text-n-blue-11 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-n-brand"
+              class="flex items-center gap-1 text-n-teal-11 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-n-teal-9"
               @click="activeTab = TIMELINE_TAB"
             >
               <span
@@ -426,9 +427,10 @@ const addContent = () => router.push({ name: 'ai_agent_content' });
         :placeholder="t('AI_AGENT.PREVIEW.MESSAGE')"
         maxlength="4000"
         autocomplete="off"
-        class="flex-1 min-w-0 h-9 px-3 rounded-md bg-n-solid-1 outline outline-1 outline-n-weak text-body-main text-n-slate-12 focus:outline-n-brand"
+        class="flex-1 min-w-0 h-9 px-3 rounded-md bg-n-solid-1 outline outline-1 outline-n-weak text-body-main text-n-slate-12 focus:outline-n-teal-9"
       />
       <Button
+        color="teal"
         type="submit"
         icon="i-lucide-send-horizontal"
         :aria-label="t('AI_AGENT.PREVIEW.SEND')"

@@ -61,7 +61,7 @@ onMounted(load);
       <template #actions>
         <a
           :href="inboxLink"
-          class="flex items-center gap-1 text-body-main text-n-blue-11 hover:underline"
+          class="flex items-center gap-1 text-body-main text-n-teal-11 hover:underline"
           data-test="inbox-link"
         >
           <span class="i-lucide-external-link size-4" aria-hidden="true" />

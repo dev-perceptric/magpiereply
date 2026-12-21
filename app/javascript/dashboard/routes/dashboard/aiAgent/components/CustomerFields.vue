@@ -62,6 +62,7 @@ const COLUMNS = ['NAME', 'USE'];
               "
             >
               <Switch
+                color="teal"
                 :model-value="enabled.includes(row.key)"
                 :disabled="isSaving || (atLimit && !enabled.includes(row.key))"
                 :aria-label="t('AI_AGENT.DATA.USE_LABEL', { name: row.label })"

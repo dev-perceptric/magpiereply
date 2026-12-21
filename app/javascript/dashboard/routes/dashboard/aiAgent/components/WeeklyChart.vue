@@ -78,11 +78,11 @@ const ticks = [
       class="flex flex-wrap items-center gap-4 text-label-small text-n-slate-11"
     >
       <span class="flex items-center gap-1.5">
-        <span class="size-2.5 rounded-sm bg-n-brand" aria-hidden="true" />
+        <span class="size-2.5 rounded-sm bg-n-teal-9" aria-hidden="true" />
         {{ t('AI_AGENT.PERFORMANCE.CHART.SOLVED') }}
       </span>
       <span class="flex items-center gap-1.5">
-        <span class="size-2.5 rounded-sm bg-n-blue-5" aria-hidden="true" />
+        <span class="size-2.5 rounded-sm bg-n-teal-5" aria-hidden="true" />
         {{ t('AI_AGENT.PERFORMANCE.CHART.PEOPLE') }}
       </span>
     </figcaption>
@@ -127,14 +127,14 @@ const ticks = [
             :width="barWidth"
             :height="bar.people.height"
             rx="4"
-            class="fill-n-blue-5"
+            class="fill-n-teal-5"
           />
           <rect
             :x="bar.x"
             :y="bar.solved.y"
             :width="barWidth"
             :height="bar.solved.height"
-            class="fill-n-brand"
+            class="fill-n-teal-9"
           />
         </template>
         <text

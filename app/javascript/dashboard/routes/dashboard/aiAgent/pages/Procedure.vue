@@ -273,7 +273,7 @@ const confirmLeave = () => {
           </ul>
         </fieldset>
         <label class="flex items-center gap-2 text-body-main text-n-slate-12">
-          <Switch v-model="local.enabled" />
+          <Switch v-model="local.enabled" color="teal" />
           {{ t('AI_AGENT.PROCEDURES.ON') }}
         </label>
       </section>
@@ -306,6 +306,7 @@ const confirmLeave = () => {
         </p>
         <div class="flex items-center gap-2">
           <Button
+            color="teal"
             :label="t('AI_AGENT.PROCEDURES.SAVE')"
             :disabled="!dirty || !!reason"
             :is-loading="section.saving.value"

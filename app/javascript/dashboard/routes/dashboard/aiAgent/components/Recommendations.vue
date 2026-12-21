@@ -48,6 +48,7 @@ const shown = computed(() =>
           </span>
         </div>
         <Button
+          color="teal"
           :label="t('AI_AGENT.CONTENT.RECOMMENDATIONS.ADD')"
           size="sm"
           variant="faded"

@@ -52,6 +52,7 @@ const rows = computed(() => [
         </span>
       </div>
       <Switch
+        color="teal"
         :model-value="row.on"
         :disabled="isSaving"
         :aria-label="t(`AI_AGENT.AGENT.SAFETY.${row.key.toUpperCase()}.LABEL`)"

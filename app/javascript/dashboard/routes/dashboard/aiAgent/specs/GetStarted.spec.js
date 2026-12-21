@@ -104,12 +104,12 @@ describe('GetStarted page', () => {
     const wrapper = await mountPage(reply(['channel_on']));
     const buttons = rows(wrapper).map(row => row.find('button'));
     expect(buttons[0].text()).toBe('Open');
-    expect(buttons[0].classes().join(' ')).not.toContain('bg-n-brand');
+    expect(buttons[0].classes().join(' ')).not.toContain('bg-n-teal-9');
     expect(buttons[1].text()).toBe('Do it');
-    expect(buttons[1].classes().join(' ')).toContain('bg-n-brand');
+    expect(buttons[1].classes().join(' ')).toContain('bg-n-teal-9');
     [2, 3, 4].forEach(index => {
       expect(buttons[index].text()).toBe('Do it');
-      expect(buttons[index].classes().join(' ')).not.toContain('bg-n-brand');
+      expect(buttons[index].classes().join(' ')).not.toContain('bg-n-teal-9');
     });
   });
 

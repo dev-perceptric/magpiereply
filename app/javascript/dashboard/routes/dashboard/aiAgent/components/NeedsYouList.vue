@@ -17,7 +17,7 @@ const ICONS = {
   source_failed: 'i-lucide-file-warning text-n-ruby-11',
   app_failed: 'i-lucide-plug-zap text-n-ruby-11',
   test_failing: 'i-lucide-flask-conical-off text-n-ruby-11',
-  unpublished: 'i-lucide-pencil-line text-n-blue-11',
+  unpublished: 'i-lucide-pencil-line text-n-teal-11',
 };
 </script>
 
@@ -36,7 +36,7 @@ const ICONS = {
       <li v-for="need in needs" :key="`${need.kind}-${need.title}`">
         <router-link
           :to="{ name: ROUTES[need.link] }"
-          class="flex items-start gap-3 px-4 py-3 hover:bg-n-alpha-1 focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-n-brand"
+          class="flex items-start gap-3 px-4 py-3 hover:bg-n-alpha-1 focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-n-teal-9"
         >
           <span
             :class="ICONS[need.kind]"

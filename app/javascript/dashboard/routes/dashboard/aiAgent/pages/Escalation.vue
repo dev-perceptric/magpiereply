@@ -198,6 +198,7 @@ const toggleGuideline = (id, enabled) =>
             }}
           </span>
           <Button
+            color="teal"
             :label="t('AI_AGENT.ESCALATION.NEW_RULE')"
             size="sm"
             :disabled="rules.length >= MAX_RULES || !escalation.draft.value"
@@ -254,6 +255,7 @@ const toggleGuideline = (id, enabled) =>
               <ItemStats :stat="statFor(rule.id)" layout="line" />
             </div>
             <Switch
+              color="teal"
               :model-value="rule.enabled"
               :disabled="escalation.saving.value"
               :aria-label="
@@ -318,6 +320,7 @@ const toggleGuideline = (id, enabled) =>
             />
             <div class="flex gap-2">
               <Button
+                color="teal"
                 :label="t('AI_AGENT.ESCALATION.GUIDANCE_SAVE')"
                 size="sm"
                 :disabled="!fits(editText) || escalation.saving.value"
@@ -339,6 +342,7 @@ const toggleGuideline = (id, enabled) =>
               {{ item.text }}
             </p>
             <Switch
+              color="teal"
               :model-value="item.enabled"
               :disabled="escalation.saving.value"
               :aria-label="
@@ -373,6 +377,7 @@ const toggleGuideline = (id, enabled) =>
         />
         <div>
           <Button
+            color="teal"
             :label="t('AI_AGENT.ESCALATION.GUIDANCE_ADD')"
             size="sm"
             variant="faded"

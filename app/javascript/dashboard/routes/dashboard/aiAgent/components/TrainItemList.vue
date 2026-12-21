@@ -67,6 +67,7 @@ const countLabel = computed(() =>
         {{ countLabel }}
       </span>
       <Button
+        color="teal"
         :label="addLabel"
         size="sm"
         :disabled="atMax"
@@ -115,6 +116,7 @@ const countLabel = computed(() =>
           </div>
         </div>
         <Switch
+          color="teal"
           :model-value="item.enabled"
           :disabled="isSaving"
           :aria-label="

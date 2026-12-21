@@ -83,7 +83,7 @@ onMounted(async () => {
           </p>
           <router-link
             :to="{ name: 'ai_agent_performance' }"
-            class="text-body-main text-n-blue-11 hover:underline"
+            class="text-body-main text-n-teal-11 hover:underline"
           >
             {{ t('AI_AGENT.OVERVIEW.SEE_PERFORMANCE') }}
           </router-link>
@@ -97,7 +97,7 @@ onMounted(async () => {
           </p>
           <router-link
             :to="{ name: 'ai_agent_get_started' }"
-            class="flex items-center gap-1 text-body-main text-n-blue-11 hover:underline"
+            class="flex items-center gap-1 text-body-main text-n-teal-11 hover:underline"
           >
             <span class="i-lucide-radio size-4" aria-hidden="true" />
             {{ t('AI_AGENT.OVERVIEW.EMPTY_ACTION') }}
@@ -112,7 +112,7 @@ onMounted(async () => {
         <p class="text-body-main text-n-slate-12">{{ spendLine }}</p>
         <router-link
           :to="{ name: 'ai_agent_spend' }"
-          class="text-body-main text-n-blue-11 hover:underline"
+          class="text-body-main text-n-teal-11 hover:underline"
         >
           {{ t('AI_AGENT.OVERVIEW.SPEND.LINK') }}
         </router-link>
@@ -132,7 +132,7 @@ onMounted(async () => {
                 name: 'ai_agent_sessions',
                 query: { label: item.label, days: '30' },
               }"
-              class="flex items-center gap-2 text-body-main text-n-blue-11 hover:underline"
+              class="flex items-center gap-2 text-body-main text-n-teal-11 hover:underline"
             >
               <span class="i-lucide-tag size-4" aria-hidden="true" />
               {{ item.label }}

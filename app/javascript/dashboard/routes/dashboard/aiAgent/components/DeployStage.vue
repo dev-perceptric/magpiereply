@@ -22,7 +22,7 @@ const TONE_CLASSES = {
 };
 
 const ROW_CLASSES =
-  'flex items-center gap-3 w-full px-4 py-3 text-start bg-transparent border-0 hover:bg-n-alpha-1 focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-n-brand';
+  'flex items-center gap-3 w-full px-4 py-3 text-start bg-transparent border-0 hover:bg-n-alpha-1 focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-n-teal-9';
 </script>
 
 <template>

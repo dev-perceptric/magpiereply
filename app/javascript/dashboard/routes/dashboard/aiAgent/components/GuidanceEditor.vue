@@ -217,6 +217,7 @@ onMounted(() => panelRef.value?.open());
       <div v-for="sw in switches" :key="sw.key" class="flex items-start gap-2">
         <Switch
           v-model="sw.model.value"
+          color="teal"
           class="mt-1"
           :aria-label="t(`AI_AGENT.GUIDANCE.EDITOR.${sw.key}`)"
         />
@@ -323,6 +324,7 @@ onMounted(() => panelRef.value?.open());
         </div>
         <div>
           <Button
+            color="teal"
             type="button"
             :label="t('AI_AGENT.GUIDANCE.EDITOR.ADD_LINK')"
             size="sm"
@@ -333,7 +335,7 @@ onMounted(() => panelRef.value?.open());
         </div>
       </div>
       <label class="flex items-center gap-2 text-body-main text-n-slate-12">
-        <Switch v-model="enabled" />
+        <Switch v-model="enabled" color="teal" />
         {{ t('AI_AGENT.GUIDANCE.EDITOR.ON') }}
       </label>
       <p v-if="error" role="alert" class="mb-0 text-body-main text-n-ruby-11">
@@ -350,6 +352,7 @@ onMounted(() => panelRef.value?.open());
           @click="panelRef?.close()"
         />
         <Button
+          color="teal"
           type="submit"
           form="policy-form"
           :label="t('AI_AGENT.GUIDANCE.EDITOR.SAVE')"

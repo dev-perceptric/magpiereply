@@ -261,7 +261,7 @@ onMounted(load);
                         name: 'ai_agent_session',
                         params: { conversationId: row.conversation_id },
                       }"
-                      class="text-n-blue-11 hover:underline"
+                      class="text-n-teal-11 hover:underline"
                     >
                       {{
                         t('AI_AGENT.SPEND.TOP.CONVERSATION', {

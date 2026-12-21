@@ -118,7 +118,7 @@ onMounted(() => panelRef.value?.open());
         </label>
       </fieldset>
       <label class="flex items-center gap-2 text-body-main text-n-slate-12">
-        <Switch v-model="enabled" />
+        <Switch v-model="enabled" color="teal" />
         {{ t('AI_AGENT.SAVED_REPLIES.EDITOR.ON') }}
       </label>
       <p v-if="error" role="alert" class="mb-0 text-body-main text-n-ruby-11">
@@ -135,6 +135,7 @@ onMounted(() => panelRef.value?.open());
           @click="panelRef?.close()"
         />
         <Button
+          color="teal"
           type="submit"
           form="saved-reply-form"
           :label="t('AI_AGENT.SAVED_REPLIES.EDITOR.SAVE')"

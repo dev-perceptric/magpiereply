@@ -146,6 +146,7 @@ onBeforeUnmount(stopPolling);
         </p>
       </div>
       <Button
+        color="teal"
         :label="runLabel"
         :is-loading="isStarting"
         :disabled="isRunning || !questions.length"
@@ -170,6 +171,7 @@ onBeforeUnmount(stopPolling);
       />
       <div>
         <Button
+          color="teal"
           type="submit"
           :label="t('AI_AGENT.TESTS.QUESTIONS.ADD')"
           :is-loading="isAdding"
@@ -194,6 +196,7 @@ onBeforeUnmount(stopPolling);
           </span>
         </div>
         <Button
+          color="teal"
           :label="t('AI_AGENT.TESTS.QUESTIONS.DELETE')"
           :aria-label="
             t('AI_AGENT.TESTS.QUESTIONS.DELETE_LABEL', {
@@ -234,7 +237,7 @@ onBeforeUnmount(stopPolling);
         <Label
           v-else
           :label="t('AI_AGENT.TESTS.QUESTIONS.RUNNING')"
-          color="blue"
+          color="teal"
           compact
         />
       </div>

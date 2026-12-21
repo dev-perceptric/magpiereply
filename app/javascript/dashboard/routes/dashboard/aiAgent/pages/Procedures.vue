@@ -18,7 +18,7 @@ const STATUSES = ['live', 'changed', 'not_published', 'off'];
 const STATUS_COLORS = {
   live: 'teal',
   changed: 'amber',
-  not_published: 'blue',
+  not_published: 'teal',
   off: 'slate',
 };
 
@@ -112,6 +112,7 @@ const canCreate = computed(
           @click="openConnectors"
         />
         <Button
+          color="teal"
           :label="t('AI_AGENT.PROCEDURES.NEW')"
           icon="i-lucide-plus"
           size="sm"
@@ -140,6 +141,7 @@ const canCreate = computed(
         {{ t('AI_AGENT.PROCEDURES.EMPTY_BODY') }}
       </p>
       <Button
+        color="teal"
         :label="t('AI_AGENT.PROCEDURES.NEW')"
         :disabled="section.saving.value"
         @click="create"

@@ -3,6 +3,7 @@ import { useI18n } from 'vue-i18n';
 import { useRoute } from 'vue-router';
 import { GROUP_ICONS } from '../constants/channelGroups';
 import { useNavCollapse } from '../composables/useNavCollapse';
+import { PAGE_ICONS } from '../constants/pageIcons';
 
 defineProps({
   // How many things on each page need a person: failed sources, failing tests.
@@ -24,13 +25,13 @@ const { isFolded, toggle } = useNavCollapse();
 const GET_STARTED = {
   name: 'ai_agent_get_started',
   key: 'GET_STARTED',
-  icon: 'i-lucide-circle-play',
+  icon: PAGE_ICONS.ai_agent_get_started,
 };
 
 const AGENT = {
   name: 'ai_agent_agent',
   key: 'AGENT',
-  icon: 'i-lucide-bot',
+  icon: PAGE_ICONS.ai_agent_agent,
   section: 'agent',
 };
 
@@ -42,62 +43,62 @@ const GROUPS = [
       {
         name: 'ai_agent_content',
         key: 'CONTENT',
-        icon: 'i-lucide-book-open',
+        icon: PAGE_ICONS.ai_agent_content,
         badge: 'content',
         section: 'content',
       },
       {
         name: 'ai_agent_data',
         key: 'DATA',
-        icon: 'i-lucide-database',
+        icon: PAGE_ICONS.ai_agent_data,
         section: 'data',
       },
       {
         name: 'ai_agent_guidance',
         key: 'GUIDANCE',
-        icon: 'i-lucide-compass',
+        icon: PAGE_ICONS.ai_agent_guidance,
         section: 'guidance',
       },
       {
         name: 'ai_agent_observations',
         key: 'OBSERVATIONS',
-        icon: 'i-lucide-eye',
+        icon: PAGE_ICONS.ai_agent_observations,
         section: 'observations',
       },
       {
         name: 'ai_agent_saved_replies',
         key: 'SAVED_REPLIES',
-        icon: 'i-lucide-quote',
+        icon: PAGE_ICONS.ai_agent_saved_replies,
         section: 'saved_replies',
       },
       {
         name: 'ai_agent_glossary',
         key: 'GLOSSARY',
-        icon: 'i-lucide-book-a',
+        icon: PAGE_ICONS.ai_agent_glossary,
         section: 'glossary',
       },
       {
         name: 'ai_agent_tools',
         key: 'TOOLS',
-        icon: 'i-lucide-wrench',
+        icon: PAGE_ICONS.ai_agent_tools,
         section: 'tools',
       },
       {
         name: 'ai_agent_attributes',
         key: 'ATTRIBUTES',
-        icon: 'i-lucide-tags',
+        icon: PAGE_ICONS.ai_agent_attributes,
         section: 'attributes',
       },
       {
         name: 'ai_agent_escalation',
         key: 'ESCALATION',
-        icon: 'i-lucide-arrow-up-right',
+        icon: PAGE_ICONS.ai_agent_escalation,
         section: 'escalation',
       },
       {
         name: 'ai_agent_procedures',
         key: 'PROCEDURES',
-        icon: 'i-lucide-list-checks',
+        icon: PAGE_ICONS.ai_agent_procedures,
         section: 'procedures',
         subpages: ['ai_agent_procedure'],
       },
@@ -110,7 +111,7 @@ const GROUPS = [
       {
         name: 'ai_agent_tests',
         key: 'TESTS',
-        icon: 'i-lucide-flask-conical',
+        icon: PAGE_ICONS.ai_agent_tests,
         badge: 'tests',
       },
     ],
@@ -123,23 +124,23 @@ const GROUPS = [
       {
         name: 'ai_agent_overview',
         key: 'OVERVIEW',
-        icon: 'i-lucide-layout-dashboard',
+        icon: PAGE_ICONS.ai_agent_overview,
       },
       {
         name: 'ai_agent_sessions',
         key: 'SESSIONS',
-        icon: 'i-lucide-messages-square',
+        icon: PAGE_ICONS.ai_agent_sessions,
         subpages: ['ai_agent_session'],
       },
       {
         name: 'ai_agent_spend',
         key: 'SPEND',
-        icon: 'i-lucide-wallet',
+        icon: PAGE_ICONS.ai_agent_spend,
       },
       {
         name: 'ai_agent_performance',
         key: 'PERFORMANCE',
-        icon: 'i-lucide-chart-line',
+        icon: PAGE_ICONS.ai_agent_performance,
       },
     ],
   },
@@ -151,7 +152,7 @@ const STATUS_DOT_CLASSES = {
   off: 'bg-n-slate-7',
 };
 
-// Trouble is red. Not published is only news, so it's a blue dot.
+// Trouble is red. Not published is only news, so it's an amber dot, the same as a draft channel.
 const BADGE_COLORS = {
   content: 'bg-n-ruby-9 text-white',
   tests: 'bg-n-ruby-9 text-white',
@@ -159,18 +160,19 @@ const BADGE_COLORS = {
 
 const ACTIVE_CLASSES = 'bg-n-alpha-2 !text-n-slate-12 font-medium';
 
+const UNPUBLISHED_DOT_CLASSES = 'size-2 rounded-full bg-n-amber-9';
+
 // A page reached from a link, such as one procedure, keeps that link marked as the current one.
 const isOnSubpage = link => Boolean(link.subpages?.includes(route.name));
 
-const CHILD_ACTIVE_CLASSES =
-  'bg-n-alpha-2 !text-n-slate-12 font-medium border-s-2 border-n-brand';
+const CHILD_ACTIVE_CLASSES = ACTIVE_CLASSES;
 
 const LINK_CLASSES =
-  'flex items-center gap-2 px-2.5 h-8 rounded-md text-body-main text-n-slate-11 hover:bg-n-alpha-2 hover:text-n-slate-12 focus-visible:outline focus-visible:outline-2 focus-visible:outline-n-brand';
+  'flex items-center gap-2 px-2 h-7 rounded-md text-body-main text-n-slate-11 transition-colors hover:bg-n-alpha-1 hover:text-n-slate-12 focus-visible:outline focus-visible:outline-2 focus-visible:outline-n-teal-9';
 </script>
 
 <template>
-  <nav :aria-label="t('AI_AGENT.NAV.LABEL')" class="flex flex-col gap-1">
+  <nav :aria-label="t('AI_AGENT.NAV.LABEL')" class="flex flex-col gap-0.5">
     <router-link
       :to="{ name: GET_STARTED.name }"
       :class="LINK_CLASSES"
@@ -207,16 +209,16 @@ const LINK_CLASSES =
       </span>
       <span
         v-if="unpublishedSections.includes(AGENT.section)"
-        class="size-2 rounded-full bg-n-brand"
+        :class="UNPUBLISHED_DOT_CLASSES"
         aria-hidden="true"
       />
     </router-link>
-    <div v-for="group in GROUPS" :key="group.key" class="flex flex-col gap-1">
+    <div v-for="group in GROUPS" :key="group.key" class="flex flex-col gap-0.5">
       <button
         v-if="!collapsed"
         type="button"
         :aria-expanded="!isFolded(group.key)"
-        class="flex items-center gap-2 px-2.5 h-8 mt-2 rounded-md text-label-small text-n-slate-10 hover:bg-n-alpha-2 hover:text-n-slate-12 focus-visible:outline focus-visible:outline-2 focus-visible:outline-n-brand"
+        class="flex items-center gap-2 px-2 h-7 mt-3 rounded-md text-label-small text-n-slate-10 transition-colors hover:bg-n-alpha-1 hover:text-n-slate-12 focus-visible:outline focus-visible:outline-2 focus-visible:outline-n-teal-9"
         @click="toggle(group.key)"
       >
         <span :class="group.icon" class="size-4 shrink-0" aria-hidden="true" />
@@ -229,14 +231,14 @@ const LINK_CLASSES =
               ? 'i-lucide-chevron-right'
               : 'i-lucide-chevron-down'
           "
-          class="size-4 shrink-0"
+          class="size-3.5 shrink-0 opacity-60"
           aria-hidden="true"
         />
       </button>
       <ul
         v-if="collapsed || !isFolded(group.key)"
-        class="reset-base list-none flex flex-col gap-1"
-        :class="{ 'ms-4 border-s border-n-weak': !collapsed }"
+        class="reset-base list-none flex flex-col gap-0.5"
+        :class="{ 'ms-3': !collapsed }"
       >
         <template v-if="group.key === 'DEPLOY'">
           <li v-for="key in channelGroups" :key="key">
@@ -307,7 +309,7 @@ const LINK_CLASSES =
             </span>
             <span
               v-if="unpublishedSections.includes(link.section)"
-              class="size-2 rounded-full bg-n-brand"
+              :class="UNPUBLISHED_DOT_CLASSES"
               aria-hidden="true"
             />
             <span

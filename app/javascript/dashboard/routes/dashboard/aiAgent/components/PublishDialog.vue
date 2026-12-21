@@ -62,6 +62,7 @@ defineExpose({ open, close });
           @click="close"
         />
         <Button
+          color="teal"
           type="submit"
           icon="i-lucide-rocket"
           :label="t('AI_AGENT.PUBLISH.ACTION')"

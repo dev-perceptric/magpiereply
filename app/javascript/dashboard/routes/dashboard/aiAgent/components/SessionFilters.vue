@@ -137,6 +137,7 @@ const onSelect = (key, value) => change(key, value === ALL ? '' : value);
     </div>
     <label class="flex items-center gap-2 text-body-main text-n-slate-12">
       <Switch
+        color="teal"
         :model-value="filters.handoff === 'true'"
         data-test="filter-handoff"
         @update:model-value="change('handoff', $event ? 'true' : '')"

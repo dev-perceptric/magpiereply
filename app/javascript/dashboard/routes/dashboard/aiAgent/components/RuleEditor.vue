@@ -142,6 +142,7 @@ onMounted(() => dialogRef.value?.open());
         </template>
         <div>
           <Button
+            color="teal"
             type="button"
             :label="t('AI_AGENT.ESCALATION.EDITOR.ADD_CONDITION')"
             size="sm"
@@ -187,7 +188,7 @@ onMounted(() => dialogRef.value?.open());
       </fieldset>
 
       <label class="flex items-center gap-2 text-body-main text-n-slate-12">
-        <Switch v-model="enabled" />
+        <Switch v-model="enabled" color="teal" />
         {{ t('AI_AGENT.ESCALATION.EDITOR.ON') }}
       </label>
       <p v-if="reasonText" class="mb-0 text-label-small text-n-slate-11">

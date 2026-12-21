@@ -98,6 +98,7 @@ const confirmDelete = async () => {
           {{ countLabel }}
         </span>
         <Button
+          color="teal"
           :label="t('AI_AGENT.ATTRIBUTES.CREATE')"
           icon="i-lucide-plus"
           size="sm"
@@ -131,6 +132,7 @@ const confirmDelete = async () => {
             </span>
             <span class="flex-1" />
             <Switch
+              color="teal"
               :model-value="item.enabled"
               :disabled="attributes.saving.value"
               :aria-label="
@@ -199,6 +201,7 @@ const confirmDelete = async () => {
           </p>
           <div>
             <Button
+              color="teal"
               :label="
                 usedKeys.includes(template.key)
                   ? t('AI_AGENT.ATTRIBUTES.ADDED')

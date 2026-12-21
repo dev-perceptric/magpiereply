@@ -23,24 +23,26 @@ const close = () => {
 <template>
   <section
     v-if="!isClosed"
-    class="flex items-start gap-4 p-5 rounded-xl bg-n-blue-2 outline outline-1 outline-n-blue-6"
+    class="flex items-start gap-3 px-4 py-3 rounded-lg bg-n-alpha-1"
   >
     <span
       v-if="icon"
-      class="flex items-center justify-center rounded-full size-9 shrink-0 bg-n-blue-3 text-n-blue-11"
-    >
-      <span class="size-5" :class="icon" aria-hidden="true" />
-    </span>
-    <div class="flex flex-col flex-1 min-w-0 gap-1">
-      <h2 class="m-0 text-heading-2 text-n-slate-12">{{ title }}</h2>
-      <p class="m-0 text-body-para text-n-slate-11">{{ body }}</p>
+      class="size-4 mt-0.5 shrink-0 text-n-teal-11"
+      :class="icon"
+      aria-hidden="true"
+    />
+    <div class="flex flex-col flex-1 min-w-0 gap-0.5">
+      <h2 class="m-0 text-body-main font-medium text-n-slate-12">
+        {{ title }}
+      </h2>
+      <p class="m-0 text-body-main text-n-slate-11">{{ body }}</p>
     </div>
     <Button
       icon="i-lucide-x"
       variant="ghost"
       color="slate"
-      size="sm"
-      class="rounded-full shrink-0"
+      size="xs"
+      class="shrink-0 -my-1 -me-2"
       :aria-label="t('AI_AGENT.INTRO.CLOSE')"
       @click="close"
     />

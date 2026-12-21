@@ -241,6 +241,7 @@ const runAction = (row, { action }) => {
             </td>
             <td class="px-4 py-3">
               <Switch
+                color="teal"
                 :model-value="row.use"
                 :aria-label="
                   t('AI_AGENT.CONTENT.SOURCES.USE_LABEL', { title: row.title })

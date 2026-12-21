@@ -53,10 +53,10 @@ const commitSteps = () => {
           type="button"
           :aria-pressed="agent.effort === effort"
           :disabled="isSaving"
-          class="flex flex-col items-start gap-2 p-3 text-start rounded-lg outline outline-1 focus-visible:outline-2 focus-visible:outline-n-brand"
+          class="flex flex-col items-start gap-2 p-3 text-start rounded-lg outline outline-1 focus-visible:outline-2 focus-visible:outline-n-teal-9"
           :class="
             agent.effort === effort
-              ? 'bg-n-blue-3 outline-n-blue-8'
+              ? 'bg-n-teal-3 outline-n-teal-8'
               : 'bg-n-solid-1 outline-n-weak hover:bg-n-alpha-2'
           "
           @click="agent.effort !== effort && emit('change', { effort })"
@@ -101,7 +101,7 @@ const commitSteps = () => {
         :min="MIN_STEPS"
         :max="MAX_AGENT_STEPS"
         :disabled="isSaving"
-        class="w-20 h-8 px-2 mb-0 text-body-main text-n-slate-12 rounded-md bg-n-solid-1 outline outline-1 outline-n-weak border-0 focus-visible:outline-n-brand"
+        class="w-20 h-8 px-2 mb-0 text-body-main text-n-slate-12 rounded-md bg-n-solid-1 outline outline-1 outline-n-weak border-0 focus-visible:outline-n-teal-9"
         @change="commitSteps"
         @blur="commitSteps"
       />

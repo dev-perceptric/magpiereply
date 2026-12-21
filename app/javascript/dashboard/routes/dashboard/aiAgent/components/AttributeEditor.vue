@@ -199,6 +199,7 @@ onMounted(() => dialogRef.value?.open());
         </div>
         <div>
           <Button
+            color="teal"
             type="button"
             :label="t('AI_AGENT.ATTRIBUTES.EDITOR.ADD_VALUE')"
             size="sm"
@@ -210,7 +211,7 @@ onMounted(() => dialogRef.value?.open());
       </fieldset>
 
       <label class="flex items-center gap-2 text-body-main text-n-slate-12">
-        <Switch v-model="enabled" />
+        <Switch v-model="enabled" color="teal" />
         {{ t('AI_AGENT.ATTRIBUTES.EDITOR.ON') }}
       </label>
       <p v-if="error" role="alert" class="mb-0 text-body-main text-n-ruby-11">
@@ -229,6 +230,7 @@ onMounted(() => dialogRef.value?.open());
             @click="dialogRef?.close()"
           />
           <Button
+            color="teal"
             data-test="save"
             type="submit"
             class="w-full"

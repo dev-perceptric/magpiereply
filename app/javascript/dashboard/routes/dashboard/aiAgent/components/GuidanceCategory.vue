@@ -15,14 +15,27 @@ defineProps({
 const emit = defineEmits(['new', 'edit', 'delete', 'toggle']);
 const { t } = useI18n();
 
+const CATEGORY_ICONS = {
+  communication_style: 'i-lucide-message-circle',
+  clarification: 'i-lucide-circle-help',
+  content_sources: 'i-lucide-library',
+  spam: 'i-lucide-shield-alert',
+  other: 'i-lucide-ellipsis',
+};
+
 const firstLine = text => text.split('\n')[0];
 </script>
 
 <template>
   <section class="flex flex-col gap-3">
     <header class="flex items-start justify-between gap-3">
-      <div class="flex flex-col gap-0.5">
-        <h2 class="text-heading-2 text-n-slate-12">
+      <span
+        :class="CATEGORY_ICONS[category]"
+        class="size-4 mt-0.5 shrink-0 text-n-slate-10"
+        aria-hidden="true"
+      />
+      <div class="flex flex-col flex-1 min-w-0 gap-0.5">
+        <h2 class="m-0 text-body-main font-medium text-n-slate-12">
           {{
             t(`AI_AGENT.GUIDANCE.CATEGORIES.${category.toUpperCase()}.TITLE`)
           }}
@@ -37,20 +50,22 @@ const firstLine = text => text.split('\n')[0];
       </div>
       <Button
         :label="t('AI_AGENT.GUIDANCE.NEW')"
+        icon="i-lucide-plus"
         size="sm"
-        variant="faded"
+        variant="ghost"
+        color="slate"
         :disabled="!canAdd"
         @click="emit('new', category)"
       />
     </header>
     <ul
       v-if="items.length"
-      class="reset-base list-none m-0 p-0 flex flex-col rounded-xl outline outline-1 outline-n-weak bg-n-solid-1 divide-y divide-n-weak"
+      class="reset-base list-none m-0 p-0 flex flex-col divide-y divide-n-weak border-y border-n-weak"
     >
       <li
         v-for="item in items"
         :key="item.id"
-        class="flex items-center gap-3 px-4 py-3"
+        class="flex items-center gap-3 px-2 py-2.5 transition-colors hover:bg-n-alpha-1"
       >
         <div class="flex flex-col flex-1 min-w-0">
           <span class="text-body-main font-medium text-n-slate-12 truncate">
@@ -63,6 +78,7 @@ const firstLine = text => text.split('\n')[0];
           <ItemStats :stat="statFor(item.id)" layout="line" />
         </div>
         <Switch
+          color="teal"
           :model-value="item.enabled"
           :disabled="isSaving"
           :aria-label="t('AI_AGENT.GUIDANCE.ON_LABEL', { title: item.title })"

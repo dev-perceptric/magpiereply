@@ -221,6 +221,7 @@ onMounted(loadAgent);
           {{ t('AI_AGENT.LAYOUT.SETUP_BODY') }}
         </p>
         <Button
+          color="teal"
           :label="t('AI_AGENT.LAYOUT.SETUP_ACTION')"
           icon="i-lucide-circle-play"
           @click="router.push({ name: 'ai_agent_get_started' })"

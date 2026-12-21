@@ -79,7 +79,7 @@ const steps = computed(() => {
         class="flex items-start gap-2 text-body-main text-n-slate-12"
       >
         <span
-          class="i-lucide-compass size-4 mt-0.5 shrink-0 text-n-blue-11"
+          class="i-lucide-compass size-4 mt-0.5 shrink-0 text-n-teal-11"
           aria-hidden="true"
         />
         {{ t('AI_AGENT.PREVIEW.GUIDANCE', { title: item.title }) }}

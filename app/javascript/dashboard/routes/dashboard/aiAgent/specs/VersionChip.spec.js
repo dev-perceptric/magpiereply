@@ -33,7 +33,7 @@ describe('VersionChip', () => {
   it('counts the changes with a blue dot', () => {
     const wrapper = mountChip(2);
     expect(wrapper.text()).toBe('Draft · 2 changes');
-    expect(wrapper.find('.bg-n-brand').exists()).toBe(true);
+    expect(wrapper.find('.bg-n-amber-9').exists()).toBe(true);
   });
 
   it('uses the singular for one change and links to versions', () => {

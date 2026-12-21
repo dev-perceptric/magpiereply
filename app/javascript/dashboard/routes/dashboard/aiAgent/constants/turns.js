@@ -1,7 +1,7 @@
 // How each turn ended: the label key under AI_AGENT.TURNS.OUTCOME and the Label color.
 export const OUTCOMES = {
   replied: { key: 'replied', color: 'teal' },
-  drafted: { key: 'drafted', color: 'blue' },
+  drafted: { key: 'drafted', color: 'teal' },
   held_back: { key: 'held_back', color: 'amber' },
   handed_off: { key: 'handed_off', color: 'amber' },
   rule_hand_off: { key: 'rule_hand_off', color: 'amber' },

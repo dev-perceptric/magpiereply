@@ -22,7 +22,7 @@ describe('WeeklyChart', () => {
 
   it('draws one bar per week with chats, and labels 50% and 100%', () => {
     const wrapper = mount(WeeklyChart, { props: { weeks } });
-    expect(wrapper.findAll('rect.fill-n-brand')).toHaveLength(2);
+    expect(wrapper.findAll('rect.fill-n-teal-9')).toHaveLength(2);
     const ticks = wrapper.findAll('text').map(text => text.text());
     expect(ticks).toContain('50%');
     expect(ticks).toContain('100%');
