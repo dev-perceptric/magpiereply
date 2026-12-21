@@ -7,7 +7,7 @@ const { t } = useI18n();
 
 <template>
   <div class="flex flex-col gap-3">
-    <p class="mb-0 text-body-main text-n-slate-11">
+    <p class="mb-0 text-body-main text-n-slate-11 text-pretty">
       {{ t('AI_AGENT.AGENT.MODELS.NOTE') }}
     </p>
     <ul
@@ -19,10 +19,12 @@ const { t } = useI18n();
         :key="item.job"
         class="flex items-center justify-between gap-3 p-3"
       >
-        <span class="text-body-main text-n-slate-12">
+        <span class="text-body-main text-n-slate-12 text-pretty">
           {{ t(`AI_AGENT.AGENT.MODELS.JOBS.${item.job}`) }}
         </span>
-        <span class="text-body-main text-n-slate-11">{{ item.model }}</span>
+        <span class="text-body-main text-n-slate-11 text-pretty">{{
+          item.model
+        }}</span>
       </li>
     </ul>
   </div>

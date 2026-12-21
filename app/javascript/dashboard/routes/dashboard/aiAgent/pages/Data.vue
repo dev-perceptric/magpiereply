@@ -118,7 +118,7 @@ const toggle = async (key, on) => {
             @toggle="toggle"
           />
           <p
-            class="mb-0 text-body-main"
+            class="mb-0 text-body-main text-pretty"
             :class="atLimit ? 'text-n-ruby-11' : 'text-n-slate-11'"
           >
             {{
@@ -132,7 +132,7 @@ const toggle = async (key, on) => {
         <p
           v-if="section.error.value"
           role="alert"
-          class="mb-0 text-body-main text-n-ruby-11"
+          class="mb-0 text-body-main text-n-ruby-11 text-pretty"
         >
           {{ section.error.value }}
         </p>

@@ -52,14 +52,18 @@ const ruleKey = (rule, index) =>
       class="flex flex-col gap-2"
       :data-test="group.key"
     >
-      <h3 class="m-0 text-label-small text-n-slate-11">{{ group.title }}</h3>
+      <h3 class="m-0 text-label-small text-n-slate-11 text-pretty">
+        {{ group.title }}
+      </h3>
       <ul class="flex flex-col gap-2 m-0 p-0 list-none">
         <li
           v-for="(rule, index) in group.rules"
           :key="ruleKey(rule, index)"
           class="flex flex-col gap-0.5"
         >
-          <div class="flex flex-wrap items-center gap-2 text-body-main">
+          <div
+            class="flex flex-wrap items-center gap-2 text-body-main text-pretty"
+          >
             <span
               :class="METHOD_ICONS[rule.method]"
               class="size-4 text-n-slate-11"
@@ -73,13 +77,13 @@ const ruleKey = (rule, index) =>
               {{ rule.title }}
             </router-link>
             <span v-else class="text-n-slate-12">{{ rule.title }}</span>
-            <span class="text-label-small text-n-slate-11">
+            <span class="text-label-small text-n-slate-11 text-pretty">
               {{ t(`AI_AGENT.TURNS.METHOD.${rule.method}`) }}
             </span>
           </div>
           <p
             v-if="rule.rationale"
-            class="m-0 ps-6 text-body-main text-n-slate-11"
+            class="m-0 ps-6 text-body-main text-n-slate-11 text-pretty"
           >
             {{ rule.rationale }}
           </p>

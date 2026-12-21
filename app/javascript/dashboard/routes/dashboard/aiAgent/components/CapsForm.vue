@@ -121,7 +121,11 @@ const save = async () => {
         />
       </div>
     </div>
-    <p v-if="saveError" role="alert" class="text-body-main text-n-ruby-11">
+    <p
+      v-if="saveError"
+      role="alert"
+      class="text-body-main text-n-ruby-11 text-pretty"
+    >
       {{ saveError }}
     </p>
     <div>

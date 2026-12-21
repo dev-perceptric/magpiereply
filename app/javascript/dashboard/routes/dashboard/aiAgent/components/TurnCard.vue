@@ -91,7 +91,7 @@ const usageTokens = entry =>
     <header class="flex flex-wrap items-center gap-2">
       <time
         :datetime="turn.created_at"
-        class="text-body-main text-n-slate-11"
+        class="text-body-main text-n-slate-11 text-pretty"
         data-test="turn-time"
       >
         {{ when }}
@@ -103,14 +103,14 @@ const usageTokens = entry =>
       />
       <span
         v-if="ranBrain"
-        class="text-body-main text-n-slate-11"
+        class="text-body-main text-n-slate-11 text-pretty"
         data-test="engine"
       >
         {{ t(`AI_AGENT.TURNS.ENGINE.${turn.engine}`) }}
       </span>
       <span
         v-if="ranBrain"
-        class="flex items-center gap-1 ms-auto text-body-main text-n-slate-11"
+        class="flex items-center gap-1 ms-auto text-body-main text-n-slate-11 text-pretty"
         data-test="cost"
       >
         <span class="i-lucide-coins size-4" aria-hidden="true" />
@@ -125,24 +125,26 @@ const usageTokens = entry =>
     </header>
 
     <section v-if="turn.customer_message" class="flex flex-col gap-1">
-      <h3 class="m-0 text-label-small text-n-slate-11">
+      <h3 class="m-0 text-label-small text-n-slate-11 text-pretty">
         {{ t('AI_AGENT.TURNS.CUSTOMER') }}
       </h3>
-      <p class="m-0 text-body-main text-n-slate-12 whitespace-pre-wrap">
+      <p
+        class="m-0 text-body-main text-n-slate-12 whitespace-pre-wrap text-pretty"
+      >
         {{ turn.customer_message }}
       </p>
     </section>
 
     <section v-if="failed" class="flex flex-col gap-1" data-test="failure">
-      <h3 class="m-0 text-label-small text-n-slate-11">
+      <h3 class="m-0 text-label-small text-n-slate-11 text-pretty">
         {{ t('AI_AGENT.TURNS.FAILED') }}
       </h3>
-      <p class="m-0 text-body-main text-n-slate-12">
+      <p class="m-0 text-body-main text-n-slate-12 text-pretty">
         {{ t('AI_AGENT.TURNS.FAILED_NOTE') }}
       </p>
       <p
         v-if="turn.reply"
-        class="m-0 text-body-main text-n-ruby-11 font-mono whitespace-pre-wrap break-words"
+        class="m-0 text-body-main text-n-ruby-11 font-mono whitespace-pre-wrap break-words text-pretty"
       >
         {{ turn.reply }}
       </p>
@@ -154,23 +156,27 @@ const usageTokens = entry =>
       data-test="reply"
     >
       <template v-if="turn.reply">
-        <h3 class="m-0 text-label-small text-n-slate-11">
+        <h3 class="m-0 text-label-small text-n-slate-11 text-pretty">
           {{ t('AI_AGENT.TURNS.REPLY') }}
         </h3>
-        <p class="m-0 text-body-main text-n-slate-12 whitespace-pre-wrap">
+        <p
+          class="m-0 text-body-main text-n-slate-12 whitespace-pre-wrap text-pretty"
+        >
           {{ turn.reply }}
         </p>
       </template>
       <template v-else-if="turn.handoff">
-        <h3 class="m-0 text-label-small text-n-slate-11">
+        <h3 class="m-0 text-label-small text-n-slate-11 text-pretty">
           {{ t('AI_AGENT.TURNS.HANDOFF') }}
         </h3>
-        <p class="flex items-center gap-2 m-0 text-body-main text-n-slate-12">
+        <p
+          class="flex items-center gap-2 m-0 text-body-main text-n-slate-12 text-pretty"
+        >
           <span class="i-lucide-user-round size-4" aria-hidden="true" />
           {{ handoffNote }}
         </p>
       </template>
-      <p v-else class="m-0 text-body-main text-n-slate-11">
+      <p v-else class="m-0 text-body-main text-n-slate-11 text-pretty">
         {{ t('AI_AGENT.TURNS.NO_REPLY') }}
       </p>
     </section>
@@ -178,7 +184,7 @@ const usageTokens = entry =>
     <MatchedRules :rules="turn.matched || []" />
 
     <section v-if="tools.length" class="flex flex-col gap-2" data-test="tools">
-      <h3 class="m-0 text-label-small text-n-slate-11">
+      <h3 class="m-0 text-label-small text-n-slate-11 text-pretty">
         {{ t('AI_AGENT.TURNS.TOOLS') }}
       </h3>
       <div
@@ -192,7 +198,7 @@ const usageTokens = entry =>
             class="i-lucide-wrench size-4 text-n-slate-11"
             aria-hidden="true"
           />
-          <span class="text-body-main text-n-slate-12 font-mono">
+          <span class="text-body-main text-n-slate-12 font-mono text-pretty">
             {{ tool.name }}
           </span>
           <Label
@@ -222,21 +228,24 @@ const usageTokens = entry =>
           class="flex flex-col gap-2"
           data-test="tool-details"
         >
-          <h4 class="m-0 text-label-small text-n-slate-11">
+          <h4 class="m-0 text-label-small text-n-slate-11 text-pretty">
             {{ t('AI_AGENT.TURNS.TOOL_INPUT') }}
           </h4>
           <pre
             class="m-0 p-2 overflow-auto max-h-64 rounded-md bg-n-solid-2 text-n-slate-12 text-xs font-mono whitespace-pre-wrap break-all"
             >{{ asJson(tool.arguments) }}</pre
           >
-          <h4 class="m-0 text-label-small text-n-slate-11">
+          <h4 class="m-0 text-label-small text-n-slate-11 text-pretty">
             {{ t('AI_AGENT.TURNS.TOOL_RESULT') }}
           </h4>
           <pre
             class="m-0 p-2 overflow-auto max-h-64 rounded-md bg-n-solid-2 text-n-slate-12 text-xs font-mono whitespace-pre-wrap break-all"
             >{{ asJson(tool.result) }}</pre
           >
-          <p v-if="tool.truncated" class="m-0 text-body-main text-n-slate-11">
+          <p
+            v-if="tool.truncated"
+            class="m-0 text-body-main text-n-slate-11 text-pretty"
+          >
             {{ t('AI_AGENT.TURNS.TOOL_CUT') }}
           </p>
         </div>
@@ -248,14 +257,14 @@ const usageTokens = entry =>
       class="flex flex-col gap-2"
       data-test="sources"
     >
-      <h3 class="m-0 text-label-small text-n-slate-11">
+      <h3 class="m-0 text-label-small text-n-slate-11 text-pretty">
         {{ t('AI_AGENT.TURNS.SOURCES') }}
       </h3>
       <ul class="flex flex-col gap-1 m-0 p-0 list-none">
         <li
           v-for="source in sources"
           :key="source.id"
-          class="flex items-center gap-2 text-body-main"
+          class="flex items-center gap-2 text-body-main text-pretty"
         >
           <span
             class="i-lucide-book-open size-4 text-n-slate-11"
@@ -276,18 +285,20 @@ const usageTokens = entry =>
     </section>
 
     <section v-if="turn.check" class="flex flex-col gap-1" data-test="check">
-      <h3 class="m-0 text-label-small text-n-slate-11">
+      <h3 class="m-0 text-label-small text-n-slate-11 text-pretty">
         {{ t('AI_AGENT.TURNS.CHECK') }}
       </h3>
       <p
         v-if="turn.check.passed"
-        class="flex items-center gap-2 m-0 text-body-main text-n-teal-11"
+        class="flex items-center gap-2 m-0 text-body-main text-n-teal-11 text-pretty"
       >
         <span class="i-lucide-circle-check size-4" aria-hidden="true" />
         {{ t('AI_AGENT.TURNS.CHECK_PASSED') }}
       </p>
       <template v-else>
-        <p class="flex items-center gap-2 m-0 text-body-main text-n-ruby-11">
+        <p
+          class="flex items-center gap-2 m-0 text-body-main text-n-ruby-11 text-pretty"
+        >
           <span class="i-lucide-circle-alert size-4" aria-hidden="true" />
           {{
             unsupportedLines.length
@@ -302,7 +313,7 @@ const usageTokens = entry =>
           <li
             v-for="(line, index) in unsupportedLines"
             :key="index"
-            class="text-body-main text-n-slate-12"
+            class="text-body-main text-n-slate-12 text-pretty"
           >
             {{ line }}
           </li>
@@ -315,7 +326,7 @@ const usageTokens = entry =>
       class="flex flex-col gap-2"
       data-test="labels"
     >
-      <h3 class="m-0 text-label-small text-n-slate-11">
+      <h3 class="m-0 text-label-small text-n-slate-11 text-pretty">
         {{ t('AI_AGENT.TURNS.LABELS') }}
       </h3>
       <div class="flex flex-wrap gap-1">
@@ -328,14 +339,14 @@ const usageTokens = entry =>
     </section>
 
     <section v-if="usage.length" class="flex flex-col gap-2" data-test="usage">
-      <h3 class="m-0 text-label-small text-n-slate-11">
+      <h3 class="m-0 text-label-small text-n-slate-11 text-pretty">
         {{ t('AI_AGENT.TURNS.USAGE') }}
       </h3>
       <ul class="flex flex-col gap-1 m-0 p-0 list-none">
         <li
           v-for="entry in usage"
           :key="entry.model"
-          class="flex flex-wrap items-center gap-2 text-body-main"
+          class="flex flex-wrap items-center gap-2 text-body-main text-pretty"
         >
           <span
             class="i-lucide-coins size-4 text-n-slate-11"

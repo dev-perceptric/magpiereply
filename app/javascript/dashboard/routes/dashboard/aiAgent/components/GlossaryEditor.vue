@@ -144,7 +144,7 @@ onMounted(() => panelRef.value?.open());
           <li
             v-for="word in synonyms"
             :key="word"
-            class="inline-flex items-center gap-1 ps-2 pe-1 py-0.5 text-label-small rounded-full bg-n-alpha-2 text-n-slate-12"
+            class="inline-flex items-center gap-1 ps-2 pe-1 py-0.5 text-label-small rounded-full bg-n-alpha-2 text-n-slate-12 text-pretty"
           >
             {{ word }}
             <button
@@ -171,7 +171,11 @@ onMounted(() => panelRef.value?.open());
           :hint="t('AI_AGENT.GLOSSARY.EDITOR.ON_HINT')"
         />
       </div>
-      <p v-if="error" role="alert" class="mb-0 text-body-main text-n-ruby-11">
+      <p
+        v-if="error"
+        role="alert"
+        class="mb-0 text-body-main text-n-ruby-11 text-pretty"
+      >
         {{ error }}
       </p>
     </form>

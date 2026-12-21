@@ -163,8 +163,8 @@
       "NO_CONTENT_TITLE": "Start a preview chat",
       "NO_CONTENT_BODY": "Magpie answers from your content. Add some, then try it here.",
       "ADD_CONTENT": "Add content",
-      "EMPTY": "Ask a question your customers might ask.",
-      "EMPTY_NOTE": "Nothing you try here reaches a customer.",
+      "EMPTY": "Start a test conversation",
+      "EMPTY_NOTE": "Send a message the way a customer would. Test conversations stay private and never reach your customers.",
       "TIMELINE_EMPTY": "Send a message to see what Magpie does.",
       "ATTRIBUTE": "Set {name} to {value}",
       "RULE": "Rule '{name}' matched",
@@ -514,8 +514,6 @@
           "TITLE": "Other"
         }
       },
-      "NEW_POLICY": "New policy",
-      "EMPTY": "No policies yet",
       "MORE": "More for {title}",
       "EDIT": "Edit",
       "DELETE": "Delete",
@@ -668,6 +666,13 @@
             "TEXT": "When you hand a conversation to the team outside support hours, tell the customer roughly when they can expect a reply."
           }
         }
+      },
+      "NEW": "New",
+      "NEW_IN": "New policy in {category}",
+      "CATEGORY_EMPTY": "No policies yet. Click New to add one.",
+      "COLUMNS": {
+        "NAME": "Name",
+        "ON": "On"
       }
     },
     "ATTRIBUTES": {
@@ -1145,9 +1150,6 @@
         "APP": "App",
         "MCP": "MCP"
       },
-      "NEEDS_APP": "Needs {app} connected on the Data page",
-      "USED_IN": "Used in:",
-      "EVERY_CHAT": "Every chat",
       "PROCEDURE_CHATS": "Chats where a procedure applies",
       "CONSEQUENTIAL": {
         "LABEL": "Moves money or changes data",
@@ -1183,6 +1185,17 @@
           "TITLE": "Linear",
           "BODY": "Creates or updates an issue in Linear."
         }
+      },
+      "CONNECT": "Connect {app}",
+      "IN_PROCEDURES": "In {names}",
+      "COLUMNS": {
+        "TOOL": "Tool",
+        "CONFIRM": "Confirm first"
+      },
+      "GROUPS": {
+        "APP": "Apps",
+        "BUILT_IN": "Built in",
+        "MCP": "MCP servers"
       }
     },
     "AGENT": {

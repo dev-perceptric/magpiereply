@@ -273,7 +273,7 @@ onMounted(async () => {
           class="flex flex-col gap-2 p-4 rounded-xl outline outline-1 outline-n-weak bg-n-solid-1"
         >
           <span
-            class="flex items-center gap-2 text-body-main font-medium text-n-slate-12"
+            class="flex items-center gap-2 text-body-main font-medium text-n-slate-12 text-pretty"
           >
             <span class="i-lucide-message-circle size-4" aria-hidden="true" />
             {{ inbox.name }}

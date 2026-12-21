@@ -76,7 +76,7 @@ onMounted(async () => {
       </Label>
       <router-link
         :to="{ name: 'ai_agent_overview' }"
-        class="flex items-center gap-1 text-body-main text-n-teal-11 hover:underline"
+        class="flex items-center gap-1 text-body-main text-n-teal-11 hover:underline text-pretty"
       >
         <span class="i-lucide-chart-line size-4" aria-hidden="true" />
         {{ t('AI_AGENT.GET_STARTED_PAGE.SEE_OVERVIEW') }}
@@ -99,7 +99,7 @@ onMounted(async () => {
         </span>
         <div class="flex flex-col flex-1 min-w-0 gap-0.5">
           <p
-            class="flex items-center gap-2 m-0 text-body-main font-medium text-n-slate-12"
+            class="flex items-center gap-2 m-0 text-body-main font-medium text-n-slate-12 text-pretty"
           >
             <span
               :class="
@@ -119,7 +119,7 @@ onMounted(async () => {
               }}
             </span>
           </p>
-          <p class="m-0 text-body-main text-n-slate-11">
+          <p class="m-0 text-body-main text-n-slate-11 text-pretty">
             {{ t(`AI_AGENT.GET_STARTED_PAGE.HELP.${stepKey(step)}`) }}
           </p>
         </div>

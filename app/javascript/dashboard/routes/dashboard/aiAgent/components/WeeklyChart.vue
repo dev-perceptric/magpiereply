@@ -75,7 +75,7 @@ const ticks = [
 <template>
   <figure class="flex flex-col gap-3">
     <figcaption
-      class="flex flex-wrap items-center gap-4 text-label-small text-n-slate-11"
+      class="flex flex-wrap items-center gap-4 text-label-small text-n-slate-11 text-pretty"
     >
       <span class="flex items-center gap-1.5">
         <span class="size-2.5 rounded-sm bg-n-teal-9" aria-hidden="true" />

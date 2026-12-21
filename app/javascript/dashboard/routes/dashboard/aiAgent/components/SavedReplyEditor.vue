@@ -108,14 +108,14 @@ onMounted(() => panelRef.value?.open());
         </legend>
         <p
           v-if="observations && !observations.length"
-          class="mb-0 text-body-main text-n-slate-11"
+          class="mb-0 text-body-main text-n-slate-11 text-pretty"
         >
           {{ t('AI_AGENT.SAVED_REPLIES.EDITOR.OBSERVATIONS_EMPTY') }}
         </p>
         <label
           v-for="o in observations ?? []"
           :key="o.id"
-          class="flex items-center gap-2 text-body-main text-n-slate-12"
+          class="flex items-center gap-2 text-body-main text-n-slate-12 text-pretty"
         >
           <input
             v-model="observationIds"
@@ -143,7 +143,11 @@ onMounted(() => panelRef.value?.open());
           :hint="t('AI_AGENT.SAVED_REPLIES.EDITOR.ON_HINT')"
         />
       </div>
-      <p v-if="error" role="alert" class="mb-0 text-body-main text-n-ruby-11">
+      <p
+        v-if="error"
+        role="alert"
+        class="mb-0 text-body-main text-n-ruby-11 text-pretty"
+      >
         {{ error }}
       </p>
     </form>

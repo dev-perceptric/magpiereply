@@ -80,7 +80,7 @@ const openSessions = () => router.push({ name: 'ai_agent_sessions' });
       />
     </div>
     <div class="flex flex-col gap-2">
-      <span class="text-body-main text-n-slate-12">
+      <span class="text-body-main text-n-slate-12 text-pretty">
         {{
           t('AI_AGENT_SETTINGS.USAGE.MONTH', {
             spent: money(summary.month.cost_usd),
@@ -99,14 +99,14 @@ const openSessions = () => router.push({ name: 'ai_agent_sessions' });
       </div>
       <span
         v-if="summary.month.cap_reached"
-        class="text-body-main text-n-ruby-11"
+        class="text-body-main text-n-ruby-11 text-pretty"
       >
         {{ t('AI_AGENT_SETTINGS.USAGE.CAP_REACHED') }}
       </span>
       <slot />
     </div>
     <div v-if="showActivity" class="flex flex-col gap-2">
-      <span class="text-body-main font-medium text-n-slate-12">
+      <span class="text-body-main font-medium text-n-slate-12 text-pretty">
         {{ t('AI_AGENT_SETTINGS.USAGE.LAST_30_DAYS') }}
       </span>
       <dl class="grid mb-0 sm:grid-cols-2 sm:gap-x-8">
@@ -115,9 +115,11 @@ const openSessions = () => router.push({ name: 'ai_agent_sessions' });
           :key="stat.key"
           class="flex items-baseline justify-between gap-3 py-2 border-b border-n-weak"
         >
-          <dt class="text-body-main text-n-slate-11">{{ stat.label }}</dt>
+          <dt class="text-body-main text-n-slate-11 text-pretty">
+            {{ stat.label }}
+          </dt>
           <dd
-            class="mb-0 text-body-main font-medium text-n-slate-12 tabular-nums"
+            class="mb-0 text-body-main font-medium text-n-slate-12 tabular-nums text-pretty"
           >
             {{ stat.value }}
           </dd>

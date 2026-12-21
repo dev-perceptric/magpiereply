@@ -2,6 +2,7 @@ import { flushPromises, mount } from '@vue/test-utils';
 import { withFullI18n } from 'test-i18n';
 import aiAgentAPI from 'dashboard/api/aiAgent';
 import PreviewPanel from '../components/PreviewPanel.vue';
+import { menuSelect, pickOption } from './menuSelect';
 
 withFullI18n();
 
@@ -85,14 +86,14 @@ describe('PreviewPanel', () => {
   it('chats as a signed-in customer with their email', async () => {
     aiAgentAPI.preview.mockResolvedValue(answer('Hi.'));
     const wrapper = mount(PreviewPanel);
-    await wrapper.find('select[name="testing-as"]').setValue('customer');
+    await pickOption(menuSelect(wrapper, 'testing-as'), 'customer');
     await wrapper.find('input[name="email"]').setValue('maya@example.com');
     await send(wrapper, 'Hello');
     expect(aiAgentAPI.preview.mock.calls[0][0].customer).toEqual({
       email: 'maya@example.com',
       verified: true,
     });
-    await wrapper.find('select[name="testing-as"]').setValue('visitor');
+    await pickOption(menuSelect(wrapper, 'testing-as'), 'visitor');
     await send(wrapper, 'Hello');
     expect(aiAgentAPI.preview.mock.calls[1][0].customer).toEqual({
       verified: false,
@@ -183,7 +184,7 @@ describe('PreviewPanel', () => {
     const wrapper = mountPanel();
     await send(wrapper, 'Hello');
     expect(aiAgentAPI.preview.mock.calls.at(-1)[0].contactId).toBeNull();
-    await wrapper.find('select[name="testing-as"]').setValue('contact');
+    await pickOption(menuSelect(wrapper, 'testing-as'), 'contact');
     await wrapper.find('[data-pick]').trigger('click');
     await send(wrapper, 'Hello again');
     expect(aiAgentAPI.preview.mock.calls.at(-1)[0].contactId).toBe(ADA.id);
@@ -227,8 +228,8 @@ describe('PreviewPanel', () => {
       template: '<div><PreviewPanel /><PreviewPanel /></div>',
     });
     const [first, second] = wrapper
-      .findAll('select[name="testing-as"]')
-      .map(select => select.attributes('id'));
+      .findAll('[data-select="testing-as"] button')
+      .map(button => button.attributes('id'));
     expect(first).toBeTruthy();
     expect(first).not.toBe(second);
     expect(wrapper.find('label[for]').attributes('for')).toBe(first);
@@ -237,7 +238,7 @@ describe('PreviewPanel', () => {
   it('clears the chat when the contact changes', async () => {
     aiAgentAPI.preview.mockResolvedValue(answer('Hi there.'));
     const wrapper = mountPanel();
-    await wrapper.find('select[name="testing-as"]').setValue('contact');
+    await pickOption(menuSelect(wrapper, 'testing-as'), 'contact');
     await send(wrapper, 'Hello');
     expect(wrapper.text()).toContain('Hi there.');
     await wrapper.find('[data-pick]').trigger('click');
@@ -274,7 +275,7 @@ describe('PreviewPanel', () => {
   it('a signed-in customer sends the email as verified', async () => {
     aiAgentAPI.preview.mockResolvedValue(answer('Hi.'));
     const wrapper = mount(PreviewPanel);
-    await wrapper.find('select[name="testing-as"]').setValue('customer');
+    await pickOption(menuSelect(wrapper, 'testing-as'), 'customer');
     await wrapper.find('input[name="email"]').setValue('maya@example.com');
     await send(wrapper, 'Hello');
     const sent = aiAgentAPI.preview.mock.calls[0][0];
@@ -288,7 +289,7 @@ describe('PreviewPanel', () => {
   it('a real contact sends contact_id', async () => {
     aiAgentAPI.preview.mockResolvedValue(answer('Hi.'));
     const wrapper = mountPanel();
-    await wrapper.find('select[name="testing-as"]').setValue('contact');
+    await pickOption(menuSelect(wrapper, 'testing-as'), 'contact');
     await wrapper.find('[data-pick]').trigger('click');
     await send(wrapper, 'Hello');
     expect(aiAgentAPI.preview.mock.calls[0][0].contactId).toBe(ADA.id);
@@ -306,7 +307,7 @@ describe('PreviewPanel', () => {
     );
     const wrapper = mountPanel();
     expect(wrapper.text()).toContain(
-      'Nothing you try here reaches a customer.'
+      'Test conversations stay private and never reach your customers.'
     );
     await send(wrapper, 'Help');
     await showTimeline(wrapper);
@@ -425,9 +426,7 @@ describe('PreviewPanel', () => {
   it('shows the plain empty message when there is content', async () => {
     const wrapper = mountPanel();
     await flushPromises();
-    expect(wrapper.text()).toContain(
-      'Ask a question your customers might ask.'
-    );
+    expect(wrapper.text()).toContain('Start a test conversation');
     expect(wrapper.text()).not.toContain('Add content');
   });
 });

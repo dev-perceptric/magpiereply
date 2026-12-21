@@ -71,7 +71,11 @@ onMounted(async () => {
 <template>
   <div class="flex flex-col gap-8 max-w-3xl">
     <AgentPageHeader :title="t('AI_AGENT.OVERVIEW.TITLE')" />
-    <p v-if="error" role="alert" class="text-body-main text-n-ruby-11">
+    <p
+      v-if="error"
+      role="alert"
+      class="text-body-main text-n-ruby-11 text-pretty"
+    >
       {{ error }}
     </p>
     <div v-else-if="!overview" class="flex justify-center py-20">
@@ -85,7 +89,7 @@ onMounted(async () => {
           </p>
           <router-link
             :to="{ name: 'ai_agent_performance' }"
-            class="text-body-main text-n-teal-11 hover:underline"
+            class="text-body-main text-n-teal-11 hover:underline text-pretty"
           >
             {{ t('AI_AGENT.OVERVIEW.SEE_PERFORMANCE') }}
           </router-link>
@@ -99,7 +103,7 @@ onMounted(async () => {
           </p>
           <router-link
             :to="{ name: 'ai_agent_get_started' }"
-            class="flex items-center gap-1 text-body-main text-n-teal-11 hover:underline"
+            class="flex items-center gap-1 text-body-main text-n-teal-11 hover:underline text-pretty"
           >
             <span class="i-lucide-radio size-4" aria-hidden="true" />
             {{ t('AI_AGENT.OVERVIEW.EMPTY_ACTION') }}
@@ -111,10 +115,12 @@ onMounted(async () => {
           class="i-lucide-wallet size-4 text-n-slate-11"
           aria-hidden="true"
         />
-        <p class="text-body-main text-n-slate-12">{{ spendLine }}</p>
+        <p class="text-body-main text-n-slate-12 text-pretty">
+          {{ spendLine }}
+        </p>
         <router-link
           :to="{ name: 'ai_agent_spend' }"
-          class="text-body-main text-n-teal-11 hover:underline"
+          class="text-body-main text-n-teal-11 hover:underline text-pretty"
         >
           {{ t('AI_AGENT.OVERVIEW.SPEND.LINK') }}
         </router-link>
@@ -136,12 +142,12 @@ onMounted(async () => {
                   name: 'ai_agent_sessions',
                   query: { label: item.label, days: '30' },
                 }"
-                class="flex items-center gap-2 text-body-main text-n-teal-11 hover:underline"
+                class="flex items-center gap-2 text-body-main text-n-teal-11 hover:underline text-pretty"
               >
                 <span class="i-lucide-tag size-4" aria-hidden="true" />
                 {{ item.label }}
               </router-link>
-              <span class="text-body-main text-n-slate-11">
+              <span class="text-body-main text-n-slate-11 text-pretty">
                 {{
                   t(
                     'AI_AGENT.OVERVIEW.TOP_LABELS.CHATS',

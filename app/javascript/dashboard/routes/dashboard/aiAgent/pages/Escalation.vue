@@ -237,7 +237,7 @@ const onRuleMenu = (rule, index, action) => {
         <div class="flex items-center gap-3 shrink-0">
           <span
             v-if="rules.length >= MAX_RULES * COUNT_FROM_SHARE"
-            class="text-body-main tabular-nums text-n-slate-11"
+            class="text-body-main tabular-nums text-n-slate-11 text-pretty"
           >
             {{
               t('AI_AGENT.ESCALATION.COUNT', {
@@ -296,7 +296,7 @@ const onRuleMenu = (rule, index, action) => {
                   >
                     {{ rule.name }}
                   </span>
-                  <span class="text-label-small text-n-slate-11">
+                  <span class="text-label-small text-n-slate-11 text-pretty">
                     {{ sentence(rule) }}
                   </span>
                   <ItemStats
@@ -339,7 +339,7 @@ const onRuleMenu = (rule, index, action) => {
             v-if="
               guidance.length >= MAX_ESCALATION_GUIDELINES * COUNT_FROM_SHARE
             "
-            class="text-body-main tabular-nums text-n-slate-11"
+            class="text-body-main tabular-nums text-n-slate-11 text-pretty"
           >
             {{
               t('AI_AGENT.ESCALATION.COUNT', {
@@ -400,7 +400,7 @@ const onRuleMenu = (rule, index, action) => {
             </div>
             <template v-else>
               <p
-                class="flex-1 min-w-0 mb-0 text-body-main text-n-slate-12 whitespace-pre-line break-words"
+                class="flex-1 min-w-0 mb-0 text-body-main text-n-slate-12 whitespace-pre-line break-words text-pretty"
               >
                 {{ item.text }}
               </p>
@@ -460,7 +460,7 @@ const onRuleMenu = (rule, index, action) => {
     <p
       v-if="escalation.error.value && !editing && !pendingDelete"
       role="alert"
-      class="mb-0 text-body-main text-n-ruby-11"
+      class="mb-0 text-body-main text-n-ruby-11 text-pretty"
     >
       {{ escalation.error.value }}
     </p>
@@ -477,7 +477,7 @@ const onRuleMenu = (rule, index, action) => {
       <p
         v-if="escalation.error.value"
         role="alert"
-        class="mb-0 text-body-main text-n-ruby-11"
+        class="mb-0 text-body-main text-n-ruby-11 text-pretty"
       >
         {{ escalation.error.value }}
       </p>

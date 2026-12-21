@@ -51,7 +51,7 @@ const commitName = () => {
       :key="field.key"
       class="flex flex-wrap items-center gap-3"
     >
-      <span class="flex-1 text-body-main text-n-slate-12 min-w-24">
+      <span class="flex-1 text-body-main text-n-slate-12 min-w-24 text-pretty">
         {{ t(`AI_AGENT.GUIDANCE.BASICS.${field.key.toUpperCase()}`) }}
       </span>
       <div
@@ -66,7 +66,7 @@ const commitName = () => {
           type="button"
           :aria-pressed="basics[field.key] === option"
           :disabled="isSaving"
-          class="w-20 h-8 text-body-main border-e border-n-weak last:border-e-0 focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-n-teal-9"
+          class="w-20 h-8 text-body-main border-e border-n-weak last:border-e-0 focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-n-teal-9 text-pretty"
           :class="
             basics[field.key] === option
               ? 'bg-n-teal-3 text-n-teal-11 font-medium'

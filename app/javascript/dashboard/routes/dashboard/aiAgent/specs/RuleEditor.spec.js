@@ -1,6 +1,7 @@
 import { flushPromises, mount } from '@vue/test-utils';
 import { withFullI18n } from 'test-i18n';
 import RuleEditor from '../components/RuleEditor.vue';
+import { menuSelect, menuSelects, optionLabels } from './menuSelect';
 
 withFullI18n();
 
@@ -44,8 +45,7 @@ describe('RuleEditor', () => {
   let wrapper;
   const save = () =>
     wrapper.findAll('button').find(b => b.text() === 'Save rule');
-  const options = label =>
-    wrapper.findAll(`select[aria-label="${label}"] option`).map(o => o.text());
+  const options = label => optionLabels(menuSelect(wrapper, label));
 
   beforeEach(() => {
     HTMLDialogElement.prototype.showModal = vi.fn();
@@ -57,14 +57,14 @@ describe('RuleEditor', () => {
     wrapper = await mountEditor(
       existing([{ field: 'attribute:urgency', op: 'is', value: 'Urgent' }])
     );
-    expect(options('Operator')).toEqual(['is', 'is not']);
+    expect(await options('Operator')).toEqual(['is', 'is not']);
   });
 
   it('offers five operators for customer data', async () => {
     wrapper = await mountEditor(
       existing([{ field: 'customer:country', op: 'is', value: 'Canada' }])
     );
-    expect(options('Operator')).toEqual([
+    expect(await options('Operator')).toEqual([
       'is',
       'is not',
       'contains',
@@ -88,15 +88,15 @@ describe('RuleEditor', () => {
     const add = () =>
       wrapper.findAll('button').find(b => b.text() === 'Add condition');
     await Promise.all(Array.from({ length: 4 }, () => add().trigger('click')));
-    expect(wrapper.findAll('select[aria-label="Field"]')).toHaveLength(5);
+    expect(menuSelects(wrapper, 'Field')).toHaveLength(5);
     expect(add().attributes('disabled')).toBe('');
   });
 
   it('groups the field choices', async () => {
     wrapper = await mountEditor(null);
-    const groups = wrapper
-      .findAll('select[aria-label="Field"] optgroup')
-      .map(g => g.attributes('label'));
+    const field = menuSelect(wrapper, 'Field');
+    await field.find('button').trigger('click');
+    const groups = field.findAll('li[role="presentation"]').map(g => g.text());
     expect(groups).toEqual(['Attributes', 'Customer data', 'Channel']);
   });
 

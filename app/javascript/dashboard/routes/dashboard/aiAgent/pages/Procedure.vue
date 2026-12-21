@@ -169,7 +169,7 @@ const confirmLeave = () => {
   <div class="flex flex-col gap-6 max-w-3xl">
     <router-link
       :to="{ name: 'ai_agent_procedures' }"
-      class="flex items-center gap-1 text-body-main text-n-slate-11"
+      class="flex items-center gap-1 text-body-main text-n-slate-11 text-pretty"
     >
       <span class="i-lucide-chevron-left size-4" aria-hidden="true" />
       {{ t('AI_AGENT.PROCEDURES.BACK') }}
@@ -178,11 +178,14 @@ const confirmLeave = () => {
     <p
       v-if="section.error.value && !local"
       role="alert"
-      class="mb-0 text-body-main text-n-ruby-11"
+      class="mb-0 text-body-main text-n-ruby-11 text-pretty"
     >
       {{ section.error.value }}
     </p>
-    <p v-else-if="notFound" class="mb-0 text-body-main text-n-slate-11">
+    <p
+      v-else-if="notFound"
+      class="mb-0 text-body-main text-n-slate-11 text-pretty"
+    >
       {{ t('AI_AGENT.PROCEDURES.NOT_FOUND') }}
     </p>
 
@@ -203,7 +206,7 @@ const confirmLeave = () => {
           <li
             v-for="problem in problemList"
             :key="`${problem.stepId}-${problem.message}`"
-            class="flex items-center gap-2 text-body-main text-n-slate-12"
+            class="flex items-center gap-2 text-body-main text-n-slate-12 text-pretty"
           >
             <span class="flex-1">{{ problem.message }}</span>
             <Button
@@ -238,7 +241,9 @@ const confirmLeave = () => {
           <legend class="mb-1 p-0 text-heading-3 text-n-slate-12">
             {{ t('AI_AGENT.PROCEDURES.CHANNELS') }}
           </legend>
-          <label class="flex items-center gap-2 text-body-main text-n-slate-12">
+          <label
+            class="flex items-center gap-2 text-body-main text-n-slate-12 text-pretty"
+          >
             <input
               v-model="allChannels"
               type="radio"
@@ -247,7 +252,9 @@ const confirmLeave = () => {
             />
             {{ t('AI_AGENT.PROCEDURES.ALL_CHANNELS') }}
           </label>
-          <label class="flex items-center gap-2 text-body-main text-n-slate-12">
+          <label
+            class="flex items-center gap-2 text-body-main text-n-slate-12 text-pretty"
+          >
             <input
               v-model="allChannels"
               type="radio"
@@ -260,12 +267,15 @@ const confirmLeave = () => {
             v-if="!allChannels"
             class="reset-base list-none m-0 p-0 flex flex-col gap-1 ms-6"
           >
-            <li v-if="!inboxes.length" class="text-body-main text-n-slate-11">
+            <li
+              v-if="!inboxes.length"
+              class="text-body-main text-n-slate-11 text-pretty"
+            >
               {{ t('AI_AGENT.PROCEDURES.NO_INBOXES') }}
             </li>
             <li v-for="inbox in inboxes" :key="inbox.id">
               <label
-                class="flex items-center gap-2 text-body-main text-n-slate-12"
+                class="flex items-center gap-2 text-body-main text-n-slate-12 text-pretty"
               >
                 <input
                   type="checkbox"
@@ -278,7 +288,9 @@ const confirmLeave = () => {
             </li>
           </ul>
         </fieldset>
-        <label class="flex items-center gap-2 text-body-main text-n-slate-12">
+        <label
+          class="flex items-center gap-2 text-body-main text-n-slate-12 text-pretty"
+        >
           <Switch v-model="local.enabled" color="teal" />
           {{ t('AI_AGENT.PROCEDURES.ON') }}
         </label>
@@ -303,13 +315,13 @@ const confirmLeave = () => {
         <p
           v-if="section.error.value"
           role="alert"
-          class="mb-0 text-body-main text-n-ruby-11"
+          class="mb-0 text-body-main text-n-ruby-11 text-pretty"
         >
           {{ section.error.value }}
         </p>
         <p
           v-else-if="dirty && reason"
-          class="mb-0 text-label-small text-n-slate-11"
+          class="mb-0 text-label-small text-n-slate-11 text-pretty"
         >
           {{ t(`AI_AGENT.PROCEDURES.REASONS.${reason}`) }}
         </p>

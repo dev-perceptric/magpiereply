@@ -13,6 +13,7 @@ import {
 import Button from 'dashboard/components-next/button/Button.vue';
 import Label from 'dashboard/components-next/label/Label.vue';
 import Input from 'dashboard/components-next/input/Input.vue';
+import AppLogo from './AppLogo.vue';
 
 const STATUS = {
   connected: { key: 'CONNECTED', color: 'teal' },
@@ -115,11 +116,12 @@ onMounted(() => {
     <div
       v-for="app in apps"
       :key="app.provider"
-      class="flex items-start gap-3 py-2 border-t border-n-weak"
+      class="flex items-center gap-3 py-3 border-t border-n-weak"
     >
-      <div class="flex flex-col flex-1 min-w-0 gap-1">
+      <AppLogo :app="app.provider" size="lg" />
+      <div class="flex flex-col flex-1 min-w-0 gap-0.5">
         <div class="flex items-center gap-2">
-          <span class="text-body-main font-medium text-n-slate-12">
+          <span class="text-body-main font-medium text-n-slate-12 text-pretty">
             {{ app.name }}
           </span>
           <Label
@@ -128,12 +130,12 @@ onMounted(() => {
             compact
           />
         </div>
-        <span class="text-body-main text-n-slate-11">
+        <span class="text-body-main text-n-slate-11 text-pretty">
           {{ t(`AI_AGENT_SETTINGS.APPS.DETAILS.${app.provider}`) }}
         </span>
         <span
           v-if="app.status === 'failed' && app.error"
-          class="text-body-main text-n-ruby-11"
+          class="text-body-main text-n-ruby-11 text-pretty"
         >
           {{ app.error }}
         </span>

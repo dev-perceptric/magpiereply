@@ -5,7 +5,7 @@ import InlineEditor from './InlineEditor.vue';
 import FieldLabel from './FieldLabel.vue';
 import Button from 'dashboard/components-next/button/Button.vue';
 import Input from 'dashboard/components-next/input/Input.vue';
-import Select from 'dashboard/components-next/select/Select.vue';
+import MenuSelect from './MenuSelect.vue';
 import Switch from 'dashboard/components-next/switch/Switch.vue';
 import { newId } from '../constants/ids';
 import { conditionProblem } from '../constants/conditions';
@@ -135,7 +135,7 @@ onMounted(() => dialogRef.value?.open());
         <template v-for="(condition, index) in conditions" :key="index">
           <span
             v-if="index > 0"
-            class="text-label-small text-n-slate-11 uppercase"
+            class="text-label-small text-n-slate-11 uppercase text-pretty"
           >
             {{ t('AI_AGENT.ESCALATION.CONDITION.AND') }}
           </span>
@@ -170,7 +170,9 @@ onMounted(() => dialogRef.value?.open());
             :hint="t('AI_AGENT.ESCALATION.EDITOR.THEN_HINT')"
           />
         </legend>
-        <label class="flex items-center gap-2 text-body-main text-n-slate-12">
+        <label
+          class="flex items-center gap-2 text-body-main text-n-slate-12 text-pretty"
+        >
           <input v-model="kind" type="radio" value="hand_off" class="m-0" />
           <span
             class="size-4 i-lucide-user-round text-n-teal-11"
@@ -179,18 +181,22 @@ onMounted(() => dialogRef.value?.open());
           {{ t('AI_AGENT.ESCALATION.EDITOR.HAND_OFF') }}
         </label>
         <div class="flex flex-wrap items-center gap-3 ms-6">
-          <label class="flex items-center gap-2 text-body-main text-n-slate-11">
+          <label
+            class="flex items-center gap-2 text-body-main text-n-slate-11 text-pretty"
+          >
             {{ t('AI_AGENT.ESCALATION.EDITOR.TEAM') }}
-            <Select
+            <MenuSelect
               v-model="teamId"
               :options="teamOptions"
               :disabled="kind !== 'hand_off'"
               :aria-label="t('AI_AGENT.ESCALATION.EDITOR.TEAM')"
             />
           </label>
-          <label class="flex items-center gap-2 text-body-main text-n-slate-11">
+          <label
+            class="flex items-center gap-2 text-body-main text-n-slate-11 text-pretty"
+          >
             {{ t('AI_AGENT.ESCALATION.EDITOR.PRIORITY') }}
-            <Select
+            <MenuSelect
               v-model="priority"
               :options="priorityOptions"
               :disabled="kind !== 'hand_off'"
@@ -198,7 +204,9 @@ onMounted(() => dialogRef.value?.open());
             />
           </label>
         </div>
-        <label class="flex items-center gap-2 text-body-main text-n-slate-12">
+        <label
+          class="flex items-center gap-2 text-body-main text-n-slate-12 text-pretty"
+        >
           <input v-model="kind" type="radio" value="stay_silent" class="m-0" />
           <span
             class="size-4 i-lucide-volume-x text-n-teal-11"
@@ -221,10 +229,17 @@ onMounted(() => dialogRef.value?.open());
           :hint="t('AI_AGENT.ESCALATION.EDITOR.ON_HINT')"
         />
       </div>
-      <p v-if="reasonText" class="mb-0 text-label-small text-n-slate-11">
+      <p
+        v-if="reasonText"
+        class="mb-0 text-label-small text-n-slate-11 text-pretty"
+      >
         {{ reasonText }}
       </p>
-      <p v-if="error" role="alert" class="mb-0 text-body-main text-n-ruby-11">
+      <p
+        v-if="error"
+        role="alert"
+        class="mb-0 text-body-main text-n-ruby-11 text-pretty"
+      >
         {{ error }}
       </p>
       <div class="flex justify-end gap-2">

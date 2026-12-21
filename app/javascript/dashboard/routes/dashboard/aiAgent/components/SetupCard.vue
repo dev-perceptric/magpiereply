@@ -23,7 +23,9 @@ const goToGetStarted = () => router.push({ name: 'ai_agent_get_started' });
     v-if="nextStep"
     class="flex flex-col gap-2 p-3 rounded-xl outline outline-1 outline-n-teal-6 bg-n-solid-1"
   >
-    <div class="flex items-center gap-2 text-body-main text-n-slate-12">
+    <div
+      class="flex items-center gap-2 text-body-main text-n-slate-12 text-pretty"
+    >
       <span
         class="i-lucide-list-checks size-4 shrink-0 text-n-slate-11"
         aria-hidden="true"
@@ -33,7 +35,9 @@ const goToGetStarted = () => router.push({ name: 'ai_agent_get_started' });
       </span>
       <span class="text-n-slate-11">{{ doneCount }}/{{ steps.length }}</span>
     </div>
-    <p class="flex items-center gap-2 text-body-main text-n-slate-11">
+    <p
+      class="flex items-center gap-2 text-body-main text-n-slate-11 text-pretty"
+    >
       <span
         :class="SETUP_STEP_ICONS[nextStep.key]"
         class="size-4 shrink-0"

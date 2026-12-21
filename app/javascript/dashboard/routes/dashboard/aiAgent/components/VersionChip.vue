@@ -21,7 +21,7 @@ const dotClass = computed(() => {
 <template>
   <router-link
     :to="{ name: 'ai_agent_versions' }"
-    class="flex items-center gap-2 px-2 h-7 rounded-md text-body-main text-n-slate-12 transition-colors hover:bg-n-alpha-1 focus-visible:outline-2 focus-visible:outline-n-teal-9"
+    class="flex items-center gap-2 px-2 h-7 rounded-md text-body-main text-n-slate-12 transition-colors hover:bg-n-alpha-1 focus-visible:outline-2 focus-visible:outline-n-teal-9 text-pretty"
   >
     <span
       class="i-lucide-git-branch size-4 shrink-0 text-n-slate-11"

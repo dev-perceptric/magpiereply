@@ -187,10 +187,10 @@ onBeforeUnmount(stopPolling);
         class="flex items-start justify-between gap-3 py-2 border-t border-n-weak"
       >
         <div class="flex flex-col gap-1 min-w-0">
-          <span class="text-body-main text-n-slate-12 break-words">
+          <span class="text-body-main text-n-slate-12 break-words text-pretty">
             {{ item.question }}
           </span>
-          <span class="text-body-main text-n-slate-11 break-words">
+          <span class="text-body-main text-n-slate-11 break-words text-pretty">
             {{ item.expected }}
           </span>
         </div>
@@ -213,7 +213,7 @@ onBeforeUnmount(stopPolling);
 
     <div v-if="latest" class="flex flex-col gap-3 pt-3 border-t border-n-weak">
       <div class="flex items-center gap-3">
-        <span class="flex-1 text-body-main text-n-slate-12">
+        <span class="flex-1 text-body-main text-n-slate-12 text-pretty">
           {{ t('AI_AGENT.TESTS.QUESTIONS.LATEST') }}
         </span>
         <Label
@@ -242,7 +242,7 @@ onBeforeUnmount(stopPolling);
       </div>
       <p
         v-if="latest.status === 'failed' && latest.error"
-        class="mb-0 text-body-main text-n-ruby-11"
+        class="mb-0 text-body-main text-n-ruby-11 text-pretty"
       >
         {{ latest.error }}
       </p>
@@ -261,17 +261,17 @@ onBeforeUnmount(stopPolling);
               :color="VERDICT_COLORS[item.verdict]"
               compact
             />
-            <span class="text-body-main text-n-slate-11">{{
+            <span class="text-body-main text-n-slate-11 text-pretty">{{
               item.reason
             }}</span>
           </div>
-          <span class="text-body-main text-n-slate-12 break-words">
+          <span class="text-body-main text-n-slate-12 break-words text-pretty">
             {{ item.question }}
           </span>
-          <span class="text-body-main text-n-slate-11 break-words">
+          <span class="text-body-main text-n-slate-11 break-words text-pretty">
             {{ item.reference }}
           </span>
-          <span class="text-body-main text-n-slate-12 break-words">
+          <span class="text-body-main text-n-slate-12 break-words text-pretty">
             <strong>{{ t('AI_AGENT.TESTS.QUESTIONS.MAGPIE_SAID') }}:</strong>
             {{ item.candidate }}
           </span>

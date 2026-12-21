@@ -4,6 +4,7 @@ import { withFullI18n } from 'test-i18n';
 import aiAgentAPI from 'dashboard/api/aiAgent';
 import Escalation from '../pages/Escalation.vue';
 import { statText } from './statText';
+import { menuSelect, pickOption } from './menuSelect';
 
 withFullI18n();
 
@@ -127,12 +128,10 @@ describe('Escalation page', () => {
     wrapper = await mountPage();
     await buttonByText('New rule').trigger('click');
     await wrapper.find('input[aria-label="Name"]').setValue('Urgent');
-    await wrapper
-      .find('select[aria-label="Field"]')
-      .setValue('attribute:urgency');
-    await wrapper.find('select[aria-label="Value"]').setValue('Urgent');
-    await wrapper.find('select[aria-label="Team"]').setValue(3);
-    await wrapper.find('select[aria-label="Priority"]').setValue('urgent');
+    await pickOption(menuSelect(wrapper, 'Field'), 'attribute:urgency');
+    await pickOption(menuSelect(wrapper, 'Value'), 'Urgent');
+    await pickOption(menuSelect(wrapper, 'Team'), 3);
+    await pickOption(menuSelect(wrapper, 'Priority'), 'urgent');
     await buttonByText('Save rule').trigger('click');
     await flushPromises();
     expect(aiAgentAPI.updateTrainSection).toHaveBeenCalledWith(
@@ -159,9 +158,7 @@ describe('Escalation page', () => {
     wrapper = await mountPage();
     await buttonByText('New rule').trigger('click');
     await wrapper.find('input[aria-label="Name"]').setValue('Canada');
-    await wrapper
-      .find('select[aria-label="Field"]')
-      .setValue('customer:country');
+    await pickOption(menuSelect(wrapper, 'Field'), 'customer:country');
     await wrapper.find('input[aria-label="Value"]').setValue('Canada');
     await buttonByText('Save rule').trigger('click');
     await flushPromises();

@@ -4,6 +4,7 @@ import { useAlert } from 'dashboard/composables';
 import aiAgentAPI from 'dashboard/api/aiAgent';
 import Content from '../pages/Content.vue';
 import ImportDialog from '../components/ImportDialog.vue';
+import { menuSelect, pickOption } from './menuSelect';
 
 withFullI18n();
 
@@ -210,16 +211,14 @@ describe('AI Agent → Content', () => {
       'Refunds.pdf',
       'Refund window',
     ]);
-    await wrapper.find('select').setValue('snippet');
+    await pickOption(menuSelect(wrapper, 'Type'), 'snippet');
     expect(rows(wrapper).map(r => r.title)).toEqual(['Refund window']);
   });
 
   it('adds a website from the Website card and reloads', async () => {
     aiAgentAPI.addWebsite.mockResolvedValue({ data: {} });
     const wrapper = await mountPage();
-    await buttonByText(wrapper, 'WebsiteSync pages from your site').trigger(
-      'click'
-    );
+    await wrapper.find('[data-test="add-website"]').trigger('click');
     await wrapper
       .find('input[type="url"]')
       .setValue(' https://shop.example.com ');
@@ -300,26 +299,36 @@ describe('AI Agent → Content', () => {
         ...over,
       });
 
-    it('shows an Import group with five cards', async () => {
+    it('shows eight add tiles, the imports with their real logos', async () => {
       const wrapper = await mountPage();
-      const titles = ['Shopify', 'Zendesk', 'Intercom', 'Notion', 'Confluence'];
-      titles.forEach(title => {
-        expect(
-          wrapper.findAll('button').some(b => b.text().startsWith(title))
-        ).toBe(true);
-      });
-      expect(wrapper.text()).toContain('Import');
+      const tiles = wrapper.findAll('[data-test^="add-"]');
+      expect(tiles.map(tile => tile.text())).toEqual([
+        'Website',
+        'File',
+        'Snippet',
+        'Shopify',
+        'Zendesk',
+        'Intercom',
+        'Notion',
+        'Confluence',
+      ]);
+      expect(
+        wrapper
+          .find('[data-test="add-notion"] img[data-logo="notion"]')
+          .exists()
+      ).toBe(true);
+      expect(
+        wrapper.find('[data-test="add-website"]').attributes('aria-description')
+      ).toBe('Sync pages from your site');
     });
 
     it('disables the card of a kind already imported', async () => {
       const wrapper = await mountPage({
         sources: [importSource(1, 'notion')],
       });
-      const card = wrapper
-        .findAll('button')
-        .find(b => b.text().startsWith('Notion'));
+      const card = wrapper.find('[data-test="add-notion"]');
       expect(card.element.disabled).toBe(true);
-      expect(card.text()).toContain('Imported');
+      expect(card.find('[aria-label="Imported"]').exists()).toBe(true);
     });
 
     it('opens the picker after coming back from Notion sign-in', async () => {

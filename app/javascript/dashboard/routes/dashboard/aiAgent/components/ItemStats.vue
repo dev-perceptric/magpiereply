@@ -52,20 +52,22 @@ const windowLabel = computed(() =>
       :key="part.key"
       :data-test="`stat-${part.key}`"
       :title="windowLabel"
-      class="text-label-small tabular-nums text-n-slate-11"
+      class="px-4 py-3 text-end whitespace-nowrap tabular-nums text-body-main"
+      :class="
+        part.value === t('AI_AGENT.ITEM_STATS.NONE')
+          ? 'text-n-slate-10'
+          : 'text-n-slate-12'
+      "
     >
-      <span class="inline-flex items-center gap-1">
-        <span class="size-3" :class="[part.icon]" aria-hidden="true" />
-        <span class="sr-only">{{ part.label }}</span>
-        {{ part.value }}
-      </span>
+      <span class="sr-only">{{ part.label }}</span>
+      {{ part.value }}
     </td>
   </template>
   <span
     v-else
     data-test="item-stats"
     :title="windowLabel"
-    class="flex flex-wrap items-center gap-x-2 font-mono text-label-small text-n-slate-11"
+    class="flex flex-wrap items-center gap-x-2 font-mono text-label-small text-n-slate-11 text-pretty"
   >
     <span class="sr-only">{{ windowLabel }}</span>
     <template v-for="(part, index) in parts" :key="part.key">

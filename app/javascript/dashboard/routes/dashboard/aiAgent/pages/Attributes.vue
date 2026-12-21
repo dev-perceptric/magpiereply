@@ -119,7 +119,7 @@ const confirmDelete = async () => {
       <template #actions>
         <span
           v-if="items.length >= MAX_ATTRIBUTES * COUNT_FROM_SHARE"
-          class="text-body-main tabular-nums text-n-slate-11"
+          class="text-body-main tabular-nums text-n-slate-11 text-pretty"
         >
           {{ countLabel }}
         </span>
@@ -174,7 +174,7 @@ const confirmDelete = async () => {
                   {{ item.name }}
                 </span>
                 <span
-                  class="px-2 py-0.5 rounded-md bg-n-alpha-2 text-label-small text-n-slate-11"
+                  class="px-2 py-0.5 rounded-md bg-n-alpha-2 text-label-small text-n-slate-11 text-pretty"
                 >
                   {{ purposeLabel(item.purpose) }}
                 </span>
@@ -200,7 +200,7 @@ const confirmDelete = async () => {
               </div>
               <p
                 v-if="item.description"
-                class="mb-0 text-body-main text-n-slate-11"
+                class="mb-0 text-body-main text-n-slate-11 text-pretty"
               >
                 {{ item.description }}
               </p>
@@ -208,7 +208,7 @@ const confirmDelete = async () => {
                 <li
                   v-for="value in item.values"
                   :key="value.name"
-                  class="px-2 py-0.5 rounded-full bg-n-alpha-2 text-label-small text-n-slate-12"
+                  class="px-2 py-0.5 rounded-full bg-n-alpha-2 text-label-small text-n-slate-12 text-pretty"
                 >
                   {{ value.name }}
                 </li>
@@ -216,7 +216,7 @@ const confirmDelete = async () => {
             </li>
           </template>
         </ul>
-        <p class="mb-0 text-body-main text-n-slate-11">
+        <p class="mb-0 text-body-main text-n-slate-11 text-pretty">
           {{ t('AI_AGENT.ATTRIBUTES.NOTE', { name: NOTE_NAME }) }}
         </p>
       </SectionBranch>
@@ -237,13 +237,15 @@ const confirmDelete = async () => {
             :data-test="`template-${template.key}`"
             class="flex flex-col gap-2 p-4 rounded-xl bg-n-alpha-1"
           >
-            <span class="text-label-small text-n-slate-11">
+            <span class="text-label-small text-n-slate-11 text-pretty">
               {{ purposeLabel(template.purpose) }}
             </span>
-            <span class="text-body-main font-medium text-n-slate-12">
+            <span
+              class="text-body-main font-medium text-n-slate-12 text-pretty"
+            >
               {{ template.name }}
             </span>
-            <p class="flex-1 mb-0 text-body-main text-n-slate-11">
+            <p class="flex-1 mb-0 text-body-main text-n-slate-11 text-pretty">
               {{ template.description }}
             </p>
             <div>
@@ -268,7 +270,7 @@ const confirmDelete = async () => {
     <p
       v-if="attributes.error.value && !editing && !pendingDelete"
       role="alert"
-      class="mb-0 text-body-main text-n-ruby-11"
+      class="mb-0 text-body-main text-n-ruby-11 text-pretty"
     >
       {{ attributes.error.value }}
     </p>
@@ -285,7 +287,7 @@ const confirmDelete = async () => {
       <p
         v-if="attributes.error.value"
         role="alert"
-        class="mb-0 text-body-main text-n-ruby-11"
+        class="mb-0 text-body-main text-n-ruby-11 text-pretty"
       >
         {{ attributes.error.value }}
       </p>

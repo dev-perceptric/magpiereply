@@ -5,6 +5,7 @@ import { withFullI18n } from 'test-i18n';
 import { useMapGetter, useStore } from 'dashboard/composables/store';
 import aiAgentAPI from 'dashboard/api/aiAgent';
 import Deploy from '../pages/Deploy.vue';
+import { menuSelect, pickOption, selectValue } from './menuSelect';
 
 withFullI18n();
 
@@ -208,12 +209,12 @@ describe('Deploy page', () => {
     });
     const { wrapper, reload } = await mountPage();
     await openInboxes(wrapper);
-    await row(wrapper, 'Website chat').find('select').setValue('signed_in');
+    await pickOption(menuSelect(row(wrapper, 'Website chat')), 'signed_in');
     await flushPromises();
     expect(aiAgentAPI.updateInbox).toHaveBeenCalledWith(1, {
       audience: 'signed_in',
     });
-    expect(row(wrapper, 'Website chat').find('select').element.value).toBe(
+    expect(selectValue(menuSelect(row(wrapper, 'Website chat')))).toBe(
       'signed_in'
     );
     expect(stageRow(wrapper, 'Who Magpie answers').text()).toContain(
@@ -228,12 +229,16 @@ describe('Deploy page', () => {
       agentInboxes: [{ inbox_id: 3, mode: 'auto', audience: 'everyone' }],
     });
     await openInboxes(wrapper);
-    expect(row(wrapper, 'Support email').find('select').element.disabled).toBe(
-      true
-    );
-    expect(row(wrapper, 'Gmail inbox').find('select').element.disabled).toBe(
-      false
-    );
+    expect(
+      menuSelect(row(wrapper, 'Support email'))
+        .find('button')
+        .attributes('disabled')
+    ).toBeDefined();
+    expect(
+      menuSelect(row(wrapper, 'Gmail inbox'))
+        .find('button')
+        .attributes('disabled')
+    ).toBeUndefined();
   });
 
   it('shows Mixed and a depends-on-the-inbox audience when inboxes differ', async () => {

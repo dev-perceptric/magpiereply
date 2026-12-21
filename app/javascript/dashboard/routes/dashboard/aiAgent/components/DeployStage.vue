@@ -52,7 +52,7 @@ const ROW_CLASSES =
             :class="row.icon"
             aria-hidden="true"
           />
-          <span class="text-body-main text-n-slate-12 shrink-0">
+          <span class="text-body-main text-n-slate-12 shrink-0 text-pretty">
             {{ row.label }}
           </span>
           <Label v-if="row.warning" :label="row.warning" color="amber" compact>

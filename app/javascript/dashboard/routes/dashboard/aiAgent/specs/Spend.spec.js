@@ -3,6 +3,7 @@ import { createRouter, createMemoryHistory } from 'vue-router';
 import { withFullI18n } from 'test-i18n';
 import aiAgentAPI from 'dashboard/api/aiAgent';
 import Spend from '../pages/Spend.vue';
+import { pickOption, selectValue } from './menuSelect';
 
 withFullI18n();
 
@@ -116,7 +117,7 @@ describe('Spend', () => {
   it('refetches when the range changes', async () => {
     const wrapper = await mountPage();
     aiAgentAPI.spend.mockResolvedValue({ data: spendData(90) });
-    await wrapper.find('[data-test="spend-range"] select').setValue('90');
+    await pickOption(wrapper.find('[data-test="spend-range"]'), '90');
     await flushPromises();
     expect(aiAgentAPI.spend).toHaveBeenLastCalledWith(90, expect.any(Object));
     expect(wrapper.findAll('[data-test="day-bar"]')).toHaveLength(90);
@@ -242,7 +243,7 @@ describe('Spend', () => {
         finish = resolve;
       })
     );
-    await wrapper.find('[data-test="spend-range"] select').setValue('90');
+    await pickOption(wrapper.find('[data-test="spend-range"]'), '90');
     await flushPromises();
     expect(wrapper.find('[data-test="range-loading"]').exists()).toBe(true);
     expect(wrapper.text()).toContain('This month: $12.50 of $50.00');
@@ -256,11 +257,9 @@ describe('Spend', () => {
   it('goes back to the previous range when a range fetch fails', async () => {
     const wrapper = await mountPage();
     aiAgentAPI.spend.mockRejectedValue(new Error('boom'));
-    await wrapper.find('[data-test="spend-range"] select').setValue('90');
+    await pickOption(wrapper.find('[data-test="spend-range"]'), '90');
     await flushPromises();
-    expect(wrapper.find('[data-test="spend-range"] select').element.value).toBe(
-      '30'
-    );
+    expect(selectValue(wrapper.find('[data-test="spend-range"]'))).toBe('30');
     expect(wrapper.find('h2').text()).toBe('Last 30 days');
     expect(wrapper.findAll('[data-test="day-bar"]')).toHaveLength(7);
     expect(wrapper.text()).toContain("Couldn't load spend");

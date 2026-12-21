@@ -21,7 +21,7 @@ const COLUMNS = ['NAME', 'USE'];
   <div
     class="overflow-x-auto rounded-xl outline outline-1 outline-n-weak bg-n-solid-1"
   >
-    <table class="w-full text-start text-body-main">
+    <table class="w-full text-start text-body-main text-pretty">
       <thead>
         <tr class="border-b border-n-weak">
           <th

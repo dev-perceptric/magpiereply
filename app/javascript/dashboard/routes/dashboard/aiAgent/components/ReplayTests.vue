@@ -113,7 +113,7 @@ onBeforeUnmount(stopPolling);
       class="flex flex-col gap-2 py-2 border-t border-n-weak"
     >
       <div class="flex items-center gap-3">
-        <span class="flex-1 text-body-main text-n-slate-12">
+        <span class="flex-1 text-body-main text-n-slate-12 text-pretty">
           {{ startedOn(test.startedAt) }}
         </span>
         <Label :label="resultLabel(test)" :color="resultColor(test)" compact />
@@ -143,19 +143,19 @@ onBeforeUnmount(stopPolling);
               :color="VERDICT_COLORS[item.verdict]"
               compact
             />
-            <span class="text-body-main text-n-slate-11">{{
+            <span class="text-body-main text-n-slate-11 text-pretty">{{
               item.reason
             }}</span>
           </div>
-          <span class="text-body-main text-n-slate-12 break-words">
+          <span class="text-body-main text-n-slate-12 break-words text-pretty">
             <strong>{{ t('AI_AGENT_SETTINGS.TESTS.QUESTION') }}:</strong>
             {{ item.question }}
           </span>
-          <span class="text-body-main text-n-slate-12 break-words">
+          <span class="text-body-main text-n-slate-12 break-words text-pretty">
             <strong>{{ t('AI_AGENT_SETTINGS.TESTS.REFERENCE') }}:</strong>
             {{ item.reference }}
           </span>
-          <span class="text-body-main text-n-slate-12 break-words">
+          <span class="text-body-main text-n-slate-12 break-words text-pretty">
             <strong>{{ t('AI_AGENT_SETTINGS.TESTS.CANDIDATE') }}:</strong>
             {{ item.candidate }}
           </span>

@@ -25,7 +25,7 @@ const { t } = useI18n();
     />
     <SectionBranch>
       <div class="flex flex-col gap-1">
-        <span class="text-label-small text-n-slate-11">
+        <span class="text-label-small text-n-slate-11 text-pretty">
           {{ t('AI_AGENT.DATA.PREVIEW.TESTING_AS') }}
         </span>
         <ContactPicker
@@ -33,32 +33,41 @@ const { t } = useI18n();
           @update:model-value="emit('update:contact', $event)"
         />
       </div>
-      <p v-if="error" role="alert" class="mb-0 text-body-main text-n-ruby-11">
+      <p
+        v-if="error"
+        role="alert"
+        class="mb-0 text-body-main text-n-ruby-11 text-pretty"
+      >
         {{ error }}
       </p>
-      <p v-else-if="isLoading" class="mb-0 text-body-main text-n-slate-10">
+      <p
+        v-else-if="isLoading"
+        class="mb-0 text-body-main text-n-slate-10 text-pretty"
+      >
         {{ t('AI_AGENT.DATA.PREVIEW.LOADING') }}
       </p>
       <template v-else-if="contact">
         <dl
           v-if="facts.length"
-          class="m-0 grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-body-main"
+          class="m-0 grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-body-main text-pretty"
         >
           <template v-for="fact in facts" :key="fact.label">
             <dt class="text-n-slate-11">{{ fact.label }}</dt>
             <dd class="m-0 text-n-slate-12 break-words">{{ fact.value }}</dd>
           </template>
         </dl>
-        <p v-else class="mb-0 text-body-main text-n-slate-10">
+        <p v-else class="mb-0 text-body-main text-n-slate-10 text-pretty">
           {{ t('AI_AGENT.DATA.PREVIEW.NO_FACTS') }}
         </p>
       </template>
       <div v-if="browserFields.length" class="flex flex-col gap-2">
-        <h3 class="m-0 text-label-small font-medium text-n-slate-11">
+        <h3
+          class="m-0 text-label-small font-medium text-n-slate-11 text-pretty"
+        >
           {{ t('AI_AGENT.DATA.PREVIEW.BROWSER_FIELDS') }}
         </h3>
         <dl
-          class="m-0 grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-body-main"
+          class="m-0 grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-body-main text-pretty"
         >
           <template v-for="label in browserFields" :key="label">
             <dt class="text-n-slate-11">{{ label }}</dt>

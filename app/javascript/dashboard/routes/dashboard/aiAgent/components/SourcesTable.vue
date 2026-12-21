@@ -1,11 +1,12 @@
 <script setup>
+import AppLogo from './AppLogo.vue';
 import { computed, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { vOnClickOutside } from '@vueuse/components';
 import Button from 'dashboard/components-next/button/Button.vue';
 import DropdownMenu from 'dashboard/components-next/dropdown-menu/DropdownMenu.vue';
 import Input from 'dashboard/components-next/input/Input.vue';
-import Select from 'dashboard/components-next/select/Select.vue';
+import MenuSelect from './MenuSelect.vue';
 import Switch from 'dashboard/components-next/switch/Switch.vue';
 import { isSignInMessage } from '../constants/imports';
 import SectionTitle from './SectionTitle.vue';
@@ -44,6 +45,14 @@ const READABLE_AGAIN = [
   'confluence',
 ];
 const PICKABLE = ['notion', 'confluence'];
+// Imports show their app's logo; the rest a small icon.
+const IMPORT_LOGOS = ['shopify', 'zendesk', 'intercom', 'notion', 'confluence'];
+const TYPE_ICONS = {
+  portal: 'i-lucide-library-big',
+  website: 'i-lucide-globe',
+  file: 'i-lucide-file-text',
+  snippet: 'i-lucide-text-quote',
+};
 
 const search = ref('');
 const typeFilter = ref('all');
@@ -170,7 +179,7 @@ const runAction = (row, { action }) => {
         icon="i-lucide-library"
         :title="t('AI_AGENT.CONTENT.SOURCES.TITLE')"
       />
-      <p class="mb-0 text-body-main text-n-slate-11">
+      <p class="mb-0 text-body-main text-n-slate-11 text-pretty">
         {{
           t('AI_AGENT.CONTENT.SOURCES.SUMMARY', {
             live: liveCount,
@@ -187,35 +196,46 @@ const runAction = (row, { action }) => {
         :aria-label="t('AI_AGENT.CONTENT.SOURCES.SEARCH')"
         :placeholder="t('AI_AGENT.CONTENT.SOURCES.SEARCH')"
       />
-      <Select
+      <MenuSelect
         v-model="typeFilter"
         :options="typeOptions"
         :aria-label="t('AI_AGENT.CONTENT.SOURCES.COLUMNS.TYPE')"
       />
     </div>
-    <p v-if="!visibleRows.length" class="mb-0 text-body-main text-n-slate-10">
+    <p
+      v-if="!visibleRows.length"
+      class="mb-0 text-body-main text-n-slate-10 text-pretty"
+    >
       {{ t('AI_AGENT.CONTENT.SOURCES.NO_MATCH') }}
     </p>
     <div
       v-else
       class="rounded-xl outline outline-1 outline-n-weak bg-n-solid-1 overflow-x-auto"
     >
-      <table class="w-full text-start text-body-main">
+      <table class="w-full text-start text-body-main text-pretty">
         <thead>
-          <tr class="text-label-small text-n-slate-11">
-            <th class="px-4 py-2 font-medium text-start">
+          <tr class="text-label-small text-n-slate-11 text-pretty">
+            <th
+              class="h-10 px-4 font-medium text-start bg-n-alpha-1 border-b border-n-weak"
+            >
               {{ t('AI_AGENT.CONTENT.SOURCES.COLUMNS.TITLE') }}
             </th>
-            <th class="px-4 py-2 font-medium text-start">
+            <th
+              class="h-10 px-4 font-medium text-start bg-n-alpha-1 border-b border-n-weak"
+            >
               {{ t('AI_AGENT.CONTENT.SOURCES.COLUMNS.TYPE') }}
             </th>
-            <th class="px-4 py-2 font-medium text-start">
+            <th
+              class="h-10 px-4 font-medium text-start bg-n-alpha-1 border-b border-n-weak"
+            >
               {{ t('AI_AGENT.CONTENT.SOURCES.COLUMNS.STATUS') }}
             </th>
-            <th class="px-4 py-2 font-medium text-start">
+            <th
+              class="h-10 px-4 font-medium text-start bg-n-alpha-1 border-b border-n-weak"
+            >
               {{ t('AI_AGENT.CONTENT.SOURCES.COLUMNS.USE') }}
             </th>
-            <th class="px-4 py-2" />
+            <th class="h-10 px-4 bg-n-alpha-1 border-b border-n-weak" />
           </tr>
         </thead>
         <tbody class="divide-y divide-n-weak">
@@ -223,8 +243,22 @@ const runAction = (row, { action }) => {
             <td class="px-4 py-3 text-n-slate-12 font-medium break-all">
               {{ row.title }}
             </td>
-            <td class="px-4 py-3 text-n-slate-11">
-              {{ typeLabel(row.type) }}
+            <td class="px-4 py-3 text-n-slate-11 whitespace-nowrap">
+              <span class="flex items-center gap-2">
+                <AppLogo
+                  v-if="IMPORT_LOGOS.includes(row.type)"
+                  :app="row.type"
+                  size="sm"
+                />
+                <span
+                  v-else
+                  class="grid place-content-center size-5 rounded-md bg-n-teal-3 text-n-teal-11"
+                  aria-hidden="true"
+                >
+                  <span class="size-3" :class="TYPE_ICONS[row.type]" />
+                </span>
+                {{ typeLabel(row.type) }}
+              </span>
             </td>
             <td
               class="px-4 py-3"

@@ -39,7 +39,7 @@ const shown = computed(() =>
         class="flex items-center gap-3 px-4 py-3"
       >
         <div class="flex flex-col flex-1 min-w-0 gap-0.5">
-          <span class="text-body-main font-medium text-n-slate-12">
+          <span class="text-body-main font-medium text-n-slate-12 text-pretty">
             {{ gap.question }}
           </span>
           <span class="text-body-main text-n-slate-11 line-clamp-2">

@@ -219,15 +219,17 @@ onMounted(async () => {
       />
       <p
         v-else-if="step === 'loading'"
-        class="mb-0 text-body-main text-n-slate-11"
+        class="mb-0 text-body-main text-n-slate-11 text-pretty"
       >
         {{ t('AI_AGENT.CONTENT.IMPORT.LOADING') }}
       </p>
       <template v-else-if="step === 'pick'">
-        <p class="mb-0 text-body-main text-n-slate-11">{{ pickHint }}</p>
+        <p class="mb-0 text-body-main text-n-slate-11 text-pretty">
+          {{ pickHint }}
+        </p>
         <p
           v-if="!choices.length && !error"
-          class="mb-0 text-body-main text-n-slate-10"
+          class="mb-0 text-body-main text-n-slate-10 text-pretty"
         >
           {{ t('AI_AGENT.CONTENT.IMPORT.NO_CHOICES') }}
         </p>
@@ -237,7 +239,10 @@ onMounted(async () => {
             :key="group.parent"
             class="flex flex-col gap-2"
           >
-            <span v-if="group.parent" class="text-label-small text-n-slate-11">
+            <span
+              v-if="group.parent"
+              class="text-label-small text-n-slate-11 text-pretty"
+            >
               {{ group.parent }}
             </span>
             <ul class="reset-base list-none flex flex-col gap-2">
@@ -247,7 +252,9 @@ onMounted(async () => {
                     :model-value="picked.includes(choice.id)"
                     @update:model-value="togglePick(choice.id, $event)"
                   />
-                  <span class="text-body-main text-n-slate-12 break-all">
+                  <span
+                    class="text-body-main text-n-slate-12 break-all text-pretty"
+                  >
                     {{ choice.title }}
                   </span>
                 </label>
@@ -256,7 +263,9 @@ onMounted(async () => {
           </div>
         </div>
       </template>
-      <p v-if="error" class="mb-0 text-body-main text-n-ruby-11">{{ error }}</p>
+      <p v-if="error" class="mb-0 text-body-main text-n-ruby-11 text-pretty">
+        {{ error }}
+      </p>
     </div>
   </Dialog>
 </template>

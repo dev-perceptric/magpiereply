@@ -3,7 +3,7 @@ import { computed, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useDebounceFn } from '@vueuse/core';
 import Input from 'dashboard/components-next/input/Input.vue';
-import Select from 'dashboard/components-next/select/Select.vue';
+import MenuSelect from './MenuSelect.vue';
 import Switch from 'dashboard/components-next/switch/Switch.vue';
 import { SESSION_OUTCOMES } from '../constants/turns';
 
@@ -97,28 +97,28 @@ const onSelect = (key, value) => change(key, value === ALL ? '' : value);
         @update:model-value="onSearch"
       />
     </div>
-    <Select
+    <MenuSelect
       :model-value="filters.channel || ALL"
       :options="channelOptions"
       :aria-label="t('AI_AGENT.SESSIONS.CHANNEL_FILTER')"
       data-test="filter-channel"
       @update:model-value="onSelect('channel', $event)"
     />
-    <Select
+    <MenuSelect
       :model-value="filters.label || ALL"
       :options="labelOptions"
       :aria-label="t('AI_AGENT.SESSIONS.LABEL_FILTER')"
       data-test="filter-label"
       @update:model-value="onSelect('label', $event)"
     />
-    <Select
+    <MenuSelect
       :model-value="filters.outcome || ALL"
       :options="outcomeOptions"
       :aria-label="t('AI_AGENT.SESSIONS.OUTCOME_FILTER')"
       data-test="filter-outcome"
       @update:model-value="onSelect('outcome', $event)"
     />
-    <Select
+    <MenuSelect
       :model-value="filters.days"
       :options="rangeOptions"
       :aria-label="t('AI_AGENT.SESSIONS.RANGE_FILTER')"
@@ -135,7 +135,9 @@ const onSelect = (key, value) => change(key, value === ALL ? '' : value);
         @update:model-value="onMinCost"
       />
     </div>
-    <label class="flex items-center gap-2 text-body-main text-n-slate-12">
+    <label
+      class="flex items-center gap-2 text-body-main text-n-slate-12 text-pretty"
+    >
       <Switch
         color="teal"
         :model-value="filters.handoff === 'true'"

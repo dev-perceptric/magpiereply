@@ -33,7 +33,11 @@ onMounted(async () => {
 <template>
   <div class="flex flex-col gap-8 max-w-3xl">
     <AgentPageHeader :title="t('AI_AGENT.PERFORMANCE.TITLE')" />
-    <p v-if="error" role="alert" class="text-body-main text-n-ruby-11">
+    <p
+      v-if="error"
+      role="alert"
+      class="text-body-main text-n-ruby-11 text-pretty"
+    >
       {{ error }}
     </p>
     <div v-else-if="!weeks" class="flex justify-center py-20">

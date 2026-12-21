@@ -5,7 +5,8 @@ import Switch from 'dashboard/components-next/switch/Switch.vue';
 import ActionMenu from './ActionMenu.vue';
 import ItemStats from './ItemStats.vue';
 import SectionTitle from './SectionTitle.vue';
-import SectionBranch from './SectionBranch.vue';
+import ItemTable from './ItemTable.vue';
+import Button from 'dashboard/components-next/button/Button.vue';
 import PolicyChips from './PolicyChips.vue';
 import { POLICY_CATEGORY_ICONS } from '../constants/policyCategories';
 
@@ -17,8 +18,10 @@ const props = defineProps({
   // that policy's row, or at the top of its category for a new one.
   editing: { type: Object, default: null },
   statFor: { type: Function, default: () => undefined },
+  // The New button is off at the policy limit or before the list loads.
+  canAdd: { type: Boolean, default: true },
 });
-const emit = defineEmits(['edit', 'delete', 'toggle']);
+const emit = defineEmits(['edit', 'delete', 'toggle', 'add']);
 const { t } = useI18n();
 
 const editingNew = computed(
@@ -30,8 +33,19 @@ const editingNew = computed(
 const editingId = computed(() => props.editing?.item?.id ?? null);
 
 const firstLine = text => text.split('\n')[0];
-// Usage numbers only show once a policy has been used, so new policies stay clean.
-const hasUsage = stat => Boolean(stat?.used);
+const categoryTitle = computed(() =>
+  t(`AI_AGENT.GUIDANCE.CATEGORIES.${props.category.toUpperCase()}.TITLE`)
+);
+
+const lead = computed(() => [
+  { key: 'name', label: t('AI_AGENT.GUIDANCE.COLUMNS.NAME') },
+]);
+const trail = computed(() => [
+  { key: 'on', label: t('AI_AGENT.GUIDANCE.COLUMNS.ON'), class: 'w-24' },
+  { key: 'menu', label: '', class: 'w-14' },
+]);
+// Name, three stats, On and the menu.
+const COLUMN_COUNT = 6;
 
 const menuItems = computed(() => [
   {
@@ -53,45 +67,53 @@ const onMenu = (item, action) => {
 </script>
 
 <template>
-  <section class="flex flex-col gap-2">
+  <section class="flex flex-col gap-3">
     <SectionTitle
       :icon="POLICY_CATEGORY_ICONS[category]"
-      :title="t(`AI_AGENT.GUIDANCE.CATEGORIES.${category.toUpperCase()}.TITLE`)"
+      :title="categoryTitle"
     >
-      <span class="text-body-main font-normal tabular-nums text-n-slate-10">
+      <span
+        v-if="items.length"
+        class="text-body-main font-normal tabular-nums text-n-slate-10 text-pretty"
+      >
         {{ items.length }}
       </span>
     </SectionTitle>
-    <SectionBranch>
-      <slot v-if="editingNew" name="editor" />
-      <ul class="reset-base list-none m-0 p-0 flex flex-col empty:hidden">
-        <template v-for="item in items" :key="item.id">
-          <li v-if="item.id === editingId" class="py-2">
+    <ItemTable
+      :lead="lead"
+      :trail="trail"
+      :is-empty="!items.length && !editingNew"
+      :empty-text="t('AI_AGENT.GUIDANCE.CATEGORY_EMPTY')"
+    >
+      <template v-for="item in items" :key="item.id">
+        <tr v-if="item.id === editingId">
+          <td :colspan="COLUMN_COUNT" class="p-3">
             <slot name="editor" />
-          </li>
-          <li
-            v-else
-            class="group flex items-center gap-3 -mx-3 px-3 py-3 rounded-lg transition-colors hover:bg-n-alpha-1"
-          >
+          </td>
+        </tr>
+        <tr
+          v-else
+          class="group transition-colors hover:bg-n-alpha-1"
+          :data-test="`policy-${item.id}`"
+        >
+          <td class="px-4 py-3">
             <button
               type="button"
-              class="reset-base flex flex-col flex-1 min-w-0 gap-0.5 text-start"
+              class="reset-base flex flex-col w-full min-w-0 gap-0.5 text-start"
               :class="{ 'opacity-50': !item.enabled }"
               @click="emit('edit', item)"
             >
-              <span class="text-body-main font-medium text-n-slate-12 truncate">
+              <span class="font-medium truncate text-n-slate-12">
                 {{ item.title }}
               </span>
-              <span class="text-label-small text-n-slate-10 truncate">
+              <span class="truncate text-n-slate-11">
                 {{ firstLine(item.text) }}
               </span>
               <PolicyChips :item="item" class="mt-1 empty:hidden" />
-              <ItemStats
-                v-if="hasUsage(statFor(item.id))"
-                :stat="statFor(item.id)"
-                layout="line"
-              />
             </button>
+          </td>
+          <ItemStats layout="cells" :stat="statFor(item.id)" />
+          <td class="px-4 py-3">
             <Switch
               color="teal"
               :model-value="item.enabled"
@@ -101,15 +123,34 @@ const onMenu = (item, action) => {
               "
               @update:model-value="emit('toggle', item.id, $event)"
             />
+          </td>
+          <td class="py-3 pe-2">
             <ActionMenu
               :items="menuItems"
               :aria-label="t('AI_AGENT.GUIDANCE.MORE', { title: item.title })"
               class="opacity-60 transition-opacity group-hover:opacity-100 focus-within:opacity-100"
               @select="onMenu(item, $event)"
             />
-          </li>
-        </template>
-      </ul>
-    </SectionBranch>
+          </td>
+        </tr>
+      </template>
+      <tr v-if="editingNew">
+        <td :colspan="COLUMN_COUNT" class="p-3">
+          <slot name="editor" />
+        </td>
+      </tr>
+    </ItemTable>
+    <Button
+      v-if="!editingNew"
+      icon="i-lucide-plus"
+      :label="t('AI_AGENT.GUIDANCE.NEW')"
+      :aria-label="t('AI_AGENT.GUIDANCE.NEW_IN', { category: categoryTitle })"
+      variant="faded"
+      color="slate"
+      size="sm"
+      class="w-fit"
+      :disabled="!canAdd"
+      @click="emit('add', category)"
+    />
   </section>
 </template>

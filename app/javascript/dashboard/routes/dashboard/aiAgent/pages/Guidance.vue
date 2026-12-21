@@ -8,7 +8,6 @@ import { MAX_GUIDANCE_TOTAL, MAX_GUIDELINES } from '../constants/limits';
 import GuidanceCategory from '../components/GuidanceCategory.vue';
 import GuidanceEditor from '../components/GuidanceEditor.vue';
 import AgentPageHeader from '../components/AgentPageHeader.vue';
-import ActionMenu from '../components/ActionMenu.vue';
 import { POLICY_CATEGORIES } from '../constants/policyCategories';
 
 const { t } = useI18n();
@@ -19,27 +18,8 @@ const { statFor } = useItemStats('guidance');
 
 const items = computed(() => guidance.draft.value?.items ?? []);
 const itemsIn = category => items.value.filter(i => i.category === category);
-// Only categories with policies show; New policy offers all of them.
 // What the editor is open on: { item, category }, item null for a new policy.
 const editing = ref(null);
-const shownCategories = computed(() =>
-  POLICY_CATEGORIES.filter(
-    category =>
-      itemsIn(category.key).length > 0 ||
-      (editing.value &&
-        !editing.value.item &&
-        editing.value.category === category.key)
-  )
-);
-const newMenuItems = computed(() =>
-  POLICY_CATEGORIES.map(category => ({
-    label: t(
-      `AI_AGENT.GUIDANCE.CATEGORIES.${category.key.toUpperCase()}.TITLE`
-    ),
-    action: category.key,
-    icon: category.icon,
-  }))
-);
 const usedCharacters = computed(() =>
   items.value.reduce((sum, i) => sum + i.text.length, 0)
 );
@@ -139,52 +119,20 @@ const confirmDelete = async () => {
 </script>
 
 <template>
-  <div class="flex flex-col gap-8 max-w-3xl">
-    <AgentPageHeader :title="t('AI_AGENT.EMPTY.GUIDANCE.TITLE')">
-      <template v-if="items.length" #actions>
-        <ActionMenu
-          :items="newMenuItems"
-          :label="t('AI_AGENT.GUIDANCE.NEW_POLICY')"
-          icon="i-lucide-plus"
-          variant="solid"
-          color="teal"
-          :disabled="items.length >= MAX_GUIDELINES || !guidance.draft.value"
-          @select="openEditor(null, $event)"
-        />
-      </template>
-    </AgentPageHeader>
+  <div class="flex flex-col gap-10 max-w-4xl">
+    <AgentPageHeader :title="t('AI_AGENT.EMPTY.GUIDANCE.TITLE')" />
 
     <template v-if="guidance.draft.value">
-      <div
-        v-if="!items.length && !editing"
-        class="flex flex-col items-center gap-2 py-16 text-center"
-      >
-        <span
-          class="i-lucide-compass size-8 mb-1 text-n-slate-8"
-          aria-hidden="true"
-        />
-        <p class="m-0 text-body-main font-medium text-n-slate-12">
-          {{ t('AI_AGENT.GUIDANCE.EMPTY') }}
-        </p>
-        <ActionMenu
-          :items="newMenuItems"
-          :label="t('AI_AGENT.GUIDANCE.NEW_POLICY')"
-          icon="i-lucide-plus"
-          variant="solid"
-          color="teal"
-          class="mt-3"
-          menu-class="start-1/2 -translate-x-1/2 end-auto text-start"
-          @select="openEditor(null, $event)"
-        />
-      </div>
       <GuidanceCategory
-        v-for="category in shownCategories"
+        v-for="category in POLICY_CATEGORIES"
         :key="category.key"
         :category="category.key"
         :items="itemsIn(category.key)"
         :is-saving="guidance.saving.value"
         :stat-for="statFor"
         :editing="editing"
+        :can-add="items.length < MAX_GUIDELINES"
+        @add="openEditor(null, $event)"
         @edit="openEditor($event)"
         @delete="askDelete"
         @toggle="toggle"
@@ -204,14 +152,17 @@ const confirmDelete = async () => {
           />
         </template>
       </GuidanceCategory>
-      <p v-if="nearLimit" class="mb-0 text-label-small text-n-ruby-11">
+      <p
+        v-if="nearLimit"
+        class="mb-0 text-label-small text-n-ruby-11 text-pretty"
+      >
         {{ usageLabel }}
       </p>
     </template>
     <p
       v-if="guidance.error.value && !editing && !pendingDelete"
       role="alert"
-      class="mb-0 text-body-main text-n-ruby-11"
+      class="mb-0 text-body-main text-n-ruby-11 text-pretty"
     >
       {{ guidance.error.value }}
     </p>
@@ -226,13 +177,15 @@ const confirmDelete = async () => {
       @close="pendingDelete = null"
     >
       <div v-if="dependents.length" class="flex flex-col gap-2">
-        <p class="mb-0 text-body-main text-n-slate-12">
+        <p class="mb-0 text-body-main text-n-slate-12 text-pretty">
           {{ t('AI_AGENT.GUIDANCE.DELETE_DEPENDENTS') }}
         </p>
-        <ul class="mb-0 text-body-main text-n-slate-11">
+        <ul class="mb-0 text-body-main text-n-slate-11 text-pretty">
           <li v-for="d in dependents" :key="d.id">{{ d.title }}</li>
         </ul>
-        <label class="flex items-center gap-2 text-body-main text-n-slate-12">
+        <label
+          class="flex items-center gap-2 text-body-main text-n-slate-12 text-pretty"
+        >
           <input v-model="turnDependentsOff" type="checkbox" class="m-0" />
           {{ t('AI_AGENT.GUIDANCE.TURN_OFF_DEPENDENTS') }}
         </label>
@@ -240,7 +193,7 @@ const confirmDelete = async () => {
       <p
         v-if="guidance.error.value"
         role="alert"
-        class="mb-0 text-body-main text-n-ruby-11"
+        class="mb-0 text-body-main text-n-ruby-11 text-pretty"
       >
         {{ guidance.error.value }}
       </p>
