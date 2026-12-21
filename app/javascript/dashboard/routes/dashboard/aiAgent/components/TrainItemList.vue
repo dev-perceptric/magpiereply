@@ -23,6 +23,9 @@ const props = defineProps({
   noMatchLabel: { type: String, default: '' },
   max: { type: Number, default: Infinity },
   isSaving: { type: Boolean, default: false },
+  // What the page is editing: { item } with item null for a new one, or null. The
+  // `editor` slot opens in place of that row, or at the top for a new item.
+  editing: { type: Object, default: null },
 });
 const emit = defineEmits(['add', 'edit', 'toggle', 'delete']);
 const { t } = useI18n();
@@ -43,6 +46,10 @@ const shown = computed(() => {
 const SEARCH_FROM = 8;
 const hasSearch = computed(() => props.items.length >= SEARCH_FROM);
 const atMax = computed(() => props.items.length >= props.max);
+const editingNew = computed(() =>
+  Boolean(props.editing && !props.editing.item)
+);
+const editingId = computed(() => props.editing?.item?.id ?? null);
 const countLabel = computed(() =>
   Number.isFinite(props.max) &&
   props.items.length >= props.max * COUNT_FROM_SHARE
@@ -74,7 +81,7 @@ const onMenu = (item, action) => {
 
 <template>
   <section class="flex flex-col gap-5">
-    <div class="flex items-center justify-end gap-3">
+    <div v-if="items.length" class="flex items-center justify-end gap-3">
       <div v-if="hasSearch" class="flex-1 min-w-0">
         <Input
           v-model="search"
@@ -95,13 +102,15 @@ const onMenu = (item, action) => {
         icon="i-lucide-plus"
         :label="addLabel"
         size="sm"
-        :disabled="atMax"
+        :disabled="atMax || editingNew"
         @click="emit('add')"
       />
     </div>
 
+    <slot v-if="editingNew" name="editor" />
+
     <div
-      v-if="!items.length"
+      v-if="!items.length && !editingNew"
       class="flex flex-col items-center gap-2 px-6 py-16 text-center"
     >
       <span
@@ -114,55 +123,69 @@ const onMenu = (item, action) => {
         {{ emptyTitle }}
       </h2>
       <p class="max-w-sm m-0 text-body-main text-n-slate-10">{{ emptyBody }}</p>
+      <Button
+        color="teal"
+        icon="i-lucide-plus"
+        :label="addLabel"
+        size="sm"
+        class="mt-3"
+        @click="emit('add')"
+      />
     </div>
     <p
-      v-else-if="!shown.length"
+      v-else-if="items.length && !shown.length"
       class="m-0 text-body-main text-n-slate-11"
       role="status"
     >
       {{ noMatchLabel || t('AI_AGENT.TRAIN_LIST.NO_MATCH') }}
     </p>
     <ul
-      v-else
+      v-else-if="items.length"
       class="reset-base list-none m-0 p-0 flex flex-col divide-y divide-n-weak"
     >
-      <li
-        v-for="item in shown"
-        :key="item.id"
-        class="group flex items-center gap-3 -mx-3 px-3 py-3.5 rounded-lg transition-colors hover:bg-n-alpha-1"
-      >
-        <button
-          type="button"
-          class="reset-base flex flex-col flex-1 min-w-0 gap-0.5 text-start"
-          :class="{ 'opacity-50': !item.enabled }"
-          @click="emit('edit', item)"
+      <template v-for="item in shown" :key="item.id">
+        <li v-if="item.id === editingId" class="py-3">
+          <slot name="editor" />
+        </li>
+        <li
+          v-else
+          class="group flex items-center gap-3 -mx-3 px-3 py-3.5 rounded-lg transition-colors hover:bg-n-alpha-1"
         >
-          <span class="text-body-main font-medium text-n-slate-12 truncate">
-            <slot name="title" :item="item" />
-          </span>
-          <span class="text-label-small text-n-slate-10 truncate empty:hidden">
-            <slot name="body" :item="item" />
-          </span>
-          <span class="mt-1 empty:hidden">
-            <slot name="chips" :item="item" />
-          </span>
-        </button>
-        <Switch
-          color="teal"
-          :model-value="item.enabled"
-          :disabled="isSaving"
-          :aria-label="
-            t('AI_AGENT.TRAIN_LIST.ON_LABEL', { title: nameOf(item) })
-          "
-          @update:model-value="emit('toggle', item.id, $event)"
-        />
-        <ActionMenu
-          :items="menuItems"
-          :aria-label="t('AI_AGENT.TRAIN_LIST.MORE', { title: nameOf(item) })"
-          class="opacity-60 transition-opacity group-hover:opacity-100 focus-within:opacity-100"
-          @select="onMenu(item, $event)"
-        />
-      </li>
+          <button
+            type="button"
+            class="reset-base flex flex-col flex-1 min-w-0 gap-0.5 text-start"
+            :class="{ 'opacity-50': !item.enabled }"
+            @click="emit('edit', item)"
+          >
+            <span class="text-body-main font-medium text-n-slate-12 truncate">
+              <slot name="title" :item="item" />
+            </span>
+            <span
+              class="text-label-small text-n-slate-10 truncate empty:hidden"
+            >
+              <slot name="body" :item="item" />
+            </span>
+            <span class="mt-1 empty:hidden">
+              <slot name="chips" :item="item" />
+            </span>
+          </button>
+          <Switch
+            color="teal"
+            :model-value="item.enabled"
+            :disabled="isSaving"
+            :aria-label="
+              t('AI_AGENT.TRAIN_LIST.ON_LABEL', { title: nameOf(item) })
+            "
+            @update:model-value="emit('toggle', item.id, $event)"
+          />
+          <ActionMenu
+            :items="menuItems"
+            :aria-label="t('AI_AGENT.TRAIN_LIST.MORE', { title: nameOf(item) })"
+            class="opacity-60 transition-opacity group-hover:opacity-100 focus-within:opacity-100"
+            @select="onMenu(item, $event)"
+          />
+        </li>
+      </template>
     </ul>
   </section>
 </template>

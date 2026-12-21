@@ -2,7 +2,8 @@
 import { computed, onMounted, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import Button from 'dashboard/components-next/button/Button.vue';
-import SidePanel from 'dashboard/components-next/side-panel/SidePanel.vue';
+import InlineEditor from './InlineEditor.vue';
+import FieldLabel from './FieldLabel.vue';
 import Input from 'dashboard/components-next/input/Input.vue';
 import TextArea from 'dashboard/components-next/textarea/TextArea.vue';
 import Select from 'dashboard/components-next/select/Select.vue';
@@ -139,8 +140,8 @@ const invalid = computed(
 );
 
 const switches = [
-  { key: 'RAISE_EFFORT', model: raiseEffort },
-  { key: 'REVIEW_TOOLS', model: reviewTools },
+  { key: 'RAISE_EFFORT', model: raiseEffort, icon: 'i-lucide-brain' },
+  { key: 'REVIEW_TOOLS', model: reviewTools, icon: 'i-lucide-shield-check' },
 ];
 
 const addLink = () =>
@@ -171,8 +172,9 @@ onMounted(() => panelRef.value?.open());
 </script>
 
 <template>
-  <SidePanel
+  <InlineEditor
     ref="panelRef"
+    icon="i-lucide-compass"
     :title="
       item
         ? t('AI_AGENT.GUIDANCE.EDITOR.EDIT_TITLE')
@@ -214,27 +216,47 @@ onMounted(() => panelRef.value?.open());
           }}
         </button>
       </div>
-      <Input
-        v-model="title"
-        :aria-label="t('AI_AGENT.GUIDANCE.EDITOR.TITLE')"
-        :label="t('AI_AGENT.GUIDANCE.EDITOR.TITLE')"
-        :maxlength="MAX_GUIDELINE_TITLE"
-      />
-      <TextArea
-        id="policy-when"
-        v-model="when"
-        auto-height
-        :label="t('AI_AGENT.GUIDANCE.EDITOR.WHEN')"
-        :max-length="MAX_WHEN"
-        :message="t('AI_AGENT.GUIDANCE.EDITOR.WHEN_HINT')"
-        :message-type="when.length > MAX_WHEN ? 'error' : 'info'"
-      />
+      <div>
+        <FieldLabel
+          for="policy-title"
+          icon="i-lucide-type"
+          :label="t('AI_AGENT.GUIDANCE.EDITOR.TITLE')"
+          :hint="t('AI_AGENT.GUIDANCE.EDITOR.TITLE_HINT')"
+        />
+        <Input
+          id="policy-title"
+          v-model="title"
+          :aria-label="t('AI_AGENT.GUIDANCE.EDITOR.TITLE')"
+          :maxlength="MAX_GUIDELINE_TITLE"
+        />
+      </div>
+      <div>
+        <FieldLabel
+          for="policy-when"
+          icon="i-lucide-clock"
+          :label="t('AI_AGENT.GUIDANCE.EDITOR.WHEN')"
+          :hint="t('AI_AGENT.GUIDANCE.EDITOR.WHEN_HINT')"
+        />
+        <TextArea
+          id="policy-when"
+          v-model="when"
+          auto-height
+          :placeholder="t('AI_AGENT.GUIDANCE.EDITOR.WHEN_HINT')"
+          :max-length="MAX_WHEN"
+          :message-type="when.length > MAX_WHEN ? 'error' : 'info'"
+        />
+      </div>
       <div class="flex flex-col gap-1">
+        <FieldLabel
+          for="policy-do"
+          icon="i-lucide-circle-check"
+          :label="t('AI_AGENT.GUIDANCE.EDITOR.TEXT')"
+          :hint="t('AI_AGENT.GUIDANCE.EDITOR.TEXT_HINT')"
+        />
         <TextArea
           id="policy-do"
           v-model="text"
           auto-height
-          :label="t('AI_AGENT.GUIDANCE.EDITOR.TEXT')"
           :max-length="MAX_GUIDELINE_TEXT"
           :message-type="text.length > MAX_GUIDELINE_TEXT ? 'error' : 'info'"
         />
@@ -250,52 +272,66 @@ onMounted(() => panelRef.value?.open());
         </span>
       </div>
       <div class="flex gap-4">
-        <label class="flex flex-col gap-1 text-label text-n-slate-12">
-          {{ t('AI_AGENT.GUIDANCE.EDITOR.WEIGHT') }}
+        <div>
+          <FieldLabel
+            icon="i-lucide-gauge"
+            :label="t('AI_AGENT.GUIDANCE.EDITOR.WEIGHT')"
+            :hint="t('AI_AGENT.GUIDANCE.EDITOR.WEIGHT_HINT')"
+          />
           <Select
             v-model="weight"
             :options="weightOptions"
             :aria-label="t('AI_AGENT.GUIDANCE.EDITOR.WEIGHT')"
           />
-        </label>
-        <label class="flex flex-col gap-1 text-label text-n-slate-12">
-          {{ t('AI_AGENT.GUIDANCE.EDITOR.PRIORITY') }}
+        </div>
+        <div>
+          <FieldLabel
+            icon="i-lucide-arrow-up-narrow-wide"
+            :label="t('AI_AGENT.GUIDANCE.EDITOR.PRIORITY')"
+            :hint="t('AI_AGENT.GUIDANCE.EDITOR.PRIORITY_HINT')"
+          />
           <Select
             v-model="priority"
             :options="priorityOptions"
             :aria-label="t('AI_AGENT.GUIDANCE.EDITOR.PRIORITY')"
           />
-        </label>
+        </div>
       </div>
-      <p class="mb-0 -mt-2 text-body-main text-n-slate-11">
-        {{ t('AI_AGENT.GUIDANCE.EDITOR.PRIORITY_HINT') }}
-      </p>
-      <div v-for="sw in switches" :key="sw.key" class="flex items-start gap-2">
+      <div v-for="sw in switches" :key="sw.key" class="flex items-center gap-2">
         <Switch
           v-model="sw.model.value"
           color="teal"
-          class="mt-1"
           :aria-label="t(`AI_AGENT.GUIDANCE.EDITOR.${sw.key}`)"
         />
-        <div class="flex flex-col gap-0.5">
-          <span class="text-label text-n-slate-12">
-            {{ t(`AI_AGENT.GUIDANCE.EDITOR.${sw.key}`) }}
-          </span>
-          <span class="text-body-main text-n-slate-11">
-            {{ t(`AI_AGENT.GUIDANCE.EDITOR.${sw.key}_HINT`) }}
-          </span>
-        </div>
+        <FieldLabel
+          class="!mb-0"
+          :icon="sw.icon"
+          :label="t(`AI_AGENT.GUIDANCE.EDITOR.${sw.key}`)"
+          :hint="t(`AI_AGENT.GUIDANCE.EDITOR.${sw.key}_HINT`)"
+        />
       </div>
-      <Input
-        v-model="labelsText"
-        :aria-label="t('AI_AGENT.GUIDANCE.EDITOR.LABELS')"
-        :label="t('AI_AGENT.GUIDANCE.EDITOR.LABELS')"
-        :message="labelsMessage"
-        :message-type="labelsInvalid ? 'error' : 'info'"
-      />
+      <div>
+        <FieldLabel
+          for="policy-labels"
+          icon="i-lucide-tag"
+          :label="t('AI_AGENT.GUIDANCE.EDITOR.LABELS')"
+          :hint="t('AI_AGENT.GUIDANCE.EDITOR.LABELS_HINT')"
+        />
+        <Input
+          id="policy-labels"
+          v-model="labelsText"
+          :aria-label="t('AI_AGENT.GUIDANCE.EDITOR.LABELS')"
+          :message="labelsInvalid ? labelsMessage : ''"
+          :message-type="labelsInvalid ? 'error' : 'info'"
+        />
+      </div>
       <fieldset class="flex flex-col gap-2 p-0 m-0 border-0">
-        <legend class="mb-1 text-label text-n-slate-12">
-          {{ t('AI_AGENT.GUIDANCE.EDITOR.OBSERVATIONS') }}
+        <legend class="p-0">
+          <FieldLabel
+            icon="i-lucide-eye"
+            :label="t('AI_AGENT.GUIDANCE.EDITOR.OBSERVATIONS')"
+            :hint="t('AI_AGENT.GUIDANCE.EDITOR.OBSERVATIONS_HINT')"
+          />
         </legend>
         <p
           v-if="observations && !observations.length"
@@ -322,8 +358,12 @@ onMounted(() => panelRef.value?.open());
         </label>
       </fieldset>
       <fieldset class="flex flex-col gap-2 p-0 m-0 border-0">
-        <legend class="mb-1 text-label text-n-slate-12">
-          {{ t('AI_AGENT.GUIDANCE.EDITOR.SAVED_REPLIES') }}
+        <legend class="p-0">
+          <FieldLabel
+            icon="i-lucide-quote"
+            :label="t('AI_AGENT.GUIDANCE.EDITOR.SAVED_REPLIES')"
+            :hint="t('AI_AGENT.GUIDANCE.EDITOR.SAVED_REPLIES_HINT')"
+          />
         </legend>
         <p
           v-if="savedReplies && !savedReplies.length"
@@ -350,9 +390,11 @@ onMounted(() => panelRef.value?.open());
         </label>
       </fieldset>
       <div class="flex flex-col gap-2">
-        <span class="text-label text-n-slate-12">
-          {{ t('AI_AGENT.GUIDANCE.EDITOR.LINKS') }}
-        </span>
+        <FieldLabel
+          icon="i-lucide-link-2"
+          :label="t('AI_AGENT.GUIDANCE.EDITOR.LINKS')"
+          :hint="t('AI_AGENT.GUIDANCE.EDITOR.LINKS_HINT')"
+        />
         <div
           v-for="(link, index) in links"
           :key="index"
@@ -382,6 +424,7 @@ onMounted(() => panelRef.value?.open());
           <Button
             color="teal"
             type="button"
+            icon="i-lucide-plus"
             :label="t('AI_AGENT.GUIDANCE.EDITOR.ADD_LINK')"
             size="sm"
             variant="faded"
@@ -390,10 +433,19 @@ onMounted(() => panelRef.value?.open());
           />
         </div>
       </div>
-      <label class="flex items-center gap-2 text-body-main text-n-slate-12">
-        <Switch v-model="enabled" color="teal" />
-        {{ t('AI_AGENT.GUIDANCE.EDITOR.ON') }}
-      </label>
+      <div class="flex items-center gap-2">
+        <Switch
+          v-model="enabled"
+          color="teal"
+          :aria-label="t('AI_AGENT.GUIDANCE.EDITOR.ON')"
+        />
+        <FieldLabel
+          class="!mb-0"
+          icon="i-lucide-power"
+          :label="t('AI_AGENT.GUIDANCE.EDITOR.ON')"
+          :hint="t('AI_AGENT.GUIDANCE.EDITOR.ON_HINT')"
+        />
+      </div>
       <p v-if="error" role="alert" class="mb-0 text-body-main text-n-ruby-11">
         {{ error }}
       </p>
@@ -417,5 +469,5 @@ onMounted(() => panelRef.value?.open());
         />
       </div>
     </template>
-  </SidePanel>
+  </InlineEditor>
 </template>

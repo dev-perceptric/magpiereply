@@ -2,7 +2,8 @@
 import { computed, onMounted, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import Button from 'dashboard/components-next/button/Button.vue';
-import SidePanel from 'dashboard/components-next/side-panel/SidePanel.vue';
+import InlineEditor from './InlineEditor.vue';
+import FieldLabel from './FieldLabel.vue';
 import Input from 'dashboard/components-next/input/Input.vue';
 import TextArea from 'dashboard/components-next/textarea/TextArea.vue';
 import Switch from 'dashboard/components-next/switch/Switch.vue';
@@ -45,12 +46,6 @@ const removeSynonym = word => {
   overLimit.value = false;
 };
 
-const synonymMessage = computed(() =>
-  overLimit.value
-    ? t('AI_AGENT.GLOSSARY.EDITOR.SYNONYMS_MAX')
-    : t('AI_AGENT.GLOSSARY.EDITOR.SYNONYMS_HINT')
-);
-
 const invalid = computed(
   () =>
     !term.value.trim() ||
@@ -75,8 +70,9 @@ onMounted(() => panelRef.value?.open());
 </script>
 
 <template>
-  <SidePanel
+  <InlineEditor
     ref="panelRef"
+    icon="i-lucide-book-a"
     :title="
       item
         ? t('AI_AGENT.GLOSSARY.EDITOR.EDIT_TITLE')
@@ -89,35 +85,55 @@ onMounted(() => panelRef.value?.open());
       class="flex flex-col gap-4"
       @submit.prevent="submit"
     >
-      <Input
-        id="glossary-term"
-        v-model="term"
-        :aria-label="t('AI_AGENT.GLOSSARY.EDITOR.TERM')"
-        :label="t('AI_AGENT.GLOSSARY.EDITOR.TERM')"
-        :maxlength="MAX_TERM"
-      />
-      <TextArea
-        id="glossary-meaning"
-        v-model="meaning"
-        auto-height
-        :label="t('AI_AGENT.GLOSSARY.EDITOR.MEANING')"
-        :max-length="MAX_MEANING"
-        :message="
-          t('AI_AGENT.GLOSSARY.EDITOR.MEANING_COUNT', {
-            count: meaning.length,
-            max: MAX_MEANING,
-          })
-        "
-        :message-type="meaning.length > MAX_MEANING ? 'error' : 'info'"
-      />
+      <div>
+        <FieldLabel
+          for="glossary-term"
+          icon="i-lucide-type"
+          :label="t('AI_AGENT.GLOSSARY.EDITOR.TERM')"
+          :hint="t('AI_AGENT.GLOSSARY.EDITOR.TERM_HINT')"
+        />
+        <Input
+          id="glossary-term"
+          v-model="term"
+          :aria-label="t('AI_AGENT.GLOSSARY.EDITOR.TERM')"
+          :maxlength="MAX_TERM"
+        />
+      </div>
+      <div>
+        <FieldLabel
+          for="glossary-meaning"
+          icon="i-lucide-book-open"
+          :label="t('AI_AGENT.GLOSSARY.EDITOR.MEANING')"
+          :hint="t('AI_AGENT.GLOSSARY.EDITOR.MEANING_HINT')"
+        />
+        <TextArea
+          id="glossary-meaning"
+          v-model="meaning"
+          auto-height
+          :max-length="MAX_MEANING"
+          :message="
+            t('AI_AGENT.GLOSSARY.EDITOR.MEANING_COUNT', {
+              count: meaning.length,
+              max: MAX_MEANING,
+            })
+          "
+          :message-type="meaning.length > MAX_MEANING ? 'error' : 'info'"
+        />
+      </div>
       <div class="flex flex-col gap-2">
+        <FieldLabel
+          for="glossary-synonym"
+          class="!-mb-1"
+          icon="i-lucide-replace"
+          :label="t('AI_AGENT.GLOSSARY.EDITOR.SYNONYMS')"
+          :hint="t('AI_AGENT.GLOSSARY.EDITOR.SYNONYMS_HINT')"
+        />
         <Input
           id="glossary-synonym"
           v-model="draftSynonym"
           :aria-label="t('AI_AGENT.GLOSSARY.EDITOR.SYNONYMS')"
-          :label="t('AI_AGENT.GLOSSARY.EDITOR.SYNONYMS')"
           :maxlength="MAX_TERM"
-          :message="synonymMessage"
+          :message="overLimit ? t('AI_AGENT.GLOSSARY.EDITOR.SYNONYMS_MAX') : ''"
           :message-type="overLimit ? 'error' : 'info'"
           @keydown.enter.prevent="addSynonym"
         />
@@ -142,10 +158,19 @@ onMounted(() => panelRef.value?.open());
           </li>
         </ul>
       </div>
-      <label class="flex items-center gap-2 text-body-main text-n-slate-12">
-        <Switch v-model="enabled" color="teal" />
-        {{ t('AI_AGENT.GLOSSARY.EDITOR.ON') }}
-      </label>
+      <div class="flex items-center gap-2">
+        <Switch
+          v-model="enabled"
+          color="teal"
+          :aria-label="t('AI_AGENT.GLOSSARY.EDITOR.ON')"
+        />
+        <FieldLabel
+          class="!mb-0"
+          icon="i-lucide-power"
+          :label="t('AI_AGENT.GLOSSARY.EDITOR.ON')"
+          :hint="t('AI_AGENT.GLOSSARY.EDITOR.ON_HINT')"
+        />
+      </div>
       <p v-if="error" role="alert" class="mb-0 text-body-main text-n-ruby-11">
         {{ error }}
       </p>
@@ -169,5 +194,5 @@ onMounted(() => panelRef.value?.open());
         />
       </div>
     </template>
-  </SidePanel>
+  </InlineEditor>
 </template>

@@ -120,6 +120,11 @@ const saveGuidance = next => saveSection({ guidance: next });
 
 // The editor: `editing` is { initial } while it is open; initial is null for a new rule.
 const editing = ref(null);
+// A rule being edited opens in place of its row; a new one opens above the list.
+const editingRuleId = computed(() => editing.value?.initial?.id ?? null);
+const editingNewRule = computed(
+  () => Boolean(editing.value) && !editing.value.initial
+);
 const openEditor = initial => {
   escalation.discardError();
   editing.value = { initial };
@@ -247,55 +252,77 @@ const onRuleMenu = (rule, index, action) => {
             color="slate"
             :label="t('AI_AGENT.ESCALATION.NEW_RULE')"
             size="sm"
-            :disabled="rules.length >= MAX_RULES || !escalation.draft.value"
+            :disabled="
+              rules.length >= MAX_RULES ||
+              !escalation.draft.value ||
+              editingNewRule
+            "
             @click="openEditor(null)"
           />
         </div>
       </header>
       <SectionBranch>
         <template v-if="escalation.draft.value">
+          <RuleEditor
+            v-if="editingNewRule"
+            :initial="editing.initial"
+            :fields="fields"
+            :teams="teams"
+            :error="escalation.error.value"
+            :is-saving="escalation.saving.value"
+            @save="saveRule"
+            @close="editing = null"
+          />
           <ul
             v-if="rules.length"
             class="reset-base list-none m-0 p-0 flex flex-col divide-y divide-n-weak"
           >
-            <li
-              v-for="(rule, index) in rules"
-              :key="rule.id"
-              data-test="rule"
-              class="flex items-center gap-3 py-3"
-            >
-              <div class="flex flex-col flex-1 min-w-0">
-                <span
-                  class="text-body-main font-medium text-n-slate-12 truncate"
-                >
-                  {{ rule.name }}
-                </span>
-                <span class="text-label-small text-n-slate-11">
-                  {{ sentence(rule) }}
-                </span>
-                <ItemStats
-                  v-if="statFor(rule.id)?.used"
-                  :stat="statFor(rule.id)"
-                  layout="line"
+            <template v-for="(rule, index) in rules" :key="rule.id">
+              <li v-if="rule.id === editingRuleId" class="py-3">
+                <RuleEditor
+                  :initial="editing.initial"
+                  :fields="fields"
+                  :teams="teams"
+                  :error="escalation.error.value"
+                  :is-saving="escalation.saving.value"
+                  @save="saveRule"
+                  @close="editing = null"
                 />
-              </div>
-              <Switch
-                color="teal"
-                :model-value="rule.enabled"
-                :disabled="escalation.saving.value"
-                :aria-label="
-                  t('AI_AGENT.ESCALATION.RULE_ON_LABEL', { name: rule.name })
-                "
-                @update:model-value="toggleRule(rule.id, $event)"
-              />
-              <ActionMenu
-                :items="ruleMenu(index)"
-                :aria-label="
-                  t('AI_AGENT.ESCALATION.MORE', { title: rule.name })
-                "
-                @select="onRuleMenu(rule, index, $event)"
-              />
-            </li>
+              </li>
+              <li v-else data-test="rule" class="flex items-center gap-3 py-3">
+                <div class="flex flex-col flex-1 min-w-0">
+                  <span
+                    class="text-body-main font-medium text-n-slate-12 truncate"
+                  >
+                    {{ rule.name }}
+                  </span>
+                  <span class="text-label-small text-n-slate-11">
+                    {{ sentence(rule) }}
+                  </span>
+                  <ItemStats
+                    v-if="statFor(rule.id)?.used"
+                    :stat="statFor(rule.id)"
+                    layout="line"
+                  />
+                </div>
+                <Switch
+                  color="teal"
+                  :model-value="rule.enabled"
+                  :disabled="escalation.saving.value"
+                  :aria-label="
+                    t('AI_AGENT.ESCALATION.RULE_ON_LABEL', { name: rule.name })
+                  "
+                  @update:model-value="toggleRule(rule.id, $event)"
+                />
+                <ActionMenu
+                  :items="ruleMenu(index)"
+                  :aria-label="
+                    t('AI_AGENT.ESCALATION.MORE', { title: rule.name })
+                  "
+                  @select="onRuleMenu(rule, index, $event)"
+                />
+              </li>
+            </template>
           </ul>
         </template>
       </SectionBranch>
@@ -438,16 +465,6 @@ const onRuleMenu = (rule, index, action) => {
       {{ escalation.error.value }}
     </p>
 
-    <RuleEditor
-      v-if="editing"
-      :initial="editing.initial"
-      :fields="fields"
-      :teams="teams"
-      :error="escalation.error.value"
-      :is-saving="escalation.saving.value"
-      @save="saveRule"
-      @close="editing = null"
-    />
     <Dialog
       ref="deleteDialog"
       type="alert"

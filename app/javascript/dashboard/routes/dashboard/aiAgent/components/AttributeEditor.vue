@@ -1,7 +1,8 @@
 <script setup>
 import { computed, onMounted, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
-import Dialog from 'dashboard/components-next/dialog/Dialog.vue';
+import InlineEditor from './InlineEditor.vue';
+import FieldLabel from './FieldLabel.vue';
 import Button from 'dashboard/components-next/button/Button.vue';
 import Input from 'dashboard/components-next/input/Input.vue';
 import Select from 'dashboard/components-next/select/Select.vue';
@@ -115,52 +116,82 @@ onMounted(() => dialogRef.value?.open());
 </script>
 
 <template>
-  <Dialog
+  <InlineEditor
     ref="dialogRef"
-    width="2xl"
-    overflow-y-auto
+    icon="i-lucide-tags"
     :title="
       savedKey
         ? t('AI_AGENT.ATTRIBUTES.EDITOR.EDIT_TITLE')
         : t('AI_AGENT.ATTRIBUTES.EDITOR.NEW_TITLE')
     "
-    @confirm="submit"
     @close="emit('close')"
   >
-    <div class="flex flex-col gap-4">
+    <form class="flex flex-col gap-4" @submit.prevent="submit">
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        <Input
-          v-model="name"
-          :aria-label="t('AI_AGENT.ATTRIBUTES.EDITOR.NAME')"
-          :label="t('AI_AGENT.ATTRIBUTES.EDITOR.NAME')"
-          :maxlength="MAX_ATTRIBUTE_NAME"
-        />
-        <Input
-          :model-value="key"
-          readonly
-          :aria-label="t('AI_AGENT.ATTRIBUTES.EDITOR.KEY')"
-          :label="t('AI_AGENT.ATTRIBUTES.EDITOR.KEY')"
-        />
+        <div>
+          <FieldLabel
+            for="attribute-name"
+            icon="i-lucide-type"
+            :label="t('AI_AGENT.ATTRIBUTES.EDITOR.NAME')"
+            :hint="t('AI_AGENT.ATTRIBUTES.EDITOR.NAME_HINT')"
+          />
+          <Input
+            id="attribute-name"
+            v-model="name"
+            :aria-label="t('AI_AGENT.ATTRIBUTES.EDITOR.NAME')"
+            :maxlength="MAX_ATTRIBUTE_NAME"
+          />
+        </div>
+        <div>
+          <FieldLabel
+            for="attribute-key"
+            icon="i-lucide-key-round"
+            :label="t('AI_AGENT.ATTRIBUTES.EDITOR.KEY')"
+            :hint="t('AI_AGENT.ATTRIBUTES.EDITOR.KEY_HINT')"
+          />
+          <Input
+            id="attribute-key"
+            :model-value="key"
+            readonly
+            :aria-label="t('AI_AGENT.ATTRIBUTES.EDITOR.KEY')"
+          />
+        </div>
       </div>
-      <label class="flex flex-col gap-1 text-heading-3 text-n-slate-12">
-        {{ t('AI_AGENT.ATTRIBUTES.EDITOR.PURPOSE') }}
+      <div>
+        <FieldLabel
+          icon="i-lucide-folder"
+          :label="t('AI_AGENT.ATTRIBUTES.EDITOR.PURPOSE')"
+          :hint="t('AI_AGENT.ATTRIBUTES.EDITOR.PURPOSE_HINT')"
+        />
         <Select
           v-model="purpose"
           :options="purposeOptions"
           :aria-label="t('AI_AGENT.ATTRIBUTES.EDITOR.PURPOSE')"
         />
-      </label>
-      <TextArea
-        v-model="description"
-        auto-height
-        show-character-count
-        :label="t('AI_AGENT.ATTRIBUTES.EDITOR.DESCRIPTION')"
-        :max-length="MAX_ATTRIBUTE_DESCRIPTION"
-      />
+      </div>
+      <div>
+        <FieldLabel
+          for="attribute-description"
+          icon="i-lucide-align-left"
+          :label="t('AI_AGENT.ATTRIBUTES.EDITOR.DESCRIPTION')"
+          :hint="t('AI_AGENT.ATTRIBUTES.EDITOR.DESCRIPTION_HINT')"
+        />
+        <TextArea
+          id="attribute-description"
+          v-model="description"
+          auto-height
+          show-character-count
+          :max-length="MAX_ATTRIBUTE_DESCRIPTION"
+        />
+      </div>
 
       <fieldset class="flex flex-col gap-2 m-0 p-0 border-0">
-        <legend class="mb-1 p-0 text-heading-3 text-n-slate-12">
-          {{ t('AI_AGENT.ATTRIBUTES.EDITOR.VALUES') }}
+        <legend class="p-0">
+          <FieldLabel
+            icon="i-lucide-list"
+            :label="t('AI_AGENT.ATTRIBUTES.EDITOR.VALUES')"
+            :hint="t('AI_AGENT.ATTRIBUTES.EDITOR.VALUES_HINT')"
+          />
         </legend>
         <div
           v-for="(value, index) in values"
@@ -201,6 +232,7 @@ onMounted(() => dialogRef.value?.open());
           <Button
             color="teal"
             type="button"
+            icon="i-lucide-plus"
             :label="t('AI_AGENT.ATTRIBUTES.EDITOR.ADD_VALUE')"
             size="sm"
             variant="faded"
@@ -210,22 +242,28 @@ onMounted(() => dialogRef.value?.open());
         </div>
       </fieldset>
 
-      <label class="flex items-center gap-2 text-body-main text-n-slate-12">
-        <Switch v-model="enabled" color="teal" />
-        {{ t('AI_AGENT.ATTRIBUTES.EDITOR.ON') }}
-      </label>
+      <div class="flex items-center gap-2">
+        <Switch
+          v-model="enabled"
+          color="teal"
+          :aria-label="t('AI_AGENT.ATTRIBUTES.EDITOR.ON')"
+        />
+        <FieldLabel
+          class="!mb-0"
+          icon="i-lucide-power"
+          :label="t('AI_AGENT.ATTRIBUTES.EDITOR.ON')"
+          :hint="t('AI_AGENT.ATTRIBUTES.EDITOR.ON_HINT')"
+        />
+      </div>
       <p v-if="error" role="alert" class="mb-0 text-body-main text-n-ruby-11">
         {{ error }}
       </p>
-    </div>
-    <template #footer>
       <div class="flex flex-col gap-2 w-full">
-        <div class="flex items-center justify-between w-full gap-3">
+        <div class="flex items-center justify-end w-full gap-2">
           <Button
             type="button"
             variant="faded"
             color="slate"
-            class="w-full"
             :label="t('DIALOG.BUTTONS.CANCEL')"
             @click="dialogRef?.close()"
           />
@@ -233,7 +271,6 @@ onMounted(() => dialogRef.value?.open());
             color="teal"
             data-test="save"
             type="submit"
-            class="w-full"
             :label="t('AI_AGENT.ATTRIBUTES.EDITOR.SAVE')"
             :is-loading="isSaving"
             :disabled="!!reason || isSaving"
@@ -246,6 +283,6 @@ onMounted(() => dialogRef.value?.open());
           {{ reasonText }}
         </p>
       </div>
-    </template>
-  </Dialog>
+    </form>
+  </InlineEditor>
 </template>

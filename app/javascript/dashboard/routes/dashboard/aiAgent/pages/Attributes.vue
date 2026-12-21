@@ -72,6 +72,13 @@ const saveItems = next => attributes.save({ items: next });
 
 // The editor: `editing` is { initial } while it is open; initial is null for a blank form.
 const editing = ref(null);
+// The key of the attribute being edited in place, or null for a new one (blank or
+// from a template), which opens at the top of the list.
+const editingKey = computed(() => {
+  const key = editing.value?.initial?.key;
+  return key && usedKeys.value.includes(key) ? key : null;
+});
+const editingNew = computed(() => Boolean(editing.value) && !editingKey.value);
 const openEditor = initial => {
   attributes.discardError();
   editing.value = { initial };
@@ -128,7 +135,7 @@ const confirmDelete = async () => {
     </AgentPageHeader>
 
     <section
-      v-if="attributes.draft.value && items.length"
+      v-if="attributes.draft.value && (items.length || editingNew)"
       class="flex flex-col gap-3"
     >
       <SectionTitle
@@ -136,57 +143,78 @@ const confirmDelete = async () => {
         :title="t('AI_AGENT.ATTRIBUTES.YOURS')"
       />
       <SectionBranch>
+        <AttributeEditor
+          v-if="editingNew"
+          :initial="editing.initial"
+          :taken-keys="takenKeys"
+          :error="attributes.error.value"
+          :is-saving="attributes.saving.value"
+          @save="saveAttribute"
+          @close="editing = null"
+        />
         <ul
-          class="reset-base list-none m-0 p-0 flex flex-col divide-y divide-n-weak"
+          class="reset-base list-none m-0 p-0 flex flex-col divide-y divide-n-weak empty:hidden"
         >
-          <li
-            v-for="item in items"
-            :key="item.key"
-            class="flex flex-col gap-3 py-4"
-          >
-            <div class="flex items-center gap-3">
-              <span class="text-body-main font-medium text-n-slate-12 truncate">
-                {{ item.name }}
-              </span>
-              <span
-                class="px-2 py-0.5 rounded-md bg-n-alpha-2 text-label-small text-n-slate-11"
-              >
-                {{ purposeLabel(item.purpose) }}
-              </span>
-              <span class="flex-1" />
-              <Switch
-                color="teal"
-                :model-value="item.enabled"
-                :disabled="attributes.saving.value"
-                :aria-label="
-                  t('AI_AGENT.ATTRIBUTES.ON_LABEL', { name: item.name })
-                "
-                @update:model-value="toggle(item.key, $event)"
+          <template v-for="item in items" :key="item.key">
+            <li v-if="item.key === editingKey" class="py-3">
+              <AttributeEditor
+                :initial="editing.initial"
+                :taken-keys="takenKeys"
+                :error="attributes.error.value"
+                :is-saving="attributes.saving.value"
+                @save="saveAttribute"
+                @close="editing = null"
               />
-              <ActionMenu
-                :items="rowMenu"
-                :aria-label="
-                  t('AI_AGENT.ATTRIBUTES.MORE', { title: item.name })
-                "
-                @select="$event === 'edit' ? openEditor(item) : askDelete(item)"
-              />
-            </div>
-            <p
-              v-if="item.description"
-              class="mb-0 text-body-main text-n-slate-11"
-            >
-              {{ item.description }}
-            </p>
-            <ul class="reset-base list-none m-0 p-0 flex flex-wrap gap-1.5">
-              <li
-                v-for="value in item.values"
-                :key="value.name"
-                class="px-2 py-0.5 rounded-full bg-n-alpha-2 text-label-small text-n-slate-12"
+            </li>
+            <li v-else class="flex flex-col gap-3 py-4">
+              <div class="flex items-center gap-3">
+                <span
+                  class="text-body-main font-medium text-n-slate-12 truncate"
+                >
+                  {{ item.name }}
+                </span>
+                <span
+                  class="px-2 py-0.5 rounded-md bg-n-alpha-2 text-label-small text-n-slate-11"
+                >
+                  {{ purposeLabel(item.purpose) }}
+                </span>
+                <span class="flex-1" />
+                <Switch
+                  color="teal"
+                  :model-value="item.enabled"
+                  :disabled="attributes.saving.value"
+                  :aria-label="
+                    t('AI_AGENT.ATTRIBUTES.ON_LABEL', { name: item.name })
+                  "
+                  @update:model-value="toggle(item.key, $event)"
+                />
+                <ActionMenu
+                  :items="rowMenu"
+                  :aria-label="
+                    t('AI_AGENT.ATTRIBUTES.MORE', { title: item.name })
+                  "
+                  @select="
+                    $event === 'edit' ? openEditor(item) : askDelete(item)
+                  "
+                />
+              </div>
+              <p
+                v-if="item.description"
+                class="mb-0 text-body-main text-n-slate-11"
               >
-                {{ value.name }}
-              </li>
-            </ul>
-          </li>
+                {{ item.description }}
+              </p>
+              <ul class="reset-base list-none m-0 p-0 flex flex-wrap gap-1.5">
+                <li
+                  v-for="value in item.values"
+                  :key="value.name"
+                  class="px-2 py-0.5 rounded-full bg-n-alpha-2 text-label-small text-n-slate-12"
+                >
+                  {{ value.name }}
+                </li>
+              </ul>
+            </li>
+          </template>
         </ul>
         <p class="mb-0 text-body-main text-n-slate-11">
           {{ t('AI_AGENT.ATTRIBUTES.NOTE', { name: NOTE_NAME }) }}
@@ -245,15 +273,6 @@ const confirmDelete = async () => {
       {{ attributes.error.value }}
     </p>
 
-    <AttributeEditor
-      v-if="editing"
-      :initial="editing.initial"
-      :taken-keys="takenKeys"
-      :error="attributes.error.value"
-      :is-saving="attributes.saving.value"
-      @save="saveAttribute"
-      @close="editing = null"
-    />
     <Dialog
       ref="deleteDialog"
       type="alert"

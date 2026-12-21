@@ -450,7 +450,11 @@
         "REASONS": {
           "NAME": "Give the rule a name.",
           "CONDITION": "Finish every condition."
-        }
+        },
+        "NAME_HINT": "A short name, so your team knows what this rule is for.",
+        "CONDITIONS_HINT": "The rule runs when every condition is true.",
+        "THEN_HINT": "What Magpie does instead of answering.",
+        "ON_HINT": "Switch it off to keep the rule without running it."
       },
       "CONDITION": {
         "FIELD": "Field",
@@ -559,7 +563,14 @@
           "NEVER_WITH": "Never together with",
           "ALSO_APPLY": "Also apply"
         },
-        "CANCEL": "Cancel"
+        "CANCEL": "Cancel",
+        "TITLE_HINT": "A short name, so you can find this policy later.",
+        "TEXT_HINT": "What Magpie should do. Write it the way you'd brief a new teammate.",
+        "WEIGHT_HINT": "How carefully Magpie checks whether this applies. Low gets a quick check, High always gets a careful look.",
+        "OBSERVATIONS_HINT": "Apply this policy only in chats where these observations match.",
+        "SAVED_REPLIES_HINT": "Replies Magpie can send word for word when this policy applies.",
+        "LINKS_HINT": "How this policy works with your other policies, such as taking priority over one or never applying together.",
+        "ON_HINT": "Switch it off to keep the policy without using it."
       },
       "CONFIRM_DELETE": "Delete this policy?",
       "DELETE_DEPENDENTS": "These policies will apply in every chat once this one is gone.",
@@ -701,7 +712,13 @@
           "DUPLICATE_VALUES": "Give each value a different name.",
           "DESCRIPTION_LONG": "The description can be {max} characters at most.",
           "VALUE_DESCRIPTION_LONG": "A value description can be {max} characters at most."
-        }
+        },
+        "NAME_HINT": "Shows in the chat sidebar as '<name> (Magpie)'.",
+        "KEY_HINT": "Made from the name. It can't change after you save.",
+        "PURPOSE_HINT": "What you plan to use it for. It only helps you organize; Magpie treats every attribute the same.",
+        "DESCRIPTION_HINT": "What this attribute tells you about a chat. Magpie reads it when it picks a value.",
+        "VALUES_HINT": "The choices Magpie picks from. Describe each one so Magpie knows when it fits.",
+        "ON_HINT": "Switch it off to stop Magpie filling it in. Values it already wrote stay."
       },
       "TEMPLATES": {
         "SENTIMENT": {
@@ -1065,7 +1082,9 @@
         "CONDITION_HINT": "Describe the situation, like \"The customer asks for a refund.\"",
         "ON": "On",
         "SAVE": "Save",
-        "CANCEL": "Cancel"
+        "CANCEL": "Cancel",
+        "TITLE_HINT": "A short name, so you can pick this observation in your policies.",
+        "ON_HINT": "Switch it off to keep the observation without checking for it."
       },
       "CONFIRM_DELETE": "Delete this observation?",
       "DELETE_USED_BY": "These policies use it. A policy with no \"When\" and no other observation stops applying until you give it one:"
@@ -1088,7 +1107,11 @@
         "OFF": "(off)",
         "ON": "On",
         "SAVE": "Save",
-        "CANCEL": "Cancel"
+        "CANCEL": "Cancel",
+        "TITLE": "Title",
+        "TEXT_HINT": "Magpie sends this word for word, so write it exactly as the customer should read it.",
+        "OBSERVATIONS_HINT": "Magpie only considers this reply in chats where one of these matches.",
+        "ON_HINT": "Switch it off to keep the reply without using it."
       }
     },
     "GLOSSARY": {
@@ -1110,7 +1133,10 @@
         "REMOVE": "Remove {word}",
         "ON": "On",
         "SAVE": "Save",
-        "CANCEL": "Cancel"
+        "CANCEL": "Cancel",
+        "TERM_HINT": "The word or phrase as your team says it.",
+        "MEANING_HINT": "What it means, so Magpie understands it when a customer uses it.",
+        "ON_HINT": "Switch it off to keep the term without using it."
       }
     },
     "TOOLS": {

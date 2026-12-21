@@ -20,8 +20,16 @@ const { statFor } = useItemStats('guidance');
 const items = computed(() => guidance.draft.value?.items ?? []);
 const itemsIn = category => items.value.filter(i => i.category === category);
 // Only categories with policies show; New policy offers all of them.
+// What the editor is open on: { item, category }, item null for a new policy.
+const editing = ref(null);
 const shownCategories = computed(() =>
-  POLICY_CATEGORIES.filter(category => itemsIn(category.key).length > 0)
+  POLICY_CATEGORIES.filter(
+    category =>
+      itemsIn(category.key).length > 0 ||
+      (editing.value &&
+        !editing.value.item &&
+        editing.value.category === category.key)
+  )
 );
 const newMenuItems = computed(() =>
   POLICY_CATEGORIES.map(category => ({
@@ -68,7 +76,6 @@ const savedReplyChoices = computed(() =>
 const saveItems = next => guidance.save({ items: next });
 
 // The editor: `editing` is { item, category } while it is open.
-const editing = ref(null);
 const openEditor = (item, category) => {
   guidance.discardError();
   editing.value = { item, category: item?.category ?? category };
@@ -134,7 +141,7 @@ const confirmDelete = async () => {
 <template>
   <div class="flex flex-col gap-8 max-w-3xl">
     <AgentPageHeader :title="t('AI_AGENT.EMPTY.GUIDANCE.TITLE')">
-      <template #actions>
+      <template v-if="items.length" #actions>
         <ActionMenu
           :items="newMenuItems"
           :label="t('AI_AGENT.GUIDANCE.NEW_POLICY')"
@@ -149,7 +156,7 @@ const confirmDelete = async () => {
 
     <template v-if="guidance.draft.value">
       <div
-        v-if="!items.length"
+        v-if="!items.length && !editing"
         class="flex flex-col items-center gap-2 py-16 text-center"
       >
         <span
@@ -159,6 +166,16 @@ const confirmDelete = async () => {
         <p class="m-0 text-body-main font-medium text-n-slate-12">
           {{ t('AI_AGENT.GUIDANCE.EMPTY') }}
         </p>
+        <ActionMenu
+          :items="newMenuItems"
+          :label="t('AI_AGENT.GUIDANCE.NEW_POLICY')"
+          icon="i-lucide-plus"
+          variant="solid"
+          color="teal"
+          class="mt-3"
+          menu-class="start-1/2 -translate-x-1/2 end-auto text-start"
+          @select="openEditor(null, $event)"
+        />
       </div>
       <GuidanceCategory
         v-for="category in shownCategories"
@@ -167,10 +184,26 @@ const confirmDelete = async () => {
         :items="itemsIn(category.key)"
         :is-saving="guidance.saving.value"
         :stat-for="statFor"
+        :editing="editing"
         @edit="openEditor($event)"
         @delete="askDelete"
         @toggle="toggle"
-      />
+      >
+        <template #editor>
+          <GuidanceEditor
+            v-if="editing"
+            :item="editing.item"
+            :category="editing.category"
+            :policies="items"
+            :observations="observationChoices"
+            :saved-replies="savedReplyChoices"
+            :error="guidance.error.value"
+            :is-saving="guidance.saving.value"
+            @save="saveGuideline"
+            @close="editing = null"
+          />
+        </template>
+      </GuidanceCategory>
       <p v-if="nearLimit" class="mb-0 text-label-small text-n-ruby-11">
         {{ usageLabel }}
       </p>
@@ -183,18 +216,6 @@ const confirmDelete = async () => {
       {{ guidance.error.value }}
     </p>
 
-    <GuidanceEditor
-      v-if="editing"
-      :item="editing.item"
-      :category="editing.category"
-      :policies="items"
-      :observations="observationChoices"
-      :saved-replies="savedReplyChoices"
-      :error="guidance.error.value"
-      :is-saving="guidance.saving.value"
-      @save="saveGuideline"
-      @close="editing = null"
-    />
     <Dialog
       ref="deleteDialog"
       type="alert"
