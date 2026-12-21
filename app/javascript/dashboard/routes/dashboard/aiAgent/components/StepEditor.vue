@@ -93,7 +93,7 @@ const change = patch => emit('update:step', { ...props.step, ...patch });
       <router-link
         v-if="step.kind === 'tool'"
         :to="{ name: 'ai_agent_data', query: { tab: 'connectors' } }"
-        class="text-body-main text-n-blue-11"
+        class="text-body-main text-n-teal-11"
       >
         {{ t('AI_AGENT.PROCEDURES.CONNECT_APP') }}
       </router-link>

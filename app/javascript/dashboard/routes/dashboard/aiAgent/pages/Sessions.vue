@@ -164,7 +164,7 @@ onMounted(() => {
                   name: 'ai_agent_session',
                   params: { conversationId: session.conversation_id },
                 }"
-                class="text-n-blue-11 hover:underline"
+                class="text-n-teal-11 hover:underline"
                 @click.stop
               >
                 {{
@@ -207,6 +207,7 @@ onMounted(() => {
       </BaseTable>
       <div v-if="nextBefore" class="flex justify-center">
         <Button
+          color="teal"
           :label="t('AI_AGENT.SESSIONS.LOAD_MORE')"
           :is-loading="loadingMore"
           slate

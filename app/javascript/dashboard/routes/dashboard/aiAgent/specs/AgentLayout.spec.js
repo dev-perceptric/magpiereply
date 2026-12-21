@@ -254,7 +254,7 @@ describe('AgentLayout on a phone', () => {
     const wrapper = await mountLayout(pageWhoseSave(true));
     const classes = wrapper.find('main').classes();
     expect(classes).toContain('pb-24');
-    expect(classes).toContain('md:pb-6');
+    expect(classes).toContain('md:pb-10');
   });
 });
 

@@ -12,6 +12,7 @@ import AgentPageHeader from '../components/AgentPageHeader.vue';
 import UsageSummary from '../components/UsageSummary.vue';
 import DailySpendChart from '../components/DailySpendChart.vue';
 import CapsForm from '../components/CapsForm.vue';
+import SectionTitle from '../components/SectionTitle.vue';
 
 const DEFAULT_DAYS = '30';
 const DAY_CHOICES = ['7', '30', '90'];
@@ -140,9 +141,10 @@ onMounted(load);
       >
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div class="flex flex-col gap-1">
-            <h2 class="mb-0 text-heading-3 text-n-slate-12">
-              {{ t('AI_AGENT.SPEND.RANGE.TITLE', { days: loadedDays }) }}
-            </h2>
+            <SectionTitle
+              icon="i-lucide-calendar-range"
+              :title="t('AI_AGENT.SPEND.RANGE.TITLE', { days: loadedDays })"
+            />
             <span class="text-body-main text-n-slate-11">
               {{
                 t('AI_AGENT.SPEND.RANGE_TOTAL', {
@@ -261,7 +263,7 @@ onMounted(load);
                         name: 'ai_agent_session',
                         params: { conversationId: row.conversation_id },
                       }"
-                      class="text-n-blue-11 hover:underline"
+                      class="text-n-teal-11 hover:underline"
                     >
                       {{
                         t('AI_AGENT.SPEND.TOP.CONVERSATION', {

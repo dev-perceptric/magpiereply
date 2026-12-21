@@ -1,5 +1,5 @@
 <script setup>
-import { computed, onMounted, provide, ref, watch } from 'vue';
+import { computed, onBeforeUnmount, onMounted, provide, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useRoute, useRouter } from 'vue-router';
 import { useMediaQuery } from '@vueuse/core';
@@ -15,6 +15,7 @@ import { groupsFor } from './constants/channelGroups';
 import { setupStepsFrom } from './constants/setupSteps';
 import { useNavCollapse } from './composables/useNavCollapse';
 import PublishBar from './components/PublishBar.vue';
+import PageSteps from './components/PageSteps.vue';
 import PreviewPanel from './components/PreviewPanel.vue';
 import SidePanel from 'dashboard/components-next/side-panel/SidePanel.vue';
 
@@ -34,6 +35,12 @@ const unpublished = ref([]);
 // Goes up each time Train is published, so the Train pages reload their live copy.
 const published = ref(0);
 const isPublishing = ref(false);
+// True for a few seconds after a publish, so the bar can say everything is live.
+const justPublished = ref(false);
+const PUBLISHED_NOTICE_MS = 4000;
+let publishedTimer = null;
+// 'idle', 'saving', 'saved' or 'error' for the page on screen, shown beside its title.
+const saveState = ref('idle');
 const previewSheet = ref(null);
 // Preview sits beside the page on wide screens once opened, and stays open or closed between visits.
 // Narrower screens open it as a sheet over the page.
@@ -108,6 +115,7 @@ provide('aiAgent', {
   published,
   onBeforePublish,
   openPreview,
+  saveState,
   sidebar: { isCollapsed, toggleSidebar },
 });
 
@@ -155,6 +163,11 @@ const publish = async note => {
     await aiAgentAPI.publishTrain(note);
     published.value += 1;
     useAlert(t('AI_AGENT.PUBLISH.PUBLISHED'));
+    justPublished.value = true;
+    clearTimeout(publishedTimer);
+    publishedTimer = setTimeout(() => {
+      justPublished.value = false;
+    }, PUBLISHED_NOTICE_MS);
     await loadNeeds();
   } catch (error) {
     useAlert(error?.response?.data?.error || t('AI_AGENT.PUBLISH.ERROR'));
@@ -172,8 +185,15 @@ const needsSetup = computed(
     !SETUP_PAGES.includes(route.name)
 );
 
-watch(() => route.name, loadNeeds);
+watch(
+  () => route.name,
+  () => {
+    saveState.value = 'idle';
+    loadNeeds();
+  }
+);
 onMounted(loadAgent);
+onBeforeUnmount(() => clearTimeout(publishedTimer));
 </script>
 
 <template>
@@ -181,13 +201,22 @@ onMounted(loadAgent);
     class="flex flex-col w-full h-full overflow-auto bg-n-surface-1 lg:flex-row lg:overflow-hidden"
   >
     <aside
-      class="flex flex-col gap-3 shrink-0 px-4 pt-4 lg:py-6 lg:border-e lg:border-n-weak"
-      :class="isRail ? 'lg:w-16' : 'lg:w-52'"
+      class="flex flex-col gap-4 shrink-0 px-4 pt-4 lg:py-8 lg:border-e lg:border-n-weak"
+      :class="isRail ? 'lg:w-16' : 'lg:w-60'"
     >
       <VersionChip
         v-if="!isRail"
         :unpublished-count="unpublishedSections.length"
         :has-published="hasPublished"
+      />
+      <PublishBar
+        v-if="agent?.available && agent.connected"
+        :sections="unpublishedSections"
+        :failing-tests="badges.tests"
+        :is-publishing="isPublishing"
+        :just-published="justPublished"
+        :compact="isRail"
+        @publish="publish"
       />
       <AgentNav
         :badges="badges"
@@ -199,7 +228,7 @@ onMounted(loadAgent);
       <SetupCard v-if="!isRail" :steps="setupSteps" class="mt-auto" />
     </aside>
     <main
-      class="flex-1 min-w-0 px-4 pt-6 pb-24 md:pb-6 lg:px-8 lg:overflow-y-auto"
+      class="flex-1 min-w-0 px-5 pt-8 pb-24 md:pb-10 lg:px-14 lg:pt-10 lg:overflow-y-auto"
     >
       <div v-if="isLoading" class="flex justify-center py-20">
         <Spinner />
@@ -221,19 +250,17 @@ onMounted(loadAgent);
           {{ t('AI_AGENT.LAYOUT.SETUP_BODY') }}
         </p>
         <Button
+          color="teal"
           :label="t('AI_AGENT.LAYOUT.SETUP_ACTION')"
           icon="i-lucide-circle-play"
           @click="router.push({ name: 'ai_agent_get_started' })"
         />
       </section>
       <template v-else>
-        <PublishBar
-          :sections="unpublishedSections"
-          :failing-tests="badges.tests"
-          :is-publishing="isPublishing"
-          @publish="publish"
-        />
-        <router-view />
+        <div :key="route.name" class="animate-fade-in">
+          <router-view />
+          <PageSteps />
+        </div>
       </template>
     </main>
     <aside

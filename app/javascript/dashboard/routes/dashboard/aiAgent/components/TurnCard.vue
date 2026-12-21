@@ -202,6 +202,7 @@ const usageTokens = entry =>
             compact
           />
           <Button
+            color="teal"
             type="button"
             :label="
               openTools.has(index)
@@ -265,7 +266,7 @@ const usageTokens = entry =>
             :href="safeUrl(source.url)"
             target="_blank"
             rel="noopener noreferrer"
-            class="text-n-blue-11 hover:underline"
+            class="text-n-teal-11 hover:underline"
           >
             {{ source.title }}
           </a>

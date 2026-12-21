@@ -29,6 +29,11 @@ const term = (id, name, meaning = 'A plan', synonyms = []) => ({
   enabled: true,
 });
 
+// Search shows only on longer lists, so these pad a list past that point.
+const fillers = ['3', '4', '5', '6', '7', '8'].map(id =>
+  term(`t${id}`, `Filler ${id}`, 'Other')
+);
+
 const mountPage = async (items = []) => {
   aiAgentAPI.trainSection.mockResolvedValue(reply({ items }));
   aiAgentAPI.updateTrainSection.mockImplementation(async (section, value) =>
@@ -70,9 +75,9 @@ describe('Glossary page', () => {
     HTMLDialogElement.prototype.close = vi.fn();
   });
 
-  it('shows the intro and empty state', async () => {
+  it('shows the empty state with no intro', async () => {
     const wrapper = await mountPage();
-    expect(wrapper.text()).toContain('Words your customers use');
+    expect(wrapper.text()).not.toContain('Words your customers use');
     expect(wrapper.text()).toContain('No terms yet');
   });
 
@@ -170,6 +175,7 @@ describe('Glossary page', () => {
     const wrapper = await mountPage([
       term('t1', 'Pro plan', 'Paid', ['pro', 'pro tier']),
       term('t2', 'Refund', 'Money back'),
+      ...fillers,
     ]);
     await wrapper.find('input[type="search"]').setValue('tier');
     expect(wrapper.text()).toContain('Pro plan');
@@ -180,6 +186,7 @@ describe('Glossary page', () => {
     const wrapper = await mountPage([
       term('t1', 'Pro plan', 'Paid'),
       term('t2', 'Refund', 'Money back'),
+      ...fillers,
     ]);
     await wrapper.find('input[type="search"]').setValue('money');
     expect(wrapper.text()).not.toContain('Pro plan');
@@ -199,6 +206,7 @@ describe('Glossary page', () => {
 
   it('deletes after confirming', async () => {
     const wrapper = await mountPage([term('t1', 'Pro'), term('t2', 'Refund')]);
+    await wrapper.find('button[aria-label^="More for"]').trigger('click');
     await buttonByText(wrapper, 'Delete').trigger('click');
     await flushPromises();
     await wrapper

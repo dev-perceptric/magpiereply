@@ -55,3 +55,5 @@ export const MAX_QUESTION = 500;
 export const MAX_EXPECTED = 1000;
 // The note on a publish; the dialog stops typing here.
 export const MAX_RELEASE_NOTE = 300;
+// A list shows its "3 of 50" count only from this share of its limit, when it matters.
+export const COUNT_FROM_SHARE = 0.8;

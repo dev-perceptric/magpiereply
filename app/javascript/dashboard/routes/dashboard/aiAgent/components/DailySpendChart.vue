@@ -120,7 +120,7 @@ const description = computed(() =>
         :width="barWidth"
         :height="bar.height"
         rx="2"
-        class="fill-n-brand"
+        class="fill-n-teal-9"
       />
       <text
         v-if="bar.label"

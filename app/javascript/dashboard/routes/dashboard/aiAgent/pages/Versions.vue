@@ -10,6 +10,7 @@ import Label from 'dashboard/components-next/label/Label.vue';
 import Spinner from 'dashboard/components-next/spinner/Spinner.vue';
 import AgentPageHeader from '../components/AgentPageHeader.vue';
 import { TRAIN_SECTIONS } from '../constants/trainSections';
+import SectionTitle from '../components/SectionTitle.vue';
 
 const { t } = useI18n();
 const { published, reloadNeeds } = inject('aiAgent');
@@ -111,9 +112,12 @@ onMounted(load);
         />
         <div class="flex flex-col flex-1 min-w-0 gap-2">
           <div class="flex flex-wrap items-center gap-2">
-            <h2 class="m-0 text-heading-2 text-n-slate-12">
-              {{ t('AI_AGENT.VERSIONS.VERSION', { number: release.number }) }}
-            </h2>
+            <SectionTitle
+              icon="i-lucide-git-commit-horizontal"
+              :title="
+                t('AI_AGENT.VERSIONS.VERSION', { number: release.number })
+              "
+            />
             <Label
               v-if="release.number === liveNumber"
               :label="t('AI_AGENT.VERSIONS.LIVE')"

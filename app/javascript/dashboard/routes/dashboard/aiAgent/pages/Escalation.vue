@@ -14,12 +14,28 @@ import {
   MAX_ESCALATION_GUIDELINE,
   MAX_ESCALATION_GUIDELINES,
   MAX_RULES,
+  COUNT_FROM_SHARE,
 } from '../constants/limits';
 import RuleEditor from '../components/RuleEditor.vue';
 import AgentPageHeader from '../components/AgentPageHeader.vue';
 import ItemStats from '../components/ItemStats.vue';
+import ActionMenu from '../components/ActionMenu.vue';
+import SectionTitle from '../components/SectionTitle.vue';
+import SectionBranch from '../components/SectionBranch.vue';
 
 const { t } = useI18n();
+
+const editItem = {
+  label: t('AI_AGENT.ESCALATION.EDIT'),
+  action: 'edit',
+  icon: 'i-lucide-pencil',
+};
+const deleteItem = {
+  label: t('AI_AGENT.ESCALATION.DELETE'),
+  action: 'delete',
+  icon: 'i-lucide-trash-2',
+};
+const guidelineMenu = [editItem, deleteItem];
 const escalation = useTrainSection('escalation');
 const { statFor } = useItemStats('rule');
 // Only read here: the choices a condition can use come from the draft attributes and customer data.
@@ -147,6 +163,12 @@ const deleteTitle = computed(() =>
 
 // Guidance: a new line, and at most one existing line being edited in place.
 const newText = ref('');
+// The new guideline box stays folded behind a button until someone wants it.
+const isAdding = ref(false);
+const closeAdd = () => {
+  newText.value = '';
+  isAdding.value = false;
+};
 const editingId = ref(null);
 const editText = ref('');
 const fits = text => !!text.trim() && text.length <= MAX_ESCALATION_GUIDELINE;
@@ -156,7 +178,7 @@ const canAddGuideline = computed(
 const addGuideline = async () => {
   if (!canAddGuideline.value) return;
   const item = { id: newId(), text: newText.value.trim(), enabled: true };
-  if (await saveGuidance([...guidance.value, item])) newText.value = '';
+  if (await saveGuidance([...guidance.value, item])) closeAdd();
 };
 const startEdit = item => {
   escalation.discardError();
@@ -172,6 +194,29 @@ const saveEdit = async () => {
 };
 const toggleGuideline = (id, enabled) =>
   saveGuidance(guidance.value.map(g => (g.id === id ? { ...g, enabled } : g)));
+
+// Rules run in order, so their menu can also move them, where there's room to move.
+const ruleMenu = index =>
+  [
+    editItem,
+    index > 0 && {
+      label: t('AI_AGENT.ESCALATION.MENU_MOVE_UP'),
+      action: 'up',
+      icon: 'i-lucide-arrow-up',
+    },
+    index < rules.value.length - 1 && {
+      label: t('AI_AGENT.ESCALATION.MENU_MOVE_DOWN'),
+      action: 'down',
+      icon: 'i-lucide-arrow-down',
+    },
+    deleteItem,
+  ].filter(Boolean);
+const onRuleMenu = (rule, index, action) => {
+  if (action === 'edit') openEditor(rule);
+  else if (action === 'up') move(index, -1);
+  else if (action === 'down') move(index, 1);
+  else askDelete('rule', rule.id);
+};
 </script>
 
 <template>
@@ -180,16 +225,15 @@ const toggleGuideline = (id, enabled) =>
 
     <section class="flex flex-col gap-3">
       <header class="flex items-start justify-between gap-3">
-        <div class="flex flex-col gap-0.5">
-          <h2 class="text-heading-2 text-n-slate-12">
-            {{ t('AI_AGENT.ESCALATION.RULES_TITLE') }}
-          </h2>
-          <p class="mb-0 text-body-main text-n-slate-11">
-            {{ t('AI_AGENT.ESCALATION.RULES_BODY') }}
-          </p>
-        </div>
+        <SectionTitle
+          icon="i-lucide-list-checks"
+          :title="t('AI_AGENT.ESCALATION.RULES_TITLE')"
+        />
         <div class="flex items-center gap-3 shrink-0">
-          <span class="text-body-main tabular-nums text-n-slate-11">
+          <span
+            v-if="rules.length >= MAX_RULES * COUNT_FROM_SHARE"
+            class="text-body-main tabular-nums text-n-slate-11"
+          >
             {{
               t('AI_AGENT.ESCALATION.COUNT', {
                 count: rules.length,
@@ -198,6 +242,9 @@ const toggleGuideline = (id, enabled) =>
             }}
           </span>
           <Button
+            icon="i-lucide-plus"
+            variant="ghost"
+            color="slate"
             :label="t('AI_AGENT.ESCALATION.NEW_RULE')"
             size="sm"
             :disabled="rules.length >= MAX_RULES || !escalation.draft.value"
@@ -205,182 +252,182 @@ const toggleGuideline = (id, enabled) =>
           />
         </div>
       </header>
-      <template v-if="escalation.draft.value">
-        <ul
-          v-if="rules.length"
-          class="reset-base list-none m-0 p-0 flex flex-col rounded-xl outline outline-1 outline-n-weak bg-n-solid-1 divide-y divide-n-weak"
-        >
-          <li
-            v-for="(rule, index) in rules"
-            :key="rule.id"
-            data-test="rule"
-            class="flex items-center gap-3 px-4 py-3"
+      <SectionBranch>
+        <template v-if="escalation.draft.value">
+          <ul
+            v-if="rules.length"
+            class="reset-base list-none m-0 p-0 flex flex-col divide-y divide-n-weak"
           >
-            <div class="flex flex-col">
-              <Button
-                type="button"
-                icon="i-lucide-chevron-up"
-                size="xs"
-                variant="ghost"
-                color="slate"
-                :disabled="index === 0 || escalation.saving.value"
+            <li
+              v-for="(rule, index) in rules"
+              :key="rule.id"
+              data-test="rule"
+              class="flex items-center gap-3 py-3"
+            >
+              <div class="flex flex-col flex-1 min-w-0">
+                <span
+                  class="text-body-main font-medium text-n-slate-12 truncate"
+                >
+                  {{ rule.name }}
+                </span>
+                <span class="text-label-small text-n-slate-11">
+                  {{ sentence(rule) }}
+                </span>
+                <ItemStats
+                  v-if="statFor(rule.id)?.used"
+                  :stat="statFor(rule.id)"
+                  layout="line"
+                />
+              </div>
+              <Switch
+                color="teal"
+                :model-value="rule.enabled"
+                :disabled="escalation.saving.value"
                 :aria-label="
-                  t('AI_AGENT.ESCALATION.MOVE_UP', { name: rule.name })
+                  t('AI_AGENT.ESCALATION.RULE_ON_LABEL', { name: rule.name })
                 "
-                @click="move(index, -1)"
+                @update:model-value="toggleRule(rule.id, $event)"
               />
-              <Button
-                type="button"
-                icon="i-lucide-chevron-down"
-                size="xs"
-                variant="ghost"
-                color="slate"
-                :disabled="
-                  index === rules.length - 1 || escalation.saving.value
-                "
+              <ActionMenu
+                :items="ruleMenu(index)"
                 :aria-label="
-                  t('AI_AGENT.ESCALATION.MOVE_DOWN', { name: rule.name })
+                  t('AI_AGENT.ESCALATION.MORE', { title: rule.name })
                 "
-                @click="move(index, 1)"
+                @select="onRuleMenu(rule, index, $event)"
               />
-            </div>
-            <div class="flex flex-col flex-1 min-w-0">
-              <span class="text-body-main font-medium text-n-slate-12 truncate">
-                {{ rule.name }}
-              </span>
-              <span class="text-label-small text-n-slate-11">
-                {{ sentence(rule) }}
-              </span>
-              <ItemStats :stat="statFor(rule.id)" layout="line" />
-            </div>
-            <Switch
-              :model-value="rule.enabled"
-              :disabled="escalation.saving.value"
-              :aria-label="
-                t('AI_AGENT.ESCALATION.RULE_ON_LABEL', { name: rule.name })
-              "
-              @update:model-value="toggleRule(rule.id, $event)"
-            />
-            <Button
-              :label="t('AI_AGENT.ESCALATION.EDIT')"
-              size="sm"
-              variant="ghost"
-              color="slate"
-              @click="openEditor(rule)"
-            />
-            <Button
-              :label="t('AI_AGENT.ESCALATION.DELETE')"
-              size="sm"
-              variant="ghost"
-              color="ruby"
-              @click="askDelete('rule', rule.id)"
-            />
-          </li>
-        </ul>
-      </template>
+            </li>
+          </ul>
+        </template>
+      </SectionBranch>
     </section>
 
     <section v-if="escalation.draft.value" class="flex flex-col gap-3">
       <header class="flex items-start justify-between gap-3">
-        <div class="flex flex-col gap-0.5">
-          <h2 class="text-heading-2 text-n-slate-12">
-            {{ t('AI_AGENT.ESCALATION.GUIDANCE_TITLE') }}
-          </h2>
-          <p class="mb-0 text-body-main text-n-slate-11">
-            {{ t('AI_AGENT.ESCALATION.GUIDANCE_BODY') }}
-          </p>
+        <SectionTitle
+          icon="i-lucide-scroll-text"
+          :title="t('AI_AGENT.ESCALATION.GUIDANCE_TITLE')"
+        />
+        <div class="flex items-center gap-3 shrink-0">
+          <span
+            v-if="
+              guidance.length >= MAX_ESCALATION_GUIDELINES * COUNT_FROM_SHARE
+            "
+            class="text-body-main tabular-nums text-n-slate-11"
+          >
+            {{
+              t('AI_AGENT.ESCALATION.COUNT', {
+                count: guidance.length,
+                max: MAX_ESCALATION_GUIDELINES,
+              })
+            }}
+          </span>
+          <Button
+            icon="i-lucide-plus"
+            variant="ghost"
+            color="slate"
+            :label="t('AI_AGENT.ESCALATION.GUIDANCE_NEW')"
+            size="sm"
+            :disabled="isAdding || guidance.length >= MAX_ESCALATION_GUIDELINES"
+            @click="isAdding = true"
+          />
         </div>
-        <span class="text-body-main tabular-nums text-n-slate-11 shrink-0">
-          {{
-            t('AI_AGENT.ESCALATION.COUNT', {
-              count: guidance.length,
-              max: MAX_ESCALATION_GUIDELINES,
-            })
-          }}
-        </span>
       </header>
-      <ul
-        v-if="guidance.length"
-        class="reset-base list-none m-0 p-0 flex flex-col rounded-xl outline outline-1 outline-n-weak bg-n-solid-1 divide-y divide-n-weak"
-      >
-        <li
-          v-for="item in guidance"
-          :key="item.id"
-          class="flex items-start gap-3 px-4 py-3"
+      <SectionBranch>
+        <ul
+          v-if="guidance.length"
+          class="reset-base list-none m-0 p-0 flex flex-col divide-y divide-n-weak"
         >
-          <div v-if="editingId === item.id" class="flex flex-col flex-1 gap-2">
-            <TextArea
-              v-model="editText"
-              auto-height
-              show-character-count
-              :label="t('AI_AGENT.ESCALATION.GUIDANCE_EDIT')"
-              :max-length="MAX_ESCALATION_GUIDELINE"
-            />
-            <div class="flex gap-2">
-              <Button
-                :label="t('AI_AGENT.ESCALATION.GUIDANCE_SAVE')"
-                size="sm"
-                :disabled="!fits(editText) || escalation.saving.value"
-                @click="saveEdit"
-              />
-              <Button
-                :label="t('AI_AGENT.ESCALATION.GUIDANCE_CANCEL')"
-                size="sm"
-                variant="ghost"
-                color="slate"
-                @click="editingId = null"
-              />
-            </div>
-          </div>
-          <template v-else>
-            <p
-              class="flex-1 min-w-0 mb-0 text-body-main text-n-slate-12 whitespace-pre-line break-words"
+          <li
+            v-for="item in guidance"
+            :key="item.id"
+            class="flex gap-3 py-3"
+            :class="editingId === item.id ? 'items-start' : 'items-center'"
+          >
+            <div
+              v-if="editingId === item.id"
+              class="flex flex-col flex-1 gap-2"
             >
-              {{ item.text }}
-            </p>
-            <Switch
-              :model-value="item.enabled"
-              :disabled="escalation.saving.value"
-              :aria-label="
-                t('AI_AGENT.ESCALATION.GUIDANCE_ON_LABEL', { text: item.text })
-              "
-              @update:model-value="toggleGuideline(item.id, $event)"
+              <TextArea
+                v-model="editText"
+                auto-height
+                show-character-count
+                :label="t('AI_AGENT.ESCALATION.GUIDANCE_EDIT')"
+                :max-length="MAX_ESCALATION_GUIDELINE"
+              />
+              <div class="flex gap-2">
+                <Button
+                  color="teal"
+                  :label="t('AI_AGENT.ESCALATION.GUIDANCE_SAVE')"
+                  size="sm"
+                  :disabled="!fits(editText) || escalation.saving.value"
+                  @click="saveEdit"
+                />
+                <Button
+                  :label="t('AI_AGENT.ESCALATION.GUIDANCE_CANCEL')"
+                  size="sm"
+                  variant="ghost"
+                  color="slate"
+                  @click="editingId = null"
+                />
+              </div>
+            </div>
+            <template v-else>
+              <p
+                class="flex-1 min-w-0 mb-0 text-body-main text-n-slate-12 whitespace-pre-line break-words"
+              >
+                {{ item.text }}
+              </p>
+              <Switch
+                color="teal"
+                :model-value="item.enabled"
+                :disabled="escalation.saving.value"
+                :aria-label="
+                  t('AI_AGENT.ESCALATION.GUIDANCE_ON_LABEL', {
+                    text: item.text,
+                  })
+                "
+                @update:model-value="toggleGuideline(item.id, $event)"
+              />
+              <ActionMenu
+                :items="guidelineMenu"
+                :aria-label="
+                  t('AI_AGENT.ESCALATION.MORE', { title: item.text })
+                "
+                @select="
+                  $event === 'edit'
+                    ? startEdit(item)
+                    : askDelete('guideline', item.id)
+                "
+              />
+            </template>
+          </li>
+        </ul>
+        <div v-if="isAdding" class="flex flex-col gap-2">
+          <TextArea
+            v-model="newText"
+            auto-height
+            show-character-count
+            :label="t('AI_AGENT.ESCALATION.GUIDANCE_NEW')"
+            :max-length="MAX_ESCALATION_GUIDELINE"
+          />
+          <div class="flex gap-2">
+            <Button
+              color="teal"
+              :label="t('AI_AGENT.ESCALATION.GUIDANCE_ADD')"
+              size="sm"
+              :disabled="!canAddGuideline || escalation.saving.value"
+              @click="addGuideline"
             />
             <Button
-              :label="t('AI_AGENT.ESCALATION.EDIT')"
+              :label="t('AI_AGENT.ESCALATION.GUIDANCE_CANCEL')"
               size="sm"
               variant="ghost"
               color="slate"
-              @click="startEdit(item)"
+              @click="closeAdd"
             />
-            <Button
-              :label="t('AI_AGENT.ESCALATION.DELETE')"
-              size="sm"
-              variant="ghost"
-              color="ruby"
-              @click="askDelete('guideline', item.id)"
-            />
-          </template>
-        </li>
-      </ul>
-      <div class="flex flex-col gap-2">
-        <TextArea
-          v-model="newText"
-          auto-height
-          show-character-count
-          :label="t('AI_AGENT.ESCALATION.GUIDANCE_NEW')"
-          :max-length="MAX_ESCALATION_GUIDELINE"
-        />
-        <div>
-          <Button
-            :label="t('AI_AGENT.ESCALATION.GUIDANCE_ADD')"
-            size="sm"
-            variant="faded"
-            :disabled="!canAddGuideline || escalation.saving.value"
-            @click="addGuideline"
-          />
+          </div>
         </div>
-      </div>
+      </SectionBranch>
     </section>
 
     <p

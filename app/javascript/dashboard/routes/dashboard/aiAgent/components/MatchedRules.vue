@@ -68,7 +68,7 @@ const ruleKey = (rule, index) =>
             <router-link
               v-if="ruleLink(rule)"
               :to="ruleLink(rule)"
-              class="text-n-blue-11 hover:underline"
+              class="text-n-teal-11 hover:underline"
             >
               {{ rule.title }}
             </router-link>

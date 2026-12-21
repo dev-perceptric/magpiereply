@@ -78,7 +78,7 @@ const resultLabel = test => {
 };
 
 const resultColor = test => {
-  if (test.status !== 'done') return test.status === 'failed' ? 'ruby' : 'blue';
+  if (test.status !== 'done') return test.status === 'failed' ? 'ruby' : 'teal';
   return test.cases && test.passed / test.cases >= 0.9 ? 'teal' : 'amber';
 };
 
@@ -97,11 +97,9 @@ onBeforeUnmount(stopPolling);
         <span class="text-heading-3 text-n-slate-12">
           {{ t('AI_AGENT_SETTINGS.TESTS.HEADER') }}
         </span>
-        <span class="text-body-main text-n-slate-11">
-          {{ t('AI_AGENT_SETTINGS.TESTS.DESCRIPTION') }}
-        </span>
       </div>
       <Button
+        color="teal"
         :label="t('AI_AGENT_SETTINGS.TESTS.RUN')"
         :is-loading="isStarting"
         :disabled="tests.some(test => test.status === 'running')"
@@ -121,6 +119,7 @@ onBeforeUnmount(stopPolling);
         <Label :label="resultLabel(test)" :color="resultColor(test)" compact />
         <Button
           v-if="test.status === 'done' && test.cases"
+          color="teal"
           :label="
             openTestId === test.id
               ? t('AI_AGENT_SETTINGS.TESTS.HIDE')

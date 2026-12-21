@@ -13,7 +13,7 @@ const { t } = useI18n();
 
 const hasChanges = computed(() => props.unpublishedCount > 0);
 const dotClass = computed(() => {
-  if (hasChanges.value) return 'bg-n-brand';
+  if (hasChanges.value) return 'bg-n-amber-9';
   return props.hasPublished ? 'bg-n-teal-9' : 'bg-n-slate-9';
 });
 </script>
@@ -21,7 +21,7 @@ const dotClass = computed(() => {
 <template>
   <router-link
     :to="{ name: 'ai_agent_versions' }"
-    class="flex items-center gap-2 px-2.5 h-8 rounded-md outline outline-1 outline-n-weak text-body-main text-n-slate-12 hover:bg-n-alpha-2 focus-visible:outline-2 focus-visible:outline-n-brand"
+    class="flex items-center gap-2 px-2 h-7 rounded-md text-body-main text-n-slate-12 transition-colors hover:bg-n-alpha-1 focus-visible:outline-2 focus-visible:outline-n-teal-9"
   >
     <span
       class="i-lucide-git-branch size-4 shrink-0 text-n-slate-11"

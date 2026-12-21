@@ -75,9 +75,9 @@ describe('Saved replies page', () => {
     HTMLDialogElement.prototype.close = vi.fn();
   });
 
-  it('shows the empty state with the intro', async () => {
+  it('shows the empty state with no intro', async () => {
     const wrapper = await mountPage();
-    expect(wrapper.text()).toContain('Example replies Magpie copies');
+    expect(wrapper.text()).not.toContain('Example replies Magpie copies');
     expect(wrapper.text()).toContain('No saved replies yet');
   });
 
@@ -182,6 +182,7 @@ describe('Saved replies page', () => {
     const wrapper = await mountPage({
       replies: [saved('r1', 'Hello'), saved('r2', 'Bye')],
     });
+    await wrapper.find('button[aria-label^="More for"]').trigger('click');
     await buttonByText(wrapper, 'Delete').trigger('click');
     await flushPromises();
     await wrapper

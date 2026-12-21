@@ -2,6 +2,7 @@
 import { computed, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import Button from 'dashboard/components-next/button/Button.vue';
+import SectionTitle from './SectionTitle.vue';
 
 const props = defineProps({
   gaps: { type: Array, required: true },
@@ -22,14 +23,12 @@ const shown = computed(() =>
 <template>
   <section class="flex flex-col gap-3">
     <header class="flex flex-col gap-0.5">
-      <h2 class="text-heading-2 text-n-slate-12">
-        {{
+      <SectionTitle
+        icon="i-lucide-lightbulb"
+        :title="
           t('AI_AGENT.CONTENT.RECOMMENDATIONS.TITLE', { count: gaps.length })
-        }}
-      </h2>
-      <p class="mb-0 text-body-main text-n-slate-11">
-        {{ t('AI_AGENT.CONTENT.RECOMMENDATIONS.DESCRIPTION') }}
-      </p>
+        "
+      />
     </header>
     <ul
       class="reset-base list-none m-0 p-0 flex flex-col rounded-xl outline outline-1 outline-n-weak bg-n-solid-1 divide-y divide-n-weak"
@@ -48,6 +47,7 @@ const shown = computed(() =>
           </span>
         </div>
         <Button
+          color="teal"
           :label="t('AI_AGENT.CONTENT.RECOMMENDATIONS.ADD')"
           size="sm"
           variant="faded"

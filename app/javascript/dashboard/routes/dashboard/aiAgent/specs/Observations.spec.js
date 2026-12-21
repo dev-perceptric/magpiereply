@@ -36,6 +36,11 @@ const policy = (id, title, observationIds = []) => ({
   observation_ids: observationIds,
 });
 
+// Search shows only on longer lists, so these pad a list past that point.
+const fillers = ['3', '4', '5', '6', '7', '8'].map(id =>
+  obs(id, `Filler ${id}`, 'Other')
+);
+
 const mountPage = async ({ observations = [], policies = [] } = {}) => {
   const values = {
     observations: { items: observations },
@@ -77,9 +82,9 @@ describe('Observations page', () => {
     HTMLDialogElement.prototype.close = vi.fn();
   });
 
-  it('shows the empty state with the intro', async () => {
+  it('shows the empty state with no intro', async () => {
     const wrapper = await mountPage();
-    expect(wrapper.text()).toContain('Situations Magpie watches for.');
+    expect(wrapper.text()).not.toContain('Situations Magpie watches for.');
     expect(wrapper.text()).toContain('No observations yet');
   });
 
@@ -114,6 +119,7 @@ describe('Observations page', () => {
       observations: [
         obs('a', 'Refund ask', 'Wants money back'),
         obs('b', 'Shipping', 'Asks where the parcel is'),
+        ...fillers,
       ],
     });
     const search = wrapper.find('input[type="search"]');
@@ -148,6 +154,7 @@ describe('Observations page', () => {
         policy('p3', 'Unrelated'),
       ],
     });
+    await wrapper.find('button[aria-label^="More for"]').trigger('click');
     await buttonByText(wrapper, 'Delete').trigger('click');
     await flushPromises();
     const dialog = wrapper.find('dialog');
@@ -161,6 +168,7 @@ describe('Observations page', () => {
     const wrapper = await mountPage({
       observations: [obs('a', 'Refund ask'), obs('b', 'Shipping')],
     });
+    await wrapper.find('button[aria-label^="More for"]').trigger('click');
     await buttonByText(wrapper, 'Delete').trigger('click');
     await flushPromises();
     await wrapper

@@ -13,12 +13,13 @@ import { MAX_PROCEDURES } from '../constants/limits';
 import { newProcedure, procedureStatus } from '../constants/procedures';
 import AgentPageHeader from '../components/AgentPageHeader.vue';
 import ItemStats from '../components/ItemStats.vue';
+import SectionTitle from '../components/SectionTitle.vue';
 
 const STATUSES = ['live', 'changed', 'not_published', 'off'];
 const STATUS_COLORS = {
   live: 'teal',
   changed: 'amber',
-  not_published: 'blue',
+  not_published: 'teal',
   off: 'slate',
 };
 
@@ -112,6 +113,7 @@ const canCreate = computed(
           @click="openConnectors"
         />
         <Button
+          color="teal"
           :label="t('AI_AGENT.PROCEDURES.NEW')"
           icon="i-lucide-plus"
           size="sm"
@@ -133,13 +135,15 @@ const canCreate = computed(
       v-if="section.draft.value && !items.length"
       class="flex flex-col items-start gap-3 py-10"
     >
-      <h2 class="text-heading-2 text-n-slate-12">
-        {{ t('AI_AGENT.PROCEDURES.EMPTY_TITLE') }}
-      </h2>
+      <SectionTitle
+        icon="i-lucide-list-checks"
+        :title="t('AI_AGENT.PROCEDURES.EMPTY_TITLE')"
+      />
       <p class="mb-0 text-body-para text-n-slate-11">
         {{ t('AI_AGENT.PROCEDURES.EMPTY_BODY') }}
       </p>
       <Button
+        color="teal"
         :label="t('AI_AGENT.PROCEDURES.NEW')"
         :disabled="section.saving.value"
         @click="create"

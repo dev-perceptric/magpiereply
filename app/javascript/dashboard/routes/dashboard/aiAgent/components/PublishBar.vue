@@ -10,6 +10,10 @@ const props = defineProps({
   sections: { type: Array, default: () => [] },
   failingTests: { type: Number, default: 0 },
   isPublishing: { type: Boolean, default: false },
+  // Set for a moment after a publish, to confirm it worked.
+  justPublished: { type: Boolean, default: false },
+  // The menu as a narrow rail: the button shows only its icon.
+  compact: { type: Boolean, default: false },
 });
 
 const emit = defineEmits(['publish']);
@@ -37,37 +41,52 @@ const sectionNames = computed(() => {
     type: 'conjunction',
   }).format(names);
 });
+const unpublishedLabel = computed(() =>
+  t('AI_AGENT.PUBLISH.UNPUBLISHED', { sections: sectionNames.value })
+);
+const buttonLabel = computed(() =>
+  props.failingTests > 0
+    ? t('AI_AGENT.PUBLISH.ANYWAY')
+    : t('AI_AGENT.PUBLISH.ACTION')
+);
 </script>
 
 <template>
-  <div
-    v-if="sections.length"
-    class="flex flex-wrap items-center gap-3 px-4 py-2.5 mb-6 rounded-md bg-n-blue-2 outline outline-1 outline-n-blue-6"
+  <p
+    v-if="justPublished && !sections.length"
+    role="status"
+    class="flex items-center gap-1.5 px-2 m-0 text-label-small text-n-teal-11 animate-fade-in"
   >
     <span
-      class="i-lucide-pencil-line size-4 text-n-blue-11"
+      class="i-lucide-circle-check size-3.5 shrink-0 animate-pop-in"
       aria-hidden="true"
     />
-    <p class="flex-1 min-w-48 text-body-main text-n-slate-12">
-      {{ t('AI_AGENT.PUBLISH.UNPUBLISHED', { sections: sectionNames }) }}
-      <span v-if="failingTests > 0" class="text-n-ruby-11">
-        {{
-          t('AI_AGENT.PUBLISH.FAILING', { count: failingTests }, failingTests)
-        }}
-      </span>
-    </p>
+    <span :class="{ 'sr-only': compact }">
+      {{ t('AI_AGENT.PUBLISH.LIVE') }}
+    </span>
+  </p>
+  <div
+    v-else-if="sections.length"
+    class="flex flex-col gap-1.5 animate-fade-in"
+  >
     <Button
-      :label="
-        failingTests > 0
-          ? t('AI_AGENT.PUBLISH.ANYWAY')
-          : t('AI_AGENT.PUBLISH.ACTION')
-      "
-      :color="failingTests > 0 ? 'ruby' : 'blue'"
+      :label="compact ? undefined : buttonLabel"
+      :aria-label="buttonLabel"
+      :title="unpublishedLabel"
+      :color="failingTests > 0 ? 'ruby' : 'teal'"
       :is-loading="isPublishing"
       icon="i-lucide-rocket"
       size="sm"
+      class="w-full justify-center"
       @click="dialog.open()"
     />
+    <p
+      v-if="failingTests > 0 && !compact"
+      class="px-1 m-0 text-label-small text-n-ruby-11"
+    >
+      {{ t('AI_AGENT.PUBLISH.FAILING', { count: failingTests }, failingTests) }}
+    </p>
+    <span class="sr-only">{{ unpublishedLabel }}</span>
     <PublishDialog
       ref="dialog"
       :is-publishing="isPublishing"

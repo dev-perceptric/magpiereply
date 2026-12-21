@@ -86,6 +86,7 @@ const setBranch = (index, branch, steps) =>
     </ol>
     <div>
       <Button
+        color="teal"
         type="button"
         :label="t('AI_AGENT.PROCEDURES.ADD_STEP')"
         size="sm"

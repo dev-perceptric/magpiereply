@@ -17,7 +17,7 @@ import Input from 'dashboard/components-next/input/Input.vue';
 const STATUS = {
   connected: { key: 'CONNECTED', color: 'teal' },
   not_connected: { key: 'NOT_CONNECTED', color: 'slate' },
-  pending: { key: 'PENDING', color: 'blue' },
+  pending: { key: 'PENDING', color: 'teal' },
   failed: { key: 'FAILED', color: 'ruby' },
 };
 
@@ -111,9 +111,6 @@ onMounted(() => {
       <span class="text-heading-3 text-n-slate-12">
         {{ t('AI_AGENT_SETTINGS.APPS.HEADER') }}
       </span>
-      <span class="text-body-main text-n-slate-11">
-        {{ t('AI_AGENT_SETTINGS.APPS.DESCRIPTION') }}
-      </span>
     </div>
     <div
       v-for="app in apps"
@@ -153,6 +150,7 @@ onMounted(() => {
             autofocus
           />
           <Button
+            color="teal"
             type="submit"
             :label="t('AI_AGENT_SETTINGS.APPS.CONTINUE')"
             :is-loading="busy === app.provider"
@@ -163,6 +161,7 @@ onMounted(() => {
       </div>
       <Button
         v-if="app.status === 'connected'"
+        color="teal"
         :label="t('AI_AGENT_SETTINGS.APPS.DISCONNECT')"
         :is-loading="busy === app.provider"
         slate
@@ -171,6 +170,7 @@ onMounted(() => {
       />
       <Button
         v-else-if="!(app.provider === 'shopify' && askingForStore)"
+        color="teal"
         :label="t('AI_AGENT_SETTINGS.APPS.CONNECT')"
         :is-loading="busy === app.provider"
         :disabled="!app.available"

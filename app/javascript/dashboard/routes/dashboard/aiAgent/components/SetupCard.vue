@@ -21,7 +21,7 @@ const goToGetStarted = () => router.push({ name: 'ai_agent_get_started' });
 <template>
   <div
     v-if="nextStep"
-    class="flex flex-col gap-2 p-3 rounded-xl outline outline-1 outline-n-blue-6 bg-n-solid-1"
+    class="flex flex-col gap-2 p-3 rounded-xl outline outline-1 outline-n-teal-6 bg-n-solid-1"
   >
     <div class="flex items-center gap-2 text-body-main text-n-slate-12">
       <span

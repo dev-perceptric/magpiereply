@@ -72,6 +72,7 @@ const openSessions = () => router.push({ name: 'ai_agent_sessions' });
         {{ t('AI_AGENT_SETTINGS.USAGE.HEADER') }}
       </span>
       <Button
+        color="teal"
         :label="t('AI_AGENT_SETTINGS.USAGE.SESSIONS')"
         slate
         sm
@@ -92,7 +93,7 @@ const openSessions = () => router.push({ name: 'ai_agent_sessions' });
           class="h-full rounded-full"
           :class="[
             barWidth,
-            summary.month.cap_reached ? 'bg-n-ruby-9' : 'bg-n-brand',
+            summary.month.cap_reached ? 'bg-n-ruby-9' : 'bg-n-teal-9',
           ]"
         />
       </div>

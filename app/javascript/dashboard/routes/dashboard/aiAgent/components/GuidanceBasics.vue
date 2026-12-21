@@ -66,10 +66,10 @@ const commitName = () => {
           type="button"
           :aria-pressed="basics[field.key] === option"
           :disabled="isSaving"
-          class="w-20 h-8 text-body-main border-e border-n-weak last:border-e-0 focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-n-brand"
+          class="w-20 h-8 text-body-main border-e border-n-weak last:border-e-0 focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-n-teal-9"
           :class="
             basics[field.key] === option
-              ? 'bg-n-blue-3 text-n-blue-11 font-medium'
+              ? 'bg-n-teal-3 text-n-teal-11 font-medium'
               : 'bg-n-solid-1 text-n-slate-11 hover:bg-n-alpha-2'
           "
           @click="

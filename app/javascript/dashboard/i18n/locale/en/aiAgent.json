@@ -19,7 +19,6 @@
     },
     "TESTS": {
       "HEADER": "Replay past chats",
-      "DESCRIPTION": "Magpie answers up to 30 past conversations again and is checked against what your team sent.",
       "RUN": "Run replay test",
       "RUNNING": "Running",
       "FAILED": "Couldn't finish",
@@ -37,7 +36,6 @@
     },
     "APPS": {
       "HEADER": "Apps",
-      "DESCRIPTION": "Magpie only reads, and only the signed-in customer's own records.",
       "CONNECT": "Connect",
       "DISCONNECT": "Disconnect",
       "CONNECTED": "Connected",
@@ -60,6 +58,8 @@
   "AI_AGENT": {
     "NAV": {
       "LABEL": "AI Agent pages",
+      "FIND": "Find a page",
+      "NOTHING_FOUND": "No page matches that.",
       "OVERVIEW": "Overview",
       "AGENT": "Agent",
       "TOOLS": "Tools",
@@ -113,7 +113,6 @@
       "SEE_SESSIONS": "See sessions",
       "QUESTIONS": {
         "TITLE": "Question sets",
-        "DESCRIPTION": "Write questions customers ask and what a good answer says. Magpie answers them with your unpublished changes, so you can check before you publish.",
         "QUESTION": "Question",
         "EXPECTED": "A good answer says…",
         "ADD": "Add",
@@ -142,6 +141,7 @@
       "NOTE_LABEL": "What changed? (optional)",
       "CANCEL": "Cancel",
       "PUBLISHED": "Published. Customers get the new version now.",
+      "LIVE": "Published. Everything is live.",
       "ERROR": "Couldn't publish. Try again."
     },
     "PREVIEW": {
@@ -309,7 +309,6 @@
       },
       "RECOMMENDATIONS": {
         "TITLE": "Recommendations ({count})",
-        "DESCRIPTION": "Questions Magpie couldn't answer from your content.",
         "NO_REPLY": "No reply from your team yet",
         "ADD": "Add as snippet",
         "DISMISS": "Dismiss",
@@ -392,13 +391,13 @@
       "ERROR": "Couldn't save your changes. Try again."
     },
     "ESCALATION": {
+      "MORE": "More for {title}",
       "RULES_TITLE": "Rules",
-      "RULES_BODY": "Rules run before Magpie answers. When every condition in a rule is true, Magpie does what the rule says and doesn't answer.",
       "NEW_RULE": "New rule",
       "COUNT": "{count} of {max}",
       "RULE_ON_LABEL": "Turn rule {name} on or off",
-      "MOVE_UP": "Move {name} up",
-      "MOVE_DOWN": "Move {name} down",
+      "MENU_MOVE_UP": "Move up",
+      "MENU_MOVE_DOWN": "Move down",
       "EDIT": "Edit",
       "DELETE": "Delete",
       "CONFIRM_DELETE_RULE": "Delete this rule?",
@@ -426,7 +425,6 @@
         "URGENT": "Urgent"
       },
       "GUIDANCE_TITLE": "Escalation guidance",
-      "GUIDANCE_BODY": "For cases rules can't spell out. Magpie reads these and decides.",
       "GUIDANCE_NEW": "New guideline",
       "GUIDANCE_EDIT": "Edit guideline",
       "GUIDANCE_ADD": "Add guideline",
@@ -497,27 +495,24 @@
       },
       "CATEGORIES": {
         "COMMUNICATION_STYLE": {
-          "TITLE": "Communication style",
-          "DESCRIPTION": "Words, terms and phrasing Magpie should use or avoid."
+          "TITLE": "Communication style"
         },
         "CLARIFICATION": {
-          "TITLE": "Context and clarification",
-          "DESCRIPTION": "Follow-up questions Magpie should ask before it answers."
+          "TITLE": "Context and clarification"
         },
         "CONTENT_SOURCES": {
-          "TITLE": "Content and sources",
-          "DESCRIPTION": "When and how Magpie should use certain articles or sources."
+          "TITLE": "Content and sources"
         },
         "SPAM": {
-          "TITLE": "Spam",
-          "DESCRIPTION": "How Magpie should spot and handle spam."
+          "TITLE": "Spam"
         },
         "OTHER": {
-          "TITLE": "Other",
-          "DESCRIPTION": "Anything else."
+          "TITLE": "Other"
         }
       },
-      "NEW": "New",
+      "NEW_POLICY": "New policy",
+      "EMPTY": "No policies yet",
+      "MORE": "More for {title}",
       "EDIT": "Edit",
       "DELETE": "Delete",
       "ON_LABEL": "Use \"{title}\"",
@@ -572,14 +567,100 @@
       "CHIPS": {
         "RAISE_EFFORT": "Raises effort",
         "REVIEW_TOOLS": "Checks tools twice",
-        "WEIGHT": "Weight: {weight}",
+        "PRIORITY": "{weight} priority",
         "LINKS": "{count} link | {count} links",
         "OBSERVATIONS": "{count} observation | {count} observations",
-        "SAVED_REPLIES": "{count} saved reply | {count} saved replies",
-        "LABEL": "Label {label}"
+        "SAVED_REPLIES": "{count} saved reply | {count} saved replies"
+      },
+      "SAMPLES_LABEL": "Start from an example",
+      "MORE_SAMPLES": "{count} more",
+      "SAMPLES": {
+        "COMMUNICATION_STYLE": {
+          "PLAIN_WORDS": {
+            "TITLE": "Use plain words",
+            "TEXT": "Write in everyday words a 9th grader would understand. When a technical term can't be avoided, explain it in a few words the first time it comes up."
+          },
+          "SHORT_ANSWERS": {
+            "TITLE": "Keep answers short",
+            "TEXT": "Answer in two or three sentences. Use a short numbered list only when the steps have to happen in order."
+          },
+          "NO_PROMISES": {
+            "TITLE": "Don't promise outcomes",
+            "TEXT": "Never promise a refund, a delivery date or a fix. Say what usually happens and who makes the final call."
+          },
+          "MATCH_LANGUAGE": {
+            "TITLE": "Reply in the customer's language",
+            "TEXT": "Answer in the language the customer writes in, even when your content is in another language."
+          },
+          "APOLOGIZE_ONCE": {
+            "TITLE": "Apologize once",
+            "TEXT": "When something went wrong for the customer, say sorry once, then move straight to what happens next."
+          }
+        },
+        "CLARIFICATION": {
+          "SHORT_MESSAGES": {
+            "TITLE": "Ask about short messages",
+            "TEXT": "When a message is only a few words and could mean several things, such as \"help\" or \"not working\", ask one short question about what they're trying to do before you answer."
+          },
+          "WHICH_PRODUCT": {
+            "TITLE": "Ask which product",
+            "TEXT": "When the answer depends on the customer's product or plan and they haven't said which, ask before you answer."
+          },
+          "WHERE": {
+            "TITLE": "Ask where they are",
+            "TEXT": "When prices, shipping or rules differ by country and the customer hasn't said where they are, ask for their country first."
+          },
+          "ONE_QUESTION": {
+            "TITLE": "One question at a time",
+            "TEXT": "Ask at most one clarifying question per reply, so the customer isn't faced with a list."
+          }
+        },
+        "CONTENT_SOURCES": {
+          "CONTENT_ONLY": {
+            "TITLE": "Answer from your content",
+            "TEXT": "Only use facts from your content. When it doesn't cover the question, say you're not sure and offer to pass it to the team."
+          },
+          "NEWEST_PAGE": {
+            "TITLE": "Trust the newest page",
+            "TEXT": "When two sources disagree, go with the one that was updated most recently."
+          },
+          "LINK_ARTICLE": {
+            "TITLE": "Link the help article",
+            "TEXT": "When an answer comes from a help article, add its link at the end so the customer can read more."
+          }
+        },
+        "SPAM": {
+          "SALES_PITCHES": {
+            "TITLE": "Sales pitches",
+            "TEXT": "Messages selling marketing, SEO, design or development services are spam. Don't reply to them."
+          },
+          "CRYPTO": {
+            "TITLE": "Crypto and investment offers",
+            "TEXT": "Unsolicited crypto, trading or investment offers are spam. Don't reply to them."
+          },
+          "LINK_ONLY": {
+            "TITLE": "Link-only messages",
+            "TEXT": "A message that is only a link, with no question, is spam unless the customer has written to you before."
+          }
+        },
+        "OTHER": {
+          "OFFER_PERSON": {
+            "TITLE": "Hand off when asked",
+            "TEXT": "When the customer asks for a person, hand the conversation to the team right away instead of trying again."
+          },
+          "NO_PASSWORDS": {
+            "TITLE": "Never ask for passwords",
+            "TEXT": "Never ask for passwords, full card numbers or security codes. If a customer shares one, tell them to change it."
+          },
+          "AFTER_HOURS": {
+            "TITLE": "Set expectations after hours",
+            "TEXT": "When you hand a conversation to the team outside support hours, tell the customer roughly when they can expect a reply."
+          }
+        }
       }
     },
     "ATTRIBUTES": {
+      "MORE": "More for {title}",
       "CREATE": "Create attribute",
       "COUNT": "{count} of {max}",
       "YOURS": "Your attributes",
@@ -754,24 +835,19 @@
         "TITLE": "Policies"
       },
       "OBSERVATIONS": {
-        "TITLE": "Observations",
-        "INTRO": "Situations Magpie watches for. Policies and saved replies can use them."
+        "TITLE": "Observations"
       },
       "SAVED_REPLIES": {
-        "TITLE": "Saved replies",
-        "INTRO": "Example replies Magpie copies the tone and wording of. It still writes each reply to fit the chat."
+        "TITLE": "Saved replies"
       },
       "GLOSSARY": {
-        "TITLE": "Glossary",
-        "INTRO": "Words your customers use, so Magpie understands them."
+        "TITLE": "Glossary"
       },
       "AGENT": {
-        "TITLE": "Agent",
-        "INTRO": "Who Magpie is and how carefully it works before it answers."
+        "TITLE": "Agent"
       },
       "TOOLS": {
-        "TITLE": "Tools",
-        "INTRO": "Actions Magpie can take in a chat. Turn on a check for any tool that moves money or changes data."
+        "TITLE": "Tools"
       },
       "ATTRIBUTES": {
         "TITLE": "Attributes"
@@ -890,7 +966,6 @@
     "GET_STARTED_PAGE": {
       "TITLE": "Get started",
       "HEADING": "Magpie answers your customers for you.",
-      "BODY": "Teach it from your content, check it in Preview, then turn it on for a channel.",
       "DO_IT": "Do it",
       "OPEN": "Open",
       "DONE": "Done",
@@ -919,20 +994,16 @@
     },
     "HEADER": {
       "HIDE_MENU": "Hide menu",
+      "BREADCRUMB": "Where you are",
+      "SAVING": "Saving…",
+      "SAVED": "Saved",
+      "SAVE_FAILED": "Not saved",
+      "PREVIOUS": "Back: {page}",
+      "NEXT": "Next: {page}",
+      "PAGES": "Move between pages",
       "SHOW_MENU": "Show menu",
       "BETA": "Beta",
       "PREVIEW": "Preview"
-    },
-    "INTRO": {
-      "CLOSE": "Close",
-      "DATA": {
-        "TITLE": "Give Magpie context about your customers",
-        "BODY": "Magpie reads these at the start of every chat, so answers fit the person from the first message."
-      },
-      "GUIDANCE": {
-        "TITLE": "Shape how Magpie talks and answers",
-        "BODY": "Write short policies in plain words. Magpie reads them top to bottom on every answer."
-      }
     },
     "DEPLOY": {
       "STATUS": {
@@ -972,6 +1043,7 @@
     },
     "TRAIN_LIST": {
       "SEARCH": "Search",
+      "MORE": "More for {title}",
       "EDIT": "Edit",
       "DELETE": "Delete",
       "ON_LABEL": "Use \"{title}\"",

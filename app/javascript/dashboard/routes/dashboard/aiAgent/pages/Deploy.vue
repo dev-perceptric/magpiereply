@@ -11,6 +11,8 @@ import ChannelModeRow from '../components/ChannelModeRow.vue';
 import DeployStage from '../components/DeployStage.vue';
 import WidgetInstall from '../components/WidgetInstall.vue';
 import { channelLogo, groupOf } from '../constants/channelGroups';
+import SectionTitle from '../components/SectionTitle.vue';
+import SectionBranch from '../components/SectionBranch.vue';
 
 const STATUS_ICONS = {
   live: 'i-lucide-radio',
@@ -260,23 +262,25 @@ onMounted(async () => {
     </div>
 
     <section v-if="websiteInboxes.length" class="flex flex-col gap-3">
-      <h2 class="flex items-center gap-2 m-0 text-heading-2 text-n-slate-12">
-        <span class="i-lucide-code size-4 text-n-slate-10" aria-hidden="true" />
-        {{ t('AI_AGENT.DEPLOY.INSTALL_TITLE') }}
-      </h2>
-      <div
-        v-for="inbox in websiteInboxes"
-        :key="inbox.id"
-        class="flex flex-col gap-2 p-4 rounded-xl outline outline-1 outline-n-weak bg-n-solid-1"
-      >
-        <span
-          class="flex items-center gap-2 text-body-main font-medium text-n-slate-12"
+      <SectionTitle
+        icon="i-lucide-code"
+        :title="t('AI_AGENT.DEPLOY.INSTALL_TITLE')"
+      />
+      <SectionBranch>
+        <div
+          v-for="inbox in websiteInboxes"
+          :key="inbox.id"
+          class="flex flex-col gap-2 p-4 rounded-xl outline outline-1 outline-n-weak bg-n-solid-1"
         >
-          <span class="i-lucide-message-circle size-4" aria-hidden="true" />
-          {{ inbox.name }}
-        </span>
-        <WidgetInstall :inbox="inbox" />
-      </div>
+          <span
+            class="flex items-center gap-2 text-body-main font-medium text-n-slate-12"
+          >
+            <span class="i-lucide-message-circle size-4" aria-hidden="true" />
+            {{ inbox.name }}
+          </span>
+          <WidgetInstall :inbox="inbox" />
+        </div>
+      </SectionBranch>
     </section>
 
     <SidePanel

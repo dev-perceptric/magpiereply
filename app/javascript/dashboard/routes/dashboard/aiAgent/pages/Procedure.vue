@@ -17,6 +17,8 @@ import {
 } from '../constants/limits';
 import { cleanProcedure } from '../constants/procedures';
 import StepList from '../components/StepList.vue';
+import SectionTitle from '../components/SectionTitle.vue';
+import SectionBranch from '../components/SectionBranch.vue';
 
 const { t } = useI18n();
 const route = useRoute();
@@ -190,7 +192,11 @@ const confirmLeave = () => {
         data-test="problems"
         class="flex flex-col gap-2 p-4 rounded-xl bg-n-ruby-2 outline outline-1 outline-n-ruby-6"
       >
-        <h2 class="m-0 text-heading-3 text-n-ruby-11">
+        <h2 class="flex items-center gap-2 m-0 text-heading-3 text-n-ruby-11">
+          <span
+            class="i-lucide-triangle-alert size-4 shrink-0"
+            aria-hidden="true"
+          />
           {{ t('AI_AGENT.PROCEDURES.PROBLEMS_TITLE') }}
         </h2>
         <ul class="reset-base list-none m-0 p-0 flex flex-col gap-1">
@@ -273,21 +279,24 @@ const confirmLeave = () => {
           </ul>
         </fieldset>
         <label class="flex items-center gap-2 text-body-main text-n-slate-12">
-          <Switch v-model="local.enabled" />
+          <Switch v-model="local.enabled" color="teal" />
           {{ t('AI_AGENT.PROCEDURES.ON') }}
         </label>
       </section>
 
       <section class="flex flex-col gap-3">
-        <h2 class="m-0 text-heading-2 text-n-slate-12">
-          {{ t('AI_AGENT.PROCEDURES.STEPS') }}
-        </h2>
-        <StepList
-          v-model:steps="local.steps"
-          :problems="messagesByStep"
-          :apps="apps"
-          :teams="teams"
+        <SectionTitle
+          icon="i-lucide-list-ordered"
+          :title="t('AI_AGENT.PROCEDURES.STEPS')"
         />
+        <SectionBranch>
+          <StepList
+            v-model:steps="local.steps"
+            :problems="messagesByStep"
+            :apps="apps"
+            :teams="teams"
+          />
+        </SectionBranch>
       </section>
 
       <div class="flex flex-col gap-2 pt-4 border-t border-n-weak">
@@ -306,6 +315,7 @@ const confirmLeave = () => {
         </p>
         <div class="flex items-center gap-2">
           <Button
+            color="teal"
             :label="t('AI_AGENT.PROCEDURES.SAVE')"
             :disabled="!dirty || !!reason"
             :is-loading="section.saving.value"

@@ -8,6 +8,7 @@ import TextArea from 'dashboard/components-next/textarea/TextArea.vue';
 import Select from 'dashboard/components-next/select/Select.vue';
 import Switch from 'dashboard/components-next/switch/Switch.vue';
 import { newId } from '../constants/ids';
+import { POLICY_SAMPLES, SAMPLES_SHOWN } from '../constants/policySamples';
 import {
   MAX_GUIDELINE_TEXT,
   MAX_GUIDELINE_TITLE,
@@ -62,6 +63,28 @@ const links = ref(
     .filter(link => props.policies.some(p => p.id === link.target))
     .map(link => ({ ...link }))
 );
+
+// Starter examples for a new policy. They show until the title or text has words,
+// so a click never replaces something the person wrote.
+const sampleKey = key =>
+  `AI_AGENT.GUIDANCE.SAMPLES.${props.category.toUpperCase()}.${key}`;
+const samples = (POLICY_SAMPLES[props.category] ?? []).map(key => ({
+  key,
+  title: t(`${sampleKey(key)}.TITLE`),
+  text: t(`${sampleKey(key)}.TEXT`),
+}));
+const showAllSamples = ref(false);
+const showSamples = computed(
+  () =>
+    !props.item && samples.length && !title.value.trim() && !text.value.trim()
+);
+const shownSamples = computed(() =>
+  showAllSamples.value ? samples : samples.slice(0, SAMPLES_SHOWN)
+);
+const useSample = sample => {
+  title.value = sample.title;
+  text.value = sample.text;
+};
 
 const LINK_KINDS = ['needs', 'overrides', 'never_with', 'also_apply'];
 const WEIGHTS = ['low', 'medium', 'high'];
@@ -158,6 +181,39 @@ onMounted(() => panelRef.value?.open());
     @close="emit('close')"
   >
     <form id="policy-form" class="flex flex-col gap-4" @submit.prevent="submit">
+      <div
+        v-if="showSamples"
+        class="flex flex-wrap items-center gap-2"
+        role="group"
+        :aria-label="t('AI_AGENT.GUIDANCE.SAMPLES_LABEL')"
+      >
+        <span
+          class="i-lucide-sparkles size-4 shrink-0 text-n-teal-10"
+          :title="t('AI_AGENT.GUIDANCE.SAMPLES_LABEL')"
+          aria-hidden="true"
+        />
+        <button
+          v-for="sample in shownSamples"
+          :key="sample.key"
+          type="button"
+          class="reset-base h-7 px-2.5 rounded-lg bg-n-alpha-1 text-label-small text-n-slate-12 transition-colors hover:bg-n-alpha-2 active:scale-[0.98]"
+          @click="useSample(sample)"
+        >
+          {{ sample.title }}
+        </button>
+        <button
+          v-if="!showAllSamples && samples.length > SAMPLES_SHOWN"
+          type="button"
+          class="reset-base h-7 px-2 rounded-lg text-label-small text-n-slate-11 transition-colors hover:bg-n-alpha-1"
+          @click="showAllSamples = true"
+        >
+          {{
+            t('AI_AGENT.GUIDANCE.MORE_SAMPLES', {
+              count: samples.length - SAMPLES_SHOWN,
+            })
+          }}
+        </button>
+      </div>
       <Input
         v-model="title"
         :aria-label="t('AI_AGENT.GUIDANCE.EDITOR.TITLE')"
@@ -217,6 +273,7 @@ onMounted(() => panelRef.value?.open());
       <div v-for="sw in switches" :key="sw.key" class="flex items-start gap-2">
         <Switch
           v-model="sw.model.value"
+          color="teal"
           class="mt-1"
           :aria-label="t(`AI_AGENT.GUIDANCE.EDITOR.${sw.key}`)"
         />
@@ -323,6 +380,7 @@ onMounted(() => panelRef.value?.open());
         </div>
         <div>
           <Button
+            color="teal"
             type="button"
             :label="t('AI_AGENT.GUIDANCE.EDITOR.ADD_LINK')"
             size="sm"
@@ -333,7 +391,7 @@ onMounted(() => panelRef.value?.open());
         </div>
       </div>
       <label class="flex items-center gap-2 text-body-main text-n-slate-12">
-        <Switch v-model="enabled" />
+        <Switch v-model="enabled" color="teal" />
         {{ t('AI_AGENT.GUIDANCE.EDITOR.ON') }}
       </label>
       <p v-if="error" role="alert" class="mb-0 text-body-main text-n-ruby-11">
@@ -350,6 +408,7 @@ onMounted(() => panelRef.value?.open());
           @click="panelRef?.close()"
         />
         <Button
+          color="teal"
           type="submit"
           form="policy-form"
           :label="t('AI_AGENT.GUIDANCE.EDITOR.SAVE')"

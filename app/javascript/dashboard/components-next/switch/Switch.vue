@@ -1,9 +1,18 @@
 <script setup>
 import { useI18n } from 'vue-i18n';
 
-defineProps({ disabled: { type: Boolean, default: false } });
-const emit = defineEmits(['change']);
+const props = defineProps({
+  disabled: { type: Boolean, default: false },
+  // Color when on. The AI Agent area uses teal.
+  color: {
+    type: String,
+    default: 'blue',
+    validator: value => ['blue', 'teal'].includes(value),
+  },
+});
 
+const emit = defineEmits(['change']);
+const ON_CLASSES = { blue: 'bg-n-brand', teal: 'bg-n-teal-9' };
 const { t } = useI18n();
 
 const modelValue = defineModel({
@@ -21,7 +30,7 @@ const updateValue = () => {
   <button
     type="button"
     class="group relative h-4 rounded-full w-7 flex-shrink-0 select-none focus:outline-none focus:ring-1 focus:ring-n-brand focus:ring-offset-n-slate-2 focus:ring-offset-2 transition-colors duration-200 ease-in-out disabled:cursor-not-allowed disabled:opacity-50"
-    :class="modelValue ? 'bg-n-brand' : 'bg-n-slate-6'"
+    :class="modelValue ? ON_CLASSES[props.color] : 'bg-n-slate-6'"
     role="switch"
     :aria-checked="modelValue"
     :disabled="disabled"

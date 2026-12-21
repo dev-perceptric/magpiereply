@@ -23,7 +23,7 @@ const copy = async () => {
     <button
       type="button"
       :aria-expanded="open"
-      class="flex items-center gap-1 self-start text-body-main text-n-blue-11 focus-visible:outline focus-visible:outline-2 focus-visible:outline-n-brand"
+      class="flex items-center gap-1 self-start text-body-main text-n-teal-11 focus-visible:outline focus-visible:outline-2 focus-visible:outline-n-teal-9"
       @click="open = !open"
     >
       <span class="i-lucide-code size-4" aria-hidden="true" />

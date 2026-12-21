@@ -51,10 +51,10 @@ const isWebsite = computed(
           type="button"
           :aria-pressed="mode === option"
           :disabled="isSaving"
-          class="w-20 h-8 text-body-main border-e border-n-weak last:border-e-0 focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-n-brand"
+          class="w-20 h-8 text-body-main border-e border-n-weak last:border-e-0 focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-n-teal-9"
           :class="
             mode === option
-              ? 'bg-n-blue-3 text-n-blue-11 font-medium'
+              ? 'bg-n-teal-3 text-n-teal-11 font-medium'
               : 'bg-n-solid-1 text-n-slate-11 hover:bg-n-alpha-2'
           "
           @click="mode !== option && emit('change', option)"
@@ -81,7 +81,7 @@ const isWebsite = computed(
       {{ t('AI_AGENT.CHANNELS.SIGNED_IN_HELP') }}
       <router-link
         :to="{ name: 'settings_inbox_show', params: { inboxId: inbox.id } }"
-        class="text-n-blue-11"
+        class="text-n-teal-11"
       >
         {{ t('AI_AGENT.CHANNELS.INBOX_SETTINGS') }}
       </router-link>

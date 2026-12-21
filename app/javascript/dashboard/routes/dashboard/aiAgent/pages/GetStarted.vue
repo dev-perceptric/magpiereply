@@ -62,14 +62,11 @@ onMounted(async () => {
     <div class="flex flex-col gap-2">
       <h2 class="flex items-center gap-2 m-0 text-heading-1 text-n-slate-12">
         <span
-          class="i-lucide-bird size-5 shrink-0 text-n-brand"
+          class="i-lucide-bird size-5 shrink-0 text-n-teal-9"
           aria-hidden="true"
         />
         {{ t('AI_AGENT.GET_STARTED_PAGE.HEADING') }}
       </h2>
-      <p class="m-0 text-body-para text-n-slate-11">
-        {{ t('AI_AGENT.GET_STARTED_PAGE.BODY') }}
-      </p>
     </div>
     <div v-if="isAllDone" class="flex flex-wrap items-center gap-3">
       <Label :label="t('AI_AGENT.GET_STARTED_PAGE.ALL_SET')" color="teal">
@@ -79,7 +76,7 @@ onMounted(async () => {
       </Label>
       <router-link
         :to="{ name: 'ai_agent_overview' }"
-        class="flex items-center gap-1 text-body-main text-n-blue-11 hover:underline"
+        class="flex items-center gap-1 text-body-main text-n-teal-11 hover:underline"
       >
         <span class="i-lucide-chart-line size-4" aria-hidden="true" />
         {{ t('AI_AGENT.GET_STARTED_PAGE.SEE_OVERVIEW') }}
@@ -149,7 +146,7 @@ onMounted(async () => {
           "
           :trailing-icon="step.key !== 'preview'"
           :variant="step.key === firstUndone ? 'solid' : 'faded'"
-          :color="step.key === firstUndone ? 'blue' : 'slate'"
+          :color="step.key === firstUndone ? 'teal' : 'slate'"
           size="sm"
           @click="ACTIONS[step.key]()"
         />

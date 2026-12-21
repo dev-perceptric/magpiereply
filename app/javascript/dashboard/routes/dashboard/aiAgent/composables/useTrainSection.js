@@ -6,7 +6,12 @@ import aiAgentAPI from 'dashboard/api/aiAgent';
 // A page that edits a copy of its own passes `flush`: what a publish runs first, in place of saving the draft.
 export function useTrainSection(section, { flush } = {}) {
   const { t } = useI18n();
-  const { reloadNeeds, published, onBeforePublish } = inject('aiAgent');
+  const { reloadNeeds, published, onBeforePublish, saveState } =
+    inject('aiAgent');
+  // Shows Saving, Saved or Not saved beside the page title.
+  const report = state => {
+    if (saveState) saveState.value = state;
+  };
 
   const draft = ref(null);
   const live = ref(null);
@@ -62,6 +67,7 @@ export function useTrainSection(section, { flush } = {}) {
     const sending = JSON.stringify(newest);
     if (sending === savedCopy) return true;
     saving.value = true;
+    report('saving');
     try {
       const { data } = await aiAgentAPI.updateTrainSection(
         section,
@@ -73,10 +79,12 @@ export function useTrainSection(section, { flush } = {}) {
       live.value = data.live.value;
       unpublished.value = data.unpublished;
       error.value = '';
+      report('saved');
       reloadNeeds();
       return true;
     } catch (caught) {
       error.value = failure(caught);
+      report('error');
       // Nothing newer is waiting, so go back to what the server accepted.
       if (JSON.stringify(newest) === sending) {
         draft.value = JSON.parse(savedCopy);

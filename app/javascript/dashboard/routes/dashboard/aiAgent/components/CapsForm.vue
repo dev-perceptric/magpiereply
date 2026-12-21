@@ -126,6 +126,7 @@ const save = async () => {
     </p>
     <div>
       <Button
+        color="teal"
         type="submit"
         :label="t('AI_AGENT.SPEND.CAPS.SAVE')"
         :is-loading="saving"
