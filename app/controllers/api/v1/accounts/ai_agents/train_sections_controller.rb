@@ -35,7 +35,7 @@ class Api::V1::Accounts::AiAgents::TrainSectionsController < Api::V1::Accounts::
 
   def update
     value = params.require(:value).permit(*PERMITTED.fetch(params[:section])).to_h
-    value['labels'] = custom_field_labels(value['enabled']) if params[:section] == 'customer_data'
+    value['fields'] = custom_field_details(value['enabled']) if params[:section] == 'customer_data'
     render json: train_client.update_train_section(Current.account.id, params[:section], value, params[:updated_at])
   end
 
@@ -60,27 +60,54 @@ class Api::V1::Accounts::AiAgents::TrainSectionsController < Api::V1::Accounts::
   # Account lists a section's page needs next to its value.
   def extras_for(section)
     case section
-    when 'customer_data' then { 'custom_fields' => custom_field_choices }
+    when 'customer_data' then { 'custom_fields' => custom_field_choices, 'companies_enabled' => companies_enabled? }
     when 'escalation' then { 'teams' => Current.account.teams.order(:name).map { |team| { id: team.id, name: team.name } } }
     when 'procedures' then { 'teams' => Current.account.teams.order(:name).pluck(:name) }
     else {}
     end
   end
 
-  def contact_attribute_definitions
-    Current.account.custom_attribute_definitions.where(attribute_model: 'contact_attribute').order(:attribute_display_name)
+  # The field key prefix for each kind of custom attribute a team can let Magpie read.
+  FIELD_PREFIXES = { 'contact_attribute' => 'custom:', 'company_attribute' => 'company:custom:' }.freeze
+  FIELD_OBJECTS = { 'contact_attribute' => 'people', 'company_attribute' => 'company' }.freeze
+  # The agent accepts field names up to 60 characters and descriptions up to 200.
+  MAX_FIELD_LABEL = 60
+  MAX_FIELD_DESCRIPTION = 200
+
+  def companies_enabled?
+    Current.account.feature_enabled?('companies')
+  end
+
+  def field_attribute_models
+    companies_enabled? ? FIELD_PREFIXES.keys : ['contact_attribute']
+  end
+
+  def field_definitions
+    Current.account.custom_attribute_definitions.where(attribute_model: field_attribute_models).order(:attribute_display_name)
+  end
+
+  def field_key(definition)
+    "#{FIELD_PREFIXES.fetch(definition.attribute_model)}#{definition.attribute_key}"
   end
 
   def custom_field_choices
-    contact_attribute_definitions.map do |definition|
-      { key: "custom:#{definition.attribute_key}", label: definition.attribute_display_name, description: definition.attribute_description }
+    field_definitions.map do |definition|
+      { id: definition.id, key: field_key(definition), label: definition.attribute_display_name, description: definition.attribute_description,
+        type: definition.attribute_display_type, object: FIELD_OBJECTS.fetch(definition.attribute_model), locked: definition.widget_locked }
     end
   end
 
-  # Names for the custom fields a team switched on, so the agent never reads the definitions itself.
-  def custom_field_labels(enabled)
-    keys = Array(enabled).filter_map { |field| field.delete_prefix('custom:') if field.to_s.start_with?('custom:') }
-    contact_attribute_definitions.where(attribute_key: keys).to_h { |definition| [definition.attribute_key, definition.attribute_display_name] }
+  # Name, meaning and type of each custom field a team switched on, so the agent never reads the definitions itself.
+  def custom_field_details(enabled)
+    wanted = Array(enabled).map(&:to_s)
+    field_definitions.each_with_object({}) do |definition, details|
+      key = field_key(definition)
+      next unless wanted.include?(key)
+
+      details[key] = { label: definition.attribute_display_name.truncate(MAX_FIELD_LABEL, omission: ''),
+                       description: definition.attribute_description.to_s.truncate(MAX_FIELD_DESCRIPTION, omission: ''),
+                       type: definition.attribute_display_type }
+    end
   end
 
   def ensure_known_section

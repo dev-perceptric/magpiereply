@@ -130,9 +130,12 @@ describe('train routes', () => {
 
     it('preview answers the facts for a contact, from the draft or the live copy', async () => {
       withContact(async () => CONTACT);
-      await call('PUT', `${base}/customer_data`, { value: { enabled: ['name', 'custom:plan'], labels: { plan: 'Plan' } }, updated_at: null });
+      await call('PUT', `${base}/customer_data`, { value: { enabled: ['name', 'custom:plan', 'phone'], labels: { plan: 'Plan' } }, updated_at: null });
       const draft = await call('POST', previewPath, { contact_id: 9, use_draft: true });
-      expect(await draft.json()).toEqual({ facts: [{ label: 'Name', value: 'Ada' }, { label: 'Plan', value: 'Pro' }] });
+      expect(await draft.json()).toEqual({
+        facts: [{ label: 'Name', value: 'Ada' }, { label: 'Plan', value: 'Pro' }],
+        values: { name: 'Ada', 'custom:plan': 'Pro', phone: null },
+      });
       const live = await call('POST', previewPath, { contact_id: 9, use_draft: false });
       expect((await live.json()).facts.map((f: { label: string }) => f.label)).toEqual(['Name', 'Email', 'City']);
     });

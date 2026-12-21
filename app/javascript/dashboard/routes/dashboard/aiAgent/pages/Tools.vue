@@ -4,13 +4,11 @@ import { useI18n } from 'vue-i18n';
 import aiAgentAPI from 'dashboard/api/aiAgent';
 import Switch from 'dashboard/components-next/switch/Switch.vue';
 import { useTrainSection } from '../composables/useTrainSection';
-import { useItemStats } from '../composables/useItemStats';
 import { TOOLS } from '../constants/tools';
 import { COSTS } from '../constants/agentSettings';
 import { PROVIDER_NAMES } from '../constants/procedures';
 import AgentPageHeader from '../components/AgentPageHeader.vue';
 import AppLogo from '../components/AppLogo.vue';
-import ItemStats from '../components/ItemStats.vue';
 import ItemTable from '../components/ItemTable.vue';
 import SectionTitle from '../components/SectionTitle.vue';
 
@@ -22,7 +20,6 @@ const GROUPS = [
 const { t } = useI18n();
 const tools = useTrainSection('tools');
 const procedures = useTrainSection('procedures');
-const { statFor } = useItemStats('tool');
 
 // Providers that are signed in. Until the list loads, every app tool
 // offers its Connect link.
@@ -175,7 +172,6 @@ const toggle = (name, on) => {
                 </div>
               </div>
             </td>
-            <ItemStats layout="cells" :stat="statFor(tool.name)" />
             <td class="px-3 py-2.5">
               <div class="flex items-center justify-end gap-1.5">
                 <span

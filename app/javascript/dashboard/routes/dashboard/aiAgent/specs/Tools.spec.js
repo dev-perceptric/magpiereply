@@ -3,7 +3,6 @@ import { flushPromises, mount } from '@vue/test-utils';
 import { withFullI18n } from 'test-i18n';
 import aiAgentAPI from 'dashboard/api/aiAgent';
 import Tools from '../pages/Tools.vue';
-import ItemStats from '../components/ItemStats.vue';
 import { TOOLS } from '../constants/tools';
 
 withFullI18n();
@@ -12,7 +11,6 @@ vi.mock('dashboard/api/aiAgent', () => ({
   default: {
     trainSection: vi.fn(),
     updateTrainSection: vi.fn(),
-    itemStats: vi.fn(),
     apps: vi.fn(),
   },
 }));
@@ -56,11 +54,6 @@ const mountPage = async ({ connected = [] } = {}) => {
   const values = { tools: TOOLS_SECTION, procedures: PROCEDURES };
   aiAgentAPI.trainSection.mockImplementation(async s => reply(values[s]));
   aiAgentAPI.updateTrainSection.mockImplementation(async (s, v) => reply(v));
-  aiAgentAPI.itemStats.mockResolvedValue({
-    data: {
-      items: { propose_refund: { used: 4, solved: 50, handed_off: 25 } },
-    },
-  });
   const wrapper = mount(Tools, {
     attachTo: document.body,
     global: {
@@ -174,14 +167,9 @@ describe('Tools page', () => {
     );
   });
 
-  it('shows the app link and passes stats to ItemStats', async () => {
+  it('shows the app link and no usage stats', async () => {
     const wrapper = await mountPage();
     expect(card(wrapper, 'propose_refund').text()).toContain('Connect Stripe');
-    const stats = card(wrapper, 'propose_refund').findComponent(ItemStats);
-    expect(stats.props('stat')).toEqual({
-      used: 4,
-      solved: 50,
-      handed_off: 25,
-    });
+    expect(wrapper.findAll('th').map(th => th.text())).not.toContain('Used');
   });
 });

@@ -3,7 +3,6 @@ import { computed, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import Dialog from 'dashboard/components-next/dialog/Dialog.vue';
 import { useTrainSection } from '../composables/useTrainSection';
-import { useItemStats } from '../composables/useItemStats';
 import { MAX_GUIDANCE_TOTAL, MAX_GUIDELINES } from '../constants/limits';
 import GuidanceCategory from '../components/GuidanceCategory.vue';
 import GuidanceEditor from '../components/GuidanceEditor.vue';
@@ -14,7 +13,6 @@ const { t } = useI18n();
 const guidance = useTrainSection('guidance');
 const observations = useTrainSection('observations');
 const savedReplies = useTrainSection('saved_replies');
-const { statFor } = useItemStats('guidance');
 
 const items = computed(() => guidance.draft.value?.items ?? []);
 const itemsIn = category => items.value.filter(i => i.category === category);
@@ -129,7 +127,6 @@ const confirmDelete = async () => {
         :category="category.key"
         :items="itemsIn(category.key)"
         :is-saving="guidance.saving.value"
-        :stat-for="statFor"
         :editing="editing"
         :can-add="items.length < MAX_GUIDELINES"
         @add="openEditor(null, $event)"

@@ -12,7 +12,6 @@ vi.mock('dashboard/api/aiAgent', () => ({
   default: {
     trainSection: vi.fn(),
     updateTrainSection: vi.fn(),
-    itemStats: vi.fn(),
   },
 }));
 
@@ -97,31 +96,9 @@ describe('Escalation page', () => {
   });
   afterEach(() => wrapper?.unmount());
 
-  it('loads stats for its kind once and shows them on the matching row', async () => {
-    aiAgentAPI.itemStats.mockResolvedValue({
-      data: {
-        items: { r1: { used: 3, solved: 67, handed_off: 33 } },
-        days: 28,
-      },
-    });
-    wrapper = await mountPage({
-      rules: [rule(), rule({ id: 'r2' })],
-      guidance: [],
-    });
-    expect(aiAgentAPI.itemStats).toHaveBeenCalledTimes(1);
-    expect(aiAgentAPI.itemStats).toHaveBeenCalledWith('rule');
-    expect(statText(ruleRow(0))).toContain(
-      'Used 3 · Solved 67% · Handed off 33%'
-    );
-    // An unused rule shows no stats line, so a new rule isn't a row of dashes.
-    expect(statText(ruleRow(1))).not.toContain('Used');
-  });
-
-  it('leaves the stats line out when stats fail, without an alert', async () => {
-    aiAgentAPI.itemStats.mockRejectedValue(new Error('down'));
+  it('shows no usage stats on rules', async () => {
     wrapper = await mountPage({ rules: [rule()], guidance: [] });
-    expect(statText(ruleRow(0))).not.toContain('Used');
-    expect(wrapper.find('[role="alert"]').exists()).toBe(false);
+    expect(ruleRow(0).text()).not.toContain('Used');
   });
 
   it('builds a rule and saves it with the team id', async () => {

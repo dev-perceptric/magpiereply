@@ -3,7 +3,6 @@ import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import Switch from 'dashboard/components-next/switch/Switch.vue';
 import ActionMenu from './ActionMenu.vue';
-import ItemStats from './ItemStats.vue';
 import SectionTitle from './SectionTitle.vue';
 import ItemTable from './ItemTable.vue';
 import Button from 'dashboard/components-next/button/Button.vue';
@@ -17,7 +16,6 @@ const props = defineProps({
   // What the page is editing: { item, category }. The `editor` slot opens in place of
   // that policy's row, or at the top of its category for a new one.
   editing: { type: Object, default: null },
-  statFor: { type: Function, default: () => undefined },
   // The New button is off at the policy limit or before the list loads.
   canAdd: { type: Boolean, default: true },
 });
@@ -53,7 +51,7 @@ const trail = computed(() => [
   },
   { key: 'menu', label: '', class: 'w-14' },
 ]);
-// Name, three stats, On and the menu.
+// Name, On and the menu.
 const COLUMN_COUNT = 6;
 
 const menuItems = computed(() => [
@@ -80,14 +78,7 @@ const onMenu = (item, action) => {
     <SectionTitle
       :icon="POLICY_CATEGORY_ICONS[category]"
       :title="categoryTitle"
-    >
-      <span
-        v-if="items.length"
-        class="text-body-main font-normal tabular-nums text-n-slate-10 text-pretty"
-      >
-        {{ items.length }}
-      </span>
-    </SectionTitle>
+    />
     <ItemTable
       :lead="lead"
       :trail="trail"
@@ -121,7 +112,6 @@ const onMenu = (item, action) => {
               <PolicyChips :item="item" class="mt-1 empty:hidden" />
             </button>
           </td>
-          <ItemStats layout="cells" :stat="statFor(item.id)" />
           <td class="px-3 py-2.5">
             <Switch
               color="teal"

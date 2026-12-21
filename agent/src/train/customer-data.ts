@@ -2,12 +2,19 @@ import { AppApiError, type AppClient, type AppConversation } from '../chatwoot.j
 
 // The customer fields a team can switch on, and the facts Magpie reads from them on each turn.
 
-export type CustomerField = { key: string; label: string; description: string; from: 'contact' | 'conversation' };
+export type FieldType = 'text' | 'number' | 'currency' | 'percent' | 'link' | 'date' | 'list' | 'checkbox';
+export const FIELD_TYPES: FieldType[] = ['text', 'number', 'currency', 'percent', 'link', 'date', 'list', 'checkbox'];
+export type CustomerField = { key: string; label: string; description: string; from: 'contact' | 'conversation' | 'company'; type: FieldType };
+// What Rails says about a team's own field (custom:<key> or company:custom:<key>): its name, what it means and its type.
+export type FieldDetail = { label: string; description: string; type: FieldType };
+export type FieldDetails = Record<string, FieldDetail>;
 
 export const MAX_FACTS = 30;
 export const MAX_FACT_VALUE = 200;
 // The brain accepts at most 60 characters in a fact label.
 export const MAX_FACT_LABEL = 60;
+// The brain accepts at most 200 characters in a field description.
+export const MAX_FIELD_DESCRIPTION = 200;
 
 export type AppContact = {
   id: number;
@@ -19,23 +26,42 @@ export type AppContact = {
   last_activity_at?: number | null;
   additional_attributes?: Record<string, unknown> | null;
   custom_attributes?: Record<string, unknown> | null;
+  company_id?: number | null;
 };
 
+export type AppCompany = {
+  id: number;
+  name?: string | null;
+  domain?: string | null;
+  description?: string | null;
+  contacts_count?: number | null;
+  created_at?: number | null;
+  custom_attributes?: Record<string, unknown> | null;
+};
+
+// Where a turn's customer facts come from. The company is null when no company field is on or the contact has none.
+export type CustomerSources = { contact: AppContact | null; conversation: AppConversation; company?: AppCompany | null };
+
 export const CUSTOMER_FIELDS: CustomerField[] = [
-  { key: 'name', label: 'Name', description: "The customer's name", from: 'contact' },
-  { key: 'email', label: 'Email', description: "The customer's email address", from: 'contact' },
-  { key: 'phone_number', label: 'Phone', description: "The customer's phone number", from: 'contact' },
-  { key: 'city', label: 'City', description: 'The city the customer is in', from: 'contact' },
-  { key: 'country', label: 'Country', description: 'The country the customer is in', from: 'contact' },
-  { key: 'country_code', label: 'Country code', description: "The customer's country code", from: 'contact' },
-  { key: 'company_name', label: 'Company name', description: 'The company the customer works for', from: 'contact' },
-  { key: 'signed_up', label: 'Signed up', description: 'The day the customer first appeared', from: 'contact' },
-  { key: 'last_seen', label: 'Last seen', description: 'The last day the customer was active', from: 'contact' },
-  { key: 'browser', label: 'Browser', description: 'The browser the customer wrote from', from: 'conversation' },
-  { key: 'browser_version', label: 'Browser version', description: "The version of the customer's browser", from: 'conversation' },
-  { key: 'os', label: 'Operating system', description: "The customer's operating system", from: 'conversation' },
-  { key: 'browser_language', label: 'Browser language', description: "The language of the customer's browser", from: 'conversation' },
-  { key: 'referer', label: 'Page they wrote from', description: 'The page the customer wrote from', from: 'conversation' },
+  { key: 'name', label: 'Name', description: "The customer's name", from: 'contact', type: 'text' },
+  { key: 'email', label: 'Email', description: "The customer's email address", from: 'contact', type: 'text' },
+  { key: 'phone_number', label: 'Phone', description: "The customer's phone number", from: 'contact', type: 'text' },
+  { key: 'city', label: 'City', description: 'The city the customer is in', from: 'contact', type: 'text' },
+  { key: 'country', label: 'Country', description: 'The country the customer is in', from: 'contact', type: 'text' },
+  { key: 'country_code', label: 'Country code', description: "The customer's country code", from: 'contact', type: 'text' },
+  { key: 'company_name', label: 'Company name', description: 'The company the customer works for', from: 'contact', type: 'text' },
+  { key: 'signed_up', label: 'Signed up', description: 'The day the customer first appeared', from: 'contact', type: 'date' },
+  { key: 'last_seen', label: 'Last seen', description: 'The last day the customer was active', from: 'contact', type: 'date' },
+  { key: 'browser', label: 'Browser', description: 'The browser the customer wrote from', from: 'conversation', type: 'text' },
+  { key: 'browser_version', label: 'Browser version', description: "The version of the customer's browser", from: 'conversation', type: 'text' },
+  { key: 'os', label: 'Operating system', description: "The customer's operating system", from: 'conversation', type: 'text' },
+  { key: 'browser_language', label: 'Browser language', description: "The language of the customer's browser", from: 'conversation', type: 'text' },
+  { key: 'referer', label: 'Page they wrote from', description: 'The page the customer wrote from', from: 'conversation', type: 'link' },
+  { key: 'company:name', label: 'Company', description: "The name of the customer's company", from: 'company', type: 'text' },
+  { key: 'company:domain', label: 'Company domain', description: "The company's website domain", from: 'company', type: 'link' },
+  { key: 'company:description', label: 'About the company', description: 'What the company does, as your team wrote it', from: 'company', type: 'text' },
+  { key: 'company:contacts', label: 'Company contacts', description: 'How many of your contacts work there', from: 'company', type: 'number' },
+  { key: 'company:created', label: 'Company added', description: 'The day the company was added', from: 'company', type: 'date' },
 ];
 
 type Bag = Record<string, unknown> | null | undefined;
@@ -60,7 +86,7 @@ function day(seconds: number | null | undefined): string | null {
   return typeof seconds === 'number' && Number.isFinite(seconds) ? new Date(seconds * 1000).toISOString().slice(0, 10) : null;
 }
 
-function builtIn(key: string, contact: AppContact | null, conversation: AppConversation): unknown {
+function builtIn(key: string, { contact, conversation, company }: CustomerSources): unknown {
   const extra = contact?.additional_attributes;
   const visit = conversation.additional_attributes;
   const browser = asBag(visit?.browser);
@@ -79,43 +105,131 @@ function builtIn(key: string, contact: AppContact | null, conversation: AppConve
     case 'os': return browser?.platform_name;
     case 'browser_language': return visit?.browser_language;
     case 'referer': return visit?.referer;
+    case 'company:name': return company?.name;
+    case 'company:domain': return company?.domain;
+    case 'company:description': return company?.description;
+    case 'company:contacts': return company?.contacts_count;
+    case 'company:created': return day(company?.created_at);
     default: return undefined;
   }
 }
 
-function read(field: string, contact: AppContact | null, conversation: AppConversation): string | null {
-  if (field.startsWith('custom:')) return text(contact?.custom_attributes?.[field.slice('custom:'.length)]);
-  return text(builtIn(field, contact, conversation));
+const CUSTOM = 'custom:';
+const COMPANY_CUSTOM = 'company:custom:';
+
+function read(field: string, sources: CustomerSources): string | null {
+  if (field.startsWith(COMPANY_CUSTOM)) return text(sources.company?.custom_attributes?.[field.slice(COMPANY_CUSTOM.length)]);
+  if (field.startsWith(CUSTOM)) return text(sources.contact?.custom_attributes?.[field.slice(CUSTOM.length)]);
+  return text(builtIn(field, sources));
 }
 
-function labelOf(field: string, customLabels: Record<string, string>): string {
-  if (field.startsWith('custom:')) {
-    const key = field.slice('custom:'.length);
-    return cutAtCodePoints(customLabels[key] || key, MAX_FACT_LABEL);
+const BUILT_IN = new Map(CUSTOMER_FIELDS.map(field => [field.key, field]));
+
+function labelOf(field: string, details: FieldDetails): string {
+  const own = details[field]?.label;
+  if (own) return cutAtCodePoints(own, MAX_FACT_LABEL);
+  const known = BUILT_IN.get(field);
+  if (known) return known.label;
+  return cutAtCodePoints(field.replace(/^(company:)?custom:/, ''), MAX_FACT_LABEL);
+}
+
+function typeOf(field: string, details: FieldDetails): FieldType {
+  return details[field]?.type ?? BUILT_IN.get(field)?.type ?? 'text';
+}
+
+// The team's own field details, with drafts saved before details existed read from their old custom labels.
+export function fieldDetailsOf(data: { labels?: Record<string, string>; fields?: FieldDetails }): FieldDetails {
+  const legacy = Object.fromEntries(
+    Object.entries(data.labels ?? {}).map(([key, label]): [string, FieldDetail] => [`${CUSTOM}${key}`, { label, description: '', type: 'text' }]),
+  );
+  return { ...legacy, ...(data.fields ?? {}) };
+}
+
+const DAY_MS = 86_400_000;
+
+function ago(then: Date, now: Date): string {
+  const days = Math.round((Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()) - Date.UTC(then.getUTCFullYear(), then.getUTCMonth(), then.getUTCDate())) / DAY_MS);
+  const future = days < 0;
+  const size = Math.abs(days);
+  const phrase = (count: number, unit: string) => `${count} ${unit}${count === 1 ? '' : 's'}`;
+  if (size === 0) return 'today';
+  if (size === 1) return future ? 'tomorrow' : 'yesterday';
+  const amount = size < 45 ? phrase(size, 'day') : size < 730 ? phrase(Math.round(size / 30), 'month') : phrase(Math.round(size / 365), 'year');
+  return future ? `in ${amount}` : `${amount} ago`;
+}
+
+// A value as Magpie should read it, by the field's type. A value that doesn't fit its type is kept as it is.
+export function formatValue(type: FieldType, value: string, now: Date): string {
+  if (type === 'date') {
+    const parsed = /^\d{4}-\d{2}-\d{2}/.test(value) ? new Date(value) : null;
+    if (!parsed || Number.isNaN(parsed.getTime())) return value;
+    return `${parsed.toISOString().slice(0, 10)} (${ago(parsed, now)})`;
   }
-  return CUSTOMER_FIELDS.find(known => known.key === field)?.label ?? field;
+  if (type === 'checkbox') {
+    if (value === 'true') return 'Yes';
+    if (value === 'false') return 'No';
+    return value;
+  }
+  if (type === 'percent' && /^-?\d+(\.\d+)?$/.test(value)) return `${value}%`;
+  return value;
 }
 
 // What Magpie is told about the customer, in the order the team enabled the fields. Empty values are left out.
 export function customerFacts(
   enabled: string[],
-  contact: AppContact | null,
-  conversation: AppConversation,
-  customLabels: Record<string, string>,
+  sources: CustomerSources,
+  details: FieldDetails,
+  now: Date = new Date(),
 ): Array<{ label: string; value: string }> {
   const facts: Array<{ label: string; value: string }> = [];
   for (const field of enabled) {
-    const value = read(field, contact, conversation);
-    if (value !== null) facts.push({ label: labelOf(field, customLabels), value });
+    const value = read(field, sources);
+    if (value !== null) facts.push({ label: labelOf(field, details), value: cutAtCodePoints(formatValue(typeOf(field, details), value, now), MAX_FACT_VALUE, '…') });
     if (facts.length === MAX_FACTS) break;
   }
   return facts;
 }
 
-// The same values keyed for escalation rules: customer:<key>, null when missing or empty.
-export function customerValues(enabled: string[], contact: AppContact | null, conversation: AppConversation): Record<string, string | null> {
-  return Object.fromEntries(enabled.map(field => [`customer:${field}`, read(field, contact, conversation)]));
+// Every enabled field's value as Magpie reads it, keyed by field, null when empty. The Tests tab shows these.
+export function customerReads(
+  enabled: string[],
+  sources: CustomerSources,
+  details: FieldDetails,
+  now: Date = new Date(),
+): Record<string, string | null> {
+  return Object.fromEntries(
+    enabled.map(field => {
+      const value = read(field, sources);
+      return [field, value === null ? null : cutAtCodePoints(formatValue(typeOf(field, details), value, now), MAX_FACT_VALUE, '…')];
+    }),
+  );
 }
+
+// The same values keyed for escalation rules: customer:<key>, null when missing or empty. Rules compare the raw values.
+export function customerValues(enabled: string[], sources: CustomerSources): Record<string, string | null> {
+  return Object.fromEntries(enabled.map(field => [`customer:${field}`, read(field, sources)]));
+}
+
+// Rule labels for every field a rule can name: the built-in ones and the team's own.
+export function fieldLabels(details: FieldDetails): Record<string, string> {
+  return {
+    ...Object.fromEntries(CUSTOMER_FIELDS.map(field => [`customer:${field.key}`, field.label])),
+    ...Object.fromEntries(Object.entries(details).map(([key, detail]) => [`customer:${key}`, detail.label])),
+  };
+}
+
+// What the team's own fields mean, for the brain's cached team block: enabled fields with a description only.
+export function fieldDictionary(enabled: string[], details: FieldDetails): Array<{ label: string; description: string }> {
+  return enabled
+    .filter(field => details[field]?.description.trim())
+    .map(field => ({
+      label: labelOf(field, details),
+      description: cutAtCodePoints(details[field]!.description.trim(), MAX_FIELD_DESCRIPTION, '…'),
+    }))
+    .slice(0, MAX_FACTS);
+}
+
+export const usesCompany = (enabled: string[]): boolean => enabled.some(field => field.startsWith('company:'));
 
 // The conversation's contact, or null when the app no longer has one (a 404). Other failures still fail the turn.
 export async function contactOf(app: AppClient, accountId: number, conversation: AppConversation): Promise<AppContact | null> {
@@ -123,6 +237,23 @@ export async function contactOf(app: AppClient, accountId: number, conversation:
   if (id === undefined) return null;
   try {
     return await app.getContact(accountId, id);
+  } catch (error) {
+    if (error instanceof AppApiError && error.status === 404) return null;
+    throw error;
+  }
+}
+
+// The contact's company, or null when no company field is on, the contact has no company, or it's gone (a 404).
+export async function companyOf(
+  app: Pick<AppClient, 'getCompany'>,
+  accountId: number,
+  contact: AppContact | null,
+  enabled: string[],
+): Promise<AppCompany | null> {
+  const id = contact?.company_id;
+  if (!usesCompany(enabled) || typeof id !== 'number') return null;
+  try {
+    return await app.getCompany(accountId, id);
   } catch (error) {
     if (error instanceof AppApiError && error.status === 404) return null;
     throw error;

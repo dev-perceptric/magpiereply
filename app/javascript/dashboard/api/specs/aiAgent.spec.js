@@ -115,13 +115,6 @@ describe('#AiAgentAPI', () => {
       );
     });
 
-    it('#itemStats', () => {
-      aiAgentAPI.itemStats('guidelines');
-      expect(axiosMock.get).toHaveBeenCalledWith(
-        '/api/v1/ai_agent/stats/guidelines'
-      );
-    });
-
     it('#publishTrain sends the note, empty by default', () => {
       aiAgentAPI.publishTrain();
       expect(axiosMock.post).toHaveBeenCalledWith(

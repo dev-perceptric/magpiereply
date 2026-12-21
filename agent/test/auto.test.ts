@@ -35,6 +35,7 @@ function fakeApp(options: { messages?: AppMessage[]; failSend?: boolean; failLab
       calls.labelWrites.push(labels);
     },
     getContact: async () => ({ id: 9 }),
+    getCompany: async () => ({ id: 1 }),
     listPortals: async () => [],
     listPublishedArticles: async () => [],
     listTeams: async () => [],

@@ -52,6 +52,7 @@ function fakeApp(options: { messages?: AppMessage[]; teams?: Array<{ id: number;
         calls.labelWrites.push(labels);
       },
       getContact: options.getContact ?? (async () => ({ id: 9 })),
+      getCompany: async () => ({ id: 1 }),
       listPortals: async () => [],
       listPublishedArticles: async () => [],
       listTeams: async () => options.teams ?? [],

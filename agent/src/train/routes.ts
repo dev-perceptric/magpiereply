@@ -20,7 +20,7 @@ import {
 } from '../content.js';
 import { addQuestion, listQuestions, MAX_EXPECTED, MAX_QUESTION, QUESTIONS_FULL, removeQuestion, startQuestionRun, type TestQuestion } from '../questions.js';
 import { isImportKind, type KnowledgeSource } from '../sources.js';
-import { CUSTOMER_FIELDS, customerFacts } from './customer-data.js';
+import { CUSTOMER_FIELDS, customerFacts, customerReads, companyOf, fieldDetailsOf } from './customer-data.js';
 import { checkProcedure, type ProcedureProblem } from './procedures.js';
 import { parseSection } from './schemas.js';
 import { listReleases, publishTrain, rollbackTo, type Release } from './releases.js';
@@ -181,8 +181,11 @@ export function trainRoutes(deps: InternalDeps): Hono {
     try {
       const contact = await app.getContact(team.accountId, body.data.contact_id);
       const pair = await sectionPair(deps.db, teamId, 'customer_data');
-      const { enabled, labels } = (body.data.use_draft ? pair.draft : pair.live).value;
-      return c.json({ facts: customerFacts(enabled, contact, NO_CONVERSATION, labels) });
+      const data = (body.data.use_draft ? pair.draft : pair.live).value;
+      const company = await companyOf(app, team.accountId, contact, data.enabled);
+      const sources = { contact, conversation: NO_CONVERSATION, company };
+      const details = fieldDetailsOf(data);
+      return c.json({ facts: customerFacts(data.enabled, sources, details), values: customerReads(data.enabled, sources, details) });
     } catch (error) {
       if (error instanceof AppApiError && error.status === 404) return c.json({ error: NO_CONTACT }, 404);
       throw error;
@@ -201,7 +204,7 @@ export function trainRoutes(deps: InternalDeps): Hono {
       if (!problems) return c.json({ error: CANNOT_CHECK }, 503);
       return c.json({ ...pair, problems });
     }
-    return c.json(section === 'customer_data' ? { ...pair, fields: CUSTOMER_FIELDS.map(({ key, label, description }) => ({ key, label, description })) } : pair);
+    return c.json(section === 'customer_data' ? { ...pair, fields: CUSTOMER_FIELDS.map(({ key, label, description, from, type }) => ({ key, label, description, from, type })) } : pair);
   });
 
   train.put('/:section', async c => {

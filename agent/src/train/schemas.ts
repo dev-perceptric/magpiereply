@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { TOOL_NAMES } from './types.js';
+import { FIELD_TYPES, MAX_FIELD_DESCRIPTION, type FieldType } from './customer-data.js';
 import type { SectionName, SectionValues } from './types.js';
 
 export const MAX_NAME = 40;
@@ -252,7 +253,22 @@ const customerData = z.object({
     .refine(
       labels => Object.keys(labels).length <= MAX_CUSTOMER_FIELDS,
       `Magpie can read ${MAX_CUSTOMER_FIELDS} customer fields at most.`
-    ),
+    )
+    .default({}),
+  fields: z
+    .record(
+      z.string().max(80, 'A customer field key is too long.'),
+      z.object({
+        label: required(MAX_LABEL, `A field name can be ${MAX_LABEL} characters at most.`),
+        description: text(MAX_FIELD_DESCRIPTION, `A field description can be ${MAX_FIELD_DESCRIPTION} characters at most.`).default(''),
+        type: z.enum(FIELD_TYPES as [FieldType, ...FieldType[]]).default('text'),
+      })
+    )
+    .refine(
+      fields => Object.keys(fields).length <= MAX_CUSTOMER_FIELDS,
+      `Magpie can read ${MAX_CUSTOMER_FIELDS} customer fields at most.`
+    )
+    .default({}),
 });
 
 const attributeValue = z.object({

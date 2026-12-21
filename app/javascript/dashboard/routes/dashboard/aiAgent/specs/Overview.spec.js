@@ -31,38 +31,16 @@ const mountPage = async (data, inboxes = []) => {
 };
 
 describe('Overview page', () => {
-  it('writes the summary sentence', async () => {
+  it('shows no solved-chats summary', async () => {
     const wrapper = await mountPage(overview());
-    expect(wrapper.text()).toContain(
-      "Magpie solved 812 of 1,240 chats on its own. That's 65%, up 4 points from last month."
-    );
+    expect(wrapper.text()).not.toContain('chats on its own');
+    expect(wrapper.text()).toContain('See week by week');
   });
 
   it('hides Needs you when nothing needs attention', async () => {
     const wrapper = await mountPage(overview());
     expect(wrapper.text()).not.toContain('Needs you');
     expect(wrapper.text()).not.toContain('Nothing needs you');
-  });
-
-  it('says when the share went down', async () => {
-    const wrapper = await mountPage(
-      overview({
-        previous_30_days: { conversations: 100, solved_by_magpie: 70 },
-      })
-    );
-    expect(wrapper.text()).toContain(
-      "That's 65%, down 5 points from last month."
-    );
-  });
-
-  it('first month has no comparison', async () => {
-    const wrapper = await mountPage(
-      overview({ previous_30_days: { conversations: 0, solved_by_magpie: 0 } })
-    );
-    expect(wrapper.text()).toContain(
-      "Magpie solved 812 of 1,240 chats on its own. That's 65%."
-    );
-    expect(wrapper.text()).not.toContain('last month');
   });
 
   it('empty state', async () => {

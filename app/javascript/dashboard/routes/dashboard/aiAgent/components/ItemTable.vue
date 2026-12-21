@@ -1,53 +1,23 @@
 <script setup>
 import { computed } from 'vue';
-import { useI18n } from 'vue-i18n';
-import { STATS_WINDOW_DAYS } from '../constants/stats';
 
-// A list of items as a table, with Used, Solved and Handed off columns
-// between the leading and trailing columns. Rows go in the default slot;
-// ItemStats with layout="cells" fills the stats cells.
+// A list of items as a table: the leading columns, then the trailing ones.
+// Rows go in the default slot.
 const props = defineProps({
   // [{ key, label, hint?, class? }]
   lead: { type: Array, required: true },
   trail: { type: Array, default: () => [] },
-  stats: { type: Boolean, default: true },
   isEmpty: { type: Boolean, default: false },
   emptyText: { type: String, default: '' },
 });
 
-const { t } = useI18n();
-
-const STAT_ICONS = {
-  USED: 'i-lucide-message-circle',
-  SOLVED: 'i-lucide-circle-check',
-  HANDED_OFF: 'i-lucide-user-round',
-};
-
-const statColumns = computed(() =>
-  props.stats
-    ? ['USED', 'SOLVED', 'HANDED_OFF'].map(key => ({
-        key,
-        label: t(`AI_AGENT.ITEM_STATS.${key}`),
-        icon: STAT_ICONS[key],
-        align: 'end',
-        class: 'w-28',
-      }))
-    : []
-);
-const columns = computed(() => [
-  ...props.lead,
-  ...statColumns.value,
-  ...props.trail,
-]);
-const windowLabel = computed(() =>
-  t('AI_AGENT.ITEM_STATS.WINDOW', { days: STATS_WINDOW_DAYS })
-);
+const columns = computed(() => [...props.lead, ...props.trail]);
 </script>
 
 <template>
   <!-- Open, Notion-like grid: no card, no header fill; thin row and column
   lines, light header labels with an icon each. -->
-  <div class="overflow-x-auto border-y border-n-weak">
+  <div class="border-y border-n-weak">
     <table
       class="w-full table-fixed border-separate border-spacing-0 text-body-main text-pretty"
     >
@@ -57,7 +27,6 @@ const windowLabel = computed(() =>
             v-for="column in columns"
             :key="column.key"
             scope="col"
-            :title="statColumns.includes(column) ? windowLabel : undefined"
             class="h-9 px-3 font-normal whitespace-nowrap text-body-main text-n-slate-10 border-b border-e border-n-weak"
             :class="column.class"
           >

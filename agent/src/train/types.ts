@@ -1,3 +1,4 @@
+import type { FieldType } from './customer-data.js';
 // The Train sections as stored and sent. JSON keys are snake_case.
 
 export const SECTIONS = [
@@ -77,10 +78,12 @@ export type GlossaryItem = {
   synonyms: string[];
   enabled: boolean;
 };
-// enabled: built-in keys, or `custom:<attribute_key>`; labels: display names for the custom keys, filled by Rails.
+// enabled: built-in keys, `custom:<attribute_key>` or `company:custom:<attribute_key>`. fields: each team field's name,
+// description and type, filled by Rails. labels: display names for custom keys, from drafts saved before fields existed.
 export type CustomerData = {
   enabled: string[];
   labels: Record<string, string>;
+  fields: Record<string, { label: string; description: string; type: FieldType }>;
 };
 export type AttributeValue = { name: string; description: string };
 export type AttributePurpose =
@@ -178,6 +181,7 @@ export const DEFAULTS: SectionValues = {
   customer_data: {
     enabled: ['name', 'email', 'city', 'country', 'browser_language'],
     labels: {},
+    fields: {},
   },
   attributes: { items: [] },
   escalation: { rules: [], guidance: [] },

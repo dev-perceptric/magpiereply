@@ -12,6 +12,7 @@
 #  default_value          :integer
 #  regex_cue              :string
 #  regex_pattern          :string
+#  widget_locked          :boolean          default(FALSE), not null
 #  created_at             :datetime         not null
 #  updated_at             :datetime         not null
 #  account_id             :bigint

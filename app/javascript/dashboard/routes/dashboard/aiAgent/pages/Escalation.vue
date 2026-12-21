@@ -6,7 +6,6 @@ import Button from 'dashboard/components-next/button/Button.vue';
 import Switch from 'dashboard/components-next/switch/Switch.vue';
 import TextArea from 'dashboard/components-next/textarea/TextArea.vue';
 import { useTrainSection } from '../composables/useTrainSection';
-import { useItemStats } from '../composables/useItemStats';
 import { newId } from '../constants/ids';
 import { CHANNEL_NAMES } from '../constants/channels';
 import { FIELD_CHANNEL, fieldKind } from '../constants/conditions';
@@ -18,7 +17,6 @@ import {
 } from '../constants/limits';
 import RuleEditor from '../components/RuleEditor.vue';
 import AgentPageHeader from '../components/AgentPageHeader.vue';
-import ItemStats from '../components/ItemStats.vue';
 import ActionMenu from '../components/ActionMenu.vue';
 import SectionTitle from '../components/SectionTitle.vue';
 import SectionBranch from '../components/SectionBranch.vue';
@@ -37,7 +35,6 @@ const deleteItem = {
 };
 const guidelineMenu = [editItem, deleteItem];
 const escalation = useTrainSection('escalation');
-const { statFor } = useItemStats('rule');
 // Only read here: the choices a condition can use come from the draft attributes and customer data.
 const attributes = useTrainSection('attributes');
 const customerData = useTrainSection('customer_data');
@@ -299,11 +296,6 @@ const onRuleMenu = (rule, index, action) => {
                   <span class="text-label-small text-n-slate-11 text-pretty">
                     {{ sentence(rule) }}
                   </span>
-                  <ItemStats
-                    v-if="statFor(rule.id)?.used"
-                    :stat="statFor(rule.id)"
-                    layout="line"
-                  />
                 </div>
                 <Switch
                   color="teal"

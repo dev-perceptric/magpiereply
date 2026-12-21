@@ -1,6 +1,7 @@
 import type { Db } from '../db.js';
 import { getSection } from './sections.js';
 import { proceduresFor } from './procedures.js';
+import { fieldDetailsOf, fieldDictionary } from './customer-data.js';
 import type { AgentSettings, Basics, GuidanceItem, SectionValues, Step, ToolName, TrainState } from './types.js';
 
 export type BrainTrain = {
@@ -15,6 +16,7 @@ export type BrainTrain = {
   procedures: Array<{ id: string; title: string; when: string; steps: Step[] }>; // enabled ones for the channel
   agent: AgentSettings;
   consequential_tools: ToolName[];
+  customer_fields: Array<{ label: string; description: string }>; // what the team's enabled fields mean
   handoff_teams?: string[]; // the account's team names Magpie may hand off to; left out where no turn is running (replay, preview)
 };
 
@@ -71,6 +73,7 @@ export function brainTrainFrom(sections: TrainSections, teamNames?: string[], in
     procedures: proceduresFor(sections.procedures.items, inboxId).map(({ id, title, when, steps }) => ({ id, title, when, steps })),
     agent: sections.agent,
     consequential_tools: sections.tools.consequential,
+    customer_fields: fieldDictionary(sections.customer_data.enabled, fieldDetailsOf(sections.customer_data)),
     ...(teamNames ? { handoff_teams: teamNames } : {}),
   };
 }

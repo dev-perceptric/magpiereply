@@ -7,6 +7,12 @@ const props = defineProps({
     type: Number,
     default: 0,
   },
+  // The active tab's text color: the brand blue, or teal in the AI Agent area.
+  color: {
+    type: String,
+    default: 'blue',
+    validator: value => ['blue', 'teal'].includes(value),
+  },
   tabs: {
     type: Array,
     required: true,
@@ -82,10 +88,11 @@ const showDivider = index => {
       <button
         :ref="el => (tabRefs[index] = el)"
         type="button"
-        class="relative z-10 inline-flex items-center min-w-0 gap-1.5 px-4 py-1.5 text-sm border-0 outline-1 outline-transparent rounded-lg transition-all duration-200 ease-out hover:text-n-brand active:scale-[1.02]"
+        class="relative z-10 inline-flex items-center min-w-0 gap-1.5 px-4 py-1.5 text-sm border-0 outline-1 outline-transparent rounded-lg transition-all duration-200 ease-out active:scale-[1.02]"
         :class="[
+          color === 'teal' ? 'hover:text-n-teal-11' : 'hover:text-n-brand',
           activeTab === index
-            ? 'text-n-blue-11 scale-100'
+            ? `${color === 'teal' ? 'text-n-teal-11' : 'text-n-blue-11'} scale-100`
             : 'text-n-slate-10 scale-[0.98]',
         ]"
         @click="selectTab(index)"

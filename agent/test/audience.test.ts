@@ -33,6 +33,7 @@ function setup(conversation: AppConversation) {
     listConversationLabels: async () => [],
     setConversationLabels: async () => undefined,
     getContact: async () => ({ id: 5 }),
+    getCompany: async () => ({ id: 1 }),
     listPortals: async () => [],
     listPublishedArticles: async () => [],
     listTeams: async () => [],
@@ -93,11 +94,17 @@ afterAll(async () => {
 });
 
 describe('isSignedIn', () => {
-  it('is true for a verified widget or a non-empty identifier', () => {
+  it('is true for a verified widget or a non-empty identifier from a channel other than the widget', () => {
     expect(isSignedIn(visitor)).toBe(false);
     expect(isSignedIn(signedIn)).toBe(true);
     expect(isSignedIn({ id: 1, meta: { hmac_verified: true } })).toBe(true);
+    expect(isSignedIn({ id: 1, meta: { channel: 'Channel::Api', sender: { identifier: 'u-1' } } })).toBe(true);
     expect(isSignedIn({ id: 1, meta: { sender: { identifier: '' } } })).toBe(false);
+  });
+
+  it('is false for a widget visitor who sent an identifier without the identity check', () => {
+    expect(isSignedIn({ id: 1, meta: { channel: 'Channel::WebWidget', sender: { identifier: 'u-1' }, hmac_verified: false } })).toBe(false);
+    expect(isSignedIn({ id: 1, meta: { channel: 'Channel::WebWidget', sender: { identifier: 'u-1' }, hmac_verified: true } })).toBe(true);
   });
 });
 

@@ -114,8 +114,6 @@ const rows = computed(() => [
   })),
 ]);
 
-const liveCount = computed(() => rows.value.filter(row => row.use).length);
-const offCount = computed(() => rows.value.length - liveCount.value);
 const visibleRows = computed(() => {
   const query = search.value.trim().toLowerCase();
   return rows.value.filter(
@@ -179,14 +177,6 @@ const runAction = (row, { action }) => {
         icon="i-lucide-library"
         :title="t('AI_AGENT.CONTENT.SOURCES.TITLE')"
       />
-      <p class="mb-0 text-body-main text-n-slate-11 text-pretty">
-        {{
-          t('AI_AGENT.CONTENT.SOURCES.SUMMARY', {
-            live: liveCount,
-            off: offCount,
-          })
-        }}
-      </p>
     </header>
     <div class="flex items-center gap-2">
       <Input
@@ -208,7 +198,7 @@ const runAction = (row, { action }) => {
     >
       {{ t('AI_AGENT.CONTENT.SOURCES.NO_MATCH') }}
     </p>
-    <div v-else class="overflow-x-auto border-y border-n-weak">
+    <div v-else class="border-y border-n-weak">
       <table
         class="w-full border-separate border-spacing-0 text-start text-body-main text-pretty"
       >

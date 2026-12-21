@@ -298,6 +298,7 @@ const addContent = () => router.push({ name: 'ai_agent_content' });
         {{ t('AI_AGENT.PREVIEW.USE_DRAFT') }}
       </label>
       <TabBar
+        color="teal"
         :tabs="tabs"
         :initial-active-tab="activeTab"
         @tab-changed="

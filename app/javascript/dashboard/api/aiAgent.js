@@ -203,11 +203,6 @@ class AiAgentAPI extends ApiClient {
     return axios.post(`${this.url}/releases/${number}/rollback`);
   }
 
-  // How often guidelines, rules or procedures were used, solved and handed off.
-  itemStats(kind) {
-    return axios.get(`${this.url}/stats/${kind}`);
-  }
-
   // Send only what changes: { mode }, { audience }, or both.
   updateInbox(inboxId, { mode, audience }) {
     return axios.put(`${this.url}/inboxes/${inboxId}`, { mode, audience });
