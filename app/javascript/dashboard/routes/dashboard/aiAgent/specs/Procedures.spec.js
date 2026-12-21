@@ -15,7 +15,6 @@ vi.mock('dashboard/api/aiAgent', () => ({
   default: {
     trainSection: vi.fn(),
     updateTrainSection: vi.fn(),
-    itemStats: vi.fn(),
   },
 }));
 
@@ -95,28 +94,9 @@ describe('Procedures page', () => {
     ).toBe(true);
   });
 
-  it('loads stats for its kind once and shows them on the matching row', async () => {
-    aiAgentAPI.itemStats.mockResolvedValue({
-      data: { items: { a: { used: 5, solved: 80, handed_off: 20 } }, days: 28 },
-    });
-    const { wrapper } = await mountPage([item('a'), item('b')], []);
-    expect(aiAgentAPI.itemStats).toHaveBeenCalledTimes(1);
-    expect(aiAgentAPI.itemStats).toHaveBeenCalledWith('procedure');
-    expect(statText(rows(wrapper)[0])).toContain(
-      'Used 5 · Solved 80% · Handed off 20%'
-    );
-    expect(statText(rows(wrapper)[1])).toContain(
-      'Used 0 · Solved -- · Handed off --'
-    );
-  });
-
-  it('shows -- on every procedure when stats fail, without an alert', async () => {
-    aiAgentAPI.itemStats.mockRejectedValue(new Error('down'));
+  it('shows no usage stats on procedures', async () => {
     const { wrapper } = await mountPage([item('a')], []);
-    expect(statText(rows(wrapper)[0])).toContain(
-      'Used -- · Solved -- · Handed off --'
-    );
-    expect(wrapper.find('[role="alert"]').exists()).toBe(false);
+    expect(rows(wrapper)[0].text()).not.toContain('Used');
   });
 
   it('labels each procedure with its status', async () => {

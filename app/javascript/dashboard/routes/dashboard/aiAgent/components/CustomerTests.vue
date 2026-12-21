@@ -184,7 +184,7 @@ const columns = computed(() => [
           icon="i-lucide-database"
           :title="t('AI_AGENT.DATA.TESTS.READS')"
         />
-        <ItemTable :lead="columns" :stats="false">
+        <ItemTable :lead="columns">
           <tr
             v-for="row in reads"
             :key="row.key"

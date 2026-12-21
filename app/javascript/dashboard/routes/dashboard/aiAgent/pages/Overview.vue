@@ -26,26 +26,7 @@ const money = value =>
     maximumFractionDigits: 2,
   }).format(Number(value) || 0);
 
-const percent = (solved, total) => Math.round((solved / total) * 100);
 const formatNumber = value => new Intl.NumberFormat(locale.value).format(value);
-
-const summary = computed(() => {
-  const last = overview.value.last_30_days;
-  const previous = overview.value.previous_30_days;
-  const share = percent(last.solved_by_magpie, last.conversations);
-  const solved = t('AI_AGENT.OVERVIEW.SUMMARY.SOLVED', {
-    solved: formatNumber(last.solved_by_magpie),
-    total: formatNumber(last.conversations),
-  });
-  if (!previous.conversations)
-    return `${solved} ${t('AI_AGENT.OVERVIEW.SUMMARY.SHARE', { share })}`;
-  const change =
-    share - percent(previous.solved_by_magpie, previous.conversations);
-  let key = 'SAME';
-  if (change > 0) key = 'UP';
-  if (change < 0) key = 'DOWN';
-  return `${solved} ${t(`AI_AGENT.OVERVIEW.SUMMARY.${key}`, { share, points: Math.abs(change) }, Math.abs(change))}`;
-});
 
 const topLabels = computed(() => overview.value.top_labels || []);
 const spendLine = computed(() => {
@@ -84,9 +65,6 @@ onMounted(async () => {
     <template v-else>
       <section class="flex flex-col gap-2">
         <template v-if="overview.last_30_days.conversations">
-          <p class="text-heading-2 text-n-slate-12 text-pretty">
-            {{ summary }}
-          </p>
           <router-link
             :to="{ name: 'ai_agent_performance' }"
             class="text-body-main text-n-teal-11 hover:underline text-pretty"

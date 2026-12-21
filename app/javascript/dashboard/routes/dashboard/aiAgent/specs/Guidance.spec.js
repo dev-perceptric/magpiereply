@@ -11,7 +11,6 @@ vi.mock('dashboard/api/aiAgent', () => ({
   default: {
     trainSection: vi.fn(),
     updateTrainSection: vi.fn(),
-    itemStats: vi.fn(),
   },
 }));
 
@@ -94,13 +93,6 @@ const newPolicy = async (wrapper, index) => {
     .find(`button[aria-label="New policy in ${CATEGORY_NAMES[index]}"]`)
     .trigger('click');
 };
-const statCells = row =>
-  ['used', 'solved', 'handed_off'].map(key =>
-    row
-      .find(`[data-test="stat-${key}"]`)
-      .text()
-      .replace(/^\D+\s/, '')
-  );
 // Edit and Delete sit in each row's menu.
 const rowAction = async (wrapper, label, index = 0) => {
   await wrapper
@@ -116,40 +108,12 @@ describe('Guidance page', () => {
     HTMLDialogElement.prototype.close = vi.fn();
   });
 
-  it('loads stats for its kind once and shows them on the matching row', async () => {
-    aiAgentAPI.itemStats.mockResolvedValue({
-      data: {
-        items: { abc: { used: 8, solved: 50, handed_off: 25 } },
-        days: 28,
-      },
-    });
-    const wrapper = await mountPage({
-      items: [item(), item({ id: 'xyz', title: 'Other' })],
-    });
-    expect(aiAgentAPI.itemStats).toHaveBeenCalledTimes(1);
-    expect(aiAgentAPI.itemStats).toHaveBeenCalledWith('guidance');
-    expect(statCells(wrapper.find('[data-test="policy-abc"]'))).toEqual([
-      '8',
-      '50%',
-      '25%',
-    ]);
-    // A policy that hasn't been used yet shows 0 uses and dashes for rates.
-    expect(statCells(wrapper.find('[data-test="policy-xyz"]'))).toEqual([
-      '0',
-      '--',
-      '--',
-    ]);
-  });
-
-  it('shows no numbers and no alert when stats fail', async () => {
-    aiAgentAPI.itemStats.mockRejectedValue(new Error('down'));
+  it('shows no usage stats columns', async () => {
     const wrapper = await mountPage({ items: [item()] });
-    expect(statCells(wrapper.find('[data-test="policy-abc"]'))).toEqual([
-      '--',
-      '--',
-      '--',
-    ]);
-    expect(wrapper.find('[role="alert"]').exists()).toBe(false);
+    const heads = wrapper.findAll('th').map(th => th.text());
+    expect(heads).not.toContain('Used');
+    expect(heads).not.toContain('Solved');
+    expect(heads).not.toContain('Handed off');
   });
 
   it('shows all five categories as empty tables, each with its own New', async () => {

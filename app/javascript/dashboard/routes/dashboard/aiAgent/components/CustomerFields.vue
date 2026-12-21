@@ -158,7 +158,7 @@ const formatLabel = type =>
         :icon="group.icon"
         :title="t(`AI_AGENT.DATA.GROUPS.${group.key.toUpperCase()}`)"
       />
-      <ItemTable :lead="columns" :trail="trail" :stats="false">
+      <ItemTable :lead="columns" :trail="trail">
         <tr
           v-for="row in group.rows"
           :key="row.key"

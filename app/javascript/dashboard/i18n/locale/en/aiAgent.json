@@ -183,13 +183,6 @@
     "OVERVIEW": {
       "TITLE": "Overview",
       "ERROR": "Couldn't load the overview. Try again.",
-      "SUMMARY": {
-        "SOLVED": "Magpie solved {solved} of {total} chats on its own.",
-        "SHARE": "That's {share}%.",
-        "UP": "That's {share}%, up {points} point from last month. | That's {share}%, up {points} points from last month.",
-        "DOWN": "That's {share}%, down {points} point from last month. | That's {share}%, down {points} points from last month.",
-        "SAME": "That's {share}%, the same as last month."
-      },
       "SEE_PERFORMANCE": "See week by week",
       "EMPTY": "No chats yet. Turn Magpie on for a channel to get started.",
       "EMPTY_ON": "No chats yet. Magpie is on, so they'll show up here.",
@@ -1023,14 +1016,6 @@
       "EMPTY": "Nothing published yet. Your first publish shows up here.",
       "LOAD_ERROR": "Couldn't load the versions. Try again.",
       "ROLL_BACK_ERROR": "Couldn't roll back. Try again."
-    },
-    "ITEM_STATS": {
-      "WINDOW": "Last {days} days",
-      "USED": "Used",
-      "SOLVED": "Solved",
-      "HANDED_OFF": "Handed off",
-      "NONE": "--",
-      "PERCENT": "{value}%"
     },
     "VERSION_CHIP": {
       "LIVE": "Live",
