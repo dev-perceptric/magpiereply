@@ -52,7 +52,7 @@ const windowLabel = computed(() =>
       :key="part.key"
       :data-test="`stat-${part.key}`"
       :title="windowLabel"
-      class="px-4 py-3 text-end whitespace-nowrap tabular-nums text-body-main"
+      class="px-3 py-2.5 text-end whitespace-nowrap tabular-nums text-body-main"
       :class="
         part.value === t('AI_AGENT.ITEM_STATS.NONE')
           ? 'text-n-slate-10'

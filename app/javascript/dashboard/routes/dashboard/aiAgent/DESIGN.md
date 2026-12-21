@@ -171,7 +171,7 @@ Every action should answer within a moment, so people never wonder whether a cli
 
 - Don't print hints under fields. Put them in the `FieldLabel` tooltip. Errors and counts stay visible.
 - Don't add explainer text. Skip intro banners, paragraphs under page titles and descriptions under section headings. The title, the icon and the empty state already say what a page is for, so extra words only push the work down the page.
-- Don't add outlines around banners or groups. Tables and add tiles are the exception: they get one soft outline so their columns read as a unit.
+- Don't add outlines around banners, groups or tables. Tables are open grids like Notion: a line above and below, thin row and column lines, no header fill, and a light icon in front of each header label. Add tiles are the one place with a soft outline.
 - Don't use green for anything that isn't live or actionable. Draft is amber.
 - Don't add a new hex color or custom CSS. Tailwind tokens cover everything here.
 - Don't stack more than one primary button in the same area.

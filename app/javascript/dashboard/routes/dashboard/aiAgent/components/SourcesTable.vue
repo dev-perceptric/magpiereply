@@ -208,42 +208,59 @@ const runAction = (row, { action }) => {
     >
       {{ t('AI_AGENT.CONTENT.SOURCES.NO_MATCH') }}
     </p>
-    <div
-      v-else
-      class="rounded-xl outline outline-1 outline-n-weak bg-n-solid-1 overflow-x-auto"
-    >
-      <table class="w-full text-start text-body-main text-pretty">
+    <div v-else class="overflow-x-auto border-y border-n-weak">
+      <table
+        class="w-full border-separate border-spacing-0 text-start text-body-main text-pretty"
+      >
         <thead>
-          <tr class="text-label-small text-n-slate-11 text-pretty">
+          <tr class="text-body-main text-n-slate-10">
             <th
-              class="h-10 px-4 font-medium text-start bg-n-alpha-1 border-b border-n-weak"
+              class="h-9 px-3 font-normal text-start border-b border-e border-n-weak"
             >
-              {{ t('AI_AGENT.CONTENT.SOURCES.COLUMNS.TITLE') }}
+              <span class="flex items-center gap-1.5">
+                <span class="i-lucide-text size-3.5" aria-hidden="true" />
+                {{ t('AI_AGENT.CONTENT.SOURCES.COLUMNS.TITLE') }}
+              </span>
             </th>
             <th
-              class="h-10 px-4 font-medium text-start bg-n-alpha-1 border-b border-n-weak"
+              class="h-9 px-3 font-normal text-start border-b border-e border-n-weak"
             >
-              {{ t('AI_AGENT.CONTENT.SOURCES.COLUMNS.TYPE') }}
+              <span class="flex items-center gap-1.5">
+                <span class="i-lucide-shapes size-3.5" aria-hidden="true" />
+                {{ t('AI_AGENT.CONTENT.SOURCES.COLUMNS.TYPE') }}
+              </span>
             </th>
             <th
-              class="h-10 px-4 font-medium text-start bg-n-alpha-1 border-b border-n-weak"
+              class="h-9 px-3 font-normal text-start border-b border-e border-n-weak"
             >
-              {{ t('AI_AGENT.CONTENT.SOURCES.COLUMNS.STATUS') }}
+              <span class="flex items-center gap-1.5">
+                <span class="i-lucide-loader size-3.5" aria-hidden="true" />
+                {{ t('AI_AGENT.CONTENT.SOURCES.COLUMNS.STATUS') }}
+              </span>
             </th>
             <th
-              class="h-10 px-4 font-medium text-start bg-n-alpha-1 border-b border-n-weak"
+              class="h-9 px-3 font-normal text-start border-b border-e border-n-weak"
             >
-              {{ t('AI_AGENT.CONTENT.SOURCES.COLUMNS.USE') }}
+              <span class="flex items-center gap-1.5">
+                <span class="i-lucide-power size-3.5" aria-hidden="true" />
+                {{ t('AI_AGENT.CONTENT.SOURCES.COLUMNS.USE') }}
+              </span>
             </th>
-            <th class="h-10 px-4 bg-n-alpha-1 border-b border-n-weak" />
+            <th class="w-14 h-9 border-b border-n-weak" />
           </tr>
         </thead>
-        <tbody class="divide-y divide-n-weak">
-          <tr v-for="row in visibleRows" :key="row.key">
-            <td class="px-4 py-3 text-n-slate-12 font-medium break-all">
+        <tbody
+          class="[&>tr:last-child>td]:border-b-0 [&>tr>td]:border-b [&>tr>td]:border-e [&>tr>td:last-child]:border-e-0 [&>tr>td]:border-n-weak"
+        >
+          <tr
+            v-for="row in visibleRows"
+            :key="row.key"
+            class="transition-colors duration-100 hover:bg-n-alpha-1"
+          >
+            <td class="px-3 py-2.5 text-n-slate-12 font-medium break-all">
               {{ row.title }}
             </td>
-            <td class="px-4 py-3 text-n-slate-11 whitespace-nowrap">
+            <td class="px-3 py-2.5 text-n-slate-11 whitespace-nowrap">
               <span class="flex items-center gap-2">
                 <AppLogo
                   v-if="IMPORT_LOGOS.includes(row.type)"
@@ -261,7 +278,7 @@ const runAction = (row, { action }) => {
               </span>
             </td>
             <td
-              class="px-4 py-3"
+              class="px-3 py-2.5"
               :class="row.failed ? 'text-n-ruby-11' : 'text-n-slate-11'"
             >
               <div class="flex flex-wrap items-center gap-2">
@@ -275,7 +292,7 @@ const runAction = (row, { action }) => {
                 />
               </div>
             </td>
-            <td class="px-4 py-3">
+            <td class="px-3 py-2.5">
               <Switch
                 color="teal"
                 :model-value="row.use"
@@ -287,7 +304,7 @@ const runAction = (row, { action }) => {
                 "
               />
             </td>
-            <td class="px-4 py-3">
+            <td class="px-3 py-2.5">
               <div
                 v-if="row.type !== 'portal'"
                 v-on-click-outside="() => (openMenu = '')"

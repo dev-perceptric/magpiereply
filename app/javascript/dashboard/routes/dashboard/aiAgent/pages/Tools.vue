@@ -73,7 +73,11 @@ const groups = computed(() =>
 );
 
 const lead = computed(() => [
-  { key: 'tool', label: t('AI_AGENT.TOOLS.COLUMNS.TOOL') },
+  {
+    key: 'tool',
+    label: t('AI_AGENT.TOOLS.COLUMNS.TOOL'),
+    icon: 'i-lucide-wrench',
+  },
 ]);
 const trail = computed(() => [
   {
@@ -82,8 +86,9 @@ const trail = computed(() => [
     hint: t('AI_AGENT.TOOLS.CONSEQUENTIAL.HINT', {
       cost: `$${COSTS.tool_review}`,
     }),
+    icon: 'i-lucide-shield-check',
     align: 'end',
-    class: 'w-40 [&>label]:justify-end',
+    class: 'w-44',
   },
 ]);
 
@@ -118,21 +123,23 @@ const toggle = (name, on) => {
             v-for="tool in group.tools"
             :key="tool.name"
             :data-test="`tool-${tool.name}`"
-            class="transition-colors hover:bg-n-alpha-1"
+            class="transition-colors duration-100 hover:bg-n-alpha-1"
           >
-            <td class="px-4 py-3">
+            <td class="px-3 py-2.5">
               <div class="flex items-center gap-3">
                 <AppLogo
                   v-if="tool.app"
                   :app="tool.app"
+                  size="sm"
+                  class="self-start mt-0.5"
                   :fallback-icon="tool.icon"
                 />
                 <span
                   v-else
-                  class="grid place-content-center size-8 shrink-0 rounded-lg bg-n-teal-3 text-n-teal-11"
+                  class="grid self-start place-content-center mt-0.5 size-5 shrink-0 rounded-md bg-n-teal-3 text-n-teal-11"
                   aria-hidden="true"
                 >
-                  <span class="size-4" :class="tool.icon" />
+                  <span class="size-3" :class="tool.icon" />
                 </span>
                 <div class="flex flex-col min-w-0 gap-0.5">
                   <span class="font-medium text-n-slate-12">
@@ -169,7 +176,7 @@ const toggle = (name, on) => {
               </div>
             </td>
             <ItemStats layout="cells" :stat="statFor(tool.name)" />
-            <td class="px-4 py-3">
+            <td class="px-3 py-2.5">
               <div class="flex items-center justify-end gap-1.5">
                 <span
                   v-if="tool.locked"

@@ -38,10 +38,19 @@ const categoryTitle = computed(() =>
 );
 
 const lead = computed(() => [
-  { key: 'name', label: t('AI_AGENT.GUIDANCE.COLUMNS.NAME') },
+  {
+    key: 'name',
+    label: t('AI_AGENT.GUIDANCE.COLUMNS.NAME'),
+    icon: 'i-lucide-text',
+  },
 ]);
 const trail = computed(() => [
-  { key: 'on', label: t('AI_AGENT.GUIDANCE.COLUMNS.ON'), class: 'w-24' },
+  {
+    key: 'on',
+    label: t('AI_AGENT.GUIDANCE.COLUMNS.ON'),
+    icon: 'i-lucide-power',
+    class: 'w-24',
+  },
   { key: 'menu', label: '', class: 'w-14' },
 ]);
 // Name, three stats, On and the menu.
@@ -87,16 +96,16 @@ const onMenu = (item, action) => {
     >
       <template v-for="item in items" :key="item.id">
         <tr v-if="item.id === editingId">
-          <td :colspan="COLUMN_COUNT" class="p-3">
+          <td :colspan="COLUMN_COUNT" class="py-3">
             <slot name="editor" />
           </td>
         </tr>
         <tr
           v-else
-          class="group transition-colors hover:bg-n-alpha-1"
+          class="group transition-colors duration-100 hover:bg-n-alpha-1"
           :data-test="`policy-${item.id}`"
         >
-          <td class="px-4 py-3">
+          <td class="px-3 py-2.5">
             <button
               type="button"
               class="reset-base flex flex-col w-full min-w-0 gap-0.5 text-start"
@@ -113,7 +122,7 @@ const onMenu = (item, action) => {
             </button>
           </td>
           <ItemStats layout="cells" :stat="statFor(item.id)" />
-          <td class="px-4 py-3">
+          <td class="px-3 py-2.5">
             <Switch
               color="teal"
               :model-value="item.enabled"
@@ -124,7 +133,7 @@ const onMenu = (item, action) => {
               @update:model-value="emit('toggle', item.id, $event)"
             />
           </td>
-          <td class="py-3 pe-2">
+          <td class="px-1 py-2.5">
             <ActionMenu
               :items="menuItems"
               :aria-label="t('AI_AGENT.GUIDANCE.MORE', { title: item.title })"
@@ -135,7 +144,7 @@ const onMenu = (item, action) => {
         </tr>
       </template>
       <tr v-if="editingNew">
-        <td :colspan="COLUMN_COUNT" class="p-3">
+        <td :colspan="COLUMN_COUNT" class="py-3">
           <slot name="editor" />
         </td>
       </tr>
@@ -145,10 +154,10 @@ const onMenu = (item, action) => {
       icon="i-lucide-plus"
       :label="t('AI_AGENT.GUIDANCE.NEW')"
       :aria-label="t('AI_AGENT.GUIDANCE.NEW_IN', { category: categoryTitle })"
-      variant="faded"
+      variant="ghost"
       color="slate"
       size="sm"
-      class="w-fit"
+      class="w-fit -ms-2"
       :disabled="!canAdd"
       @click="emit('add', category)"
     />
