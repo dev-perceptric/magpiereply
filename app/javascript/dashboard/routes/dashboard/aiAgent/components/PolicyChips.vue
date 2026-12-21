@@ -1,7 +1,6 @@
 <script setup>
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
-import LevelMeter from './LevelMeter.vue';
 
 const props = defineProps({
   // A guidance item; fields saved before policies existed may be missing.
@@ -9,70 +8,46 @@ const props = defineProps({
 });
 const { t } = useI18n();
 
-const BARS = { low: 1, medium: 2, high: 3 };
-const weight = computed(() => props.item.weight ?? 'medium');
-const lit = computed(() => BARS[weight.value] ?? 2);
-const weightLabel = computed(() =>
-  t('AI_AGENT.GUIDANCE.CHIPS.WEIGHT', {
-    weight: t(`AI_AGENT.GUIDANCE.EDITOR.WEIGHTS.${weight.value.toUpperCase()}`),
-  })
-);
+// Medium is the default weight, so only Low and High are worth a word.
+const DEFAULT_WEIGHT = 'medium';
 
-const counts = computed(() => [
-  {
-    key: 'links',
-    icon: 'i-lucide-link-2',
-    count: props.item.links?.length ?? 0,
-    label: 'AI_AGENT.GUIDANCE.CHIPS.LINKS',
-  },
-  {
-    key: 'observations',
-    icon: 'i-lucide-eye',
-    count: props.item.observation_ids?.length ?? 0,
-    label: 'AI_AGENT.GUIDANCE.CHIPS.OBSERVATIONS',
-  },
-  {
-    key: 'saved-replies',
-    icon: 'i-lucide-quote',
-    count: props.item.saved_reply_ids?.length ?? 0,
-    label: 'AI_AGENT.GUIDANCE.CHIPS.SAVED_REPLIES',
-  },
-]);
+// Plain words in one line, such as "High priority · 1 observation", so nobody has to
+// guess what an icon means.
+const parts = computed(() => {
+  const { item } = props;
+  const weight = item.weight ?? DEFAULT_WEIGHT;
+  const counts = [
+    ['AI_AGENT.GUIDANCE.CHIPS.LINKS', item.links?.length ?? 0],
+    ['AI_AGENT.GUIDANCE.CHIPS.OBSERVATIONS', item.observation_ids?.length ?? 0],
+    [
+      'AI_AGENT.GUIDANCE.CHIPS.SAVED_REPLIES',
+      item.saved_reply_ids?.length ?? 0,
+    ],
+  ];
+  return [
+    weight !== DEFAULT_WEIGHT &&
+      t('AI_AGENT.GUIDANCE.CHIPS.PRIORITY', {
+        weight: t(`AI_AGENT.GUIDANCE.EDITOR.WEIGHTS.${weight.toUpperCase()}`),
+      }),
+    ...counts.map(([key, count]) => count > 0 && t(key, count)),
+    item.raise_effort && t('AI_AGENT.GUIDANCE.CHIPS.RAISE_EFFORT'),
+    item.review_tools && t('AI_AGENT.GUIDANCE.CHIPS.REVIEW_TOOLS'),
+  ].filter(Boolean);
+});
+const labels = computed(() => props.item.labels ?? []);
 </script>
 
 <template>
-  <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
-    <LevelMeter :level="lit" :label="weightLabel" />
-    <template v-for="chip in counts" :key="chip.key">
-      <span
-        v-if="chip.count > 0"
-        class="flex items-center gap-1 text-label-small text-n-slate-11"
-        :title="t(chip.label, chip.count)"
-      >
-        <span class="size-3" :class="chip.icon" aria-hidden="true" />
-        {{ chip.count }}
-      </span>
-    </template>
+  <div
+    v-if="parts.length || labels.length"
+    class="flex flex-wrap items-center gap-x-2 gap-y-1 text-label-small text-n-slate-10"
+  >
+    <span v-if="parts.length">{{ parts.join(' · ') }}</span>
     <span
-      v-if="item.raise_effort"
-      class="flex items-center gap-1 text-label-small text-n-slate-11"
-      :title="t('AI_AGENT.GUIDANCE.CHIPS.RAISE_EFFORT')"
-    >
-      <span class="size-3 i-lucide-gauge" aria-hidden="true" />
-    </span>
-    <span
-      v-if="item.review_tools"
-      class="flex items-center gap-1 text-label-small text-n-slate-11"
-      :title="t('AI_AGENT.GUIDANCE.CHIPS.REVIEW_TOOLS')"
-    >
-      <span class="size-3 i-lucide-shield-check" aria-hidden="true" />
-    </span>
-    <span
-      v-for="label in item.labels ?? []"
+      v-for="label in labels"
       :key="label"
-      class="flex items-center gap-1 px-1.5 rounded-md bg-n-alpha-2 text-label-small text-n-slate-11"
+      class="px-1.5 rounded-md bg-n-alpha-2 text-n-slate-11"
     >
-      <span class="size-3 i-lucide-tag" aria-hidden="true" />
       {{ label }}
     </span>
   </div>

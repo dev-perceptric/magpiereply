@@ -4,7 +4,7 @@ export const POLICY_CATEGORIES = [
   { key: 'clarification', icon: 'i-lucide-circle-help' },
   { key: 'content_sources', icon: 'i-lucide-library' },
   { key: 'spam', icon: 'i-lucide-shield-alert' },
-  { key: 'other', icon: 'i-lucide-ellipsis' },
+  { key: 'other', icon: 'i-lucide-folder' },
 ];
 
 export const POLICY_CATEGORY_ICONS = Object.fromEntries(

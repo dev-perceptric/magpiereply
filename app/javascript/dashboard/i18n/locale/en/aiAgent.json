@@ -396,8 +396,8 @@
       "NEW_RULE": "New rule",
       "COUNT": "{count} of {max}",
       "RULE_ON_LABEL": "Turn rule {name} on or off",
-      "MOVE_UP": "Move {name} up",
-      "MOVE_DOWN": "Move {name} down",
+      "MENU_MOVE_UP": "Move up",
+      "MENU_MOVE_DOWN": "Move down",
       "EDIT": "Edit",
       "DELETE": "Delete",
       "CONFIRM_DELETE_RULE": "Delete this rule?",
@@ -567,11 +567,10 @@
       "CHIPS": {
         "RAISE_EFFORT": "Raises effort",
         "REVIEW_TOOLS": "Checks tools twice",
-        "WEIGHT": "Weight: {weight}",
+        "PRIORITY": "{weight} priority",
         "LINKS": "{count} link | {count} links",
         "OBSERVATIONS": "{count} observation | {count} observations",
-        "SAVED_REPLIES": "{count} saved reply | {count} saved replies",
-        "LABEL": "Label {label}"
+        "SAVED_REPLIES": "{count} saved reply | {count} saved replies"
       }
     },
     "ATTRIBUTES": {

@@ -23,18 +23,17 @@ import ActionMenu from '../components/ActionMenu.vue';
 
 const { t } = useI18n();
 
-const rowMenu = computed(() => [
-  {
-    label: t('AI_AGENT.ESCALATION.EDIT'),
-    action: 'edit',
-    icon: 'i-lucide-pencil',
-  },
-  {
-    label: t('AI_AGENT.ESCALATION.DELETE'),
-    action: 'delete',
-    icon: 'i-lucide-trash-2',
-  },
-]);
+const editItem = {
+  label: t('AI_AGENT.ESCALATION.EDIT'),
+  action: 'edit',
+  icon: 'i-lucide-pencil',
+};
+const deleteItem = {
+  label: t('AI_AGENT.ESCALATION.DELETE'),
+  action: 'delete',
+  icon: 'i-lucide-trash-2',
+};
+const guidelineMenu = [editItem, deleteItem];
 const escalation = useTrainSection('escalation');
 const { statFor } = useItemStats('rule');
 // Only read here: the choices a condition can use come from the draft attributes and customer data.
@@ -162,6 +161,12 @@ const deleteTitle = computed(() =>
 
 // Guidance: a new line, and at most one existing line being edited in place.
 const newText = ref('');
+// The new guideline box stays folded behind a button until someone wants it.
+const isAdding = ref(false);
+const closeAdd = () => {
+  newText.value = '';
+  isAdding.value = false;
+};
 const editingId = ref(null);
 const editText = ref('');
 const fits = text => !!text.trim() && text.length <= MAX_ESCALATION_GUIDELINE;
@@ -171,7 +176,7 @@ const canAddGuideline = computed(
 const addGuideline = async () => {
   if (!canAddGuideline.value) return;
   const item = { id: newId(), text: newText.value.trim(), enabled: true };
-  if (await saveGuidance([...guidance.value, item])) newText.value = '';
+  if (await saveGuidance([...guidance.value, item])) closeAdd();
 };
 const startEdit = item => {
   escalation.discardError();
@@ -187,6 +192,29 @@ const saveEdit = async () => {
 };
 const toggleGuideline = (id, enabled) =>
   saveGuidance(guidance.value.map(g => (g.id === id ? { ...g, enabled } : g)));
+
+// Rules run in order, so their menu can also move them, where there's room to move.
+const ruleMenu = index =>
+  [
+    editItem,
+    index > 0 && {
+      label: t('AI_AGENT.ESCALATION.MENU_MOVE_UP'),
+      action: 'up',
+      icon: 'i-lucide-arrow-up',
+    },
+    index < rules.value.length - 1 && {
+      label: t('AI_AGENT.ESCALATION.MENU_MOVE_DOWN'),
+      action: 'down',
+      icon: 'i-lucide-arrow-down',
+    },
+    deleteItem,
+  ].filter(Boolean);
+const onRuleMenu = (rule, index, action) => {
+  if (action === 'edit') openEditor(rule);
+  else if (action === 'up') move(index, -1);
+  else if (action === 'down') move(index, 1);
+  else askDelete('rule', rule.id);
+};
 </script>
 
 <template>
@@ -232,34 +260,6 @@ const toggleGuideline = (id, enabled) =>
             data-test="rule"
             class="flex items-center gap-3 py-3"
           >
-            <div class="flex flex-col">
-              <Button
-                type="button"
-                icon="i-lucide-chevron-up"
-                size="xs"
-                variant="ghost"
-                color="slate"
-                :disabled="index === 0 || escalation.saving.value"
-                :aria-label="
-                  t('AI_AGENT.ESCALATION.MOVE_UP', { name: rule.name })
-                "
-                @click="move(index, -1)"
-              />
-              <Button
-                type="button"
-                icon="i-lucide-chevron-down"
-                size="xs"
-                variant="ghost"
-                color="slate"
-                :disabled="
-                  index === rules.length - 1 || escalation.saving.value
-                "
-                :aria-label="
-                  t('AI_AGENT.ESCALATION.MOVE_DOWN', { name: rule.name })
-                "
-                @click="move(index, 1)"
-              />
-            </div>
             <div class="flex flex-col flex-1 min-w-0">
               <span class="text-body-main font-medium text-n-slate-12 truncate">
                 {{ rule.name }}
@@ -267,7 +267,11 @@ const toggleGuideline = (id, enabled) =>
               <span class="text-label-small text-n-slate-11">
                 {{ sentence(rule) }}
               </span>
-              <ItemStats :stat="statFor(rule.id)" layout="line" />
+              <ItemStats
+                v-if="statFor(rule.id)?.used"
+                :stat="statFor(rule.id)"
+                layout="line"
+              />
             </div>
             <Switch
               color="teal"
@@ -279,13 +283,9 @@ const toggleGuideline = (id, enabled) =>
               @update:model-value="toggleRule(rule.id, $event)"
             />
             <ActionMenu
-              :items="rowMenu"
+              :items="ruleMenu(index)"
               :aria-label="t('AI_AGENT.ESCALATION.MORE', { title: rule.name })"
-              @select="
-                $event === 'edit'
-                  ? openEditor(rule)
-                  : askDelete('rule', rule.id)
-              "
+              @select="onRuleMenu(rule, index, $event)"
             />
           </li>
         </ul>
@@ -297,17 +297,30 @@ const toggleGuideline = (id, enabled) =>
         <h2 class="text-heading-2 text-n-slate-12">
           {{ t('AI_AGENT.ESCALATION.GUIDANCE_TITLE') }}
         </h2>
-        <span
-          v-if="guidance.length >= MAX_ESCALATION_GUIDELINES * COUNT_FROM_SHARE"
-          class="text-body-main tabular-nums text-n-slate-11 shrink-0"
-        >
-          {{
-            t('AI_AGENT.ESCALATION.COUNT', {
-              count: guidance.length,
-              max: MAX_ESCALATION_GUIDELINES,
-            })
-          }}
-        </span>
+        <div class="flex items-center gap-3 shrink-0">
+          <span
+            v-if="
+              guidance.length >= MAX_ESCALATION_GUIDELINES * COUNT_FROM_SHARE
+            "
+            class="text-body-main tabular-nums text-n-slate-11"
+          >
+            {{
+              t('AI_AGENT.ESCALATION.COUNT', {
+                count: guidance.length,
+                max: MAX_ESCALATION_GUIDELINES,
+              })
+            }}
+          </span>
+          <Button
+            icon="i-lucide-plus"
+            variant="ghost"
+            color="slate"
+            :label="t('AI_AGENT.ESCALATION.GUIDANCE_NEW')"
+            size="sm"
+            :disabled="isAdding || guidance.length >= MAX_ESCALATION_GUIDELINES"
+            @click="isAdding = true"
+          />
+        </div>
       </header>
       <ul
         v-if="guidance.length"
@@ -316,7 +329,8 @@ const toggleGuideline = (id, enabled) =>
         <li
           v-for="item in guidance"
           :key="item.id"
-          class="flex items-start gap-3 py-3"
+          class="flex gap-3 py-3"
+          :class="editingId === item.id ? 'items-start' : 'items-center'"
         >
           <div v-if="editingId === item.id" class="flex flex-col flex-1 gap-2">
             <TextArea
@@ -359,7 +373,7 @@ const toggleGuideline = (id, enabled) =>
               @update:model-value="toggleGuideline(item.id, $event)"
             />
             <ActionMenu
-              :items="rowMenu"
+              :items="guidelineMenu"
               :aria-label="t('AI_AGENT.ESCALATION.MORE', { title: item.text })"
               @select="
                 $event === 'edit'
@@ -370,7 +384,7 @@ const toggleGuideline = (id, enabled) =>
           </template>
         </li>
       </ul>
-      <div class="flex flex-col gap-2">
+      <div v-if="isAdding" class="flex flex-col gap-2">
         <TextArea
           v-model="newText"
           auto-height
@@ -378,14 +392,20 @@ const toggleGuideline = (id, enabled) =>
           :label="t('AI_AGENT.ESCALATION.GUIDANCE_NEW')"
           :max-length="MAX_ESCALATION_GUIDELINE"
         />
-        <div>
+        <div class="flex gap-2">
           <Button
             color="teal"
             :label="t('AI_AGENT.ESCALATION.GUIDANCE_ADD')"
             size="sm"
-            variant="faded"
             :disabled="!canAddGuideline || escalation.saving.value"
             @click="addGuideline"
+          />
+          <Button
+            :label="t('AI_AGENT.ESCALATION.GUIDANCE_CANCEL')"
+            size="sm"
+            variant="ghost"
+            color="slate"
+            @click="closeAdd"
           />
         </div>
       </div>

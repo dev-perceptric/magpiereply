@@ -112,17 +112,14 @@ describe('Escalation page', () => {
     expect(statText(ruleRow(0))).toContain(
       'Used 3 · Solved 67% · Handed off 33%'
     );
-    expect(statText(ruleRow(1))).toContain(
-      'Used 0 · Solved -- · Handed off --'
-    );
+    // An unused rule shows no stats line, so a new rule isn't a row of dashes.
+    expect(statText(ruleRow(1))).not.toContain('Used');
   });
 
-  it('shows -- on every rule when stats fail, without an alert', async () => {
+  it('leaves the stats line out when stats fail, without an alert', async () => {
     aiAgentAPI.itemStats.mockRejectedValue(new Error('down'));
     wrapper = await mountPage({ rules: [rule()], guidance: [] });
-    expect(statText(ruleRow(0))).toContain(
-      'Used -- · Solved -- · Handed off --'
-    );
+    expect(statText(ruleRow(0))).not.toContain('Used');
     expect(wrapper.find('[role="alert"]').exists()).toBe(false);
   });
 
@@ -209,8 +206,9 @@ describe('Escalation page', () => {
     const second = rule({ id: 'r2', name: 'Second' });
     wrapper = await mountPage({ rules: [first, second], guidance: [] }, 't1');
     await ruleRow(1)
-      .find('button[aria-label="Move Second up"]')
+      .find('button[aria-label="More for Second"]')
       .trigger('click');
+    await buttonByText('Move up').trigger('click');
     await flushPromises();
     expect(aiAgentAPI.updateTrainSection).toHaveBeenCalledWith(
       'escalation',
@@ -260,6 +258,7 @@ describe('Escalation page', () => {
 
   it('adds escalation guidance', async () => {
     wrapper = await mountPage();
+    await buttonByText('New guideline').trigger('click');
     await wrapper.find('textarea').setValue('Hand off legal threats.');
     await buttonByText('Add guideline').trigger('click');
     await flushPromises();
@@ -296,6 +295,7 @@ describe('Escalation page', () => {
 
   it('caps a guideline at 500 characters', async () => {
     wrapper = await mountPage();
+    await buttonByText('New guideline').trigger('click');
     const box = wrapper.find('textarea');
     expect(box.attributes('maxlength')).toBe('500');
     await box.setValue('x'.repeat(501));

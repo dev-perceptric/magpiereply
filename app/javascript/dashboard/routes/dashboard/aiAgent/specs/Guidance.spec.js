@@ -583,11 +583,11 @@ describe('Guidance page', () => {
       expect(text).not.toContain('Use lowercase letters');
     });
 
-    it('shows weight bars and label chips on the card', async () => {
+    it('names the weight and labels on the row in words', async () => {
       const wrapper = await mountPage({
         items: [item({ weight: 'high', labels: ['refund'], priority: 2 })],
       });
-      expect(wrapper.findAll('[data-test="weight-bar-on"]')).toHaveLength(3);
+      expect(wrapper.text()).toContain('High priority');
       expect(wrapper.text()).toContain('refund');
     });
 

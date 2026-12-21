@@ -121,7 +121,7 @@ Publish lives in the sidebar, under the version chip, so it stays in the same pl
 
 Use rows split by thin dividers (`divide-y divide-n-weak`) instead of boxed cards. Give each row a hover fill, and make the row itself the way to open it, so people click what they're reading.
 
-A row ends with its switch and a `⋯` menu (`ActionMenu.vue`) holding Edit and Delete. A row with one visible control reads much quieter than a row of buttons.
+A row ends with its switch and a `⋯` menu (`ActionMenu.vue`) holding Edit and Delete, plus Move up and Move down where order matters, such as escalation rules. A row with one visible control reads much quieter than a row of buttons.
 
 - Search shows only once a list has 8 or more items. Shorter lists are easy to scan by eye.
 - The "3 of 50" count shows only near the limit, when it actually matters.
@@ -164,6 +164,9 @@ Every action should answer within a moment, so people never wonder whether a cli
 - Don't add a new hex color or custom CSS. Tailwind tokens cover everything here.
 - Don't stack more than one primary button in the same area.
 - Don't put Edit and Delete buttons on rows. Use the row menu.
+- Don't use an icon alone to carry meaning inside a row. Say it in words, such as "High priority · 1 observation", because nobody should have to guess what a symbol means. Icons are for page names, section labels and menu items, where the text sits right beside them.
+- Don't show empty stats. A row gets its "Used · Solved · Handed off" line only once it has been used.
+- Don't leave a big empty input on the page. Fold it behind a "+ New" button and open it when someone asks.
 
 ## Checking a change
 
