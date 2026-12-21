@@ -104,7 +104,7 @@ const confirmDelete = async () => {
         <span
           v-for="name in observationNames(item)"
           :key="name"
-          class="inline-flex items-center gap-1 me-2 text-label-small text-n-slate-11"
+          class="inline-flex items-center gap-1 me-2 text-label-small text-n-slate-11 text-pretty"
         >
           <span class="size-3 i-lucide-eye" aria-hidden="true" />
           {{ name }}
@@ -126,7 +126,7 @@ const confirmDelete = async () => {
     <p
       v-if="savedReplies.error.value && !editing && !pendingDelete"
       role="alert"
-      class="mb-0 text-body-main text-n-ruby-11"
+      class="mb-0 text-body-main text-n-ruby-11 text-pretty"
     >
       {{ savedReplies.error.value }}
     </p>
@@ -143,7 +143,7 @@ const confirmDelete = async () => {
       <p
         v-if="savedReplies.error.value"
         role="alert"
-        class="mb-0 text-body-main text-n-ruby-11"
+        class="mb-0 text-body-main text-n-ruby-11 text-pretty"
       >
         {{ savedReplies.error.value }}
       </p>

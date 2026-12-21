@@ -75,7 +75,7 @@ const confirmDelete = async () => {
         <span
           v-for="word in item.synonyms"
           :key="word"
-          class="inline-flex items-center me-2 px-2 py-0.5 text-label-small rounded-full bg-n-alpha-2 text-n-slate-11"
+          class="inline-flex items-center me-2 px-2 py-0.5 text-label-small rounded-full bg-n-alpha-2 text-n-slate-11 text-pretty"
         >
           {{ word }}
         </span>
@@ -95,7 +95,7 @@ const confirmDelete = async () => {
     <p
       v-if="glossary.error.value && !editing && !pendingDelete"
       role="alert"
-      class="mb-0 text-body-main text-n-ruby-11"
+      class="mb-0 text-body-main text-n-ruby-11 text-pretty"
     >
       {{ glossary.error.value }}
     </p>
@@ -112,7 +112,7 @@ const confirmDelete = async () => {
       <p
         v-if="glossary.error.value"
         role="alert"
-        class="mb-0 text-body-main text-n-ruby-11"
+        class="mb-0 text-body-main text-n-ruby-11 text-pretty"
       >
         {{ glossary.error.value }}
       </p>

@@ -6,7 +6,7 @@ import { useMapGetter } from 'dashboard/composables/store';
 import Button from 'dashboard/components-next/button/Button.vue';
 import Input from 'dashboard/components-next/input/Input.vue';
 import Label from 'dashboard/components-next/label/Label.vue';
-import Select from 'dashboard/components-next/select/Select.vue';
+import MenuSelect from '../components/MenuSelect.vue';
 import { useTrainSection } from '../composables/useTrainSection';
 import { useItemStats } from '../composables/useItemStats';
 import { MAX_PROCEDURES } from '../constants/limits';
@@ -126,7 +126,7 @@ const canCreate = computed(
     <p
       v-if="section.error.value"
       role="alert"
-      class="mb-0 text-body-main text-n-ruby-11"
+      class="mb-0 text-body-main text-n-ruby-11 text-pretty"
     >
       {{ section.error.value }}
     </p>
@@ -139,7 +139,7 @@ const canCreate = computed(
         icon="i-lucide-list-checks"
         :title="t('AI_AGENT.PROCEDURES.EMPTY_TITLE')"
       />
-      <p class="mb-0 text-body-para text-n-slate-11">
+      <p class="mb-0 text-body-para text-n-slate-11 text-pretty">
         {{ t('AI_AGENT.PROCEDURES.EMPTY_BODY') }}
       </p>
       <Button
@@ -161,17 +161,17 @@ const canCreate = computed(
             :placeholder="t('AI_AGENT.PROCEDURES.SEARCH')"
           />
         </div>
-        <Select
+        <MenuSelect
           v-model="statusFilter"
           :options="statusOptions"
           :aria-label="t('AI_AGENT.PROCEDURES.STATUS_FILTER')"
         />
-        <Select
+        <MenuSelect
           v-model="channelFilter"
           :options="channelOptions"
           :aria-label="t('AI_AGENT.PROCEDURES.CHANNEL_FILTER')"
         />
-        <span class="text-body-main tabular-nums text-n-slate-11">
+        <span class="text-body-main tabular-nums text-n-slate-11 text-pretty">
           {{
             t('AI_AGENT.PROCEDURES.COUNT', {
               count: items.length,
@@ -180,7 +180,10 @@ const canCreate = computed(
           }}
         </span>
       </div>
-      <p v-if="!visible.length" class="mb-0 text-body-main text-n-slate-10">
+      <p
+        v-if="!visible.length"
+        class="mb-0 text-body-main text-n-slate-10 text-pretty"
+      >
         {{ t('AI_AGENT.PROCEDURES.NO_MATCH') }}
       </p>
       <ul
@@ -211,7 +214,7 @@ const canCreate = computed(
           </button>
           <span
             v-if="problemCount"
-            class="text-label-small text-n-ruby-11 shrink-0"
+            class="text-label-small text-n-ruby-11 shrink-0 text-pretty"
           >
             {{
               t(

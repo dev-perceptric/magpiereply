@@ -1,7 +1,7 @@
 <script setup>
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
-import Select from 'dashboard/components-next/select/Select.vue';
+import MenuSelect from './MenuSelect.vue';
 import { channelLogo } from '../constants/channelGroups';
 
 const props = defineProps({
@@ -32,10 +32,10 @@ const isWebsite = computed(
     <div class="flex flex-wrap items-center gap-3">
       <span class="size-5 shrink-0" :class="logo" aria-hidden="true" />
       <div class="flex flex-col flex-1 min-w-40">
-        <span class="text-body-main font-medium text-n-slate-12">{{
+        <span class="text-body-main font-medium text-n-slate-12 text-pretty">{{
           inbox.name
         }}</span>
-        <span class="text-label-small text-n-slate-10">
+        <span class="text-label-small text-n-slate-10 text-pretty">
           {{ t(`AI_AGENT.CHANNELS.MODE_HINT.${mode.toUpperCase()}`) }}
         </span>
       </div>
@@ -51,7 +51,7 @@ const isWebsite = computed(
           type="button"
           :aria-pressed="mode === option"
           :disabled="isSaving"
-          class="w-20 h-8 text-body-main border-e border-n-weak last:border-e-0 focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-n-teal-9"
+          class="w-20 h-8 text-body-main border-e border-n-weak last:border-e-0 focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-n-teal-9 text-pretty"
           :class="
             mode === option
               ? 'bg-n-teal-3 text-n-teal-11 font-medium'
@@ -62,7 +62,7 @@ const isWebsite = computed(
           {{ t(`AI_AGENT.CHANNELS.MODES.${option.toUpperCase()}`) }}
         </button>
       </div>
-      <Select
+      <MenuSelect
         :model-value="audience"
         :options="audienceOptions"
         :disabled="mode === 'off' || isSaving"
@@ -76,7 +76,7 @@ const isWebsite = computed(
     </div>
     <p
       v-if="isWebsite && audience === 'signed_in'"
-      class="text-body-main text-n-slate-11"
+      class="text-body-main text-n-slate-11 text-pretty"
     >
       {{ t('AI_AGENT.CHANNELS.SIGNED_IN_HELP') }}
       <router-link
@@ -86,7 +86,11 @@ const isWebsite = computed(
         {{ t('AI_AGENT.CHANNELS.INBOX_SETTINGS') }}
       </router-link>
     </p>
-    <p v-if="error" role="alert" class="text-body-main text-n-ruby-11">
+    <p
+      v-if="error"
+      role="alert"
+      class="text-body-main text-n-ruby-11 text-pretty"
+    >
       {{ error }}
     </p>
   </li>

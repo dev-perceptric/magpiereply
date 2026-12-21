@@ -95,7 +95,7 @@ onMounted(load);
           aria-hidden="true"
         />
       </span>
-      <p class="mb-0 text-body-main text-n-slate-11">
+      <p class="mb-0 text-body-main text-n-slate-11 text-balance">
         {{ t('AI_AGENT.VERSIONS.EMPTY') }}
       </p>
     </div>
@@ -140,7 +140,7 @@ onMounted(load);
             </Label>
           </div>
           <p
-            class="flex items-center gap-1.5 mb-0 text-body-main text-n-slate-11"
+            class="flex items-center gap-1.5 mb-0 text-body-main text-n-slate-11 text-pretty"
           >
             <span
               class="i-lucide-user-round size-4 shrink-0"
@@ -155,7 +155,7 @@ onMounted(load);
           </p>
           <p
             v-if="release.rolled_back_from"
-            class="flex items-center gap-1.5 mb-0 text-body-main text-n-slate-12"
+            class="flex items-center gap-1.5 mb-0 text-body-main text-n-slate-12 text-pretty"
           >
             <span class="i-lucide-undo-2 size-4 shrink-0" aria-hidden="true" />
             {{
@@ -166,7 +166,7 @@ onMounted(load);
           </p>
           <p
             v-if="release.note"
-            class="flex items-start gap-1.5 mb-0 text-body-main text-n-slate-12"
+            class="flex items-start gap-1.5 mb-0 text-body-main text-n-slate-12 text-pretty"
           >
             <span
               class="i-lucide-sticky-note size-4 mt-0.5 shrink-0 text-n-slate-11"

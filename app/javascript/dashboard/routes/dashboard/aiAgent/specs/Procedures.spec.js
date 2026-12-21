@@ -6,6 +6,7 @@ import { useMapGetter } from 'dashboard/composables/store';
 import aiAgentAPI from 'dashboard/api/aiAgent';
 import Procedures from '../pages/Procedures.vue';
 import { statText } from './statText';
+import { menuSelect, pickOption } from './menuSelect';
 
 withFullI18n();
 
@@ -157,7 +158,7 @@ describe('Procedures page', () => {
       ],
       []
     );
-    await wrapper.find('select[aria-label="Channel"]').setValue(2);
+    await pickOption(menuSelect(wrapper, 'Channel'), 2);
     expect(rows(wrapper).map(r => r.text())).toEqual([
       expect.stringContaining('Procedure all'),
       expect.stringContaining('Procedure two'),
@@ -172,7 +173,7 @@ describe('Procedures page', () => {
     await wrapper.find('input[type="search"]').setValue('ship');
     expect(rows(wrapper)).toHaveLength(1);
     await wrapper.find('input[type="search"]').setValue('');
-    await wrapper.find('select[aria-label="Status"]').setValue('live');
+    await pickOption(menuSelect(wrapper, 'Status'), 'live');
     expect(rows(wrapper)).toHaveLength(1);
     expect(statText(rows(wrapper)[0])).toContain('Refunds');
   });

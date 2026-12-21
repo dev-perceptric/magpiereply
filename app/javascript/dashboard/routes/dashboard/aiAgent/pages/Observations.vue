@@ -81,7 +81,7 @@ const confirmDelete = async () => {
       <template #chips="{ item }">
         <span
           v-if="policiesUsing(item.id).length"
-          class="flex items-center gap-1 text-label-small text-n-slate-11"
+          class="flex items-center gap-1 text-label-small text-n-slate-11 text-pretty"
         >
           <span class="size-3 i-lucide-compass" aria-hidden="true" />
           {{
@@ -108,7 +108,7 @@ const confirmDelete = async () => {
     <p
       v-if="observations.error.value && !editing && !pendingDelete"
       role="alert"
-      class="mb-0 text-body-main text-n-ruby-11"
+      class="mb-0 text-body-main text-n-ruby-11 text-pretty"
     >
       {{ observations.error.value }}
     </p>
@@ -123,10 +123,10 @@ const confirmDelete = async () => {
       @close="pendingDelete = null"
     >
       <div v-if="pendingPolicies.length" class="flex flex-col gap-2">
-        <p class="mb-0 text-body-main text-n-slate-11">
+        <p class="mb-0 text-body-main text-n-slate-11 text-pretty">
           {{ t('AI_AGENT.OBSERVATIONS.DELETE_USED_BY') }}
         </p>
-        <ul class="m-0 ps-5 text-body-main text-n-slate-12">
+        <ul class="m-0 ps-5 text-body-main text-n-slate-12 text-pretty">
           <li v-for="policy in pendingPolicies" :key="policy.id">
             {{ policy.title }}
           </li>
@@ -135,7 +135,7 @@ const confirmDelete = async () => {
       <p
         v-if="observations.error.value"
         role="alert"
-        class="mb-0 text-body-main text-n-ruby-11"
+        class="mb-0 text-body-main text-n-ruby-11 text-pretty"
       >
         {{ observations.error.value }}
       </p>

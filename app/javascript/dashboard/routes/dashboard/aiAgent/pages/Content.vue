@@ -5,7 +5,6 @@ import { useRoute, useRouter } from 'vue-router';
 import { useAlert } from 'dashboard/composables';
 import aiAgentAPI from 'dashboard/api/aiAgent';
 import Dialog from 'dashboard/components-next/dialog/Dialog.vue';
-import Icon from 'dashboard/components-next/icon/Icon.vue';
 import Input from 'dashboard/components-next/input/Input.vue';
 import ImportDialog from '../components/ImportDialog.vue';
 import Recommendations from '../components/Recommendations.vue';
@@ -20,7 +19,7 @@ import {
 import { MAX_SNIPPET_TITLE } from '../constants/limits';
 import AgentPageHeader from '../components/AgentPageHeader.vue';
 import SectionTitle from '../components/SectionTitle.vue';
-import SectionBranch from '../components/SectionBranch.vue';
+import AppLogo from '../components/AppLogo.vue';
 
 const POLL_MS = 5000;
 const FILE_TYPES = '.pdf,.docx,.pptx,.xlsx,.html,.htm,.md,.txt';
@@ -217,23 +216,37 @@ const remove = async source => {
     await loadSources();
 };
 
-const importCards = computed(() =>
-  IMPORT_KINDS.map(({ kind, icon }) => ({
-    kind,
-    icon,
-    key: kind.toUpperCase(),
-    done: importedKinds.value.includes(kind),
-  }))
-);
-
-const addCards = computed(() => [
-  { key: 'WEBSITE', icon: 'i-lucide-globe', onClick: openWebsiteDialog },
-  { key: 'FILE', icon: 'i-lucide-file-up', onClick: openFileDialog },
+// Every way to add content, as tiles: writing it here first, then imports.
+const tiles = computed(() => [
+  {
+    key: 'WEBSITE',
+    icon: 'i-lucide-globe',
+    title: t('AI_AGENT.CONTENT.ADD.WEBSITE.TITLE'),
+    body: t('AI_AGENT.CONTENT.ADD.WEBSITE.BODY'),
+    onClick: openWebsiteDialog,
+  },
+  {
+    key: 'FILE',
+    icon: 'i-lucide-file-up',
+    title: t('AI_AGENT.CONTENT.ADD.FILE.TITLE'),
+    body: t('AI_AGENT.CONTENT.ADD.FILE.BODY'),
+    onClick: openFileDialog,
+  },
   {
     key: 'SNIPPET',
     icon: 'i-lucide-text-quote',
+    title: t('AI_AGENT.CONTENT.ADD.SNIPPET.TITLE'),
+    body: t('AI_AGENT.CONTENT.ADD.SNIPPET.BODY'),
     onClick: () => openSnippetEditor({}),
   },
+  ...IMPORT_KINDS.map(({ kind }) => ({
+    key: kind.toUpperCase(),
+    app: kind,
+    title: t(`AI_AGENT.CONTENT.IMPORT.${kind.toUpperCase()}.TITLE`),
+    body: t(`AI_AGENT.CONTENT.IMPORT.${kind.toUpperCase()}.BODY`),
+    done: importedKinds.value.includes(kind),
+    onClick: () => openImport(kind),
+  })),
 ]);
 
 onMounted(async () => {
@@ -253,63 +266,52 @@ onBeforeUnmount(stopPolling);
         icon="i-lucide-upload"
         :title="t('AI_AGENT.CONTENT.ADD.TITLE')"
       />
-      <SectionBranch>
-        <input
-          ref="fileInputRef"
-          type="file"
-          :accept="FILE_TYPES"
-          class="hidden"
-          @change="uploadFile"
-        />
-        <div class="grid grid-cols-1 gap-3 md:grid-cols-3">
-          <button
-            v-for="card in addCards"
-            :key="card.key"
-            type="button"
-            class="flex flex-col items-start gap-2 p-4 text-start rounded-xl outline outline-1 outline-n-weak bg-n-solid-1 hover:bg-n-alpha-1 transition-colors"
-            @click="card.onClick"
-          >
-            <Icon :icon="card.icon" class="size-5 text-n-slate-11" />
-            <span class="text-body-main font-medium text-n-slate-12">
-              {{ t(`AI_AGENT.CONTENT.ADD.${card.key}.TITLE`) }}
-            </span>
-            <span class="text-body-main text-n-slate-11">
-              {{ t(`AI_AGENT.CONTENT.ADD.${card.key}.BODY`) }}
-            </span>
-          </button>
-        </div>
-      </SectionBranch>
-    </section>
-
-    <section class="flex flex-col gap-3">
-      <SectionTitle
-        icon="i-lucide-download"
-        :title="t('AI_AGENT.CONTENT.IMPORT.TITLE')"
+      <input
+        ref="fileInputRef"
+        type="file"
+        :accept="FILE_TYPES"
+        class="hidden"
+        @change="uploadFile"
       />
-      <SectionBranch>
-        <div class="grid grid-cols-1 gap-3 md:grid-cols-3">
-          <button
-            v-for="card in importCards"
-            :key="card.kind"
-            type="button"
-            :disabled="card.done"
-            class="flex flex-col items-start gap-2 p-4 text-start rounded-xl outline outline-1 outline-n-weak bg-n-solid-1 hover:enabled:bg-n-alpha-1 disabled:opacity-60 transition-colors"
-            @click="openImport(card.kind)"
+      <div class="grid grid-cols-2 gap-3 sm:grid-cols-4">
+        <button
+          v-for="tile in tiles"
+          :key="tile.key"
+          v-tooltip.bottom="tile.body"
+          type="button"
+          :data-test="`add-${tile.key.toLowerCase()}`"
+          :aria-description="tile.body"
+          :disabled="tile.done"
+          class="group flex items-center gap-3 h-16 px-4 text-start rounded-xl outline outline-1 -outline-offset-1 outline-n-weak bg-n-solid-1 transition-all duration-150 enabled:hover:outline-n-teal-7 enabled:hover:shadow-sm disabled:cursor-default"
+          @click="tile.onClick"
+        >
+          <AppLogo v-if="tile.app" :app="tile.app" />
+          <span
+            v-else
+            class="grid place-content-center size-8 shrink-0 rounded-lg bg-n-teal-3 text-n-teal-11"
+            aria-hidden="true"
           >
-            <Icon :icon="card.icon" class="size-5 text-n-slate-11" />
-            <span class="text-body-main font-medium text-n-slate-12">
-              {{ t(`AI_AGENT.CONTENT.IMPORT.${card.key}.TITLE`) }}
-            </span>
-            <span class="text-body-main text-n-slate-11">
-              {{
-                card.done
-                  ? t('AI_AGENT.CONTENT.IMPORT.IMPORTED')
-                  : t(`AI_AGENT.CONTENT.IMPORT.${card.key}.BODY`)
-              }}
-            </span>
-          </button>
-        </div>
-      </SectionBranch>
+            <span class="size-4" :class="tile.icon" />
+          </span>
+          <span
+            class="flex-1 min-w-0 truncate text-body-main font-medium text-n-slate-12"
+          >
+            {{ tile.title }}
+          </span>
+          <span
+            v-if="tile.done"
+            v-tooltip.top="t('AI_AGENT.CONTENT.IMPORT.IMPORTED')"
+            role="img"
+            :aria-label="t('AI_AGENT.CONTENT.IMPORT.IMPORTED')"
+            class="i-lucide-circle-check size-4 shrink-0 text-n-teal-10"
+          />
+          <span
+            v-else
+            class="i-lucide-plus size-4 shrink-0 text-n-slate-9 transition-colors group-hover:text-n-teal-11"
+            aria-hidden="true"
+          />
+        </button>
+      </div>
     </section>
 
     <Recommendations

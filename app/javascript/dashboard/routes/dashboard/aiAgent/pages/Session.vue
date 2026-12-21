@@ -52,7 +52,7 @@ onMounted(load);
   <div class="flex flex-col gap-6 max-w-4xl">
     <router-link
       :to="{ name: 'ai_agent_sessions' }"
-      class="flex items-center gap-1 text-body-main text-n-slate-11 hover:text-n-slate-12 w-fit"
+      class="flex items-center gap-1 text-body-main text-n-slate-11 hover:text-n-slate-12 w-fit text-pretty"
     >
       <span class="i-lucide-chevron-left size-4" aria-hidden="true" />
       {{ t('AI_AGENT.SESSIONS.BACK') }}
@@ -61,7 +61,7 @@ onMounted(load);
       <template #actions>
         <a
           :href="inboxLink"
-          class="flex items-center gap-1 text-body-main text-n-teal-11 hover:underline"
+          class="flex items-center gap-1 text-body-main text-n-teal-11 hover:underline text-pretty"
           data-test="inbox-link"
         >
           <span class="i-lucide-external-link size-4" aria-hidden="true" />
@@ -69,19 +69,26 @@ onMounted(load);
         </a>
       </template>
     </AgentPageHeader>
-    <p v-if="error" role="alert" class="text-body-main text-n-ruby-11">
+    <p
+      v-if="error"
+      role="alert"
+      class="text-body-main text-n-ruby-11 text-pretty"
+    >
       {{ error }}
     </p>
     <div v-else-if="loading" class="flex justify-center py-20">
       <Spinner />
     </div>
-    <p v-else-if="!turns.length" class="text-body-main text-n-slate-11">
+    <p
+      v-else-if="!turns.length"
+      class="text-body-main text-n-slate-11 text-pretty"
+    >
       {{ t('AI_AGENT.TURNS.EMPTY') }}
     </p>
     <template v-else>
       <p
         v-if="truncated"
-        class="flex items-center gap-2 m-0 text-body-main text-n-slate-11"
+        class="flex items-center gap-2 m-0 text-body-main text-n-slate-11 text-pretty"
         data-test="truncated"
       >
         <span class="i-lucide-info size-4" aria-hidden="true" />

@@ -2,7 +2,7 @@
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import Button from 'dashboard/components-next/button/Button.vue';
-import Select from 'dashboard/components-next/select/Select.vue';
+import MenuSelect from './MenuSelect.vue';
 import TextArea from 'dashboard/components-next/textarea/TextArea.vue';
 import { MAX_STEP_TEXT } from '../constants/limits';
 import { PROVIDER_NAMES, STEP_KINDS } from '../constants/procedures';
@@ -70,20 +70,20 @@ const change = patch => emit('update:step', { ...props.step, ...patch });
       <span class="text-heading-3 text-n-slate-12 tabular-nums">
         {{ number }}.
       </span>
-      <Select
+      <MenuSelect
         :model-value="step.kind"
         :options="kindOptions"
         :aria-label="t('AI_AGENT.PROCEDURES.STEP_TYPE')"
         @update:model-value="change({ kind: $event })"
       />
-      <Select
+      <MenuSelect
         v-if="step.kind === 'tool'"
         :model-value="step.tool ?? ''"
         :options="appOptions"
         :aria-label="t('AI_AGENT.PROCEDURES.APP')"
         @update:model-value="change({ tool: $event || undefined })"
       />
-      <Select
+      <MenuSelect
         v-if="step.kind === 'hand_off'"
         :model-value="step.team ?? ''"
         :options="teamOptions"
@@ -93,7 +93,7 @@ const change = patch => emit('update:step', { ...props.step, ...patch });
       <router-link
         v-if="step.kind === 'tool'"
         :to="{ name: 'ai_agent_data', query: { tab: 'connectors' } }"
-        class="text-body-main text-n-teal-11"
+        class="text-body-main text-n-teal-11 text-pretty"
       >
         {{ t('AI_AGENT.PROCEDURES.CONNECT_APP') }}
       </router-link>
@@ -146,7 +146,7 @@ const change = patch => emit('update:step', { ...props.step, ...patch });
       v-for="message in messages"
       :key="message"
       role="alert"
-      class="mb-0 text-label-small text-n-ruby-11"
+      class="mb-0 text-label-small text-n-ruby-11 text-pretty"
     >
       {{ message }}
     </p>

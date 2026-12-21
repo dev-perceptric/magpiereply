@@ -132,7 +132,11 @@ onMounted(() => {
       :labels="accountLabels || []"
       @change="changeFilters"
     />
-    <p v-if="error" role="alert" class="text-body-main text-n-ruby-11">
+    <p
+      v-if="error"
+      role="alert"
+      class="text-body-main text-n-ruby-11 text-pretty"
+    >
       {{ error }}
     </p>
     <div v-if="loading" class="flex justify-center py-20">

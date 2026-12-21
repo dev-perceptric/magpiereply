@@ -61,7 +61,7 @@ describe('ItemStats', () => {
       'Solved 50%',
       'Handed off --',
     ]);
-    expect(cells[0].find('.i-lucide-message-circle').exists()).toBe(true);
+    expect(cells[2].classes()).toContain('text-n-slate-10');
     expect(cells[0].attributes('title')).toBe('Last 28 days');
   });
 });

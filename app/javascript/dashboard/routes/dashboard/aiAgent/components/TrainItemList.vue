@@ -93,7 +93,7 @@ const onMenu = (item, action) => {
       </div>
       <span
         v-if="countLabel"
-        class="text-label-small tabular-nums text-n-slate-10"
+        class="text-label-small tabular-nums text-n-slate-10 text-pretty"
       >
         {{ countLabel }}
       </span>
@@ -119,10 +119,12 @@ const onMenu = (item, action) => {
         :class="icon"
         aria-hidden="true"
       />
-      <h2 class="m-0 text-body-main font-medium text-n-slate-12">
+      <h2 class="m-0 text-body-main font-medium text-n-slate-12 text-pretty">
         {{ emptyTitle }}
       </h2>
-      <p class="max-w-sm m-0 text-body-main text-n-slate-10">{{ emptyBody }}</p>
+      <p class="max-w-md m-0 text-body-main text-n-slate-10 text-balance">
+        {{ emptyBody }}
+      </p>
       <Button
         color="teal"
         icon="i-lucide-plus"
@@ -134,7 +136,7 @@ const onMenu = (item, action) => {
     </div>
     <p
       v-else-if="items.length && !shown.length"
-      class="m-0 text-body-main text-n-slate-11"
+      class="m-0 text-body-main text-n-slate-11 text-pretty"
       role="status"
     >
       {{ noMatchLabel || t('AI_AGENT.TRAIN_LIST.NO_MATCH') }}

@@ -15,7 +15,7 @@ const { reloadNeeds } = inject('aiAgent');
       <template #actions>
         <router-link
           :to="{ name: 'ai_agent_sessions' }"
-          class="flex items-center gap-1.5 shrink-0 text-body-main text-n-teal-11 hover:underline"
+          class="flex items-center gap-1.5 shrink-0 text-body-main text-n-teal-11 hover:underline text-pretty"
         >
           <span class="i-lucide-activity size-4" aria-hidden="true" />
           {{ t('AI_AGENT.TESTS.SEE_SESSIONS') }}

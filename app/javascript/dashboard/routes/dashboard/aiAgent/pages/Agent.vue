@@ -61,7 +61,7 @@ const commit = (key, text) => {
         <p
           v-if="basics.error.value"
           role="alert"
-          class="mb-0 text-body-main text-n-ruby-11"
+          class="mb-0 text-body-main text-n-ruby-11 text-pretty"
         >
           {{ basics.error.value }}
         </p>
@@ -75,7 +75,7 @@ const commit = (key, text) => {
             auto-height
             @blur="commit('persona', persona)"
           />
-          <p class="mb-0 -mt-2 text-body-main text-n-slate-11">
+          <p class="mb-0 -mt-2 text-body-main text-n-slate-11 text-pretty">
             {{ t('AI_AGENT.AGENT.INSTRUCTIONS.PERSONA_HINT') }}
           </p>
           <TextArea
@@ -87,7 +87,7 @@ const commit = (key, text) => {
             auto-height
             @blur="commit('company_summary', companySummary)"
           />
-          <p class="mb-0 -mt-2 text-body-main text-n-slate-11">
+          <p class="mb-0 -mt-2 text-body-main text-n-slate-11 text-pretty">
             {{ t('AI_AGENT.AGENT.INSTRUCTIONS.COMPANY_SUMMARY_HINT') }}
           </p>
         </template>
@@ -132,7 +132,7 @@ const commit = (key, text) => {
     <p
       v-if="agent.error.value"
       role="alert"
-      class="mb-0 text-body-main text-n-ruby-11"
+      class="mb-0 text-body-main text-n-ruby-11 text-pretty"
     >
       {{ agent.error.value }}
     </p>

@@ -235,7 +235,7 @@ onBeforeUnmount(() => clearTimeout(publishedTimer));
       </div>
       <p
         v-else-if="!agent.available"
-        class="py-20 text-center text-body-main text-n-slate-11"
+        class="py-20 text-center text-body-main text-n-slate-11 text-balance"
       >
         {{ t('AI_AGENT.LAYOUT.UNAVAILABLE') }}
       </p>
@@ -246,7 +246,7 @@ onBeforeUnmount(() => clearTimeout(publishedTimer));
         <h1 class="text-heading-1 text-n-slate-12">
           {{ t('AI_AGENT.LAYOUT.SETUP_TITLE') }}
         </h1>
-        <p class="text-body-para text-n-slate-11">
+        <p class="text-body-para text-n-slate-11 text-pretty">
           {{ t('AI_AGENT.LAYOUT.SETUP_BODY') }}
         </p>
         <Button

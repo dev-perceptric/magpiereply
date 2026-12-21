@@ -3,7 +3,7 @@ import { flushPromises, mount } from '@vue/test-utils';
 import { withFullI18n } from 'test-i18n';
 import aiAgentAPI from 'dashboard/api/aiAgent';
 import Guidance from '../pages/Guidance.vue';
-import { statText } from './statText';
+import { menuSelect, pickOption, selectValue } from './menuSelect';
 
 withFullI18n();
 
@@ -88,11 +88,19 @@ const CATEGORY_NAMES = [
 ];
 // The policy editor opens inline, in the list, as a labelled section.
 const EDITOR = 'section[aria-label$="policy"]';
-// New policy is a menu of categories.
+// Each category has its own New button under its table.
 const newPolicy = async (wrapper, index) => {
-  await buttonByText(wrapper, 'New policy').trigger('click');
-  await buttonByText(wrapper, CATEGORY_NAMES[index]).trigger('click');
+  await wrapper
+    .find(`button[aria-label="New policy in ${CATEGORY_NAMES[index]}"]`)
+    .trigger('click');
 };
+const statCells = row =>
+  ['used', 'solved', 'handed_off'].map(key =>
+    row
+      .find(`[data-test="stat-${key}"]`)
+      .text()
+      .replace(/^\D+\s/, '')
+  );
 // Edit and Delete sit in each row's menu.
 const rowAction = async (wrapper, label, index = 0) => {
   await wrapper
@@ -120,36 +128,65 @@ describe('Guidance page', () => {
     });
     expect(aiAgentAPI.itemStats).toHaveBeenCalledTimes(1);
     expect(aiAgentAPI.itemStats).toHaveBeenCalledWith('guidance');
-    const lines = wrapper.findAll('[data-test="item-stats"]');
-    // A policy that hasn't been used yet shows no numbers.
-    expect(lines.map(statText)).toEqual([
-      'Used 8 · Solved 50% · Handed off 25%',
+    expect(statCells(wrapper.find('[data-test="policy-abc"]'))).toEqual([
+      '8',
+      '50%',
+      '25%',
+    ]);
+    // A policy that hasn't been used yet shows 0 uses and dashes for rates.
+    expect(statCells(wrapper.find('[data-test="policy-xyz"]'))).toEqual([
+      '0',
+      '--',
+      '--',
     ]);
   });
 
   it('shows no numbers and no alert when stats fail', async () => {
     aiAgentAPI.itemStats.mockRejectedValue(new Error('down'));
     const wrapper = await mountPage({ items: [item()] });
-    expect(wrapper.find('[data-test="item-stats"]').exists()).toBe(false);
+    expect(statCells(wrapper.find('[data-test="policy-abc"]'))).toEqual([
+      '--',
+      '--',
+      '--',
+    ]);
     expect(wrapper.find('[role="alert"]').exists()).toBe(false);
   });
 
-  it('offers the five categories under New policy and hides empty ones', async () => {
+  it('shows all five categories as empty tables, each with its own New', async () => {
     const wrapper = await mountPage();
-    expect(wrapper.findAll('h2')).toHaveLength(0);
-    expect(wrapper.text()).toContain('No policies yet');
-    await buttonByText(wrapper, 'New policy').trigger('click');
+    expect(wrapper.findAll('h2').map(h => h.text())).toEqual(CATEGORY_NAMES);
+    expect(wrapper.findAll('table')).toHaveLength(5);
+    expect(
+      wrapper.findAll('td').filter(td => td.text().startsWith('No policies'))
+    ).toHaveLength(5);
     CATEGORY_NAMES.forEach(name =>
-      expect(buttonByText(wrapper, name)).toBeDefined()
+      expect(
+        wrapper.find(`button[aria-label="New policy in ${name}"]`).exists()
+      ).toBe(true)
     );
+    expect(wrapper.find('th').text()).toBe('Name');
     expect(wrapper.text()).not.toContain('Neutral tone, Standard length');
     expect(wrapper.text()).not.toContain('Tell Magpie how to write');
     expect(wrapper.text()).not.toContain('characters used');
   });
 
-  it('shows only categories that have policies, with their counts', async () => {
+  it('counts policies on their category and opens New inside the table', async () => {
     const wrapper = await mountPage({ items: [item(), item({ id: 'b' })] });
-    expect(wrapper.findAll('h2').map(h => h.text())).toEqual(['Spam 2']);
+    expect(wrapper.findAll('h2').map(h => h.text())).toEqual([
+      'Communication style',
+      'Context and clarification',
+      'Content and sources',
+      'Spam 2',
+      'Other',
+    ]);
+    await newPolicy(wrapper, 3);
+    const spam = wrapper.findAll('section')[3];
+    expect(spam.find('table section[aria-label="New policy"]').exists()).toBe(
+      true
+    );
+    expect(
+      wrapper.find('button[aria-label="New policy in Spam"]').exists()
+    ).toBe(false);
   });
 
   it('fills a new policy from an example chip', async () => {
@@ -283,7 +320,7 @@ describe('Guidance page', () => {
     expect(wrapper.find('textarea#policy-do').element.value).toBe('Boo');
     await buttonByText(wrapper, 'Cancel').trigger('click');
     expect(wrapper.text()).not.toContain('Ghost');
-    expect(wrapper.text()).toContain('No policies yet');
+    expect(wrapper.text()).toContain('No policies yet. Click New to add one.');
   });
 
   it('shows a failed delete inside the confirm dialog and keeps the row', async () => {
@@ -522,12 +559,8 @@ describe('Guidance page', () => {
       const wrapper = await mountPage({ items: [item()] });
       await rowAction(wrapper, 'Edit');
       expect(wrapper.find('textarea#policy-when').element.value).toBe('');
-      expect(wrapper.find('select[aria-label="Weight"]').element.value).toBe(
-        'medium'
-      );
-      expect(wrapper.find('select[aria-label="Priority"]').element.value).toBe(
-        '0'
-      );
+      expect(selectValue(menuSelect(wrapper, 'Weight'))).toBe('medium');
+      expect(selectValue(menuSelect(wrapper, 'Priority'))).toBe('0');
       expect(
         wrapper.find(EDITOR).find('#policy-when').attributes('placeholder')
       ).toContain('Leave empty to apply in every chat');
@@ -541,18 +574,16 @@ describe('Guidance page', () => {
       await wrapper
         .find('textarea#policy-when')
         .setValue('Asks for money back');
-      await wrapper.find('select[aria-label="Weight"]').setValue('high');
-      await wrapper.find('select[aria-label="Priority"]').setValue(3);
+      await pickOption(menuSelect(wrapper, 'Weight'), 'high');
+      await pickOption(menuSelect(wrapper, 'Priority'), 3);
       await wrapper
         .find('input[aria-label="Labels"]')
         .setValue('refund, billing');
       await wrapper.find('input[type="checkbox"][value="o1"]').setValue(true);
       await wrapper.find('input[type="checkbox"][value="s1"]').setValue(true);
       await buttonByText(wrapper, 'Add link').trigger('click');
-      await wrapper
-        .find('select[aria-label="Link type"]')
-        .setValue('overrides');
-      await wrapper.find('select[aria-label="Policy"]').setValue('other');
+      await pickOption(menuSelect(wrapper, 'Link type'), 'overrides');
+      await pickOption(menuSelect(wrapper, 'Policy'), 'other');
       await wrapper.find('form').trigger('submit');
       await flushPromises();
       const [section, value] = aiAgentAPI.updateTrainSection.mock.calls.find(
@@ -611,9 +642,7 @@ describe('Guidance page', () => {
         items: [item({ links: [{ kind: 'needs', target: 'gone' }] })],
       });
       await rowAction(wrapper, 'Edit');
-      expect(wrapper.find('select[aria-label="Link type"]').exists()).toBe(
-        false
-      );
+      expect(menuSelect(wrapper, 'Link type').exists()).toBe(false);
       await wrapper.find('form').trigger('submit');
       await flushPromises();
       const value = aiAgentAPI.updateTrainSection.mock.calls.find(
@@ -663,9 +692,7 @@ describe('Guidance page', () => {
       await rowAction(wrapper, 'Edit');
       await wrapper.find('button[aria-label="Remove link"]').trigger('click');
       await flushPromises();
-      expect(wrapper.find('select[aria-label="Link type"]').exists()).toBe(
-        false
-      );
+      expect(menuSelect(wrapper, 'Link type').exists()).toBe(false);
       expect(aiAgentAPI.updateTrainSection).not.toHaveBeenCalled();
     });
 

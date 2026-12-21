@@ -30,7 +30,7 @@ const STATES = {
     v-if="saveState && STATES[saveState]"
     :key="saveState"
     role="status"
-    class="flex items-center gap-1 text-label-small animate-fade-in"
+    class="flex items-center gap-1 text-label-small animate-fade-in text-pretty"
     :class="STATES[saveState].tone"
   >
     <span

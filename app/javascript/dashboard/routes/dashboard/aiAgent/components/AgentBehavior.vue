@@ -70,14 +70,19 @@ const commitSteps = () => {
                 })
               "
             />
-            <span class="text-body-main font-medium text-n-slate-12">
+            <span
+              class="text-body-main font-medium text-n-slate-12 text-pretty"
+            >
               {{ effortText(effort, 'LABEL') }}
             </span>
           </span>
-          <span class="text-body-main text-n-slate-11">
+          <span class="text-body-main text-n-slate-11 text-pretty">
             {{ effortText(effort, 'HINT') }}
           </span>
-          <span v-if="costOf(effort)" class="text-label-small text-n-slate-11">
+          <span
+            v-if="costOf(effort)"
+            class="text-label-small text-n-slate-11 text-pretty"
+          >
             {{
               t('AI_AGENT.AGENT.BEHAVIOR.COST', { cost: `$${costOf(effort)}` })
             }}
@@ -87,10 +92,13 @@ const commitSteps = () => {
     </div>
     <div class="flex flex-wrap items-center gap-3">
       <div class="flex flex-col flex-1 gap-0.5 min-w-48">
-        <label for="agent-max-steps" class="text-body-main text-n-slate-12">
+        <label
+          for="agent-max-steps"
+          class="text-body-main text-n-slate-12 text-pretty"
+        >
           {{ t('AI_AGENT.AGENT.BEHAVIOR.MAX_STEPS') }}
         </label>
-        <span class="text-body-main text-n-slate-11">
+        <span class="text-body-main text-n-slate-11 text-pretty">
           {{ t('AI_AGENT.AGENT.BEHAVIOR.MAX_STEPS_HINT') }}
         </span>
       </div>
@@ -101,7 +109,7 @@ const commitSteps = () => {
         :min="MIN_STEPS"
         :max="MAX_AGENT_STEPS"
         :disabled="isSaving"
-        class="w-20 h-8 px-2 mb-0 text-body-main text-n-slate-12 rounded-md bg-n-solid-1 outline outline-1 outline-n-weak border-0 focus-visible:outline-n-teal-9"
+        class="w-20 h-8 px-2 mb-0 text-body-main text-n-slate-12 rounded-md bg-n-solid-1 outline outline-1 outline-n-weak border-0 focus-visible:outline-n-teal-9 text-pretty"
         @change="commitSteps"
         @blur="commitSteps"
       />

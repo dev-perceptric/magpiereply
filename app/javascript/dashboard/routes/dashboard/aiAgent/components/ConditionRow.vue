@@ -3,7 +3,7 @@ import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import Button from 'dashboard/components-next/button/Button.vue';
 import Input from 'dashboard/components-next/input/Input.vue';
-import Select from 'dashboard/components-next/select/Select.vue';
+import MenuSelect from './MenuSelect.vue';
 import {
   FIELD_CHANNEL,
   conditionProblem,
@@ -81,7 +81,7 @@ const pickField = field => change({ field, op: 'is', value: '' });
 <template>
   <div class="flex flex-col gap-1">
     <div class="flex flex-wrap items-center gap-2">
-      <Select
+      <MenuSelect
         :model-value="condition.field"
         :groups="groups"
         :placeholder="t('AI_AGENT.ESCALATION.CONDITION.PICK_FIELD')"
@@ -91,14 +91,14 @@ const pickField = field => change({ field, op: 'is', value: '' });
         "
         @update:model-value="pickField"
       />
-      <Select
+      <MenuSelect
         :model-value="condition.op"
         :options="opOptions"
         :disabled="!condition.field || fieldGone"
         :aria-label="t('AI_AGENT.ESCALATION.CONDITION.OPERATOR')"
         @update:model-value="change({ op: $event })"
       />
-      <Select
+      <MenuSelect
         v-if="values"
         :model-value="condition.value"
         :options="values"
@@ -132,7 +132,7 @@ const pickField = field => change({ field, op: 'is', value: '' });
     <p
       v-if="problem === 'GONE' || problem === 'VALUE_GONE'"
       role="alert"
-      class="mb-0 text-label-small text-n-ruby-11"
+      class="mb-0 text-label-small text-n-ruby-11 text-pretty"
     >
       {{ t(`AI_AGENT.ESCALATION.CONDITION.PROBLEMS.${problem}`) }}
     </p>

@@ -7,6 +7,7 @@ import Button from 'dashboard/components-next/button/Button.vue';
 import TabBar from 'dashboard/components-next/tabbar/TabBar.vue';
 import ContactPicker from './ContactPicker.vue';
 import PreviewTimeline from './PreviewTimeline.vue';
+import MenuSelect from './MenuSelect.vue';
 
 defineProps({
   // Off inside a side panel that shows the same title in its own header.
@@ -60,9 +61,9 @@ const channels = computed(() => [
   },
 ]);
 const testingAsOptions = computed(() => [
-  { key: 'visitor', label: t('AI_AGENT.PREVIEW.AS_VISITOR') },
-  { key: 'customer', label: t('AI_AGENT.PREVIEW.AS_CUSTOMER') },
-  { key: 'contact', label: t('AI_AGENT.PREVIEW.AS_CONTACT') },
+  { value: 'visitor', label: t('AI_AGENT.PREVIEW.AS_VISITOR') },
+  { value: 'customer', label: t('AI_AGENT.PREVIEW.AS_CUSTOMER') },
+  { value: 'contact', label: t('AI_AGENT.PREVIEW.AS_CONTACT') },
 ]);
 
 const tabs = computed(() => [
@@ -228,7 +229,7 @@ const addContent = () => router.push({ name: 'ai_agent_content' });
           :key="option.key"
           type="button"
           :aria-pressed="channel === option.key"
-          class="flex items-center justify-center flex-1 gap-1.5 h-8 text-body-main border-e border-n-weak last:border-e-0 focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-n-teal-9"
+          class="flex items-center justify-center flex-1 gap-1.5 h-8 text-body-main border-e border-n-weak last:border-e-0 focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-n-teal-9 text-pretty"
           :class="
             channel === option.key
               ? 'bg-n-teal-3 text-n-teal-11 font-medium'
@@ -246,7 +247,7 @@ const addContent = () => router.push({ name: 'ai_agent_content' });
             class="i-lucide-id-card size-4 shrink-0 text-n-slate-11"
             aria-hidden="true"
           />
-          <span class="text-label-small text-n-slate-11">
+          <span class="text-label-small text-n-slate-11 text-pretty">
             {{ t('AI_AGENT.PREVIEW.TESTING_AS') }}
           </span>
         </label>
@@ -256,21 +257,15 @@ const addContent = () => router.push({ name: 'ai_agent_content' });
             class="size-4 shrink-0 text-n-slate-11"
             aria-hidden="true"
           />
-          <select
+          <MenuSelect
             :id="testingAsId"
             v-model="testingAs"
             name="testing-as"
-            class="flex-1 min-w-0 h-8 px-2 rounded-md bg-n-solid-1 outline outline-1 outline-n-weak text-body-main text-n-slate-12 focus:outline-n-teal-9"
+            block
+            class="flex-1 min-w-0"
+            :options="testingAsOptions"
             @change="changeTestingAs"
-          >
-            <option
-              v-for="option in testingAsOptions"
-              :key="option.key"
-              :value="option.key"
-            >
-              {{ option.label }}
-            </option>
-          </select>
+          />
         </div>
         <input
           v-if="testingAs === 'customer'"
@@ -279,7 +274,7 @@ const addContent = () => router.push({ name: 'ai_agent_content' });
           type="email"
           :aria-label="t('AI_AGENT.PREVIEW.EMAIL')"
           :placeholder="t('AI_AGENT.PREVIEW.EMAIL')"
-          class="h-8 px-2.5 rounded-md bg-n-solid-1 outline outline-1 outline-n-weak text-body-main text-n-slate-12 focus:outline-n-teal-9"
+          class="h-8 px-2.5 rounded-md bg-n-solid-1 outline outline-1 outline-n-weak text-body-main text-n-slate-12 focus:outline-n-teal-9 text-pretty"
         />
         <ContactPicker
           v-if="testingAs === 'contact'"
@@ -287,7 +282,9 @@ const addContent = () => router.push({ name: 'ai_agent_content' });
           @update:model-value="changeContact"
         />
       </div>
-      <label class="flex items-center gap-2 text-body-main text-n-slate-12">
+      <label
+        class="flex items-center gap-2 text-body-main text-n-slate-12 text-pretty"
+      >
         <input
           v-model="useDraft"
           type="checkbox"
@@ -321,7 +318,7 @@ const addContent = () => router.push({ name: 'ai_agent_content' });
       <template v-else>
         <div
           v-if="!turns.length && !error && !hasContent"
-          class="flex flex-col items-center gap-3 m-auto max-w-60 text-center"
+          class="flex flex-col items-center gap-3 px-6 m-auto max-w-80 text-center"
         >
           <span
             class="flex items-center justify-center rounded-full size-12 bg-n-alpha-2"
@@ -334,7 +331,7 @@ const addContent = () => router.push({ name: 'ai_agent_content' });
           <h3 class="text-heading-2 text-n-slate-12">
             {{ t('AI_AGENT.PREVIEW.NO_CONTENT_TITLE') }}
           </h3>
-          <p class="text-body-main text-n-slate-11">
+          <p class="text-body-main text-n-slate-11 text-balance">
             {{ t('AI_AGENT.PREVIEW.NO_CONTENT_BODY') }}
           </p>
           <Button
@@ -347,36 +344,38 @@ const addContent = () => router.push({ name: 'ai_agent_content' });
         </div>
         <div
           v-else-if="!turns.length && !error"
-          class="flex flex-col items-center gap-1 m-auto max-w-60 text-center"
+          class="flex flex-col items-center gap-3 px-6 m-auto max-w-80 text-center"
         >
           <span
-            class="i-lucide-message-square-text size-5 text-n-slate-10"
+            class="grid place-content-center size-12 rounded-full bg-n-teal-3 text-n-teal-11"
             aria-hidden="true"
-          />
-          <p class="text-body-main text-n-slate-11">
+          >
+            <span class="i-lucide-message-square-text size-6" />
+          </span>
+          <h3 class="m-0 text-heading-3 text-n-slate-12 text-balance">
             {{ t('AI_AGENT.PREVIEW.EMPTY') }}
-          </p>
-          <p class="text-label-small text-n-slate-10">
+          </h3>
+          <p class="m-0 text-body-main text-n-slate-11 text-balance">
             {{ t('AI_AGENT.PREVIEW.EMPTY_NOTE') }}
           </p>
         </div>
         <template v-for="(turn, index) in turns" :key="index">
           <p
             v-if="turn.role === 'customer'"
-            class="self-end max-w-[85%] px-3 py-2 rounded-lg bg-n-teal-9 text-white text-body-main whitespace-pre-line"
+            class="self-end max-w-[85%] px-3 py-2 rounded-lg bg-n-teal-9 text-white text-body-main whitespace-pre-line text-pretty"
           >
             {{ turn.content }}
           </p>
           <p
             v-else-if="turn.content"
-            class="max-w-[92%] px-3 py-2 rounded-lg bg-n-alpha-2 text-body-main text-n-slate-12 whitespace-pre-line"
+            class="max-w-[92%] px-3 py-2 rounded-lg bg-n-alpha-2 text-body-main text-n-slate-12 whitespace-pre-line text-pretty"
           >
             {{ turn.content }}
           </p>
           <div
             v-else
             data-test="silent-turn"
-            class="flex flex-wrap items-center gap-x-3 gap-y-1 max-w-[92%] px-3 py-2 rounded-lg bg-n-amber-2 text-body-main text-n-amber-11"
+            class="flex flex-wrap items-center gap-x-3 gap-y-1 max-w-[92%] px-3 py-2 rounded-lg bg-n-amber-2 text-body-main text-n-amber-11 text-pretty"
           >
             <span class="flex items-center gap-2">
               <span class="i-lucide-user size-4 shrink-0" aria-hidden="true" />
@@ -397,7 +396,7 @@ const addContent = () => router.push({ name: 'ai_agent_content' });
         </template>
         <p
           v-if="isSending"
-          class="flex items-center gap-1.5 text-label-small text-n-slate-10"
+          class="flex items-center gap-1.5 text-label-small text-n-slate-10 text-pretty"
         >
           <span
             class="i-lucide-loader-circle size-3.5 animate-spin"
@@ -408,7 +407,7 @@ const addContent = () => router.push({ name: 'ai_agent_content' });
         <p
           v-if="error"
           role="alert"
-          class="flex items-start gap-2 px-3 py-2 rounded-lg bg-n-ruby-2 text-body-main text-n-ruby-11"
+          class="flex items-start gap-2 px-3 py-2 rounded-lg bg-n-ruby-2 text-body-main text-n-ruby-11 text-pretty"
         >
           <span
             class="i-lucide-circle-alert size-4 mt-0.5 shrink-0"
@@ -427,7 +426,7 @@ const addContent = () => router.push({ name: 'ai_agent_content' });
         :placeholder="t('AI_AGENT.PREVIEW.MESSAGE')"
         maxlength="4000"
         autocomplete="off"
-        class="flex-1 min-w-0 h-9 px-3 rounded-md bg-n-solid-1 outline outline-1 outline-n-weak text-body-main text-n-slate-12 focus:outline-n-teal-9"
+        class="flex-1 min-w-0 h-9 px-3 rounded-md bg-n-solid-1 outline outline-1 outline-n-weak text-body-main text-n-slate-12 focus:outline-n-teal-9 text-pretty"
       />
       <Button
         color="teal"

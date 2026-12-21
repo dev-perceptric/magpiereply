@@ -5,7 +5,7 @@ import InlineEditor from './InlineEditor.vue';
 import FieldLabel from './FieldLabel.vue';
 import Button from 'dashboard/components-next/button/Button.vue';
 import Input from 'dashboard/components-next/input/Input.vue';
-import Select from 'dashboard/components-next/select/Select.vue';
+import MenuSelect from './MenuSelect.vue';
 import TextArea from 'dashboard/components-next/textarea/TextArea.vue';
 import Switch from 'dashboard/components-next/switch/Switch.vue';
 import { ATTRIBUTE_PURPOSES } from '../constants/attributeTemplates';
@@ -163,7 +163,7 @@ onMounted(() => dialogRef.value?.open());
           :label="t('AI_AGENT.ATTRIBUTES.EDITOR.PURPOSE')"
           :hint="t('AI_AGENT.ATTRIBUTES.EDITOR.PURPOSE_HINT')"
         />
-        <Select
+        <MenuSelect
           v-model="purpose"
           :options="purposeOptions"
           :aria-label="t('AI_AGENT.ATTRIBUTES.EDITOR.PURPOSE')"
@@ -255,7 +255,11 @@ onMounted(() => dialogRef.value?.open());
           :hint="t('AI_AGENT.ATTRIBUTES.EDITOR.ON_HINT')"
         />
       </div>
-      <p v-if="error" role="alert" class="mb-0 text-body-main text-n-ruby-11">
+      <p
+        v-if="error"
+        role="alert"
+        class="mb-0 text-body-main text-n-ruby-11 text-pretty"
+      >
         {{ error }}
       </p>
       <div class="flex flex-col gap-2 w-full">
@@ -278,7 +282,7 @@ onMounted(() => dialogRef.value?.open());
         </div>
         <p
           v-if="reasonText"
-          class="mb-0 text-label-small text-n-slate-11 text-end"
+          class="mb-0 text-label-small text-n-slate-11 text-end text-pretty"
         >
           {{ reasonText }}
         </p>

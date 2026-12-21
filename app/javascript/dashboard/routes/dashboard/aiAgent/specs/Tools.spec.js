@@ -13,6 +13,7 @@ vi.mock('dashboard/api/aiAgent', () => ({
     trainSection: vi.fn(),
     updateTrainSection: vi.fn(),
     itemStats: vi.fn(),
+    apps: vi.fn(),
   },
 }));
 
@@ -43,7 +44,15 @@ const reply = value => ({
   },
 });
 
-const mountPage = async () => {
+const mountPage = async ({ connected = [] } = {}) => {
+  aiAgentAPI.apps.mockResolvedValue({
+    data: {
+      apps: ['stripe', 'shopify', 'linear'].map(provider => ({
+        provider,
+        status: connected.includes(provider) ? 'connected' : 'not_connected',
+      })),
+    },
+  });
   const values = { tools: TOOLS_SECTION, procedures: PROCEDURES };
   aiAgentAPI.trainSection.mockImplementation(async s => reply(values[s]));
   aiAgentAPI.updateTrainSection.mockImplementation(async (s, v) => reply(v));
@@ -74,12 +83,37 @@ const card = (wrapper, name) => wrapper.find(`[data-test="tool-${name}"]`);
 describe('Tools page', () => {
   beforeEach(() => vi.clearAllMocks());
 
-  it('renders one card per tool in order', async () => {
+  it('lists app tools, then built-in tools, each in agent order', async () => {
     const wrapper = await mountPage();
     const ids = wrapper
       .findAll('[data-test^="tool-"]')
       .map(c => c.attributes('data-test').replace('tool-', ''));
-    expect(ids).toEqual(TOOLS.map(tool => tool.name));
+    expect(ids).toEqual([
+      ...TOOLS.filter(tool => tool.source === 'app').map(tool => tool.name),
+      ...TOOLS.filter(tool => tool.source === 'built_in').map(
+        tool => tool.name
+      ),
+    ]);
+    expect(wrapper.findAll('h2').map(h => h.text())).toEqual([
+      'Apps 4',
+      'Built in 3',
+    ]);
+  });
+
+  it('shows the real logo for app tools', async () => {
+    const wrapper = await mountPage();
+    expect(
+      card(wrapper, 'propose_refund').find('img[data-logo="stripe"]').exists()
+    ).toBe(true);
+    expect(card(wrapper, 'start_procedure').find('img').exists()).toBe(false);
+  });
+
+  it('offers Connect only for apps that are not signed in', async () => {
+    const wrapper = await mountPage({ connected: ['stripe'] });
+    expect(card(wrapper, 'propose_refund').text()).not.toContain(
+      'Connect Stripe'
+    );
+    expect(card(wrapper, 'shopify_orders').text()).toContain('Connect Shopify');
   });
 
   it('shows Refunds switched on', async () => {
@@ -123,7 +157,9 @@ describe('Tools page', () => {
     const wrapper = await mountPage();
     const hand = card(wrapper, 'transfer_to_human');
     expect(hand.find('button[role="switch"]').attributes('disabled')).toBe('');
-    expect(hand.text()).toContain('always reach someone');
+    expect(hand.find('[aria-label*="always reach someone"]').exists()).toBe(
+      true
+    );
   });
 
   it('lists enabled procedures that use the tool', async () => {
@@ -140,9 +176,7 @@ describe('Tools page', () => {
 
   it('shows the app link and passes stats to ItemStats', async () => {
     const wrapper = await mountPage();
-    expect(card(wrapper, 'propose_refund').text()).toContain(
-      'Needs Stripe connected on the Data page'
-    );
+    expect(card(wrapper, 'propose_refund').text()).toContain('Connect Stripe');
     const stats = card(wrapper, 'propose_refund').findComponent(ItemStats);
     expect(stats.props('stat')).toEqual({
       used: 4,

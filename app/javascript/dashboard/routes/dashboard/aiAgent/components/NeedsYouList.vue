@@ -49,10 +49,11 @@ const ICONS = {
               aria-hidden="true"
             />
             <span class="flex flex-col flex-1 gap-0.5 min-w-0">
-              <span class="text-body-main font-medium text-n-slate-12">{{
-                need.title
-              }}</span>
-              <span class="text-body-main text-n-slate-11">{{
+              <span
+                class="text-body-main font-medium text-n-slate-12 text-pretty"
+                >{{ need.title }}</span
+              >
+              <span class="text-body-main text-n-slate-11 text-pretty">{{
                 need.detail
               }}</span>
             </span>

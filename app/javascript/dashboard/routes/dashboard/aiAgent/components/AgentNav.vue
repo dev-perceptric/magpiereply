@@ -137,13 +137,13 @@ const LINK_CLASSES =
         type="search"
         :placeholder="t('AI_AGENT.NAV.FIND')"
         :aria-label="t('AI_AGENT.NAV.FIND')"
-        class="reset-base !m-0 w-full h-7 !ps-7 !pe-7 !rounded-md !border-0 !bg-n-alpha-1 text-body-main text-n-slate-12 placeholder:text-n-slate-10 outline-none transition-shadow duration-150 focus:!ring-1 focus:!ring-n-teal-8"
+        class="reset-base !m-0 w-full h-7 !ps-7 !pe-7 !rounded-md !border-0 !bg-n-alpha-1 text-body-main text-n-slate-12 placeholder:text-n-slate-10 outline-none transition-shadow duration-150 focus:!ring-1 focus:!ring-n-teal-8 text-pretty"
         @keydown.enter.prevent="openFirstFound"
         @keydown.esc="clearFinder"
       />
       <kbd
         v-if="!query"
-        class="absolute end-2 px-1 rounded text-label-small text-n-slate-10 outline outline-1 outline-n-weak pointer-events-none"
+        class="absolute end-2 px-1 rounded text-label-small text-n-slate-10 outline outline-1 outline-n-weak pointer-events-none text-pretty"
         aria-hidden="true"
       >
         /
@@ -151,7 +151,7 @@ const LINK_CLASSES =
     </div>
     <p
       v-if="isFinding && !firstFound"
-      class="px-2 py-1 mb-0 text-label-small text-n-slate-10"
+      class="px-2 py-1 mb-0 text-label-small text-n-slate-10 text-pretty"
     >
       {{ t('AI_AGENT.NAV.NOTHING_FOUND') }}
     </p>
@@ -214,7 +214,7 @@ const LINK_CLASSES =
         v-if="!collapsed"
         type="button"
         :aria-expanded="isGroupOpen(group)"
-        class="flex items-center gap-2.5 px-2 h-7 mt-5 rounded-md text-label-small text-n-slate-10 transition-colors hover:bg-n-alpha-1 hover:text-n-slate-12 focus-visible:outline focus-visible:outline-2 focus-visible:outline-n-teal-9"
+        class="flex items-center gap-2.5 px-2 h-7 mt-5 rounded-md text-label-small text-n-slate-10 transition-colors hover:bg-n-alpha-1 hover:text-n-slate-12 focus-visible:outline focus-visible:outline-2 focus-visible:outline-n-teal-9 text-pretty"
         @click="toggle(group.key)"
       >
         <span :class="group.icon" class="size-4 shrink-0" aria-hidden="true" />
@@ -223,7 +223,7 @@ const LINK_CLASSES =
         </span>
         <span
           v-if="isFoldedSummaryShown(group) && troubleIn(group) > 0"
-          class="min-w-5 h-5 px-1.5 rounded-full text-label-small flex items-center justify-center bg-n-ruby-9 text-white"
+          class="min-w-5 h-5 px-1.5 rounded-full text-label-small flex items-center justify-center bg-n-ruby-9 text-white text-pretty"
         >
           {{ troubleIn(group) }}
         </span>
@@ -334,7 +334,7 @@ const LINK_CLASSES =
                   badges[link.badge]
                 )
               "
-              class="min-w-5 h-5 px-1.5 rounded-full text-label-small flex items-center justify-center"
+              class="min-w-5 h-5 px-1.5 rounded-full text-label-small flex items-center justify-center text-pretty"
             >
               {{ badges[link.badge] }}
             </span>

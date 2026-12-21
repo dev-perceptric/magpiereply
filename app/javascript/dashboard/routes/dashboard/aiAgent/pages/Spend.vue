@@ -3,7 +3,7 @@ import { computed, onMounted, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useAbortableRequest } from 'dashboard/composables/useAbortableRequest';
 import aiAgentAPI from 'dashboard/api/aiAgent';
-import Select from 'dashboard/components-next/select/Select.vue';
+import MenuSelect from '../components/MenuSelect.vue';
 import Spinner from 'dashboard/components-next/spinner/Spinner.vue';
 import BaseTable from 'dashboard/components-next/table/BaseTable.vue';
 import BaseTableRow from 'dashboard/components-next/table/BaseTableRow.vue';
@@ -108,7 +108,11 @@ onMounted(load);
 <template>
   <div class="flex flex-col gap-6 max-w-4xl">
     <AgentPageHeader :title="t('AI_AGENT.SPEND.TITLE')" />
-    <p v-if="error" role="alert" class="text-body-main text-n-ruby-11">
+    <p
+      v-if="error"
+      role="alert"
+      class="text-body-main text-n-ruby-11 text-pretty"
+    >
       {{ error }}
     </p>
     <div v-if="loading" class="flex justify-center py-20">
@@ -116,7 +120,7 @@ onMounted(load);
     </div>
     <template v-else-if="spend">
       <UsageSummary :summary="spend" :show-activity="false">
-        <p class="mb-0 text-body-main text-n-slate-11">
+        <p class="mb-0 text-body-main text-n-slate-11 text-pretty">
           {{ t('AI_AGENT.SPEND.MONTH.HINT') }}
         </p>
         <dl class="grid mb-0 sm:grid-cols-2 sm:gap-x-8">
@@ -126,9 +130,11 @@ onMounted(load);
             :data-test="`month-${part.key}`"
             class="flex items-baseline justify-between gap-3 py-2 border-b border-n-weak"
           >
-            <dt class="text-body-main text-n-slate-11">{{ part.label }}</dt>
+            <dt class="text-body-main text-n-slate-11 text-pretty">
+              {{ part.label }}
+            </dt>
             <dd
-              class="mb-0 text-body-main font-medium text-n-slate-12 tabular-nums"
+              class="mb-0 text-body-main font-medium text-n-slate-12 tabular-nums text-pretty"
             >
               {{ part.cost }}
             </dd>
@@ -145,7 +151,7 @@ onMounted(load);
               icon="i-lucide-calendar-range"
               :title="t('AI_AGENT.SPEND.RANGE.TITLE', { days: loadedDays })"
             />
-            <span class="text-body-main text-n-slate-11">
+            <span class="text-body-main text-n-slate-11 text-pretty">
               {{
                 t('AI_AGENT.SPEND.RANGE_TOTAL', {
                   total: rangeTotal,
@@ -154,7 +160,7 @@ onMounted(load);
               }}
             </span>
           </div>
-          <Select
+          <MenuSelect
             :model-value="days"
             :options="rangeOptions"
             :aria-label="t('AI_AGENT.SPEND.RANGE.LABEL')"
@@ -177,12 +183,14 @@ onMounted(load);
           />
           <div class="grid gap-6 sm:grid-cols-2">
             <div class="flex flex-col gap-2" data-test="channels">
-              <h3 class="mb-0 text-body-main font-medium text-n-slate-12">
+              <h3
+                class="mb-0 text-body-main font-medium text-n-slate-12 text-pretty"
+              >
                 {{ t('AI_AGENT.SPEND.CHANNELS.TITLE') }}
               </h3>
               <p
                 v-if="!spend.channels.length"
-                class="mb-0 text-body-main text-n-slate-11"
+                class="mb-0 text-body-main text-n-slate-11 text-pretty"
               >
                 {{ t('AI_AGENT.SPEND.CHANNELS.EMPTY') }}
               </p>
@@ -192,11 +200,11 @@ onMounted(load);
                   :key="row.channel"
                   class="flex items-baseline justify-between gap-3 py-2 border-b border-n-weak"
                 >
-                  <dt class="text-body-main text-n-slate-11">
+                  <dt class="text-body-main text-n-slate-11 text-pretty">
                     {{ t(`AI_AGENT.SPEND.CHANNELS.${row.channel}`) }}
                   </dt>
                   <dd
-                    class="mb-0 text-body-main font-medium text-n-slate-12 tabular-nums"
+                    class="mb-0 text-body-main font-medium text-n-slate-12 tabular-nums text-pretty"
                   >
                     {{ money(row.cost_usd) }}
                   </dd>
@@ -204,18 +212,20 @@ onMounted(load);
               </dl>
             </div>
             <div class="flex flex-col gap-2" data-test="range-other">
-              <h3 class="mb-0 text-body-main font-medium text-n-slate-12">
+              <h3
+                class="mb-0 text-body-main font-medium text-n-slate-12 text-pretty"
+              >
                 {{ t('AI_AGENT.SPEND.RANGE_OTHER.TITLE') }}
               </h3>
               <dl class="mb-0">
                 <div
                   class="flex items-baseline justify-between gap-3 py-2 border-b border-n-weak"
                 >
-                  <dt class="text-body-main text-n-slate-11">
+                  <dt class="text-body-main text-n-slate-11 text-pretty">
                     {{ t('AI_AGENT.SPEND.RANGE_OTHER.TESTS') }}
                   </dt>
                   <dd
-                    class="mb-0 text-body-main font-medium text-n-slate-12 tabular-nums"
+                    class="mb-0 text-body-main font-medium text-n-slate-12 tabular-nums text-pretty"
                   >
                     {{ money(spend.other.tests_usd) }}
                   </dd>
@@ -223,11 +233,11 @@ onMounted(load);
                 <div
                   class="flex items-baseline justify-between gap-3 py-2 border-b border-n-weak"
                 >
-                  <dt class="text-body-main text-n-slate-11">
+                  <dt class="text-body-main text-n-slate-11 text-pretty">
                     {{ t('AI_AGENT.SPEND.RANGE_OTHER.PREVIEW') }}
                   </dt>
                   <dd
-                    class="mb-0 text-body-main font-medium text-n-slate-12 tabular-nums"
+                    class="mb-0 text-body-main font-medium text-n-slate-12 tabular-nums text-pretty"
                   >
                     {{ money(spend.other.preview_usd) }}
                   </dd>
@@ -236,12 +246,14 @@ onMounted(load);
             </div>
           </div>
           <div class="flex flex-col gap-2">
-            <h3 class="mb-0 text-body-main font-medium text-n-slate-12">
+            <h3
+              class="mb-0 text-body-main font-medium text-n-slate-12 text-pretty"
+            >
               {{ t('AI_AGENT.SPEND.TOP.TITLE') }}
             </h3>
             <p
               v-if="!spend.top_conversations.length"
-              class="mb-0 text-body-main text-n-slate-11"
+              class="mb-0 text-body-main text-n-slate-11 text-pretty"
             >
               {{ t('AI_AGENT.SPEND.TOP.EMPTY') }}
             </p>

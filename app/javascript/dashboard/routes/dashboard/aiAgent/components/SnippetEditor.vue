@@ -73,7 +73,7 @@ onMounted(() => dialogRef.value?.open());
           :message-type="body.length > MAX_SNIPPET_BODY ? 'error' : 'info'"
         />
         <span
-          class="text-label-small tabular-nums text-end"
+          class="text-label-small tabular-nums text-end text-pretty"
           :class="
             body.length > MAX_SNIPPET_BODY
               ? 'text-n-ruby-11'
@@ -83,7 +83,11 @@ onMounted(() => dialogRef.value?.open());
           {{ countLabel }}
         </span>
       </div>
-      <p v-if="error" role="alert" class="mb-0 text-body-main text-n-ruby-11">
+      <p
+        v-if="error"
+        role="alert"
+        class="mb-0 text-body-main text-n-ruby-11 text-pretty"
+      >
         {{ error }}
       </p>
     </div>

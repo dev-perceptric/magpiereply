@@ -161,13 +161,17 @@ Every action should answer within a moment, so people never wonder whether a cli
 - Keep motion short (150 to 300ms) and only on things that changed.
 - Edit in place. `InlineEditor` opens right where the row was, or at the top of the list for a new item, so people never lose their spot behind a side panel or a dialog.
 - Label every editor field with `FieldLabel`: an icon, the name, and an info dot whose tooltip holds the explanation. That way the form stays short, and the help is one hover away.
+- Use `MenuSelect` for every dropdown, so the list matches our menus instead of the browser's own.
+- Show lists of items people measure (policies, tools) in `ItemTable`, with Used, Solved and Handed off columns, the way Fin does. Show every category even when it's empty, each with its own "+ New" under its table, so people always know where a new item goes.
+- Show apps with `AppLogo`, the real brand mark, so nobody has to read a word to recognize Stripe or Notion.
+- Add `text-pretty` to body text and `text-balance` to centered text, so no line ends with one lonely word.
 - Center the "+ New" button under an empty state's message, so the next step is the first thing people see.
 
 ### Don't
 
 - Don't print hints under fields. Put them in the `FieldLabel` tooltip. Errors and counts stay visible.
 - Don't add explainer text. Skip intro banners, paragraphs under page titles and descriptions under section headings. The title, the icon and the empty state already say what a page is for, so extra words only push the work down the page.
-- Don't add outlines around banners, lists or groups. A fill or a divider is usually enough.
+- Don't add outlines around banners, groups or tables. Tables are open grids like Notion: a line above and below, thin row and column lines, no header fill, and a light icon in front of each header label. Add tiles are the one place with a soft outline.
 - Don't use green for anything that isn't live or actionable. Draft is amber.
 - Don't add a new hex color or custom CSS. Tailwind tokens cover everything here.
 - Don't stack more than one primary button in the same area.

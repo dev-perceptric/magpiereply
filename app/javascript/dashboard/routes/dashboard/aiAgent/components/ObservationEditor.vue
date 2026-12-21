@@ -104,7 +104,11 @@ onMounted(() => panelRef.value?.open());
           :hint="t('AI_AGENT.OBSERVATIONS.EDITOR.ON_HINT')"
         />
       </div>
-      <p v-if="error" role="alert" class="mb-0 text-body-main text-n-ruby-11">
+      <p
+        v-if="error"
+        role="alert"
+        class="mb-0 text-body-main text-n-ruby-11 text-pretty"
+      >
         {{ error }}
       </p>
     </form>

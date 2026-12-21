@@ -73,7 +73,7 @@ const menuLabel = computed(() =>
       <nav
         v-if="hasBreadcrumb"
         :aria-label="t('AI_AGENT.HEADER.BREADCRUMB')"
-        class="flex items-center gap-1 text-label-small text-n-slate-10"
+        class="flex items-center gap-1 text-label-small text-n-slate-10 text-pretty"
       >
         <span v-if="group !== 'TOP'">
           {{ t(`AI_AGENT.NAV.GROUPS.${group}`) }}

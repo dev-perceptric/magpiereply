@@ -6,7 +6,7 @@ import InlineEditor from './InlineEditor.vue';
 import FieldLabel from './FieldLabel.vue';
 import Input from 'dashboard/components-next/input/Input.vue';
 import TextArea from 'dashboard/components-next/textarea/TextArea.vue';
-import Select from 'dashboard/components-next/select/Select.vue';
+import MenuSelect from './MenuSelect.vue';
 import Switch from 'dashboard/components-next/switch/Switch.vue';
 import { newId } from '../constants/ids';
 import { POLICY_SAMPLES, SAMPLES_SHOWN } from '../constants/policySamples';
@@ -198,7 +198,7 @@ onMounted(() => panelRef.value?.open());
           v-for="sample in shownSamples"
           :key="sample.key"
           type="button"
-          class="reset-base h-7 px-2.5 rounded-lg bg-n-alpha-1 text-label-small text-n-slate-12 transition-colors hover:bg-n-alpha-2 active:scale-[0.98]"
+          class="reset-base h-7 px-2.5 rounded-lg bg-n-alpha-1 text-label-small text-n-slate-12 transition-colors hover:bg-n-alpha-2 active:scale-[0.98] text-pretty"
           @click="useSample(sample)"
         >
           {{ sample.title }}
@@ -206,7 +206,7 @@ onMounted(() => panelRef.value?.open());
         <button
           v-if="!showAllSamples && samples.length > SAMPLES_SHOWN"
           type="button"
-          class="reset-base h-7 px-2 rounded-lg text-label-small text-n-slate-11 transition-colors hover:bg-n-alpha-1"
+          class="reset-base h-7 px-2 rounded-lg text-label-small text-n-slate-11 transition-colors hover:bg-n-alpha-1 text-pretty"
           @click="showAllSamples = true"
         >
           {{
@@ -261,7 +261,7 @@ onMounted(() => panelRef.value?.open());
           :message-type="text.length > MAX_GUIDELINE_TEXT ? 'error' : 'info'"
         />
         <span
-          class="text-label-small tabular-nums text-end"
+          class="text-label-small tabular-nums text-end text-pretty"
           :class="
             text.length > MAX_GUIDELINE_TEXT
               ? 'text-n-ruby-11'
@@ -278,7 +278,7 @@ onMounted(() => panelRef.value?.open());
             :label="t('AI_AGENT.GUIDANCE.EDITOR.WEIGHT')"
             :hint="t('AI_AGENT.GUIDANCE.EDITOR.WEIGHT_HINT')"
           />
-          <Select
+          <MenuSelect
             v-model="weight"
             :options="weightOptions"
             :aria-label="t('AI_AGENT.GUIDANCE.EDITOR.WEIGHT')"
@@ -290,7 +290,7 @@ onMounted(() => panelRef.value?.open());
             :label="t('AI_AGENT.GUIDANCE.EDITOR.PRIORITY')"
             :hint="t('AI_AGENT.GUIDANCE.EDITOR.PRIORITY_HINT')"
           />
-          <Select
+          <MenuSelect
             v-model="priority"
             :options="priorityOptions"
             :aria-label="t('AI_AGENT.GUIDANCE.EDITOR.PRIORITY')"
@@ -335,14 +335,14 @@ onMounted(() => panelRef.value?.open());
         </legend>
         <p
           v-if="observations && !observations.length"
-          class="mb-0 text-body-main text-n-slate-11"
+          class="mb-0 text-body-main text-n-slate-11 text-pretty"
         >
           {{ t('AI_AGENT.GUIDANCE.EDITOR.OBSERVATIONS_EMPTY') }}
         </p>
         <label
           v-for="o in observations ?? []"
           :key="o.id"
-          class="flex items-center gap-2 text-body-main text-n-slate-12"
+          class="flex items-center gap-2 text-body-main text-n-slate-12 text-pretty"
         >
           <input
             v-model="observationIds"
@@ -367,14 +367,14 @@ onMounted(() => panelRef.value?.open());
         </legend>
         <p
           v-if="savedReplies && !savedReplies.length"
-          class="mb-0 text-body-main text-n-slate-11"
+          class="mb-0 text-body-main text-n-slate-11 text-pretty"
         >
           {{ t('AI_AGENT.GUIDANCE.EDITOR.SAVED_REPLIES_EMPTY') }}
         </p>
         <label
           v-for="r in savedReplies ?? []"
           :key="r.id"
-          class="flex items-center gap-2 text-body-main text-n-slate-12"
+          class="flex items-center gap-2 text-body-main text-n-slate-12 text-pretty"
         >
           <input
             v-model="savedReplyIds"
@@ -400,12 +400,12 @@ onMounted(() => panelRef.value?.open());
           :key="index"
           class="flex items-center gap-2"
         >
-          <Select
+          <MenuSelect
             v-model="link.kind"
             :options="kindOptions"
             :aria-label="t('AI_AGENT.GUIDANCE.EDITOR.LINK_KIND')"
           />
-          <Select
+          <MenuSelect
             v-model="link.target"
             :options="policyOptions"
             :aria-label="t('AI_AGENT.GUIDANCE.EDITOR.LINK_POLICY')"
@@ -446,7 +446,11 @@ onMounted(() => panelRef.value?.open());
           :hint="t('AI_AGENT.GUIDANCE.EDITOR.ON_HINT')"
         />
       </div>
-      <p v-if="error" role="alert" class="mb-0 text-body-main text-n-ruby-11">
+      <p
+        v-if="error"
+        role="alert"
+        class="mb-0 text-body-main text-n-ruby-11 text-pretty"
+      >
         {{ error }}
       </p>
     </form>

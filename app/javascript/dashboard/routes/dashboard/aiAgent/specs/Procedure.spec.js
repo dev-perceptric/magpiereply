@@ -5,6 +5,7 @@ import { withFullI18n } from 'test-i18n';
 import { useMapGetter } from 'dashboard/composables/store';
 import aiAgentAPI from 'dashboard/api/aiAgent';
 import Procedure from '../pages/Procedure.vue';
+import { menuSelect, optionLabels, pickOption } from './menuSelect';
 
 withFullI18n();
 
@@ -120,12 +121,12 @@ describe('Procedure editor', () => {
     const { wrapper } = await mountPage();
     await button(wrapper, 'Add step').trigger('click');
     const card = cards(wrapper)[1];
-    await card.find('select[aria-label="Step type"]').setValue('condition');
+    await pickOption(menuSelect(card, 'Step type'), 'condition');
     await card.find('textarea').setValue('the charge is older than 30 days');
     await card.find('[data-test="then"]').find('button').trigger('click');
     const inner = card.find('[data-test="then"] [data-test="step"]');
-    await inner.find('select[aria-label="Step type"]').setValue('hand_off');
-    await inner.find('select[aria-label="Team"]').setValue('billing');
+    await pickOption(menuSelect(inner, 'Step type'), 'hand_off');
+    await pickOption(menuSelect(inner, 'Team'), 'billing');
     await button(wrapper, 'Save').trigger('click');
     await flushPromises();
     expect(savedItem().steps[1]).toEqual({
@@ -153,20 +154,17 @@ describe('Procedure editor', () => {
         ],
       }),
     });
-    const kinds = sel => sel.findAll('option').map(o => o.text());
-    const top = wrapper.find('select[aria-label="Step type"]');
-    const inner = wrapper.find(
-      '[data-test="then"] select[aria-label="Step type"]'
-    );
-    expect(kinds(top)).toContain('If…');
-    expect(kinds(inner)).not.toContain('If…');
+    const top = menuSelect(wrapper, 'Step type');
+    const inner = menuSelect(wrapper.find('[data-test="then"]'), 'Step type');
+    expect(await optionLabels(top)).toContain('If…');
+    expect(await optionLabels(inner)).not.toContain('If…');
   });
 
   it('leaves out team and tool until they are picked', async () => {
     const { wrapper } = await mountPage();
     const card = cards(wrapper)[0];
-    await card.find('select[aria-label="Step type"]').setValue('tool');
-    await card.find('select[aria-label="Step type"]').setValue('hand_off');
+    await pickOption(menuSelect(card, 'Step type'), 'tool');
+    await pickOption(menuSelect(card, 'Step type'), 'hand_off');
     await button(wrapper, 'Save').trigger('click');
     await flushPromises();
     expect(savedItem().steps[0]).toEqual({
@@ -180,10 +178,7 @@ describe('Procedure editor', () => {
     const { wrapper } = await mountPage({
       procedure: base({ steps: [{ id: 's1', kind: 'tool', text: 'x' }] }),
     });
-    const options = wrapper
-      .find('select[aria-label="App"]')
-      .findAll('option')
-      .map(o => o.text());
+    const options = await optionLabels(menuSelect(wrapper, 'App'));
     expect(options).toContain('Stripe');
     expect(options).not.toContain('Linear');
   });

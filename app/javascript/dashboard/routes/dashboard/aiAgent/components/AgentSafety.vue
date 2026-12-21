@@ -41,13 +41,13 @@ const rows = computed(() => [
       class="flex items-center gap-3 p-3 rounded-lg bg-n-solid-1 outline outline-1 outline-n-weak"
     >
       <div class="flex flex-col flex-1 gap-0.5">
-        <span class="text-body-main font-medium text-n-slate-12">
+        <span class="text-body-main font-medium text-n-slate-12 text-pretty">
           {{ t(`AI_AGENT.AGENT.SAFETY.${row.key.toUpperCase()}.LABEL`) }}
         </span>
-        <span class="text-body-main text-n-slate-11">
+        <span class="text-body-main text-n-slate-11 text-pretty">
           {{ t(`AI_AGENT.AGENT.SAFETY.${row.key.toUpperCase()}.HINT`) }}
         </span>
-        <span class="text-label-small text-n-slate-11">
+        <span class="text-label-small text-n-slate-11 text-pretty">
           {{ t('AI_AGENT.AGENT.BEHAVIOR.COST', { cost: `$${row.cost}` }) }}
         </span>
       </div>

@@ -116,7 +116,10 @@ onBeforeUnmount(reset);
         </button>
       </li>
     </ul>
-    <p v-else-if="searched" class="mb-0 text-body-main text-n-slate-10">
+    <p
+      v-else-if="searched"
+      class="mb-0 text-body-main text-n-slate-10 text-pretty"
+    >
       {{ t('AI_AGENT.DATA.PICKER.NO_RESULTS') }}
     </p>
   </div>

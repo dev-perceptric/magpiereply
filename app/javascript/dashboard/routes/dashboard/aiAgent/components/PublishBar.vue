@@ -55,7 +55,7 @@ const buttonLabel = computed(() =>
   <p
     v-if="justPublished && !sections.length"
     role="status"
-    class="flex items-center gap-1.5 px-2 m-0 text-label-small text-n-teal-11 animate-fade-in"
+    class="flex items-center gap-1.5 px-2 m-0 text-label-small text-n-teal-11 animate-fade-in text-pretty"
   >
     <span
       class="i-lucide-circle-check size-3.5 shrink-0 animate-pop-in"
@@ -82,7 +82,7 @@ const buttonLabel = computed(() =>
     />
     <p
       v-if="failingTests > 0 && !compact"
-      class="px-1 m-0 text-label-small text-n-ruby-11"
+      class="px-1 m-0 text-label-small text-n-ruby-11 text-pretty"
     >
       {{ t('AI_AGENT.PUBLISH.FAILING', { count: failingTests }, failingTests) }}
     </p>

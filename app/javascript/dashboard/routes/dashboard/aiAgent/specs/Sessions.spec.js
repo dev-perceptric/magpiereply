@@ -4,6 +4,7 @@ import { createRouter, createMemoryHistory } from 'vue-router';
 import { withFullI18n } from 'test-i18n';
 import aiAgentAPI from 'dashboard/api/aiAgent';
 import Sessions from '../pages/Sessions.vue';
+import { pickOption } from './menuSelect';
 
 withFullI18n();
 
@@ -71,7 +72,7 @@ describe('Sessions', () => {
       sessions: [session(11)],
       next_before: null,
     });
-    await wrapper.find('[data-test="filter-channel"] select').setValue('email');
+    await pickOption(wrapper.find('[data-test="filter-channel"]'), 'email');
     await flushPromises();
     expect(router.currentRoute.value.query.channel).toBe('email');
     const [params] = aiAgentAPI.sessions.mock.calls.at(-1);

@@ -40,7 +40,7 @@ const labels = computed(() => props.item.labels ?? []);
 <template>
   <div
     v-if="parts.length || labels.length"
-    class="flex flex-wrap items-center gap-x-2 gap-y-1 text-label-small text-n-slate-10"
+    class="flex flex-wrap items-center gap-x-2 gap-y-1 text-label-small text-n-slate-10 text-pretty"
   >
     <span v-if="parts.length">{{ parts.join(' · ') }}</span>
     <span
