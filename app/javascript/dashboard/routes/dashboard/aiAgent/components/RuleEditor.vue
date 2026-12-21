@@ -1,7 +1,8 @@
 <script setup>
 import { computed, onMounted, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
-import Dialog from 'dashboard/components-next/dialog/Dialog.vue';
+import InlineEditor from './InlineEditor.vue';
+import FieldLabel from './FieldLabel.vue';
 import Button from 'dashboard/components-next/button/Button.vue';
 import Input from 'dashboard/components-next/input/Input.vue';
 import Select from 'dashboard/components-next/select/Select.vue';
@@ -97,32 +98,39 @@ onMounted(() => dialogRef.value?.open());
 </script>
 
 <template>
-  <Dialog
+  <InlineEditor
     ref="dialogRef"
-    width="2xl"
-    overflow-y-auto
+    icon="i-lucide-list-checks"
     :title="
       initial
         ? t('AI_AGENT.ESCALATION.EDITOR.EDIT_TITLE')
         : t('AI_AGENT.ESCALATION.EDITOR.NEW_TITLE')
     "
-    :confirm-button-label="t('AI_AGENT.ESCALATION.EDITOR.SAVE')"
-    :disable-confirm-button="!!reason"
-    :is-loading="isSaving"
-    @confirm="submit"
     @close="emit('close')"
   >
-    <div class="flex flex-col gap-4">
-      <Input
-        v-model="name"
-        :aria-label="t('AI_AGENT.ESCALATION.EDITOR.NAME')"
-        :label="t('AI_AGENT.ESCALATION.EDITOR.NAME')"
-        :maxlength="MAX_RULE_NAME"
-      />
+    <form class="flex flex-col gap-4" @submit.prevent="submit">
+      <div>
+        <FieldLabel
+          for="rule-name"
+          icon="i-lucide-type"
+          :label="t('AI_AGENT.ESCALATION.EDITOR.NAME')"
+          :hint="t('AI_AGENT.ESCALATION.EDITOR.NAME_HINT')"
+        />
+        <Input
+          id="rule-name"
+          v-model="name"
+          :aria-label="t('AI_AGENT.ESCALATION.EDITOR.NAME')"
+          :maxlength="MAX_RULE_NAME"
+        />
+      </div>
 
       <fieldset class="flex flex-col gap-2 m-0 p-0 border-0">
-        <legend class="mb-1 p-0 text-heading-3 text-n-slate-12">
-          {{ t('AI_AGENT.ESCALATION.EDITOR.CONDITIONS') }}
+        <legend class="p-0">
+          <FieldLabel
+            icon="i-lucide-filter"
+            :label="t('AI_AGENT.ESCALATION.EDITOR.CONDITIONS')"
+            :hint="t('AI_AGENT.ESCALATION.EDITOR.CONDITIONS_HINT')"
+          />
         </legend>
         <template v-for="(condition, index) in conditions" :key="index">
           <span
@@ -144,6 +152,7 @@ onMounted(() => dialogRef.value?.open());
           <Button
             color="teal"
             type="button"
+            icon="i-lucide-plus"
             :label="t('AI_AGENT.ESCALATION.EDITOR.ADD_CONDITION')"
             size="sm"
             variant="faded"
@@ -154,11 +163,19 @@ onMounted(() => dialogRef.value?.open());
       </fieldset>
 
       <fieldset class="flex flex-col gap-2 m-0 p-0 border-0">
-        <legend class="mb-1 p-0 text-heading-3 text-n-slate-12">
-          {{ t('AI_AGENT.ESCALATION.EDITOR.THEN') }}
+        <legend class="p-0">
+          <FieldLabel
+            icon="i-lucide-corner-down-right"
+            :label="t('AI_AGENT.ESCALATION.EDITOR.THEN')"
+            :hint="t('AI_AGENT.ESCALATION.EDITOR.THEN_HINT')"
+          />
         </legend>
         <label class="flex items-center gap-2 text-body-main text-n-slate-12">
           <input v-model="kind" type="radio" value="hand_off" class="m-0" />
+          <span
+            class="size-4 i-lucide-user-round text-n-teal-11"
+            aria-hidden="true"
+          />
           {{ t('AI_AGENT.ESCALATION.EDITOR.HAND_OFF') }}
         </label>
         <div class="flex flex-wrap items-center gap-3 ms-6">
@@ -183,20 +200,49 @@ onMounted(() => dialogRef.value?.open());
         </div>
         <label class="flex items-center gap-2 text-body-main text-n-slate-12">
           <input v-model="kind" type="radio" value="stay_silent" class="m-0" />
+          <span
+            class="size-4 i-lucide-volume-x text-n-teal-11"
+            aria-hidden="true"
+          />
           {{ t('AI_AGENT.ESCALATION.EDITOR.STAY_SILENT') }}
         </label>
       </fieldset>
 
-      <label class="flex items-center gap-2 text-body-main text-n-slate-12">
-        <Switch v-model="enabled" color="teal" />
-        {{ t('AI_AGENT.ESCALATION.EDITOR.ON') }}
-      </label>
+      <div class="flex items-center gap-2">
+        <Switch
+          v-model="enabled"
+          color="teal"
+          :aria-label="t('AI_AGENT.ESCALATION.EDITOR.ON')"
+        />
+        <FieldLabel
+          class="!mb-0"
+          icon="i-lucide-power"
+          :label="t('AI_AGENT.ESCALATION.EDITOR.ON')"
+          :hint="t('AI_AGENT.ESCALATION.EDITOR.ON_HINT')"
+        />
+      </div>
       <p v-if="reasonText" class="mb-0 text-label-small text-n-slate-11">
         {{ reasonText }}
       </p>
       <p v-if="error" role="alert" class="mb-0 text-body-main text-n-ruby-11">
         {{ error }}
       </p>
-    </div>
-  </Dialog>
+      <div class="flex justify-end gap-2">
+        <Button
+          type="button"
+          variant="faded"
+          color="slate"
+          :label="t('DIALOG.BUTTONS.CANCEL')"
+          @click="dialogRef?.close()"
+        />
+        <Button
+          type="submit"
+          color="teal"
+          :label="t('AI_AGENT.ESCALATION.EDITOR.SAVE')"
+          :disabled="!!reason || isSaving"
+          :is-loading="isSaving"
+        />
+      </div>
+    </form>
+  </InlineEditor>
 </template>

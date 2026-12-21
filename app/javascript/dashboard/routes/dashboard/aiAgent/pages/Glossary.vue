@@ -52,6 +52,7 @@ const confirmDelete = async () => {
 
     <TrainItemList
       v-if="glossary.draft.value"
+      :editing="editing"
       :items="items"
       :search-keys="['term', 'meaning', 'synonyms']"
       icon="i-lucide-book-open"
@@ -79,6 +80,16 @@ const confirmDelete = async () => {
           {{ word }}
         </span>
       </template>
+      <template #editor>
+        <GlossaryEditor
+          v-if="editing"
+          :item="editing.item"
+          :error="glossary.error.value"
+          :is-saving="glossary.saving.value"
+          @save="saveTerm"
+          @close="editing = null"
+        />
+      </template>
     </TrainItemList>
 
     <p
@@ -89,14 +100,6 @@ const confirmDelete = async () => {
       {{ glossary.error.value }}
     </p>
 
-    <GlossaryEditor
-      v-if="editing"
-      :item="editing.item"
-      :error="glossary.error.value"
-      :is-saving="glossary.saving.value"
-      @save="saveTerm"
-      @close="editing = null"
-    />
     <Dialog
       ref="deleteDialog"
       type="alert"

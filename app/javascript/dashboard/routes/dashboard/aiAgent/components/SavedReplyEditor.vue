@@ -2,7 +2,8 @@
 import { computed, onMounted, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import Button from 'dashboard/components-next/button/Button.vue';
-import SidePanel from 'dashboard/components-next/side-panel/SidePanel.vue';
+import InlineEditor from './InlineEditor.vue';
+import FieldLabel from './FieldLabel.vue';
 import TextArea from 'dashboard/components-next/textarea/TextArea.vue';
 import Switch from 'dashboard/components-next/switch/Switch.vue';
 import { newId } from '../constants/ids';
@@ -67,8 +68,9 @@ onMounted(() => panelRef.value?.open());
 </script>
 
 <template>
-  <SidePanel
+  <InlineEditor
     ref="panelRef"
+    icon="i-lucide-quote"
     :title="
       item
         ? t('AI_AGENT.SAVED_REPLIES.EDITOR.EDIT_TITLE')
@@ -81,17 +83,28 @@ onMounted(() => panelRef.value?.open());
       class="flex flex-col gap-4"
       @submit.prevent="submit"
     >
-      <TextArea
-        id="saved-reply-text"
-        v-model="text"
-        auto-height
-        :label="t('AI_AGENT.SAVED_REPLIES.EDITOR.TEXT')"
-        :message="hint"
-        :message-type="hasTemplate || tooLong ? 'error' : 'info'"
-      />
+      <div>
+        <FieldLabel
+          for="saved-reply-text"
+          icon="i-lucide-message-square-text"
+          :label="t('AI_AGENT.SAVED_REPLIES.EDITOR.TEXT')"
+          :hint="t('AI_AGENT.SAVED_REPLIES.EDITOR.TEXT_HINT')"
+        />
+        <TextArea
+          id="saved-reply-text"
+          v-model="text"
+          auto-height
+          :message="hint"
+          :message-type="hasTemplate || tooLong ? 'error' : 'info'"
+        />
+      </div>
       <fieldset class="flex flex-col gap-2 p-0 m-0 border-0">
-        <legend class="mb-1 text-label text-n-slate-12">
-          {{ t('AI_AGENT.SAVED_REPLIES.EDITOR.OBSERVATIONS') }}
+        <legend class="p-0">
+          <FieldLabel
+            icon="i-lucide-eye"
+            :label="t('AI_AGENT.SAVED_REPLIES.EDITOR.OBSERVATIONS')"
+            :hint="t('AI_AGENT.SAVED_REPLIES.EDITOR.OBSERVATIONS_HINT')"
+          />
         </legend>
         <p
           v-if="observations && !observations.length"
@@ -117,10 +130,19 @@ onMounted(() => panelRef.value?.open());
           </span>
         </label>
       </fieldset>
-      <label class="flex items-center gap-2 text-body-main text-n-slate-12">
-        <Switch v-model="enabled" color="teal" />
-        {{ t('AI_AGENT.SAVED_REPLIES.EDITOR.ON') }}
-      </label>
+      <div class="flex items-center gap-2">
+        <Switch
+          v-model="enabled"
+          color="teal"
+          :aria-label="t('AI_AGENT.SAVED_REPLIES.EDITOR.ON')"
+        />
+        <FieldLabel
+          class="!mb-0"
+          icon="i-lucide-power"
+          :label="t('AI_AGENT.SAVED_REPLIES.EDITOR.ON')"
+          :hint="t('AI_AGENT.SAVED_REPLIES.EDITOR.ON_HINT')"
+        />
+      </div>
       <p v-if="error" role="alert" class="mb-0 text-body-main text-n-ruby-11">
         {{ error }}
       </p>
@@ -144,5 +166,5 @@ onMounted(() => panelRef.value?.open());
         />
       </div>
     </template>
-  </SidePanel>
+  </InlineEditor>
 </template>

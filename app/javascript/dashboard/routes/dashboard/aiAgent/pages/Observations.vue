@@ -60,6 +60,7 @@ const confirmDelete = async () => {
 
     <TrainItemList
       v-if="observations.draft.value"
+      :editing="editing"
       :items="items"
       :search-keys="['title', 'condition']"
       icon="i-lucide-eye"
@@ -92,6 +93,16 @@ const confirmDelete = async () => {
           }}
         </span>
       </template>
+      <template #editor>
+        <ObservationEditor
+          v-if="editing"
+          :item="editing.item"
+          :error="observations.error.value"
+          :is-saving="observations.saving.value"
+          @save="saveObservation"
+          @close="editing = null"
+        />
+      </template>
     </TrainItemList>
 
     <p
@@ -102,14 +113,6 @@ const confirmDelete = async () => {
       {{ observations.error.value }}
     </p>
 
-    <ObservationEditor
-      v-if="editing"
-      :item="editing.item"
-      :error="observations.error.value"
-      :is-saving="observations.saving.value"
-      @save="saveObservation"
-      @close="editing = null"
-    />
     <Dialog
       ref="deleteDialog"
       type="alert"

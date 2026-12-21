@@ -2,7 +2,8 @@
 import { computed, onMounted, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import Button from 'dashboard/components-next/button/Button.vue';
-import SidePanel from 'dashboard/components-next/side-panel/SidePanel.vue';
+import InlineEditor from './InlineEditor.vue';
+import FieldLabel from './FieldLabel.vue';
 import Input from 'dashboard/components-next/input/Input.vue';
 import TextArea from 'dashboard/components-next/textarea/TextArea.vue';
 import Switch from 'dashboard/components-next/switch/Switch.vue';
@@ -46,8 +47,9 @@ onMounted(() => panelRef.value?.open());
 </script>
 
 <template>
-  <SidePanel
+  <InlineEditor
     ref="panelRef"
+    icon="i-lucide-eye"
     :title="
       item
         ? t('AI_AGENT.OBSERVATIONS.EDITOR.EDIT_TITLE')
@@ -60,25 +62,48 @@ onMounted(() => panelRef.value?.open());
       class="flex flex-col gap-4"
       @submit.prevent="submit"
     >
-      <Input
-        v-model="title"
-        :aria-label="t('AI_AGENT.OBSERVATIONS.EDITOR.TITLE')"
-        :label="t('AI_AGENT.OBSERVATIONS.EDITOR.TITLE')"
-        :maxlength="MAX_OBSERVATION_TITLE"
-      />
-      <TextArea
-        id="observation-condition"
-        v-model="condition"
-        auto-height
-        :label="t('AI_AGENT.OBSERVATIONS.EDITOR.CONDITION')"
-        :max-length="MAX_CONDITION"
-        :message="t('AI_AGENT.OBSERVATIONS.EDITOR.CONDITION_HINT')"
-        :message-type="condition.length > MAX_CONDITION ? 'error' : 'info'"
-      />
-      <label class="flex items-center gap-2 text-body-main text-n-slate-12">
-        <Switch v-model="enabled" color="teal" />
-        {{ t('AI_AGENT.OBSERVATIONS.EDITOR.ON') }}
-      </label>
+      <div>
+        <FieldLabel
+          for="observation-title"
+          icon="i-lucide-type"
+          :label="t('AI_AGENT.OBSERVATIONS.EDITOR.TITLE')"
+          :hint="t('AI_AGENT.OBSERVATIONS.EDITOR.TITLE_HINT')"
+        />
+        <Input
+          id="observation-title"
+          v-model="title"
+          :aria-label="t('AI_AGENT.OBSERVATIONS.EDITOR.TITLE')"
+          :maxlength="MAX_OBSERVATION_TITLE"
+        />
+      </div>
+      <div>
+        <FieldLabel
+          for="observation-condition"
+          icon="i-lucide-clock"
+          :label="t('AI_AGENT.OBSERVATIONS.EDITOR.CONDITION')"
+          :hint="t('AI_AGENT.OBSERVATIONS.EDITOR.CONDITION_HINT')"
+        />
+        <TextArea
+          id="observation-condition"
+          v-model="condition"
+          auto-height
+          :max-length="MAX_CONDITION"
+          :message-type="condition.length > MAX_CONDITION ? 'error' : 'info'"
+        />
+      </div>
+      <div class="flex items-center gap-2">
+        <Switch
+          v-model="enabled"
+          color="teal"
+          :aria-label="t('AI_AGENT.OBSERVATIONS.EDITOR.ON')"
+        />
+        <FieldLabel
+          class="!mb-0"
+          icon="i-lucide-power"
+          :label="t('AI_AGENT.OBSERVATIONS.EDITOR.ON')"
+          :hint="t('AI_AGENT.OBSERVATIONS.EDITOR.ON_HINT')"
+        />
+      </div>
       <p v-if="error" role="alert" class="mb-0 text-body-main text-n-ruby-11">
         {{ error }}
       </p>
@@ -102,5 +127,5 @@ onMounted(() => panelRef.value?.open());
         />
       </div>
     </template>
-  </SidePanel>
+  </InlineEditor>
 </template>

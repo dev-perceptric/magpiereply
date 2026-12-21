@@ -16,6 +16,8 @@ defineProps({
   color: { type: String, default: 'slate' },
   size: { type: String, default: 'sm' },
   disabled: { type: Boolean, default: false },
+  // Where the menu sits under the button; it lines up with the button's end by default.
+  menuClass: { type: String, default: 'end-0' },
 });
 
 const emit = defineEmits(['select']);
@@ -55,7 +57,8 @@ const pick = ({ action }) => {
     <DropdownMenu
       v-if="isOpen"
       :menu-items="items"
-      class="mt-1 end-0 top-full min-w-44 animate-fade-in"
+      class="mt-1 top-full min-w-44 animate-fade-in"
+      :class="menuClass"
       @action="pick"
     />
   </div>

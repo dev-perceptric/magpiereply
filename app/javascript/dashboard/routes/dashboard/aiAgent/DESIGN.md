@@ -159,9 +159,13 @@ Every action should answer within a moment, so people never wonder whether a cli
 - Take page icons from `constants/pageIcons.js` and the menu order from `constants/navigation.js`.
 - Give every icon `aria-hidden="true"` and every status a readable label.
 - Keep motion short (150 to 300ms) and only on things that changed.
+- Edit in place. `InlineEditor` opens right where the row was, or at the top of the list for a new item, so people never lose their spot behind a side panel or a dialog.
+- Label every editor field with `FieldLabel`: an icon, the name, and an info dot whose tooltip holds the explanation. That way the form stays short, and the help is one hover away.
+- Center the "+ New" button under an empty state's message, so the next step is the first thing people see.
 
 ### Don't
 
+- Don't print hints under fields. Put them in the `FieldLabel` tooltip. Errors and counts stay visible.
 - Don't add explainer text. Skip intro banners, paragraphs under page titles and descriptions under section headings. The title, the icon and the empty state already say what a page is for, so extra words only push the work down the page.
 - Don't add outlines around banners, lists or groups. A fill or a divider is usually enough.
 - Don't use green for anything that isn't live or actionable. Draft is amber.

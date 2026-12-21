@@ -114,6 +114,29 @@ describe('Observations page', () => {
     expect(wrapper.text()).toContain('Upset');
   });
 
+  it('opens the editor in place of the row it edits', async () => {
+    const wrapper = await mountPage({
+      observations: [obs('a', 'Refund ask'), obs('b', 'Shipping')],
+    });
+    await wrapper.findAll('button[aria-label^="More for"]')[0].trigger('click');
+    await buttonByText(wrapper, 'Edit').trigger('click');
+    const rows = wrapper.findAll('li');
+    const editor = rows[0].find('section[aria-label="Edit observation"]');
+    expect(editor.exists()).toBe(true);
+    expect(wrapper.find('aside').exists()).toBe(false);
+    expect(editor.find('input[aria-label="Title"]').element.value).toBe(
+      'Refund ask'
+    );
+    expect(rows[1].text()).toContain('Shipping');
+  });
+
+  it('puts each field hint in a tooltip', async () => {
+    const wrapper = await mountPage();
+    await buttonByText(wrapper, 'New observation').trigger('click');
+    const editor = wrapper.find('section[aria-label="New observation"]');
+    expect(editor.findAll('[role="img"][aria-label]').length).toBe(3);
+  });
+
   it('filters by title and condition', async () => {
     const wrapper = await mountPage({
       observations: [

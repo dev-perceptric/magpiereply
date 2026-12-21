@@ -86,6 +86,8 @@ const CATEGORY_NAMES = [
   'Spam',
   'Other',
 ];
+// The policy editor opens inline, in the list, as a labelled section.
+const EDITOR = 'section[aria-label$="policy"]';
 // New policy is a menu of categories.
 const newPolicy = async (wrapper, index) => {
   await buttonByText(wrapper, 'New policy').trigger('click');
@@ -263,7 +265,7 @@ describe('Guidance page', () => {
     await wrapper.find('form').trigger('submit');
     await flushPromises();
     expect(wrapper.find('form').exists()).toBe(true);
-    expect(wrapper.find('aside').text()).toContain(
+    expect(wrapper.find(EDITOR).text()).toContain(
       'Guidance can hold 8,000 characters in all.'
     );
   });
@@ -468,7 +470,11 @@ describe('Guidance page', () => {
       expect(effort.exists()).toBe(true);
       expect(effort.attributes('aria-checked')).toBe('false');
       expect(check.attributes('aria-checked')).toBe('false');
-      expect(wrapper.text()).toContain('About $0.001 more on those turns.');
+      expect(
+        wrapper
+          .find('[aria-label$="About $0.001 more on those turns."]')
+          .exists()
+      ).toBe(true);
     });
 
     it('saves both when turned on', async () => {
@@ -497,7 +503,7 @@ describe('Guidance page', () => {
     await wrapper.find('input[aria-label="Title"]').setValue('A');
     await wrapper.find('textarea#policy-do').setValue('x'.repeat(1001));
     expect(wrapper.text()).toContain('1,001 / 1,000');
-    const save = wrapper.find('aside button[type="submit"]');
+    const save = wrapper.find(EDITOR).find('button[type="submit"]');
     expect(save.attributes('disabled')).toBeDefined();
   });
 
@@ -522,9 +528,9 @@ describe('Guidance page', () => {
       expect(wrapper.find('select[aria-label="Priority"]').element.value).toBe(
         '0'
       );
-      expect(wrapper.find('aside').text()).toContain(
-        'Leave empty to apply in every chat'
-      );
+      expect(
+        wrapper.find(EDITOR).find('#policy-when').attributes('placeholder')
+      ).toContain('Leave empty to apply in every chat');
     });
 
     it('saves every new field', async () => {
@@ -622,7 +628,7 @@ describe('Guidance page', () => {
       await wrapper
         .find('input[aria-label="Labels"]')
         .setValue('a, b, c, d, e, f');
-      const text = wrapper.find('aside').text();
+      const text = wrapper.find(EDITOR).text();
       expect(text).toContain('A policy can have 5 labels at most.');
       expect(text).not.toContain('Use lowercase letters');
     });
@@ -639,7 +645,7 @@ describe('Guidance page', () => {
       const wrapper = await mountPage();
       await open(wrapper);
       await wrapper.find('input[aria-label="Labels"]').setValue('bad label');
-      expect(wrapper.find('aside').text()).toContain(
+      expect(wrapper.find(EDITOR).text()).toContain(
         'Use lowercase letters, numbers, dashes and underscores (2 to 30 characters).'
       );
       await wrapper.find('form').trigger('submit');
@@ -688,7 +694,10 @@ describe('Guidance page', () => {
       });
       await rowAction(wrapper, 'Edit');
       expect(
-        wrapper.find('aside button[type="submit"]').attributes('disabled')
+        wrapper
+          .find(EDITOR)
+          .find('button[type="submit"]')
+          .attributes('disabled')
       ).toBeUndefined();
       await wrapper.find('form').trigger('submit');
       await flushPromises();
