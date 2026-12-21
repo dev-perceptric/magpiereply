@@ -20,7 +20,7 @@ import {
 } from '../content.js';
 import { addQuestion, listQuestions, MAX_EXPECTED, MAX_QUESTION, QUESTIONS_FULL, removeQuestion, startQuestionRun, type TestQuestion } from '../questions.js';
 import { isImportKind, type KnowledgeSource } from '../sources.js';
-import { CUSTOMER_FIELDS, customerFacts, companyOf, fieldDetailsOf } from './customer-data.js';
+import { CUSTOMER_FIELDS, customerFacts, customerReads, companyOf, fieldDetailsOf } from './customer-data.js';
 import { checkProcedure, type ProcedureProblem } from './procedures.js';
 import { parseSection } from './schemas.js';
 import { listReleases, publishTrain, rollbackTo, type Release } from './releases.js';
@@ -183,7 +183,9 @@ export function trainRoutes(deps: InternalDeps): Hono {
       const pair = await sectionPair(deps.db, teamId, 'customer_data');
       const data = (body.data.use_draft ? pair.draft : pair.live).value;
       const company = await companyOf(app, team.accountId, contact, data.enabled);
-      return c.json({ facts: customerFacts(data.enabled, { contact, conversation: NO_CONVERSATION, company }, fieldDetailsOf(data)) });
+      const sources = { contact, conversation: NO_CONVERSATION, company };
+      const details = fieldDetailsOf(data);
+      return c.json({ facts: customerFacts(data.enabled, sources, details), values: customerReads(data.enabled, sources, details) });
     } catch (error) {
       if (error instanceof AppApiError && error.status === 404) return c.json({ error: NO_CONTACT }, 404);
       throw error;

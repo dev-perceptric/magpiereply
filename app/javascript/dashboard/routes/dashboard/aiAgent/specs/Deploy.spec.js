@@ -220,6 +220,9 @@ describe('Deploy page', () => {
     expect(stageRow(wrapper, 'Who Magpie answers').text()).toContain(
       'Signed-in customers'
     );
+    expect(row(wrapper, 'Website chat').text()).toContain(
+      'Only visitors who pass the identity check count as signed in.'
+    );
     expect(reload).toHaveBeenCalled();
   });
 

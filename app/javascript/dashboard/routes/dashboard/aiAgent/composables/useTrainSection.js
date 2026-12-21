@@ -22,6 +22,8 @@ export function useTrainSection(section, { flush } = {}) {
   // Extra lists some sections answer with, such as the customer fields.
   const fields = ref([]);
   const customFields = ref([]);
+  // Whether the account has companies on, so company fields can be read.
+  const companiesEnabled = ref(false);
   // Teams of this account, for the sections that hand a chat to one.
   const teams = ref([]);
   // What the checker found wrong, by procedure id (the procedures section only).
@@ -40,6 +42,7 @@ export function useTrainSection(section, { flush } = {}) {
     unpublished.value = data.unpublished;
     fields.value = data.fields ?? [];
     customFields.value = data.custom_fields ?? [];
+    companiesEnabled.value = data.companies_enabled ?? false;
     teams.value = data.teams ?? [];
     problems.value = data.problems ?? {};
     // A kept draft stays tied to the version it came from, so a save made after someone else's still gets a 409.
@@ -124,6 +127,7 @@ export function useTrainSection(section, { flush } = {}) {
     unpublished,
     fields,
     customFields,
+    companiesEnabled,
     teams,
     problems,
     loading,

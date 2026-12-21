@@ -190,6 +190,21 @@ export function customerFacts(
   return facts;
 }
 
+// Every enabled field's value as Magpie reads it, keyed by field, null when empty. The Tests tab shows these.
+export function customerReads(
+  enabled: string[],
+  sources: CustomerSources,
+  details: FieldDetails,
+  now: Date = new Date(),
+): Record<string, string | null> {
+  return Object.fromEntries(
+    enabled.map(field => {
+      const value = read(field, sources);
+      return [field, value === null ? null : cutAtCodePoints(formatValue(typeOf(field, details), value, now), MAX_FACT_VALUE, '…')];
+    }),
+  );
+}
+
 // The same values keyed for escalation rules: customer:<key>, null when missing or empty. Rules compare the raw values.
 export function customerValues(enabled: string[], sources: CustomerSources): Record<string, string | null> {
   return Object.fromEntries(enabled.map(field => [`customer:${field}`, read(field, sources)]));

@@ -224,7 +224,7 @@
         "SIGNED_IN": "Signed-in customers",
         "VISITORS": "Visitors"
       },
-      "SIGNED_IN_HELP": "Customers count as signed in when your site sends their identity. Set it up in the inbox's settings.",
+      "SIGNED_IN_HELP": "Only visitors who pass the identity check count as signed in. An ID your site sends without it isn't enough.",
       "INBOX_SETTINGS": "Open inbox settings",
       "INSTALL": {
         "TOGGLE": "Install on your site",
@@ -363,22 +363,81 @@
       "TITLE": "Data",
       "TABS": {
         "CUSTOMER": "Customer data",
-        "CONNECTORS": "Data connectors"
+        "CONNECTORS": "Data connectors",
+        "TESTS": "Tests"
+      },
+      "GROUPS": {
+        "PEOPLE": "People",
+        "COMPANY": "Company",
+        "VISIT": "Visit"
       },
       "COLUMNS": {
         "NAME": "Name",
-        "USE": "Use for Magpie"
+        "FORMAT": "Format",
+        "SETTER": "Who can set it",
+        "SETTER_HINT": "Anyone means your widget's JavaScript can set it, so a visitor could change it. Lock a field so only your team, the API and verified customers can.",
+        "ON": "On"
       },
+      "FORMATS": {
+        "TEXT": "Text",
+        "NUMBER": "Number",
+        "CURRENCY": "Money",
+        "PERCENT": "Percent",
+        "LINK": "Link",
+        "DATE": "Date",
+        "LIST": "List",
+        "CHECKBOX": "Yes or no"
+      },
+      "SETTERS": {
+        "CUSTOMER": "Customer or team",
+        "SYSTEM": "MagpieReply",
+        "BROWSER": "Their browser",
+        "TEAM": "Your team",
+        "ANYONE": "Anyone",
+        "LOCKED": "Team and verified"
+      },
+      "SETTER_LABEL": "Who can set {name}",
+      "SEARCH": "Search fields",
+      "FILTER": "Show fields",
+      "FILTERS": {
+        "ALL": "All fields",
+        "ON": "On",
+        "OFF": "Off"
+      },
+      "NO_MATCH": "No fields match your search.",
       "USE_LABEL": "Use {name} for Magpie",
-      "COUNT": "{n} of {max} in use",
+      "COUNT": "{n} of {max} on",
       "AT_LIMIT": "Magpie reads {max} fields at most.",
-      "PREVIEW": {
-        "TITLE": "What Magpie sees",
-        "TESTING_AS": "Testing as",
-        "NO_FACTS": "Magpie finds nothing to read for this contact.",
-        "BROWSER_FIELDS": "Browser fields",
-        "IN_REAL_CHATS": "Shows in real chats",
-        "LOADING": "Loading…"
+      "TESTS": {
+        "TEST_AS": "Test as",
+        "VERIFY_LABEL": "Identity check",
+        "VERIFIED": "Verified",
+        "NOT_VERIFIED": "Not verified",
+        "USES_DRAFT": "Uses your draft",
+        "PICK": "Pick a contact to see what Magpie reads for them.",
+        "LOADING": "Loading…",
+        "SIGNED_IN": "Magpie treats them as signed in.",
+        "NOT_SIGNED_IN": "Magpie knows they aren't signed in, so it treats what they could type as unchecked.",
+        "READS": "What Magpie reads",
+        "NO_VALUE": "—",
+        "COUNTS": {
+          "SENT": "{n} sent",
+          "UNCHECKED": "{n} unchecked",
+          "EMPTY": "{n} empty",
+          "OFF": "{n} off"
+        },
+        "COLUMNS": {
+          "FIELD": "Field",
+          "VALUE": "Value",
+          "STATUS": "Status"
+        },
+        "STATUS": {
+          "SENT": "Sent",
+          "UNCHECKED": "Visitor could change it",
+          "VISIT": "Read in each chat",
+          "EMPTY": "Empty",
+          "OFF": "Off"
+        }
       },
       "PICKER": {
         "PLACEHOLDER": "Search contacts by name or email",

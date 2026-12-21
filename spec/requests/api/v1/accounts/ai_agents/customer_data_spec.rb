@@ -37,7 +37,7 @@ RSpec.describe 'AI Agent customer data', type: :request do
 
       expect(response).to have_http_status(:ok)
       expect(response.parsed_body['custom_fields']).to eq([
-                                                            { 'key' => 'custom:plan', 'label' => 'Plan',
+                                                            { 'id' => plan.id, 'key' => 'custom:plan', 'label' => 'Plan',
                                                               'description' => "The customer's billing plan: Free, Pro or Enterprise",
                                                               'type' => 'list', 'object' => 'people', 'locked' => true }
                                                           ])

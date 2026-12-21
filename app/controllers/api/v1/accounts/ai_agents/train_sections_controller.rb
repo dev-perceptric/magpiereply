@@ -92,7 +92,7 @@ class Api::V1::Accounts::AiAgents::TrainSectionsController < Api::V1::Accounts::
 
   def custom_field_choices
     field_definitions.map do |definition|
-      { key: field_key(definition), label: definition.attribute_display_name, description: definition.attribute_description,
+      { id: definition.id, key: field_key(definition), label: definition.attribute_display_name, description: definition.attribute_description,
         type: definition.attribute_display_type, object: FIELD_OBJECTS.fetch(definition.attribute_model), locked: definition.widget_locked }
     end
   end
