@@ -75,7 +75,7 @@ export class PreviewUnavailable extends Error {}
 export async function runPreview(
   db: Db,
   brain: BrainClient,
-  app: Pick<AppClient, 'listTeams' | 'getContact'>,
+  app: Pick<AppClient, 'listTeams' | 'getContact' | 'getCompany'>,
   teamId: number,
   usageId: number,
   input: PreviewInput,

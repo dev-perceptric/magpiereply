@@ -33,6 +33,7 @@ import { checkCode, MAX_CODES_PER_CONVERSATION, sendCode, verificationState } fr
 
 const HISTORY_LIMIT = 20;
 const EMAIL_CHANNEL = 'Channel::Email';
+const WEB_WIDGET_CHANNEL = 'Channel::WebWidget';
 
 export interface TurnDeps {
   db: Db;
@@ -597,9 +598,12 @@ async function postNote(
 }
 
 // Only a widget identity check or the email channel's sender counts as verified. Never the message text.
-// A customer is signed in when the widget's identity check passed or the app gave them an identifier.
+// A customer is signed in when the widget's identity check passed, or when a channel other than the website widget
+// gave them an identifier (the team's own server sets it there). On the widget a visitor can send any identifier
+// without the identity check, so an identifier alone proves nothing.
 export function isSignedIn(conversation: AppConversation): boolean {
-  return conversation.meta.hmac_verified === true || Boolean(conversation.meta.sender?.identifier);
+  if (conversation.meta.hmac_verified === true) return true;
+  return conversation.meta.channel !== WEB_WIDGET_CHANNEL && Boolean(conversation.meta.sender?.identifier);
 }
 
 function fitsAudience(audience: Audience, conversation: AppConversation): boolean {

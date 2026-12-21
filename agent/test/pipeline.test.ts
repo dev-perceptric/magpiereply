@@ -36,7 +36,7 @@ function fakeBrain() {
   return { detect: vi.fn() } as unknown as BrainClient & { detect: ReturnType<typeof vi.fn> };
 }
 
-const app = { listTeams: vi.fn().mockResolvedValue([{ id: 3, name: 'Billing' }]) } as unknown as Pick<AppClient, 'listTeams'>;
+const app = { listTeams: vi.fn().mockResolvedValue([{ id: 3, name: 'Billing' }]), getCompany: vi.fn() } as unknown as Pick<AppClient, 'listTeams' | 'getCompany'>;
 
 const input = () => ({ teamId, accountId: 1, state: 'live' as const, inboxId: 3, history: HISTORY, contact: { id: 9, name: 'Maya' }, conversation: CONVERSATION });
 
@@ -96,7 +96,7 @@ describe('prepareTurn', () => {
   });
 
   it('builds the customer facts from the live customer data', async () => {
-    await saveAndPublish('customer_data', { enabled: ['name', 'email'], labels: {} });
+    await saveAndPublish('customer_data', { enabled: ['name', 'email'], labels: {}, fields: {} });
     const prepared = await prepareTurn({ db, brain: fakeBrain(), app }, input());
     expect(prepared.facts).toEqual([{ label: 'Name', value: 'Maya' }]);
   });
@@ -167,7 +167,7 @@ describe('prepareTurn', () => {
   });
 
   it('matches customer data and channel, and reports rules on fields that are gone', async () => {
-    await saveAndPublish('customer_data', { enabled: ['city'], labels: {} });
+    await saveAndPublish('customer_data', { enabled: ['city'], labels: {}, fields: {} });
     await saveAndPublish('escalation', {
       rules: [
         { id: 'a', name: 'gone', enabled: true, conditions: [{ field: 'customer:country', op: 'is', value: 'US' }], action: { kind: 'stay_silent' } },
@@ -184,7 +184,7 @@ describe('prepareTurn', () => {
 
   it('sends at most 50 team names, the most the brain accepts', async () => {
     const many = Array.from({ length: 60 }, (_, n) => ({ id: n + 1, name: `Team ${n}` }));
-    const big = { listTeams: vi.fn().mockResolvedValue(many) } as unknown as Pick<AppClient, 'listTeams'>;
+    const big = { listTeams: vi.fn().mockResolvedValue(many), getCompany: vi.fn() } as unknown as Pick<AppClient, 'listTeams' | 'getCompany'>;
     const prepared = await prepareTurn({ db, brain: fakeBrain(), app: big }, input());
     expect(prepared.train.handoff_teams).toHaveLength(50);
     expect(prepared.teams).toHaveLength(60);

@@ -1,7 +1,7 @@
 // A small client for the MagpieReply app API (the Chatwoot fork). The agent uses its bot key for
 // day-to-day work, and an admin key only once, when a team is set up.
 
-import type { AppContact } from './train/customer-data.js';
+import type { AppCompany, AppContact } from './train/customer-data.js';
 
 export class AppApiError extends Error {
   constructor(
@@ -81,6 +81,7 @@ export interface AppClient {
   // Replaces the conversation's whole label list, so pass the merged one.
   setConversationLabels(accountId: number, conversationId: number, labels: string[]): Promise<void>;
   getContact(accountId: number, contactId: number): Promise<AppContact>;
+  getCompany(accountId: number, companyId: number): Promise<AppCompany>;
   listTeams(accountId: number): Promise<Array<{ id: number; name: string }>>;
   // Assigns the conversation to a team.
   assignTeam(accountId: number, conversationId: number, teamId: number): Promise<void>;
@@ -116,6 +117,10 @@ export function createAppClient(baseUrl: string, botToken: string): AppClient {
     },
     async getContact(accountId, contactId) {
       const data = await request<{ payload: AppContact }>(baseUrl, botToken, 'GET', `/api/v1/accounts/${accountId}/contacts/${contactId}`);
+      return data.payload;
+    },
+    async getCompany(accountId, companyId) {
+      const data = await request<{ payload: AppCompany }>(baseUrl, botToken, 'GET', `/api/v1/accounts/${accountId}/companies/${companyId}`);
       return data.payload;
     },
     async listTeams(accountId) {

@@ -1,4 +1,6 @@
 class Public::Api::V1::Inboxes::ContactsController < Public::Api::V1::InboxesController
+  include LockedContactAttributes
+
   before_action :contact_inbox, except: [:create]
   before_action :process_hmac
 
@@ -9,20 +11,28 @@ class Public::Api::V1::Inboxes::ContactsController < Public::Api::V1::InboxesCon
     @contact_inbox = ::ContactInboxWithContactBuilder.new(
       source_id: source_id,
       inbox: @inbox_channel.inbox,
-      contact_attributes: permitted_params.except(:identifier_hash)
+      contact_attributes: contact_params(permitted_params.except(:identifier_hash), verified: params[:identifier_hash].present?)
     ).perform
   end
 
   def update
     contact_identify_action = ContactIdentifyAction.new(
       contact: @contact_inbox.contact,
-      params: permitted_params.to_h.deep_symbolize_keys.except(:identifier)
+      params: contact_params(permitted_params.to_h.deep_symbolize_keys.except(:identifier), verified: @contact_inbox.hmac_verified?)
     )
     contact_identify_action.perform
     @contact_inbox.reload
   end
 
   private
+
+  # process_hmac has already refused a wrong identifier hash, so a hash that is present here is a valid one.
+  def contact_params(attributes, verified:)
+    return attributes if attributes[:custom_attributes].blank?
+
+    attributes.merge(custom_attributes: without_locked_attributes(attributes[:custom_attributes], account: @inbox_channel.inbox.account,
+                                                                                                  verified: verified))
+  end
 
   def contact_inbox
     @contact_inbox = @inbox_channel.inbox.contact_inboxes.find_by!(source_id: params[:id])

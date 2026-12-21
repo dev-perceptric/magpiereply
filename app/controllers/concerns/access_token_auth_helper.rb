@@ -6,6 +6,8 @@ module AccessTokenAuthHelper
     'api/v1/accounts/conversations/labels' => %w[index create],
     # Read-only context for the Magpie AI agent bot: the customer, and the team's help centers and their articles.
     'api/v1/accounts/contacts' => ['show'],
+    # The customer's company, for the company fields a team lets Magpie read.
+    'api/v1/accounts/companies' => ['show'],
     'api/v1/accounts/portals' => ['index'],
     'api/v1/accounts/articles' => %w[index show],
     # Magpie lists the account's teams, to route hand-offs.

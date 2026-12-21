@@ -25,6 +25,7 @@ function setup(options: { failSend?: boolean } = {}) {
     listConversationLabels: async () => [],
     setConversationLabels: async () => undefined,
     getContact: async () => ({ id: 9 }),
+    getCompany: async () => ({ id: 1 }),
     listPortals: async () => [],
     listPublishedArticles: async () => [],
     listTeams: async () => [],

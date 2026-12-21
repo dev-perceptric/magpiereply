@@ -618,3 +618,10 @@ def test_budget_reads_the_agents_strings():
     parsed = ReplyRequest.model_validate({**request().model_dump(), "budget": {"spent_usd": "0.41000", "cap_usd": "2.00"}})
     assert parsed.budget == Budget(spent_usd=Decimal("0.41"), cap_usd=Decimal("2"))
     assert request().budget is None
+
+
+def test_unverified_line_says_details_are_unchecked():
+    from magpie_brain.engine import signed_in_line
+
+    assert signed_in_line(True) == "The customer is signed in."
+    assert "haven't been checked" in signed_in_line(False)

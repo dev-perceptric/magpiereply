@@ -1,7 +1,7 @@
 import type { BrainClient, BrainDetectRequest } from '../brain.js';
 import type { AppClient, AppConversation } from '../chatwoot.js';
 import type { Db } from '../db.js';
-import { CUSTOMER_FIELDS, customerFacts, customerValues, type AppContact } from './customer-data.js';
+import { companyOf, customerFacts, customerValues, fieldDetailsOf, fieldLabels, type AppContact } from './customer-data.js';
 import { brainTrainFrom, readTrainSections, type BrainTrain } from './for-brain.js';
 import { firstMatch, type MatchedRule, type SkippedRule, type TurnFacts } from './escalation.js';
 import type { TrainState } from './types.js';
@@ -26,7 +26,7 @@ export type Team = { id: number; name: string };
 // Everything Magpie works out about a turn before the brain answers: the Train settings (read once), what the
 // customer's data says, and the values of the team's attributes. A failed detection never stops the turn.
 export async function prepareTurn(
-  deps: { db: Db; brain: BrainClient; app: Pick<AppClient, 'listTeams'> },
+  deps: { db: Db; brain: BrainClient; app: Pick<AppClient, 'listTeams' | 'getCompany'> },
   input: {
     teamId: number;
     accountId: number;
@@ -40,7 +40,11 @@ export async function prepareTurn(
   const sections = await readTrainSections(deps.db, input.teamId, input.state);
   const teams = await deps.app.listTeams(input.accountId);
   const train = brainTrainFrom(sections, teams.slice(0, MAX_HANDOFF_TEAMS).map(team => team.name), input.inboxId);
-  const facts = customerFacts(sections.customer_data.enabled, input.contact, input.conversation, sections.customer_data.labels);
+  const { enabled } = sections.customer_data;
+  const details = fieldDetailsOf(sections.customer_data);
+  const company = await companyOf(deps.app, input.accountId, input.contact, enabled);
+  const sources = { contact: input.contact, conversation: input.conversation, company };
+  const facts = customerFacts(enabled, sources, details);
 
   const on = sections.attributes.items.filter(item => item.enabled);
   let attributes: Record<string, string> = {};
@@ -62,14 +66,13 @@ export async function prepareTurn(
   const turnFacts: TurnFacts = {
     // After a failed detection nothing is known about the attributes, so rules on them are skipped, never matched.
     ...(detection?.error ? {} : Object.fromEntries(on.map(item => [`attribute:${item.key}`, attributes[item.key] ?? null]))),
-    ...customerValues(sections.customer_data.enabled, input.contact, input.conversation),
+    ...customerValues(enabled, sources),
     channel: input.conversation.meta.channel ?? null,
   };
   const labels: Record<string, string> = {
     channel: 'Channel',
     ...Object.fromEntries(on.map(item => [`attribute:${item.key}`, item.name])),
-    ...Object.fromEntries(CUSTOMER_FIELDS.map(field => [`customer:${field.key}`, field.label])),
-    ...Object.fromEntries(Object.entries(sections.customer_data.labels).map(([key, label]) => [`customer:custom:${key}`, label])),
+    ...fieldLabels(details),
   };
   const { rule, skipped } = firstMatch(sections.escalation.rules, turnFacts, labels);
   return { train, facts, attributes, detection, rule, skipped, teams };

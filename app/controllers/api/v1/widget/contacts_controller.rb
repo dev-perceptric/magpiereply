@@ -27,7 +27,7 @@ class Api::V1::Widget::ContactsController < Api::V1::Widget::BaseController
 
   # TODO : clean up this with proper routes delete contacts/custom_attributes
   def destroy_custom_attributes
-    @contact.custom_attributes = @contact.custom_attributes.excluding(params[:custom_attributes])
+    @contact.custom_attributes = @contact.custom_attributes.excluding(removable_custom_attributes)
     @contact.save!
     render :update
   end
@@ -37,10 +37,23 @@ class Api::V1::Widget::ContactsController < Api::V1::Widget::BaseController
   def identify_contact(contact)
     contact_identify_action = ContactIdentifyAction.new(
       contact: contact,
-      params: permitted_params.to_h.deep_symbolize_keys,
+      params: identify_params,
       discard_invalid_attrs: true
     )
     @contact = contact_identify_action.perform
+  end
+
+  def identify_params
+    identify = permitted_params.to_h.deep_symbolize_keys
+    return identify if identify[:custom_attributes].blank?
+
+    identify.merge(custom_attributes: without_locked_attributes(identify[:custom_attributes], account: @web_widget.account,
+                                                                                              verified: @contact_inbox.hmac_verified?))
+  end
+
+  def removable_custom_attributes
+    keys = Array(params[:custom_attributes])
+    @contact_inbox.hmac_verified? ? keys : keys - locked_attribute_keys(@web_widget.account)
   end
 
   def a_different_contact?

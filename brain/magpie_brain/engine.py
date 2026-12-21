@@ -265,7 +265,9 @@ def search_query(request: ReplyRequest) -> str:
 
 
 def signed_in_line(verified: bool) -> str:
-    return f"The customer is {'signed in' if verified else 'not signed in'}."
+    if verified:
+        return "The customer is signed in."
+    return "The customer is not signed in, so their name and email are as they typed them and haven't been checked."
 
 
 def reply_notes(request: ReplyRequest, stripe: StripeBackend | None, team_tools: list[ReadOnlyTools]) -> list[str]:

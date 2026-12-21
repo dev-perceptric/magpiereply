@@ -55,6 +55,7 @@ function fakeBrain(result: Partial<BrainTurnReply> = {}) {
 const fakeApp = (teams = [{ id: 3, name: 'Billing' }]) => ({
   listTeams: vi.fn().mockResolvedValue(teams),
   getContact: vi.fn().mockResolvedValue(null),
+  getCompany: async () => ({ id: 1 }),
 });
 const appClientFor = (): AppClient => fakeApp() as unknown as AppClient;
 
@@ -272,7 +273,7 @@ describe('trying the whole pipeline', () => {
   });
 
   it('a preview as a contact sends that contact facts', async () => {
-    await saveSection(db, 1, 'customer_data', { enabled: ['name'], labels: {} }, null);
+    await saveSection(db, 1, 'customer_data', { enabled: ['name'], labels: {}, fields: {} }, null);
     const app = fakeApp();
     app.getContact.mockResolvedValue({ id: 5, name: 'Ada' });
     const { brain, runTurn } = brainDetecting({});

@@ -154,7 +154,7 @@ async def test_notes_match_run_reply(turn):
     data = (await retrieve()).data
 
     assert "customer" not in data
-    assert data["signed_in"] == "The customer is not signed in."
+    assert data["signed_in"] == "The customer is not signed in, so their name and email are as they typed them and haven't been checked."
     assert data["notes"] == [NO_STRIPE, VERIFY]
 
 

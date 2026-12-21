@@ -51,6 +51,7 @@ function fakeApp(options: { messages?: AppMessage[]; channel?: string } = {}) {
     listConversationLabels: async () => [],
     setConversationLabels: async (_account, _conversation, labels) => void calls.labelWrites.push(labels),
     getContact: async () => ({ id: CONTACT_ID }),
+    getCompany: async () => ({ id: 1 }),
     listPortals: async () => [],
     listPublishedArticles: async () => [],
     listTeams: async () => [],
