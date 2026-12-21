@@ -117,6 +117,10 @@ The header has four parts:
 
 Publish lives in the sidebar, under the version chip, so it stays in the same place on every page and never pushes the work down. It's one full-width button with a line under it only when tests fail. On the icon rail it shrinks to an icon. After a publish, a small green line says everything is live for four seconds.
 
+### Sections (`SectionTitle.vue`, `SectionBranch.vue`)
+
+A page is a small tree. Each section title has a green icon in front, from `SectionTitle`, and the section's contents sit one level in under it inside `SectionBranch`, with a thin line running down from the icon. That way the title clearly sits above its rows, and you can see at a glance where one section ends and the next begins.
+
 ### Lists
 
 Use rows split by thin dividers (`divide-y divide-n-weak`) instead of boxed cards. Give each row a hover fill, and make the row itself the way to open it, so people click what they're reading.
@@ -164,6 +168,7 @@ Every action should answer within a moment, so people never wonder whether a cli
 - Don't add a new hex color or custom CSS. Tailwind tokens cover everything here.
 - Don't stack more than one primary button in the same area.
 - Don't put Edit and Delete buttons on rows. Use the row menu.
+- Don't write a section title as bare words. Use `SectionTitle` with an icon.
 - Don't use an icon alone to carry meaning inside a row. Say it in words, such as "High priority · 1 observation", because nobody should have to guess what a symbol means. Icons are for page names, section labels and menu items, where the text sits right beside them.
 - Don't show empty stats. A row gets its "Used · Solved · Handed off" line only once it has been used.
 - Don't leave a big empty input on the page. Fold it behind a "+ New" button and open it when someone asks.

@@ -9,6 +9,7 @@ import Input from 'dashboard/components-next/input/Input.vue';
 import Label from 'dashboard/components-next/label/Label.vue';
 import TextArea from 'dashboard/components-next/textarea/TextArea.vue';
 import { MAX_QUESTION, MAX_EXPECTED } from '../constants/limits';
+import SectionTitle from './SectionTitle.vue';
 
 const emit = defineEmits(['finished']);
 
@@ -138,9 +139,10 @@ onBeforeUnmount(stopPolling);
   >
     <div class="flex items-start justify-between gap-3">
       <div class="flex flex-col gap-1 min-w-0">
-        <h2 class="mb-0 text-heading-3 text-n-slate-12">
-          {{ t('AI_AGENT.TESTS.QUESTIONS.TITLE') }}
-        </h2>
+        <SectionTitle
+          icon="i-lucide-message-circle-question"
+          :title="t('AI_AGENT.TESTS.QUESTIONS.TITLE')"
+        />
       </div>
       <Button
         color="teal"

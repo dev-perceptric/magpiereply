@@ -13,6 +13,7 @@ import { MAX_PROCEDURES } from '../constants/limits';
 import { newProcedure, procedureStatus } from '../constants/procedures';
 import AgentPageHeader from '../components/AgentPageHeader.vue';
 import ItemStats from '../components/ItemStats.vue';
+import SectionTitle from '../components/SectionTitle.vue';
 
 const STATUSES = ['live', 'changed', 'not_published', 'off'];
 const STATUS_COLORS = {
@@ -134,9 +135,10 @@ const canCreate = computed(
       v-if="section.draft.value && !items.length"
       class="flex flex-col items-start gap-3 py-10"
     >
-      <h2 class="text-heading-2 text-n-slate-12">
-        {{ t('AI_AGENT.PROCEDURES.EMPTY_TITLE') }}
-      </h2>
+      <SectionTitle
+        icon="i-lucide-list-checks"
+        :title="t('AI_AGENT.PROCEDURES.EMPTY_TITLE')"
+      />
       <p class="mb-0 text-body-para text-n-slate-11">
         {{ t('AI_AGENT.PROCEDURES.EMPTY_BODY') }}
       </p>

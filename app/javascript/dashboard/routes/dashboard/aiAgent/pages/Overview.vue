@@ -5,6 +5,8 @@ import aiAgentAPI from 'dashboard/api/aiAgent';
 import Spinner from 'dashboard/components-next/spinner/Spinner.vue';
 import NeedsYouList from '../components/NeedsYouList.vue';
 import AgentPageHeader from '../components/AgentPageHeader.vue';
+import SectionTitle from '../components/SectionTitle.vue';
+import SectionBranch from '../components/SectionBranch.vue';
 
 const { t, locale } = useI18n();
 const { agent } = inject('aiAgent');
@@ -118,36 +120,39 @@ onMounted(async () => {
         </router-link>
       </section>
       <section v-if="topLabels.length" class="flex flex-col gap-3">
-        <h2 class="text-heading-3 text-n-slate-12">
-          {{ t('AI_AGENT.OVERVIEW.TOP_LABELS.TITLE') }}
-        </h2>
-        <ul class="flex flex-col gap-2">
-          <li
-            v-for="item in topLabels"
-            :key="item.label"
-            class="flex items-center justify-between gap-4"
-          >
-            <router-link
-              :to="{
-                name: 'ai_agent_sessions',
-                query: { label: item.label, days: '30' },
-              }"
-              class="flex items-center gap-2 text-body-main text-n-teal-11 hover:underline"
+        <SectionTitle
+          icon="i-lucide-tag"
+          :title="t('AI_AGENT.OVERVIEW.TOP_LABELS.TITLE')"
+        />
+        <SectionBranch>
+          <ul class="flex flex-col gap-2">
+            <li
+              v-for="item in topLabels"
+              :key="item.label"
+              class="flex items-center justify-between gap-4"
             >
-              <span class="i-lucide-tag size-4" aria-hidden="true" />
-              {{ item.label }}
-            </router-link>
-            <span class="text-body-main text-n-slate-11">
-              {{
-                t(
-                  'AI_AGENT.OVERVIEW.TOP_LABELS.CHATS',
-                  { count: formatNumber(item.conversations) },
-                  item.conversations
-                )
-              }}
-            </span>
-          </li>
-        </ul>
+              <router-link
+                :to="{
+                  name: 'ai_agent_sessions',
+                  query: { label: item.label, days: '30' },
+                }"
+                class="flex items-center gap-2 text-body-main text-n-teal-11 hover:underline"
+              >
+                <span class="i-lucide-tag size-4" aria-hidden="true" />
+                {{ item.label }}
+              </router-link>
+              <span class="text-body-main text-n-slate-11">
+                {{
+                  t(
+                    'AI_AGENT.OVERVIEW.TOP_LABELS.CHATS',
+                    { count: formatNumber(item.conversations) },
+                    item.conversations
+                  )
+                }}
+              </span>
+            </li>
+          </ul>
+        </SectionBranch>
       </section>
       <NeedsYouList :needs="overview.needs" />
     </template>

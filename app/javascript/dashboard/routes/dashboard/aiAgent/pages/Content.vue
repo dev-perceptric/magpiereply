@@ -19,6 +19,8 @@ import {
 } from '../constants/imports';
 import { MAX_SNIPPET_TITLE } from '../constants/limits';
 import AgentPageHeader from '../components/AgentPageHeader.vue';
+import SectionTitle from '../components/SectionTitle.vue';
+import SectionBranch from '../components/SectionBranch.vue';
 
 const POLL_MS = 5000;
 const FILE_TYPES = '.pdf,.docx,.pptx,.xlsx,.html,.htm,.md,.txt';
@@ -247,61 +249,67 @@ onBeforeUnmount(stopPolling);
     <AgentPageHeader :title="t('AI_AGENT.CONTENT.TITLE')" />
 
     <section class="flex flex-col gap-3">
-      <h2 class="text-heading-2 text-n-slate-12">
-        {{ t('AI_AGENT.CONTENT.ADD.TITLE') }}
-      </h2>
-      <input
-        ref="fileInputRef"
-        type="file"
-        :accept="FILE_TYPES"
-        class="hidden"
-        @change="uploadFile"
+      <SectionTitle
+        icon="i-lucide-upload"
+        :title="t('AI_AGENT.CONTENT.ADD.TITLE')"
       />
-      <div class="grid grid-cols-1 gap-3 md:grid-cols-3">
-        <button
-          v-for="card in addCards"
-          :key="card.key"
-          type="button"
-          class="flex flex-col items-start gap-2 p-4 text-start rounded-xl outline outline-1 outline-n-weak bg-n-solid-1 hover:bg-n-alpha-1 transition-colors"
-          @click="card.onClick"
-        >
-          <Icon :icon="card.icon" class="size-5 text-n-slate-11" />
-          <span class="text-body-main font-medium text-n-slate-12">
-            {{ t(`AI_AGENT.CONTENT.ADD.${card.key}.TITLE`) }}
-          </span>
-          <span class="text-body-main text-n-slate-11">
-            {{ t(`AI_AGENT.CONTENT.ADD.${card.key}.BODY`) }}
-          </span>
-        </button>
-      </div>
+      <SectionBranch>
+        <input
+          ref="fileInputRef"
+          type="file"
+          :accept="FILE_TYPES"
+          class="hidden"
+          @change="uploadFile"
+        />
+        <div class="grid grid-cols-1 gap-3 md:grid-cols-3">
+          <button
+            v-for="card in addCards"
+            :key="card.key"
+            type="button"
+            class="flex flex-col items-start gap-2 p-4 text-start rounded-xl outline outline-1 outline-n-weak bg-n-solid-1 hover:bg-n-alpha-1 transition-colors"
+            @click="card.onClick"
+          >
+            <Icon :icon="card.icon" class="size-5 text-n-slate-11" />
+            <span class="text-body-main font-medium text-n-slate-12">
+              {{ t(`AI_AGENT.CONTENT.ADD.${card.key}.TITLE`) }}
+            </span>
+            <span class="text-body-main text-n-slate-11">
+              {{ t(`AI_AGENT.CONTENT.ADD.${card.key}.BODY`) }}
+            </span>
+          </button>
+        </div>
+      </SectionBranch>
     </section>
 
     <section class="flex flex-col gap-3">
-      <h2 class="text-heading-2 text-n-slate-12">
-        {{ t('AI_AGENT.CONTENT.IMPORT.TITLE') }}
-      </h2>
-      <div class="grid grid-cols-1 gap-3 md:grid-cols-3">
-        <button
-          v-for="card in importCards"
-          :key="card.kind"
-          type="button"
-          :disabled="card.done"
-          class="flex flex-col items-start gap-2 p-4 text-start rounded-xl outline outline-1 outline-n-weak bg-n-solid-1 hover:enabled:bg-n-alpha-1 disabled:opacity-60 transition-colors"
-          @click="openImport(card.kind)"
-        >
-          <Icon :icon="card.icon" class="size-5 text-n-slate-11" />
-          <span class="text-body-main font-medium text-n-slate-12">
-            {{ t(`AI_AGENT.CONTENT.IMPORT.${card.key}.TITLE`) }}
-          </span>
-          <span class="text-body-main text-n-slate-11">
-            {{
-              card.done
-                ? t('AI_AGENT.CONTENT.IMPORT.IMPORTED')
-                : t(`AI_AGENT.CONTENT.IMPORT.${card.key}.BODY`)
-            }}
-          </span>
-        </button>
-      </div>
+      <SectionTitle
+        icon="i-lucide-download"
+        :title="t('AI_AGENT.CONTENT.IMPORT.TITLE')"
+      />
+      <SectionBranch>
+        <div class="grid grid-cols-1 gap-3 md:grid-cols-3">
+          <button
+            v-for="card in importCards"
+            :key="card.kind"
+            type="button"
+            :disabled="card.done"
+            class="flex flex-col items-start gap-2 p-4 text-start rounded-xl outline outline-1 outline-n-weak bg-n-solid-1 hover:enabled:bg-n-alpha-1 disabled:opacity-60 transition-colors"
+            @click="openImport(card.kind)"
+          >
+            <Icon :icon="card.icon" class="size-5 text-n-slate-11" />
+            <span class="text-body-main font-medium text-n-slate-12">
+              {{ t(`AI_AGENT.CONTENT.IMPORT.${card.key}.TITLE`) }}
+            </span>
+            <span class="text-body-main text-n-slate-11">
+              {{
+                card.done
+                  ? t('AI_AGENT.CONTENT.IMPORT.IMPORTED')
+                  : t(`AI_AGENT.CONTENT.IMPORT.${card.key}.BODY`)
+              }}
+            </span>
+          </button>
+        </div>
+      </SectionBranch>
     </section>
 
     <Recommendations

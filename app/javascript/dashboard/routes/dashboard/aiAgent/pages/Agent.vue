@@ -9,6 +9,8 @@ import AgentBehavior from '../components/AgentBehavior.vue';
 import AgentSafety from '../components/AgentSafety.vue';
 import AgentModels from '../components/AgentModels.vue';
 import GuidanceBasics from '../components/GuidanceBasics.vue';
+import SectionTitle from '../components/SectionTitle.vue';
+import SectionBranch from '../components/SectionBranch.vue';
 
 const { t } = useI18n();
 const basics = useTrainSection('basics');
@@ -45,79 +47,87 @@ const commit = (key, text) => {
     <AgentPageHeader :title="t('AI_AGENT.EMPTY.AGENT.TITLE')" />
 
     <section class="flex flex-col gap-3">
-      <h2 class="flex items-center gap-2 m-0 text-heading-2 text-n-slate-12">
-        <span class="i-lucide-message-square-text size-5" aria-hidden="true" />
-        {{ t('AI_AGENT.AGENT.INSTRUCTIONS.TITLE') }}
-      </h2>
-      <GuidanceBasics
-        v-if="basics.draft.value"
-        :basics="basics.draft.value"
-        :is-saving="basics.saving.value"
-        @change="changeBasics"
+      <SectionTitle
+        icon="i-lucide-message-square-text"
+        :title="t('AI_AGENT.AGENT.INSTRUCTIONS.TITLE')"
       />
-      <p
-        v-if="basics.error.value"
-        role="alert"
-        class="mb-0 text-body-main text-n-ruby-11"
-      >
-        {{ basics.error.value }}
-      </p>
-      <template v-if="agent.draft.value">
-        <TextArea
-          id="agent-persona"
-          v-model="persona"
-          :label="t('AI_AGENT.AGENT.INSTRUCTIONS.PERSONA')"
-          :max-length="MAX_PERSONA"
-          show-character-count
-          auto-height
-          @blur="commit('persona', persona)"
+      <SectionBranch>
+        <GuidanceBasics
+          v-if="basics.draft.value"
+          :basics="basics.draft.value"
+          :is-saving="basics.saving.value"
+          @change="changeBasics"
         />
-        <p class="mb-0 -mt-2 text-body-main text-n-slate-11">
-          {{ t('AI_AGENT.AGENT.INSTRUCTIONS.PERSONA_HINT') }}
+        <p
+          v-if="basics.error.value"
+          role="alert"
+          class="mb-0 text-body-main text-n-ruby-11"
+        >
+          {{ basics.error.value }}
         </p>
-        <TextArea
-          id="agent-company-summary"
-          v-model="companySummary"
-          :label="t('AI_AGENT.AGENT.INSTRUCTIONS.COMPANY_SUMMARY')"
-          :max-length="MAX_COMPANY_SUMMARY"
-          show-character-count
-          auto-height
-          @blur="commit('company_summary', companySummary)"
-        />
-        <p class="mb-0 -mt-2 text-body-main text-n-slate-11">
-          {{ t('AI_AGENT.AGENT.INSTRUCTIONS.COMPANY_SUMMARY_HINT') }}
-        </p>
-      </template>
+        <template v-if="agent.draft.value">
+          <TextArea
+            id="agent-persona"
+            v-model="persona"
+            :label="t('AI_AGENT.AGENT.INSTRUCTIONS.PERSONA')"
+            :max-length="MAX_PERSONA"
+            show-character-count
+            auto-height
+            @blur="commit('persona', persona)"
+          />
+          <p class="mb-0 -mt-2 text-body-main text-n-slate-11">
+            {{ t('AI_AGENT.AGENT.INSTRUCTIONS.PERSONA_HINT') }}
+          </p>
+          <TextArea
+            id="agent-company-summary"
+            v-model="companySummary"
+            :label="t('AI_AGENT.AGENT.INSTRUCTIONS.COMPANY_SUMMARY')"
+            :max-length="MAX_COMPANY_SUMMARY"
+            show-character-count
+            auto-height
+            @blur="commit('company_summary', companySummary)"
+          />
+          <p class="mb-0 -mt-2 text-body-main text-n-slate-11">
+            {{ t('AI_AGENT.AGENT.INSTRUCTIONS.COMPANY_SUMMARY_HINT') }}
+          </p>
+        </template>
+      </SectionBranch>
     </section>
 
     <section v-if="agent.draft.value" class="flex flex-col gap-3">
-      <h2 class="flex items-center gap-2 m-0 text-heading-2 text-n-slate-12">
-        <span class="i-lucide-gauge size-5" aria-hidden="true" />
-        {{ t('AI_AGENT.AGENT.BEHAVIOR.TITLE') }}
-      </h2>
-      <AgentBehavior
-        :agent="agent.draft.value"
-        :is-saving="agent.saving.value"
-        @change="changeAgent"
+      <SectionTitle
+        icon="i-lucide-gauge"
+        :title="t('AI_AGENT.AGENT.BEHAVIOR.TITLE')"
       />
+      <SectionBranch>
+        <AgentBehavior
+          :agent="agent.draft.value"
+          :is-saving="agent.saving.value"
+          @change="changeAgent"
+        />
+      </SectionBranch>
     </section>
     <section v-if="agent.draft.value" class="flex flex-col gap-3">
-      <h2 class="flex items-center gap-2 m-0 text-heading-2 text-n-slate-12">
-        <span class="i-lucide-shield-check size-5" aria-hidden="true" />
-        {{ t('AI_AGENT.AGENT.SAFETY.TITLE') }}
-      </h2>
-      <AgentSafety
-        :agent="agent.draft.value"
-        :is-saving="agent.saving.value"
-        @change="changeAgent"
+      <SectionTitle
+        icon="i-lucide-shield-check"
+        :title="t('AI_AGENT.AGENT.SAFETY.TITLE')"
       />
+      <SectionBranch>
+        <AgentSafety
+          :agent="agent.draft.value"
+          :is-saving="agent.saving.value"
+          @change="changeAgent"
+        />
+      </SectionBranch>
     </section>
     <section class="flex flex-col gap-3">
-      <h2 class="flex items-center gap-2 m-0 text-heading-2 text-n-slate-12">
-        <span class="i-lucide-cpu size-5" aria-hidden="true" />
-        {{ t('AI_AGENT.AGENT.MODELS.TITLE') }}
-      </h2>
-      <AgentModels />
+      <SectionTitle
+        icon="i-lucide-cpu"
+        :title="t('AI_AGENT.AGENT.MODELS.TITLE')"
+      />
+      <SectionBranch>
+        <AgentModels />
+      </SectionBranch>
     </section>
     <p
       v-if="agent.error.value"

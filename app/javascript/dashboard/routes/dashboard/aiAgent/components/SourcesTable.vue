@@ -8,6 +8,7 @@ import Input from 'dashboard/components-next/input/Input.vue';
 import Select from 'dashboard/components-next/select/Select.vue';
 import Switch from 'dashboard/components-next/switch/Switch.vue';
 import { isSignInMessage } from '../constants/imports';
+import SectionTitle from './SectionTitle.vue';
 
 const props = defineProps({
   sources: { type: Array, required: true },
@@ -165,9 +166,10 @@ const runAction = (row, { action }) => {
 <template>
   <section v-if="rows.length" class="flex flex-col gap-3">
     <header class="flex flex-col gap-0.5">
-      <h2 class="text-heading-2 text-n-slate-12">
-        {{ t('AI_AGENT.CONTENT.SOURCES.TITLE') }}
-      </h2>
+      <SectionTitle
+        icon="i-lucide-library"
+        :title="t('AI_AGENT.CONTENT.SOURCES.TITLE')"
+      />
       <p class="mb-0 text-body-main text-n-slate-11">
         {{
           t('AI_AGENT.CONTENT.SOURCES.SUMMARY', {

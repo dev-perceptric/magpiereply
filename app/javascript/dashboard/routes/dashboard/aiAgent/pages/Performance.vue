@@ -6,6 +6,8 @@ import Spinner from 'dashboard/components-next/spinner/Spinner.vue';
 import WeeklyChart from '../components/WeeklyChart.vue';
 import UsageSummary from '../components/UsageSummary.vue';
 import AgentPageHeader from '../components/AgentPageHeader.vue';
+import SectionTitle from '../components/SectionTitle.vue';
+import SectionBranch from '../components/SectionBranch.vue';
 
 const { t } = useI18n();
 
@@ -39,10 +41,14 @@ onMounted(async () => {
     </div>
     <template v-else>
       <section class="flex flex-col gap-3" aria-labelledby="weekly-title">
-        <h2 id="weekly-title" class="text-heading-2 text-n-slate-12">
-          {{ t('AI_AGENT.PERFORMANCE.CHART.TITLE') }}
-        </h2>
-        <WeeklyChart :weeks="weeks" />
+        <SectionTitle
+          id="weekly-title"
+          icon="i-lucide-chart-column"
+          :title="t('AI_AGENT.PERFORMANCE.CHART.TITLE')"
+        />
+        <SectionBranch>
+          <WeeklyChart :weeks="weeks" />
+        </SectionBranch>
       </section>
       <UsageSummary :summary="summary" />
     </template>

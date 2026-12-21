@@ -10,6 +10,8 @@ import { MAX_ATTRIBUTES, COUNT_FROM_SHARE } from '../constants/limits';
 import AttributeEditor from '../components/AttributeEditor.vue';
 import AgentPageHeader from '../components/AgentPageHeader.vue';
 import ActionMenu from '../components/ActionMenu.vue';
+import SectionTitle from '../components/SectionTitle.vue';
+import SectionBranch from '../components/SectionBranch.vue';
 
 // Shown as typed, so it sits in script where the template parser can't read it as a tag.
 const NOTE_NAME = '<name>';
@@ -129,102 +131,110 @@ const confirmDelete = async () => {
       v-if="attributes.draft.value && items.length"
       class="flex flex-col gap-3"
     >
-      <h2 class="text-heading-2 text-n-slate-12">
-        {{ t('AI_AGENT.ATTRIBUTES.YOURS') }}
-      </h2>
-      <ul
-        class="reset-base list-none m-0 p-0 flex flex-col divide-y divide-n-weak"
-      >
-        <li
-          v-for="item in items"
-          :key="item.key"
-          class="flex flex-col gap-3 py-4"
+      <SectionTitle
+        icon="i-lucide-tags"
+        :title="t('AI_AGENT.ATTRIBUTES.YOURS')"
+      />
+      <SectionBranch>
+        <ul
+          class="reset-base list-none m-0 p-0 flex flex-col divide-y divide-n-weak"
         >
-          <div class="flex items-center gap-3">
-            <span class="text-body-main font-medium text-n-slate-12 truncate">
-              {{ item.name }}
-            </span>
-            <span
-              class="px-2 py-0.5 rounded-md bg-n-alpha-2 text-label-small text-n-slate-11"
-            >
-              {{ purposeLabel(item.purpose) }}
-            </span>
-            <span class="flex-1" />
-            <Switch
-              color="teal"
-              :model-value="item.enabled"
-              :disabled="attributes.saving.value"
-              :aria-label="
-                t('AI_AGENT.ATTRIBUTES.ON_LABEL', { name: item.name })
-              "
-              @update:model-value="toggle(item.key, $event)"
-            />
-            <ActionMenu
-              :items="rowMenu"
-              :aria-label="t('AI_AGENT.ATTRIBUTES.MORE', { title: item.name })"
-              @select="$event === 'edit' ? openEditor(item) : askDelete(item)"
-            />
-          </div>
-          <p
-            v-if="item.description"
-            class="mb-0 text-body-main text-n-slate-11"
+          <li
+            v-for="item in items"
+            :key="item.key"
+            class="flex flex-col gap-3 py-4"
           >
-            {{ item.description }}
-          </p>
-          <ul class="reset-base list-none m-0 p-0 flex flex-wrap gap-1.5">
-            <li
-              v-for="value in item.values"
-              :key="value.name"
-              class="px-2 py-0.5 rounded-full bg-n-alpha-2 text-label-small text-n-slate-12"
+            <div class="flex items-center gap-3">
+              <span class="text-body-main font-medium text-n-slate-12 truncate">
+                {{ item.name }}
+              </span>
+              <span
+                class="px-2 py-0.5 rounded-md bg-n-alpha-2 text-label-small text-n-slate-11"
+              >
+                {{ purposeLabel(item.purpose) }}
+              </span>
+              <span class="flex-1" />
+              <Switch
+                color="teal"
+                :model-value="item.enabled"
+                :disabled="attributes.saving.value"
+                :aria-label="
+                  t('AI_AGENT.ATTRIBUTES.ON_LABEL', { name: item.name })
+                "
+                @update:model-value="toggle(item.key, $event)"
+              />
+              <ActionMenu
+                :items="rowMenu"
+                :aria-label="
+                  t('AI_AGENT.ATTRIBUTES.MORE', { title: item.name })
+                "
+                @select="$event === 'edit' ? openEditor(item) : askDelete(item)"
+              />
+            </div>
+            <p
+              v-if="item.description"
+              class="mb-0 text-body-main text-n-slate-11"
             >
-              {{ value.name }}
-            </li>
-          </ul>
-        </li>
-      </ul>
-      <p class="mb-0 text-body-main text-n-slate-11">
-        {{ t('AI_AGENT.ATTRIBUTES.NOTE', { name: NOTE_NAME }) }}
-      </p>
+              {{ item.description }}
+            </p>
+            <ul class="reset-base list-none m-0 p-0 flex flex-wrap gap-1.5">
+              <li
+                v-for="value in item.values"
+                :key="value.name"
+                class="px-2 py-0.5 rounded-full bg-n-alpha-2 text-label-small text-n-slate-12"
+              >
+                {{ value.name }}
+              </li>
+            </ul>
+          </li>
+        </ul>
+        <p class="mb-0 text-body-main text-n-slate-11">
+          {{ t('AI_AGENT.ATTRIBUTES.NOTE', { name: NOTE_NAME }) }}
+        </p>
+      </SectionBranch>
     </section>
 
     <section v-if="attributes.draft.value" class="flex flex-col gap-3">
-      <h2 class="text-heading-2 text-n-slate-12">
-        {{ t('AI_AGENT.ATTRIBUTES.TEMPLATES_TITLE') }}
-      </h2>
-      <ul
-        class="reset-base list-none m-0 p-0 grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3"
-      >
-        <li
-          v-for="template in templates"
-          :key="template.key"
-          :data-test="`template-${template.key}`"
-          class="flex flex-col gap-2 p-4 rounded-xl bg-n-alpha-1"
+      <SectionTitle
+        icon="i-lucide-layout-template"
+        :title="t('AI_AGENT.ATTRIBUTES.TEMPLATES_TITLE')"
+      />
+      <SectionBranch>
+        <ul
+          class="reset-base list-none m-0 p-0 grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3"
         >
-          <span class="text-label-small text-n-slate-11">
-            {{ purposeLabel(template.purpose) }}
-          </span>
-          <span class="text-body-main font-medium text-n-slate-12">
-            {{ template.name }}
-          </span>
-          <p class="flex-1 mb-0 text-body-main text-n-slate-11">
-            {{ template.description }}
-          </p>
-          <div>
-            <Button
-              color="teal"
-              :label="
-                usedKeys.includes(template.key)
-                  ? t('AI_AGENT.ATTRIBUTES.ADDED')
-                  : t('AI_AGENT.ATTRIBUTES.ADD')
-              "
-              size="sm"
-              variant="faded"
-              :disabled="usedKeys.includes(template.key) || !canAdd"
-              @click="openEditor(template)"
-            />
-          </div>
-        </li>
-      </ul>
+          <li
+            v-for="template in templates"
+            :key="template.key"
+            :data-test="`template-${template.key}`"
+            class="flex flex-col gap-2 p-4 rounded-xl bg-n-alpha-1"
+          >
+            <span class="text-label-small text-n-slate-11">
+              {{ purposeLabel(template.purpose) }}
+            </span>
+            <span class="text-body-main font-medium text-n-slate-12">
+              {{ template.name }}
+            </span>
+            <p class="flex-1 mb-0 text-body-main text-n-slate-11">
+              {{ template.description }}
+            </p>
+            <div>
+              <Button
+                color="teal"
+                :label="
+                  usedKeys.includes(template.key)
+                    ? t('AI_AGENT.ATTRIBUTES.ADDED')
+                    : t('AI_AGENT.ATTRIBUTES.ADD')
+                "
+                size="sm"
+                variant="faded"
+                :disabled="usedKeys.includes(template.key) || !canAdd"
+                @click="openEditor(template)"
+              />
+            </div>
+          </li>
+        </ul>
+      </SectionBranch>
     </section>
 
     <p
