@@ -201,13 +201,22 @@ onBeforeUnmount(() => clearTimeout(publishedTimer));
     class="flex flex-col w-full h-full overflow-auto bg-n-surface-1 lg:flex-row lg:overflow-hidden"
   >
     <aside
-      class="flex flex-col gap-3 shrink-0 px-4 pt-4 lg:py-6 lg:border-e lg:border-n-weak"
-      :class="isRail ? 'lg:w-16' : 'lg:w-52'"
+      class="flex flex-col gap-4 shrink-0 px-4 pt-4 lg:py-8 lg:border-e lg:border-n-weak"
+      :class="isRail ? 'lg:w-16' : 'lg:w-60'"
     >
       <VersionChip
         v-if="!isRail"
         :unpublished-count="unpublishedSections.length"
         :has-published="hasPublished"
+      />
+      <PublishBar
+        v-if="agent?.available && agent.connected"
+        :sections="unpublishedSections"
+        :failing-tests="badges.tests"
+        :is-publishing="isPublishing"
+        :just-published="justPublished"
+        :compact="isRail"
+        @publish="publish"
       />
       <AgentNav
         :badges="badges"
@@ -219,7 +228,7 @@ onBeforeUnmount(() => clearTimeout(publishedTimer));
       <SetupCard v-if="!isRail" :steps="setupSteps" class="mt-auto" />
     </aside>
     <main
-      class="flex-1 min-w-0 px-4 pt-6 pb-24 md:pb-6 lg:px-8 lg:overflow-y-auto"
+      class="flex-1 min-w-0 px-5 pt-8 pb-24 md:pb-10 lg:px-14 lg:pt-10 lg:overflow-y-auto"
     >
       <div v-if="isLoading" class="flex justify-center py-20">
         <Spinner />
@@ -248,13 +257,6 @@ onBeforeUnmount(() => clearTimeout(publishedTimer));
         />
       </section>
       <template v-else>
-        <PublishBar
-          :sections="unpublishedSections"
-          :failing-tests="badges.tests"
-          :is-publishing="isPublishing"
-          :just-published="justPublished"
-          @publish="publish"
-        />
         <div :key="route.name" class="animate-fade-in">
           <router-view />
           <PageSteps />

@@ -8,14 +8,8 @@ import { MAX_GUIDANCE_TOTAL, MAX_GUIDELINES } from '../constants/limits';
 import GuidanceCategory from '../components/GuidanceCategory.vue';
 import GuidanceEditor from '../components/GuidanceEditor.vue';
 import AgentPageHeader from '../components/AgentPageHeader.vue';
-
-const CATEGORIES = [
-  'communication_style',
-  'clarification',
-  'content_sources',
-  'spam',
-  'other',
-];
+import ActionMenu from '../components/ActionMenu.vue';
+import { POLICY_CATEGORIES } from '../constants/policyCategories';
 
 const { t } = useI18n();
 const guidance = useTrainSection('guidance');
@@ -25,6 +19,19 @@ const { statFor } = useItemStats('guidance');
 
 const items = computed(() => guidance.draft.value?.items ?? []);
 const itemsIn = category => items.value.filter(i => i.category === category);
+// Only categories with policies show; New policy offers all of them.
+const shownCategories = computed(() =>
+  POLICY_CATEGORIES.filter(category => itemsIn(category.key).length > 0)
+);
+const newMenuItems = computed(() =>
+  POLICY_CATEGORIES.map(category => ({
+    label: t(
+      `AI_AGENT.GUIDANCE.CATEGORIES.${category.key.toUpperCase()}.TITLE`
+    ),
+    action: category.key,
+    icon: category.icon,
+  }))
+);
 const usedCharacters = computed(() =>
   items.value.reduce((sum, i) => sum + i.text.length, 0)
 );
@@ -125,27 +132,46 @@ const confirmDelete = async () => {
 </script>
 
 <template>
-  <div class="flex flex-col gap-7 max-w-3xl">
-    <AgentPageHeader :title="t('AI_AGENT.EMPTY.GUIDANCE.TITLE')" />
+  <div class="flex flex-col gap-8 max-w-3xl">
+    <AgentPageHeader :title="t('AI_AGENT.EMPTY.GUIDANCE.TITLE')">
+      <template #actions>
+        <ActionMenu
+          :items="newMenuItems"
+          :label="t('AI_AGENT.GUIDANCE.NEW_POLICY')"
+          icon="i-lucide-plus"
+          variant="solid"
+          color="teal"
+          :disabled="items.length >= MAX_GUIDELINES || !guidance.draft.value"
+          @select="openEditor(null, $event)"
+        />
+      </template>
+    </AgentPageHeader>
 
     <template v-if="guidance.draft.value">
+      <div
+        v-if="!items.length"
+        class="flex flex-col items-center gap-2 py-16 text-center"
+      >
+        <span
+          class="i-lucide-compass size-8 mb-1 text-n-slate-8"
+          aria-hidden="true"
+        />
+        <p class="m-0 text-body-main font-medium text-n-slate-12">
+          {{ t('AI_AGENT.GUIDANCE.EMPTY') }}
+        </p>
+      </div>
       <GuidanceCategory
-        v-for="category in CATEGORIES"
-        :key="category"
-        :category="category"
-        :items="itemsIn(category)"
-        :can-add="items.length < MAX_GUIDELINES"
+        v-for="category in shownCategories"
+        :key="category.key"
+        :category="category.key"
+        :items="itemsIn(category.key)"
         :is-saving="guidance.saving.value"
         :stat-for="statFor"
-        @new="openEditor(null, $event)"
         @edit="openEditor($event)"
         @delete="askDelete"
         @toggle="toggle"
       />
-      <p
-        class="mb-0 text-body-main"
-        :class="nearLimit ? 'text-n-ruby-11' : 'text-n-slate-11'"
-      >
+      <p v-if="nearLimit" class="mb-0 text-label-small text-n-ruby-11">
         {{ usageLabel }}
       </p>
     </template>

@@ -182,6 +182,7 @@ describe('Saved replies page', () => {
     const wrapper = await mountPage({
       replies: [saved('r1', 'Hello'), saved('r2', 'Bye')],
     });
+    await wrapper.find('button[aria-label^="More for"]').trigger('click');
     await buttonByText(wrapper, 'Delete').trigger('click');
     await flushPromises();
     await wrapper

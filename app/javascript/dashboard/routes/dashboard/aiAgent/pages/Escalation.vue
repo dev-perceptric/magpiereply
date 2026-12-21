@@ -14,12 +14,27 @@ import {
   MAX_ESCALATION_GUIDELINE,
   MAX_ESCALATION_GUIDELINES,
   MAX_RULES,
+  COUNT_FROM_SHARE,
 } from '../constants/limits';
 import RuleEditor from '../components/RuleEditor.vue';
 import AgentPageHeader from '../components/AgentPageHeader.vue';
 import ItemStats from '../components/ItemStats.vue';
+import ActionMenu from '../components/ActionMenu.vue';
 
 const { t } = useI18n();
+
+const rowMenu = computed(() => [
+  {
+    label: t('AI_AGENT.ESCALATION.EDIT'),
+    action: 'edit',
+    icon: 'i-lucide-pencil',
+  },
+  {
+    label: t('AI_AGENT.ESCALATION.DELETE'),
+    action: 'delete',
+    icon: 'i-lucide-trash-2',
+  },
+]);
 const escalation = useTrainSection('escalation');
 const { statFor } = useItemStats('rule');
 // Only read here: the choices a condition can use come from the draft attributes and customer data.
@@ -180,16 +195,14 @@ const toggleGuideline = (id, enabled) =>
 
     <section class="flex flex-col gap-3">
       <header class="flex items-start justify-between gap-3">
-        <div class="flex flex-col gap-0.5">
-          <h2 class="text-heading-2 text-n-slate-12">
-            {{ t('AI_AGENT.ESCALATION.RULES_TITLE') }}
-          </h2>
-          <p class="mb-0 text-body-main text-n-slate-11">
-            {{ t('AI_AGENT.ESCALATION.RULES_BODY') }}
-          </p>
-        </div>
+        <h2 class="text-heading-2 text-n-slate-12">
+          {{ t('AI_AGENT.ESCALATION.RULES_TITLE') }}
+        </h2>
         <div class="flex items-center gap-3 shrink-0">
-          <span class="text-body-main tabular-nums text-n-slate-11">
+          <span
+            v-if="rules.length >= MAX_RULES * COUNT_FROM_SHARE"
+            class="text-body-main tabular-nums text-n-slate-11"
+          >
             {{
               t('AI_AGENT.ESCALATION.COUNT', {
                 count: rules.length,
@@ -198,7 +211,9 @@ const toggleGuideline = (id, enabled) =>
             }}
           </span>
           <Button
-            color="teal"
+            icon="i-lucide-plus"
+            variant="ghost"
+            color="slate"
             :label="t('AI_AGENT.ESCALATION.NEW_RULE')"
             size="sm"
             :disabled="rules.length >= MAX_RULES || !escalation.draft.value"
@@ -209,13 +224,13 @@ const toggleGuideline = (id, enabled) =>
       <template v-if="escalation.draft.value">
         <ul
           v-if="rules.length"
-          class="reset-base list-none m-0 p-0 flex flex-col rounded-xl outline outline-1 outline-n-weak bg-n-solid-1 divide-y divide-n-weak"
+          class="reset-base list-none m-0 p-0 flex flex-col divide-y divide-n-weak"
         >
           <li
             v-for="(rule, index) in rules"
             :key="rule.id"
             data-test="rule"
-            class="flex items-center gap-3 px-4 py-3"
+            class="flex items-center gap-3 py-3"
           >
             <div class="flex flex-col">
               <Button
@@ -263,19 +278,14 @@ const toggleGuideline = (id, enabled) =>
               "
               @update:model-value="toggleRule(rule.id, $event)"
             />
-            <Button
-              :label="t('AI_AGENT.ESCALATION.EDIT')"
-              size="sm"
-              variant="ghost"
-              color="slate"
-              @click="openEditor(rule)"
-            />
-            <Button
-              :label="t('AI_AGENT.ESCALATION.DELETE')"
-              size="sm"
-              variant="ghost"
-              color="ruby"
-              @click="askDelete('rule', rule.id)"
+            <ActionMenu
+              :items="rowMenu"
+              :aria-label="t('AI_AGENT.ESCALATION.MORE', { title: rule.name })"
+              @select="
+                $event === 'edit'
+                  ? openEditor(rule)
+                  : askDelete('rule', rule.id)
+              "
             />
           </li>
         </ul>
@@ -284,15 +294,13 @@ const toggleGuideline = (id, enabled) =>
 
     <section v-if="escalation.draft.value" class="flex flex-col gap-3">
       <header class="flex items-start justify-between gap-3">
-        <div class="flex flex-col gap-0.5">
-          <h2 class="text-heading-2 text-n-slate-12">
-            {{ t('AI_AGENT.ESCALATION.GUIDANCE_TITLE') }}
-          </h2>
-          <p class="mb-0 text-body-main text-n-slate-11">
-            {{ t('AI_AGENT.ESCALATION.GUIDANCE_BODY') }}
-          </p>
-        </div>
-        <span class="text-body-main tabular-nums text-n-slate-11 shrink-0">
+        <h2 class="text-heading-2 text-n-slate-12">
+          {{ t('AI_AGENT.ESCALATION.GUIDANCE_TITLE') }}
+        </h2>
+        <span
+          v-if="guidance.length >= MAX_ESCALATION_GUIDELINES * COUNT_FROM_SHARE"
+          class="text-body-main tabular-nums text-n-slate-11 shrink-0"
+        >
           {{
             t('AI_AGENT.ESCALATION.COUNT', {
               count: guidance.length,
@@ -303,12 +311,12 @@ const toggleGuideline = (id, enabled) =>
       </header>
       <ul
         v-if="guidance.length"
-        class="reset-base list-none m-0 p-0 flex flex-col rounded-xl outline outline-1 outline-n-weak bg-n-solid-1 divide-y divide-n-weak"
+        class="reset-base list-none m-0 p-0 flex flex-col divide-y divide-n-weak"
       >
         <li
           v-for="item in guidance"
           :key="item.id"
-          class="flex items-start gap-3 px-4 py-3"
+          class="flex items-start gap-3 py-3"
         >
           <div v-if="editingId === item.id" class="flex flex-col flex-1 gap-2">
             <TextArea
@@ -350,19 +358,14 @@ const toggleGuideline = (id, enabled) =>
               "
               @update:model-value="toggleGuideline(item.id, $event)"
             />
-            <Button
-              :label="t('AI_AGENT.ESCALATION.EDIT')"
-              size="sm"
-              variant="ghost"
-              color="slate"
-              @click="startEdit(item)"
-            />
-            <Button
-              :label="t('AI_AGENT.ESCALATION.DELETE')"
-              size="sm"
-              variant="ghost"
-              color="ruby"
-              @click="askDelete('guideline', item.id)"
+            <ActionMenu
+              :items="rowMenu"
+              :aria-label="t('AI_AGENT.ESCALATION.MORE', { title: item.text })"
+              @select="
+                $event === 'edit'
+                  ? startEdit(item)
+                  : askDelete('guideline', item.id)
+              "
             />
           </template>
         </li>

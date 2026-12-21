@@ -19,14 +19,14 @@ const next = computed(() =>
 );
 
 const STEP_CLASSES =
-  'group flex items-center gap-2 px-3 py-2.5 rounded-lg outline outline-1 outline-n-weak text-body-main text-n-slate-11 transition-[background-color,color,transform] duration-150 hover:bg-n-alpha-1 hover:text-n-slate-12 active:scale-[0.99] focus-visible:outline-2 focus-visible:outline-n-teal-9';
+  'group flex items-center gap-2 px-2 py-1.5 -mx-2 rounded-md text-body-main text-n-slate-10 transition-[background-color,color,transform] duration-150 hover:bg-n-alpha-1 hover:text-n-slate-12 active:scale-[0.98] focus-visible:outline focus-visible:outline-2 focus-visible:outline-n-teal-9';
 </script>
 
 <template>
   <nav
     v-if="previous || next"
     :aria-label="t('AI_AGENT.HEADER.PAGES')"
-    class="flex flex-wrap gap-3 pt-6 mt-10 border-t border-n-weak max-w-3xl"
+    class="flex flex-wrap gap-3 mt-20 max-w-3xl"
   >
     <router-link
       v-if="previous"

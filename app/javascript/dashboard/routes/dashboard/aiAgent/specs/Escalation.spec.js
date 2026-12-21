@@ -232,6 +232,7 @@ describe('Escalation page', () => {
 
   it('deletes a rule after confirming', async () => {
     wrapper = await mountPage({ rules: [rule()], guidance: [] }, 't1');
+    await ruleRow(0).find('button[aria-label^="More for"]').trigger('click');
     await ruleRow(0)
       .findAll('button')
       .find(b => b.text() === 'Delete')
@@ -281,6 +282,7 @@ describe('Escalation page', () => {
   it('edits a guideline inline', async () => {
     const item = { id: 'g1', text: 'Old text.', enabled: true };
     wrapper = await mountPage({ rules: [], guidance: [item] }, 't1');
+    await wrapper.find('button[aria-label^="More for"]').trigger('click');
     await buttonByText('Edit').trigger('click');
     await wrapper.find('textarea').setValue('New text.');
     await buttonByText('Save').trigger('click');

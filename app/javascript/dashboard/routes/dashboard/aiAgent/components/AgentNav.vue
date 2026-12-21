@@ -121,7 +121,7 @@ const isOnSubpage = link => Boolean(link.subpages?.includes(route.name));
 const CHILD_ACTIVE_CLASSES = ACTIVE_CLASSES;
 
 const LINK_CLASSES =
-  'flex items-center gap-2 px-2 h-7 rounded-md text-body-main text-n-slate-11 transition-[background-color,color,transform] duration-150 active:scale-[0.98] hover:bg-n-alpha-1 hover:text-n-slate-12 focus-visible:outline focus-visible:outline-2 focus-visible:outline-n-teal-9';
+  'flex items-center gap-2.5 px-2 h-8 rounded-md text-body-main text-n-slate-11 transition-[background-color,color,transform] duration-150 active:scale-[0.98] hover:bg-n-alpha-1 hover:text-n-slate-12 focus-visible:outline focus-visible:outline-2 focus-visible:outline-n-teal-9';
 </script>
 
 <template>
@@ -214,7 +214,7 @@ const LINK_CLASSES =
         v-if="!collapsed"
         type="button"
         :aria-expanded="isGroupOpen(group)"
-        class="flex items-center gap-2 px-2 h-7 mt-3 rounded-md text-label-small text-n-slate-10 transition-colors hover:bg-n-alpha-1 hover:text-n-slate-12 focus-visible:outline focus-visible:outline-2 focus-visible:outline-n-teal-9"
+        class="flex items-center gap-2.5 px-2 h-7 mt-5 rounded-md text-label-small text-n-slate-10 transition-colors hover:bg-n-alpha-1 hover:text-n-slate-12 focus-visible:outline focus-visible:outline-2 focus-visible:outline-n-teal-9"
         @click="toggle(group.key)"
       >
         <span :class="group.icon" class="size-4 shrink-0" aria-hidden="true" />

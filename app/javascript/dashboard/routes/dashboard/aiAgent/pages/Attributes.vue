@@ -6,14 +6,28 @@ import Button from 'dashboard/components-next/button/Button.vue';
 import Switch from 'dashboard/components-next/switch/Switch.vue';
 import { useTrainSection } from '../composables/useTrainSection';
 import { ATTRIBUTE_TEMPLATES } from '../constants/attributeTemplates';
-import { MAX_ATTRIBUTES } from '../constants/limits';
+import { MAX_ATTRIBUTES, COUNT_FROM_SHARE } from '../constants/limits';
 import AttributeEditor from '../components/AttributeEditor.vue';
 import AgentPageHeader from '../components/AgentPageHeader.vue';
+import ActionMenu from '../components/ActionMenu.vue';
 
 // Shown as typed, so it sits in script where the template parser can't read it as a tag.
 const NOTE_NAME = '<name>';
 
 const { t } = useI18n();
+
+const rowMenu = computed(() => [
+  {
+    label: t('AI_AGENT.ATTRIBUTES.EDIT'),
+    action: 'edit',
+    icon: 'i-lucide-pencil',
+  },
+  {
+    label: t('AI_AGENT.ATTRIBUTES.DELETE'),
+    action: 'delete',
+    icon: 'i-lucide-trash-2',
+  },
+]);
 const attributes = useTrainSection('attributes');
 
 const items = computed(() => attributes.draft.value?.items ?? []);
@@ -94,7 +108,10 @@ const confirmDelete = async () => {
   <div class="flex flex-col gap-8 max-w-3xl">
     <AgentPageHeader :title="t('AI_AGENT.EMPTY.ATTRIBUTES.TITLE')">
       <template #actions>
-        <span class="text-body-main tabular-nums text-n-slate-11">
+        <span
+          v-if="items.length >= MAX_ATTRIBUTES * COUNT_FROM_SHARE"
+          class="text-body-main tabular-nums text-n-slate-11"
+        >
           {{ countLabel }}
         </span>
         <Button
@@ -115,11 +132,13 @@ const confirmDelete = async () => {
       <h2 class="text-heading-2 text-n-slate-12">
         {{ t('AI_AGENT.ATTRIBUTES.YOURS') }}
       </h2>
-      <ul class="reset-base list-none m-0 p-0 flex flex-col gap-3">
+      <ul
+        class="reset-base list-none m-0 p-0 flex flex-col divide-y divide-n-weak"
+      >
         <li
           v-for="item in items"
           :key="item.key"
-          class="flex flex-col gap-3 p-4 rounded-xl outline outline-1 outline-n-weak bg-n-solid-1"
+          class="flex flex-col gap-3 py-4"
         >
           <div class="flex items-center gap-3">
             <span class="text-body-main font-medium text-n-slate-12 truncate">
@@ -140,19 +159,10 @@ const confirmDelete = async () => {
               "
               @update:model-value="toggle(item.key, $event)"
             />
-            <Button
-              :label="t('AI_AGENT.ATTRIBUTES.EDIT')"
-              size="sm"
-              variant="ghost"
-              color="slate"
-              @click="openEditor(item)"
-            />
-            <Button
-              :label="t('AI_AGENT.ATTRIBUTES.DELETE')"
-              size="sm"
-              variant="ghost"
-              color="ruby"
-              @click="askDelete(item)"
+            <ActionMenu
+              :items="rowMenu"
+              :aria-label="t('AI_AGENT.ATTRIBUTES.MORE', { title: item.name })"
+              @select="$event === 'edit' ? openEditor(item) : askDelete(item)"
             />
           </div>
           <p
@@ -188,7 +198,7 @@ const confirmDelete = async () => {
           v-for="template in templates"
           :key="template.key"
           :data-test="`template-${template.key}`"
-          class="flex flex-col gap-2 p-4 rounded-xl outline outline-1 outline-n-weak bg-n-solid-1"
+          class="flex flex-col gap-2 p-4 rounded-xl bg-n-alpha-1"
         >
           <span class="text-label-small text-n-slate-11">
             {{ purposeLabel(template.purpose) }}

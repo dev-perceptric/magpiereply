@@ -79,6 +79,26 @@ const item = (over = {}) => ({
 const buttonByText = (wrapper, text) =>
   wrapper.findAll('button').find(b => b.text() === text);
 
+const CATEGORY_NAMES = [
+  'Communication style',
+  'Context and clarification',
+  'Content and sources',
+  'Spam',
+  'Other',
+];
+// New policy is a menu of categories.
+const newPolicy = async (wrapper, index) => {
+  await buttonByText(wrapper, 'New policy').trigger('click');
+  await buttonByText(wrapper, CATEGORY_NAMES[index]).trigger('click');
+};
+// Edit and Delete sit in each row's menu.
+const rowAction = async (wrapper, label, index = 0) => {
+  await wrapper
+    .findAll('button[aria-label^="More for"]')
+    [index].trigger('click');
+  await buttonByText(wrapper, label).trigger('click');
+};
+
 describe('Guidance page', () => {
   beforeEach(() => {
     vi.clearAllMocks();
@@ -99,40 +119,51 @@ describe('Guidance page', () => {
     expect(aiAgentAPI.itemStats).toHaveBeenCalledTimes(1);
     expect(aiAgentAPI.itemStats).toHaveBeenCalledWith('guidance');
     const lines = wrapper.findAll('[data-test="item-stats"]');
+    // A policy that hasn't been used yet shows no numbers.
     expect(lines.map(statText)).toEqual([
       'Used 8 · Solved 50% · Handed off 25%',
-      'Used 0 · Solved -- · Handed off --',
     ]);
   });
 
-  it('leaves rows at -- without an alert when stats fail', async () => {
+  it('shows no numbers and no alert when stats fail', async () => {
     aiAgentAPI.itemStats.mockRejectedValue(new Error('down'));
     const wrapper = await mountPage({ items: [item()] });
-    expect(statText(wrapper.find('[data-test="item-stats"]'))).toContain(
-      'Used -- · Solved -- · Handed off --'
-    );
+    expect(wrapper.find('[data-test="item-stats"]').exists()).toBe(false);
     expect(wrapper.find('[role="alert"]').exists()).toBe(false);
   });
 
-  it('shows the five categories in order with their empty states', async () => {
+  it('offers the five categories under New policy and hides empty ones', async () => {
     const wrapper = await mountPage();
-    expect(wrapper.findAll('h2').map(h => h.text())).toEqual([
-      'Communication style',
-      'Context and clarification',
-      'Content and sources',
-      'Spam',
-      'Other',
-    ]);
-    expect(wrapper.text()).not.toContain('No guidelines yet');
+    expect(wrapper.findAll('h2')).toHaveLength(0);
+    expect(wrapper.text()).toContain('No policies yet');
+    await buttonByText(wrapper, 'New policy').trigger('click');
+    CATEGORY_NAMES.forEach(name =>
+      expect(buttonByText(wrapper, name)).toBeDefined()
+    );
     expect(wrapper.text()).not.toContain('Neutral tone, Standard length');
     expect(wrapper.text()).not.toContain('Tell Magpie how to write');
-    expect(wrapper.text()).toContain('0 of 8,000 characters used');
+    expect(wrapper.text()).not.toContain('characters used');
+  });
+
+  it('shows only categories that have policies, with their counts', async () => {
+    const wrapper = await mountPage({ items: [item(), item({ id: 'b' })] });
+    expect(wrapper.findAll('h2').map(h => h.text())).toEqual(['Spam 2']);
+  });
+
+  it('opens the editor when a row is clicked', async () => {
+    const wrapper = await mountPage({ items: [item()] });
+    await wrapper
+      .findAll('button')
+      .find(b => b.text().startsWith('Crypto'))
+      .trigger('click');
+    expect(wrapper.find('input[aria-label="Title"]').element.value).toBe(
+      'Crypto'
+    );
   });
 
   it('adds a guideline to its category and saves the whole list', async () => {
     const wrapper = await mountPage();
-    const spamSection = wrapper.findAll('section')[3];
-    await buttonByText(spamSection, 'New').trigger('click');
+    await newPolicy(wrapper, 3);
     await wrapper.find('input[aria-label="Title"]').setValue('Crypto');
     await wrapper
       .find('textarea#policy-do')
@@ -182,7 +213,7 @@ describe('Guidance page', () => {
         data: { error: 'Guidance can hold 8,000 characters in all.' },
       },
     });
-    await buttonByText(wrapper.findAll('section')[1], 'New').trigger('click');
+    await newPolicy(wrapper, 0);
     await wrapper.find('input[aria-label="Title"]').setValue('A');
     await wrapper.find('textarea#policy-do').setValue('B');
     await wrapper.find('form').trigger('submit');
@@ -198,7 +229,7 @@ describe('Guidance page', () => {
     aiAgentAPI.updateTrainSection.mockRejectedValue({
       response: { status: 422, data: { error: 'Too long.' } },
     });
-    await buttonByText(wrapper.findAll('section')[1], 'New').trigger('click');
+    await newPolicy(wrapper, 0);
     await wrapper.find('input[aria-label="Title"]').setValue('Ghost');
     await wrapper.find('textarea#policy-do').setValue('Boo');
     await wrapper.find('form').trigger('submit');
@@ -206,7 +237,7 @@ describe('Guidance page', () => {
     expect(wrapper.find('textarea#policy-do').element.value).toBe('Boo');
     await buttonByText(wrapper, 'Cancel').trigger('click');
     expect(wrapper.text()).not.toContain('Ghost');
-    expect(wrapper.text()).toContain('0 of 8,000 characters used');
+    expect(wrapper.text()).toContain('No policies yet');
   });
 
   it('shows a failed delete inside the confirm dialog and keeps the row', async () => {
@@ -214,7 +245,7 @@ describe('Guidance page', () => {
     aiAgentAPI.updateTrainSection.mockRejectedValue({
       response: { status: 409, data: { error: 'Reload please.' } },
     });
-    await buttonByText(wrapper, 'Delete').trigger('click');
+    await rowAction(wrapper, 'Delete');
     await wrapper.find('form').trigger('submit');
     await flushPromises();
     expect(wrapper.find('form').text()).toContain('Reload please.');
@@ -224,7 +255,7 @@ describe('Guidance page', () => {
 
   it('deletes a guideline after confirming', async () => {
     const wrapper = await mountPage({ items: [item()] });
-    await buttonByText(wrapper, 'Delete').trigger('click');
+    await rowAction(wrapper, 'Delete');
     await wrapper.find('form').trigger('submit');
     await flushPromises();
     expect(aiAgentAPI.updateTrainSection).toHaveBeenCalledWith(
@@ -246,10 +277,7 @@ describe('Guidance page', () => {
         item({ id: 'other', title: 'Other' }),
       ],
     });
-    await wrapper
-      .findAll('button')
-      .filter(b => b.text() === 'Delete')[1]
-      .trigger('click');
+    await rowAction(wrapper, 'Delete', 1);
     await wrapper.find('form').trigger('submit');
     await flushPromises();
     expect(aiAgentAPI.updateTrainSection).toHaveBeenCalledWith(
@@ -269,10 +297,7 @@ describe('Guidance page', () => {
       }),
     ];
     const askDeleteBase = async wrapper => {
-      await wrapper
-        .findAll('button')
-        .filter(b => b.text() === 'Delete')[0]
-        .trigger('click');
+      await rowAction(wrapper, 'Delete', 0);
     };
 
     it('warns and turns dependents off by default', async () => {
@@ -389,7 +414,7 @@ describe('Guidance page', () => {
   describe('effort and check switches', () => {
     it('shows both switches off for an older item', async () => {
       const wrapper = await mountPage({ items: [item()] });
-      await buttonByText(wrapper, 'Edit').trigger('click');
+      await rowAction(wrapper, 'Edit');
       const effort = wrapper.find(
         'button[aria-label="Raise effort when this applies"]'
       );
@@ -404,7 +429,7 @@ describe('Guidance page', () => {
 
     it('saves both when turned on', async () => {
       const wrapper = await mountPage({ items: [item()] });
-      await buttonByText(wrapper, 'Edit').trigger('click');
+      await rowAction(wrapper, 'Edit');
       await wrapper
         .find('button[aria-label="Raise effort when this applies"]')
         .trigger('click');
@@ -424,7 +449,7 @@ describe('Guidance page', () => {
 
   it('disables Save over 1,000 characters', async () => {
     const wrapper = await mountPage();
-    await buttonByText(wrapper.findAll('section')[1], 'New').trigger('click');
+    await newPolicy(wrapper, 0);
     await wrapper.find('input[aria-label="Title"]').setValue('A');
     await wrapper.find('textarea#policy-do').setValue('x'.repeat(1001));
     expect(wrapper.text()).toContain('1,001 / 1,000');
@@ -438,14 +463,14 @@ describe('Guidance page', () => {
     });
 
     const open = async wrapper => {
-      await buttonByText(wrapper.findAll('section')[4], 'New').trigger('click');
+      await newPolicy(wrapper, 3);
       await wrapper.find('input[aria-label="Title"]').setValue('Refunds');
       await wrapper.find('textarea#policy-do').setValue('Offer a refund.');
     };
 
     it('opens a v1 item with an empty When and Medium weight', async () => {
       const wrapper = await mountPage({ items: [item()] });
-      await buttonByText(wrapper, 'Edit').trigger('click');
+      await rowAction(wrapper, 'Edit');
       expect(wrapper.find('textarea#policy-when').element.value).toBe('');
       expect(wrapper.find('select[aria-label="Weight"]').element.value).toBe(
         'medium'
@@ -462,7 +487,7 @@ describe('Guidance page', () => {
       const wrapper = await mountPage({
         items: [item(), item({ id: 'other', title: 'Other' })],
       });
-      await buttonByText(wrapper, 'Edit').trigger('click');
+      await rowAction(wrapper, 'Edit');
       await wrapper
         .find('textarea#policy-when')
         .setValue('Asks for money back');
@@ -500,7 +525,7 @@ describe('Guidance page', () => {
 
     it('refuses a one-character label, which the inbox cannot hold', async () => {
       const wrapper = await mountPage({ items: [item()] });
-      await buttonByText(wrapper, 'Edit').trigger('click');
+      await rowAction(wrapper, 'Edit');
       const input = wrapper.find('input[aria-label="Labels"]');
       await input.setValue('a, refund');
       expect(wrapper.text()).toContain('2 to 30 characters');
@@ -521,7 +546,7 @@ describe('Guidance page', () => {
       const wrapper = await mountPage({
         items: [item({ observation_ids: ['o2', 'gone', 'o1'] })],
       });
-      await buttonByText(wrapper, 'Edit').trigger('click');
+      await rowAction(wrapper, 'Edit');
       expect(wrapper.find('input[value="o2"]').element.checked).toBe(true);
       await wrapper.find('form').trigger('submit');
       await flushPromises();
@@ -535,7 +560,7 @@ describe('Guidance page', () => {
       const wrapper = await mountPage({
         items: [item({ links: [{ kind: 'needs', target: 'gone' }] })],
       });
-      await buttonByText(wrapper, 'Edit').trigger('click');
+      await rowAction(wrapper, 'Edit');
       expect(wrapper.find('select[aria-label="Link type"]').exists()).toBe(
         false
       );
@@ -585,7 +610,7 @@ describe('Guidance page', () => {
           item({ id: 'other', title: 'Other' }),
         ],
       });
-      await buttonByText(wrapper, 'Edit').trigger('click');
+      await rowAction(wrapper, 'Edit');
       await wrapper.find('button[aria-label="Remove link"]').trigger('click');
       await flushPromises();
       expect(wrapper.find('select[aria-label="Link type"]').exists()).toBe(
@@ -617,7 +642,7 @@ describe('Guidance page', () => {
       const wrapper = await mountPage({
         items: [item({ observation_ids: [...stale, 'o1'] })],
       });
-      await buttonByText(wrapper, 'Edit').trigger('click');
+      await rowAction(wrapper, 'Edit');
       expect(
         wrapper.find('aside button[type="submit"]').attributes('disabled')
       ).toBeUndefined();
@@ -635,7 +660,7 @@ describe('Guidance page', () => {
         'observations',
         'saved_replies',
       ]);
-      await buttonByText(wrapper, 'Edit').trigger('click');
+      await rowAction(wrapper, 'Edit');
       await wrapper.find('form').trigger('submit');
       await flushPromises();
       const value = aiAgentAPI.updateTrainSection.mock.calls.find(

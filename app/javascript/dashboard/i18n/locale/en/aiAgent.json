@@ -391,8 +391,8 @@
       "ERROR": "Couldn't save your changes. Try again."
     },
     "ESCALATION": {
+      "MORE": "More for {title}",
       "RULES_TITLE": "Rules",
-      "RULES_BODY": "Rules run before Magpie answers. When every condition in a rule is true, Magpie does what the rule says and doesn't answer.",
       "NEW_RULE": "New rule",
       "COUNT": "{count} of {max}",
       "RULE_ON_LABEL": "Turn rule {name} on or off",
@@ -425,7 +425,6 @@
         "URGENT": "Urgent"
       },
       "GUIDANCE_TITLE": "Escalation guidance",
-      "GUIDANCE_BODY": "For cases rules can't spell out. Magpie reads these and decides.",
       "GUIDANCE_NEW": "New guideline",
       "GUIDANCE_EDIT": "Edit guideline",
       "GUIDANCE_ADD": "Add guideline",
@@ -511,7 +510,9 @@
           "TITLE": "Other"
         }
       },
-      "NEW": "New",
+      "NEW_POLICY": "New policy",
+      "EMPTY": "No policies yet",
+      "MORE": "More for {title}",
       "EDIT": "Edit",
       "DELETE": "Delete",
       "ON_LABEL": "Use \"{title}\"",
@@ -574,6 +575,7 @@
       }
     },
     "ATTRIBUTES": {
+      "MORE": "More for {title}",
       "CREATE": "Create attribute",
       "COUNT": "{count} of {max}",
       "YOURS": "Your attributes",
@@ -956,6 +958,7 @@
     },
     "TRAIN_LIST": {
       "SEARCH": "Search",
+      "MORE": "More for {title}",
       "EDIT": "Edit",
       "DELETE": "Delete",
       "ON_LABEL": "Use \"{title}\"",

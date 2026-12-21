@@ -70,11 +70,11 @@ describe('Attributes page', () => {
   });
   afterEach(() => wrapper?.unmount());
 
-  it('shows the count and six templates without an empty line', async () => {
+  it('hides the count far from the limit and shows six templates without an empty line', async () => {
     wrapper = await mountPage();
     expect(wrapper.text()).not.toContain('No attributes yet');
     expect(wrapper.text()).not.toContain('Your attributes');
-    expect(wrapper.text()).toContain('0 of 10');
+    expect(wrapper.text()).not.toContain('of 10');
     expect(wrapper.findAll('[data-test^="template-"]')).toHaveLength(6);
   });
 
@@ -145,6 +145,7 @@ describe('Attributes page', () => {
 
   it('keeps the key fixed when editing', async () => {
     wrapper = await mountPage({ items: [attribute()] }, 't1');
+    await wrapper.find('button[aria-label^="More for"]').trigger('click');
     await buttonByText('Edit').trigger('click');
     const key = wrapper.find('input[aria-label="Key"]');
     expect(key.attributes('readonly')).toBeDefined();
@@ -165,6 +166,7 @@ describe('Attributes page', () => {
 
   it('deletes an attribute after confirming', async () => {
     wrapper = await mountPage({ items: [attribute()] }, 't1');
+    await wrapper.find('button[aria-label^="More for"]').trigger('click');
     await buttonByText('Delete').trigger('click');
     const confirm = wrapper
       .findAll('button')

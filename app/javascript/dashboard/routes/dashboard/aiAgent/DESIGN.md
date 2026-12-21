@@ -80,10 +80,10 @@ It helps to keep headings small and let spacing do the work. A section title at 
 
 ## Layout
 
-- The menu is 13rem wide (`lg:w-52`) and can fold to an icon rail.
-- Page content is capped at `max-w-3xl`, so lines stay easy to read.
-- Sections on a page sit `gap-7` apart.
-- Every page ends with Back and Next links (`PageSteps.vue`) in menu order, so a team can walk through setup one page at a time.
+- The menu is 15rem wide (`lg:w-60`) and can fold to an icon rail.
+- Page content is capped at `max-w-3xl`, so lines stay easy to read. The page gets generous padding (`lg:px-14 lg:pt-10`), because room around the work makes it calmer to scan.
+- Sections on a page sit `gap-8` apart.
+- Every page ends with plain Back and Next links (`PageSteps.vue`) in menu order, so a team can walk through setup one page at a time.
 
 ## Shapes and depth
 
@@ -113,18 +113,25 @@ The header has four parts:
 - A folded group still shows an amber dot for unpublished changes or a red count for trouble, so nothing hides behind a fold.
 - The menu order lives in `constants/navigation.js`. Change it there, and the menu, breadcrumbs and Back and Next links all follow.
 
-### Publish bar (`PublishBar.vue`)
+### Publish (`PublishBar.vue`)
 
-The publish bar is the only banner in this area. It uses a soft gray fill with no outline, an amber dot at the start, one line of text and one button. After a publish, the bar turns green for four seconds and says everything is live.
+Publish lives in the sidebar, under the version chip, so it stays in the same place on every page and never pushes the work down. It's one full-width button with a line under it only when tests fail. On the icon rail it shrinks to an icon. After a publish, a small green line says everything is live for four seconds.
 
 ### Lists
 
-Use rows split by thin dividers (`divide-y divide-n-weak`) instead of boxed cards. Give each row a hover fill. Keep row actions as ghost buttons so the row text stays the loudest thing.
+Use rows split by thin dividers (`divide-y divide-n-weak`) instead of boxed cards. Give each row a hover fill, and make the row itself the way to open it, so people click what they're reading.
+
+A row ends with its switch and a `⋯` menu (`ActionMenu.vue`) holding Edit and Delete. A row with one visible control reads much quieter than a row of buttons.
+
+- Search shows only once a list has 8 or more items. Shorter lists are easy to scan by eye.
+- The "3 of 50" count shows only near the limit, when it actually matters.
+- When a list is grouped, such as policies by category, show only the groups that have items, and add new items from one "New" dropdown that asks which group.
 
 ### Buttons
 
 - Primary: `color="teal"`, solid. Use one per area of the page.
 - Secondary: `variant="ghost" color="slate"`, often with an icon, such as "+ New".
+- Row menu: `ActionMenu` with the ellipsis icon and an `aria-label` like "More for Refund ask".
 - Destructive: `variant="ghost" color="ruby"`.
 
 ## Feedback
@@ -156,6 +163,7 @@ Every action should answer within a moment, so people never wonder whether a cli
 - Don't use green for anything that isn't live or actionable. Draft is amber.
 - Don't add a new hex color or custom CSS. Tailwind tokens cover everything here.
 - Don't stack more than one primary button in the same area.
+- Don't put Edit and Delete buttons on rows. Use the row menu.
 
 ## Checking a change
 
