@@ -208,7 +208,7 @@ const runAction = (row, { action }) => {
     >
       {{ t('AI_AGENT.CONTENT.SOURCES.NO_MATCH') }}
     </p>
-    <div v-else class="overflow-x-auto border-y border-n-weak">
+    <div v-else class="border-y border-n-weak">
       <table
         class="w-full border-separate border-spacing-0 text-start text-body-main text-pretty"
       >

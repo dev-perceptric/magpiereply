@@ -47,7 +47,7 @@ const windowLabel = computed(() =>
 <template>
   <!-- Open, Notion-like grid: no card, no header fill; thin row and column
   lines, light header labels with an icon each. -->
-  <div class="overflow-x-auto border-y border-n-weak">
+  <div class="border-y border-n-weak">
     <table
       class="w-full table-fixed border-separate border-spacing-0 text-body-main text-pretty"
     >
