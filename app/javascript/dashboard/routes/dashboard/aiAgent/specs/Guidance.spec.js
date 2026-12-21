@@ -150,6 +150,50 @@ describe('Guidance page', () => {
     expect(wrapper.findAll('h2').map(h => h.text())).toEqual(['Spam 2']);
   });
 
+  it('fills a new policy from an example chip', async () => {
+    const wrapper = await mountPage();
+    await newPolicy(wrapper, 0);
+    const chips = wrapper.find(
+      '[role="group"][aria-label="Start from an example"]'
+    );
+    expect(chips.findAll('button').map(b => b.text())).toEqual([
+      'Use plain words',
+      'Keep answers short',
+      "Don't promise outcomes",
+      '2 more',
+    ]);
+    await buttonByText(wrapper, 'Keep answers short').trigger('click');
+    expect(wrapper.find('input[aria-label="Title"]').element.value).toBe(
+      'Keep answers short'
+    );
+    expect(wrapper.find('textarea#policy-do').element.value).toContain(
+      'two or three sentences'
+    );
+    // Once there are words, the examples step aside so nothing gets overwritten.
+    expect(wrapper.find('[aria-label="Start from an example"]').exists()).toBe(
+      false
+    );
+  });
+
+  it('shows the rest of the examples on more, and the right ones per category', async () => {
+    const wrapper = await mountPage();
+    await newPolicy(wrapper, 3);
+    expect(wrapper.text()).toContain('Crypto and investment offers');
+    expect(wrapper.text()).not.toContain('Use plain words');
+    const other = await mountPage();
+    await newPolicy(other, 0);
+    await buttonByText(other, '2 more').trigger('click');
+    expect(other.text()).toContain('Apologize once');
+  });
+
+  it('offers no examples when editing a policy', async () => {
+    const wrapper = await mountPage({ items: [item()] });
+    await rowAction(wrapper, 'Edit');
+    expect(wrapper.find('[aria-label="Start from an example"]').exists()).toBe(
+      false
+    );
+  });
+
   it('opens the editor when a row is clicked', async () => {
     const wrapper = await mountPage({ items: [item()] });
     await wrapper

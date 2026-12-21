@@ -571,6 +571,92 @@
         "LINKS": "{count} link | {count} links",
         "OBSERVATIONS": "{count} observation | {count} observations",
         "SAVED_REPLIES": "{count} saved reply | {count} saved replies"
+      },
+      "SAMPLES_LABEL": "Start from an example",
+      "MORE_SAMPLES": "{count} more",
+      "SAMPLES": {
+        "COMMUNICATION_STYLE": {
+          "PLAIN_WORDS": {
+            "TITLE": "Use plain words",
+            "TEXT": "Write in everyday words a 9th grader would understand. When a technical term can't be avoided, explain it in a few words the first time it comes up."
+          },
+          "SHORT_ANSWERS": {
+            "TITLE": "Keep answers short",
+            "TEXT": "Answer in two or three sentences. Use a short numbered list only when the steps have to happen in order."
+          },
+          "NO_PROMISES": {
+            "TITLE": "Don't promise outcomes",
+            "TEXT": "Never promise a refund, a delivery date or a fix. Say what usually happens and who makes the final call."
+          },
+          "MATCH_LANGUAGE": {
+            "TITLE": "Reply in the customer's language",
+            "TEXT": "Answer in the language the customer writes in, even when your content is in another language."
+          },
+          "APOLOGIZE_ONCE": {
+            "TITLE": "Apologize once",
+            "TEXT": "When something went wrong for the customer, say sorry once, then move straight to what happens next."
+          }
+        },
+        "CLARIFICATION": {
+          "SHORT_MESSAGES": {
+            "TITLE": "Ask about short messages",
+            "TEXT": "When a message is only a few words and could mean several things, such as \"help\" or \"not working\", ask one short question about what they're trying to do before you answer."
+          },
+          "WHICH_PRODUCT": {
+            "TITLE": "Ask which product",
+            "TEXT": "When the answer depends on the customer's product or plan and they haven't said which, ask before you answer."
+          },
+          "WHERE": {
+            "TITLE": "Ask where they are",
+            "TEXT": "When prices, shipping or rules differ by country and the customer hasn't said where they are, ask for their country first."
+          },
+          "ONE_QUESTION": {
+            "TITLE": "One question at a time",
+            "TEXT": "Ask at most one clarifying question per reply, so the customer isn't faced with a list."
+          }
+        },
+        "CONTENT_SOURCES": {
+          "CONTENT_ONLY": {
+            "TITLE": "Answer from your content",
+            "TEXT": "Only use facts from your content. When it doesn't cover the question, say you're not sure and offer to pass it to the team."
+          },
+          "NEWEST_PAGE": {
+            "TITLE": "Trust the newest page",
+            "TEXT": "When two sources disagree, go with the one that was updated most recently."
+          },
+          "LINK_ARTICLE": {
+            "TITLE": "Link the help article",
+            "TEXT": "When an answer comes from a help article, add its link at the end so the customer can read more."
+          }
+        },
+        "SPAM": {
+          "SALES_PITCHES": {
+            "TITLE": "Sales pitches",
+            "TEXT": "Messages selling marketing, SEO, design or development services are spam. Don't reply to them."
+          },
+          "CRYPTO": {
+            "TITLE": "Crypto and investment offers",
+            "TEXT": "Unsolicited crypto, trading or investment offers are spam. Don't reply to them."
+          },
+          "LINK_ONLY": {
+            "TITLE": "Link-only messages",
+            "TEXT": "A message that is only a link, with no question, is spam unless the customer has written to you before."
+          }
+        },
+        "OTHER": {
+          "OFFER_PERSON": {
+            "TITLE": "Hand off when asked",
+            "TEXT": "When the customer asks for a person, hand the conversation to the team right away instead of trying again."
+          },
+          "NO_PASSWORDS": {
+            "TITLE": "Never ask for passwords",
+            "TEXT": "Never ask for passwords, full card numbers or security codes. If a customer shares one, tell them to change it."
+          },
+          "AFTER_HOURS": {
+            "TITLE": "Set expectations after hours",
+            "TEXT": "When you hand a conversation to the team outside support hours, tell the customer roughly when they can expect a reply."
+          }
+        }
       }
     },
     "ATTRIBUTES": {
