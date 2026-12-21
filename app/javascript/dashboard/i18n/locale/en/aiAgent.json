@@ -60,6 +60,8 @@
   "AI_AGENT": {
     "NAV": {
       "LABEL": "AI Agent pages",
+      "FIND": "Find a page",
+      "NOTHING_FOUND": "No page matches that.",
       "OVERVIEW": "Overview",
       "AGENT": "Agent",
       "TOOLS": "Tools",
@@ -142,6 +144,7 @@
       "NOTE_LABEL": "What changed? (optional)",
       "CANCEL": "Cancel",
       "PUBLISHED": "Published. Customers get the new version now.",
+      "LIVE": "Published. Everything is live.",
       "ERROR": "Couldn't publish. Try again."
     },
     "PREVIEW": {
@@ -919,6 +922,13 @@
     },
     "HEADER": {
       "HIDE_MENU": "Hide menu",
+      "BREADCRUMB": "Where you are",
+      "SAVING": "Saving…",
+      "SAVED": "Saved",
+      "SAVE_FAILED": "Not saved",
+      "PREVIOUS": "Back: {page}",
+      "NEXT": "Next: {page}",
+      "PAGES": "Move between pages",
       "SHOW_MENU": "Show menu",
       "BETA": "Beta",
       "PREVIEW": "Preview"

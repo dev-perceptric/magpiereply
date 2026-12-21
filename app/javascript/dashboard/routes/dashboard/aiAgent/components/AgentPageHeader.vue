@@ -5,6 +5,8 @@ import { useRoute } from 'vue-router';
 import Button from 'dashboard/components-next/button/Button.vue';
 import Label from 'dashboard/components-next/label/Label.vue';
 import { PAGE_ICONS } from '../constants/pageIcons';
+import { GROUP_TINTS, navEntryFor } from '../constants/navigation';
+import SaveStatus from './SaveStatus.vue';
 import { GROUP_ICONS } from '../constants/channelGroups';
 
 const props = defineProps({
@@ -28,6 +30,19 @@ const pageIcon = computed(
 );
 const { openPreview, sidebar } = inject('aiAgent', {});
 
+// Which menu group this page sits in, for the breadcrumb and the tile's color.
+const entry = computed(() => navEntryFor(route?.name));
+const group = computed(() => {
+  if (route?.name === 'ai_agent_deploy') return 'DEPLOY';
+  return entry.value?.group ?? 'TOP';
+});
+const tint = computed(() => GROUP_TINTS[group.value]);
+// A subpage, such as one procedure, links back to its list.
+const parent = computed(() =>
+  entry.value && entry.value.name !== route?.name ? entry.value : null
+);
+const hasBreadcrumb = computed(() => group.value !== 'TOP' || parent.value);
+
 const menuLabel = computed(() =>
   sidebar?.isCollapsed.value
     ? t('AI_AGENT.HEADER.SHOW_MENU')
@@ -48,18 +63,44 @@ const menuLabel = computed(() =>
     />
     <span
       v-if="pageIcon"
-      class="flex items-center justify-center size-8 shrink-0 rounded-lg bg-n-teal-3 text-n-teal-11"
+      :class="tint"
+      class="flex items-center justify-center size-9 shrink-0 rounded-lg animate-pop-in"
       aria-hidden="true"
     >
-      <span :class="pageIcon" class="size-4" />
+      <span :class="pageIcon" class="size-[1.125rem]" />
     </span>
-    <h1 class="m-0 text-heading-1 text-n-slate-12">{{ title }}</h1>
+    <div class="flex flex-col min-w-0">
+      <nav
+        v-if="hasBreadcrumb"
+        :aria-label="t('AI_AGENT.HEADER.BREADCRUMB')"
+        class="flex items-center gap-1 text-label-small text-n-slate-10"
+      >
+        <span v-if="group !== 'TOP'">
+          {{ t(`AI_AGENT.NAV.GROUPS.${group}`) }}
+        </span>
+        <template v-if="parent">
+          <span
+            v-if="group !== 'TOP'"
+            class="i-lucide-chevron-right size-3"
+            aria-hidden="true"
+          />
+          <router-link
+            :to="{ name: parent.name }"
+            class="rounded transition-colors hover:text-n-slate-12 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-n-teal-9"
+          >
+            {{ t(`AI_AGENT.NAV.${parent.key}`) }}
+          </router-link>
+        </template>
+      </nav>
+      <h1 class="m-0 text-heading-1 text-n-slate-12 truncate">{{ title }}</h1>
+    </div>
     <Label v-if="beta" :label="t('AI_AGENT.HEADER.BETA')" color="teal" compact>
       <template #icon>
         <span class="i-lucide-flask-conical size-3" aria-hidden="true" />
       </template>
     </Label>
     <div class="flex items-center gap-2 ms-auto">
+      <SaveStatus />
       <slot name="actions" />
       <Button
         :label="t('AI_AGENT.HEADER.PREVIEW')"

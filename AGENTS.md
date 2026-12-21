@@ -8,6 +8,7 @@ MagpieReply is a fork of Chatwoot's open source core. Read [docs/magpiereply.md]
 - New user-facing copy says MagpieReply. For text that should follow a customer's own installation name, use `replaceInstallationName`, which swaps both "MagpieReply" and "Chatwoot".
 - Keep technical names (`X-Chatwoot-*` headers, the `$chatwoot` widget SDK, `ChatwootApp`) as they are; renaming them breaks mobile apps, the SDK and existing installs.
 - Brand color is `#2450ff`; the dashboard font is Geist (Geist Mono for code), and the widget and portal keep Inter. Use the Tailwind tokens (`n-brand`, `n-blue-*`), never a new hex.
+- The AI Agent area (`app/javascript/dashboard/routes/dashboard/aiAgent/`) uses a green accent (`n-teal-*`) in place of the brand blue. Read its [DESIGN.md](app/javascript/dashboard/routes/dashboard/aiAgent/DESIGN.md) before you change how it looks.
 - Every feature plan states what it adds to the monthly bill (servers plus every paid service, Claude tokens included) at Beta (50 teams) and Growth (500 teams). Mark prices not confirmed on the vendor's own page as "check".
 - PRs don't need a Linear ticket until the team sets one up.
 
