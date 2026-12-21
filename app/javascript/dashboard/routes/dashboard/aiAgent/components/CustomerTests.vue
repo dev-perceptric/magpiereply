@@ -95,24 +95,6 @@ const reads = computed(() =>
       (a, b) => STATUS_ORDER.indexOf(a.status) - STATUS_ORDER.indexOf(b.status)
     )
 );
-const counts = computed(() =>
-  reads.value.reduce((tally, row) => {
-    tally[row.status] = (tally[row.status] ?? 0) + 1;
-    return tally;
-  }, {})
-);
-const summary = computed(() =>
-  ['sent', 'unchecked', 'empty', 'off']
-    .filter(status => counts.value[status])
-    .map(status => ({
-      status,
-      icon: READ_STATUSES[status].icon,
-      text: t(`AI_AGENT.DATA.TESTS.COUNTS.${status.toUpperCase()}`, {
-        n: counts.value[status],
-      }),
-    }))
-);
-
 const columns = computed(() => [
   {
     key: 'field',
@@ -176,25 +158,7 @@ const columns = computed(() => [
       {{ t('AI_AGENT.DATA.TESTS.LOADING') }}
     </p>
     <template v-else>
-      <div
-        class="flex flex-wrap items-center gap-x-6 gap-y-2 py-3 border-y border-n-weak text-body-main text-n-slate-12"
-      >
-        <span
-          v-for="item in summary"
-          :key="item.status"
-          class="inline-flex items-center gap-2"
-          :data-summary="item.status"
-        >
-          <span
-            class="size-4 shrink-0"
-            :class="[
-              item.icon,
-              item.status === 'sent' ? 'text-n-teal-10' : 'text-n-slate-10',
-            ]"
-            aria-hidden="true"
-          />
-          {{ item.text }}
-        </span>
+      <div class="flex items-center py-3 border-y border-n-weak text-body-main">
         <span
           class="inline-flex items-center gap-2 text-n-slate-11 text-pretty"
         >

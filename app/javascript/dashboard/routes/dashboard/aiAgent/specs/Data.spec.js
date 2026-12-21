@@ -223,9 +223,9 @@ describe('Data page', () => {
     expect(wrapper.text()).toContain('No fields match your search.');
   });
 
-  it('shows how many fields are in use', async () => {
+  it('shows the field count only near the limit', async () => {
     const wrapper = await mountPage();
-    expect(wrapper.text()).toContain('5 of 30 on');
+    expect(wrapper.text()).not.toContain('of 30 on');
   });
 
   it('switching a field on saves the enabled list in order', async () => {
@@ -295,8 +295,6 @@ describe('Data page', () => {
     expect(status('email')).toContain('Empty');
     expect(status('browser_language')).toContain('Read in each chat');
     expect(status('custom:plan')).toContain('Off');
-    expect(wrapper.find('[data-summary="sent"]').text()).toBe('2 sent');
-    expect(wrapper.find('[data-summary="off"]').text()).toBe('3 off');
     expect(wrapper.text()).toContain('Magpie treats them as signed in.');
   });
 
@@ -329,7 +327,6 @@ describe('Data page', () => {
 
   it('ignores enabled keys that no longer exist', async () => {
     const wrapper = await mountPage([...DEFAULT_ENABLED, 'custom:gone']);
-    expect(wrapper.text()).toContain('5 of 30 on');
     await rowFor(wrapper, 'Plan')
       .find('button[role="switch"]')
       .trigger('click');

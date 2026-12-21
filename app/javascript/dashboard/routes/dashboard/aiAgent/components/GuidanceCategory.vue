@@ -80,14 +80,7 @@ const onMenu = (item, action) => {
     <SectionTitle
       :icon="POLICY_CATEGORY_ICONS[category]"
       :title="categoryTitle"
-    >
-      <span
-        v-if="items.length"
-        class="text-body-main font-normal tabular-nums text-n-slate-10 text-pretty"
-      >
-        {{ items.length }}
-      </span>
-    </SectionTitle>
+    />
     <ItemTable
       :lead="lead"
       :trail="trail"

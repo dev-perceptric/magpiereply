@@ -6,7 +6,7 @@ import Label from 'dashboard/components-next/label/Label.vue';
 import ItemTable from './ItemTable.vue';
 import MenuSelect from './MenuSelect.vue';
 import SectionTitle from './SectionTitle.vue';
-import { MAX_CUSTOMER_FIELDS } from '../constants/limits';
+import { MAX_CUSTOMER_FIELDS, COUNT_FROM_SHARE } from '../constants/limits';
 import {
   FIELD_FILTERS,
   FIELD_GROUPS,
@@ -126,6 +126,7 @@ const formatLabel = type =>
         />
       </div>
       <span
+        v-if="enabled.length >= MAX_CUSTOMER_FIELDS * COUNT_FROM_SHARE"
         class="ms-auto flex items-center gap-2 text-body-main tabular-nums"
         :class="atLimit ? 'text-n-ruby-11' : 'text-n-slate-11'"
       >
@@ -156,11 +157,7 @@ const formatLabel = type =>
       <SectionTitle
         :icon="group.icon"
         :title="t(`AI_AGENT.DATA.GROUPS.${group.key.toUpperCase()}`)"
-      >
-        <span class="text-body-main font-normal text-n-slate-10 tabular-nums">
-          {{ group.rows.length }}
-        </span>
-      </SectionTitle>
+      />
       <ItemTable :lead="columns" :trail="trail" :stats="false">
         <tr
           v-for="row in group.rows"

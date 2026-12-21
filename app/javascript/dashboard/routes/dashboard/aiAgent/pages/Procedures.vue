@@ -9,7 +9,7 @@ import Label from 'dashboard/components-next/label/Label.vue';
 import MenuSelect from '../components/MenuSelect.vue';
 import { useTrainSection } from '../composables/useTrainSection';
 import { useItemStats } from '../composables/useItemStats';
-import { MAX_PROCEDURES } from '../constants/limits';
+import { MAX_PROCEDURES, COUNT_FROM_SHARE } from '../constants/limits';
 import { newProcedure, procedureStatus } from '../constants/procedures';
 import AgentPageHeader from '../components/AgentPageHeader.vue';
 import ItemStats from '../components/ItemStats.vue';
@@ -171,7 +171,10 @@ const canCreate = computed(
           :options="channelOptions"
           :aria-label="t('AI_AGENT.PROCEDURES.CHANNEL_FILTER')"
         />
-        <span class="text-body-main tabular-nums text-n-slate-11 text-pretty">
+        <span
+          v-if="items.length >= MAX_PROCEDURES * COUNT_FROM_SHARE"
+          class="text-body-main tabular-nums text-n-slate-11 text-pretty"
+        >
           {{
             t('AI_AGENT.PROCEDURES.COUNT', {
               count: items.length,

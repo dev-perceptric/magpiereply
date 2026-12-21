@@ -170,13 +170,13 @@ describe('Guidance page', () => {
     expect(wrapper.text()).not.toContain('characters used');
   });
 
-  it('counts policies on their category and opens New inside the table', async () => {
+  it('lists the categories without counts and opens New inside the table', async () => {
     const wrapper = await mountPage({ items: [item(), item({ id: 'b' })] });
     expect(wrapper.findAll('h2').map(h => h.text())).toEqual([
       'Communication style',
       'Context and clarification',
       'Content and sources',
-      'Spam 2',
+      'Spam',
       'Other',
     ]);
     await newPolicy(wrapper, 3);

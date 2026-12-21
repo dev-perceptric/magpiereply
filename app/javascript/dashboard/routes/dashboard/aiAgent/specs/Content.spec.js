@@ -130,14 +130,16 @@ describe('AI Agent → Content', () => {
     expect(rows(wrapper)[2].status).toContain('Failed: No text.');
   });
 
-  it('switching a source off calls setSourceUse and updates the header', async () => {
+  it('switching a source off calls setSourceUse', async () => {
     aiAgentAPI.setSourceUse.mockResolvedValue({ data: {} });
     const wrapper = await mountPage();
-    expect(wrapper.text()).toContain('4 used by Magpie · 0 switched off');
+    expect(wrapper.text()).not.toContain('used by Magpie');
     await switchFor(wrapper, 'example.com').trigger('click');
     await flushPromises();
     expect(aiAgentAPI.setSourceUse).toHaveBeenCalledWith(11, false);
-    expect(wrapper.text()).toContain('3 used by Magpie · 1 switched off');
+    expect(switchFor(wrapper, 'example.com').attributes('aria-checked')).toBe(
+      'false'
+    );
   });
 
   it('switching a help center off calls setPortalUse', async () => {
@@ -156,7 +158,9 @@ describe('AI Agent → Content', () => {
     await switchFor(wrapper, 'example.com').trigger('click');
     await flushPromises();
     expect(useAlert).toHaveBeenCalledWith('Nope.');
-    expect(wrapper.text()).toContain('4 used by Magpie · 0 switched off');
+    expect(switchFor(wrapper, 'example.com').attributes('aria-checked')).toBe(
+      'true'
+    );
   });
 
   it('Add as snippet opens the editor filled from the gap and closes the gap on save', async () => {

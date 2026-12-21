@@ -316,7 +316,6 @@
       },
       "SOURCES": {
         "TITLE": "Content sources",
-        "SUMMARY": "{live} used by Magpie · {off} switched off",
         "SEARCH": "Search sources",
         "NO_MATCH": "Nothing matches your search.",
         "COLUMNS": {
@@ -420,12 +419,6 @@
         "NOT_SIGNED_IN": "Magpie knows they aren't signed in, so it treats what they could type as unchecked.",
         "READS": "What Magpie reads",
         "NO_VALUE": "—",
-        "COUNTS": {
-          "SENT": "{n} sent",
-          "UNCHECKED": "{n} unchecked",
-          "EMPTY": "{n} empty",
-          "OFF": "{n} off"
-        },
         "COLUMNS": {
           "FIELD": "Field",
           "VALUE": "Value",
