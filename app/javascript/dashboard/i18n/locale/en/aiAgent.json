@@ -19,7 +19,6 @@
     },
     "TESTS": {
       "HEADER": "Replay past chats",
-      "DESCRIPTION": "Magpie answers up to 30 past conversations again and is checked against what your team sent.",
       "RUN": "Run replay test",
       "RUNNING": "Running",
       "FAILED": "Couldn't finish",
@@ -37,7 +36,6 @@
     },
     "APPS": {
       "HEADER": "Apps",
-      "DESCRIPTION": "Magpie only reads, and only the signed-in customer's own records.",
       "CONNECT": "Connect",
       "DISCONNECT": "Disconnect",
       "CONNECTED": "Connected",
@@ -115,7 +113,6 @@
       "SEE_SESSIONS": "See sessions",
       "QUESTIONS": {
         "TITLE": "Question sets",
-        "DESCRIPTION": "Write questions customers ask and what a good answer says. Magpie answers them with your unpublished changes, so you can check before you publish.",
         "QUESTION": "Question",
         "EXPECTED": "A good answer says…",
         "ADD": "Add",
@@ -312,7 +309,6 @@
       },
       "RECOMMENDATIONS": {
         "TITLE": "Recommendations ({count})",
-        "DESCRIPTION": "Questions Magpie couldn't answer from your content.",
         "NO_REPLY": "No reply from your team yet",
         "ADD": "Add as snippet",
         "DISMISS": "Dismiss",
@@ -500,24 +496,19 @@
       },
       "CATEGORIES": {
         "COMMUNICATION_STYLE": {
-          "TITLE": "Communication style",
-          "DESCRIPTION": "Words, terms and phrasing Magpie should use or avoid."
+          "TITLE": "Communication style"
         },
         "CLARIFICATION": {
-          "TITLE": "Context and clarification",
-          "DESCRIPTION": "Follow-up questions Magpie should ask before it answers."
+          "TITLE": "Context and clarification"
         },
         "CONTENT_SOURCES": {
-          "TITLE": "Content and sources",
-          "DESCRIPTION": "When and how Magpie should use certain articles or sources."
+          "TITLE": "Content and sources"
         },
         "SPAM": {
-          "TITLE": "Spam",
-          "DESCRIPTION": "How Magpie should spot and handle spam."
+          "TITLE": "Spam"
         },
         "OTHER": {
-          "TITLE": "Other",
-          "DESCRIPTION": "Anything else."
+          "TITLE": "Other"
         }
       },
       "NEW": "New",
@@ -757,24 +748,19 @@
         "TITLE": "Policies"
       },
       "OBSERVATIONS": {
-        "TITLE": "Observations",
-        "INTRO": "Situations Magpie watches for. Policies and saved replies can use them."
+        "TITLE": "Observations"
       },
       "SAVED_REPLIES": {
-        "TITLE": "Saved replies",
-        "INTRO": "Example replies Magpie copies the tone and wording of. It still writes each reply to fit the chat."
+        "TITLE": "Saved replies"
       },
       "GLOSSARY": {
-        "TITLE": "Glossary",
-        "INTRO": "Words your customers use, so Magpie understands them."
+        "TITLE": "Glossary"
       },
       "AGENT": {
-        "TITLE": "Agent",
-        "INTRO": "Who Magpie is and how carefully it works before it answers."
+        "TITLE": "Agent"
       },
       "TOOLS": {
-        "TITLE": "Tools",
-        "INTRO": "Actions Magpie can take in a chat. Turn on a check for any tool that moves money or changes data."
+        "TITLE": "Tools"
       },
       "ATTRIBUTES": {
         "TITLE": "Attributes"
@@ -893,7 +879,6 @@
     "GET_STARTED_PAGE": {
       "TITLE": "Get started",
       "HEADING": "Magpie answers your customers for you.",
-      "BODY": "Teach it from your content, check it in Preview, then turn it on for a channel.",
       "DO_IT": "Do it",
       "OPEN": "Open",
       "DONE": "Done",
@@ -932,17 +917,6 @@
       "SHOW_MENU": "Show menu",
       "BETA": "Beta",
       "PREVIEW": "Preview"
-    },
-    "INTRO": {
-      "CLOSE": "Close",
-      "DATA": {
-        "TITLE": "Give Magpie context about your customers",
-        "BODY": "Magpie reads these at the start of every chat, so answers fit the person from the first message."
-      },
-      "GUIDANCE": {
-        "TITLE": "Shape how Magpie talks and answers",
-        "BODY": "Write short policies in plain words. Magpie reads them top to bottom on every answer."
-      }
     },
     "DEPLOY": {
       "STATUS": {

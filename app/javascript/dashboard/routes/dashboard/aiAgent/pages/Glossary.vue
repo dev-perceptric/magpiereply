@@ -49,9 +49,6 @@ const confirmDelete = async () => {
 <template>
   <div class="flex flex-col gap-6 max-w-3xl">
     <AgentPageHeader :title="t('AI_AGENT.EMPTY.GLOSSARY.TITLE')" />
-    <p class="m-0 text-body-para text-n-slate-11">
-      {{ t('AI_AGENT.EMPTY.GLOSSARY.INTRO') }}
-    </p>
 
     <TrainItemList
       v-if="glossary.draft.value"

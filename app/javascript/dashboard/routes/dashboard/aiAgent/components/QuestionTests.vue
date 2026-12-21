@@ -141,9 +141,6 @@ onBeforeUnmount(stopPolling);
         <h2 class="mb-0 text-heading-3 text-n-slate-12">
           {{ t('AI_AGENT.TESTS.QUESTIONS.TITLE') }}
         </h2>
-        <p class="mb-0 text-body-main text-n-slate-11">
-          {{ t('AI_AGENT.TESTS.QUESTIONS.DESCRIPTION') }}
-        </p>
       </div>
       <Button
         color="teal"

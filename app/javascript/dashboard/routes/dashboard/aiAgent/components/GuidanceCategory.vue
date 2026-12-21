@@ -40,13 +40,6 @@ const firstLine = text => text.split('\n')[0];
             t(`AI_AGENT.GUIDANCE.CATEGORIES.${category.toUpperCase()}.TITLE`)
           }}
         </h2>
-        <p class="mb-0 text-body-main text-n-slate-11">
-          {{
-            t(
-              `AI_AGENT.GUIDANCE.CATEGORIES.${category.toUpperCase()}.DESCRIPTION`
-            )
-          }}
-        </p>
       </div>
       <Button
         :label="t('AI_AGENT.GUIDANCE.NEW')"

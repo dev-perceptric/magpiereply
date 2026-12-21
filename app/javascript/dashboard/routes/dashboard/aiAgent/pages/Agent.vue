@@ -43,9 +43,6 @@ const commit = (key, text) => {
 <template>
   <div class="flex flex-col gap-8 max-w-3xl">
     <AgentPageHeader :title="t('AI_AGENT.EMPTY.AGENT.TITLE')" />
-    <p class="mb-0 text-body-main text-n-slate-11">
-      {{ t('AI_AGENT.EMPTY.AGENT.INTRO') }}
-    </p>
 
     <section class="flex flex-col gap-3">
       <h2 class="flex items-center gap-2 m-0 text-heading-2 text-n-slate-12">

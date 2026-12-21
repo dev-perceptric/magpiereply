@@ -111,9 +111,6 @@ onMounted(() => {
       <span class="text-heading-3 text-n-slate-12">
         {{ t('AI_AGENT_SETTINGS.APPS.HEADER') }}
       </span>
-      <span class="text-body-main text-n-slate-11">
-        {{ t('AI_AGENT_SETTINGS.APPS.DESCRIPTION') }}
-      </span>
     </div>
     <div
       v-for="app in apps"

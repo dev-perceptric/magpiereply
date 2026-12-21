@@ -67,9 +67,6 @@ onMounted(async () => {
         />
         {{ t('AI_AGENT.GET_STARTED_PAGE.HEADING') }}
       </h2>
-      <p class="m-0 text-body-para text-n-slate-11">
-        {{ t('AI_AGENT.GET_STARTED_PAGE.BODY') }}
-      </p>
     </div>
     <div v-if="isAllDone" class="flex flex-wrap items-center gap-3">
       <Label :label="t('AI_AGENT.GET_STARTED_PAGE.ALL_SET')" color="teal">

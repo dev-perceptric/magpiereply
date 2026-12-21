@@ -8,7 +8,6 @@ import { MAX_GUIDANCE_TOTAL, MAX_GUIDELINES } from '../constants/limits';
 import GuidanceCategory from '../components/GuidanceCategory.vue';
 import GuidanceEditor from '../components/GuidanceEditor.vue';
 import AgentPageHeader from '../components/AgentPageHeader.vue';
-import IntroBanner from '../components/IntroBanner.vue';
 
 const CATEGORIES = [
   'communication_style',
@@ -128,12 +127,6 @@ const confirmDelete = async () => {
 <template>
   <div class="flex flex-col gap-7 max-w-3xl">
     <AgentPageHeader :title="t('AI_AGENT.EMPTY.GUIDANCE.TITLE')" />
-    <IntroBanner
-      storage-key="guidance"
-      icon="i-lucide-compass"
-      :title="t('AI_AGENT.INTRO.GUIDANCE.TITLE')"
-      :body="t('AI_AGENT.INTRO.GUIDANCE.BODY')"
-    />
 
     <template v-if="guidance.draft.value">
       <GuidanceCategory

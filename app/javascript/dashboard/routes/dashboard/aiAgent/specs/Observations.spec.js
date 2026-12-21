@@ -77,9 +77,9 @@ describe('Observations page', () => {
     HTMLDialogElement.prototype.close = vi.fn();
   });
 
-  it('shows the empty state with the intro', async () => {
+  it('shows the empty state with no intro', async () => {
     const wrapper = await mountPage();
-    expect(wrapper.text()).toContain('Situations Magpie watches for.');
+    expect(wrapper.text()).not.toContain('Situations Magpie watches for.');
     expect(wrapper.text()).toContain('No observations yet');
   });
 

@@ -11,7 +11,6 @@ import AppConnections from '../components/AppConnections.vue';
 import CustomerFields from '../components/CustomerFields.vue';
 import CustomerPreview from '../components/CustomerPreview.vue';
 import AgentPageHeader from '../components/AgentPageHeader.vue';
-import IntroBanner from '../components/IntroBanner.vue';
 
 const TABS = ['customer', 'connectors'];
 
@@ -97,12 +96,6 @@ const toggle = async (key, on) => {
 <template>
   <div class="flex flex-col gap-6 max-w-6xl">
     <AgentPageHeader :title="t('AI_AGENT.DATA.TITLE')" />
-    <IntroBanner
-      storage-key="data"
-      icon="i-lucide-database"
-      :title="t('AI_AGENT.INTRO.DATA.TITLE')"
-      :body="t('AI_AGENT.INTRO.DATA.BODY')"
-    />
     <header class="flex flex-col gap-3">
       <TabBar
         :tabs="tabs"

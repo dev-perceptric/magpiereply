@@ -44,6 +44,7 @@ This file describes how the AI Agent area should look and feel, so anyone workin
 The AI Agent area should feel like a quiet workspace, close to Notion. Pages are mostly white space and text, with soft gray fills where something needs a container. One green accent marks the thing you can act on. Each menu group has its own color, the way Notion colors database properties, so the icon tile beside a page title tells you which part of the agent you're in.
 
 **Key characteristics:**
+
 - One accent, green (`n-teal-9`), for primary buttons, switches that are on, focus rings and the current page's menu icon.
 - A color per menu group: Train is teal, Test is amber, Deploy is iris and Analyze is violet.
 - Flat surfaces. Use a soft fill (`bg-n-alpha-1`) or a thin divider (`border-n-weak`) before you reach for an outline or a shadow.
@@ -53,14 +54,14 @@ The AI Agent area should feel like a quiet workspace, close to Notion. Pages are
 
 Always use the Tailwind tokens from `tailwind.config.js`. Never add a hex value.
 
-| Role | Token | Use |
-|---|---|---|
-| Accent | `n-teal-9` | Primary buttons (`color="teal"`), switches (`color="teal"`), focus rings |
-| Accent text | `n-teal-11` | Icons on a tint, the Saved check, links that read as actions |
-| Accent tint | `n-teal-3` | Icon tiles for Get started, Agent and Train pages |
-| Draft | `n-amber-9` | Changes that aren't published yet, and channels in draft mode |
-| Trouble | `n-ruby-9` | Failing tests, failed sources, a save that didn't go through |
-| Live | `n-teal-9` | A live channel, a published version |
+| Role        | Token       | Use                                                                      |
+| ----------- | ----------- | ------------------------------------------------------------------------ |
+| Accent      | `n-teal-9`  | Primary buttons (`color="teal"`), switches (`color="teal"`), focus rings |
+| Accent text | `n-teal-11` | Icons on a tint, the Saved check, links that read as actions             |
+| Accent tint | `n-teal-3`  | Icon tiles for Get started, Agent and Train pages                        |
+| Draft       | `n-amber-9` | Changes that aren't published yet, and channels in draft mode            |
+| Trouble     | `n-ruby-9`  | Failing tests, failed sources, a save that didn't go through             |
+| Live        | `n-teal-9`  | A live channel, a published version                                      |
 
 Here's why amber means "not published": green is kept for things that are live, so a team can scan the menu and see what still needs a publish.
 
@@ -68,12 +69,12 @@ Here's why amber means "not published": green is kept for things that are live, 
 
 The dashboard font is Geist. Use the existing type utilities:
 
-| Utility | Use |
-|---|---|
-| `text-heading-1` | The page title, once per page |
-| `text-body-main font-medium` | Section titles inside a page, list item titles |
-| `text-body-main` | Body text, menu links, buttons |
-| `text-label-small` | Breadcrumbs, group names in the menu, status text, counts |
+| Utility                      | Use                                                       |
+| ---------------------------- | --------------------------------------------------------- |
+| `text-heading-1`             | The page title, once per page                             |
+| `text-body-main font-medium` | Section titles inside a page, list item titles            |
+| `text-body-main`             | Body text, menu links, buttons                            |
+| `text-label-small`           | Breadcrumbs, group names in the menu, status text, counts |
 
 It helps to keep headings small and let spacing do the work. A section title at body size with medium weight reads well when there's room around it.
 
@@ -86,11 +87,11 @@ It helps to keep headings small and let spacing do the work. A section title at 
 
 ## Shapes and depth
 
-| Token | Use |
-|---|---|
-| `rounded-md` | Buttons, inputs, menu links |
-| `rounded-lg` | Banners, the publish bar, icon tiles, Back and Next cards |
-| `rounded-full` | Status dots and count badges only |
+| Token          | Use                                                       |
+| -------------- | --------------------------------------------------------- |
+| `rounded-md`   | Buttons, inputs, menu links                               |
+| `rounded-lg`   | Banners, the publish bar, icon tiles, Back and Next cards |
+| `rounded-full` | Status dots and count badges only                         |
 
 Depth comes from fills, not shadows. A row gets `hover:bg-n-alpha-1`, the current menu link gets `bg-n-alpha-2`, and dialogs keep the shadow their shared component already has.
 
@@ -99,6 +100,7 @@ Depth comes from fills, not shadows. A row gets `hover:bg-n-alpha-1`, the curren
 ### Page header (`AgentPageHeader.vue`)
 
 The header has four parts:
+
 - An icon tile in the page's group color. The icon comes from `constants/pageIcons.js`, so it always matches the menu.
 - A breadcrumb with the group name. A subpage, such as one procedure, adds a link back to its list.
 - The title.
@@ -111,9 +113,9 @@ The header has four parts:
 - A folded group still shows an amber dot for unpublished changes or a red count for trouble, so nothing hides behind a fold.
 - The menu order lives in `constants/navigation.js`. Change it there, and the menu, breadcrumbs and Back and Next links all follow.
 
-### Banners (`IntroBanner.vue`, `PublishBar.vue`)
+### Publish bar (`PublishBar.vue`)
 
-Banners use a soft gray fill with no outline. They have a small icon or dot at the start, body-size text, and at most one button. After a publish, the bar turns green for four seconds and says everything is live.
+The publish bar is the only banner in this area. It uses a soft gray fill with no outline, an amber dot at the start, one line of text and one button. After a publish, the bar turns green for four seconds and says everything is live.
 
 ### Lists
 
@@ -129,24 +131,27 @@ Use rows split by thin dividers (`divide-y divide-n-weak`) instead of boxed card
 
 Every action should answer within a moment, so people never wonder whether a click worked.
 
-| Moment | Feedback |
-|---|---|
-| Hover | Fill changes in 150ms |
-| Press | Links and steps shrink a little (`active:scale-[0.98]`) |
-| Page change | The page fades in (`animate-fade-in`) |
-| Saving a Train page | "Saving…" with a spinner beside the title, then a green "Saved", or a red "Not saved" |
-| Publishing | A toast, then the bar turns green with a check that pops in |
-| Opening a menu group | The links fade in |
+| Moment               | Feedback                                                                              |
+| -------------------- | ------------------------------------------------------------------------------------- |
+| Hover                | Fill changes in 150ms                                                                 |
+| Press                | Links and steps shrink a little (`active:scale-[0.98]`)                               |
+| Page change          | The page fades in (`animate-fade-in`)                                                 |
+| Saving a Train page  | "Saving…" with a spinner beside the title, then a green "Saved", or a red "Not saved" |
+| Publishing           | A toast, then the bar turns green with a check that pops in                           |
+| Opening a menu group | The links fade in                                                                     |
 
 ## Do's and don'ts
 
 ### Do
+
 - Use `color="teal"` on Buttons and Switches in this area. Both default to blue.
 - Take page icons from `constants/pageIcons.js` and the menu order from `constants/navigation.js`.
 - Give every icon `aria-hidden="true"` and every status a readable label.
 - Keep motion short (150 to 300ms) and only on things that changed.
 
 ### Don't
+
+- Don't add explainer text. Skip intro banners, paragraphs under page titles and descriptions under section headings. The title, the icon and the empty state already say what a page is for, so extra words only push the work down the page.
 - Don't add outlines around banners, lists or groups. A fill or a divider is usually enough.
 - Don't use green for anything that isn't live or actionable. Draft is amber.
 - Don't add a new hex color or custom CSS. Tailwind tokens cover everything here.

@@ -117,7 +117,6 @@ describe('Guidance page', () => {
   it('shows the five categories in order with their empty states', async () => {
     const wrapper = await mountPage();
     expect(wrapper.findAll('h2').map(h => h.text())).toEqual([
-      'Shape how Magpie talks and answers',
       'Communication style',
       'Context and clarification',
       'Content and sources',
@@ -132,7 +131,7 @@ describe('Guidance page', () => {
 
   it('adds a guideline to its category and saves the whole list', async () => {
     const wrapper = await mountPage();
-    const spamSection = wrapper.findAll('section')[4];
+    const spamSection = wrapper.findAll('section')[3];
     await buttonByText(spamSection, 'New').trigger('click');
     await wrapper.find('input[aria-label="Title"]').setValue('Crypto');
     await wrapper

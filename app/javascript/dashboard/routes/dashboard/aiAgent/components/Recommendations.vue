@@ -27,9 +27,6 @@ const shown = computed(() =>
           t('AI_AGENT.CONTENT.RECOMMENDATIONS.TITLE', { count: gaps.length })
         }}
       </h2>
-      <p class="mb-0 text-body-main text-n-slate-11">
-        {{ t('AI_AGENT.CONTENT.RECOMMENDATIONS.DESCRIPTION') }}
-      </p>
     </header>
     <ul
       class="reset-base list-none m-0 p-0 flex flex-col rounded-xl outline outline-1 outline-n-weak bg-n-solid-1 divide-y divide-n-weak"

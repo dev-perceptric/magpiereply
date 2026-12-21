@@ -70,9 +70,9 @@ describe('Glossary page', () => {
     HTMLDialogElement.prototype.close = vi.fn();
   });
 
-  it('shows the intro and empty state', async () => {
+  it('shows the empty state with no intro', async () => {
     const wrapper = await mountPage();
-    expect(wrapper.text()).toContain('Words your customers use');
+    expect(wrapper.text()).not.toContain('Words your customers use');
     expect(wrapper.text()).toContain('No terms yet');
   });
 

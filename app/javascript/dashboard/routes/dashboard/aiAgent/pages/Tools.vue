@@ -46,9 +46,6 @@ const toggle = (name, on) => {
 <template>
   <div class="flex flex-col gap-6 max-w-3xl">
     <AgentPageHeader :title="t('AI_AGENT.EMPTY.TOOLS.TITLE')" />
-    <p class="mb-0 text-body-main text-n-slate-11">
-      {{ t('AI_AGENT.EMPTY.TOOLS.INTRO') }}
-    </p>
     <ul v-if="tools.draft.value" class="flex flex-col gap-3 p-0 m-0 list-none">
       <li
         v-for="tool in TOOLS"

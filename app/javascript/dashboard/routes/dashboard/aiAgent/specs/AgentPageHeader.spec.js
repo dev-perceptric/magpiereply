@@ -1,7 +1,6 @@
 import { mount } from '@vue/test-utils';
 import { withFullI18n } from 'test-i18n';
 import AgentPageHeader from '../components/AgentPageHeader.vue';
-import IntroBanner from '../components/IntroBanner.vue';
 import { useNavCollapse } from '../composables/useNavCollapse';
 
 withFullI18n();
@@ -43,29 +42,5 @@ describe('AgentPageHeader', () => {
     await menu().trigger('click');
     expect(localStorage.getItem('magpie-nav-collapsed')).toBe('true');
     expect(wrapper.find('button[aria-label="Show menu"]').exists()).toBe(true);
-  });
-});
-
-describe('IntroBanner', () => {
-  beforeEach(() => localStorage.clear());
-
-  const mountBanner = () =>
-    mount(IntroBanner, {
-      props: {
-        storageKey: 'data',
-        title: 'Give Magpie context',
-        body: 'Read at the start of every chat.',
-        icon: 'i-lucide-database',
-      },
-    });
-
-  it('IntroBanner hides after close and stays hidden', async () => {
-    const wrapper = mountBanner();
-    expect(wrapper.text()).toContain('Give Magpie context');
-    expect(wrapper.find('.i-lucide-database').exists()).toBe(true);
-    await wrapper.find('button[aria-label="Close"]').trigger('click');
-    expect(wrapper.text()).not.toContain('Give Magpie context');
-    expect(localStorage.getItem('magpie-intro-data')).toBe('closed');
-    expect(mountBanner().text()).not.toContain('Give Magpie context');
   });
 });
