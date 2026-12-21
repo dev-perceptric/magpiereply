@@ -111,6 +111,12 @@
   - On (`i-lucide-power`).
 - A search box (`i-lucide-search`) above the table filters by label and description. A `MenuSelect` filter (All, On, Off) sits beside it.
 - The heading reads "{count} fields", and "{on} of 30 on" sits next to the limit.
+- The table takes the full page width. The "What Magpie sees" side panel goes away: the preview moves to a third tab, **Tests** (`?tab=tests`), next to Customer data and Data connectors.
+- **Tests tab:** "Test as" a contact (`MenuSelect`), plus a Verified or Not verified switch, so a team can see what a visitor gets. Below that:
+  - a summary line: facts sent, empty, off, and about how many tokens a turn
+  - a "What Magpie reads" table (Field, Value, Status: Sent, Empty, Off or "Ignored, not verified")
+  - a "Connector runs" table (Connector, Result, What Magpie gets, Run), filled in by Part 5
+- The tab bar uses the teal accent for the active tab on AI Agent pages.
 
 - [ ] **Step 1: Write the failing specs.** `shows format and object for each field`, `search filters by label and description`, `the on filter shows only enabled fields`.
 - [ ] **Step 2: Run them.** `pnpm test app/javascript/dashboard/routes/dashboard/aiAgent/specs/Data.spec.js`. Expected: FAIL.
