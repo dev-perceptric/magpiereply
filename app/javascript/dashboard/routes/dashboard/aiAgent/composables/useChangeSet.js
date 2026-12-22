@@ -1,11 +1,12 @@
-import { computed, inject, onBeforeUnmount, ref } from 'vue';
+import { computed, inject, onBeforeUnmount, ref, toValue } from 'vue';
 import { useI18n } from 'vue-i18n';
 import aiAgentAPI from 'dashboard/api/aiAgent';
 
 const HTTP_NOT_FOUND = 404;
 
 // One set of AI drafts: load it, wait while Magpie works on it, then keep or drop each change.
-// A dialog that starts its own set leaves `setId` out and calls `follow` with the set it got back.
+// `setId` is an id or a getter for one. A dialog that starts its own set leaves it out and calls `follow`
+// with the set it got back.
 export function useChangeSet(setId = null) {
   const { t } = useI18n();
   const { trainChanged, reloadNeeds } = inject('aiAgent');
@@ -30,7 +31,7 @@ export function useChangeSet(setId = null) {
     () => set.value?.status === 'failed' || timedOut.value
   );
 
-  const id = () => set.value?.id ?? setId;
+  const id = () => toValue(setId) ?? set.value?.id;
   const reasonFrom = caught =>
     caught?.response?.data?.error || t('AI_AGENT.DRAFTING.ERROR');
 

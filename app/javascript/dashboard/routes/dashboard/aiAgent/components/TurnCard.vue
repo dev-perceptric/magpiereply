@@ -4,6 +4,7 @@ import { useI18n } from 'vue-i18n';
 import Button from 'dashboard/components-next/button/Button.vue';
 import Label from 'dashboard/components-next/label/Label.vue';
 import { OUTCOMES } from '../constants/turns';
+import { safeUrl } from '../helpers/safeUrl';
 import MatchedRules from './MatchedRules.vue';
 
 const props = defineProps({
@@ -11,7 +12,6 @@ const props = defineProps({
 });
 
 const BRAIN_ENGINES = ['magpie', 'parlant'];
-const SAFE_PROTOCOLS = ['http:', 'https:'];
 const LIMIT_OUTCOMES = ['conversation_cap', 'monthly_limit', 'budget_stop'];
 
 const { t, locale } = useI18n();
@@ -50,15 +50,6 @@ const toggleTool = index => {
   if (next.has(index)) next.delete(index);
   else next.add(index);
   openTools.value = next;
-};
-
-// Keeps a link only when it is a web address, so an imported `javascript:` URL renders as plain text.
-const safeUrl = value => {
-  try {
-    return SAFE_PROTOCOLS.includes(new URL(value).protocol) ? value : null;
-  } catch {
-    return null;
-  }
 };
 
 const showsReply = computed(

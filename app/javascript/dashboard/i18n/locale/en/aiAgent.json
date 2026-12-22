@@ -1449,6 +1449,50 @@
     "DRAFTING": {
       "ERROR": "Something went wrong. Try again in a moment.",
       "FAILED": "Magpie couldn't draft that. Try again in a moment."
+    },
+    "REVIEW": {
+      "TITLE": "Review drafts",
+      "ORIGINS": {
+        "BUILD": "Build my agent",
+        "DRAFT": "Draft with AI",
+        "ASK": "Ask AI",
+        "MCP": "Connected AI app"
+      },
+      "MADE": "{origin} · {date}",
+      "WORKING": "Magpie is drafting…",
+      "EMPTY": "Magpie didn't find anything to change.",
+      "KEEP": "Keep",
+      "EDIT": "Edit",
+      "DROP": "Drop",
+      "KEEP_ALL": "Keep all",
+      "DROP_ALL": "Drop all",
+      "PUBLISH": "Publish",
+      "PUBLISH_HINT": "Keep or drop each draft first.",
+      "OPS": {
+        "ADD": "New",
+        "UPDATE": "Change",
+        "REMOVE": "Remove"
+      },
+      "STATUS": {
+        "KEPT": "Kept",
+        "DROPPED": "Dropped"
+      },
+      "CONFLICT": "Check against {title}",
+      "SOURCES": "Where this came from",
+      "BEFORE": "Before",
+      "AFTER": "After",
+      "NOTHING": "Nothing",
+      "ON": "On",
+      "OFF": "Off",
+      "PICKED": "{count} picked | {count} picked",
+      "IF": "If {condition}",
+      "FIELDS": {
+        "CATEGORY": "Category",
+        "GUIDELINE": "Guideline"
+      },
+      "EDIT_TITLE": "Edit draft",
+      "SAVE": "Save and keep",
+      "CANCEL": "Cancel"
     }
   }
 }
