@@ -36,6 +36,8 @@ const app = createHttpApp({
       }
     : undefined,
   apps: { publicUrl: config.PUBLIC_URL, env: process.env, publicAppUrl: config.APP_PUBLIC_URL ?? config.APP_URL },
+  // Keys are made through the internal routes, so without those nobody could sign in.
+  mcp: config.INTERNAL_API_KEY ? { publicAppUrl: config.APP_PUBLIC_URL ?? config.APP_URL } : undefined,
   panel: {
     appClientFor: token => createAppClient(config.APP_URL, token),
     publicAppUrl: config.APP_PUBLIC_URL ?? config.APP_URL,

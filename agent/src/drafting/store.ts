@@ -4,7 +4,7 @@ import type { Db } from '../db.js';
 import { listQuestions, MAX_EXPECTED, MAX_QUESTION } from '../questions.js';
 import { ITEM_SCHEMAS, SCHEMAS } from '../train/schemas.js';
 import { getSection } from '../train/sections.js';
-import type { Procedure, SectionValues, Step } from '../train/types.js';
+import type { Procedure, SectionValues, Step, TrainState } from '../train/types.js';
 import {
   AI_AGENT_FIELDS,
   AI_SECTIONS,
@@ -28,6 +28,7 @@ import {
 
 // Change sets: what AI proposes, stored apart from the Train draft until a person keeps or drops each change.
 
+export const SET_FULL = 'You have too many drafts waiting. Keep or drop some first.';
 export const SAME_NAME = 'Same name as one you have.';
 export const MODEL_CONFLICT = 'Magpie thinks these two may clash.';
 export const CHANGE_SET_KEEP_DAYS = 90;
@@ -95,16 +96,16 @@ function titleOf(section: ItemSection, item: Record<string, unknown>): string {
 // Only these sections match adds by name: policies, observations, procedures and glossary terms.
 const NAMED_SECTIONS: readonly ItemSection[] = ['guidance', 'observations', 'procedures', 'glossary'];
 
-async function readDraft(db: Db, teamId: number): Promise<Draft> {
+async function readTrain(db: Db, teamId: number, state: TrainState = 'draft'): Promise<Draft> {
   const [guidance, observations, savedReplies, glossary, escalation, procedures, basics, agent] = await Promise.all([
-    getSection(db, teamId, 'draft', 'guidance'),
-    getSection(db, teamId, 'draft', 'observations'),
-    getSection(db, teamId, 'draft', 'saved_replies'),
-    getSection(db, teamId, 'draft', 'glossary'),
-    getSection(db, teamId, 'draft', 'escalation'),
-    getSection(db, teamId, 'draft', 'procedures'),
-    getSection(db, teamId, 'draft', 'basics'),
-    getSection(db, teamId, 'draft', 'agent'),
+    getSection(db, teamId, state, 'guidance'),
+    getSection(db, teamId, state, 'observations'),
+    getSection(db, teamId, state, 'saved_replies'),
+    getSection(db, teamId, state, 'glossary'),
+    getSection(db, teamId, state, 'escalation'),
+    getSection(db, teamId, state, 'procedures'),
+    getSection(db, teamId, state, 'basics'),
+    getSection(db, teamId, state, 'agent'),
   ]);
   return {
     values: {
@@ -284,7 +285,7 @@ export async function saveProposals(
   );
   if (!owned.rows[0]) throw new Error(`change set ${setId} is not team ${teamId}'s`);
   const already = owned.rows[0].n;
-  const draft = await readDraft(db, teamId);
+  const draft = await readTrain(db, teamId);
 
   const rows = proposals
     .flatMap(proposal => {
@@ -400,9 +401,10 @@ export async function getSet(db: Db, teamId: number, setId: number): Promise<{ s
   };
 }
 
-// The draft of every AI section, as the brain reads it. The agent gives only persona and summary.
-export async function aiTrainFor(db: Db, teamId: number): Promise<AiTrain> {
-  const [draft, questions] = await Promise.all([readDraft(db, teamId), listQuestions(db, teamId)]);
+// Every AI section, as the brain and the MCP server read it: the draft, unless asked for the live version. The agent
+// gives only persona and summary. Test questions have no draft, so they're the same either way.
+export async function aiTrainFor(db: Db, teamId: number, state: TrainState = 'draft'): Promise<AiTrain> {
+  const [draft, questions] = await Promise.all([readTrain(db, teamId, state), listQuestions(db, teamId)]);
   return {
     basics: draft.basics,
     agent: { persona: draft.agent.persona, company_summary: draft.agent.company_summary },

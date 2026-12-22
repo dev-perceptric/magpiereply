@@ -10,6 +10,7 @@ import { listTools } from './mcp.js';
 import type { TurnJob } from './queue.js';
 import { createPanelRoutes, type PanelDeps } from './panel.js';
 import { createInternalRoutes, type InternalDeps } from './internal.js';
+import { mcpServerRoutes } from './mcp-server.js';
 
 // What the app sends for a new message (only the fields we use).
 interface MessageEvent {
@@ -36,6 +37,8 @@ export interface HttpDeps {
   internal?: Omit<InternalDeps, 'db' | 'encryptionKey'>;
   // Where app sign-ins come back to, and where the admin is sent afterwards.
   apps?: Omit<AppsDeps, 'db' | 'encryptionKey'> & { publicAppUrl: string };
+  // The MCP server a team's own AI apps connect to; publicAppUrl is where its review links point.
+  mcp?: { publicAppUrl: string };
 }
 
 // A new customer message we should answer. Everything else is acknowledged and ignored.
@@ -149,6 +152,10 @@ export function createHttpApp(deps: HttpDeps): Hono {
 
   if (deps.internal) {
     app.route('/internal', createInternalRoutes({ db: deps.db, encryptionKey: deps.encryptionKey, ...deps.internal }));
+  }
+
+  if (deps.mcp) {
+    app.route('/mcp', mcpServerRoutes({ db: deps.db, publicAppUrl: deps.mcp.publicAppUrl }));
   }
 
   if (deps.panel) {
