@@ -92,7 +92,8 @@ async def run_build(
             messages=[{"role": "user", "content": user}],
         )
         picked = next((b.input for b in response.content if b.type == "tool_use" and b.name == TOOL_NAME), None)
-        if picked is None:
+        # A cut-off answer has half its changes or none, so the stage failed.
+        if picked is None or response.stop_reason == "max_tokens":
             return None, response.usage
         changes = [c for c in changes_from(picked, request.train, material, None, sections) if _allowed(c)]
         return changes, response.usage
@@ -114,7 +115,7 @@ async def run_build(
         usage.append(usage_entry(model, stage_usage))
         total += cost_of(model, stage_usage)
         if stage_changes is None:
-            print(f"[brain] build stage {index} failed: no propose_changes call", flush=True)
+            print(f"[brain] build stage {index} failed: no complete propose_changes call", flush=True)
             failed.append(index)
         else:
             changes.extend(stage_changes)

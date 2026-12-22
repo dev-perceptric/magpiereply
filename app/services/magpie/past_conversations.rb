@@ -14,9 +14,10 @@ class Magpie::PastConversations
   end
 
   def recent(limit:)
-    ids = @account.conversations.resolved.where(last_activity_at: WINDOW.ago..).order(last_activity_at: :desc).limit(limit).pluck(:id)
-    rows = newest_messages(ids).group_by(&:first)
-    ids.filter_map { |id| past_conversation(id, rows.fetch(id, [])) }
+    found = @account.conversations.resolved.where(last_activity_at: WINDOW.ago..).order(last_activity_at: :desc).limit(limit)
+                    .pluck(:id, :display_id)
+    rows = newest_messages(found.map(&:first)).group_by(&:first)
+    found.filter_map { |id, display_id| past_conversation(display_id, rows.fetch(id, [])) }
   end
 
   private
@@ -43,11 +44,12 @@ class Magpie::PastConversations
     Message.arel_table
   end
 
-  def past_conversation(id, rows)
+  # A draft links back to the conversation it came from, so each one goes by its display id, the number people see.
+  def past_conversation(display_id, rows)
     spoken = rows.reject { |_, _, content| content.blank? }
     return unless spoken.any? { |_, type, _| type == 'outgoing' }
 
-    { id: id, messages: spoken.map { |_, type, content| { role: type == 'incoming' ? 'customer' : 'agent', content: cut(content) } } }
+    { id: display_id, messages: spoken.map { |_, type, content| { role: type == 'incoming' ? 'customer' : 'agent', content: cut(content) } } }
   end
 
   # Cuts to the agent's limit without leaving half an emoji at the end.

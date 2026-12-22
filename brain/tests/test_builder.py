@@ -33,8 +33,9 @@ def usage(**kw):
 class StageClaude:
     """Answers by the stage named in the user message. A stage's answer is a list of changes, None for text only, or an exception."""
 
-    def __init__(self, answers, usages=None):
+    def __init__(self, answers, usages=None, cut_off=()):
         self.answers = answers
+        self.cut_off = cut_off
         self.usages = usages or {}
         self.calls = []
         self.messages = self
@@ -48,7 +49,8 @@ class StageClaude:
         if isinstance(answer, Exception):
             raise answer
         content = [block("text", text="no tool")] if answer is None else [block("tool_use", id="x", name="propose_changes", input={"changes": answer})]
-        return SimpleNamespace(content=content, usage=self.usages.get(index, usage()))
+        stop = "max_tokens" if index in self.cut_off else "tool_use"
+        return SimpleNamespace(content=content, usage=self.usages.get(index, usage()), stop_reason=stop)
 
 
 def request(conversations=()):
@@ -125,7 +127,7 @@ async def test_failed_stages_are_logged_with_their_number(capsys):
     await run_build(request(), FakeKnowledge([ARTICLE]), claude, MODEL, None)
     out = capsys.readouterr().out
     assert "build stage 2 failed: RuntimeError" in out
-    assert "build stage 4 failed: no propose_changes call" in out
+    assert "build stage 4 failed: no complete propose_changes call" in out
     assert "build stage 1" not in out and "build stage 3" not in out
 
 
@@ -189,3 +191,11 @@ def test_build_route(brain_env, monkeypatch):
 
     monkeypatch.setattr(main, "run_build", empty)
     assert client.post("/magpie/build", json=body, headers=headers).status_code == 422
+
+
+async def test_a_stage_that_runs_out_of_room_counts_as_failed():
+    claude = StageClaude({0: [GLOSS], 1: [], 2: [REPLY], 3: [PROC]}, cut_off=(1,))
+    out = await run_build(request([CONVERSATION]), FakeKnowledge([ARTICLE]), claude, MODEL, None)
+    assert out["failed_stages"] == [2]
+    assert len(out["changes"]) == 3
+    assert len(out["usage"]) == 4  # the cut-off call still cost money

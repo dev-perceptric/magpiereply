@@ -1496,6 +1496,8 @@
       "ON": "On",
       "OFF": "Off",
       "PICKED": "{count} picked | {count} picked",
+      "LINK": "{kind}: {policy}",
+      "GONE": "Something deleted since",
       "IF": "If {condition}",
       "FIELDS": {
         "CATEGORY": "Category",

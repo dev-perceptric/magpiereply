@@ -7,6 +7,9 @@ import { change, policy, source } from './changes';
 
 withFullI18n();
 
+vi.mock('dashboard/composables/store', () => ({
+  useMapGetter: () => ({ value: [{ id: 4, name: 'Website chat' }] }),
+}));
 vi.mock('dashboard/api/aiAgent', () => ({
   default: { trainSection: vi.fn() },
 }));
@@ -134,6 +137,97 @@ describe('ChangeReview', () => {
     expect(field('labels')).toContain('BeforeNothingAftervip, money');
     expect(wrapper.find('[data-field="when"]').exists()).toBe(false);
     expect(wrapper.findAll('[data-field]')).toHaveLength(3);
+  });
+
+  const textOf = (wrapper, field) =>
+    wrapper.find(`[data-field="${field}"] dd`).text();
+
+  it('shows every setting a new policy changes from the usual', async () => {
+    const wrapper = await mountReview([
+      change({
+        value: policy({
+          weight: 'high',
+          priority: 40,
+          raise_effort: true,
+          labels: ['billing', 'vip'],
+          links: [
+            { kind: 'overrides', target: 'p2' },
+            { kind: 'never_with', target: 'p3' },
+          ],
+          observation_ids: ['o1'],
+          saved_reply_ids: ['r1'],
+          enabled: false,
+        }),
+      }),
+    ]);
+    await flushPromises();
+    expect(textOf(wrapper, 'weight')).toBe('High');
+    expect(textOf(wrapper, 'priority')).toBe('40');
+    expect(textOf(wrapper, 'raise_effort')).toBe('On');
+    expect(textOf(wrapper, 'labels')).toBe('billing, vip');
+    expect(textOf(wrapper, 'links')).toBe(
+      'Takes priority over: Shipping\nNever together with: Refunds'
+    );
+    expect(textOf(wrapper, 'observation_ids')).toBe('Angry');
+    expect(textOf(wrapper, 'saved_reply_ids')).toBe('Hi');
+    expect(textOf(wrapper, 'enabled')).toBe('Off');
+    expect(wrapper.find('[data-field="review_tools"]').exists()).toBe(false);
+  });
+
+  it('leaves the usual settings out and loads no lists for them', async () => {
+    const wrapper = await mountReview([change()]);
+    await flushPromises();
+    expect(
+      wrapper.findAll('[data-field]').map(field => field.attributes())
+    ).toMatchObject([{ 'data-field': 'when' }, { 'data-field': 'text' }]);
+    expect(aiAgentAPI.trainSection).not.toHaveBeenCalled();
+  });
+
+  it('names the policies an update links to, even one on this review', async () => {
+    const before = policy({ links: [{ kind: 'needs', target: 'gone' }] });
+    const wrapper = await mountReview([
+      change({
+        op: 'update',
+        before,
+        value: { ...before, links: [{ kind: 'also_apply', target: 'p9' }] },
+      }),
+      change({ id: 2, value: policy({ id: 'p9', title: 'Late orders' }) }),
+    ]);
+    await flushPromises();
+    const sides = wrapper.findAll('[data-field="links"] dd p');
+    expect(sides.map(side => side.text())).toEqual([
+      'Only when: Something deleted since',
+      'Also apply: Late orders',
+    ]);
+  });
+
+  it('names the channels a procedure runs in', async () => {
+    const wrapper = await mountReview([
+      change({
+        section: 'procedures',
+        value: {
+          id: 'x1',
+          title: 'Refund',
+          when: 'Asked',
+          steps: [],
+          inbox_ids: [4],
+          enabled: true,
+        },
+      }),
+    ]);
+    await flushPromises();
+    expect(textOf(wrapper, 'inbox_ids')).toBe('Website chat');
+  });
+
+  it('counts what is picked when the names cannot load', async () => {
+    aiAgentAPI.trainSection.mockRejectedValue(new Error('down'));
+    const wrapper = await mountReview([
+      change({
+        value: policy({ links: [{ kind: 'needs', target: 'p2' }] }),
+      }),
+    ]);
+    await flushPromises();
+    expect(textOf(wrapper, 'links')).toBe('1 picked');
   });
 
   it('shows the steps of a procedure, branches included', async () => {

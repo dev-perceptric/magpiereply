@@ -1,5 +1,5 @@
 <script setup>
-import { computed, ref, onMounted, onBeforeUnmount } from 'vue';
+import { computed, inject, ref, onMounted, onBeforeUnmount, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useAlert } from 'dashboard/composables';
 import aiAgentAPI from 'dashboard/api/aiAgent';
@@ -12,6 +12,7 @@ import { MAX_QUESTION, MAX_EXPECTED } from '../constants/limits';
 import SectionTitle from './SectionTitle.vue';
 
 const emit = defineEmits(['finished']);
+const { trainChanged } = inject('aiAgent', {});
 
 const POLL_MS = 5000;
 const VERDICT_COLORS = { same: 'teal', fine: 'blue', wrong: 'ruby' };
@@ -130,6 +131,8 @@ onMounted(() => {
   loadQuestions();
   loadRuns();
 });
+// Keeping an AI draft can add a question while this page is open.
+watch(() => trainChanged?.value, loadQuestions);
 onBeforeUnmount(stopPolling);
 </script>
 

@@ -3,6 +3,7 @@ import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import Button from 'dashboard/components-next/button/Button.vue';
 import { AI_SECTIONS, SECTION_ROUTES } from '../constants/drafting';
+import { useItemNames } from '../composables/useItemNames';
 import { navEntryFor } from '../constants/navigation';
 import ChangeRow from './ChangeRow.vue';
 import SectionBranch from './SectionBranch.vue';
@@ -20,6 +21,7 @@ const props = defineProps({
 });
 const emit = defineEmits(['keep', 'drop', 'keepAll', 'dropAll']);
 const { t } = useI18n();
+const names = useItemNames(() => props.changes);
 
 const hasPending = computed(() =>
   props.changes.some(change => change.status === 'pending')
@@ -58,6 +60,7 @@ const groups = computed(() => {
             v-for="change in group.changes"
             :key="change.id"
             :change="change"
+            :names="names"
             :error="changeErrors[change.id]"
             :saving="saving"
             @keep="(...kept) => emit('keep', ...kept)"

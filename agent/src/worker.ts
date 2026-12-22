@@ -8,6 +8,7 @@ import { runBuild } from './jobs/build.js';
 import { runDraft } from './jobs/draft.js';
 import { runQuestions } from './jobs/questions.js';
 import { runReplay } from './jobs/replay.js';
+import { failStuckSets } from './jobs/stuck-sets.js';
 import { syncKnowledge } from './jobs/sync-knowledge.js';
 import { handleTurn } from './jobs/turn.js';
 import { sourcesDueForRead } from './sources.js';
@@ -21,6 +22,8 @@ import {
   IMPORT_READ_QUEUE,
   PURGE_TURNS_QUEUE,
   PURGE_TURNS_SCHEDULE,
+  STUCK_SETS_QUEUE,
+  STUCK_SETS_SCHEDULE,
   READ_QUEUE,
   READ_RETRY_LIMIT,
   REFRESH_QUEUE,
@@ -129,6 +132,12 @@ await boss.work(PURGE_TURNS_QUEUE, async () => {
   if (sets > 0) console.log(`[worker] purged ${sets} old AI change sets`);
 });
 await boss.schedule(PURGE_TURNS_QUEUE, PURGE_TURNS_SCHEDULE);
+await boss.work(STUCK_SETS_QUEUE, async () => {
+  const stuck = await failStuckSets(db);
+  if (stuck > 0) console.log(`[worker] ended ${stuck} AI change sets whose job never came back`);
+});
+await boss.schedule(STUCK_SETS_QUEUE, STUCK_SETS_SCHEDULE);
+await boss.send(STUCK_SETS_QUEUE, {}); // once now, since a restart is what leaves them behind
 
 console.log(
   `[worker] waiting for turns${brain ? ', drafting with the brain, syncing help centers' : ''}${config.READER_URL ? ', reading websites, files and imports' : ''}`,

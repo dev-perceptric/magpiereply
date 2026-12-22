@@ -6,6 +6,7 @@ import { STALE_MESSAGE } from '../train/routes.js';
 import { ITEM_SCHEMAS, parseSection, SCHEMAS } from '../train/schemas.js';
 import { getSection, saveSection } from '../train/sections.js';
 import type { Procedure, SectionName } from '../train/types.js';
+import { type LinkedItem, settleItem, settleLinks } from './links.js';
 import { hasToolStep, testSchema } from './store.js';
 import { AI_AGENT_FIELDS, type AiSection, type ChangeOp, type ItemSection } from './types.js';
 
@@ -30,7 +31,7 @@ const stale: KeepFailure = { status: CONFLICT_STATUS, error: STALE_MESSAGE };
 const questionsFull: KeepFailure = { status: CONFLICT_STATUS, error: QUESTIONS_FULL };
 const invalid = (issues: { message: string }[]): KeepFailure => ({ status: INVALID_STATUS, error: issues[0]?.message ?? EDIT_MISMATCH });
 
-type Item = { id: string } & Record<string, unknown>;
+type Item = LinkedItem;
 type SectionValue = Record<string, unknown>;
 type DraftSection = Exclude<AiSection, 'tests'>;
 
@@ -120,6 +121,22 @@ function editedValue(change: Pending, edit: unknown): unknown {
   return parsed.data;
 }
 
+// Whether an item is still as the draft found it. Links that went when another policy was removed don't count, and
+// neither does being turned off because of that.
+function isUnmoved(section: ItemSection, items: Item[], now: Item, before: unknown): boolean {
+  if (sameValue(now, before)) return true;
+  if (section !== 'guidance' || !isObject(before)) return false;
+  const ids = new Set(items.map(item => item.id));
+  const settle = (item: Item) => settleItem(item, id => !ids.has(id));
+  const expected = settle(before as Item);
+  return sameValue(settle(now), expected) || sameValue(settle(now), { ...expected, enabled: before.enabled });
+}
+
+// Removing a policy leaves links pointing at nothing, which the section check refuses.
+function settled(section: DraftSection, value: SectionValue): SectionValue {
+  return section === 'guidance' ? { ...value, items: settleLinks(value.items as Item[]) } : value;
+}
+
 // Applies one change to a section's value in memory. Fails with CHANGED_SINCE when its item moved on.
 function applyOne(section: DraftSection, current: SectionValue, change: Pending): SectionValue | KeepFailure {
   if (section === 'basics' || section === 'agent') {
@@ -132,7 +149,7 @@ function applyOne(section: DraftSection, current: SectionValue, change: Pending)
   const items = (current[key] ?? []) as Item[];
   if (change.op === 'add') return { ...current, [key]: [...items, change.value] };
   const index = items.findIndex(item => item.id === change.item_id);
-  if (index < 0 || !sameValue(items[index], change.before)) return changedSince;
+  if (index < 0 || !isUnmoved(section, items, items[index]!, change.before)) return changedSince;
   const next = change.op === 'remove' ? items.filter((_, at) => at !== index) : items.map((item, at) => (at === index ? change.value : item));
   return { ...current, [key]: next };
 }
@@ -141,6 +158,8 @@ type SectionOutcome = { kept: number[]; failed: { id: number; failure: KeepFailu
 
 // Applies changes to one section one at a time, checking the whole section after each, and saves once.
 // A change that fails is skipped and reported; the rest still go in. On 'stale' it reads the draft again, once.
+// Removals go first, so they make room for what the set adds. Until the end `current` keeps the links they leave
+// behind, so a later change still finds its item as the draft did. `valid` is what gets saved.
 async function applyToSection(
   client: PoolClient,
   teamId: number,
@@ -149,16 +168,18 @@ async function applyToSection(
   retried = false,
 ): Promise<SectionOutcome> {
   const draft = await getSection(client, teamId, 'draft', section as SectionName);
-  const start = { current: draft.value as unknown as SectionValue, kept: [] as number[], failed: [] as SectionOutcome['failed'] };
-  const { current, kept, failed } = changes.reduce((state, change) => {
+  const value = draft.value as unknown as SectionValue;
+  const start = { current: value, valid: value, kept: [] as number[], failed: [] as SectionOutcome['failed'] };
+  const ordered = [...changes.filter(change => change.op === 'remove'), ...changes.filter(change => change.op !== 'remove')];
+  const { valid, kept, failed } = ordered.reduce((state, change) => {
     const next = applyOne(section, state.current, change);
     if (isFailure(next)) return { ...state, failed: [...state.failed, { id: change.id, failure: next }] };
-    const parsed = parseSection(section, next);
+    const parsed = parseSection(section, settled(section, next));
     if (!parsed.ok) return { ...state, failed: [...state.failed, { id: change.id, failure: invalid([{ message: parsed.error }]) }] };
-    return { ...state, current: parsed.value as unknown as SectionValue, kept: [...state.kept, change.id] };
+    return { ...state, current: next, valid: parsed.value as unknown as SectionValue, kept: [...state.kept, change.id] };
   }, start);
   if (kept.length === 0) return { kept, failed };
-  const saved = await saveSection(client, teamId, section, current as never, draft.updatedAt);
+  const saved = await saveSection(client, teamId, section, valid as never, draft.updatedAt);
   if (saved !== 'stale') return { kept, failed };
   if (retried) return { kept: [], failed: changes.map(change => ({ id: change.id, failure: stale })) };
   return applyToSection(client, teamId, section, changes, true);

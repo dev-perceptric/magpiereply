@@ -4,6 +4,7 @@ import type { Db } from '../db.js';
 import { listQuestions, MAX_EXPECTED, MAX_QUESTION } from '../questions.js';
 import { ITEM_SCHEMAS, SCHEMAS } from '../train/schemas.js';
 import { getSection } from '../train/sections.js';
+import { appliesOnlyWith } from './links.js';
 import type { Procedure, SectionValues, Step, TrainState } from '../train/types.js';
 import {
   AI_AGENT_FIELDS,
@@ -31,6 +32,7 @@ import {
 export const SET_FULL = 'You have too many drafts waiting. Keep or drop some first.';
 export const SAME_NAME = 'Same name as one you have.';
 export const MODEL_CONFLICT = 'Magpie thinks these two may clash.';
+export const GOES_OFF = 'It only applies together with this policy, so it turns off when this one goes.';
 export const CHANGE_SET_KEEP_DAYS = 90;
 const LIST_LIMIT = 20;
 const PURGE_BATCH = 1000;
@@ -163,6 +165,22 @@ function conflictsFor(section: ItemSection, item: Item, op: 'add' | 'update', na
   return [...fromModel, ...byName];
 }
 
+// The policies that turn off when this one is removed. Ones the same set removes don't need a mention.
+function turnedOffBy(id: string, removed: Set<string>, draft: Draft): ChangeConflict[] {
+  return draft.values.guidance
+    .filter(item => !removed.has(item.id) && appliesOnlyWith(item, target => removed.has(target)))
+    .filter(item => (item.links as { kind: string; target: string }[]).some(link => link.kind === 'needs' && link.target === id))
+    .map(item => ({ item_id: item.id, title: titleOf('guidance', item), reason: GOES_OFF }));
+}
+
+// The builder and Draft with AI read untrusted text, so they must say where every change came from.
+const NEEDS_SOURCE: readonly Origin[] = ['build', 'draft'];
+
+// They also can't set how a policy acts on others or what each reply costs. A person sets those.
+const REACH_FIELDS: readonly string[] = ['links', 'priority', 'raise_effort', 'review_tools'];
+const withoutReach = (value: Record<string, unknown>) =>
+  Object.fromEntries(Object.entries(value).filter(([field]) => !REACH_FIELDS.includes(field)));
+
 type Checked = { item_id: string | null; value: unknown; before: unknown; conflicts: ChangeConflict[] };
 
 // Parses the fields a single-value section may take. Null when none is left or one fails.
@@ -178,7 +196,7 @@ function partialValue(section: 'basics' | 'agent', value: unknown): Record<strin
 }
 
 // Checks one proposal against the rules for its origin and section. Null means drop it.
-function checkProposal(origin: Origin, proposal: ProposedChange, draft: Draft): Checked | null {
+function checkProposal(origin: Origin, proposal: ProposedChange, draft: Draft, removed: Set<string>): Checked | null {
   const { section, op } = proposal;
   if (!(AI_SECTIONS as readonly string[]).includes(section)) return null;
   if (!ORIGIN_OPS[origin][op]?.includes(section)) return null;
@@ -202,7 +220,7 @@ function checkProposal(origin: Origin, proposal: ProposedChange, draft: Draft): 
   if (op === 'remove') {
     const existing = items.find(item => item.id === proposal.item_id);
     if (!existing) return null;
-    return { item_id: existing.id, value: null, before: existing, conflicts: [] };
+    return { item_id: existing.id, value: null, before: existing, conflicts: section === 'guidance' ? turnedOffBy(existing.id, removed, draft) : [] };
   }
 
   let candidate: unknown;
@@ -213,7 +231,8 @@ function checkProposal(origin: Origin, proposal: ProposedChange, draft: Draft): 
     candidate = { ...before, ...proposal.value, id: before.id };
   } else {
     if (!isObject(proposal.value)) return null;
-    candidate = { ...ADD_DEFAULTS[section], ...proposal.value, id: newItemId() };
+    const value = section === 'guidance' && NEEDS_SOURCE.includes(origin) ? withoutReach(proposal.value) : proposal.value;
+    candidate = { ...ADD_DEFAULTS[section], ...value, id: newItemId() };
   }
   const parsed = ITEM_SCHEMAS[section].safeParse(candidate);
   if (!parsed.success) return null;
@@ -231,9 +250,6 @@ function cleanSources(sources: unknown): ChangeSource[] {
     .map(result => result.data as ChangeSource)
     .slice(0, MAX_SOURCES);
 }
-
-// The builder and Draft with AI must say where every change came from.
-const NEEDS_SOURCE: readonly Origin[] = ['build', 'draft'];
 
 // Answers 'full' when the team already has PENDING_LIMIT changes waiting. New sets start working.
 export async function createSet(
@@ -286,13 +302,18 @@ export async function saveProposals(
   if (!owned.rows[0]) throw new Error(`change set ${setId} is not team ${teamId}'s`);
   const already = owned.rows[0].n;
   const draft = await readTrain(db, teamId);
+  const removed = new Set(
+    proposals.flatMap(proposal =>
+      isObject(proposal) && proposal.section === 'guidance' && proposal.op === 'remove' && typeof proposal.item_id === 'string' ? [proposal.item_id] : [],
+    ),
+  );
 
   const rows = proposals
     .flatMap(proposal => {
       if (!isObject(proposal)) return [];
       const sources = cleanSources(proposal.sources);
       if (NEEDS_SOURCE.includes(origin) && sources.length === 0) return [];
-      const checked = checkProposal(origin, proposal, draft);
+      const checked = checkProposal(origin, proposal, draft, removed);
       if (!checked) return [];
       const reason = typeof proposal.reason === 'string' ? proposal.reason.slice(0, MAX_REASON) : '';
       return [{ ...checked, section: proposal.section, op: proposal.op, reason, sources }];
@@ -371,8 +392,16 @@ const toSummary = (row: SetRow): ChangeSetSummary => ({
   counts: { pending: row.pending, kept: row.kept, dropped: row.dropped_changes },
 });
 
+// The newest sets, plus every older one still working or waiting on a person.
 export async function listSets(db: Db, teamId: number): Promise<ChangeSetSummary[]> {
-  const result = await db.query<SetRow>(`select ${SET_COLUMNS} where s.team_id = $1 order by s.id desc limit $2`, [teamId, LIST_LIMIT]);
+  const result = await db.query<SetRow>(
+    `select ${SET_COLUMNS} where s.team_id = $1 and (
+       s.id in (select id from agent.change_sets where team_id = $1 order by id desc limit $2)
+       or s.status = 'working'
+       or s.id in (select set_id from agent.changes where team_id = $1 and status = 'pending')
+     ) order by s.id desc`,
+    [teamId, LIST_LIMIT],
+  );
   return result.rows.map(toSummary);
 }
 

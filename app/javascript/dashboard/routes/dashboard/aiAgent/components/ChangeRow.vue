@@ -11,6 +11,7 @@ import ChangeSources from './ChangeSources.vue';
 
 const props = defineProps({
   change: { type: Object, required: true },
+  names: { type: Object, default: () => ({}) },
   error: { type: String, default: '' },
   // The id of the draft being kept or dropped, or 'all'.
   saving: { type: [Number, String], default: null },
@@ -68,7 +69,7 @@ const labelFor = action =>
         </span>
       </template>
     </div>
-    <ChangeDiff :change="change" />
+    <ChangeDiff :change="change" :names="names" />
     <p
       v-if="change.reason"
       class="m-0 text-body-main text-n-slate-11 text-pretty"

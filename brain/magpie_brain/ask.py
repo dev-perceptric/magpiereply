@@ -12,6 +12,7 @@ import json
 from typing import Any, Literal
 
 import anthropic
+from fastapi import HTTPException
 from pydantic import BaseModel, Field
 
 from .drafting import (
@@ -103,6 +104,10 @@ async def _call(client: anthropic.AsyncAnthropic, model: str, system: str, user:
         tool_choice={"type": "tool", "name": TOOL_NAME},
         messages=[{"role": "user", "content": user}],
     )
+    # A cut-off answer has half its changes or none, which would read as "nothing to change".
+    if response.stop_reason == "max_tokens":
+        print(f"[brain] drafting ran out of output tokens (cost {cost_text(model, response.usage)})", flush=True)
+        raise HTTPException(status_code=502, detail="the answer was cut off")
     picked = next((block.input for block in response.content if block.type == "tool_use"), {})
     return picked, response.usage
 

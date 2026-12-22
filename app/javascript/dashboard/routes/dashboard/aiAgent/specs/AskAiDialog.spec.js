@@ -8,6 +8,9 @@ import { change, changeSet, policy } from './changes';
 
 withFullI18n();
 
+vi.mock('dashboard/composables/store', () => ({
+  useMapGetter: () => ({ value: [{ id: 4, name: 'Website chat' }] }),
+}));
 vi.mock('dashboard/api/aiAgent', () => ({
   default: {
     aiUsage: vi.fn(),

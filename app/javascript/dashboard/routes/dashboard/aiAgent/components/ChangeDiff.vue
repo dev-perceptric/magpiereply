@@ -14,6 +14,8 @@ import {
 // that changes, before and after.
 const props = defineProps({
   change: { type: Object, required: true },
+  // The names of items a draft points to, by list and then id.
+  names: { type: Object, default: () => ({}) },
 });
 const { t } = useI18n();
 
@@ -23,7 +25,7 @@ const name = computed(() => itemName(props.change));
 
 const sideOf = (label, field, value) => ({
   label,
-  text: valueText(t, field, value),
+  text: valueText(t, field, value, props.names),
   steps: field === 'steps' ? stepLines(t, value) : [],
 });
 

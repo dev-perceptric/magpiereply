@@ -33,7 +33,8 @@ class ScriptedClaude:
     async def create(self, **kwargs):
         self.calls.append(kwargs)
         content = self.answers.pop(0)
-        return SimpleNamespace(content=content, usage=SimpleNamespace(input_tokens=1000, output_tokens=100, cache_read_input_tokens=0, cache_creation_input_tokens=0))
+        return SimpleNamespace(content=content, usage=SimpleNamespace(input_tokens=1000, output_tokens=100, cache_read_input_tokens=0, cache_creation_input_tokens=0),
+                               stop_reason="tool_use")
 
 
 def request(email="maya.chen@example.com", verified=True, text="I was charged twice"):

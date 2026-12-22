@@ -1,4 +1,6 @@
 // The client for the brain (brain/ in this repo): one reply from the Magpie engine.
+import { request as httpRequest } from 'node:http';
+import { request as httpsRequest } from 'node:https';
 import type { BrainTrain } from './train/for-brain.js';
 import type { Matched, ModelUsage, ToolResult } from './turns.js';
 import type { AiSection, AiTrain, PastConversation, ProposedChange } from './drafting/types.js';
@@ -194,25 +196,44 @@ export const ASK_TIMEOUT_MS = 50_000;
 export const DRAFT_TIMEOUT_MS = 75_000;
 export const BUILD_TIMEOUT_MS = 900_000;
 
-export function createBrainClient(baseUrl: string, apiKey: string): BrainClient {
-  async function drafting(path: string, request: unknown, timeoutMs: number): Promise<BrainDraftResult> {
-    const response = await fetch(new URL(path, baseUrl), {
-      method: 'POST',
-      headers: { authorization: `Bearer ${apiKey}`, 'content-type': 'application/json' },
-      body: JSON.stringify(request),
-      signal: AbortSignal.timeout(timeoutMs),
+type Posted = { status: number; body: string };
+
+// fetch gives up when the first byte takes 5 minutes, whatever its signal says, and a build can take 15. Node's own
+// request has no such limit.
+function postSlowly(url: URL, headers: Record<string, string>, body: string, timeoutMs: number): Promise<Posted> {
+  const send = url.protocol === 'https:' ? httpsRequest : httpRequest;
+  return new Promise((resolve, reject) => {
+    const call = send(url, { method: 'POST', headers, signal: AbortSignal.timeout(timeoutMs) }, response => {
+      const chunks: Buffer[] = [];
+      response.on('data', (chunk: Buffer) => chunks.push(chunk));
+      response.on('end', () => resolve({ status: response.statusCode ?? 0, body: Buffer.concat(chunks).toString('utf8') }));
+      response.on('error', reject);
     });
-    if (!response.ok) {
-      throw new BrainError(`brain ${path} failed with ${response.status}`, response.status);
+    call.on('error', reject);
+    call.end(body);
+  });
+}
+
+async function postWithFetch(url: URL, headers: Record<string, string>, body: string, timeoutMs: number): Promise<Posted> {
+  const response = await fetch(url, { method: 'POST', headers, body, signal: AbortSignal.timeout(timeoutMs) });
+  return { status: response.status, body: await response.text() };
+}
+
+export function createBrainClient(baseUrl: string, apiKey: string): BrainClient {
+  async function drafting(path: string, request: unknown, timeoutMs: number, post = postWithFetch): Promise<BrainDraftResult> {
+    const headers = { authorization: `Bearer ${apiKey}`, 'content-type': 'application/json' };
+    const answer = await post(new URL(path, baseUrl), headers, JSON.stringify(request), timeoutMs);
+    if (answer.status < 200 || answer.status > 299) {
+      throw new BrainError(`brain ${path} failed with ${answer.status}`, answer.status);
     }
-    const body = (await response.json()) as Partial<BrainDraftResult>;
+    const body = JSON.parse(answer.body) as Partial<BrainDraftResult>;
     return { ...body, changes: body.changes ?? [], usage: body.usage ?? [], cost_usd: body.cost_usd ?? '0', failed_stages: body.failed_stages ?? [] };
   }
 
   return {
     ask: request => drafting('/magpie/ask', request, ASK_TIMEOUT_MS),
     draft: request => drafting('/magpie/draft', request, DRAFT_TIMEOUT_MS),
-    build: request => drafting('/magpie/build', request, BUILD_TIMEOUT_MS),
+    build: request => drafting('/magpie/build', request, BUILD_TIMEOUT_MS, postSlowly),
     async runTurn(request) {
       const response = await fetch(new URL('/magpie/reply', baseUrl), {
         method: 'POST',

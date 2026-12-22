@@ -1,4 +1,5 @@
 import pytest
+from fastapi import HTTPException
 from fastapi.testclient import TestClient
 
 from magpie_brain import main
@@ -158,3 +159,22 @@ def test_routes_use_the_ask_model(app_client, monkeypatch):
     app_client.post("/magpie/ask", json={"team_id": "t", "request": "hi", "train": {}}, headers=headers)
     app_client.post("/magpie/draft", json={"team_id": "t", "section": "guidance", "train": {}}, headers=headers)
     assert seen == ["claude-sonnet-5-5", "claude-sonnet-5-5"]  # ASK_MODEL, not the default or the review model
+
+
+class CutOffClaude(ScriptedClaude):
+    """Runs out of output tokens: the call comes back with whatever was written so far."""
+
+    async def create(self, **kwargs):
+        response = await super().create(**kwargs)
+        response.stop_reason = "max_tokens"
+        return response
+
+
+async def test_a_cut_off_answer_is_a_failure():
+    content = [[block("tool_use", id="x", name="propose_changes", input={})]]
+    with pytest.raises(HTTPException) as asked:
+        await run_ask(ask_request(), FakeKnowledge(), CutOffClaude(content), ASK_MODEL, None)
+    assert asked.value.status_code == 502
+    with pytest.raises(HTTPException) as drafted:
+        await run_draft(draft_request("guidance"), FakeKnowledge([ARTICLE]), CutOffClaude(content), ASK_MODEL, None)
+    assert drafted.value.status_code == 502

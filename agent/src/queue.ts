@@ -18,6 +18,13 @@ export const TURN_RETRY_LIMIT = 3;
 export const REFRESH_SCHEDULE = '17 3 * * *';
 
 // Turn records older than 180 days are deleted once a day, at a different minute from the website refresh.
+// Ends AI change sets whose job never came back.
+export const STUCK_SETS_QUEUE = 'stuck-sets';
+export const STUCK_SETS_SCHEDULE = '*/5 * * * *';
+// How long an Ask AI, Draft with AI or build job may run.
+export const DRAFT_EXPIRE_SECONDS = 300;
+export const BUILD_EXPIRE_SECONDS = 1800;
+
 export const PURGE_TURNS_QUEUE = 'purge-turns';
 export const PURGE_TURNS_SCHEDULE = '47 3 * * *';
 
@@ -88,8 +95,9 @@ export async function startQueue(databaseUrl: string): Promise<PgBoss> {
   // A replay test reads up to 30 past replies again; no retry, a failed run just shows as failed.
   await boss.createQueue(REPLAY_QUEUE, { policy: 'standard', retryLimit: 0, expireInSeconds: 1800 });
   await boss.createQueue(QUESTIONS_QUEUE, { policy: 'standard', retryLimit: 0, expireInSeconds: 1800 });
-  await boss.createQueue(DRAFT_QUEUE, { policy: 'standard', retryLimit: 0, expireInSeconds: 300 });
-  await boss.createQueue(BUILD_QUEUE, { policy: 'standard', retryLimit: 0, expireInSeconds: 1800 });
+  await boss.createQueue(DRAFT_QUEUE, { policy: 'standard', retryLimit: 0, expireInSeconds: DRAFT_EXPIRE_SECONDS });
+  await boss.createQueue(BUILD_QUEUE, { policy: 'standard', retryLimit: 0, expireInSeconds: BUILD_EXPIRE_SECONDS });
+  await boss.createQueue(STUCK_SETS_QUEUE, { policy: 'singleton', retryLimit: 1, expireInSeconds: 60 });
   return boss;
 }
 

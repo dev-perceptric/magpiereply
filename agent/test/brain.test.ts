@@ -1,5 +1,8 @@
+import { createServer } from 'node:http';
+import type { AddressInfo } from 'node:net';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ASK_TIMEOUT_MS, BUILD_TIMEOUT_MS, createBrainClient, DETECT_TIMEOUT_MS, DRAFT_TIMEOUT_MS } from '../src/brain.js';
+import { startStubBrain } from './helpers.js';
 
 afterEach(() => vi.restoreAllMocks());
 
@@ -81,19 +84,15 @@ describe('drafting calls', () => {
 
   it('sends ask, draft and build with their timeouts', async () => {
     const timeout = vi.spyOn(AbortSignal, 'timeout');
-    const seen: Array<{ url: string; body: unknown }> = [];
-    vi.stubGlobal('fetch', async (url: URL, init: RequestInit) => {
-      seen.push({ url: url.pathname, body: JSON.parse(String(init.body)) });
-      return new Response(JSON.stringify(result));
-    });
-    const brain = createBrainClient('http://brain', 'key');
+    const stub = await startStubBrain({ '/magpie/ask': result, '/magpie/draft': result, '/magpie/build': result });
+    const brain = createBrainClient(stub.url, 'key');
     await brain.ask({ team_id: '1', request: 'Hi', page: null, train, turn: null });
     await brain.draft({ team_id: '1', section: 'guidance', instructions: '', train, conversations: [] });
     await brain.build({ team_id: '1', train, conversations: [] });
-    expect(seen.map(call => call.url)).toEqual(['/magpie/ask', '/magpie/draft', '/magpie/build']);
+    await stub.stop();
+    expect(stub.requests.map(call => call.path)).toEqual(['/magpie/ask', '/magpie/draft', '/magpie/build']);
     expect(timeout.mock.calls.map(args => args[0])).toEqual([ASK_TIMEOUT_MS, DRAFT_TIMEOUT_MS, BUILD_TIMEOUT_MS]);
     expect([ASK_TIMEOUT_MS, DRAFT_TIMEOUT_MS, BUILD_TIMEOUT_MS]).toEqual([50_000, 75_000, 900_000]);
-    vi.unstubAllGlobals();
   });
 
   it('throws a brain error when the brain answers 502', async () => {
@@ -104,9 +103,48 @@ describe('drafting calls', () => {
   });
 
   it('fills defaults the brain leaves out', async () => {
-    vi.stubGlobal('fetch', async () => new Response(JSON.stringify({ changes: [], cost_usd: '0.1' })));
-    const built = await createBrainClient('http://brain', 'key').build({ team_id: '1', train, conversations: [] });
+    const stub = await startStubBrain({ '/magpie/build': { changes: [], cost_usd: '0.1' } });
+    const built = await createBrainClient(stub.url, 'key').build({ team_id: '1', train, conversations: [] });
+    await stub.stop();
     expect(built).toMatchObject({ usage: [], failed_stages: [] });
-    vi.unstubAllGlobals();
+  });
+});
+
+describe('a slow build', () => {
+  const DISPATCHER = Symbol.for('undici.globalDispatcher.1');
+  const holder = globalThis as unknown as Record<symbol, { constructor: new (options: object) => unknown }>;
+  const ANSWER_AFTER_MS = 2500;
+
+  it('waits past the limit fetch puts on a quiet answer', async () => {
+    const seen: Array<{ url?: string; auth?: string; body: string }> = [];
+    const server = createServer((req, res) => {
+      let body = '';
+      req.on('data', chunk => (body += chunk));
+      req.on('end', () => {
+        seen.push({ url: req.url, auth: req.headers.authorization, body });
+        setTimeout(() => res.end(JSON.stringify({ changes: [], cost_usd: '0.70' })), ANSWER_AFTER_MS);
+      });
+    });
+    await new Promise<void>(done => server.listen(0, '127.0.0.1', done));
+    const url = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
+    await fetch('data:,').then(answer => answer.text()); // the first fetch puts the dispatcher in place
+    const usual = holder[DISPATCHER]!;
+    // Node's own limit is 5 minutes, so this stands in for a build that takes longer.
+    holder[DISPATCHER] = new usual.constructor({ headersTimeout: 200 }) as typeof usual;
+    try {
+      const request = { team_id: '1', train: {}, conversations: [] } as never;
+      expect(await createBrainClient(url, 'key').build(request)).toMatchObject({ cost_usd: '0.70', failed_stages: [] });
+      expect(seen).toEqual([{ url: '/magpie/build', auth: 'Bearer key', body: JSON.stringify(request) }]);
+    } finally {
+      holder[DISPATCHER] = usual;
+      server.closeAllConnections();
+      server.close();
+    }
+  });
+
+  it('says so when the brain refuses the build', async () => {
+    const stub = await startStubBrain({});
+    await expect(createBrainClient(stub.url, 'key').build({} as never)).rejects.toMatchObject({ status: 404 });
+    await stub.stop();
   });
 });

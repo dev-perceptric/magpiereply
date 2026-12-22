@@ -4,6 +4,7 @@ import {
   aiTrainFor,
   createSet,
   finishSet,
+  GOES_OFF,
   getSet,
   listSets,
   MODEL_CONFLICT,
@@ -13,6 +14,9 @@ import {
   setStage,
 } from '../src/drafting/store.js';
 import { MAX_CHANGES_PER_SET, PENDING_LIMIT, type ChangeSource, type ProposedChange } from '../src/drafting/types.js';
+import { BUILD_FAILED } from '../src/jobs/build.js';
+import { DRAFT_FAILED } from '../src/jobs/draft.js';
+import { failStuckSets } from '../src/jobs/stuck-sets.js';
 import { addQuestion } from '../src/questions.js';
 import { saveSection } from '../src/train/sections.js';
 import { createTestTeam, freshDb, POLICY_DEFAULTS } from './helpers.js';
@@ -328,5 +332,87 @@ describe('aiTrainFor', () => {
     });
     expect(Object.keys(train.agent)).toEqual(['persona', 'company_summary']);
     expect(train).not.toHaveProperty('tools');
+  });
+});
+
+describe('settings the builder may not set', () => {
+  const PUSHY = {
+    category: 'other', title: 'Shipping', text: 'We ship in 2 days.', priority: 9, raise_effort: true, review_tools: true,
+    links: [{ kind: 'overrides', target: 'p1' }],
+  };
+
+  it.each(['build', 'draft'] as const)('takes links, priority and extra checks off what %s adds', async origin => {
+    const setId = await newSet(origin);
+    await saveProposals(db, teamId, setId, origin, [change({ value: PUSHY })]);
+    expect((await changesOf(setId))[0]!.value).toMatchObject({ title: 'Shipping', links: [], priority: 0, raise_effort: false, review_tools: false });
+  });
+
+  it('leaves them on what a person asked for', async () => {
+    const setId = await newSet('ask');
+    await saveProposals(db, teamId, setId, 'ask', [change({ value: PUSHY })]);
+    expect((await changesOf(setId))[0]!.value).toMatchObject({ priority: 9, raise_effort: true, links: PUSHY.links });
+  });
+});
+
+describe('removing a policy others need', () => {
+  const needing = { ...POLICY, id: 'p2', title: 'Store credit', links: [{ kind: 'needs' as const, target: 'p1' }] };
+  const remove = (id: string) => change({ op: 'remove', item_id: id, value: null });
+  beforeEach(async () => {
+    await db.query('delete from agent.train_sections where team_id = $1 and section = $2', [teamId, 'guidance']);
+    await saveSection(db, teamId, 'guidance', { items: [POLICY, needing] }, null);
+  });
+
+  it('says which policies turn off with it', async () => {
+    const setId = await newSet();
+    await saveProposals(db, teamId, setId, 'ask', [remove('p1')]);
+    expect((await changesOf(setId))[0]!.conflicts).toEqual([{ item_id: 'p2', title: 'Store credit', reason: GOES_OFF }]);
+  });
+
+  it('says nothing when the same set removes them too', async () => {
+    const setId = await newSet();
+    await saveProposals(db, teamId, setId, 'ask', [remove('p1'), remove('p2')]);
+    expect((await changesOf(setId)).map(item => item.conflicts)).toEqual([[], []]);
+  });
+});
+
+describe('listSets', () => {
+  it('keeps older sets that still have drafts waiting', async () => {
+    const waiting = await newSet();
+    await saveProposals(db, teamId, waiting, 'ask', [change({})]);
+    await finishSet(db, waiting, { status: 'ready' });
+    for (let n = 0; n < 21; n += 1) await finishSet(db, await newSet(), { status: 'ready' });
+    const ids = (await listSets(db, teamId)).map(set => set.id);
+    expect(ids).toHaveLength(21);
+    expect(ids.at(-1)).toBe(waiting);
+  });
+});
+
+describe('failStuckSets', () => {
+  const age = (setId: number, minutes: number) =>
+    db.query("update agent.change_sets set created_at = now() - make_interval(mins => $2) where id = $1", [setId, minutes]);
+  const setOf = async (setId: number) => (await getSet(db, teamId, setId))!.set;
+
+  it('ends sets whose job never came back, and clears what they read', async () => {
+    const build = (await createSet(db, teamId, { origin: 'build', by: 'Ada', input: { conversations: [] } })) as number;
+    const ask = await newSet('ask');
+    await age(build, 31);
+    await age(ask, 6);
+    expect(await failStuckSets(db)).toBe(2);
+    expect(await setOf(build)).toMatchObject({ status: 'failed', error: BUILD_FAILED });
+    expect(await setOf(ask)).toMatchObject({ status: 'failed', error: DRAFT_FAILED });
+    const left = await db.query('select input, finished_at from agent.change_sets where id = $1', [build]);
+    expect(left.rows[0].input).toBeNull();
+    expect(left.rows[0].finished_at).not.toBeNull();
+  });
+
+  it('leaves work in progress and finished sets alone', async () => {
+    const build = await newSet('build');
+    const ready = await newSet('ask');
+    await finishSet(db, ready, { status: 'ready' });
+    await age(build, 29);
+    await age(ready, 60);
+    expect(await failStuckSets(db)).toBe(0);
+    expect((await setOf(build)).status).toBe('working');
+    expect((await setOf(ready)).status).toBe('ready');
   });
 });

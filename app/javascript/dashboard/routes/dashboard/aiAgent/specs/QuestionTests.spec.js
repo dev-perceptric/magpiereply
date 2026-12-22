@@ -1,3 +1,4 @@
+import { ref } from 'vue';
 import { flushPromises, mount } from '@vue/test-utils';
 import { withFullI18n } from 'test-i18n';
 import aiAgentAPI from 'dashboard/api/aiAgent';
@@ -52,6 +53,25 @@ describe('QuestionTests', () => {
 
   afterEach(() => {
     vi.useRealTimers();
+  });
+
+  it('shows a question kept from an AI draft without a reload', async () => {
+    const trainChanged = ref(0);
+    const wrapper = mount(QuestionTests, {
+      global: { provide: { aiAgent: { trainChanged } } },
+    });
+    await flushPromises();
+    aiAgentAPI.questions.mockResolvedValue({
+      data: {
+        questions: [
+          saved,
+          { id: 2, question: 'Do you ship abroad?', expected: 'Yes.' },
+        ],
+      },
+    });
+    trainChanged.value += 1;
+    await flushPromises();
+    expect(wrapper.text()).toContain('Do you ship abroad?');
   });
 
   it('adds a question and clears the form', async () => {

@@ -276,3 +276,63 @@ describe('a keep that fails after the question step', () => {
     expect(await listQuestions(db, teamId)).toHaveLength(1);
   });
 });
+
+describe('removing policies other policies link to', () => {
+  const needs = (id: string, extra: object = {}) => ({ ...POLICY, id, title: `Policy ${id}`, links: [{ kind: 'needs' as const, target: 'p1' }], ...extra });
+  const remove = (id: string) => change({ op: 'remove', item_id: id, value: null });
+  const useItems = async (items: object[]) => {
+    const draft = await getSection(db, teamId, 'draft', 'guidance');
+    await saveSection(db, teamId, 'guidance', { items } as never, draft.updatedAt);
+  };
+
+  it('keeps every removal in a set, whatever they link to', async () => {
+    await useItems([POLICY, needs('p2'), needs('p3', { links: [{ kind: 'overrides', target: 'p2' }] })]);
+    const { setId } = await propose([remove('p1'), remove('p2'), remove('p3')]);
+    expect(await keepSet(db, teamId, setId, 'Ada')).toEqual({ kept: 3, failed: [] });
+    expect((await draftOf('guidance')).items).toEqual([]);
+  });
+
+  it('keeps the same removals one at a time', async () => {
+    await useItems([POLICY, needs('p2'), needs('p3', { links: [{ kind: 'overrides', target: 'p2' }] })]);
+    const { ids } = await propose([remove('p1'), remove('p2'), remove('p3')]);
+    for (const id of ids) expect(await keepChange(db, teamId, id, { by: 'Ada', section: 'guidance' })).toBe('kept');
+    expect((await draftOf('guidance')).items).toEqual([]);
+  });
+
+  it('keeps one removal and then the rest together', async () => {
+    const twoLinks = [{ kind: 'overrides', target: 'p1' }, { kind: 'never_with', target: 'p2' }];
+    await useItems([POLICY, needs('p2'), needs('p3', { links: twoLinks })]);
+    const { setId, ids } = await propose([remove('p1'), remove('p2'), remove('p3')]);
+    expect(await keepChange(db, teamId, ids[0]!, { by: 'Ada', section: 'guidance' })).toBe('kept');
+    expect(await keepSet(db, teamId, setId, 'Ada')).toEqual({ kept: 2, failed: [] });
+    expect((await draftOf('guidance')).items).toEqual([]);
+  });
+
+  it('takes the links to a removed policy off the ones that stay', async () => {
+    await useItems([POLICY, needs('p2', { when: 'Someone asks for money back' })]);
+    const { ids } = await propose([remove('p1')]);
+    expect(await keepChange(db, teamId, ids[0]!, { by: 'Ada', section: 'guidance' })).toBe('kept');
+    expect((await draftOf('guidance')).items).toMatchObject([{ id: 'p2', links: [], enabled: true }]);
+  });
+
+  it('turns off a policy that would start applying in every chat', async () => {
+    await useItems([POLICY, needs('p2')]);
+    const { ids } = await propose([remove('p1')]);
+    expect(await keepChange(db, teamId, ids[0]!, { by: 'Ada', section: 'guidance' })).toBe('kept');
+    expect((await draftOf('guidance')).items).toMatchObject([{ id: 'p2', links: [], enabled: false }]);
+  });
+
+  it('keeps an update to a policy whose link went with a removal in the same set', async () => {
+    await useItems([POLICY, needs('p2', { when: 'Someone asks for money back' })]);
+    const { setId } = await propose([remove('p1'), change({ op: 'update', item_id: 'p2', value: { text: 'Offer store credit.' } })]);
+    expect(await keepSet(db, teamId, setId, 'Ada')).toEqual({ kept: 2, failed: [] });
+    expect((await draftOf('guidance')).items).toMatchObject([{ id: 'p2', text: 'Offer store credit.', links: [], enabled: true }]);
+  });
+
+  it('still refuses to remove a policy someone rewrote', async () => {
+    await useItems([POLICY, needs('p2')]);
+    const { ids } = await propose([remove('p2')]);
+    await useItems([POLICY, needs('p2', { text: 'Rewritten by hand.' })]);
+    expect(await keepChange(db, teamId, ids[0]!, { by: 'Ada', section: 'guidance' })).toEqual(MOVED_ON);
+  });
+});

@@ -34,9 +34,18 @@ RSpec.describe Magpie::PastConversations do
     answered(last_activity_at: 91.days.ago)
     answered(status: :open)
 
-    expect(recent.pluck(:id)).to eq([newer.id, older.id])
+    expect(recent.pluck(:id)).to eq([newer.display_id, older.display_id])
     expect(recent.first[:messages]).to eq([{ role: 'customer', content: 'Where is my refund?' },
                                            { role: 'agent', content: 'Refunds take 5 days.' }])
+  end
+
+  # The dashboard links a conversation by the number people see, which counts from 1 in every account.
+  it 'gives the number people see for each conversation' do
+    create_list(:conversation, 2)
+    conversation = answered
+
+    expect(conversation.display_id).not_to eq(conversation.id)
+    expect(recent.pluck(:id)).to eq([conversation.display_id])
   end
 
   it 'leaves out private notes, bot messages and empty messages' do
