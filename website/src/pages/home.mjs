@@ -37,15 +37,15 @@ const channelChats = CHANNELS.map(([name, id], i) => {
 // Product tour: a tab for each product, with a drawing on the left and its own screen on the right.
 const panelRows = (title, right, items) => `<div class="bar"><span>${title}</span><span>${right}</span></div>${items.map(([label, status, waiting], i) => `<div class="li fade" style="--d:${i * 110}ms"><span>${label}</span><span class="tag${waiting ? ' w' : ''}">${status}</span></div>`).join('')}`;
 const TOUR = [
-  { name: 'Magpie AI agent', title: 'It checks before it answers', figure: 'loupe', icon: 'bolt', text: 'Magpie looks things up, writes a reply and checks it against your sources before it goes out.', href: '/ai-agent/', linkText: 'Meet Magpie', panel: panelRows(`<span class="nm">${face('maya')}Maya Chen</span>`,brand('WhatsApp'),[[named(glyph('lock'),'Hid private data'),'Done'], [named(glyph('book'),'Searched help center'),'2 sources'], [named(brand('Stripe'),'Looked up Stripe charges'),'2 found'], [named(glyph('shield'),'Fact check'),'Passed']])+`<div class="say"><div class="ln fade" style="--d:200ms">${face('maya')}<p class="q">Hi, I got charged twice for order #4821??</p></div><div class="ln r fade" style="--d:600ms"><p class="a">You were charged once, $86.00 on Nov 12. The second line is a card hold, and your bank drops it in 3 to 5 days.</p>${MAGPIE_FACE}</div></div>` },
-  { name: 'Shared inbox', title: 'One list for your whole team', figure: 'chairs', icon: 'inbox', text: 'Work goes to whoever should handle it, and every past chat with a customer sits in one view.', href: '/inbox/', linkText: 'See the shared inbox', panel: panelRows('All open', '4 chats', [[named(face('maya', 'WhatsApp'),'<b>Maya Chen</b><br>I think I was charged twice'),'Magpie drafted'], [named(face('jordan', 'Instagram'),'<b>Jordan Lee</b><br>Can I return a bag of beans?'),'Solved by Magpie'], [named(face('priya', 'Messenger'),'<b>Priya Nair</b><br>I want a manager'),'Handed off', 1], [named(face('leo', 'Email'),'<b>Leo Garcia</b><br>My card was declined'),'Magpie drafted']]) },
-  { name: 'Help center', title: 'Articles people and Magpie both read', figure: 'shelf', icon: 'book', text: 'Your customers read your articles to help themselves, and Magpie reads them to answer everyone else.', href: '/help-center/', linkText: 'See the help center', panel: panelRows('Articles', '4 shown', [[named(glyph('file'),'Shipping and delivery'),'Published'], [named(glyph('file'),'Returns and refunds'),'Published'], [named(glyph('file'),'Why do I see two charges?'),'Published'], [named(glyph('file'),'Change your subscription'),'Draft', 1]]) },
-  { name: 'Automations', title: 'Repeat work that starts itself', figure: 'domino', icon: 'replay', text: 'Set up routing and other repeat work without code, so chats reach the right person sooner.', href: '/features/automations/', linkText: 'See automations', panel: panelRows('Rules', '3 on', [[named(glyph('card'),'Message mentions a refund'),'Send to billing'], [named(glyph('hand'),'Customer asks for a manager'),'Mark urgent', 1], [named(glyph('tag'),'New wholesale question'),'Send to sales']]) },
+  { name: 'Magpie AI agent', title: 'Answer customers at any hour', figure: 'loupe', icon: 'bolt', text: 'Magpie replies on chat, email and WhatsApp from your own help content. It checks each answer first, and hands the hard ones to your team.', href: '/ai-agent/', linkText: 'Meet Magpie', panel: panelRows(`<span class="nm">${face('maya')}Maya Chen</span>`,brand('WhatsApp'),[[named(glyph('lock'),'Hid private data'),'Done'], [named(glyph('book'),'Searched help center'),'2 sources'], [named(brand('Stripe'),'Looked up Stripe charges'),'2 found'], [named(glyph('shield'),'Fact check'),'Passed']])+`<div class="say"><div class="ln fade" style="--d:200ms">${face('maya')}<p class="q">Hi, I got charged twice for order #4821??</p></div><div class="ln r fade" style="--d:600ms"><p class="a">You were charged once, $86.00 on Nov 12. The second line is a card hold, and your bank drops it in 3 to 5 days.</p>${MAGPIE_FACE}</div></div>` },
+  { name: 'Shared inbox', title: 'See every conversation in one inbox', figure: 'chairs', icon: 'inbox', text: 'Chat, email and social messages land in one shared list. Everyone can see who owns each one, so two people never answer the same customer.', href: '/inbox/', linkText: 'See the shared inbox', panel: panelRows('All open', '4 chats', [[named(face('maya', 'WhatsApp'),'<b>Maya Chen</b><br>I think I was charged twice'),'Magpie drafted'], [named(face('jordan', 'Instagram'),'<b>Jordan Lee</b><br>Can I return a bag of beans?'),'Solved by Magpie'], [named(face('priya', 'Messenger'),'<b>Priya Nair</b><br>I want a manager'),'Handed off', 1], [named(face('leo', 'Email'),'<b>Leo Garcia</b><br>My card was declined'),'Magpie drafted']]) },
+  { name: 'Help center', title: 'Let customers find answers themselves', figure: 'shelf', icon: 'book', text: 'Publish help articles on your own domain, in every language you support. Magpie answers from the same articles, so you only write things once.', href: '/help-center/', linkText: 'See the help center', panel: panelRows('Articles', '4 shown', [[named(glyph('file'),'Shipping and delivery'),'Published'], [named(glyph('file'),'Returns and refunds'),'Published'], [named(glyph('file'),'Why do I see two charges?'),'Published'], [named(glyph('file'),'Change your subscription'),'Draft', 1]]) },
+  { name: 'Automations', title: 'Get each chat to the right person', figure: 'domino', icon: 'replay', text: 'Set rules that assign, label and prioritize new conversations for you. You won\'t write any code, and your team spends less time sorting.', href: '/features/automations/', linkText: 'See automations', panel: panelRows('Rules', '3 on', [[named(glyph('card'),'Message mentions a refund'),'Send to billing'], [named(glyph('hand'),'Customer asks for a manager'),'Mark urgent', 1], [named(glyph('tag'),'New wholesale question'),'Send to sales']]) },
 ];
 const tourTabs = TOUR.map((item, i) => `<button type="button" role="tab" id="tab${i}" aria-controls="panel${i}" aria-selected="${i === 0}"${i ? ' tabindex="-1"' : ''}>${glyph(item.icon)}${item.name}</button>`).join('');
 const tourPanels = TOUR.map((item, i) => `<div class="tour" role="tabpanel" id="panel${i}" aria-labelledby="tab${i}"${i ? ' hidden' : ''}><div class="about"><h3>${item.title}</h3><p class="sub">${item.text}</p><a class="link" href="${item.href}">${item.linkText}</a>${figure(item.figure)}</div><div class="panel"><canvas data-f="dark" aria-hidden="true"></canvas><div class="win">${item.panel}</div></div></div>`).join('');
 
-// Use cases: each has an animated picture and a short chat.
+// Use cases: each has a photo from that industry (assets/photos/industries/) and a short chat.
 const USE_CASES = [
   {
     business: 'Northwind Outfitters', badge: 'north', color: '#d5e8e3', dark: false, customer: 'jordan', channel: 'Instagram',
@@ -54,7 +54,7 @@ const USE_CASES = [
     question: 'Can I return a jacket I wore once? Tags are still on.',
     answer: 'Yes! Items with tags still on can be returned within 30 days, and returns are free.',
     proof: 'From your returns policy',
-    picture: `<svg viewBox="0 0 560 236"><g fill="#fff" stroke="#101514" stroke-width="1.5" stroke-linejoin="round"><path d="M112 40 70 62 36 150l34 14 20-44v90h108v-90l20 44 34-14-34-88-42-22-32 18z"/><path d="M144 58v152M112 40l32 40 32-40" fill="none"/><path d="M104 158h24M160 158h24" fill="none"/></g><g class="tagswing"><path d="M198 112v26" stroke="#101514" stroke-width="1.5"/><path d="M184 138h28v40l-14 12-14-12z" fill="#0b8168"/><circle cx="198" cy="147" r="3" fill="#fff"/></g><text x="292" y="86">Return window</text><path d="M292 118H524" stroke="#fff" stroke-width="12" stroke-linecap="round"/><path class="draw" pathLength="1" d="M292 118H410" stroke="#0b8168" stroke-width="12" stroke-linecap="round"/><text x="292" y="156">Day 1</text><text x="474" y="156">Day 30</text></svg>`,
+    photo: 'clothing', alt: 'A clothing shop, with one person bagging an order and another at a laptop',
   },
   {
     business: 'Ledgerly', badge: 'ledger', color: '#101514', dark: true, customer: 'leo', channel: 'Chat',
@@ -63,7 +63,7 @@ const USE_CASES = [
     question: 'CSV export has been broken since yesterday. What is going on?',
     answer: 'This is a known bug with exports over 10,000 rows, and the fix is planned for this week. Exporting one month at a time works until then.',
     proof: 'Checked in Linear',
-    picture: `<div class="csv"><div style="display:flex;justify-content:space-between"><span>Export fails over 10k rows</span><span>14 customers</span></div><div class="lines">${repeat(72, i => `<i class="${i > 54 ? 'bad' : ''}" style="--n:${i}"></i>`)}</div><div class="track3"><b>Reported</b><b>In progress</b><span>Fix this week</span></div></div>`,
+    photo: 'software', alt: 'A developer at a desk with code on two screens',
   },
   {
     business: 'Kestrel Pay', badge: 'kestrel', color: '#06382f', dark: true, customer: 'keren', channel: 'Chat',
@@ -72,7 +72,7 @@ const USE_CASES = [
     question: 'Why is my transfer still pending? I sent it at 6 last night.',
     answer: 'Transfers sent after 5 pm clear the next business day, so yours will land tomorrow morning.',
     proof: 'Fact check passed',
-    picture: `<div class="mask"><div><span>What a customer types</span><b>My card 4242 4242 4242 4242</b></div><div><span>What the AI sees</span><b>My card <span class="hid" style="opacity:1;font-size:inherit">[CARD]</span></b></div></div>`,
+    photo: 'payments', alt: 'Two customers paying with a phone at a card reader',
   },
   {
     business: 'Alder Bay Hotel', badge: 'alder', color: '#13274a', dark: true, customer: 'hana', channel: 'WhatsApp',
@@ -81,7 +81,7 @@ const USE_CASES = [
     question: 'Hi! Our flight lands at 1:40. Can we still check in tonight?',
     answer: 'Welcome, Hana! Our front desk is open 24 hours, so you can check in whenever you arrive.',
     proof: 'Answered at 2:03 in the morning',
-    picture: `<svg viewBox="0 0 560 236">${[[60,50],[130,96],[210,34],[300,120],[352,44],[420,150],[500,56],[526,176],[86,150]].map(([x, y], i) => `<circle class="star" style="--t:${i * 0.17}s" cx="${x}" cy="${y}" r="${1.6 + (i % 3)}" fill="#fff"/>`).join('')}<path d="M468 60a30 30 0 1 0 28 44 25 25 0 0 1-28-44z" fill="#ffe9a8"/><path class="draw" pathLength="1" style="--t:.2s" d="M20 205Q230-40 520 120" fill="none" stroke="#7fe0c4" stroke-width="1.5" opacity=".6"/><path class="plane" d="M18 0-8-4-18-15h-5l5 14-9 1-6-6h-4l3 10-3 10h4l6-6 9 1-5 14h5L-8 4z" fill="#fff"/><path d="M0 236v-22h70v-34h44v34h60v-58h52v58h64v-26h56v26h90v-44h40v44h84v22z" fill="#0c1a35"/><g fill="#ffe9a8"><path d="M186 170h8v10h-8zM206 170h8v10h-8zM186 190h8v10h-8zM446 184h8v10h-8zM84 192h8v10h-8z"/></g></svg>`,
+    photo: 'hotel', alt: 'A guest checking in at a hotel front desk',
   },
   {
     business: 'Westmere College', badge: 'west', color: '#e6e2f5', dark: false, customer: 'noah', channel: 'Chat',
@@ -90,7 +90,7 @@ const USE_CASES = [
     question: 'When does spring enrollment close? I still have to finish my application.',
     answer: 'March 15 at midnight. You can finish your application in your student portal.',
     proof: 'From your key dates page, 11:48 PM',
-    picture: `<div class="cal"><b>March</b>${repeat(31, i => i === 14 ? `<span><strong style="font-weight:600">15</strong><svg viewBox="0 0 60 40" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><path class="draw" pathLength="1" style="--t:.8s" d="M40 6C22 1 9 10 11 22s20 17 33 10 10-25-8-27-24 5-26 11" fill="none" stroke="#5a3fb0" stroke-width="1.5" stroke-linecap="round"/></svg></span>`:`<span style="opacity:${i < 14 ? 0.6 : 1}">${i+1}</span>`)}</div>`,
+    photo: 'college', alt: 'Two students studying together in a library',
   },
   {
     business: 'Loomstall', badge: 'loom', color: '#0a6f5a', dark: true, customer: 'kofi', channel: 'Email',
@@ -99,7 +99,7 @@ const USE_CASES = [
     question: "When do I get paid for last week's orders?",
     answer: 'Payouts go out every Monday for orders delivered by Friday.',
     proof: 'From the seller help center',
-    picture: `<svg viewBox="0 0 560 236"><g fill="none" stroke="#7fe0c4" stroke-width="1.5"><path class="flow" d="M150 66C220 66 220 118 280 118S340 66 410 66"/><path class="flow" d="M150 170C220 170 220 118 280 118S340 170 410 170"/></g><g fill="#fff"><path d="M46 40h92a14 14 0 0 1 14 14v26a14 14 0 0 1-14 14H32V54a14 14 0 0 1 14-14z"/><path d="M46 144h92a14 14 0 0 1 14 14v26a14 14 0 0 1-14 14H32v-40a14 14 0 0 1 14-14z"/><rect x="404" y="40" width="128" height="54" rx="10"/><rect x="404" y="144" width="128" height="54" rx="10"/></g><g style="color:#101514"><text x="64" y="72">Buyers</text><text x="64" y="176">Sellers</text><text x="416" y="72">Buyer help</text><text x="416" y="176">Seller help</text></g><g transform="translate(252 90) scale(1.75)"><circle cx="16" cy="16" r="19" fill="#0a6f5a"/><path d="M3.5 28.5V16A12.5 12.5 0 1 1 16 28.5Z" fill="none" stroke="#fff" stroke-width="5"/><circle cx="16" cy="16" r="3.5" fill="#fff"/></g></svg>`,
+    photo: 'maker', alt: 'A smiling potter putting a finished piece on a shelf',
   },
   {
     business: 'Saltmoor Studio', badge: 'salt', color: '#cbe7ee', dark: false, customer: 'nina', channel: 'Instagram',
@@ -108,10 +108,10 @@ const USE_CASES = [
     question: 'Hi! Can I move my 6 pm spin class tomorrow to Thursday?',
     answer: "Yes. You can move a class for free up to 2 hours before it starts, in the app under Bookings. Thursday's spin classes are at 7 am and 6 pm.",
     proof: 'Fact check passed',
-    picture: `<div class="wk"><b style="grid-column:2">Wed</b><b>Thu</b><b>Fri</b><b style="grid-row:2;grid-column:1">7 am</b><i></i><i></i><i></i><b style="grid-row:3;grid-column:1">6 pm</b><u></u><i style="grid-column:4;grid-row:3"></i><em>Spin</em></div>`,
+    photo: 'gym', alt: 'A row of people riding bikes in an indoor cycling class',
   },
 ];
-const useCaseCard = (item, i) => `<article class="uc${item.dark ? ' dk' : ''}" style="--i:${i};background:${item.color}"><div><p class="logo2"><svg aria-hidden="true"><use href="#b-${item.badge}"/></svg>${item.business}</p><h3>${item.title}</h3><p>${item.text}</p><a class="link" href="${item.href}">${item.linkText}</a></div><div class="scene"><div class="pic" aria-hidden="true">${item.picture}</div><div class="talk"><div class="ln an" style="--t:.5s">${face(item.customer, item.channel)}<p class="q">${item.question}</p></div><div class="ln r an" style="--t:1.6s"><p class="a">${item.answer}<span class="dots" aria-hidden="true">${repeat(3, n => `<i style="--n:${n}"></i>`)}</span></p>${MAGPIE_FACE}</div><small class="an" style="--t:3s">${glyph('check')} ${item.proof}</small></div></div></article>`;
+const useCaseCard = (item, i) => `<article class="uc${item.dark ? ' dk' : ''}" style="--i:${i};background:${item.color}"><div><p class="logo2"><svg aria-hidden="true"><use href="#b-${item.badge}"/></svg>${item.business}</p><h3>${item.title}</h3><p>${item.text}</p><a class="link" href="${item.href}">${item.linkText}</a></div><div class="scene"><img src="/assets/photos/industries/${item.photo}.webp" alt="${item.alt}" width="1360" height="1080" loading="lazy"><div class="talk"><div class="ln an" style="--t:.5s">${face(item.customer, item.channel)}<p class="q">${item.question}</p></div><div class="ln r an" style="--t:1.6s"><p class="a">${item.answer}<span class="dots" aria-hidden="true">${repeat(3, n => `<i style="--n:${n}"></i>`)}</span></p>${MAGPIE_FACE}</div><small class="an" style="--t:3s">${glyph('check')} ${item.proof}</small></div></div></article>`;
 
 const FAQ = [
   ['What is Magpie?', 'Magpie is the AI agent inside MagpieReply. It learns your business from your help center, websites and files, then answers customers on chat, email, WhatsApp and more. Your team can approve its replies, or let it answer on its own.'],
@@ -128,6 +128,15 @@ const flank = (side, photo, channel, question, drawing) => `<div class="flank ${
 const heroSection = `<section class="hero"><canvas data-f="light" aria-hidden="true"></canvas><h1><span class="up"><span>The AI Helpdesk</span></span><span class="up accent"><span style="--d:90ms">You Can Trust</span></span></h1><p class="lead fade" style="--d:260ms">MagpieReply answers your customers in seconds on whatever app they use. Your team steps in only when a person is needed.</p><div class="actions fade" style="--d:360ms"><a class="btn" href="${LINKS.SIGNUP}">Get started</a><a class="link" href="#trip">See how it works</a></div><div class="flanks" aria-hidden="true">${flank('l', 'traveler', 'WhatsApp', 'Can we still check in tonight?', 'tray')}${flank('r', 'student', 'Messenger', 'When does enrollment close?', 'bubbles')}</div></section>`;
 
 const channelStrip = `<section class="row"><div class="frame apps" id="apps"><span class="mono">Every app, one inbox</span>${CHANNELS.map(([name, id]) => `<span>${brand(id)}${name}</span>`).join('')}</div></section>`;
+
+// What the agent does: three jobs, each with a drawing and a short chat. The script lights them in turn.
+const JOBS = [
+  { name: 'Customer service', figure: 'parcel', href: '/ai-agent/', text: 'Answers order, billing and account questions on chat, email, WhatsApp and more, and hands the hard ones to your team.', question: 'Can I change my delivery day?', answer: 'Yes. Go to Account, Deliveries and pick a new day.' },
+  { name: 'Sales', figure: 'till', href: '/online-stores/', text: 'Answers product, shipping and price questions while shoppers are still deciding, so nobody has to wait for your team before they buy.', question: 'Do you have a good decaf?', answer: "Yes, try Night Shift. It's $18 a bag." },
+  { name: 'Product guidance', figure: 'signpost', href: '/b2b-software/', text: 'Walks people through setup and how-to questions, using the steps from your own help articles.', question: 'How do I add a teammate?', answer: 'Open Settings, choose Team, then press Invite.' },
+];
+const jobCard = (job, i) => `<a class="job${i ? '' : ' on'}" href="${job.href}"><div class="booth" aria-hidden="true">${figure(job.figure)}<p class="q">${job.question}</p><p class="a">${job.answer}</p></div><h3 class="link">${job.name}</h3><p class="sub">${job.text}</p></a>`;
+const agentJobs = `<section class="row" id="jobs"><div class="frame"><h2 class="duo">One agent for every customer interaction <span>runs customer service, sales and product guidance 24/7</span></h2><div class="jobs">${JOBS.map(jobCard).join('')}</div></div></section>`;
 
 const promise = `<section class="row"><div class="frame said"><p id="said">Fast answers don't matter if they're wrong. <span>Magpie only says what your business knows is true.</span></p></div></section>`;
 
@@ -152,7 +161,7 @@ const integrations = `<section class="row"><div class="frame"><div class="head">
 
 const useCases = `<section class="row" id="uses"><div class="frame" style="padding-bottom:40px"><div class="head" style="margin:0"><h2>MagpieReply for your industry</h2><p class="sub">The same Magpie, tuned to the questions your customers ask most. Here's a typical one from each kind of team.</p></div></div><div class="uses" id="uclist">${USE_CASES.map(useCaseCard).join('')}<p class="small" style="margin-top:28px">These are example businesses. Stripe and Linear lookups are in early access.</p></div></section>`;
 
-const productTour = `<section class="row tours" id="tour"><div class="tabs"><div role="tablist" aria-label="What's in MagpieReply">${tourTabs}</div><button type="button" class="pause" data-motion="icon" aria-label="Pause motion">${icon('pause')}${icon('play')}</button></div><div class="frame"><div class="head"><h2>One helpdesk.<br>No add-ons.</h2><p class="sub">Your AI agent, inbox, help center and automations live in one place, so your team has one tool to learn.</p></div>${tourPanels}</div></section>`;
+const productTour = `<section class="row tours" id="tour"><div class="tabs"><div role="tablist" aria-label="What's in MagpieReply">${tourTabs}</div><button type="button" class="pause" data-motion="icon" aria-label="Pause motion">${icon('pause')}${icon('play')}</button></div><div class="frame"><div class="head"><h2>Run all your customer support from one place</h2><p class="sub">Magpie answers the everyday questions, and your team picks up the rest from the same inbox. The help center and automations are built in too.</p></div>${tourPanels}</div></section>`;
 
 const calculator = `<section class="row"><div class="frame split"><div><h2>AI you can trust, at a price you can plan</h2><p class="lead" style="margin-top:20px">Move the sliders to match a normal month. You'll see what each plan would cost, extras included, so there's less guesswork before you sign up.</p><p class="sub" style="margin-top:16px">Growth also adds Stripe and Linear lookups, which can be worth it even when Starter costs less.</p><div class="coins">${figure('coins')}<p class="mono"><span>Starter</span><span>Growth</span></p><p class="small">Each coin stands for about $25 a month.</p></div></div>
 <div class="box"><label for="conv"><span>${glyph('chat')}AI conversations a month</span> <output id="co"></output></label><input id="conv" type="range" min="100" max="3000" step="50" value="600"><label for="seat"><span>${glyph('users')}People on your team</span> <output id="so"></output></label><input id="seat" type="range" min="1" max="25" value="4"><div class="res" id="res" aria-live="polite"></div><p class="small" style="margin-top:14px">Extra seats are $15 a month and extra AI conversations are $0.10 each.</p></div></div></section>`;
@@ -175,5 +184,5 @@ export default {
   description: 'MagpieReply answers your customers in seconds on whatever app they use, and only says what your business knows is true. Your team steps in when a person is needed.',
   styles: ['home.css'],
   scripts: ['home.js'],
-  sections: [heroSection, productTour, channelStrip, promise, benefits, questionStory, channelPicker, integrations, useCases, calculator, trustSteps, pricing, questions, closing],
+  sections: [heroSection, productTour, channelStrip, agentJobs, promise, benefits, questionStory, channelPicker, integrations, useCases, calculator, trustSteps, pricing, questions, closing],
 };

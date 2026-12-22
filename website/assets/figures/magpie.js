@@ -1031,3 +1031,255 @@ const flat = (P, x0, y0, x1, y1, z, radius) =>
   }
   FIGURES.shops = { mount, tour: [[110, 150], [170, 180], [290, 220], null] };
 }
+
+/* ---------- parcel: an order with its lid lifted, for customer service ---------- */
+{
+  const W = 92;
+  const D = 70;
+  const H = 46;
+  const WALL = 3;
+  const REST = 20;
+
+  function mount({ stage, svg }) {
+    const { P, front, g } = scene(svg, 1.62, [
+      [0, D, 0],
+      [W, 0, 0],
+      [W, D, 0],
+      [0, 0, 104],
+    ]);
+    put(solid(g), box(P, front, 0, 0, W, D, 0, 2, 3, 1));
+    put(solid(g), box(P, front, 0, 0, W, WALL, 2, H, 1.4, 0.8));
+    put(solid(g), box(P, front, 0, 0, WALL, D, 2, H, 1.4, 0.8));
+    const [jar, cap] = [solid(g), solid(g)];
+    light(jar, true);
+    put(solid(g), box(P, front, 0, D - WALL, W, D, 2, H, 1.4, 0.8));
+    put(solid(g), box(P, front, W - WALL, 0, W, D, 2, H, 1.4, 0.8));
+    const onFront = (x0, z0, x1, z1) =>
+      poly(rrect(x0, z0, x1, z1, 2).map(q => P(q.u, D, q.v)));
+    mk('path', { class: 'nf', d: onFront(12, 10, 46, 32) }, g);
+    mk(
+      'path',
+      {
+        class: 'nf lo',
+        d:
+          seg(P(17, D, 26), P(40, D, 26)) +
+          seg(P(17, D, 21), P(34, D, 21)) +
+          seg(P(17, D, 16), P(38, D, 16)),
+      },
+      g
+    );
+    const lid = solid(g);
+    const tape = mk('path', { class: 'nf' }, lid.g);
+    const lift = spring(REST, { eps: 0.02, k: 90, c: 13 });
+    let drawn = NaN;
+
+    return live(
+      stage,
+      svg,
+      dt => {
+        const isMoving = stepS(lift, dt);
+        if (lift.x === drawn) return isMoving;
+        drawn = lift.x;
+        const up = Math.max(0, drawn);
+        const base = 4 + up * 0.62;
+        put(jar, disc(P, front, W / 2, D / 2, 18, base, base + 28, 1.6));
+        put(cap, disc(P, front, W / 2, D / 2, 14, base + 28, base + 34, 1.4));
+        const z = H + up;
+        put(lid, box(P, front, -2, -2, W + 2, D + 2, z, z + 10, 3, 1.4));
+        const middle = W / 2;
+        tape.setAttribute(
+          'd',
+          [middle - 6, middle + 6]
+            .map(x =>
+              open([P(x, -2, z + 10), P(x, D + 2, z + 10), P(x, D + 2, z)])
+            )
+            .join('')
+        );
+        return isMoving;
+      },
+      ([, py]) => (lift.t = clamp((230 - py) * 0.4, 0, 46)),
+      () => (lift.t = REST),
+      () => {}
+    );
+  }
+  FIGURES.parcel = { mount, tour: [[200, 110], [200, 230], [200, 150], null] };
+}
+
+/* ---------- till: a card taps the reader, for sales ---------- */
+{
+  const SIZE = 112;
+  const TOP = 14;
+  const READER = { x: 26, y: 14, w: 58, d: 88 };
+  const CARD = { x: 46, y: 6, w: 56, d: 36 };
+  const REST = 34;
+  const TAPPED = 5;
+
+  function mount({ stage, svg }) {
+    const { P, front, g } = scene(svg, 1.6, [
+      [0, SIZE, -5],
+      [SIZE, 0, 0],
+      [SIZE, SIZE, -5],
+      [CARD.x, CARD.y, 66],
+    ]);
+    put(solid(g), box(P, front, 0, 0, SIZE, SIZE, -5, 0, 12, 1.8));
+    const { x, y, w, d } = READER;
+    put(solid(g), box(P, front, x, y, x + w, y + d, 0, TOP, 9, 2));
+    const screen = mk(
+      'path',
+      {
+        class: 'sil',
+        d: flat(P, x + 8, y + 26, x + w - 8, y + 46, TOP, 3),
+      },
+      g
+    );
+    const keys = [0, 1, 2]
+      .flatMap(row => [0, 1, 2].map(column => [column, row]))
+      .map(([column, row]) => {
+        const left = x + 8 + column * 15;
+        const top = y + 52 + row * 11;
+        return flat(P, left, top, left + 11, top + 7, TOP, 2.4);
+      });
+    mk('path', { class: 'nf', d: keys.join('') }, g);
+    // The three waves that mean "tap here".
+    mk(
+      'path',
+      {
+        class: 'nf lo',
+        d: [6, 10, 14]
+          .map(radius =>
+            open(
+              circ(radius, 40)
+                .slice(3, 18)
+                .map(q => P(q.u + x + w / 2, q.v + y + 6, TOP))
+            )
+          )
+          .join(''),
+      },
+      g
+    );
+    const card = solid(g);
+    light(card, true);
+    const stripe = mk('path', { class: 'nf' }, card.g);
+    const height = spring(REST, { eps: 0.02, k: 110, c: 14 });
+    let drawn = NaN;
+
+    return live(
+      stage,
+      svg,
+      dt => {
+        const isMoving = stepS(height, dt);
+        if (height.x === drawn) return isMoving;
+        drawn = height.x;
+        const z = TOP + Math.max(2, drawn);
+        const right = CARD.x + CARD.w;
+        put(
+          card,
+          box(P, front, CARD.x, CARD.y, right, CARD.y + CARD.d, z, z + 2, 5, 1)
+        );
+        stripe.setAttribute(
+          'd',
+          seg(P(CARD.x, CARD.y + 9, z + 2), P(right, CARD.y + 9, z + 2)) +
+            flat(P, CARD.x + 7, CARD.y + 18, CARD.x + 18, CARD.y + 26, z + 2, 2)
+        );
+        screen.classList.toggle('hi', drawn < TAPPED + 6);
+        return isMoving;
+      },
+      ([px, py]) => {
+        const far = Math.hypot(px - 215, py - 170);
+        height.t = clamp(far * 0.42 - 12, TAPPED, REST + 10);
+      },
+      () => (height.t = REST),
+      () => {}
+    );
+  }
+  FIGURES.till = { mount, tour: [[215, 165], [340, 80], [215, 170], null] };
+}
+
+/* ---------- signpost: three ways to go, and one that's right for you ---------- */
+{
+  const THICK = 4;
+  const REST = 1;
+  // Each board: its height, the way it runs, and how far it reaches behind and ahead of the pole.
+  const BOARDS = [
+    { z: 92, along: 'x', from: -18, to: 44 },
+    { z: 66, along: 'y', from: -16, to: 48 },
+    { z: 40, along: 'x', from: -14, to: 38 },
+  ];
+  const TALL = 18;
+  const POINT = 11;
+
+  function mount({ stage, svg }) {
+    const { P, front, g } = scene(svg, 1.7, [
+      [-34, 34, -5],
+      [34, -34, 0],
+      [50, 50, -5],
+      [0, 0, 122],
+    ]);
+    put(solid(g), disc(P, front, 0, 0, 34, -5, 0, 1.8));
+    put(solid(g), disc(P, front, 0, 0, 10, 0, 5, 1.4));
+    put(solid(g), disc(P, front, 0, 0, 2.6, 5, 118, 0.6));
+
+    const boards = BOARDS.map(({ z, along, from, to }) => {
+      const at = (reach, side, height) =>
+        along === 'x' ? P(reach, side, height) : P(side, reach, height);
+      const outline = [
+        [from, z],
+        [to, z],
+        [to + POINT, z + TALL / 2],
+        [to, z + TALL],
+        [from, z + TALL],
+      ];
+      const face = side => outline.map(([reach, h]) => at(reach, side, h));
+      const part = solid(g);
+      const silhouette = hull(face(2.6).concat(face(2.6 + THICK)));
+      put(part, {
+        sil: poly(
+          fillet(
+            silhouette,
+            silhouette.map(() => 1.6)
+          )
+        ),
+        crease: poly(face(2.6 + THICK)),
+      });
+      mk(
+        'path',
+        {
+          class: 'nf',
+          d:
+            seg(
+              at(from + 8, 2.6 + THICK, z + 11.5),
+              at(to - 6, 2.6 + THICK, z + 11.5)
+            ) +
+            seg(
+              at(from + 8, 2.6 + THICK, z + 6.5),
+              at(to - 20, 2.6 + THICK, z + 6.5)
+            ),
+        },
+        part.g
+      );
+      return { part, middle: P(0, 0, z + TALL / 2)[1] };
+    });
+    const pick = active =>
+      boards.forEach(({ part }, index) => light(part, index === active));
+    pick(REST);
+
+    return live(
+      stage,
+      svg,
+      () => false,
+      ([, py]) =>
+        pick(
+          closest(
+            boards.map(board => board.middle),
+            py
+          )
+        ),
+      () => pick(REST),
+      () => {}
+    );
+  }
+  FIGURES.signpost = {
+    mount,
+    tour: [[200, 90], [200, 150], [200, 200], null],
+  };
+}

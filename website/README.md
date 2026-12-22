@@ -23,7 +23,7 @@ The build writes plain HTML next to the other files (`/pricing/` → `pricing/in
 | `assets/demo.js` | the live demo on `/ai-agent/`, which runs on prepared answers and never calls the real Magpie |
 | `assets/figures/` | the line drawings: `magpie.js` (ours), `ocelot.js` (six made for Ocelot), `parts.js`, and the Hairline engine they run on (`hairline.js`, MIT) |
 | `assets/logos/` | brand logos from Simple Icons (CC0) |
-| `assets/photos/` | photos, as `.webp`. `small/` holds the crops for the opening, the questions and the closing |
+| `assets/photos/` | photos, as `.webp`. `small/` holds the crops for the opening, the questions and the closing, and `industries/` holds one per industry card on the homepage (from Pexels) |
 | `.htaccess` | Hostinger server settings |
 
 ## Icons

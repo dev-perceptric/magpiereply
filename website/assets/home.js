@@ -69,6 +69,41 @@
     }, TAB_TURN);
   });
 
+  /* ---------- what the agent does: the three jobs light up in turn, or the one being pointed at.
+     On narrow screens they stack, so the one in the middle of the screen lights up instead ---------- */
+  const JOB_TURN = 4200;
+  const jobs = all('.job');
+  const stackedJobs = matchMedia('(max-width: 1000px)');
+  let isPointingAtJob = false;
+  let jobTimer = 0;
+  const lightJob = chosen => jobs.forEach(job => job.classList.toggle('on', job === chosen));
+  jobs.forEach(job => {
+    ['pointerenter', 'focus'].forEach(type =>
+      job.addEventListener(type, () => {
+        isPointingAtJob = true;
+        lightJob(job);
+      })
+    );
+    ['pointerleave', 'blur'].forEach(type => job.addEventListener(type, () => (isPointingAtJob = false)));
+  });
+  onMotion(isPaused => {
+    clearInterval(jobTimer);
+    if (isPaused) return;
+    jobTimer = setInterval(() => {
+      if (isPointingAtJob || document.hidden || stackedJobs.matches) return;
+      const lit = jobs.findIndex(job => job.classList.contains('on'));
+      lightJob(jobs[(lit + 1) % jobs.length]);
+    }, JOB_TURN);
+  });
+  const middleOfScreen = new IntersectionObserver(
+    entries => {
+      const entered = entries.find(entry => entry.isIntersecting);
+      if (entered && stackedJobs.matches) lightJob(entered.target);
+    },
+    { rootMargin: '-50% 0px -50% 0px' }
+  );
+  jobs.forEach(job => middleOfScreen.observe(job));
+
   /* ---------- the word that changes in "Questions answered while you sleep" ---------- */
   const WORDS = ['sleep', 'pack orders', 'eat lunch', 'take a day off'];
   const WORD_TURN = 2800;
