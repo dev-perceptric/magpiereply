@@ -45,6 +45,7 @@ export const changeSet = (over = {}) => ({
   stage: null,
   error: null,
   dropped: 0,
+  missed_sections: [],
   created_by: 'Priya',
   created_at: '2026-12-21T10:00:00.000Z',
   finished_at: '2026-12-21T10:03:00.000Z',

@@ -118,6 +118,8 @@ export type ChangeSetSummary = {
   stage: SetStage | null;
   error: string | null;
   dropped: number;
+  // What a build couldn't draft.
+  missed_sections: AiSection[];
   created_by: string | null;
   created_at: string;
   finished_at: string | null;

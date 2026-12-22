@@ -67,6 +67,6 @@ class Magpie::DraftingClient < Magpie::AgentClient
   end
 
   def cut(name)
-    name.truncate(MAX_BY_LENGTH, omission: '')
+    Magpie::TextUnits.cut(name, MAX_BY_LENGTH)
   end
 end

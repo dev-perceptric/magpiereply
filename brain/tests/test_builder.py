@@ -72,7 +72,7 @@ async def test_build_runs_four_stages_with_the_cache_first():
     for call in claude.calls:
         assert call["system"][0] == first["system"][0]
         assert call["max_tokens"] == 8000
-    assert out["failed_stages"] == []
+    assert out["failed_sections"] == []
     assert len(out["usage"]) == 4
 
 
@@ -110,14 +110,14 @@ async def test_build_adds_only_except_agent_and_basics():
 async def test_one_failed_stage_keeps_the_rest():
     claude = StageClaude({0: [GLOSS], 1: RuntimeError("boom"), 2: [REPLY], 3: [PROC]})
     out = await run_build(request([CONVERSATION]), FakeKnowledge([ARTICLE]), claude, MODEL, None)
-    assert out["failed_stages"] == [2]
+    assert out["failed_sections"] == ["guidance", "observations", "escalation"]
     assert [c["section"] for c in out["changes"]] == ["glossary", "saved_replies", "procedures"]
 
 
 async def test_a_stage_with_text_only_fails():
     claude = StageClaude({0: [GLOSS], 2: None, 3: [PROC]})
     out = await run_build(request(), FakeKnowledge([ARTICLE]), claude, MODEL, None)
-    assert out["failed_stages"] == [3]
+    assert out["failed_sections"] == ["saved_replies"]
     assert [c["section"] for c in out["changes"]] == ["glossary", "procedures"]
     assert len(out["usage"]) == 4
 
@@ -196,6 +196,6 @@ def test_build_route(brain_env, monkeypatch):
 async def test_a_stage_that_runs_out_of_room_counts_as_failed():
     claude = StageClaude({0: [GLOSS], 1: [], 2: [REPLY], 3: [PROC]}, cut_off=(1,))
     out = await run_build(request([CONVERSATION]), FakeKnowledge([ARTICLE]), claude, MODEL, None)
-    assert out["failed_stages"] == [2]
+    assert out["failed_sections"] == ["guidance", "observations", "escalation"]
     assert len(out["changes"]) == 3
     assert len(out["usage"]) == 4  # the cut-off call still cost money

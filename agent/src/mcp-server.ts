@@ -78,7 +78,7 @@ const TOOLS: Record<string, Tool> = {
     }),
     run: async (deps, caller, { note, changes }) => {
       const setId = await createSet(deps.db, caller.teamId, { origin: 'mcp', request: note, by: caller.keyName });
-      if (setId === 'full') throw new ToolError(SET_FULL);
+      if (typeof setId === 'string') throw new ToolError(SET_FULL);
       const source: ChangeSource = { kind: 'request', title: note, url: null, conversation_id: null, turn_id: null };
       try {
         const proposals = changes.map(change => ({ ...change, value: change.value ?? null, sources: [source] }));

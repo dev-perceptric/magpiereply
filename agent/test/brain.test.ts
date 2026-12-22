@@ -106,7 +106,7 @@ describe('drafting calls', () => {
     const stub = await startStubBrain({ '/magpie/build': { changes: [], cost_usd: '0.1' } });
     const built = await createBrainClient(stub.url, 'key').build({ team_id: '1', train, conversations: [] });
     await stub.stop();
-    expect(built).toMatchObject({ usage: [], failed_stages: [] });
+    expect(built).toMatchObject({ usage: [], failed_sections: [] });
   });
 });
 
@@ -133,7 +133,7 @@ describe('a slow build', () => {
     holder[DISPATCHER] = new usual.constructor({ headersTimeout: 200 }) as typeof usual;
     try {
       const request = { team_id: '1', train: {}, conversations: [] } as never;
-      expect(await createBrainClient(url, 'key').build(request)).toMatchObject({ cost_usd: '0.70', failed_stages: [] });
+      expect(await createBrainClient(url, 'key').build(request)).toMatchObject({ cost_usd: '0.70', failed_sections: [] });
       expect(seen).toEqual([{ url: '/magpie/build', auth: 'Bearer key', body: JSON.stringify(request) }]);
     } finally {
       holder[DISPATCHER] = usual;

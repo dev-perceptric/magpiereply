@@ -50,7 +50,7 @@ function stubBrain(result: Partial<BrainDraftResult> | Error = {}) {
       events.push('build');
       builds.push(request);
       if (result instanceof Error) throw result;
-      return { changes: [good], usage: [], cost_usd: '0.5', failed_stages: [], ...result } as BrainDraftResult;
+      return { changes: [good], usage: [], cost_usd: '0.5', failed_sections: [], ...result } as BrainDraftResult;
     },
   } as unknown as BrainClient;
   return { brain, builds, events };
@@ -97,6 +97,17 @@ describe('POST /builds', () => {
     const response = await call({ conversations: CONVERSATIONS });
     expect(response.status).toBe(409);
     expect((await json(response)).error).toBe("Magpie is still building. It'll be ready in a few minutes.");
+  });
+
+  it('starts one build when two tabs press Build together', async () => {
+    const answers = await Promise.all([call({ conversations: CONVERSATIONS }), call({ conversations: CONVERSATIONS })]);
+    expect(answers.map(answer => answer.status).sort()).toEqual([202, 409]);
+    const refused = answers.find(answer => answer.status === 409)!;
+    expect((await json(refused)).error).toBe("Magpie is still building. It'll be ready in a few minutes.");
+    expect(enqueueBuild).toHaveBeenCalledTimes(1);
+    // The refused one gives its place in the month back.
+    const usage = await db.query('select count(*)::int as n from agent.usage where team_id = $1', [teamId]);
+    expect(usage.rows[0].n).toBe(1);
   });
 
   it('refuses while content is still reading', async () => {
@@ -148,6 +159,19 @@ describe('runBuild', () => {
     expect((await raw(failed)).input).toBeNull();
   });
 
+  it('says which sections a partly failed build missed', async () => {
+    const setId = await startBuild();
+    await runBuild(deps(stubBrain({ failed_sections: ['guidance', 'observations', 'escalation'] }).brain), setId);
+    const { set } = (await getSet(db, teamId, setId))!;
+    expect(set).toMatchObject({ status: 'ready', missed_sections: ['guidance', 'observations', 'escalation'] });
+  });
+
+  it('misses nothing when the whole build worked', async () => {
+    const setId = await startBuild();
+    await runBuild(deps(stubBrain({ failed_sections: undefined }).brain), setId);
+    expect((await getSet(db, teamId, setId))!.set.missed_sections).toEqual([]);
+  });
+
   it('a failed brain call fails the set with the sentence', async () => {
     const setId = await startBuild();
     await runBuild(deps(stubBrain(new Error('boom')).brain), setId);
@@ -170,7 +194,7 @@ describe('Build my agent from end to end', () => {
   it('builds, keeps the whole set as drafts and counts what it cost', async () => {
     const stub = await startStubBrain({
       [`/magpie/knowledge/${teamId}`]: { articles: 0, pieces: 0 },
-      '/magpie/build': { changes: CHANGES, usage: [], cost_usd: COST, failed_stages: [] },
+      '/magpie/build': { changes: CHANGES, usage: [], cost_usd: COST, failed_sections: [] },
     });
     try {
       const setId = await startBuild();

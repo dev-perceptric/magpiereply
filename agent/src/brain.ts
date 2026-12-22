@@ -154,12 +154,12 @@ export interface BrainBuildRequest {
   conversations: PastConversation[];
 }
 
-// What the brain's ask, draft and build endpoints answer. Build also names the stages (1 to 4) that failed.
+// What the brain's ask, draft and build endpoints answer. Build also names the sections it couldn't draft.
 export interface BrainDraftResult {
   changes: ProposedChange[];
   usage: ModelUsage[];
   cost_usd: string;
-  failed_stages?: number[];
+  failed_sections?: string[];
 }
 
 export interface BrainClient {
@@ -227,7 +227,7 @@ export function createBrainClient(baseUrl: string, apiKey: string): BrainClient 
       throw new BrainError(`brain ${path} failed with ${answer.status}`, answer.status);
     }
     const body = JSON.parse(answer.body) as Partial<BrainDraftResult>;
-    return { ...body, changes: body.changes ?? [], usage: body.usage ?? [], cost_usd: body.cost_usd ?? '0', failed_stages: body.failed_stages ?? [] };
+    return { ...body, changes: body.changes ?? [], usage: body.usage ?? [], cost_usd: body.cost_usd ?? '0', failed_sections: body.failed_sections ?? [] };
   }
 
   return {

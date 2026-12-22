@@ -1,9 +1,10 @@
 import { randomInt } from 'node:crypto';
 import { z } from 'zod';
-import type { Db } from '../db.js';
+import { inTransaction, type Db } from '../db.js';
 import { listQuestions, MAX_EXPECTED, MAX_QUESTION } from '../questions.js';
 import { ITEM_SCHEMAS, SCHEMAS } from '../train/schemas.js';
 import { getSection } from '../train/sections.js';
+import { DRAFTING_LOCK } from './limits.js';
 import { appliesOnlyWith } from './links.js';
 import type { Procedure, SectionValues, Step, TrainState } from '../train/types.js';
 import {
@@ -32,6 +33,8 @@ import {
 export const SET_FULL = 'You have too many drafts waiting. Keep or drop some first.';
 export const SAME_NAME = 'Same name as one you have.';
 export const MODEL_CONFLICT = 'Magpie thinks these two may clash.';
+export const STOPS_APPLYING = 'It has no "When" and no other observation that is on, so it stops applying when this one goes.';
+export const USES_IT = 'It uses this observation, and keeps working without it.';
 export const GOES_OFF = 'It only applies together with this policy, so it turns off when this one goes.';
 export const CHANGE_SET_KEEP_DAYS = 90;
 const LIST_LIMIT = 20;
@@ -165,12 +168,41 @@ function conflictsFor(section: ItemSection, item: Item, op: 'add' | 'update', na
   return [...fromModel, ...byName];
 }
 
+// The ids a set of proposals removes, for the sections policies point at.
+type Removed = Record<'guidance' | 'observations', Set<string>>;
+function removedBy(proposals: ProposedChange[]): Removed {
+  const idsIn = (section: keyof Removed) =>
+    new Set(
+      proposals.flatMap(proposal =>
+        isObject(proposal) && proposal.section === section && proposal.op === 'remove' && typeof proposal.item_id === 'string' ? [proposal.item_id] : [],
+      ),
+    );
+  return { guidance: idsIn('guidance'), observations: idsIn('observations') };
+}
+
 // The policies that turn off when this one is removed. Ones the same set removes don't need a mention.
-function turnedOffBy(id: string, removed: Set<string>, draft: Draft): ChangeConflict[] {
+function turnedOffBy(id: string, removed: Removed, draft: Draft): ChangeConflict[] {
   return draft.values.guidance
-    .filter(item => !removed.has(item.id) && appliesOnlyWith(item, target => removed.has(target)))
+    .filter(item => !removed.guidance.has(item.id) && appliesOnlyWith(item, target => removed.guidance.has(target)))
     .filter(item => (item.links as { kind: string; target: string }[]).some(link => link.kind === 'needs' && link.target === id))
     .map(item => ({ item_id: item.id, title: titleOf('guidance', item), reason: GOES_OFF }));
+}
+
+// The policies that use an observation being removed, as the Observations page names them before a person deletes one.
+function usersOf(id: string, removed: Removed, draft: Draft): ChangeConflict[] {
+  // A switched-off observation never matches, so it doesn't keep a policy going.
+  const staying = new Set(draft.values.observations.filter(item => item.enabled !== false && !removed.observations.has(item.id)).map(item => item.id));
+  return draft.values.guidance
+    .filter(item => !removed.guidance.has(item.id) && (item.observation_ids as string[]).includes(id))
+    .map(item => {
+      const stops = !String(item.when ?? '').trim() && !(item.observation_ids as string[]).some(other => staying.has(other));
+      return { item_id: item.id, title: titleOf('guidance', item), reason: stops ? STOPS_APPLYING : USES_IT };
+    });
+}
+
+function conflictsOfRemoving(section: ItemSection, id: string, removed: Removed, draft: Draft): ChangeConflict[] {
+  if (section === 'guidance') return turnedOffBy(id, removed, draft);
+  return section === 'observations' ? usersOf(id, removed, draft) : [];
 }
 
 // The builder and Draft with AI read untrusted text, so they must say where every change came from.
@@ -196,7 +228,7 @@ function partialValue(section: 'basics' | 'agent', value: unknown): Record<strin
 }
 
 // Checks one proposal against the rules for its origin and section. Null means drop it.
-function checkProposal(origin: Origin, proposal: ProposedChange, draft: Draft, removed: Set<string>): Checked | null {
+function checkProposal(origin: Origin, proposal: ProposedChange, draft: Draft, removed: Removed): Checked | null {
   const { section, op } = proposal;
   if (!(AI_SECTIONS as readonly string[]).includes(section)) return null;
   if (!ORIGIN_OPS[origin][op]?.includes(section)) return null;
@@ -220,7 +252,7 @@ function checkProposal(origin: Origin, proposal: ProposedChange, draft: Draft, r
   if (op === 'remove') {
     const existing = items.find(item => item.id === proposal.item_id);
     if (!existing) return null;
-    return { item_id: existing.id, value: null, before: existing, conflicts: section === 'guidance' ? turnedOffBy(existing.id, removed, draft) : [] };
+    return { item_id: existing.id, value: null, before: existing, conflicts: conflictsOfRemoving(section, existing.id, removed, draft) };
   }
 
   let candidate: unknown;
@@ -251,7 +283,8 @@ function cleanSources(sources: unknown): ChangeSource[] {
     .slice(0, MAX_SOURCES);
 }
 
-// Answers 'full' when the team already has PENDING_LIMIT changes waiting. New sets start working.
+// Answers 'full' when the team already has PENDING_LIMIT changes waiting, and 'running' for a build while another one
+// works. The team's lock keeps two tabs from both starting a build. New sets start working.
 export async function createSet(
   db: Db,
   teamId: number,
@@ -264,27 +297,39 @@ export async function createSet(
     by: string | null;
     input?: unknown;
   },
-): Promise<number | 'full'> {
-  const pending = await db.query<{ n: number }>(
-    "select count(*)::int as n from agent.changes where team_id = $1 and status = 'pending'",
+): Promise<number | 'full' | 'running'> {
+  return inTransaction(db, async client => {
+    await client.query('select pg_advisory_xact_lock($1, $2)', [DRAFTING_LOCK, teamId]);
+    if (input.origin === 'build' && (await isBuilding(client, teamId))) return 'running';
+    const pending = await client.query<{ n: number }>(
+      "select count(*)::int as n from agent.changes where team_id = $1 and status = 'pending'",
+      [teamId],
+    );
+    if (pending.rows[0]!.n >= PENDING_LIMIT) return 'full';
+    const inserted = await client.query<{ id: string }>(
+      `insert into agent.change_sets (team_id, origin, section, request, turn_id, usage_id, created_by, input)
+       values ($1, $2, $3, $4, $5, $6, $7, $8::jsonb) returning id`,
+      [
+        teamId,
+        input.origin,
+        input.section ?? null,
+        input.request?.slice(0, MAX_REQUEST) ?? null,
+        input.turnId ?? null,
+        input.usageId ?? null,
+        input.by,
+        input.input === undefined ? null : JSON.stringify(input.input),
+      ],
+    );
+    return Number(inserted.rows[0]!.id);
+  });
+}
+
+export async function isBuilding(db: Pick<Db, 'query'>, teamId: number): Promise<boolean> {
+  const running = await db.query(
+    "select 1 from agent.change_sets where team_id = $1 and origin = 'build' and status = 'working' limit 1",
     [teamId],
   );
-  if (pending.rows[0]!.n >= PENDING_LIMIT) return 'full';
-  const inserted = await db.query<{ id: string }>(
-    `insert into agent.change_sets (team_id, origin, section, request, turn_id, usage_id, created_by, input)
-     values ($1, $2, $3, $4, $5, $6, $7, $8::jsonb) returning id`,
-    [
-      teamId,
-      input.origin,
-      input.section ?? null,
-      input.request?.slice(0, MAX_REQUEST) ?? null,
-      input.turnId ?? null,
-      input.usageId ?? null,
-      input.by,
-      input.input === undefined ? null : JSON.stringify(input.input),
-    ],
-  );
-  return Number(inserted.rows[0]!.id);
+  return running.rows.length > 0;
 }
 
 // Checks every proposal against the draft as it is now, then stores the ones that pass, in order.
@@ -302,11 +347,7 @@ export async function saveProposals(
   if (!owned.rows[0]) throw new Error(`change set ${setId} is not team ${teamId}'s`);
   const already = owned.rows[0].n;
   const draft = await readTrain(db, teamId);
-  const removed = new Set(
-    proposals.flatMap(proposal =>
-      isObject(proposal) && proposal.section === 'guidance' && proposal.op === 'remove' && typeof proposal.item_id === 'string' ? [proposal.item_id] : [],
-    ),
-  );
+  const removed = removedBy(proposals);
 
   const rows = proposals
     .flatMap(proposal => {
@@ -336,12 +377,13 @@ export async function saveProposals(
 export async function finishSet(
   db: Db,
   setId: number,
-  outcome: { status: 'ready' | 'failed'; error?: string; dropped?: number; stage?: null },
+  outcome: { status: 'ready' | 'failed'; error?: string; dropped?: number; missed?: AiSection[]; stage?: null },
 ): Promise<void> {
   await db.query(
-    `update agent.change_sets set status = $2, error = $3, dropped = coalesce($4, dropped), stage = null, input = null, finished_at = now()
+    `update agent.change_sets set status = $2, error = $3, dropped = coalesce($4, dropped), missed_sections = $5,
+       stage = null, input = null, finished_at = now()
      where id = $1`,
-    [setId, outcome.status, outcome.error ?? null, outcome.dropped ?? null],
+    [setId, outcome.status, outcome.error ?? null, outcome.dropped ?? null, outcome.missed ?? []],
   );
 }
 
@@ -359,6 +401,7 @@ interface SetRow {
   stage: ChangeSetSummary['stage'];
   error: string | null;
   dropped: number;
+  missed_sections: AiSection[];
   created_by: string | null;
   created_at: Date;
   finished_at: Date | null;
@@ -368,7 +411,7 @@ interface SetRow {
   dropped_changes: number;
 }
 
-const SET_COLUMNS = `s.id, s.origin, s.section, s.request, s.turn_id, s.status, s.stage, s.error, s.dropped, s.created_by,
+const SET_COLUMNS = `s.id, s.origin, s.section, s.request, s.turn_id, s.status, s.stage, s.error, s.dropped, s.missed_sections, s.created_by,
   s.created_at, s.finished_at, coalesce(u.cost_usd, 0::numeric(12, 5))::text as cost_usd,
   (select count(*)::int from agent.changes c where c.set_id = s.id and c.status = 'pending') as pending,
   (select count(*)::int from agent.changes c where c.set_id = s.id and c.status = 'kept') as kept,
@@ -385,6 +428,7 @@ const toSummary = (row: SetRow): ChangeSetSummary => ({
   stage: row.stage,
   error: row.error,
   dropped: row.dropped,
+  missed_sections: row.missed_sections,
   created_by: row.created_by,
   created_at: row.created_at.toISOString(),
   finished_at: row.finished_at?.toISOString() ?? null,

@@ -2,6 +2,7 @@
 import { computed, onMounted, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import aiAgentAPI from 'dashboard/api/aiAgent';
+import Button from 'dashboard/components-next/button/Button.vue';
 import Spinner from 'dashboard/components-next/spinner/Spinner.vue';
 import ChangeFieldsEditor from './ChangeFieldsEditor.vue';
 import GlossaryEditor from './GlossaryEditor.vue';
@@ -60,7 +61,9 @@ const editorProps = computed(() => {
   return section === 'saved_replies' ? { observations } : {};
 });
 
-onMounted(async () => {
+const loadLists = async () => {
+  loading.value = true;
+  error.value = '';
   try {
     const entries = await Promise.all(
       (LISTS_NEEDED[section] ?? []).map(async name => {
@@ -74,20 +77,38 @@ onMounted(async () => {
   } finally {
     loading.value = false;
   }
-});
+};
+onMounted(loadLists);
 </script>
 
 <template>
   <div v-if="loading" class="flex justify-center py-6">
     <Spinner />
   </div>
-  <p
-    v-else-if="error"
-    role="alert"
-    class="m-0 text-body-main text-n-ruby-11 text-pretty"
-  >
-    {{ error }}
-  </p>
+  <div v-else-if="error" class="flex flex-col gap-3">
+    <p role="alert" class="m-0 text-body-main text-n-ruby-11 text-pretty">
+      {{ error }}
+    </p>
+    <div class="flex flex-wrap gap-2">
+      <Button
+        type="button"
+        size="sm"
+        variant="faded"
+        color="slate"
+        icon="i-lucide-refresh-cw"
+        :label="t('AI_AGENT.DRAFTING.TRY_AGAIN')"
+        @click="loadLists"
+      />
+      <Button
+        type="button"
+        size="sm"
+        variant="ghost"
+        color="slate"
+        :label="t('AI_AGENT.REVIEW.CANCEL')"
+        @click="emit('close')"
+      />
+    </div>
+  </div>
   <component
     :is="editor"
     v-else-if="editor"

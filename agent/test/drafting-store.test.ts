@@ -10,6 +10,8 @@ import {
   MODEL_CONFLICT,
   purgeChangeSets,
   SAME_NAME,
+  STOPS_APPLYING,
+  USES_IT,
   saveProposals,
   setStage,
 } from '../src/drafting/store.js';
@@ -372,6 +374,51 @@ describe('removing a policy others need', () => {
     const setId = await newSet();
     await saveProposals(db, teamId, setId, 'ask', [remove('p1'), remove('p2')]);
     expect((await changesOf(setId)).map(item => item.conflicts)).toEqual([[], []]);
+  });
+});
+
+describe('removing an observation policies use', () => {
+  const using = (id: string, title: string, extra: object = {}) => ({ ...POLICY, id, title, observation_ids: ['o1'], ...extra });
+  const remove = (section: 'observations' | 'guidance', id: string) => change({ section, op: 'remove', item_id: id, value: null });
+  const save = async (observations: object[], policies: object[]) => {
+    await db.query('delete from agent.train_sections where team_id = $1', [teamId]);
+    await saveSection(db, teamId, 'observations', { items: observations } as never, null);
+    await saveSection(db, teamId, 'guidance', { items: policies } as never, null);
+  };
+  const conflictsOf = async (...proposals: ProposedChange[]) => {
+    const setId = await newSet();
+    await saveProposals(db, teamId, setId, 'ask', proposals);
+    return (await changesOf(setId)).map(item => item.conflicts);
+  };
+
+  it('names the policies that use it, and says which ones stop applying', async () => {
+    await save([OBSERVATION], [POLICY, using('p2', 'Calm down'), using('p3', 'Refund late', { when: 'The order is late.' })]);
+    expect(await conflictsOf(remove('observations', 'o1'))).toEqual([
+      [
+        { item_id: 'p2', title: 'Calm down', reason: STOPS_APPLYING },
+        { item_id: 'p3', title: 'Refund late', reason: USES_IT },
+      ],
+    ]);
+  });
+
+  it('counts the other observations the same set removes', async () => {
+    const other = { ...OBSERVATION, id: 'o2', title: 'Repeat customer' };
+    await save([OBSERVATION, other], [using('p2', 'Calm down', { observation_ids: ['o1', 'o2'] })]);
+    expect(await conflictsOf(remove('observations', 'o1'))).toEqual([[{ item_id: 'p2', title: 'Calm down', reason: USES_IT }]]);
+    const both = await conflictsOf(remove('observations', 'o1'), remove('observations', 'o2'));
+    expect(both.flat().map(conflict => conflict.reason)).toEqual([STOPS_APPLYING, STOPS_APPLYING]);
+  });
+
+  it('does not count another observation that is switched off', async () => {
+    await save([OBSERVATION, { ...OBSERVATION, id: 'o2', title: 'Repeat customer', enabled: false }], [
+      using('p2', 'Calm down', { observation_ids: ['o1', 'o2'] }),
+    ]);
+    expect((await conflictsOf(remove('observations', 'o1')))[0]).toEqual([{ item_id: 'p2', title: 'Calm down', reason: STOPS_APPLYING }]);
+  });
+
+  it('says nothing about a policy the same set removes', async () => {
+    await save([OBSERVATION], [using('p2', 'Calm down')]);
+    expect(await conflictsOf(remove('observations', 'o1'), remove('guidance', 'p2'))).toEqual([[], []]);
   });
 });
 

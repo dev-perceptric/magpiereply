@@ -51,8 +51,16 @@ RSpec.describe 'AI Agent drafting', type: :request do
       expect(response.parsed_body).to eq('set' => { 'id' => 12, 'status' => 'working' })
     end
 
+    it 'cuts a long name the way the agent counts it' do
+      admin.update!(display_name: "a#{'😀' * 60}")
+      ask = agent_answers(:post, '/ask', status: 202, body: working).with(body: hash_including(by: "a#{'😀' * 49}"))
+      call(:post, '/ask', { request: 'Be shorter' })
+
+      expect(ask).to have_been_requested.once
+    end
+
     it 'refuses bad input before calling the agent' do
-      [{ request: '' }, { request: 'a' * 1_001 }, { request: %w[a b] }, { request: 'Hi', page: 'tools' },
+      [{ request: '' }, { request: 'a' * 1_001 }, { request: '😀' * 501 }, { request: %w[a b] }, { request: 'Hi', page: 'tools' },
        { request: 'Hi', turn_id: 'x' }].each do |body|
         call(:post, '/ask', body)
 
@@ -99,6 +107,7 @@ RSpec.describe 'AI Agent drafting', type: :request do
     it 'refuses a section AI does not draft, long notes and an unclear conversations choice' do
       [{ section: 'basics', include_conversations: false }, { section: 'tools', include_conversations: false },
        { section: 'glossary', instructions: 'a' * 1_001, include_conversations: false },
+       { section: 'glossary', instructions: '😀' * 501, include_conversations: false },
        { section: 'glossary', include_conversations: 'maybe' }].each do |body|
         call(:post, '/ai_drafts', body)
         expect(response).to have_http_status(:unprocessable_entity)

@@ -14,6 +14,7 @@ import { FILE_TYPES, SOURCES_POLL_MS } from '../constants/sources';
 import BuildSourceRow from './BuildSourceRow.vue';
 import ConversationsSwitch from './ConversationsSwitch.vue';
 import ImportDialog from './ImportDialog.vue';
+import MissedPages from './MissedPages.vue';
 import SectionBranch from './SectionBranch.vue';
 import SectionTitle from './SectionTitle.vue';
 
@@ -132,8 +133,12 @@ const build = () =>
     aiAgentAPI.startBuild({ includeConversations: includeConversations.value })
   );
 
+const missed = computed(() => set.value?.missed_sections ?? []);
 const foundNothing = computed(
-  () => set.value?.status === 'ready' && !pending.value.length
+  () =>
+    set.value?.status === 'ready' &&
+    !pending.value.length &&
+    !missed.value.length
 );
 const stages = computed(() => {
   const isDrafting = set.value?.stage === 'drafting';
@@ -283,6 +288,8 @@ onBeforeUnmount(() => {
       >
         {{ problem }}
       </p>
+
+      <MissedPages v-if="missed.length" :sections="missed" />
 
       <ol
         v-if="working"

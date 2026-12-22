@@ -354,6 +354,29 @@ describe('ChangeReview', () => {
     );
   });
 
+  it('tries again when the lists for an editor could not load', async () => {
+    aiAgentAPI.trainSection.mockRejectedValue(new Error('offline'));
+    const wrapper = await mountReview([change()]);
+    await button(wrapper, 'Edit').trigger('click');
+    await flushPromises();
+    aiAgentAPI.trainSection.mockImplementation(async section => ({
+      data: { draft: { value: drafts[section] } },
+    }));
+    await button(wrapper, 'Try again').trigger('click');
+    await flushPromises();
+    expect(wrapper.find('[role="alert"]').exists()).toBe(false);
+    expect(wrapper.find('[id^="policy-form"]').exists()).toBe(true);
+  });
+
+  it('goes back to the draft when an editor could not open', async () => {
+    aiAgentAPI.trainSection.mockRejectedValue(new Error('offline'));
+    const wrapper = await mountReview([change()]);
+    await button(wrapper, 'Edit').trigger('click');
+    await flushPromises();
+    await button(wrapper, 'Cancel').trigger('click');
+    expect(button(wrapper, 'Keep')).toBeDefined();
+  });
+
   it('edits the agent persona and a test question in place', async () => {
     const wrapper = await mountReview([
       change({

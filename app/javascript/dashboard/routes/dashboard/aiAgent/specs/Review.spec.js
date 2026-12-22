@@ -37,6 +37,8 @@ const mountPage = async () => {
     history: createMemoryHistory(),
     routes: [
       { path: '/:accountId', name: 'ai_agent_review', component: Review },
+      { path: '/agent', name: 'ai_agent_agent', component: Review },
+      { path: '/glossary', name: 'ai_agent_glossary', component: Review },
     ],
   });
   await router.push('/3');
@@ -63,6 +65,28 @@ describe('Review', () => {
     expect(wrapper.text()).toContain('Ask AI');
     expect(wrapper.text()).toContain('Dec 21, 2026');
     expect(wrapper.text()).toContain('Shorten refunds');
+  });
+
+  it('says which pages a build could not finish', async () => {
+    aiAgentAPI.changeSet.mockResolvedValue(
+      answer([change()], { missed_sections: ['agent', 'basics', 'glossary'] })
+    );
+    const missed = (await mountPage()).find('[data-test="missed"]');
+    expect(missed.text()).toContain("Magpie couldn't finish these pages");
+    expect(missed.findAll('a').map(link => link.text())).toEqual([
+      'Agent',
+      'Glossary',
+    ]);
+    expect(missed.findAll('a')[1].attributes('href')).toBe('/glossary');
+  });
+
+  it('does not say it found nothing when part of the build failed', async () => {
+    aiAgentAPI.changeSet.mockResolvedValue(
+      answer([], { missed_sections: ['glossary'] })
+    );
+    const wrapper = await mountPage();
+    expect(wrapper.find('[data-test="missed"]').exists()).toBe(true);
+    expect(wrapper.text()).not.toContain("didn't find anything");
   });
 
   it('publish waits until nothing is pending', async () => {

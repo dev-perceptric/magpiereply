@@ -9,7 +9,7 @@ import { turnForAsk } from '../turns.js';
 import { dropChange, dropSet, keepChange, keepSet } from './apply.js';
 import { aiUsage, limitMessage, reserveAiRequest, type AiKind } from './limits.js';
 import { createMcpKey, listMcpKeys, revokeMcpKey } from './mcp-keys.js';
-import { createSet, finishSet, getSet, listSets, SET_FULL } from './store.js';
+import { createSet, finishSet, getSet, isBuilding, listSets, SET_FULL } from './store.js';
 import { AI_SECTIONS, MAX_REQUEST } from './types.js';
 
 // Ask AI, Draft with AI, and Keep and Drop for the changes they propose. Every AI request starts a job and answers
@@ -91,10 +91,10 @@ export function draftingRoutes(deps: InternalDeps): Hono {
       return c.json({ error: limitMessage(reserved, kind, usage.resets_on) }, HTTP_TOO_MANY);
     }
     const setId = await createSet(deps.db, teamId, { origin: kind, ...set, usageId: reserved });
-    if (setId === 'full') {
+    if (typeof setId === 'string') {
       // Nothing ran, so the place goes back.
       await deps.db.query('delete from agent.usage where id = $1', [reserved]);
-      return c.json({ error: SET_FULL }, HTTP_CONFLICT);
+      return c.json({ error: setId === 'full' ? SET_FULL : BUILD_RUNNING }, HTTP_CONFLICT);
     }
     try {
       await (kind === 'build' ? deps.enqueueBuild! : deps.enqueueDraft!)(setId);
@@ -164,11 +164,7 @@ export function draftingRoutes(deps: InternalDeps): Hono {
     const body = BuildBody.safeParse(await c.req.json().catch(() => null));
     if (!body.success) return c.json({ error: 'invalid request', issues: body.error.issues }, HTTP_UNPROCESSABLE);
     if (!deps.enqueueBuild) return c.json({ error: NOT_READY }, HTTP_UNAVAILABLE);
-    const running = await deps.db.query(
-      "select 1 from agent.change_sets where team_id = $1 and origin = 'build' and status = 'working' limit 1",
-      [teamId],
-    );
-    if (running.rows.length > 0) return c.json({ error: BUILD_RUNNING }, HTTP_CONFLICT);
+    if (await isBuilding(deps.db, teamId)) return c.json({ error: BUILD_RUNNING }, HTTP_CONFLICT);
     const sources = await listSources(deps.db, teamId);
     if (sources.some(source => source.status === 'reading')) return c.json({ error: BUILD_READING }, HTTP_CONFLICT);
     const readable = sources.some(source => source.status === 'ready' && source.useForMagpie);

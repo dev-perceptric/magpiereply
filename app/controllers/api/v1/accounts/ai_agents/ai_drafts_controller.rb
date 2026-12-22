@@ -25,6 +25,6 @@ class Api::V1::Accounts::AiAgents::AiDraftsController < Api::V1::Accounts::AiAge
   def check_input
     return refuse(:section_invalid) unless SECTIONS.include?(params[:section])
 
-    refuse(:notes_invalid) unless notes.is_a?(String) && notes.length <= MAX_NOTES
+    refuse(:notes_invalid) unless notes.is_a?(String) && Magpie::TextUnits.count(notes) <= MAX_NOTES
   end
 end

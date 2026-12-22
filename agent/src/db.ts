@@ -1,7 +1,7 @@
 import { readdir, readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
-import pg from 'pg';
+import pg, { type PoolClient } from 'pg';
 
 export type Db = pg.Pool;
 
@@ -42,4 +42,20 @@ export async function migrate(db: Db, migrationsDir = MIGRATIONS_DIR): Promise<s
     }
   }
   return newlyApplied;
+}
+
+// Runs `work` in one transaction: all of it is saved, or none.
+export async function inTransaction<T>(db: Db, work: (client: PoolClient) => Promise<T>): Promise<T> {
+  const client = await db.connect();
+  try {
+    await client.query('begin');
+    const result = await work(client);
+    await client.query('commit');
+    return result;
+  } catch (error) {
+    await client.query('rollback');
+    throw error;
+  } finally {
+    client.release();
+  }
 }

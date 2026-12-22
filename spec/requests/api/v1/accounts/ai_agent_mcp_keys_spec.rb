@@ -32,7 +32,7 @@ RSpec.describe 'AI Agent MCP keys', type: :request do
   end
 
   it 'refuses a missing or long name before calling the agent' do
-    ['', ' ', 'a' * 61, ['x']].each do |name|
+    ['', ' ', 'a' * 61, '😀' * 31, ['x']].each do |name|
       call(:post, '', { name: name })
       expect(response).to have_http_status(:unprocessable_entity)
     end

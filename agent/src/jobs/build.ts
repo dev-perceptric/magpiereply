@@ -1,7 +1,7 @@
 import type { Db } from '../db.js';
 import { saveAiCost } from '../drafting/limits.js';
 import { aiTrainFor, finishSet, saveProposals, setStage } from '../drafting/store.js';
-import type { PastConversation } from '../drafting/types.js';
+import { AI_SECTIONS, type PastConversation } from '../drafting/types.js';
 import { teamForSync } from '../repo.js';
 import { syncTeam, type SyncDeps } from './sync-knowledge.js';
 
@@ -39,9 +39,9 @@ export async function runBuild(deps: BuildDeps, setId: number): Promise<void> {
     // The real cost goes on the reserved row before anything else can fail.
     if (set.usage_id !== null) await saveAiCost(db, Number(set.usage_id), Number(result.cost_usd) || 0);
     const { dropped } = await saveProposals(db, teamId, setId, 'build', result.changes);
-    // The set has no place for the stages that failed, so they go to the log.
-    if (result.failed_stages?.length) console.warn(`[build] set ${setId}: stages ${result.failed_stages.join(', ')} failed`);
-    await finishSet(db, setId, { status: 'ready', dropped });
+    const missed = AI_SECTIONS.filter(section => result.failed_sections?.includes(section));
+    if (missed.length > 0) console.warn(`[build] set ${setId}: couldn't draft ${missed.join(', ')}`);
+    await finishSet(db, setId, { status: 'ready', dropped, missed });
   } catch (error) {
     // The reservation stays, so a failing build can't be retried without limit.
     console.error(`[build] set ${setId} failed:`, error instanceof Error ? error.message : error);

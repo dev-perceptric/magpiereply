@@ -115,6 +115,7 @@ async def test_sources_map_to_pages_and_conversations():
     assert sources[0] == {"kind": "page", "title": "Refunds", "url": "https://x/r", "conversation_id": None, "turn_id": None}
     assert sources[1]["kind"] == "conversation" and sources[1]["conversation_id"] == 42
     assert sources[2]["kind"] == "turn" and sources[2]["turn_id"] == 9
+    assert sources[2]["conversation_id"] == 3  # the review links to the reply inside its conversation
 
 
 def test_tool_schema_has_only_allowed_sections_and_ops():

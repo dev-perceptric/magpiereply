@@ -5,9 +5,8 @@ class Magpie::PastConversations
   BUILD_LIMIT = 150
   DRAFT_LIMIT = 40
   MAX_MESSAGES = 20
-  # The agent service counts UTF-16 units, where an emoji is two, and refuses a request with a longer message.
+  # The agent service refuses a request with a longer message.
   MAX_MESSAGE_UNITS = 2_000
-  BYTES_PER_UNIT = 2
 
   def initialize(account)
     @account = account
@@ -52,8 +51,7 @@ class Magpie::PastConversations
     { id: display_id, messages: spoken.map { |_, type, content| { role: type == 'incoming' ? 'customer' : 'agent', content: cut(content) } } }
   end
 
-  # Cuts to the agent's limit without leaving half an emoji at the end.
   def cut(content)
-    content.encode('UTF-16LE').byteslice(0, MAX_MESSAGE_UNITS * BYTES_PER_UNIT).scrub(''.encode('UTF-16LE')).encode('UTF-8')
+    Magpie::TextUnits.cut(content, MAX_MESSAGE_UNITS)
   end
 end

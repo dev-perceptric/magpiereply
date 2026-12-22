@@ -53,6 +53,7 @@ const mountCard = async (props = {}) => {
     routes: [
       { path: '/', name: 'home', component: page },
       { path: '/review/:setId', name: 'ai_agent_review', component: page },
+      { path: '/glossary', name: 'ai_agent_glossary', component: page },
     ],
   });
   await router.push('/');
@@ -257,6 +258,30 @@ describe('BuildMyAgent', () => {
     await vi.advanceTimersByTimeAsync(5000);
     expect(wrapper.text()).toContain("Magpie didn't find anything to change.");
     expect(button('Build my agent')).toBeDefined();
+  });
+
+  it('says which pages a build could not finish, beside its drafts', async () => {
+    aiAgentAPI.changeSet.mockResolvedValue({
+      data: {
+        set: changeSet({ missed_sections: ['glossary'] }),
+        changes: [change()],
+      },
+    });
+    await mountCard({ running: changeSet({ status: 'working' }) });
+    await vi.advanceTimersByTimeAsync(5000);
+    const missed = wrapper.find('[data-test="missed"]');
+    expect(missed.find('a').text()).toBe('Glossary');
+    expect(button('Review 1 draft')).toBeDefined();
+  });
+
+  it('does not say it found nothing when part of the build failed', async () => {
+    aiAgentAPI.changeSet.mockResolvedValue({
+      data: { set: changeSet({ missed_sections: ['glossary'] }), changes: [] },
+    });
+    await mountCard({ running: changeSet({ status: 'working' }) });
+    await vi.advanceTimersByTimeAsync(5000);
+    expect(wrapper.find('[data-test="missed"]').exists()).toBe(true);
+    expect(wrapper.text()).not.toContain("didn't find anything");
   });
 
   it('picks up a build that was already running', async () => {

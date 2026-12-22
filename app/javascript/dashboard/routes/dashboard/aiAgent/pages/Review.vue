@@ -5,6 +5,7 @@ import Button from 'dashboard/components-next/button/Button.vue';
 import Spinner from 'dashboard/components-next/spinner/Spinner.vue';
 import AgentPageHeader from '../components/AgentPageHeader.vue';
 import ChangeReview from '../components/ChangeReview.vue';
+import MissedPages from '../components/MissedPages.vue';
 import { useChangeSet } from '../composables/useChangeSet';
 import {
   BUILD_POLL_MS,
@@ -27,6 +28,7 @@ const madeAt = computed(() =>
   }).format(new Date(set.value.created_at))
 );
 const isReady = computed(() => set.value?.status === 'ready');
+const missed = computed(() => set.value?.missed_sections ?? []);
 const hasPublish = computed(
   () => isReady.value && (pending.value.length || unpublished.value.length)
 );
@@ -114,6 +116,7 @@ watch(
     >
       {{ error }}
     </p>
+    <MissedPages v-if="missed.length" :sections="missed" />
     <div v-if="loading && !set" class="flex justify-center py-20">
       <Spinner />
     </div>
@@ -126,7 +129,7 @@ watch(
       {{ t('AI_AGENT.REVIEW.WORKING') }}
     </p>
     <p
-      v-else-if="isReady && !changes.length"
+      v-else-if="isReady && !changes.length && !missed.length"
       class="m-0 text-body-main text-n-slate-11 text-pretty"
     >
       {{ t('AI_AGENT.REVIEW.EMPTY') }}

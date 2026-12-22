@@ -9,7 +9,7 @@ class Api::V1::Accounts::AiAgents::McpKeysController < Api::V1::Accounts::AiAgen
   # The answer holds the secret, which nobody can read again later.
   def create
     name = params[:name].is_a?(String) ? params[:name].strip : ''
-    return refuse(:name_invalid) unless name.length.between?(1, MAX_NAME)
+    return refuse(:name_invalid) unless Magpie::TextUnits.count(name).between?(1, MAX_NAME)
 
     render json: drafting_client.create_mcp_key(Current.account.id, name: name, by: Current.user.available_name), status: :created
   end

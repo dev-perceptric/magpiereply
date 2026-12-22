@@ -125,5 +125,5 @@ async def run_build(
         "changes": changes[:BUILD_MAX_CHANGES],
         "usage": usage,
         "cost_usd": f"{total:.5f}",
-        "failed_stages": failed,
+        "failed_sections": [section for index in failed for section in BUILD_STAGES[index - 1]],
     }

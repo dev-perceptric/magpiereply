@@ -296,7 +296,7 @@ def _source(ref: Any, material: Material, turn: TurnContext | None) -> dict[str,
         conversation_id = material.conversations[ref]
         return {**base, "kind": "conversation", "title": f"Conversation {conversation_id}", "conversation_id": conversation_id}
     if ref == TURN_REF and turn is not None:
-        return {**base, "kind": "turn", "title": f"Turn {turn.id}", "turn_id": turn.id}
+        return {**base, "kind": "turn", "title": f"Turn {turn.id}", "conversation_id": turn.conversation_id, "turn_id": turn.id}
     return None
 
 

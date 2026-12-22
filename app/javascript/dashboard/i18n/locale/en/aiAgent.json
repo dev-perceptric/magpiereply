@@ -1472,6 +1472,7 @@
       "MADE": "{origin} · {date}",
       "WORKING": "Magpie is drafting…",
       "EMPTY": "Magpie didn't find anything to change.",
+      "MISSED": "Magpie couldn't finish these pages. Open one and use Draft with AI to try it again:",
       "KEEP": "Keep",
       "EDIT": "Edit",
       "DROP": "Drop",

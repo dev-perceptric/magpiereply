@@ -15,7 +15,7 @@ class Api::V1::Accounts::AiAgents::AsksController < Api::V1::Accounts::AiAgents:
 
   def check_request
     words = params[:request]
-    refuse(:request_invalid) unless words.is_a?(String) && words.present? && words.length <= MAX_REQUEST
+    refuse(:request_invalid) unless words.is_a?(String) && words.present? && Magpie::TextUnits.count(words) <= MAX_REQUEST
   end
 
   def check_page_and_turn

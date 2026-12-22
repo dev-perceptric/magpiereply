@@ -1,6 +1,6 @@
 import type { PoolClient } from 'pg';
 import type { z } from 'zod';
-import type { Db } from '../db.js';
+import { inTransaction, type Db } from '../db.js';
 import { addQuestion, QUESTIONS_FULL } from '../questions.js';
 import { STALE_MESSAGE } from '../train/routes.js';
 import { ITEM_SCHEMAS, parseSection, SCHEMAS } from '../train/schemas.js';
@@ -76,21 +76,6 @@ function canonical(value: unknown): unknown {
 // jsonb keeps its own key order and the draft comes back through parseSection in schema order, so compare without it.
 export function sameValue(a: unknown, b: unknown): boolean {
   return JSON.stringify(canonical(a)) === JSON.stringify(canonical(b));
-}
-
-async function inTransaction<T>(db: Db, work: (client: PoolClient) => Promise<T>): Promise<T> {
-  const client = await db.connect();
-  try {
-    await client.query('begin');
-    const result = await work(client);
-    await client.query('commit');
-    return result;
-  } catch (error) {
-    await client.query('rollback');
-    throw error;
-  } finally {
-    client.release();
-  }
 }
 
 const CHANGE_COLUMNS = 'id, section, op, item_id, value, before, status';
