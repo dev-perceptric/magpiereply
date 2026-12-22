@@ -1,6 +1,6 @@
 # MagpieReply website
 
-The marketing site: plain HTML built from small page files, one stylesheet and two small scripts. It's served from the domain root, so links start with `/`.
+The marketing site: plain HTML built from small page files, two stylesheets (one for the homepage, one for every other page) and three small scripts. It's served from the domain root, so links start with `/`.
 
 ## How it's built
 
@@ -15,11 +15,13 @@ The build writes plain HTML next to the other files (`/pricing/` → `pricing/in
 | Path | What it holds |
 |---|---|
 | `src/` | page builder: `build.mjs`, `layout.mjs` (head, nav, footer), `sections.mjs`, `visuals.mjs` (product screens), `kit.mjs` (icons, logos) and `pages/` |
-| `assets/site.css` | every style |
+| `src/pages/home.mjs` | the homepage, with its own header and footer; its icons and logos are in `src/home-sprite.svg` |
+| `assets/home.css`, `assets/home.js` | the homepage's styles, and its motion, pickers and price calculator |
+| `assets/site.css` | the styles of every other page |
 | `assets/site.js` | nav, Product menu, reveal on scroll, pricing period switch |
 | `assets/vendor/` | outside libraries copied in by `tools/vendor.mjs`: GSAP with ScrollTrigger (reveals), Lenis (smooth scrolling), Motion (menu animation) and Open Props (CSS values such as `--ease-out-3`) |
 | `src/icons.json` | the Lucide icons that `icon()` draws, also written by `tools/vendor.mjs` |
-| `assets/demo.js` | the homepage's live demo, which runs on prepared answers and never calls the real Magpie |
+| `assets/demo.js` | the live demo on `/ai-agent/`, which runs on prepared answers and never calls the real Magpie |
 | `assets/logos/` | brand logos from Simple Icons (CC0) |
 | `assets/photos/` | photos, as `.webp` |
 | `.htaccess` | Hostinger server settings |
@@ -43,6 +45,8 @@ Features carry a state tag that matches the build plan in `docs/ai-agent-plan.md
 - `soon`, "Coming": phases 4 to 9
 
 When a phase ships, change its tags in the page files and rebuild. When billing is switched on (`docs/billing.md`), change the "Can we try it first?" answer on `/pricing/` to describe the 14-day trial.
+
+The homepage's price calculator repeats the plan prices (`PLANS` in `assets/home.js`), so change them there too when `/pricing/` changes.
 
 ## Preview
 

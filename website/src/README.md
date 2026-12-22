@@ -12,11 +12,13 @@ cd website && node src/build.mjs && python3 -m http.server 8080
 |---|---|
 | `src/kit.mjs` | `icon(name)`, `logo(name)` (brand logos from `assets/logos/`, CC0), `mark()`, `esc()` |
 | `src/layout.mjs` | head, nav with the Product menu, footer; `LINKS` (signup, login, demo, contact) |
-| `src/sections.mjs` | section builders: `hero`, `logos`, `split`, `bento`, `features`, `steps`, `stats`, `photoBand`, `compare`, `faq`, `cta`, `links`, `prose`, `section`, plus the homepage blocks `statement`, `tiles`, `qcards`, `vs`, `rows`, `dotsBand`, and `stage`, `pair`, `duo`, `buttons`, `stateTag` |
+| `src/sections.mjs` | section builders: `hero`, `logos`, `split`, `bento`, `features`, `steps`, `stats`, `photoBand`, `compare`, `faq`, `cta`, `links`, `prose`, `section`, `vs`, `rows`, and `stage`, `pair`, `duo`, `buttons`, `stateTag` |
 | `src/visuals.mjs` | product screens in the app's own look (`V.*`) |
-| `assets/site.css` | every style, including the screens kit (`.ui-*`) |
+| `src/pages/home.mjs`, `src/home-sprite.svg` | the homepage, which brings its own `shell` (header, footer, fonts, styles and script) |
+| `assets/home.css`, `assets/home.js` | the homepage's styles and motion |
+| `assets/site.css` | every other page's styles, including the screens kit (`.ui-*`) |
 | `assets/site.js` | nav, menu, reveal on scroll, pricing period switch |
-| `assets/demo.js` | the homepage's live demo |
+| `assets/demo.js` | the live demo on `/ai-agent/` |
 | `assets/photos/` | real photos: `team`, `phone`, `shoppers` (`.webp`) |
 
 ## A page
@@ -43,7 +45,11 @@ export default {
 
 A near-white page (`#fcfcfc`), ink `#222`, one green (`#0b8168`, darker `#075f50` for outline buttons and links, tint `#e9f3f2`), thin `#e3e3e3` borders, pill buttons, Inter with light-weight headings, and Roboto Mono for labels in screens. The tokens are at the top of `assets/site.css`; the green theme layer near the end overrides the older rules.
 
+The homepage has its own look: Familjen Grotesk headlines, speech-bubble corners, drawn feathers and animated scenes. The same green ties it to the other pages.
+
 ## Rules for visuals
+
+These cover every page except the homepage.
 
 - Show the product. Every section with a visual uses a product screen from `V.*` on a `stage`, a real photo (`photoBand`, `stage({ variant: 'photo', photo: 'team' })`) or real brand logos. No icon-only illustrations and no line drawings.
 - Put screens on a `stage`. Variants: default (white panel), `warm` (light gray), `blue` (green tint), `ink` (dark green), `photo`, `flat`.
