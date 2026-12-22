@@ -7,10 +7,9 @@ export default {
   description: 'This page could not be found.',
   sections: [
     hero({
-      eyebrow: '404',
       title: 'This page <em>flew off.</em>',
       lead: 'The link may be old, or the page moved. Try one of these instead.',
-      ctas: [['Go home', '/', 'dark'], ['Meet Magpie', '/ai-agent/', 'line']],
+      ctas: [['Go home', '/'], ['Meet Magpie', '/ai-agent/', 'link']],
     }),
     links({
       items: [

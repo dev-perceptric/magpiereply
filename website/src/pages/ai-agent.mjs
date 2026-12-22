@@ -1,5 +1,5 @@
 import { LINKS } from '../layout.mjs';
-import { bento, cta, faq, hero, links, pair, section, split, stage } from '../sections.mjs';
+import { bento, cta, faq, hero, links, pair, section, soonChips, split, stage } from '../sections.mjs';
 import * as V from '../visuals.mjs';
 
 const lookupThread = V.app({
@@ -20,11 +20,9 @@ const lookupThread = V.app({
 });
 
 // The live demo, run by assets/demo.js. Every "Try the demo" link on the site points here (LINKS.DEMO).
-const demo = `<section class="demo" id="demo"><div class="wrap"><div class="demo-frame rv">
-  <div class="demo-head">
-    <div><h2><span class="crumb">Try Magpie yourself</span><span class="tagpill">Live demo</span></h2><p>Pick a chat, or type as the customer. Watch Magpie look things up, write a reply and check it before it goes out.</p></div>
-    <div class="demo-ctrls"><span class="lbl">Company</span><div class="seg" id="wsSeg"><button class="on" data-ws="store">Online store</button><button data-ws="saas">Software</button></div><span class="lbl">Mode</span><div class="seg" id="modeSeg"><button class="on" data-mode="draft">Draft</button><button data-mode="auto">Auto</button></div></div>
-  </div>
+const demo = `<section class="row" id="demo"><div class="frame">
+  <div class="head"><h2>Try Magpie yourself</h2><p class="sub">Pick a chat, or type as the customer. Watch Magpie look things up, write a reply and check it before it goes out.</p></div>
+  <div class="demo-ctrls"><span class="state live">Live demo</span><span class="lbl">Company</span><div class="seg" id="wsSeg"><button class="on" data-ws="store">Online store</button><button data-ws="saas">Software</button></div><span class="lbl">Mode</span><div class="seg" id="modeSeg"><button class="on" data-mode="draft">Draft</button><button data-mode="auto">Auto</button></div></div>
   <div class="app">
     <div class="app-top"><div class="dots"><i></i><i></i><i></i></div><div class="ws"><span class="ws-badge" id="wsBadge">N</span><span id="wsName">Northwind Outfitters</span></div><div class="stat"><span>Solved by Magpie <b id="stSolved">0</b></span><span>Handed off <b id="stHand">0</b></span></div></div>
     <div class="app-body">
@@ -34,30 +32,28 @@ const demo = `<section class="demo" id="demo"><div class="wrap"><div class="demo
     </div>
   </div>
   <div class="demo-foot" id="tryRow"></div>
-</div></div></section>`;
+</div></section>`;
 
 export default {
   path: '/ai-agent/',
   title: 'Magpie, the AI agent that shows its work',
   description: 'Magpie answers from your help content, looks up the facts in Stripe and Linear, and fact checks every reply before anyone sees it. Draft mode first, Auto when it has earned it.',
-  scripts: ['/assets/demo.js'],
+  scripts: ['site.js', 'demo.js'],
   sections: [
     hero({
       layout: 'split',
       crumbs: [['Home', '/'], ['Product'], ['Magpie']],
-      eyebrow: 'Magpie AI agent',
       title: 'The AI agent that <em>shows its work.</em>',
       lead: 'Magpie answers from your help content, checks your apps for the facts and runs a fact check on every reply before anyone sees it.',
       note: ['Free trial', 'Draft mode first', 'Every source listed'],
       visual: stage({
-        variant: 'blue',
+        tone: 'dark',
         content: pair(V.widget({ messages: [['in', 'Can I change my billing date?'], ['out', 'Yes, once a month from Settings, Billing. It starts with your next invoice.']], title: 'Ledgerly', sub: 'Magpie answers right away' }), V.factCheck({ claims: [['Once a month from Settings, Billing', true], ['Starts with the next invoice', true]] })),
       }),
     }),
     demo,
     split({
       id: 'knowledge',
-      eyebrow: '01 / Knowledge',
       title: "Answers from what you've <em>already written</em>",
       lead: 'Magpie reads your published help center articles, plus any websites and files you add. It keeps up as they change, so its answers match your latest policy.',
       ticks: [
@@ -67,12 +63,11 @@ export default {
         '<b>Searches by meaning and keyword</b>, then keeps only the best 4 matches',
       ],
       link: ['How knowledge works', '/features/knowledge/'],
-      visual: stage({ variant: 'warm', content: pair(V.knowledge(), V.article()) }),
+      visual: stage({ tone: 'mint', content: pair(V.knowledge(), V.article()) }),
     }),
     split({
       flip: true,
       id: 'lookups',
-      eyebrow: '02 / Lookups',
       title: 'Checks your apps <em>for the facts</em>',
       lead: 'Connect Stripe or Linear in one click. Magpie looks up charges and known bugs, only ever for the customer in the conversation.',
       ticks: [
@@ -86,7 +81,6 @@ export default {
     }),
     split({
       id: 'fact-check',
-      eyebrow: '03 / Fact check',
       title: 'Every reply is checked <em>before anyone sees it</em>',
       lead: 'A second model reads each reply against the articles and lookups it used. It also watches for customers trying to trick Magpie.',
       ticks: [
@@ -96,12 +90,11 @@ export default {
         '<b>Card and phone numbers are hidden</b> before the AI reads a message',
       ],
       link: ['How the fact check works', '/features/fact-check/'],
-      visual: stage({ variant: 'warm', content: pair(V.factCheck({ claims: [['Canada orders arrive in 5 to 8 days', true], ['Duties are included at checkout', true], ['Free returns on sale items', false]], passed: false }), V.redact()) }),
+      visual: stage({ tone: 'mint', content: pair(V.factCheck({ claims: [['Canada orders arrive in 5 to 8 days', true], ['Duties are included at checkout', true], ['Free returns on sale items', false]], passed: false }), V.redact()) }),
     }),
     split({
       flip: true,
       id: 'modes',
-      eyebrow: '04 / Draft and Auto',
       title: 'Your team sends first. <em>Magpie earns Auto.</em>',
       lead: "In Draft mode, Magpie's reply waits beside the conversation with Send, Edit and Discard. A replay test answers up to 30 past conversations again and grades each one against what your team sent.",
       ticks: [
@@ -115,7 +108,6 @@ export default {
     }),
     split({
       id: 'traces',
-      eyebrow: '05 / Traces and usage',
       title: 'See every step, and <em>what it cost</em>',
       lead: 'The Traces page shows each turn Magpie took: what it read, what it looked up, what it decided and how long it took. Usage shows this month\'s spend against your limit.',
       ticks: [
@@ -124,21 +116,19 @@ export default {
         '<b>A monthly spending limit</b> for each team, so there are no surprise bills',
       ],
       link: ['Tests and Traces', '/features/tests-and-traces/'],
-      visual: stage({ variant: 'ink', content: pair(V.trace(), V.usage()) }),
+      visual: stage({ tone: 'dark', content: pair(V.trace(), V.usage()) }),
     }),
     bento({
-      eyebrow: 'Who it is for',
       title: 'Built for the questions your customers <em>ask most</em>',
       cards: [
         { span: 3, title: 'B2B software', text: 'Billing questions and bug reports, answered with the facts from your docs, Stripe and Linear.', href: '/b2b-software/', linkText: 'Magpie for B2B software', visual: stage({ content: V.linearIssue(), pad: 24 }) },
-        { span: 3, title: 'Online stores', text: 'Shipping, returns and payment questions, around the clock, from your policies and Stripe.', href: '/online-stores/', linkText: 'Magpie for online stores', visual: stage({ variant: 'warm', content: V.handoffNote(), pad: 24 }) },
+        { span: 3, title: 'Online stores', text: 'Shipping, returns and payment questions, around the clock, from your policies and Stripe.', href: '/online-stores/', linkText: 'Magpie for online stores', visual: stage({ tone: 'mint', content: V.handoffNote(), pad: 24 }) },
       ],
     }),
     section({
-      eyebrow: 'Coming next',
       title: 'What Magpie learns <em>next</em>',
       lead: 'These are on the way and turn on for your plan when they ship.',
-      inner: `<div class="logo-row" style="justify-content:flex-start">${['Playbooks and actions', 'Copilot for your team', 'Suggested articles', 'Memories', 'Phone calls', 'Shopify and HubSpot lookups'].map(name => `<span class="chip soon">${name}<em>Coming</em></span>`).join('')}</div>`,
+      inner: soonChips(['Playbooks and actions', 'Copilot for your team', 'Suggested articles', 'Memories', 'Phone calls', 'Shopify and HubSpot lookups']),
     }),
     links({
       title: 'More in <em>MagpieReply</em>',
@@ -158,6 +148,6 @@ export default {
         ['Can I turn Magpie off?', 'Any time. Settings, AI agent has Off, Draft and Auto, and you pick which inboxes Magpie works in.'],
       ],
     }),
-    cta({ ctas: [['Get started', LINKS.SIGNUP, 'light'], ['Try the demo', LINKS.DEMO, 'ghost']] }),
+    cta({ ctas: [['Get started', LINKS.SIGNUP], ['Try the demo', LINKS.DEMO, 'link']] }),
   ],
 };

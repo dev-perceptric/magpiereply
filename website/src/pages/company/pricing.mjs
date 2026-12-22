@@ -12,8 +12,8 @@ function plan({ kind, name, text, price, per, items, button, hot = false }) {
     ? `<b>${price}</b>${per ? `<small>${per}</small>` : ''}`
     : `<b data-monthly="${price.monthly}" data-yearly="${price.yearly}">${price.monthly}</b><small data-monthly="a month" data-yearly="a month, billed yearly">a month</small>`;
   const list = items.map(item => (item.startsWith('!') ? `<li class="no">${item.slice(1)}</li>` : `<li><span>${item.replace(' (coming)', ' <em>Coming</em>')}</span></li>`)).join('');
-  const [label, href, style] = button;
-  return `<div class="plan${hot ? ' hot' : ''}">${hot ? '<span class="flag">Most teams</span>' : ''}<span class="kind">${kind}</span><h3>${name}</h3><p>${text}</p><div class="amt">${amount}</div><ul>${list}</ul><a class="btn btn-${style}" href="${href}">${label}</a></div>`;
+  const [label, href] = button;
+  return `<div class="plan${hot ? ' hot' : ''} rv">${hot ? '<canvas data-f="dark" aria-hidden="true"></canvas><span class="state">Most teams</span>' : ''}<span class="mono">${kind}</span><h3>${name}</h3><p>${text}</p><div class="amt">${amount}</div><ul>${list}</ul><a class="btn" href="${href}">${label}</a></div>`;
 }
 
 const plans = [
@@ -23,7 +23,7 @@ const plans = [
     text: 'For small teams that want Magpie to take the first reply.',
     price: { monthly: '$49', yearly: '$44' },
     items: ['3 seats', '300 AI conversations a month', 'The full inbox for every channel', 'Answers from your knowledge, with sources', 'Draft and Auto modes', 'Handoff notes', 'Email support'],
-    button: ['Get started', LINKS.SIGNUP, 'line'],
+    button: ['Get started', LINKS.SIGNUP],
   }),
   plan({
     kind: '10 seats included',
@@ -31,7 +31,7 @@ const plans = [
     text: 'For teams that want Magpie to look things up and take action.',
     price: { monthly: '$149', yearly: '$134' },
     items: ['10 seats', '1,000 AI conversations a month', 'Everything in Starter', 'Read-only lookups in your apps', 'Actions with approvals (coming)', 'Playbooks (coming)', 'Replay tests before going live', 'Copilot for staff (coming)', 'Spending caps and kill switches'],
-    button: ['Get started', LINKS.SIGNUP, 'dark'],
+    button: ['Get started', LINKS.SIGNUP],
     hot: true,
   }),
   plan({
@@ -40,13 +40,13 @@ const plans = [
     text: 'For larger teams with their own tools and higher volume.',
     price: 'Custom',
     items: ['Custom seats and AI volume', 'Everything in Growth', 'Investigate for hard tickets (coming)', 'Custom tools from your own API (coming)', 'Watch and Monitors (coming)', 'Onboarding help', 'Voice (coming)'],
-    button: ['Talk to us', 'mailto:hello@magpiereply.com?subject=Scale%20plan', 'line'],
+    button: ['Talk to us', 'mailto:hello@magpiereply.com?subject=Scale%20plan'],
   }),
 ].join('');
 
-const periodSwitch = '<div style="display:flex;justify-content:center"><div class="toggle" data-period-switch role="group" aria-label="Billing period"><button type="button" data-period="monthly" aria-pressed="true">Monthly</button><button type="button" data-period="yearly" aria-pressed="false">Yearly <small>save 10%</small></button></div></div>';
+const periodSwitch = '<div class="toggle" data-period-switch role="group" aria-label="Billing period"><button type="button" data-period="monthly" aria-pressed="true">Monthly</button><button type="button" data-period="yearly" aria-pressed="false">Yearly <small>save 10%</small></button></div>';
 
-const fine = `<div class="fine">
+const fine = `<div class="fine small">
   <p data-period-note="monthly">Prices are per month, billed monthly. Early access prices.</p>
   <p data-period-note="yearly" hidden>Prices are per month, billed once a year. Early access prices.</p>
   <p>Extras: extra seats are $15 a seat a month. Extra AI conversations are $0.10 each.</p>
@@ -64,14 +64,12 @@ export default {
   sections: [
     hero({
       layout: 'center',
-      eyebrow: 'Pricing',
       title: 'Pay for the inbox once, and <em>Magpie as it works.</em>',
       lead: 'Every plan includes the full inbox for every channel, plus Magpie with a set number of AI conversations each month.',
       ctas: [],
     }),
-    section({ id: 'plans', tight: true, inner: `${periodSwitch}<div class="plans three rv">${plans}</div>${fine}` }),
+    section({ id: 'plans', inner: `${periodSwitch}<div class="plans">${plans}</div>${fine}` }),
     split({
-      eyebrow: 'AI conversations',
       title: 'See what you have used, <em>any day</em>',
       lead: 'Settings, Billing shows your plan, your seats and the AI conversations Magpie has used this billing period.',
       ticks: [
@@ -80,11 +78,10 @@ export default {
         '<b>Over your amount?</b> Magpie keeps working, at $0.10 for each extra conversation.',
         '<b>Prefer a hard limit?</b> Set a spending cap. Once you reach it, Magpie hands new conversations to your team.',
       ],
-      visual: stage({ variant: 'warm', content: pair(billing(), V.modes({ active: 'auto' })) }),
+      visual: stage({ tone: 'mint', content: pair(billing(), V.modes({ active: 'auto' })) }),
     }),
     split({
       flip: true,
-      eyebrow: 'Usage and Traces',
       title: 'Know what Magpie did <em>for the money</em>',
       lead: 'Usage shows the conversations Magpie solved alone and the ones it handed off. Open any reply in Traces to see every step, how long it took and what it cost.',
       ticks: [
@@ -93,11 +90,10 @@ export default {
         '<b>Replay tests</b> show how Magpie would have answered before it goes live',
       ],
       link: ['Tests and Traces', '/features/tests-and-traces/'],
-      visual: stage({ variant: 'ink', content: pair(V.usage(), V.trace()) }),
+      visual: stage({ tone: 'dark', content: pair(V.usage(), V.trace()) }),
     }),
     scrollable(compare({
       id: 'compare',
-      eyebrow: 'Compare plans',
       title: 'What each plan <em>includes</em>',
       lead: 'Magpie is in early access. Features marked Coming are on the way and turn on for your plan when they ship.',
       head: ['Feature', 'Starter', 'Growth', 'Scale'],
@@ -147,7 +143,7 @@ export default {
     cta({
       title: "Start with the inbox. Add Magpie <em>when you're ready.</em>",
       lead: 'Conversations your team handles alone are free and unlimited on every plan.',
-      ctas: [['Get started', LINKS.SIGNUP, 'light'], ['Compare plans', '#compare', 'ghost']],
+      ctas: [['Get started', LINKS.SIGNUP], ['Compare plans', '#compare', 'link']],
     }),
   ],
 };

@@ -14,12 +14,11 @@ export default {
     hero({
       layout: 'split',
       crumbs: [['Home', '/'], ['Compare'], ['Intercom']],
-      eyebrow: 'Compare',
       title: 'MagpieReply vs <em>Intercom</em>',
       lead: 'Both give you an AI agent and a shared inbox. MagpieReply charges one flat price and checks every reply against your sources.',
-      ctas: [['Get started', LINKS.SIGNUP, 'dark'], ['See pricing', '/pricing/', 'line']],
+      ctas: [['Get started', LINKS.SIGNUP], ['See pricing', '/pricing/', 'link']],
       visual: stage({
-        variant: 'blue',
+        tone: 'dark',
         content: pair(
           exampleMonth({
             label: '1,000 AI answers',
@@ -38,7 +37,6 @@ export default {
       }),
     }),
     scrollable(compare({
-      eyebrow: 'Side by side',
       title: 'The short <em>version</em>',
       lead: 'Facts about Intercom come from intercom.com/pricing and fin.ai/pricing, read on November 16, 2026.',
       head: ['', `${brand('intercom')}Intercom with Fin`, 'MagpieReply'],
@@ -92,10 +90,9 @@ export default {
       ],
     }),
     cta({
-      eyebrow: 'Switching',
       title: 'Try MagpieReply <em>next to Intercom</em>',
       lead: 'Connect one channel, point Magpie at your help center and run a replay test.',
-      ctas: [['Get started', LINKS.SIGNUP, 'light'], ['See pricing', '/pricing/', 'ghost']],
+      ctas: [['Get started', LINKS.SIGNUP], ['See pricing', '/pricing/', 'link']],
     }),
   ],
 };

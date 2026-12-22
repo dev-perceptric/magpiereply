@@ -45,12 +45,11 @@ export default useCasePage({
   description: 'Magpie answers membership, booking and billing questions for gyms, studios and wellness brands, answers only from your content, and hands anything personal to your team.',
   crumb: 'Health and wellness',
   heroCopy: {
-    eyebrow: 'Health and wellness',
     title: 'Calm, quick answers <em>for your members.</em>',
     lead: 'Magpie answers membership, booking and billing questions for gyms, studios and wellness brands, and hands anything personal to your team.',
     note: ['Instagram, WhatsApp and chat', 'Only from your content', 'Personal questions to people'],
     visual: stage({
-      variant: 'blue',
+      tone: 'sky',
       pad: 24,
       content: duo(
         phoneChat({
@@ -69,7 +68,6 @@ export default useCasePage({
   },
   body: [
     split({
-      eyebrow: '01 / Membership',
       title: 'Freezes, class packs <em>and cancellations</em>',
       lead: 'Magpie answers from your policies and studio pages, so members get the right answer even when the front desk is closed.',
       ticks: [
@@ -79,7 +77,7 @@ export default useCasePage({
         '<b>Every answer</b> lists its source',
       ],
       visual: stage({
-        variant: 'warm',
+        tone: 'mint',
         content: pair(
           pageCard({ url: 'help.saltmoorstudio.com/guest-passes', label: 'Membership', title: 'Can I bring a friend?', paras: ['Each member gets <span class="ui-mark">one free guest pass a month</span>. Book it in the app.'] }),
           chatWidget({ title: STUDIO.name, color: STUDIO.color, sub: 'Website chat · Magpie, Auto', messages: [['c', 'Can I bring a friend to class?'], ['m', 'Yes! Each member gets one free guest pass a month. Book it in the app.', 'Magpie · Fact check passed']] }),
@@ -88,7 +86,6 @@ export default useCasePage({
     }),
     split({
       flip: true,
-      eyebrow: '02 / Billing',
       state: 'beta',
       title: 'Membership charges, <em>explained</em>',
       lead: "Connect Stripe and Magpie explains a member's own charges and spots double payments. Refunds stay with your team.",
@@ -106,7 +103,6 @@ export default useCasePage({
       }),
     }),
     scene({
-      eyebrow: 'Every day',
       title: 'Members looked after, <em>even when the desk is closed</em>',
       screen: freeze,
       items: [
@@ -116,7 +112,6 @@ export default useCasePage({
       ],
     }),
     twoUp({
-      eyebrow: '03 / Channels · 04 / With care',
       title: 'Where members write, and <em>people for the personal</em>',
       cards: [
         {
@@ -127,7 +122,7 @@ export default useCasePage({
         {
           title: 'Personal questions go to people',
           text: "Magpie only answers from your own content, so it doesn't give health advice. Personal or sensitive questions go to your team with a short note, and private details are hidden first.",
-          variant: 'warm',
+          tone: 'mint',
           screen: threadWindow({
             thread: {
               name: 'Ava Brooks',

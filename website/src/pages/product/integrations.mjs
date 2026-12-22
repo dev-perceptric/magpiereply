@@ -4,7 +4,7 @@ import { bento, cta, faq, hero, links, logos, pair, section, split, stage, state
 import * as V from '../../visuals.mjs';
 import * as P from './_visuals.mjs';
 
-const CTAS = [['Get started', LINKS.SIGNUP, 'dark'], ['Browse apps', '#directory', 'line']];
+const CTAS = [['Get started', LINKS.SIGNUP], ['Browse apps', '#directory', 'link']];
 
 const linearDraft = `<div class="ui">${V.draft({
   text: 'Thanks for letting us know. That export problem was fixed on Tuesday, so it should work now. If it still fails, reply here and a teammate will take a look.',
@@ -37,9 +37,9 @@ const DIRECTORY = [
   ['Docs and data', [['Confluence', '', 'Reads internal docs so answers match how your product works.'], ['Notion', '', 'Reads your Notion pages as knowledge.'], ['Box', '', 'Reads files you share with the agent as knowledge.'], ['Supabase', '', 'Reads account rows you allow, like plan or usage.'], ['Airtable', '', 'Looks up rows in a base you choose.'], ['PostHog', '', 'Checks what a user did in your product before writing in.']]],
 ];
 
-const tile = ([name, logoName, text, state = 'soon']) => `<div class="ui-chan" style="gap:8px"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><span class="lg">${logoName ? logo(logoName) : `<b style="font-size:15px;color:var(--ink-2)">${name[0]}</b>`}</span>${stateTag(state)}</div><b>${name}</b><p style="font-size:12.5px;color:var(--ink-2);line-height:1.45">${text}</p></div>`;
+const appCard = ([name, logoName, text, state = 'soon']) => `<div class="ui-chan" style="gap:8px"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><span class="lg">${logoName ? logo(logoName) : `<b style="font-size:15px;color:var(--text-2)">${name[0]}</b>`}</span>${stateTag(state)}</div><b>${name}</b><p style="font-size:12.5px;color:var(--text-2);line-height:1.45">${text}</p></div>`;
 
-const directory = DIRECTORY.map(([group, apps]) => `<div class="rv" style="margin-top:36px"><span class="eyebrow">${group}</span><div class="ui" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;margin-top:14px">${apps.map(tile).join('')}</div></div>`).join('');
+const directory = DIRECTORY.map(([group, apps]) => `<div class="rv" style="margin-top:36px"><h3>${group}</h3><div class="ui" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;margin-top:14px">${apps.map(appCard).join('')}</div></div>`).join('');
 
 export default {
   path: '/integrations/',
@@ -49,12 +49,11 @@ export default {
     hero({
       layout: 'split',
       crumbs: [['Home', '/'], ['Product'], ['Integrations']],
-      eyebrow: 'Integrations',
       title: 'Connect your tools in one click. <em>Magpie only reads.</em>',
       lead: "Click Connect, approve MagpieReply on the app's own sign-in page, and you're done. Magpie can then look things up for the customer it's talking to.",
       ctas: CTAS,
       note: ['One-click sign-in', 'Read-only', 'This customer only'],
-      visual: stage({ variant: 'blue', content: pair(P.appsSettings(), P.linearFixed()) }),
+      visual: stage({ tone: 'dark', content: pair(P.appsSettings(), P.linearFixed()) }),
     }),
     logos({
       text: 'Lookups for Magpie, plus the apps that come with the inbox',
@@ -72,18 +71,16 @@ export default {
     }),
     steps({
       id: 'connect',
-      eyebrow: '01 / Connect',
       title: "Sign in once. <em>That's the whole setup.</em>",
       lead: "Click Connect and the app's own sign-in page opens. Approve MagpieReply there, and you're back on your settings page with the app connected. No API keys to find, copy or paste.",
       items: [
         { title: 'Click Connect', text: 'Settings, AI agent, Apps. Each team connects its own account.', visual: P.appsSettings({ connectLinear: true }) },
-        { title: "Approve on the app's own page", text: "You approve MagpieReply on the app's own sign-in page, never in a form of ours.", visual: P.connectFlow(), variant: 'warm' },
+        { title: "Approve on the app's own page", text: "You approve MagpieReply on the app's own sign-in page, never in a form of ours.", visual: P.connectFlow(), tone: 'mint' },
         { title: 'Connected, and easy to undo', text: 'Keys are stored encrypted and refreshed before they expire. Disconnect any time from the same page.', visual: P.connected() },
       ],
     }),
     split({
       id: 'read-only',
-      eyebrow: '02 / Read-only',
       title: 'Magpie looks. <em>It never changes a thing.</em>',
       lead: "Magpie only uses tools an app marks as read-only. Lookups about a customer use their verified email, filled in by code, so Magpie can't look up anyone else.",
       ticks: [
@@ -93,12 +90,11 @@ export default {
         '<b>Every lookup</b> shows up on the Traces page',
       ],
       link: ['How we keep it safe', '/security/'],
-      visual: stage({ variant: 'ink', content: pair(P.toolAccess(), V.trace()) }),
+      visual: stage({ tone: 'dark', content: pair(P.toolAccess(), V.trace()) }),
     }),
     split({
       flip: true,
       id: 'stripe',
-      eyebrow: '03 / Stripe',
       state: 'beta',
       title: '"Was I charged twice?" <em>answered in seconds</em>',
       lead: "Magpie checks the customer's recent charges in your own Stripe account and spots double payments. Refunds stay with your team.",
@@ -108,11 +104,10 @@ export default {
         '<b>Refunds of $50 or more</b> go to a teammate to review',
         '<b>Bank disputes</b> go straight to Billing',
       ],
-      visual: stage({ variant: 'warm', content: pair(V.stripeCharges({ customer: 'maya@brightline.io', rows: [['in_1QxA', 'Nov 1, Team plan', '$49.00', 'Paid', false], ['in_1QxB', 'Nov 1, Team plan', '$49.00', 'Duplicate', true], ['in_1Pw9', 'Oct 1, Team plan', '$49.00', 'Paid', false]] }), stripeThread) }),
+      visual: stage({ tone: 'mint', content: pair(V.stripeCharges({ customer: 'maya@brightline.io', rows: [['in_1QxA', 'Nov 1, Team plan', '$49.00', 'Paid', false], ['in_1QxB', 'Nov 1, Team plan', '$49.00', 'Duplicate', true], ['in_1Pw9', 'Oct 1, Team plan', '$49.00', 'Paid', false]] }), stripeThread) }),
     }),
     split({
       id: 'linear',
-      eyebrow: '04 / Linear',
       state: 'beta',
       title: 'Tell customers when a bug <em>is fixed</em>',
       lead: 'When a customer reports a problem, Magpie checks Linear for a matching issue and tells them its status in plain words.',
@@ -126,20 +121,18 @@ export default {
     }),
     bento({
       id: 'core',
-      eyebrow: 'With the inbox',
       title: 'Apps your team <em>already uses</em>',
       lead: 'These come with the inbox, on every plan.',
       cards: [
         { span: 6, wide: true, state: 'live', title: 'Slack', text: 'Each new conversation opens a thread in the Slack channel you pick. Reply in the thread, and the customer gets your answer on their own channel.', visual: stage({ content: P.slackThread(), pad: 28 }) },
-        { span: 2, state: 'live', title: 'Dialogflow', text: 'Connect a Dialogflow bot to an inbox. It answers first and hands the chat to your team.', visual: stage({ variant: 'warm', content: P.dialogflowCard(), pad: 20 }) },
+        { span: 2, state: 'live', title: 'Dialogflow', text: 'Connect a Dialogflow bot to an inbox. It answers first and hands the chat to your team.', visual: stage({ tone: 'mint', content: P.dialogflowCard(), pad: 20 }) },
         { span: 2, state: 'live', title: 'Google Translate', text: "Translate a customer's message into your language in one click.", visual: stage({ content: P.translateCard(), pad: 20 }) },
-        { span: 2, state: 'live', title: 'Dashboard apps', text: 'Show your own page beside each conversation, with the customer passed in.', visual: stage({ variant: 'warm', content: P.dashboardApp(), pad: 20 }) },
-        { span: 6, wide: true, state: 'live', title: 'Webhooks and API', text: 'Send events like new messages and resolved conversations to your own URL, and build on the full API.', href: '/channels/#api', linkText: 'See the API channel', visual: stage({ variant: 'ink', content: P.webhookLog(), pad: 28 }) },
+        { span: 2, state: 'live', title: 'Dashboard apps', text: 'Show your own page beside each conversation, with the customer passed in.', visual: stage({ tone: 'mint', content: P.dashboardApp(), pad: 20 }) },
+        { span: 6, wide: true, state: 'live', title: 'Webhooks and API', text: 'Send events like new messages and resolved conversations to your own URL, and build on the full API.', href: '/channels/#api', linkText: 'See the API channel', visual: stage({ tone: 'dark', content: P.webhookLog(), pad: 28 }) },
       ],
     }),
     section({
       id: 'directory',
-      eyebrow: 'Directory',
       title: 'Every app <em>Magpie can use</em>',
       lead: 'Magpie reaches each app through MCP, an open standard for giving AI safe access to other apps. Stripe and Linear are in early access. The rest are on the way.',
       inner: directory,
@@ -161,6 +154,6 @@ export default {
         ['Can I disconnect an app?', 'Any time, from Settings, AI agent, Apps. Disconnecting removes the stored keys right away.'],
       ],
     }),
-    cta({ eyebrow: 'Integrations', title: 'Give Magpie <em>the facts</em>', lead: 'Connect Stripe or Linear in one click, and Magpie answers billing and bug questions from your own records.', ctas: [['Get started', LINKS.SIGNUP, 'light'], ['Browse apps', '#directory', 'ghost']] }),
+    cta({ title: 'Give Magpie <em>the facts</em>', lead: 'Connect Stripe or Linear in one click, and Magpie answers billing and bug questions from your own records.', ctas: [['Get started', LINKS.SIGNUP], ['Browse apps', '#directory', 'link']] }),
   ],
 };

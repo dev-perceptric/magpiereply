@@ -1,4 +1,4 @@
-import { duo, features, logos, pair, photoBand, section, split, stage, stateTag } from '../../sections.mjs';
+import { duo, features, logos, pair, photoBand, split, stage, stateTag } from '../../sections.mjs';
 import * as V from '../../visuals.mjs';
 import { comingNext, scene, useCasePage } from './_shared.mjs';
 import { chatWidget, checksCard, contactCard, inboxScene, narrow, phoneChat, threadWindow } from './_visuals.mjs';
@@ -45,12 +45,11 @@ export default useCasePage({
   description: 'Magpie answers shipping, returns and payment questions from your own policies on chat, Instagram, WhatsApp and email, and hands the tricky ones to your team.',
   crumb: 'Online stores',
   heroCopy: {
-    eyebrow: 'Online stores',
     title: 'Support that keeps <em>shoppers coming back.</em>',
     lead: 'Magpie answers shipping, returns and payment questions from your own policies, at any hour, and hands the tricky ones to your team with a note.',
     note: ['Answers from your policies', 'Double charges found in Stripe', 'A person when it matters'],
     visual: stage({
-      variant: 'blue',
+      tone: 'mint',
       pad: 24,
       content: duo(
         phoneChat({
@@ -82,7 +81,6 @@ export default useCasePage({
       ],
     }),
     split({
-      eyebrow: '01 / Shipping and returns',
       title: 'Answers from your own policy, <em>any hour of the day</em>',
       lead: 'Magpie reads your help center, store pages and policy files, and answers from them. When a policy changes, its answers change too.',
       ticks: [
@@ -92,7 +90,7 @@ export default useCasePage({
         '<b>Every answer</b> lists the article it came from',
       ],
       visual: stage({
-        variant: 'warm',
+        tone: 'mint',
         content: pair(
           chatWidget({ title: STORE.name, color: STORE.color, sub: 'Website chat · Magpie, Auto', messages: [['c', 'Do you ship to Canada? How long does it take?'], ['m', "We do! Orders to Canada arrive in 5 to 8 business days, and duties are included at checkout, so there's nothing to pay at the door.", 'Magpie · Fact check passed']] }),
           V.sources([{ icon: 'book', name: 'Shipping to Canada', sub: 'Help center', tag: 'Article' }, { icon: 'globe', name: 'Duties and taxes', sub: 'northwind.shop/faq', tag: 'Page' }]),
@@ -101,7 +99,6 @@ export default useCasePage({
     }),
     split({
       flip: true,
-      eyebrow: '02 / Payments',
       state: 'beta',
       title: '"Was I charged twice?" <em>answered in seconds</em>',
       lead: "Connect Stripe in one click. Magpie finds the shopper's own charges and spots double payments. Refunds stay with your team.",
@@ -132,13 +129,11 @@ export default useCasePage({
     photoBand({
       photo: 'shoppers',
       alt: 'Two friends laughing as they walk through a park with shopping bags',
-      eyebrow: 'In the chat',
       title: 'Fast answers on busy days, and <em>a person when it matters</em>',
       lead: 'Every chat gets an answer at once, even on your busiest day, from your own article and with its source. Upset shoppers go to your team with a short note.',
-      floats: [{ html: V.handoffNote(), style: 'right:5%;bottom:5%;width:min(340px,88%)' }],
+      screen: V.handoffNote(),
     }),
     scene({
-      eyebrow: '03 / Channels',
       title: 'Answer where shoppers <em>already write</em>',
       lead: 'Website chat, Instagram and Messenger DMs, WhatsApp and email land in one inbox. Each reply goes back on the channel the shopper used.',
       screen: returnsScene,
@@ -151,7 +146,6 @@ export default useCasePage({
       ],
     }),
     split({
-      eyebrow: '04 / Safe by default',
       title: "Safe with every <em>shopper's details</em>",
       lead: 'Magpie hides private details before it reads a message, checks who a shopper is before it looks anything up, and turns down tricks.',
       ticks: [
@@ -161,7 +155,7 @@ export default useCasePage({
         '<b>A person</b>, whenever a shopper asks for one',
       ],
       visual: stage({
-        variant: 'warm',
+        tone: 'mint',
         content: pair(
           checksCard({ title: 'Checks', right: V.pill('Passed', 'green'), rows: [['Card number in the message', 'Hidden', 'blue'], ['Shopper verified by email code', 'Yes', 'green'], ['Trying to trick Magpie', 'No', 'green'], ['Every claim found in a source', 'Yes', 'green']] }),
           V.verifyCode(),
@@ -169,7 +163,6 @@ export default useCasePage({
       }),
     }),
     features({
-      eyebrow: 'And the rest',
       title: 'Everything else <em>a store team needs</em>',
       items: [
         { title: 'Help center for shoppers', text: 'Shipping, returns and sizing articles on your own domain, in every language you sell in.' },

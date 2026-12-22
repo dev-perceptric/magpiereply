@@ -1,5 +1,5 @@
 import { LINKS } from '../../layout.mjs';
-import { bento, cta, faq, hero, links, pair, split, stage, stateTag, stats } from '../../sections.mjs';
+import { bento, cta, faq, hero, links, pair, split, stage, stats } from '../../sections.mjs';
 import * as V from '../../visuals.mjs';
 import * as F from './_visuals.mjs';
 
@@ -17,12 +17,12 @@ export default {
     hero({
       layout: 'split',
       crumbs: [['Home', '/'], ['Product'], ['Magpie', '/ai-agent/'], ['Knowledge']],
-      eyebrow: `Knowledge ${stateTag('beta')}`,
+      state: 'beta',
       title: "Answers from what you've <em>already written.</em>",
       lead: 'Point Magpie at your help center, websites and files. It reads them in minutes, keeps up as they change, and answers with the article it used.',
       note: ['Help center', 'Websites', 'Files'],
       visual: stage({
-        variant: 'blue',
+        tone: 'dark',
         content: pair(
           V.widget({ title: 'Ledgerly', messages: [['in', 'Do you have a student discount?'], ['out', 'Yes, 20% off any plan with a school email. Apply from Settings, Billing.']] }),
           V.sources([{ icon: 'book', name: 'Discounts and offers', sub: 'Help center', tag: 'Article' }]),
@@ -39,7 +39,6 @@ export default {
     }),
     split({
       id: 'help-center',
-      eyebrow: '01 / Help center',
       title: 'Your published articles, <em>always current</em>',
       lead: 'Magpie reads every published article in your MagpieReply help center and reads them again every 15 minutes. Drafts stay private.',
       ticks: [
@@ -49,11 +48,10 @@ export default {
         '<b>Each reply names</b> the articles behind it',
       ],
       link: ['See the help center', '/help-center/'],
-      visual: stage({ variant: 'warm', content: pair(F.helpCenterSync(), F.fit(V.article())) }),
+      visual: stage({ tone: 'mint', content: pair(F.helpCenterSync(), F.fit(V.article())) }),
     }),
     bento({
       id: 'websites',
-      eyebrow: '02 / Websites and files',
       title: 'Your docs site, store pages and <em>policies</em>',
       lead: 'Add the websites and documents your team already uses. Magpie reads them and answers from them, like any article.',
       cards: [
@@ -67,14 +65,13 @@ export default {
           span: 3,
           title: 'Policies and price lists, straight from the file',
           text: 'Upload PDF, Word, PowerPoint, Excel, HTML, Markdown or text files up to 20 MB. Magpie pulls out the text, tables included. Replace a file and it reads the new one.',
-          visual: stage({ variant: 'warm', content: F.files(), pad: 24 }),
+          visual: stage({ tone: 'mint', content: F.files(), pad: 24 }),
         },
       ],
     }),
     split({
       flip: true,
       id: 'search',
-      eyebrow: '03 / Smart search',
       title: 'Finds the right paragraph, <em>not just a keyword</em>',
       lead: 'For every question, Magpie searches by meaning and by keyword at the same time, then keeps only the best matches before it writes.',
       ticks: [
@@ -83,7 +80,7 @@ export default {
         '<b>Only the best few passages</b> go into the answer',
         "<b>No match?</b> Magpie hands off instead of guessing",
       ],
-      visual: stage({ variant: 'ink', content: pair(F.knowledgeSearch(), studentDraft) }),
+      visual: stage({ tone: 'dark', content: pair(F.knowledgeSearch(), studentDraft) }),
     }),
     links({
       title: 'More in <em>MagpieReply</em>',
@@ -101,6 +98,6 @@ export default {
         ['What if no article covers the question?', "Magpie doesn't guess. It hands the chat to your team with a note, which also tells you what article to write next."],
       ],
     }),
-    cta({ title: 'Give Magpie your <em>help content</em>', ctas: [['Get started', LINKS.SIGNUP, 'light'], ['Try the demo', LINKS.DEMO, 'ghost']] }),
+    cta({ title: 'Give Magpie your <em>help content</em>', ctas: [['Get started', LINKS.SIGNUP], ['Try the demo', LINKS.DEMO, 'link']] }),
   ],
 };

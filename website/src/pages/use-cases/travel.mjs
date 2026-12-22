@@ -56,19 +56,17 @@ export default useCasePage({
   description: 'Magpie answers booking, change and baggage questions from your policies at any hour, on WhatsApp, chat and email, and hands urgent trips to your team.',
   crumb: 'Travel and hospitality',
   heroCopy: {
-    eyebrow: 'Travel and hospitality',
     title: 'Answers for travelers, <em>in every time zone.</em>',
     lead: 'Magpie answers booking, change and baggage questions from your own policies at any hour, on the channels travelers use, and hands urgent trips to your team.',
     note: ['Any hour', 'WhatsApp, chat and email', 'A person for urgent trips'],
     visual: stage({
-      variant: 'blue',
+      tone: 'navy',
       pad: 24,
       content: duo(lateCheckIn, narrow(V.sources([{ icon: 'book', name: 'Check-in and arrival', sub: 'Help center', tag: 'Article' }]))),
     }),
   },
   body: [
     split({
-      eyebrow: '01 / Policies',
       title: 'Changes, cancellations and baggage, <em>from your own rules</em>',
       lead: 'Magpie reads your help center, website and policy files, and answers with the article it used.',
       ticks: [
@@ -78,7 +76,7 @@ export default useCasePage({
         '<b>Every answer lists its source</b>',
       ],
       visual: stage({
-        variant: 'warm',
+        tone: 'mint',
         content: pair(
           pageCard({ url: 'help.alderbayhotel.com/cancellations', label: 'Bookings', title: 'Can I cancel my room for free?', paras: ['Cancel for free until <span class="ui-mark">48 hours before check-in</span>. After that, the first night is charged.'] }),
           chatWidget({ title: HOTEL.name, color: HOTEL.color, sub: 'Website chat · Magpie, Auto', messages: [['c', 'Can I cancel my room for free?'], ['m', 'Yes, until 48 hours before check-in. After that, the first night is charged.', 'Magpie · Fact check passed']] }),
@@ -87,7 +85,6 @@ export default useCasePage({
     }),
     split({
       flip: true,
-      eyebrow: '02 / Channels',
       title: 'Where travelers <em>already write</em>',
       lead: 'Travelers message from airports and hotel lobbies. Every channel lands in one inbox, and replies go back on the same app.',
       ticks: [
@@ -105,7 +102,6 @@ export default useCasePage({
       }),
     }),
     scene({
-      eyebrow: 'Around the clock',
       title: 'Calm answers at 3 a.m., and <em>a person when it counts</em>',
       screen: lateCheckOut,
       items: [
@@ -115,7 +111,6 @@ export default useCasePage({
       ],
     }),
     split({
-      eyebrow: '03 / Urgent trips',
       title: 'A person, fast, <em>when a trip goes wrong</em>',
       lead: 'Missed connections and lost bags go straight to your team with a short note, so nobody asks the traveler twice.',
       ticks: [
@@ -125,7 +120,7 @@ export default useCasePage({
         '<b>Magpie keeps answering</b> everyone else',
       ],
       visual: stage({
-        variant: 'warm',
+        tone: 'mint',
         content: pair(
           threadWindow({
             thread: {
@@ -145,10 +140,9 @@ export default useCasePage({
     photoBand({
       photo: 'phone',
       alt: 'Two friends at a cafe table looking at a phone together',
-      eyebrow: '04 / Languages',
       title: 'A help center in <em>every language</em> you serve',
       lead: 'Publish a version of each article in every language, each on its own address. Magpie reads every published version, and popular articles show in the chat widget.',
-      floats: [{ html: languagesCard([['English', 'help.alderbayhotel.com/en', 'Default'], ['Français', 'help.alderbayhotel.com/fr', 'Published'], ['Italiano', 'help.alderbayhotel.com/it', 'Published'], ['Deutsch', 'help.alderbayhotel.com/de', 'Published']], { quote: false }), style: 'left:5%;bottom:5%;width:min(300px,88%)' }],
+      screen: languagesCard([['English', 'help.alderbayhotel.com/en', 'Default'], ['Français', 'help.alderbayhotel.com/fr', 'Published'], ['Italiano', 'help.alderbayhotel.com/it', 'Published'], ['Deutsch', 'help.alderbayhotel.com/de', 'Published']], { quote: false }),
     }),
     comingNext(['Booking changes with approval', 'Phone calls']),
   ],

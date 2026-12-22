@@ -1,11 +1,7 @@
-// The homepage. It has its own header, footer, styles (assets/home.css) and motion (assets/home.js), so it can look
-// different from the other pages, which share assets/site.css. Everything readers see is in this HTML; the script only moves it.
-import { readFileSync } from 'node:fs';
-import { mark } from '../kit.mjs';
+// The homepage, with styles (assets/home.css) and motion (assets/home.js) of its own on top of the shared ones.
+// Everything readers see is in this HTML; the script only moves it.
+import { brand, glyph, tile } from '../kit.mjs';
 import { LINKS } from '../layout.mjs';
-
-// The icons, app logos and example business logos below, each drawn with <use>.
-const sprite = readFileSync(new URL('../home-sprite.svg', import.meta.url), 'utf8');
 
 // Customer photos in assets/faces/. The people and businesses are examples.
 const FACES = {
@@ -13,9 +9,6 @@ const FACES = {
   keren: 1036623, hana: 1065084, noah: 1222271, nina: 415829, kofi: 614810, ines: 1181686,
 };
 
-const glyph = name => `<svg class="i" aria-hidden="true"><use href="#i-${name}"/></svg>`;
-const brand = name => `<svg class="i" aria-hidden="true"><use href="#l-${name}"/></svg>`;
-const tile = name => `<span class="tile">${glyph(name)}</span>`;
 const face = (person, channel = '', cls = '') => `<span class="av${cls ? ` ${cls}` : ''}"><img src="/assets/faces/${FACES[person]}.webp" alt="" width="160" height="160">${channel ? `<b>${brand(channel)}</b>` : ''}</span>`;
 const named = (picture, text) => `<span class="nm">${picture}<span>${text}</span></span>`;
 const MAGPIE_FACE = '<span class="av mp"><svg aria-hidden="true"><use href="#m"/></svg></span>';
@@ -25,31 +18,6 @@ const CHANNELS = [
   ['WhatsApp', 'WhatsApp'], ['Instagram', 'Instagram'], ['Messenger', 'Messenger'], ['Email', 'Email'], ['Website chat', 'Chat'],
   ['Telegram', 'Telegram'], ['LINE', 'LINE'], ['TikTok', 'TikTok'], ['X', 'X'], ['SMS', 'SMS'],
 ];
-
-const MENU = [
-  ['Magpie', '/ai-agent/', 'bolt', 'AI agent that answers, checks its facts and hands off'],
-  ['Shared inbox', '/inbox/', 'inbox', 'Every channel in one inbox for your whole team'],
-  ['Help center', '/help-center/', 'book', 'Articles your customers and Magpie both read'],
-  ['Contacts', '/features/contacts/', 'users', 'People, companies, notes and full history'],
-  ['Automations', '/features/automations/', 'replay', 'Routing and repeat work without code'],
-  ['Reports', '/features/reports/', 'chart', "See what's working and what Magpie handled"],
-];
-const menuLinks = MENU.map(([name, href, iconName, text]) => `<a href="${href}">${tile(iconName)}<div>${name}<span>${text}</span></div></a>`).join('');
-
-const FOOTER = [
-  ['Product', [['Magpie AI agent', '/ai-agent/'], ['Shared inbox', '/inbox/'], ['Help center', '/help-center/'], ['Channels', '/channels/'], ['Integrations', '/integrations/'], ['Pricing', '/pricing/']]],
-  ['Features', [['Fact check', '/features/fact-check/'], ['Draft and Auto', '/features/draft-and-auto/'], ['Knowledge', '/features/knowledge/'], ['Tests and Traces', '/features/tests-and-traces/'], ['Automations', '/features/automations/'], ['Reports', '/features/reports/']]],
-  ['Use cases', [['Online stores', '/online-stores/'], ['B2B software', '/b2b-software/'], ['All industries', '/industries/'], ['vs Intercom', '/compare/intercom/'], ['vs Zendesk', '/compare/zendesk/']]],
-  ['Company', [['Security', '/security/'], ['Privacy', '/privacy/'], ['Terms', '/terms/']]],
-];
-const footerLinks = FOOTER.map(([title, links]) => `<div><b>${title}</b>${links.map(([name, href]) => `<a href="${href}">${name}</a>`).join('')}</div>`).join('');
-
-const header = `<div id="bar"><div><span>Conversations your team handles alone are always free.</span><button aria-label="Close this message">×</button></div></div>
-<header><div class="top"><a class="logo" href="/" aria-label="MagpieReply home">${mark()}MagpieReply</a><button id="mb" aria-expanded="false" aria-controls="nav">Menu</button>
-<nav id="nav"><details><summary>Product</summary><div class="pop" id="pop">${menuLinks}</div></details><a href="#uses">Use cases</a><a href="/integrations/">Integrations</a><a href="/security/">Security</a><a href="#pricing">Pricing</a><a class="sign" href="${LINKS.LOGIN}">Sign in</a></nav>
-<a class="btn" href="${LINKS.SIGNUP}">Get started</a></div><div id="prog"></div></header>`;
-
-const footer = `<footer><div><div class="fg" id="foot"><div><a class="logo" href="/" aria-label="MagpieReply home">${mark('#ffffff')}MagpieReply</a><p style="max-width:24em">The support inbox with an AI agent that checks its facts before it answers.</p></div>${footerLinks}</div><p class="legal">© 2026 MagpieReply · hello@magpiereply.com</p></div></footer>`;
 
 // Channel picker: one chat per channel, and the script shows the one picked.
 const CHATS = [
@@ -202,14 +170,7 @@ export default {
   path: '/',
   title: 'MagpieReply: The AI Helpdesk You Can Trust',
   description: 'MagpieReply answers your customers in seconds on whatever app they use, and only says what your business knows is true. Your team steps in when a person is needed.',
-  shell: {
-    fonts: 'family=Familjen+Grotesk:wght@500;600&family=Geist+Mono:wght@400;500&family=Inter:wght@400;500;600',
-    styles: ['home.css'],
-    scripts: ['home.js'],
-    // Marks the page as animated before it's drawn, so nothing flashes. People who ask for less motion get the still page.
-    head: "<script>if (!matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('js');</script>\n",
-    header: sprite + header,
-    footer,
-  },
+  styles: ['home.css'],
+  scripts: ['home.js'],
   sections: [heroSection, channelStrip, promise, benefits, questionStory, channelPicker, integrations, useCases, productTour, calculator, trustSteps, pricing, questions, closing],
 };

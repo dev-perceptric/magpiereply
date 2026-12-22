@@ -1,9 +1,9 @@
 import { LINKS } from '../../layout.mjs';
-import { bento, cta, duo, faq, hero, links, logos, pair, section, split, stage, stats } from '../../sections.mjs';
+import { bento, cta, duo, faq, hero, links, logos, pair, section, soonChips, split, stage, stats } from '../../sections.mjs';
 import * as V from '../../visuals.mjs';
 import * as P from './_visuals.mjs';
 
-const CTAS = [['Get started', LINKS.SIGNUP, 'dark'], ['See pricing', '/pricing/', 'line']];
+const CTAS = [['Get started', LINKS.SIGNUP], ['See pricing', '/pricing/', 'link']];
 
 const CHANNEL_CHIPS = [
   { icon: 'chat', name: 'Website chat' },
@@ -59,17 +59,15 @@ export default {
   sections: [
     hero({
       crumbs: [['Home', '/'], ['Product'], ['Shared inbox']],
-      eyebrow: 'Shared inbox',
       title: 'Every customer conversation in <em>one inbox.</em>',
       lead: "Chat, email, WhatsApp and social messages land in one shared list. Your team sees who owns each one, and Magpie's draft is waiting beside it.",
       ctas: CTAS,
       note: ['11 channels', 'Rules and macros', 'Magpie built in'],
-      visual: stage({ variant: 'blue', content: heroApp, pad: 48 }),
+      visual: stage({ tone: 'dark', content: heroApp, pad: 48 }),
     }),
     logos({ text: 'Every channel your customers use, in one list', items: CHANNEL_CHIPS }),
     split({
       id: 'channels',
-      eyebrow: '01 / Channels',
       title: 'Meet customers where they <em>already write</em>',
       lead: 'Each channel is an inbox. Every reply goes back out on the channel the customer used, so they never have to switch apps.',
       ticks: [
@@ -79,12 +77,11 @@ export default {
         '<b>An API channel</b> for anything else, with webhooks',
       ],
       link: ['See every channel', '/channels/'],
-      visual: stage({ variant: 'warm', content: duo(instagramChat, P.inboxes()) }),
+      visual: stage({ tone: 'mint', content: duo(instagramChat, P.inboxes()) }),
     }),
     split({
       flip: true,
       id: 'teamwork',
-      eyebrow: '02 / Teamwork',
       title: 'Built for a team that <em>shares the load</em>',
       lead: 'Everyone works from the same list. Clear owners and statuses mean two people never answer the same customer.',
       ticks: [
@@ -97,19 +94,17 @@ export default {
     }),
     bento({
       id: 'automations',
-      eyebrow: '03 / Automations',
       title: 'Let rules handle <em>the sorting</em>',
       lead: 'Set a rule once and it runs every time a conversation matches. Saved replies and macros cover the rest.',
       cards: [
         { span: 4, wide: true, title: 'Rules that run on their own', text: 'Start when a conversation is created, updated or gets a message. Assign, label, set priority, send a message or call a webhook.', visual: stage({ content: V.rule(), pad: 24 }) },
-        { span: 2, title: 'Saved replies', text: "Type a slash to drop in a saved reply with the customer's name.", visual: stage({ variant: 'warm', content: P.savedReplies(), pad: 20 }) },
-        { span: 3, title: 'Macros', text: 'Run several steps in one click: label, assign, reply and resolve.', visual: stage({ variant: 'warm', content: P.macro(), pad: 24 }) },
+        { span: 2, title: 'Saved replies', text: "Type a slash to drop in a saved reply with the customer's name.", visual: stage({ tone: 'mint', content: P.savedReplies(), pad: 20 }) },
+        { span: 3, title: 'Macros', text: 'Run several steps in one click: label, assign, reply and resolve.', visual: stage({ tone: 'mint', content: P.macro(), pad: 24 }) },
         { span: 3, title: 'Business hours', text: 'Set hours for each inbox, with an away message outside them.', visual: stage({ content: P.hours(), pad: 24 }) },
       ],
     }),
     split({
       id: 'reports',
-      eyebrow: '04 / Reports',
       title: 'See how fast you reply, and <em>how it went</em>',
       lead: 'Live and historical reports for your whole team, plus what Magpie solved on its own.',
       ticks: [
@@ -119,10 +114,9 @@ export default {
         "<b>Magpie's usage:</b> drafts sent, edited, discarded and solved",
       ],
       link: ['Reports and surveys', '/features/reports/'],
-      visual: stage({ variant: 'ink', content: pair(V.reports(), P.agentReport()) }),
+      visual: stage({ tone: 'dark', content: pair(V.reports(), P.agentReport()) }),
     }),
     stats({
-      dark: true,
       items: [
         ['11', 'channels in one inbox'],
         ['4', 'statuses: open, pending, snoozed and resolved'],
@@ -131,21 +125,19 @@ export default {
       ],
     }),
     bento({
-      eyebrow: 'Contacts and more',
       title: "Know who you're talking to, and <em>who owns it</em>",
       lead: 'Every contact has a history: past conversations on any channel, custom fields like plan or region, and merged duplicates.',
       cards: [
         { span: 6, wide: true, title: 'Contacts and companies', text: 'A profile for everyone who writes in, with custom fields, merging and CSV import. Every past conversation sits on it, whatever the channel.', href: '/features/contacts/', linkText: 'See contacts', visual: stage({ content: P.contactCard(), pad: 28 }) },
-        { span: 2, title: 'Known visitors', text: "Pass in the signed-in user's name and email with an identity check, so chats link to the right contact.", visual: stage({ variant: 'warm', content: P.knownVisitor(), pad: 20 }) },
+        { span: 2, title: 'Known visitors', text: "Pass in the signed-in user's name and email with an identity check, so chats link to the right contact.", visual: stage({ tone: 'mint', content: P.knownVisitor(), pad: 20 }) },
         { span: 2, title: 'Satisfaction surveys', text: 'Ask customers to rate the chat when it ends, and see the scores in Reports.', visual: stage({ content: V.survey(), pad: 20 }) },
-        { span: 2, title: 'Campaigns', text: 'Start the conversation first, on website chat or SMS.', href: '/features/campaigns/', linkText: 'See campaigns', visual: stage({ variant: 'warm', content: V.campaign().replace('width:300px', 'width:100%;max-width:300px'), pad: 20 }) },
+        { span: 2, title: 'Campaigns', text: 'Start the conversation first, on website chat or SMS.', href: '/features/campaigns/', linkText: 'See campaigns', visual: stage({ tone: 'mint', content: V.campaign().replace('width:300px', 'width:100%;max-width:300px'), pad: 20 }) },
       ],
     }),
     section({
-      eyebrow: 'Coming next',
       title: 'What the inbox <em>learns next</em>',
       lead: 'These are on the way and turn on for your plan when they ship.',
-      inner: P.comingChips(['Auto-sort by topic', 'Copilot in the reply box', 'Conversation summaries', 'Out-of-office replies']),
+      inner: soonChips(['Auto-sort by topic', 'Copilot in the reply box', 'Conversation summaries', 'Out-of-office replies']),
     }),
     links({
       title: 'More in <em>MagpieReply</em>',
@@ -163,6 +155,6 @@ export default {
         ['How many inboxes can I have?', 'As many as you need, each with its own team, hours and away message.'],
       ],
     }),
-    cta({ eyebrow: 'Shared inbox', title: 'Bring every channel into <em>one inbox</em>', lead: 'Connect your channels in minutes, then let Magpie take the first reply when you are ready.', ctas: [['Get started', LINKS.SIGNUP, 'light'], ['Book a demo', LINKS.CONTACT, 'ghost']] }),
+    cta({ title: 'Bring every channel into <em>one inbox</em>', lead: 'Connect your channels in minutes, then let Magpie take the first reply when you are ready.', ctas: [['Get started', LINKS.SIGNUP], ['Book a demo', LINKS.CONTACT, 'link']] }),
   ],
 };

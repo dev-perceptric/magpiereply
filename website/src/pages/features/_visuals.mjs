@@ -130,7 +130,7 @@ export function tracesTable() {
   ];
   const grid = 'display:grid;grid-template-columns:minmax(0,1fr) auto 44px 48px;gap:10px;align-items:center';
   const head = `<div style="${grid};padding:8px 14px;border-bottom:1px solid #f0eee8">${label('Turn')}${label('Outcome')}${label('Time')}${label('Cost')}</div>`;
-  const body = turns.map(([id, name, outcome, time, cost], index) => `<div style="${grid};padding:9px 14px;font-size:12.5px;border-bottom:1px solid #f3f1ec;${index === 0 ? 'background:var(--brand-tint)' : ''}"><span style="min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"><b>${id}</b> ${name}</span>${outcome}<span class="muted">${time}</span><span class="muted">${cost}</span></div>`).join('');
+  const body = turns.map(([id, name, outcome, time, cost], index) => `<div style="${grid};padding:9px 14px;font-size:12.5px;border-bottom:1px solid #f3f1ec;${index === 0 ? 'background:var(--accent-soft)' : ''}"><span style="min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"><b>${id}</b> ${name}</span>${outcome}<span class="muted">${time}</span><span class="muted">${cost}</span></div>`).join('');
   return card({ title: 'Traces', iconName: 'list', right: label('Settings, AI agent'), body: head + body, cls: 'wide' });
 }
 
@@ -281,7 +281,7 @@ export function cannedPicker() {
     ['/refund-policy', 'You can return unopened bags within 30 days...'],
     ['/refund-damaged', "Sorry it arrived damaged. Send us a photo and..."],
   ];
-  const menu = `<div style="margin:0 12px 8px;background:#fff;border:1px solid #e3e1da;border-radius:10px;box-shadow:var(--shadow-2);overflow:hidden">${options.map(([code, text], index) => `<div style="padding:9px 12px;font-size:12.5px;border-bottom:1px solid #f3f1ec;${index === 0 ? 'background:var(--brand-tint)' : ''}"><b style="font-family:var(--mono);font-size:12px">${code}</b><div class="muted" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(text)}</div></div>`).join('')}</div>`;
+  const menu = `<div style="margin:0 12px 8px;background:#fff;border:1px solid #e3e1da;border-radius:10px;box-shadow:var(--shadow);overflow:hidden">${options.map(([code, text], index) => `<div style="padding:9px 12px;font-size:12.5px;border-bottom:1px solid #f3f1ec;${index === 0 ? 'background:var(--accent-soft)' : ''}"><b style="font-family:var(--mono);font-size:12px">${code}</b><div class="muted" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(text)}</div></div>`).join('')}</div>`;
   const composer = `<div class="ui-composer"><span style="color:var(--ink);font-family:var(--mono)">/refund</span><span class="send">Send</span></div>`;
   const messages = [msgIn('Hi, I sent my return back last week. When do I get my money?', 'Maya Chen · Email')];
   const col = `<div class="ui-col ui-thread"><div class="ui-thead"><b>Maya Chen</b>${pill(`${channelMark('email')}Email`)}</div><div class="ui-msgs">${messages.join('')}</div>${menu}${composer}</div>`;
@@ -310,9 +310,9 @@ export function webCampaign() {
   return card({ title: 'Campaign: roast help', iconName: 'megaphone', right: toggle(true), body });
 }
 
-export function campaignWidget({ reply = true } = {}) {
+export function campaignWidget({ reply = true, width = 300 } = {}) {
   const answer = reply ? msgOut('Which one is best for a French press?') : '';
-  return `<div class="ui ui-widget" style="width:300px"><div class="ui-widget-h">${avatar('Dana Kim', { color: '#5f3dc4' })}<div><b>Dana Kim</b><small>Tidewell Coffee</small></div></div><div class="ui-widget-b" style="min-height:0">${msgIn('Not sure which roast to pick? Ask us here.', 'Campaign')}${answer}</div><div class="ui-widget-f">Write a message...</div></div>`;
+  return `<div class="ui ui-widget" style="width:${width}px"><div class="ui-widget-h">${avatar('Dana Kim', { color: '#5f3dc4' })}<div><b>Dana Kim</b><small>Tidewell Coffee</small></div></div><div class="ui-widget-b" style="min-height:0">${msgIn('Not sure which roast to pick? Ask us here.', 'Campaign')}${answer}</div><div class="ui-widget-f">Write a message...</div></div>`;
 }
 
 export function campaignPage() {

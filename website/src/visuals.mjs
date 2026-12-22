@@ -172,7 +172,7 @@ export function replay({ same = 24, fine = 3, wrong = 1 } = {}) {
 
 export function usage() {
   const days = [['Mon', 46, 20], ['Tue', 58, 18], ['Wed', 52, 24], ['Thu', 70, 16], ['Fri', 64, 22], ['Sat', 38, 10], ['Sun', 30, 8]];
-  const chart = `<div class="ui-chart">${days.map(([day, solved, handed]) => `<div><i class="b" style="height:${handed}%"></i><i style="height:${solved}%"></i><span>${day}</span></div>`).join('')}</div><div class="ui-legend"><span style="--c:#0b8168">Solved by Magpie</span><span style="--c:#b9c6ff">Handed off</span></div>`;
+  const chart = `<div class="ui-chart">${days.map(([day, solved, handed]) => `<div><i class="b" style="height:${handed}%"></i><i style="height:${solved}%"></i><span>${day}</span></div>`).join('')}</div><div class="ui-legend"><span style="--c:#0b8168">Solved by Magpie</span><span style="--c:#a6d3c8">Handed off</span></div>`;
   const metrics = `<div class="ui-metrics"><div><small>Solved alone</small><b>61%</b><em>+8 pts</em></div><div><small>Drafts sent as is</small><b>78%</b><em>+5 pts</em></div><div><small>First reply</small><b>6 s</b><em>was 4 h</em></div></div>`;
   return card({ title: 'Magpie this week', iconName: 'chart', right: '<span class="ui-label">Usage</span>', body: metrics + chart, cls: 'wide' });
 }
@@ -263,7 +263,7 @@ export function widget({ messages, title = 'Tidewell Coffee', sub = 'Magpie answ
     ['in', 'Hi, how long does shipping take?'],
     ['out', 'Standard orders arrive in 4 to 7 business days. We roast fresh Monday to Thursday, and orders before noon Pacific ship the next business day.'],
   ];
-  return `<div class="ui ui-widget"><div class="ui-widget-h">${avatar('Tidewell', { color: '#8a5a2b' })}<div><b>${title}</b><small>${sub}</small></div></div><div class="ui-widget-b">${list.map(([who, text]) => (who === 'in' ? msgOut(text) : msgIn(text))).join('')}</div><div class="ui-widget-f">Write a message...</div></div>`;
+  return `<div class="ui ui-widget"><div class="ui-widget-h">${avatar(title.split(' ')[0], { color: title === 'Tidewell Coffee' ? '#8a5a2b' : 'var(--accent)' })}<div><b>${title}</b><small>${sub}</small></div></div><div class="ui-widget-b">${list.map(([who, text]) => (who === 'in' ? msgOut(text) : msgIn(text))).join('')}</div><div class="ui-widget-f">Write a message...</div></div>`;
 }
 
 export function terminal(lines, title = 'zsh') {

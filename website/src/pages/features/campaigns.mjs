@@ -1,9 +1,9 @@
 import { LINKS } from '../../layout.mjs';
-import { cta, duo, faq, hero, links, pair, photoBand, section, split, stage, stateTag } from '../../sections.mjs';
+import { cta, duo, faq, hero, links, pair, photoBand, ruled, section, split, stage } from '../../sections.mjs';
 import * as V from '../../visuals.mjs';
 import * as F from './_visuals.mjs';
 
-const CTAS = [['Get started', LINKS.SIGNUP, 'dark'], ['See pricing', '/pricing/', 'line']];
+const CTAS = [['Get started', LINKS.SIGNUP], ['See pricing', '/pricing/', 'link']];
 
 const smsPhone = V.phone({
   kind: 'sms',
@@ -30,16 +30,15 @@ export default {
     hero({
       layout: 'split',
       crumbs: [['Home', '/'], ['Product'], ['Platform'], ['Campaigns']],
-      eyebrow: `Campaigns ${stateTag('live')}`,
+      state: 'live',
       title: 'Start the conversation <em>first.</em>',
       lead: 'Greet visitors on the pages where they need help, and send one-time SMS messages to a group of contacts.',
       ctas: CTAS,
       note: ['Website chat', 'SMS', 'On every plan'],
-      visual: stage({ variant: 'warm', content: duo(F.campaignWidget({ reply: false }), smsPhone) }),
+      visual: stage({ tone: 'mint', content: duo(smsPhone, F.campaignWidget({ reply: false, width: 220 })) }),
     }),
     split({
       id: 'website',
-      eyebrow: '01 / Website chat',
       title: 'Say hello on the <em>pages that matter</em>',
       lead: 'Show a message in your chat widget to visitors on a page you choose, like pricing or checkout.',
       ticks: [
@@ -53,7 +52,6 @@ export default {
     split({
       flip: true,
       id: 'timing',
-      eyebrow: '02 / Timing',
       title: 'At the <em>right moment</em>',
       lead: 'Wait a few seconds before the message shows, so it helps instead of interrupting.',
       ticks: [
@@ -62,22 +60,20 @@ export default {
         '<b>Each campaign</b> on its own inbox',
         '<b>Visitors reply</b> straight into the chat',
       ],
-      visual: stage({ variant: 'warm', content: pair(F.campaignPage(), F.campaignTiming()) }),
+      visual: stage({ tone: 'mint', content: pair(F.campaignPage(), F.campaignTiming()) }),
     }),
     photoBand({
       photo: 'phone',
       alt: 'A person reading a message on a phone',
-      eyebrow: '03 / SMS campaigns',
       title: 'One message to a <em>group of contacts</em>',
       lead: 'Pick contacts by label, write the message and schedule it for later. It goes out from your SMS inbox, and each reply comes back as a conversation.',
-      floats: [{ html: F.smsCampaign(), style: 'left:6%;right:6%;bottom:6%;display:flex;justify-content:center' }],
+      screen: F.smsCampaign(),
     }),
     section({
       id: 'replies',
-      eyebrow: '04 / Replies',
       title: 'Every reply <em>lands in the inbox</em>',
       lead: 'Campaign replies arrive like any other conversation, so your team or Magpie can answer them.',
-      inner: `<div class="rv">${stage({ variant: 'blue', content: `<div style="width:100%;max-width:980px">${F.campaignReplies()}</div>`, pad: 40 })}</div><div class="grid3 grid4 rv" style="margin-top:28px">${repliesTicks.map(([title, text]) => `<div><h4>${title}</h4><p>${text}</p></div>`).join('')}</div>`,
+      inner: `<div class="rv">${stage({ tone: 'dark', content: `<div style="width:100%;max-width:980px">${F.campaignReplies()}</div>`, pad: 40 })}</div>${ruled(repliesTicks.map(([title, text]) => `<h3>${title}</h3><p class="sub">${text}</p>`), 4, 'captions')}`,
     }),
     links({
       title: 'More in <em>MagpieReply</em>',
@@ -98,7 +94,7 @@ export default {
     cta({
       title: 'Reach customers <em>first</em>',
       lead: 'Start the conversation on website chat or SMS. Campaigns come with the inbox on every plan.',
-      ctas: [['Get started', LINKS.SIGNUP, 'light'], ['Book a demo', LINKS.CONTACT, 'ghost']],
+      ctas: [['Get started', LINKS.SIGNUP], ['Book a demo', LINKS.CONTACT, 'link']],
     }),
   ],
 };

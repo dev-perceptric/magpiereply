@@ -1,5 +1,5 @@
 import { LINKS } from '../../layout.mjs';
-import { bento, cta, faq, hero, links, pair, split, stage, stateTag } from '../../sections.mjs';
+import { bento, cta, faq, hero, links, pair, split, stage } from '../../sections.mjs';
 import * as V from '../../visuals.mjs';
 import * as F from './_visuals.mjs';
 
@@ -29,15 +29,14 @@ export default {
     hero({
       layout: 'split',
       crumbs: [['Home', '/'], ['Product'], ['Magpie', '/ai-agent/'], ['Tests and Traces']],
-      eyebrow: `Tests and Traces ${stateTag('beta')}`,
+      state: 'beta',
       title: 'Test it on your past chats. <em>See every step.</em>',
       lead: 'Replay tests show how Magpie would have answered real conversations. Traces show what it read, looked up and checked for every reply, with the time and cost.',
       note: ['Graded on real chats', 'Every step shown', 'Cost per reply'],
-      visual: stage({ variant: 'blue', content: pair(V.replay({ same: 24, fine: 4, wrong: 2 }), F.tracesTable()) }),
+      visual: stage({ tone: 'dark', content: pair(V.replay({ same: 24, fine: 4, wrong: 2 }), F.tracesTable()) }),
     }),
     split({
       id: 'replay',
-      eyebrow: '01 / Replay tests',
       title: 'See how Magpie <em>would have answered</em>',
       lead: 'Pick past conversations and Magpie answers them again. Each answer is graded against what your team actually sent.',
       ticks: [
@@ -47,12 +46,11 @@ export default {
         '<b>Passing unlocks Auto</b> for that inbox',
       ],
       link: ['Draft and Auto', '/features/draft-and-auto/'],
-      visual: stage({ variant: 'warm', content: pair(F.replayList(), F.replayCompare()) }),
+      visual: stage({ tone: 'mint', content: pair(F.replayList(), F.replayCompare()) }),
     }),
     split({
       flip: true,
       id: 'traces',
-      eyebrow: '02 / Traces',
       title: 'Every step behind <em>every reply</em>',
       lead: 'Open any reply to see each step Magpie took: what it searched, what it looked up, what it decided, the fact check, and how long each took.',
       ticks: [
@@ -61,11 +59,10 @@ export default {
         '<b>The fact check</b> result',
         '<b>Time and AI cost</b> for each reply',
       ],
-      visual: stage({ variant: 'ink', content: pair(mayaThread, V.trace({ title: 'Trace, conversation #2381', cost: '$0.004', result: 'Passed' })) }),
+      visual: stage({ tone: 'dark', content: pair(mayaThread, V.trace({ title: 'Trace, conversation #2381', cost: '$0.004', result: 'Passed' })) }),
     }),
     bento({
       id: 'outcomes',
-      eyebrow: '03 / Outcomes and usage',
       title: 'Know how often Magpie is right, and <em>what it costs</em>',
       lead: 'Every draft is tracked, and this month\'s AI spend sits next to your monthly cap on the settings page.',
       cards: [
@@ -79,7 +76,7 @@ export default {
           span: 3,
           title: 'No surprise bills',
           text: 'Spend so far this month, against a cap you set for each team. The cost of every reply is in Traces, and new chats go to your team when the cap is reached.',
-          visual: stage({ variant: 'warm', content: F.spendCap(), pad: 24 }),
+          visual: stage({ tone: 'mint', content: F.spendCap(), pad: 24 }),
         },
       ],
     }),
@@ -99,6 +96,6 @@ export default {
         ['How much does a replay test cost?', 'About the same as answering those conversations once, usually a few cents.'],
       ],
     }),
-    cta({ title: 'See it <em>for yourself</em>', ctas: [['Get started', LINKS.SIGNUP, 'light'], ['Try the demo', LINKS.DEMO, 'ghost']] }),
+    cta({ title: 'See it <em>for yourself</em>', ctas: [['Get started', LINKS.SIGNUP], ['Try the demo', LINKS.DEMO, 'link']] }),
   ],
 };
