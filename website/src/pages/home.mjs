@@ -3,16 +3,9 @@
 import { brand, figure, glyph, icon, tile } from '../kit.mjs';
 import { LINKS } from '../layout.mjs';
 import { cta, questionList } from '../sections.mjs';
+import { MAGPIE_FACE, agentDemo, face, helpDemo, inboxDemo, rulesDemo } from './_home-demos.mjs';
 
-// Customer photos in assets/faces/. The people and businesses are examples.
-const FACES = {
-  maya: 1130626, jordan: 91227, priya: 3763188, leo: 2379004, sam: 1516680, ana: 2381069,
-  keren: 1036623, hana: 1065084, noah: 1222271, nina: 415829, kofi: 614810, ines: 1181686,
-};
-
-const face = (person, channel = '', cls = '') => `<span class="av${cls ? ` ${cls}` : ''}"><img src="/assets/faces/${FACES[person]}.webp" alt="" width="160" height="160">${channel ? `<b>${brand(channel)}</b>` : ''}</span>`;
 const named = (picture, text) => `<span class="nm">${picture}<span>${text}</span></span>`;
-const MAGPIE_FACE = '<span class="av mp"><svg aria-hidden="true"><use href="#m"/></svg></span>';
 const repeat = (count, draw) => Array.from({ length: count }, (_, i) => draw(i)).join('');
 
 const CHANNELS = [
@@ -34,16 +27,16 @@ const channelChats = CHANNELS.map(([name, id], i) => {
   return `<div class="chat"${i ? ' hidden' : ''}><div class="hd"><svg aria-hidden="true"><use href="#b-tide"/></svg>Tidewell Coffee on ${name}<span class="ic">${brand(id)}</span></div><div class="ln fade">${face(chat.customer)}<p class="q">${chat.question}</p></div><div class="ln r fade" style="--d:350ms"><p class="a">${chat.answer}</p>${MAGPIE_FACE}</div><span class="tag fade${chat.waiting ? ' w' : ''}" style="--d:650ms">${chat.note}</span></div>`;
 }).join('');
 
-// Product tour: a tab for each product, with a drawing on the left and its own screen on the right.
-const panelRows = (title, right, items) => `<div class="bar"><span>${title}</span><span>${right}</span></div>${items.map(([label, status, waiting], i) => `<div class="li fade" style="--d:${i * 110}ms"><span>${label}</span><span class="tag${waiting ? ' w' : ''}">${status}</span></div>`).join('')}`;
+// Product tour: a tab for each product, with a drawing on the left and its demo on the right. On wide screens it stays put
+// while you scroll through the four.
 const TOUR = [
-  { name: 'Magpie AI agent', title: 'Answer customers at any hour', figure: 'loupe', icon: 'bolt', text: 'Magpie replies on chat, email and WhatsApp from your own help content. It checks each answer first, and hands the hard ones to your team.', href: '/ai-agent/', linkText: 'Meet Magpie', panel: panelRows(`<span class="nm">${face('maya')}Maya Chen</span>`,brand('WhatsApp'),[[named(glyph('lock'),'Hid private data'),'Done'], [named(glyph('book'),'Searched help center'),'2 sources'], [named(brand('Stripe'),'Looked up Stripe charges'),'2 found'], [named(glyph('shield'),'Fact check'),'Passed']])+`<div class="say"><div class="ln fade" style="--d:200ms">${face('maya')}<p class="q">Hi, I got charged twice for order #4821??</p></div><div class="ln r fade" style="--d:600ms"><p class="a">You were charged once, $86.00 on Nov 12. The second line is a card hold, and your bank drops it in 3 to 5 days.</p>${MAGPIE_FACE}</div></div>` },
-  { name: 'Shared inbox', title: 'See every conversation in one inbox', figure: 'chairs', icon: 'inbox', text: 'Chat, email and social messages land in one shared list. Everyone can see who owns each one, so two people never answer the same customer.', href: '/inbox/', linkText: 'See the shared inbox', panel: panelRows('All open', '4 chats', [[named(face('maya', 'WhatsApp'),'<b>Maya Chen</b><br>I think I was charged twice'),'Magpie drafted'], [named(face('jordan', 'Instagram'),'<b>Jordan Lee</b><br>Can I return a bag of beans?'),'Solved by Magpie'], [named(face('priya', 'Messenger'),'<b>Priya Nair</b><br>I want a manager'),'Handed off', 1], [named(face('leo', 'Email'),'<b>Leo Garcia</b><br>My card was declined'),'Magpie drafted']]) },
-  { name: 'Help center', title: 'Let customers find answers themselves', figure: 'shelf', icon: 'book', text: 'Publish help articles on your own domain, in every language you support. Magpie answers from the same articles, so you only write things once.', href: '/help-center/', linkText: 'See the help center', panel: panelRows('Articles', '4 shown', [[named(glyph('file'),'Shipping and delivery'),'Published'], [named(glyph('file'),'Returns and refunds'),'Published'], [named(glyph('file'),'Why do I see two charges?'),'Published'], [named(glyph('file'),'Change your subscription'),'Draft', 1]]) },
-  { name: 'Automations', title: 'Get each chat to the right person', figure: 'domino', icon: 'replay', text: 'Set rules that assign, label and prioritize new conversations for you. You won\'t write any code, and your team spends less time sorting.', href: '/features/automations/', linkText: 'See automations', panel: panelRows('Rules', '3 on', [[named(glyph('card'),'Message mentions a refund'),'Send to billing'], [named(glyph('hand'),'Customer asks for a manager'),'Mark urgent', 1], [named(glyph('tag'),'New wholesale question'),'Send to sales']]) },
+  { name: 'Magpie AI agent', title: 'Answer customers at any hour', figure: 'loupe', icon: 'bolt', text: 'Magpie replies on chat, email and WhatsApp from your own help content. It checks each answer first, and hands the hard ones to your team.', href: '/ai-agent/', linkText: 'Meet Magpie', panel: agentDemo },
+  { name: 'Shared inbox', title: 'See every conversation in one inbox', figure: 'chairs', icon: 'inbox', text: 'Chat, email and social messages land in one shared list. Everyone can see who owns each one, so two people never answer the same customer.', href: '/inbox/', linkText: 'See the shared inbox', panel: inboxDemo },
+  { name: 'Help center', title: 'Let customers find answers themselves', figure: 'shelf', icon: 'book', text: 'Publish help articles on your own domain, in every language you support. Magpie answers from the same articles, so you only write things once.', href: '/help-center/', linkText: 'See the help center', panel: helpDemo },
+  { name: 'Automations', title: 'Get each chat to the right person', figure: 'domino', icon: 'replay', text: 'Set rules that assign, label and prioritize new conversations for you. You won\'t write any code, and your team spends less time sorting.', href: '/features/automations/', linkText: 'See automations', panel: rulesDemo },
 ];
 const tourTabs = TOUR.map((item, i) => `<button type="button" role="tab" id="tab${i}" aria-controls="panel${i}" aria-selected="${i === 0}"${i ? ' tabindex="-1"' : ''}>${glyph(item.icon)}${item.name}</button>`).join('');
-const tourPanels = TOUR.map((item, i) => `<div class="tour" role="tabpanel" id="panel${i}" aria-labelledby="tab${i}"${i ? ' hidden' : ''}><div class="about"><h3>${item.title}</h3><p class="sub">${item.text}</p><a class="link" href="${item.href}">${item.linkText}</a>${figure(item.figure)}</div><div class="panel"><canvas data-f="dark" aria-hidden="true"></canvas><div class="win">${item.panel}</div></div></div>`).join('');
+const tourPanels = TOUR.map((item, i) => `<div class="tour" role="tabpanel" id="panel${i}" aria-labelledby="tab${i}"${i ? ' hidden' : ''}><div class="about"><h3>${item.title}</h3><p class="sub">${item.text}</p><a class="link" href="${item.href}">${item.linkText}</a>${figure(item.figure)}</div><div class="panel"><canvas data-f="dark" aria-hidden="true"></canvas>${item.panel}</div></div>`).join('');
 
 // Use cases: each has a photo from that industry (assets/photos/industries/) and a short chat.
 const USE_CASES = [
@@ -161,7 +154,7 @@ const integrations = `<section class="row"><div class="frame"><div class="head">
 
 const useCases = `<section class="row" id="uses"><div class="frame" style="padding-bottom:40px"><div class="head" style="margin:0"><h2>MagpieReply for your industry</h2><p class="sub">The same Magpie, tuned to the questions your customers ask most. Here's a typical one from each kind of team.</p></div></div><div class="uses" id="uclist">${USE_CASES.map(useCaseCard).join('')}<p class="small" style="margin-top:28px">These are example businesses. Stripe and Linear lookups are in early access.</p></div></section>`;
 
-const productTour = `<section class="row tours" id="tour"><div class="frame"><h2>Run all your customer support from one place</h2><div class="tabs"><div role="tablist" aria-label="What's in MagpieReply">${tourTabs}</div><button type="button" class="pause" data-motion="icon" aria-label="Pause motion">${icon('pause')}${icon('play')}</button></div>${tourPanels}</div></section>`;
+const productTour = `<section class="row tours" id="tour"><div class="frame"><h2>Run all your customer support from one place</h2><div class="track" id="track"><div class="stick"><div class="tabs"><div role="tablist" aria-label="What's in MagpieReply">${tourTabs}</div></div>${tourPanels}</div></div></div></section>`;
 
 const calculator = `<section class="row"><div class="frame split"><div><h2>AI you can trust, at a price you can plan</h2><p class="lead" style="margin-top:20px">Move the sliders to match a normal month. You'll see what each plan would cost, extras included, so there's less guesswork before you sign up.</p><p class="sub" style="margin-top:16px">Growth also adds Stripe and Linear lookups, which can be worth it even when Starter costs less.</p><div class="coins">${figure('coins')}<p class="mono"><span>Starter</span><span>Growth</span></p><p class="small">Each coin stands for about $25 a month.</p></div></div>
 <div class="box"><label for="conv"><span>${glyph('chat')}AI conversations a month</span> <output id="co"></output></label><input id="conv" type="range" min="100" max="3000" step="50" value="600"><label for="seat"><span>${glyph('users')}People on your team</span> <output id="so"></output></label><input id="seat" type="range" min="1" max="25" value="4"><div class="res" id="res" aria-live="polite"></div><p class="small" style="margin-top:14px">Extra seats are $15 a month and extra AI conversations are $0.10 each.</p></div></div></section>`;

@@ -170,10 +170,7 @@
   function setPaused(value) {
     isPaused = value;
     motionButtons.forEach(button => {
-      const label = isPaused ? 'Play motion' : 'Pause motion';
-      button.classList.toggle('paused', isPaused);
-      if (button.dataset.motion === 'icon') button.setAttribute('aria-label', label);
-      else button.textContent = label;
+      button.textContent = isPaused ? 'Play motion' : 'Pause motion';
     });
     motionListeners.forEach(listener => listener(isPaused));
   }

@@ -15,6 +15,7 @@ cd website && node src/build.mjs && python3 -m http.server 8080
 | `src/sections.mjs` | section builders: `hero`, `logos`, `split`, `bento`, `features`, `steps`, `stats`, `photoBand`, `compare`, `faq`, `cta`, `links`, `soonChips`, `prose`, `section`, and `stage`, `pair`, `duo`, `ruled`, `buttons`, `stateTag` |
 | `src/visuals.mjs` | product screens in the app's own look (`V.*`) |
 | `src/pages/home.mjs` | the homepage, whose animated scenes have their own `assets/home.css` and `assets/home.js` |
+| `src/pages/_home-demos.mjs` | the four product demos in the homepage's tour |
 | `assets/base.css`, `assets/base.js` | the look and motion every page shares |
 | `assets/site.css`, `assets/site.js` | every page except the homepage: sections, the screens kit (`.ui-*`) and the pricing period switch |
 | `assets/demo.js` | the live demo on `/ai-agent/` |

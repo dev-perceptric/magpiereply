@@ -18,16 +18,16 @@
     });
   });
 
-  /* ---------- product tabs: they take turns until someone points at them or picks one ---------- */
-  const TAB_TURN = 9000;
-  const tour = byId('tour');
+  /* ---------- product tour: scrolling goes through the tabs while the tour stays put, and picking a tab goes to it ---------- */
+  const HEADER = 60;
+  const track = byId('track');
+  const stick = track.querySelector('.stick');
   const tabs = all('#tour [role=tab]');
   const tourPanels = all('#tour [role=tabpanel]');
   let openTab = 0;
-  let tabTimer = 0;
-  let isTourInView = false;
 
   function showTab(index) {
+    if (index === openTab) return;
     openTab = index;
     tabs.forEach((tab, position) => {
       tab.setAttribute('aria-selected', position === index);
@@ -40,14 +40,25 @@
     // Feathers are drawn to fit, and a hidden panel has no size.
     dispatchEvent(new Event('magpie:shown'));
   }
-  const stopTurns = () => clearInterval(tabTimer);
+
+  const staysPut = () => getComputedStyle(stick).position === 'sticky';
+  const tourScroll = () => track.offsetHeight - stick.offsetHeight;
+
+  function followTour() {
+    if (!staysPut()) return;
+    const progress = clamp((HEADER - track.getBoundingClientRect().top) / tourScroll());
+    showTab(Math.min(tabs.length - 1, Math.floor(progress * tabs.length)));
+  }
+
+  function goToTab(index) {
+    const top = track.getBoundingClientRect().top + scrollY - HEADER;
+    if (staysPut()) scrollTo({ top: top + (tourScroll() * (index + 0.4)) / tabs.length, behavior: 'instant' });
+    else if (scrollY > top) scrollTo({ top, behavior: 'instant' });
+    showTab(index);
+  }
 
   tabs.forEach((tab, index) => {
-    tab.addEventListener('click', () => {
-      stopTurns();
-      tabTimer = null;
-      showTab(index);
-    });
+    tab.addEventListener('click', () => goToTab(index));
     tab.addEventListener('keydown', event => {
       const step = { ArrowRight: 1, ArrowLeft: -1 }[event.key];
       if (!step) return;
@@ -56,20 +67,6 @@
       next.click();
       next.focus({ preventScroll: true });
     });
-  });
-  tour.querySelector('.frame').addEventListener('pointerover', () => {
-    stopTurns();
-    tabTimer = null;
-  });
-  new IntersectionObserver(([entry]) => (isTourInView = entry.isIntersecting), { threshold: 0.3 }).observe(tour);
-  onMotion(isPaused => {
-    // null means a person took over, so the tabs stay where they put them.
-    if (tabTimer === null) return;
-    stopTurns();
-    if (isPaused) return;
-    tabTimer = setInterval(() => {
-      if (isTourInView && !document.hidden) showTab((openTab + 1) % tabs.length);
-    }, TAB_TURN);
   });
 
   /* ---------- what the agent does: the three jobs light up in turn, or the one being pointed at.
@@ -244,6 +241,7 @@
     if (still) return;
     const viewport = innerHeight;
     document.documentElement.style.setProperty('--p', Math.min(1, scrollY / 900));
+    followTour();
     lightWords(viewport);
     followQuestion(viewport);
     stackUseCases(viewport);
@@ -287,7 +285,8 @@
     );
     [...byId('apps').children].forEach((app, index) => app.style.setProperty('--n', index));
 
-    playOnce(all('.rv, #apps'), 'in', { threshold: 0.14, rootMargin: '0px 0px -6% 0px' });
+    playOnce(all('.rv:not(.panel), #apps'), 'in', { threshold: 0.14, rootMargin: '0px 0px -6% 0px' });
+    playOnce(all('.panel'), 'in', { threshold: 0.04 });
     playOnce(all('.scene'), 'play', { threshold: 0.35 });
   }
 

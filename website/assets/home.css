@@ -194,21 +194,10 @@
 .tabs [aria-selected='true'] .i {
   color: var(--accent);
 }
-.pause svg {
-  width: 17px;
-  height: 17px;
-}
-.pause svg + svg,
-.pause.paused svg {
-  display: none;
-}
-.pause.paused svg + svg {
-  display: block;
-}
 .tour {
   display: grid;
-  grid-template-columns: 1fr 1.32fr;
-  gap: 48px;
+  grid-template-columns: 1fr 2.1fr;
+  gap: 36px;
 }
 .about {
   display: flex;
@@ -218,19 +207,22 @@
   border-top: 1px solid var(--line);
   padding-top: 26px;
 }
+.about h3,
+.about p {
+  max-width: 24em;
+}
 .about .fig {
-  max-width: 460px;
+  max-width: 380px;
   margin: auto auto -20px;
 }
 .panel {
   position: relative;
   background: var(--panel);
   border-radius: var(--bubble);
-  padding: 44px;
+  padding: 22px;
   overflow: hidden;
-  min-height: 500px;
+  min-height: 560px;
   display: grid;
-  align-items: center;
 }
 .panel canvas {
   position: absolute;
@@ -238,15 +230,525 @@
   width: 100%;
   height: 100%;
 }
-.win {
+/* The demos in the product tour: app windows made of columns, with a thin line between them */
+.demo {
   position: relative;
+  display: grid;
+  min-width: 0;
   background: #fff;
-  border-radius: 16px;
+  border-radius: 14px 14px 14px 3px;
   overflow: hidden;
-  font-size: 14px;
+  font-size: 13px;
+  line-height: 1.45;
 }
-.win .li:last-child {
+.d-agent {
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+}
+.d-inbox {
+  grid-template-columns: 136px minmax(0, 0.84fr) minmax(0, 1fr);
+}
+.d-help {
+  grid-template-columns: minmax(0, 0.82fr) minmax(0, 1fr);
+}
+.d-rules {
+  grid-template-columns: minmax(0, 0.6fr) minmax(0, 1fr);
+}
+.demo .col {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.demo .col + .col {
+  border-left: 1px solid var(--line);
+}
+.demo .soft {
+  background: #fafbfa;
+}
+.demo b,
+.demo strong {
+  font-weight: 500;
+  color: var(--ink);
+}
+.demo small {
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--text-2);
+}
+.demo i {
+  font-style: normal;
+}
+.demo .i {
+  flex: none;
+  width: 15px;
+  height: 15px;
+}
+.demo .av {
+  width: 30px;
+  height: 30px;
+}
+.demo .av > b {
+  scale: 0.86;
+}
+.dh {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 52px;
+  padding: 8px 14px;
+  border-bottom: 1px solid var(--line);
+}
+.dh p {
+  flex: 1;
+  min-width: 0;
+  color: var(--text-2);
+  font-size: 12px;
+}
+.dh p b {
+  display: block;
+  font-size: 13px;
+}
+.lbl {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 1px 7px;
+  border: 1px solid var(--line-2);
+  border-radius: 7px 7px 7px 2px;
+  background: #fff;
+  font-size: 12px;
+  color: var(--text-2);
+  white-space: nowrap;
+}
+.lbl .i {
+  width: 12px;
+  height: 12px;
+}
+.lbl.g {
+  border-color: transparent;
+  background: var(--accent-soft);
+  color: var(--accent-ink);
+}
+.lbl.w {
+  border-color: transparent;
+  background: var(--warn-soft);
+  color: var(--warn);
+}
+.demo .btn2,
+.write i {
+  flex: none;
+  padding: 4px 10px;
+  border-radius: 9px 9px 9px 2px;
+  background: var(--ink);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 500;
+}
+.msgs {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 10px;
+  padding: 14px;
+}
+.demo .q,
+.demo .a {
+  padding: 9px 12px;
+  border-radius: 14px 14px 14px 3px;
+  max-width: 100%;
+}
+.demo .a {
+  border-radius: 14px 14px 3px 14px;
+}
+.demo .ln {
+  gap: 8px;
+  padding-right: 24px;
+}
+.demo .ln.r {
+  padding: 0 0 0 24px;
+}
+.src {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 5px;
+  margin-top: 6px;
+}
+.write {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 0 14px 14px;
+  padding: 8px 8px 8px 12px;
+  border: 1px solid var(--line-2);
+  border-radius: 14px 14px 14px 3px;
+  color: var(--text-2);
+}
+.write.reply {
+  align-items: flex-end;
+  color: var(--ink);
+}
+.write em {
+  display: inline-block;
+  width: 1px;
+  height: 1.1em;
+  margin-left: 2px;
+  background: var(--accent);
+  vertical-align: -0.2em;
+}
+/* A demo plays once it's on screen */
+.js .panel:not(.in) .fade {
+  animation: none;
+  opacity: 0;
+}
+/* Magpie's steps, joined by a line */
+.steplist {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  padding: 12px 14px 4px;
+}
+.step {
+  position: relative;
+  flex: 1;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 7px 0;
+}
+.step > span {
+  position: relative;
+  z-index: 1;
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  background: #fff;
+  border: 1px solid var(--line-2);
+  border-radius: 10px 10px 10px 3px;
+  color: var(--accent);
+}
+.step:not(:last-child)::before {
+  content: '';
+  position: absolute;
+  left: 15px;
+  top: 37px;
+  bottom: -7px;
+  border-left: 1px solid var(--line-2);
+}
+.step p {
+  flex: 1;
+  min-width: 0;
+  color: var(--text-2);
+}
+.step p b {
+  display: block;
+}
+.step small {
+  font-family: var(--mono);
+}
+/* Inbox */
+.views {
+  gap: 1px;
+  padding: 10px 7px;
+}
+.views > b {
+  padding: 14px 8px 4px;
+  font-size: 12px;
+  color: var(--text-2);
+}
+.views > span {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 8px;
+  border-radius: 9px 9px 9px 2px;
+  font-size: 12.5px;
+  white-space: nowrap;
+}
+.views small {
+  margin-left: auto;
+}
+.views .on {
+  background: var(--accent-soft);
+  color: var(--accent-ink);
+  font-weight: 500;
+}
+.chatrow {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 11px;
+  padding: 9px 12px;
+  border-bottom: 1px solid var(--line);
+}
+.chatrow:last-child {
   border: 0;
+}
+.chatrow p {
+  flex: 1;
+  min-width: 0;
+}
+.chatrow p b {
+  display: flex;
+  justify-content: space-between;
+  gap: 6px;
+}
+.chatrow p > span:not(.lbl) {
+  display: block;
+  margin-bottom: 5px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--text-2);
+}
+.chatrow.on,
+.artrow.on,
+.rulerow.on {
+  background: var(--accent-soft);
+}
+.on > .lbl.g,
+.on > p > .lbl.w {
+  background: #fff;
+}
+.pn {
+  padding: 10px 12px;
+  background: var(--warn-soft);
+  border-radius: 14px 14px 14px 3px;
+}
+.pn b {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--warn);
+}
+.sys {
+  text-align: center;
+  font-size: 12px;
+  color: var(--text-2);
+}
+/* Help center */
+.artrow,
+.rulerow {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 9px 14px;
+  border-bottom: 1px solid var(--line);
+}
+.artrow p {
+  min-width: 0;
+  font-size: 12px;
+  color: var(--text-2);
+}
+.artrow b {
+  display: block;
+  font-size: 13px;
+}
+.langs {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 12px 14px;
+  font-size: 12px;
+  color: var(--text-2);
+}
+.url {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 52px;
+  border-bottom: 1px solid var(--line);
+  font: 400 12px var(--mono);
+  color: var(--text-2);
+}
+.url .i {
+  width: 12px;
+  height: 12px;
+}
+.page {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px;
+}
+.brandrow {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.brandrow svg {
+  width: 26px;
+  height: 26px;
+}
+.find {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  background: #fff;
+  border: 1px solid var(--line-2);
+  border-radius: 12px 12px 12px 3px;
+}
+.find .i {
+  color: var(--accent);
+}
+.article h4 {
+  margin: 3px 0 7px;
+  font: 500 20px/1.15 var(--display);
+  letter-spacing: -0.03em;
+}
+.article p {
+  color: var(--text-2);
+}
+.article p + p {
+  margin-top: 7px;
+}
+.ask {
+  display: grid;
+  gap: 8px;
+  padding-top: 11px;
+  border-top: 1px solid var(--line);
+}
+/* Automations */
+.rulerow {
+  flex: none;
+  min-height: 58px;
+}
+.sw {
+  flex: none;
+  position: relative;
+  width: 30px;
+  height: 18px;
+  border-radius: 9px;
+  background: var(--line-2);
+}
+.sw::after {
+  content: '';
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #fff;
+}
+.sw.on {
+  background: var(--accent);
+}
+.sw.on::after {
+  left: 15px;
+}
+.build {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 16px 14px 14px;
+}
+.part {
+  position: relative;
+  flex: 1;
+  display: grid;
+  grid-template-columns: 46px 1fr;
+  align-items: start;
+}
+.part:not(:last-child)::before {
+  content: '';
+  position: absolute;
+  left: 15px;
+  top: 34px;
+  bottom: -18px;
+  border-left: 1px solid var(--line-2);
+}
+.part > b {
+  padding-top: 10px;
+}
+.part > div {
+  background: #fff;
+  border: 1px solid var(--line-2);
+  border-radius: 14px 14px 14px 3px;
+}
+.part p {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  padding: 9px 12px;
+}
+.part p + p {
+  border-top: 1px solid var(--line);
+}
+.part p > .i {
+  color: var(--accent);
+}
+.ran {
+  padding: 12px 14px 14px;
+  border-top: 1px solid var(--line);
+}
+.ran > div {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  margin: 8px 0;
+}
+.ran p b {
+  display: block;
+}
+.marks {
+  display: flex;
+  gap: 6px;
+}
+/* The tabs stay in reach while the tour is on screen. On wide screens the whole tour stays put, and scrolling goes through it. */
+.tabs {
+  position: sticky;
+  top: 70px;
+  z-index: 3;
+  box-shadow: 0 0 0 10px #fff;
+}
+@media (min-width: 1100px) and (min-height: 750px) and (prefers-reduced-motion: no-preference) {
+  .js .track {
+    --shown: min(620px, 100vh - 198px);
+    height: calc(var(--shown) + 118px + 220vh);
+  }
+  .js .stick {
+    position: sticky;
+    top: 60px;
+    padding-top: 16px;
+  }
+  .js .tabs {
+    position: static;
+    margin: 0 0 26px;
+    box-shadow: none;
+  }
+  .js .track {
+    margin-top: 28px;
+  }
+  .js .tour {
+    height: var(--shown);
+  }
+  .js .panel {
+    min-height: 0;
+  }
+}
+@media (max-width: 1180px) {
+  .d-inbox {
+    grid-template-columns: minmax(0, 0.84fr) minmax(0, 1fr);
+  }
+  .d-inbox .views {
+    display: none;
+  }
+  .d-inbox .views + .col {
+    border: 0;
+  }
 }
 /* What the agent does: three jobs that light up in turn */
 .duo {
@@ -530,8 +1032,20 @@ input[type='range'] {
     min-height: 0;
   }
   .panel {
-    padding: 14px;
+    padding: 10px;
     min-height: 0;
+  }
+  .demo {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .demo .col + .col {
+    border-left: 0;
+    border-top: 1px solid var(--line);
+  }
+  .chatrow:nth-child(n + 5),
+  .artrow:nth-child(n + 5),
+  .rulerow:nth-child(n + 5) {
+    display: none;
   }
   .box,
   .phone {
