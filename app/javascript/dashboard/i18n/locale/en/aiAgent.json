@@ -1446,7 +1446,8 @@
       "CHECK_FAILED_PLAIN": "Failed. Some of the reply isn't backed by your content.",
       "LABELS": "Labels added",
       "USAGE": "Cost by model",
-      "USAGE_ROW": "{tokensIn} tokens in, {tokensOut} tokens out"
+      "USAGE_ROW": "{tokensIn} tokens in, {tokensOut} tokens out",
+      "FIX": "Fix this"
     },
     "DRAFTING": {
       "ERROR": "Something went wrong. Try again in a moment.",
@@ -1530,6 +1531,13 @@
       "NOTES": "What should Magpie draft? (optional)",
       "DRAFT": "Draft",
       "WORKING": "Magpie is drafting. This usually takes under a minute."
+    },
+    "ASK_AI": {
+      "TITLE": "Ask AI",
+      "REQUEST": "What should Magpie change?",
+      "ASK": "Ask",
+      "TURN": "Turn at {time}",
+      "NOTE": "Nothing changes until you keep it, and nothing goes live until you publish."
     }
   }
 }

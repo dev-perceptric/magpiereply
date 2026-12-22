@@ -1,5 +1,5 @@
 <script setup>
-import { computed, onMounted, ref } from 'vue';
+import { computed, nextTick, onMounted, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useRoute } from 'vue-router';
 import aiAgentAPI from 'dashboard/api/aiAgent';
@@ -45,7 +45,18 @@ const load = async () => {
   }
 };
 
-onMounted(load);
+// An address like #turn-12 points at one turn, from a draft's source or Ask AI.
+const scrollToTurn = async () => {
+  if (!route.hash) return;
+  await nextTick();
+  document.getElementById(route.hash.slice(1))?.scrollIntoView();
+};
+watch(() => route.hash, scrollToTurn);
+
+onMounted(async () => {
+  await load();
+  await scrollToTurn();
+});
 </script>
 
 <template>

@@ -100,7 +100,7 @@ const skippedTurn = over =>
     ...over,
   });
 
-const mountPage = async data => {
+const mountPage = async (data, hash = '') => {
   aiAgentAPI.session.mockResolvedValue({ data });
   const stub = { template: '<div />' };
   const router = createRouter({
@@ -122,9 +122,12 @@ const mountPage = async data => {
       },
     ],
   });
-  router.push('/accounts/5/sessions/42');
+  router.push(`/accounts/5/sessions/42${hash}`);
   await router.isReady();
-  const wrapper = mount(Session, { global: { plugins: [router] } });
+  const wrapper = mount(Session, {
+    attachTo: document.body,
+    global: { plugins: [router] },
+  });
   await flushPromises();
   return { wrapper, router };
 };
@@ -367,7 +370,10 @@ describe('Session turn view', () => {
     });
     router.push('/accounts/5/sessions/42');
     await router.isReady();
-    const wrapper = mount(Session, { global: { plugins: [router] } });
+    const wrapper = mount(Session, {
+      attachTo: document.body,
+      global: { plugins: [router] },
+    });
     await flushPromises();
     expect(wrapper.find('[role="alert"]').exists()).toBe(false);
     expect(wrapper.text()).toContain("hasn't worked on this conversation");
@@ -392,10 +398,34 @@ describe('Session turn view', () => {
     });
     router.push('/accounts/5/sessions/42');
     await router.isReady();
-    const wrapper = mount(Session, { global: { plugins: [router] } });
+    const wrapper = mount(Session, {
+      attachTo: document.body,
+      global: { plugins: [router] },
+    });
     await flushPromises();
     expect(wrapper.find('[role="alert"]').text()).toContain(
       "Couldn't load this conversation"
     );
+  });
+
+  it('the turn view scrolls to the turn in the address', async () => {
+    const scrolled = [];
+    Element.prototype.scrollIntoView = vi.fn(function scroll() {
+      scrolled.push(this.id);
+    });
+    const turns = [fullTurn({ id: 7 }), fullTurn({ id: 8 })];
+    const { wrapper, router } = await mountPage({ turns }, '#turn-8');
+    expect(scrolled).toEqual(['turn-8']);
+    await router.push({ hash: '#turn-7' });
+    await flushPromises();
+    expect(scrolled).toEqual(['turn-8', 'turn-7']);
+    wrapper.unmount();
+  });
+
+  it('stays at the top for an address with no turn, or one that is gone', async () => {
+    Element.prototype.scrollIntoView = vi.fn();
+    await mountPage({ turns: [fullTurn()] });
+    await mountPage({ turns: [fullTurn()] }, '#turn-999');
+    expect(Element.prototype.scrollIntoView).not.toHaveBeenCalled();
   });
 });

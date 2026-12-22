@@ -43,4 +43,31 @@ describe('TurnCard', () => {
       expect(safeUrl(value)).toBe(null)
     );
   });
+
+  const fixButton = wrapper =>
+    wrapper.findAll('button').find(b => b.text() === 'Fix this');
+
+  it('fix this opens Ask AI with the turn', async () => {
+    const openAskAi = vi.fn();
+    const wrapper = mount(TurnCard, {
+      props: { turn: turn() },
+      global: { provide: { aiAgent: { openAskAi } } },
+    });
+    expect(wrapper.attributes('id')).toBe('turn-9');
+    await fixButton(wrapper).trigger('click');
+    expect(openAskAi).toHaveBeenCalledWith({
+      turn: {
+        id: 9,
+        conversation_id: 41,
+        created_at: '2026-12-21T10:00:00.000Z',
+      },
+    });
+  });
+
+  it('has nothing to fix on a turn Magpie never answered', () => {
+    const wrapper = mount(TurnCard, {
+      props: { turn: turn({ engine: 'none', outcome: 'monthly_limit' }) },
+    });
+    expect(fixButton(wrapper)).toBeUndefined();
+  });
 });

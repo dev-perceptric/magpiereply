@@ -1,8 +1,9 @@
 <script setup>
-import { computed, ref } from 'vue';
+import { computed, inject, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import Button from 'dashboard/components-next/button/Button.vue';
 import Label from 'dashboard/components-next/label/Label.vue';
+import { ORIGIN_ICONS } from '../constants/drafting';
 import { OUTCOMES } from '../constants/turns';
 import { safeUrl } from '../helpers/safeUrl';
 import MatchedRules from './MatchedRules.vue';
@@ -15,6 +16,7 @@ const BRAIN_ENGINES = ['magpie', 'parlant'];
 const LIMIT_OUTCOMES = ['conversation_cap', 'monthly_limit', 'budget_stop'];
 
 const { t, locale } = useI18n();
+const { openAskAi } = inject('aiAgent', {});
 const openTools = ref(new Set());
 
 const ranBrain = computed(() => BRAIN_ENGINES.includes(props.turn.engine));
@@ -52,6 +54,15 @@ const toggleTool = index => {
   openTools.value = next;
 };
 
+const fixThis = () =>
+  openAskAi?.({
+    turn: {
+      id: props.turn.id,
+      conversation_id: props.turn.conversation_id,
+      created_at: props.turn.created_at,
+    },
+  });
+
 const showsReply = computed(
   () => ranBrain.value || Boolean(props.turn.reply) || props.turn.handoff
 );
@@ -76,7 +87,8 @@ const usageTokens = entry =>
 
 <template>
   <article
-    class="flex flex-col gap-4 p-5 rounded-xl outline outline-1 outline-n-container bg-n-solid-1"
+    :id="`turn-${turn.id}`"
+    class="flex flex-col gap-4 p-5 scroll-mt-4 rounded-xl outline outline-1 outline-n-container bg-n-solid-1"
     data-test="turn"
   >
     <header class="flex flex-wrap items-center gap-2">
@@ -113,6 +125,16 @@ const usageTokens = entry =>
           })
         }}
       </span>
+      <Button
+        v-if="ranBrain"
+        type="button"
+        size="sm"
+        variant="ghost"
+        color="slate"
+        :icon="ORIGIN_ICONS.ask"
+        :label="t('AI_AGENT.TURNS.FIX')"
+        @click="fixThis"
+      />
     </header>
 
     <section v-if="turn.customer_message" class="flex flex-col gap-1">

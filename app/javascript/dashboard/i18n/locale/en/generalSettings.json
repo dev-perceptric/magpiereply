@@ -196,6 +196,8 @@
     "CONFIRM_BULK_PLACEHOLDER": "Apply to {n} conversation? | Apply to {n} conversations?",
     "EMPTY": "No matches for \"{query}\"",
     "LINK_COPIED": "Conversation link copied",
+    "ASK_AI": "Ask AI",
+    "ASK_AI_REQUEST": "Ask AI: \"{text}\"",
     "SELECTED_COUNT": "{count} selected",
     "HINTS": {
       "NAVIGATE": "navigate",
@@ -205,6 +207,7 @@
     },
     "SECTIONS": {
       "GENERAL": "General",
+      "AI_AGENT": "AI Agent",
       "REPORTS": "Reports",
       "CONVERSATION": "Conversation",
       "BULK_ACTIONS": "Bulk Actions",

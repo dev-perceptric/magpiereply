@@ -3,11 +3,14 @@ import { computed, onBeforeUnmount, onMounted, provide, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useRoute, useRouter } from 'vue-router';
 import { useMediaQuery } from '@vueuse/core';
+import { BUS_EVENTS } from 'shared/constants/busEvents';
 import aiAgentAPI from 'dashboard/api/aiAgent';
 import { useAlert } from 'dashboard/composables';
+import { useEmitter } from 'dashboard/composables/emitter';
 import { useMapGetter } from 'dashboard/composables/store';
 import Button from 'dashboard/components-next/button/Button.vue';
 import Spinner from 'dashboard/components-next/spinner/Spinner.vue';
+import AskAiDialog from './components/AskAiDialog.vue';
 import AgentNav from './components/AgentNav.vue';
 import SetupCard from './components/SetupCard.vue';
 import VersionChip from './components/VersionChip.vue';
@@ -104,6 +107,17 @@ const loadAgent = async () => {
   await loadNeeds();
 };
 
+// What Ask AI is open with: { request, turn }, both optional. Null while it's closed.
+const asking = ref(null);
+const openAskAi = ({ request = '', turn = null } = {}) => {
+  if (!agent.value?.connected) {
+    useAlert(t('AI_AGENT.BUILD.CONNECT_FIRST'));
+    return;
+  }
+  asking.value = { request, turn };
+};
+useEmitter(BUS_EVENTS.OPEN_ASK_AI, openAskAi);
+
 // Pages with edits still waiting to save (the Train pages) register here, so a publish saves them first.
 const beforePublish = new Set();
 const onBeforePublish = flush => {
@@ -120,6 +134,7 @@ provide('aiAgent', {
   trainChanged,
   onBeforePublish,
   openPreview,
+  openAskAi,
   openPublish: () => publishBar.value?.open(),
   saveState,
   sidebar: { isCollapsed, toggleSidebar },
@@ -284,5 +299,11 @@ onBeforeUnmount(() => clearTimeout(publishedTimer));
     >
       <PreviewPanel class="-mx-6 -my-5" :show-title="false" />
     </SidePanel>
+    <AskAiDialog
+      v-if="asking"
+      :request="asking.request"
+      :turn="asking.turn"
+      @close="asking = null"
+    />
   </div>
 </template>

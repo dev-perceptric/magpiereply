@@ -28,6 +28,7 @@ import { useAccountCommands } from 'dashboard/modules/command-bar/composables/us
 import { useHelpCommands } from 'dashboard/modules/command-bar/composables/useHelpCommands';
 import { useSnoozeSuggestions } from 'dashboard/modules/command-bar/composables/useSnoozeSuggestions';
 import { useSearchCommands } from 'dashboard/modules/command-bar/composables/useSearchCommands';
+import { useAskAiCommands } from 'dashboard/modules/command-bar/composables/useAskAiCommands';
 import { useBackCommands } from 'dashboard/modules/command-bar/composables/useBackCommands';
 
 const props = defineProps({
@@ -67,6 +68,7 @@ const {
   searchArticles,
   searchEverything,
 } = useSearchCommands();
+const { askAiSources } = useAskAiCommands();
 const {
   macroCommands,
   pendingAttributes,
@@ -112,6 +114,10 @@ const hints = computed(() => [
     : { keys: ['esc'], label: t('COMMAND_BAR.HINTS.CLOSE') },
 ]);
 
+// Searches show at the root only, so a page inside the bar keeps its own results.
+const onlyAtRoot = source =>
+  source.search ? { ...source, when: atRoot } : source;
+
 const sources = computed(() => {
   const general = [
     { id: 'goto', commands: () => goToCommands.value },
@@ -131,6 +137,7 @@ const sources = computed(() => {
     { id: 'account', commands: () => accountCommands.value },
     { id: 'help', commands: () => helpCommands.value },
     { id: 'snooze_suggestions', search: searchSnoozeSuggestions },
+    ...askAiSources.map(onlyAtRoot),
     ...[
       {
         id: 'loaded_conversations',
@@ -146,7 +153,7 @@ const sources = computed(() => {
       { id: 'contacts', minQuery: 3, debounce: 300, search: searchContacts },
       { id: 'articles', minQuery: 3, debounce: 300, search: searchArticles },
       { id: 'everything', minQuery: 3, search: searchEverything },
-    ].map(source => ({ ...source, when: atRoot })),
+    ].map(onlyAtRoot),
   ];
 });
 

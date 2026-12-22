@@ -3,9 +3,13 @@ import { flushPromises, mount } from '@vue/test-utils';
 import { createRouter, createMemoryHistory } from 'vue-router';
 import { createStore } from 'vuex';
 import { withFullI18n } from 'test-i18n';
+import { BUS_EVENTS } from 'shared/constants/busEvents';
+import { emitter } from 'shared/helpers/mitt';
+import { useAlert } from 'dashboard/composables';
 import aiAgentAPI from 'dashboard/api/aiAgent';
 import { routes } from '../aiAgent.routes';
 import AgentLayout from '../AgentLayout.vue';
+import AskAiDialog from '../components/AskAiDialog.vue';
 import AgentNav from '../components/AgentNav.vue';
 import PublishBar from '../components/PublishBar.vue';
 import VersionChip from '../components/VersionChip.vue';
@@ -157,7 +161,7 @@ const mountLayout = async (page, options = {}) => {
     {
       global: {
         plugins: [router, storeWith(storeInboxes)],
-        stubs: { PreviewPanel: true, SidePanel: true },
+        stubs: { PreviewPanel: true, SidePanel: true, AskAiDialog: true },
       },
     }
   );
@@ -420,5 +424,42 @@ describe('AI Agent routes', () => {
     await router.push('/app/accounts/1/ai-agent/knowledge?source=3');
     expect(router.currentRoute.value.name).toBe('ai_agent_content');
     expect(router.currentRoute.value.query).toEqual({ source: '3' });
+  });
+
+  describe('Ask AI', () => {
+    const page = {
+      template: '<div />',
+      setup() {
+        const { openAskAi } = inject('aiAgent');
+        page.openAskAi = openAskAi;
+      },
+    };
+
+    it('opens from the command bar with the typed words, and from a page', async () => {
+      const wrapper = await mountLayout(page);
+      expect(wrapper.findComponent(AskAiDialog).exists()).toBe(false);
+      emitter.emit(BUS_EVENTS.OPEN_ASK_AI, { request: 'Be warmer' });
+      await flushPromises();
+      const dialog = () => wrapper.findComponent(AskAiDialog);
+      expect(dialog().props('request')).toBe('Be warmer');
+      await dialog().vm.$emit('close');
+      expect(dialog().exists()).toBe(false);
+      page.openAskAi({ turn: { id: 9 } });
+      await flushPromises();
+      expect(dialog().props('turn')).toEqual({ id: 9 });
+      expect(dialog().props('request')).toBe('');
+      wrapper.unmount();
+    });
+
+    it('says to connect Magpie first when there is no agent yet', async () => {
+      const wrapper = await mountLayout(page, { connected: false });
+      emitter.emit(BUS_EVENTS.OPEN_ASK_AI, {});
+      await flushPromises();
+      expect(wrapper.findComponent(AskAiDialog).exists()).toBe(false);
+      expect(useAlert).toHaveBeenCalledWith(
+        'Connect Magpie first, then it can build your agent from your content.'
+      );
+      wrapper.unmount();
+    });
   });
 });

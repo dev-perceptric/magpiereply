@@ -241,6 +241,22 @@ describe('CommandBar', () => {
     );
   });
 
+  it('offers Ask AI on the AI Agent pages, at the root only', async () => {
+    useRoute.mockReturnValue({ name: 'ai_agent_guidance' });
+    await mountCommandBar();
+    bar.open();
+    await vi.advanceTimersByTimeAsync(400);
+    expect(ids()).toContain('ask_ai');
+
+    bar.setQuery('warmer');
+    await vi.advanceTimersByTimeAsync(400);
+    expect(ids()).toContain('ask_ai_request');
+
+    bar.open({ page: 'snooze_conversation', query: 'tomorrow' });
+    await vi.advanceTimersByTimeAsync(400);
+    expect(ids()).not.toContain('ask_ai_request');
+  });
+
   it('tracks the selected command', async () => {
     await mountCommandBar();
     bar.open();
