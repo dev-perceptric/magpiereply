@@ -3,7 +3,7 @@ import { bento, cta, faq, hero, links, pair, photoBand, split, stage } from '../
 import * as V from '../../visuals.mjs';
 import * as P from './_visuals.mjs';
 
-const CTAS = [['Get started', LINKS.SIGNUP, 'dark'], ['See pricing', '/pricing/', 'line']];
+const CTAS = [['Get started', LINKS.SIGNUP], ['See pricing', '/pricing/', 'link']];
 
 const whatsappChat = V.phone({
   kind: 'whatsapp',
@@ -44,16 +44,14 @@ export default {
     hero({
       layout: 'split',
       crumbs: [['Home', '/'], ['Product'], ['Channels']],
-      eyebrow: 'Channels',
       title: 'Every channel, <em>one inbox.</em>',
       lead: 'Customers write wherever they like. Every message lands in one shared inbox, and every reply goes back on the channel they used.',
       ctas: CTAS,
       note: ['11 channels', 'Magpie on any of them', 'Replies go back where they came'],
-      visual: stage({ variant: 'blue', content: P.channelPicker(), pad: 28 }),
+      visual: stage({ tone: 'dark', content: P.channelPicker(), pad: 28 }),
     }),
     split({
       id: 'website-chat',
-      eyebrow: '01 / Website chat',
       title: 'A chat widget that looks like <em>your brand</em>',
       lead: 'Add a short script to your site. Pick the colors, greeting and team photos, and show popular help articles before a visitor types.',
       ticks: [
@@ -62,12 +60,11 @@ export default {
         '<b>Business hours</b> and an away message',
         '<b>Identity checks</b> for signed-in users',
       ],
-      visual: stage({ variant: 'warm', content: pair(P.widgetSettings(), V.widget()) }),
+      visual: stage({ tone: 'mint', content: pair(P.widgetSettings(), V.widget()) }),
     }),
     split({
       flip: true,
       id: 'email',
-      eyebrow: '02 / Email',
       title: 'Your support address, <em>in the inbox</em>',
       lead: 'Sign in with Google or Microsoft, connect any mail server, or forward your support address.',
       ticks: [
@@ -80,11 +77,10 @@ export default {
     }),
     bento({
       id: 'messaging',
-      eyebrow: '03 / Messaging apps',
       title: 'WhatsApp, Instagram, Messenger <em>and more</em>',
       lead: 'Connect the apps your customers already use. Each one becomes an inbox, and replies go back on the same app.',
       cards: [
-        { span: 3, title: 'WhatsApp', text: 'Answer from the shared inbox, and the customer gets the reply in WhatsApp.', visual: stage({ variant: 'warm', content: whatsappChat, pad: 24 }) },
+        { span: 3, title: 'WhatsApp', text: 'Answer from the shared inbox, and the customer gets the reply in WhatsApp.', visual: stage({ tone: 'mint', content: whatsappChat, pad: 24 }) },
         { span: 3, title: 'Instagram and Messenger', text: 'Direct messages from Instagram and Facebook Messenger, each in its own inbox.', visual: stage({ content: instagramChat, pad: 24 }) },
         { span: 6, wide: true, title: 'Telegram, LINE, SMS, TikTok and X', text: 'The rest of the apps your customers write from, all in the same list as your chat and email.', visual: stage({ content: P.allChannels({ cols: 3, gutter: 150, only: ['Telegram', 'LINE', 'SMS', 'TikTok', 'X', 'Messenger'] }), pad: 28 }) },
       ],
@@ -92,15 +88,13 @@ export default {
     photoBand({
       photo: 'phone',
       alt: 'Two friends at a cafe table, smiling at a message on a phone',
-      eyebrow: 'Same channel back',
       title: 'Customers stay <em>where they are</em>',
       lead: 'The Instagram customer gets an Instagram reply. The email customer gets an email from your own address. Nobody is asked to switch apps.',
-      ctas: [['See the shared inbox', '/inbox/', 'light']],
+      ctas: [['See the shared inbox', '/inbox/']],
     }),
     split({
       flip: true,
       id: 'api',
-      eyebrow: '04 / API channel',
       title: 'Anything else, <em>through the API</em>',
       lead: 'Build your own channel with the API and webhooks, like an in-app chat or a form on your site.',
       ticks: [
@@ -109,7 +103,7 @@ export default {
         '<b>Works with Magpie</b> like any other channel',
         '<b>A documented API</b> for accounts and users',
       ],
-      visual: stage({ variant: 'ink', content: pair(apiCall, P.webhookLog()) }),
+      visual: stage({ tone: 'dark', content: pair(apiCall, P.webhookLog()) }),
     }),
     links({
       title: 'More in <em>MagpieReply</em>',
@@ -127,6 +121,6 @@ export default {
         ['Do you support phone calls?', 'Not yet. Voice is on the way.'],
       ],
     }),
-    cta({ eyebrow: 'Channels', title: 'Bring every channel into <em>one inbox</em>', lead: 'Connect chat, email and your messaging apps in minutes. Every reply goes back where the customer wrote.', ctas: [['Get started', LINKS.SIGNUP, 'light'], ['Book a demo', LINKS.CONTACT, 'ghost']] }),
+    cta({ title: 'Bring every channel into <em>one inbox</em>', lead: 'Connect chat, email and your messaging apps in minutes. Every reply goes back where the customer wrote.', ctas: [['Get started', LINKS.SIGNUP], ['Book a demo', LINKS.CONTACT, 'link']] }),
   ],
 };

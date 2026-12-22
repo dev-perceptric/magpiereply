@@ -1,9 +1,9 @@
 import { LINKS } from '../../layout.mjs';
-import { bento, cta, faq, hero, links, pair, split, stage, stateTag } from '../../sections.mjs';
+import { bento, cta, faq, hero, links, pair, split, stage } from '../../sections.mjs';
 import * as V from '../../visuals.mjs';
 import * as F from './_visuals.mjs';
 
-const CTAS = [['Get started', LINKS.SIGNUP, 'dark'], ['See pricing', '/pricing/', 'line']];
+const CTAS = [['Get started', LINKS.SIGNUP], ['See pricing', '/pricing/', 'link']];
 
 const setUser = F.fit(V.terminal(
   [
@@ -24,16 +24,15 @@ export default {
   sections: [
     hero({
       crumbs: [['Home', '/'], ['Product'], ['Platform'], ['Contacts']],
-      eyebrow: `Contacts ${stateTag('live')}`,
+      state: 'live',
       title: "Know who you're <em>talking to.</em>",
       lead: 'Everyone who writes in gets a profile with their past conversations. Add custom fields, group them by company, and link signed-in users safely.',
       ctas: CTAS,
       note: ['Custom fields', 'Every channel', 'CSV import'],
-      visual: stage({ variant: 'blue', content: `<div style="width:100%;max-width:980px">${F.contactsApp()}</div>`, pad: 48 }),
+      visual: stage({ tone: 'dark', content: `<div style="width:100%;max-width:980px">${F.contactsApp()}</div>`, pad: 48 }),
     }),
     split({
       id: 'profiles',
-      eyebrow: '01 / Profiles',
       title: 'Every conversation, <em>in one place</em>',
       lead: "Open a contact to see every conversation they've had on every channel, plus notes from your team.",
       ticks: [
@@ -42,12 +41,11 @@ export default {
         '<b>Labels</b> like VIP or Beta',
         '<b>Custom fields</b> like plan or region',
       ],
-      visual: stage({ variant: 'warm', content: pair(F.customFields(), F.contactNote()) }),
+      visual: stage({ tone: 'mint', content: pair(F.customFields(), F.contactNote()) }),
     }),
     split({
       flip: true,
       id: 'companies',
-      eyebrow: '02 / Companies',
       title: 'People grouped by the <em>company they work for</em>',
       lead: 'See everyone from the same account together, with every conversation their team has had with you.',
       ticks: [
@@ -60,7 +58,6 @@ export default {
     }),
     split({
       id: 'known',
-      eyebrow: '03 / Known visitors',
       title: 'Signed-in users, <em>linked safely</em>',
       lead: "Pass the signed-in user's name and email to the chat widget with a signed identity check, so chats link to the right contact and nobody can pretend to be them.",
       ticks: [
@@ -69,16 +66,15 @@ export default {
         '<b>Magpie can look up their records</b>, only theirs',
         "<b>Visitors who aren't signed in</b> can prove it with an email code",
       ],
-      visual: stage({ variant: 'ink', content: pair(setUser, F.identityCheck()) }),
+      visual: stage({ tone: 'dark', content: pair(setUser, F.identityCheck()) }),
     }),
     bento({
       id: 'lists',
-      eyebrow: '04 / Lists and import',
       title: 'Find, merge and <em>bring in</em> contacts',
       lead: 'Filter contacts by any field and save the filter. Merge duplicates, import from a CSV file, and export when you need to.',
       cards: [
         { span: 2, title: 'Saved filters', text: 'Filter by any field, like plan, region or label, and save the view for the team.', visual: stage({ content: F.savedFilter(), pad: 20 }) },
-        { span: 2, title: 'Merge duplicates', text: 'The same person wrote on email and WhatsApp? Merge them and keep both histories.', visual: stage({ variant: 'warm', content: F.mergeContacts(), pad: 20 }) },
+        { span: 2, title: 'Merge duplicates', text: 'The same person wrote on email and WhatsApp? Merge them and keep both histories.', visual: stage({ tone: 'mint', content: F.mergeContacts(), pad: 20 }) },
         { span: 2, title: 'Import from CSV', text: 'Bring your contacts over from a CSV file, or create them through the API.', visual: stage({ content: F.csvImport(), pad: 20 }) },
       ],
     }),
@@ -101,7 +97,7 @@ export default {
     cta({
       title: 'Know every customer <em>by name</em>',
       lead: 'Every conversation, on every channel, on one profile. Contacts come with the inbox on every plan.',
-      ctas: [['Get started', LINKS.SIGNUP, 'light'], ['Book a demo', LINKS.CONTACT, 'ghost']],
+      ctas: [['Get started', LINKS.SIGNUP], ['Book a demo', LINKS.CONTACT, 'link']],
     }),
   ],
 };

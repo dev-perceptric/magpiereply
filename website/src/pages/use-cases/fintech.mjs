@@ -47,13 +47,12 @@ export default useCasePage({
   description: 'Magpie answers account and payment questions from your own help content, checks who it is talking to first, hides card numbers and never moves money.',
   crumb: 'Fintech',
   heroCopy: {
-    eyebrow: 'Fintech',
     title: 'Support your customers can <em>trust with money.</em>',
     lead: "Magpie answers account and payment questions from your own help content, checks who it's talking to before it looks anything up, and hides card numbers before the AI sees them.",
-    ctas: [['Get started', LINKS.SIGNUP, 'dark'], ['Read about security', '/security/', 'line']],
+    ctas: [['Get started', LINKS.SIGNUP], ['Read about security', '/security/', 'link']],
     note: ['Identity checked first', 'Card numbers hidden', 'Read only'],
     visual: stage({
-      variant: 'blue',
+      tone: 'dark',
       content: pair(
         chatWidget({ ...BRAND, sub: 'In-app chat · Magpie answers right away', messages: [['c', 'Why is my transfer still pending? I sent it at 6 last night.'], ['m', 'Transfers sent after 5 pm clear the next business day, so yours will land tomorrow morning.', 'Magpie']] }),
         V.factCheck({ claims: [['Transfers sent after 5 pm clear the next business day', true], ['Found in "Transfer times"', true]] }),
@@ -62,7 +61,6 @@ export default useCasePage({
   },
   body: [
     split({
-      eyebrow: '01 / Identity',
       title: 'Who it is, <em>before anything else</em>',
       lead: "Magpie only looks something up for a customer it has verified. The identity is filled in by code, so the AI can't be talked into using someone else's.",
       ticks: [
@@ -80,7 +78,6 @@ export default useCasePage({
     }),
     split({
       flip: true,
-      eyebrow: '02 / Privacy',
       title: 'Card numbers <em>never reach the AI</em>',
       lead: 'Card and phone numbers are masked before Magpie reads a message. Your team still sees the original in the inbox.',
       ticks: [
@@ -90,7 +87,7 @@ export default useCasePage({
       ],
       link: ['How we handle security', '/security/'],
       visual: stage({
-        variant: 'warm',
+        tone: 'mint',
         pad: 28,
         content: pair(
           redactCard({ wrote: 'My card 4242 4242 4242 4242 was declined at checkout. Text me on 415 555 0142', sees: 'My card <s>[CARD]</s> was declined at checkout. Text me on <s>[PHONE]</s>' }),
@@ -108,7 +105,6 @@ export default useCasePage({
       }),
     }),
     scene({
-      eyebrow: 'In the chat',
       title: 'Clear answers about money, and <em>a person when it matters</em>',
       screen: doubleCharge,
       items: [
@@ -118,7 +114,6 @@ export default useCasePage({
       ],
     }),
     twoUp({
-      eyebrow: '03 / Payments · 04 / Traceable',
       title: 'Facts about money, and <em>a record of every step</em>',
       cards: [
         {
@@ -130,7 +125,7 @@ export default useCasePage({
         {
           title: 'Every answer can be traced back',
           text: 'Each reply lists its sources and passes a fact check before anyone sees it. Traces keep every step, its time and its cost, and replay tests come before Magpie answers alone.',
-          variant: 'ink',
+          tone: 'dark',
           screen: V.trace({ title: 'Trace, conversation #4120', steps: [['Hid private data', 'Card number masked', '4 ms'], ['Searched help center', 'Transfer times', '118 ms'], ['Wrote a reply', 'Saved as a draft', '1,180 ms'], ['Fact check', 'All claims supported', '412 ms', 'ok']] }),
         },
       ],
@@ -145,7 +140,7 @@ export default useCasePage({
   ],
   close: {
     title: 'Answers your customers <em>can trust</em>',
-    ctas: [['Get started', LINKS.SIGNUP, 'light'], ['Read about security', '/security/', 'ghost']],
+    ctas: [['Get started', LINKS.SIGNUP], ['Read about security', '/security/', 'link']],
   },
 });
 

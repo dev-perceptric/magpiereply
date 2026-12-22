@@ -8,7 +8,6 @@ import { knowledgeMove, theirSide } from './_visuals.mjs';
 export function magpieSideBySide({ name, logoName, readFrom, their }) {
   const line = text => theirSide(logoName, name, text);
   return bento({
-    eyebrow: 'On every reply',
     title: 'What you can see on <em>every reply</em>',
     lead: `Each card is a screen from MagpieReply. Under it is what ${readFrom} say about the same thing.`,
     cards: [
@@ -22,13 +21,13 @@ export function magpieSideBySide({ name, logoName, readFrom, their }) {
         span: 3,
         title: 'A fact check before anyone sees it',
         text: `A second model reads each reply against its sources. A claim it can't find holds the reply for a person.${line(their.factCheck)}`,
-        visual: stage({ variant: 'warm', content: V.factCheck({ claims: [['Arrives in 4 to 7 business days', true], ['Roasted Monday to Thursday', true], ['Free express shipping', false]], passed: false }), pad: 24 }),
+        visual: stage({ tone: 'mint', content: V.factCheck({ claims: [['Arrives in 4 to 7 business days', true], ['Roasted Monday to Thursday', true], ['Free express shipping', false]], passed: false }), pad: 24 }),
       },
       {
         span: 3,
         title: 'Traces',
         text: `Every step behind a reply, with its time and cost.${line(their.traces)}`,
-        visual: stage({ variant: 'warm', content: V.trace(), pad: 24 }),
+        visual: stage({ tone: 'mint', content: V.trace(), pad: 24 }),
       },
       {
         span: 3,
@@ -43,11 +42,10 @@ export function magpieSideBySide({ name, logoName, readFrom, their }) {
 // The three switching steps, with the old help center added as a website.
 export function switching({ name, site }) {
   return steps({
-    eyebrow: 'Switching',
     title: 'Move over in an <em>afternoon</em>',
     items: [
       { title: '1. Connect your channels', text: 'Add website chat, sign in with Google or Microsoft for email, and connect WhatsApp, Instagram and Messenger.', visual: V.channelsGrid(['chat', 'email', 'whatsapp', 'instagram', 'messenger', 'telegram']) },
-      { title: '2. Point Magpie at your help content', text: `Keep your ${name} help center live while you move: Magpie can read it as a website, up to 50 pages, and read it again every day.`, visual: knowledgeMove(site), variant: 'warm' },
+      { title: '2. Point Magpie at your help content', text: `Keep your ${name} help center live while you move: Magpie can read it as a website, up to 50 pages, and read it again every day.`, visual: knowledgeMove(site) },
       { title: '3. Test, then go live', text: 'Start in Draft mode, run a replay test on past questions, and switch to Auto when Magpie passes.', visual: V.modes({ active: 'draft' }) },
     ],
   });

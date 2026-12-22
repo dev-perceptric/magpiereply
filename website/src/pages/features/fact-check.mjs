@@ -1,5 +1,5 @@
 import { LINKS } from '../../layout.mjs';
-import { bento, compare, cta, faq, hero, links, pair, split, stage, stateTag } from '../../sections.mjs';
+import { bento, compare, cta, faq, hero, links, pair, split, stage } from '../../sections.mjs';
 import * as V from '../../visuals.mjs';
 
 const chargeDraft = V.draft({
@@ -28,12 +28,12 @@ export default {
     hero({
       layout: 'split',
       crumbs: [['Home', '/'], ['Product'], ['Magpie', '/ai-agent/'], ['Fact check']],
-      eyebrow: `Fact check ${stateTag('beta')}`,
+      state: 'beta',
       title: 'Every reply is checked <em>before anyone sees it.</em>',
       lead: "A second model reads each reply against the sources it used. Claims it can't find are flagged, private data is hidden, and tricks never get an automatic answer.",
       note: ['Sources listed', 'Claims checked', 'Tricks held'],
       visual: stage({
-        variant: 'blue',
+        tone: 'dark',
         content: pair(
           V.widget({ messages: [['in', 'How long do refunds take?'], ['out', 'Refunds show up in 5 to 10 business days after we receive your return.']] }),
           V.factCheck({ claims: [['5 to 10 business days', true], ['Counted from when the return arrives', true]] }),
@@ -42,7 +42,6 @@ export default {
     }),
     split({
       id: 'sources',
-      eyebrow: '01 / Sources',
       title: 'Every reply shows <em>where it came from</em>',
       lead: 'Each reply lists the articles, pages, files and app lookups it used, so your team can check it in one click.',
       ticks: [
@@ -52,7 +51,7 @@ export default {
         '<b>The same sources</b> appear in Traces',
       ],
       visual: stage({
-        variant: 'warm',
+        tone: 'mint',
         content: pair(
           chargeDraft,
           V.sources([
@@ -66,7 +65,6 @@ export default {
     split({
       flip: true,
       id: 'claims',
-      eyebrow: '02 / Claims',
       title: "Claims it can't back up are <em>flagged by name</em>",
       lead: "The fact check reads each sentence against the sources. If a claim isn't supported, it says which one, and the reply never goes out on its own.",
       ticks: [
@@ -84,7 +82,6 @@ export default {
     }),
     bento({
       id: 'tricks',
-      eyebrow: '03 / Tricks and privacy',
       title: 'Tricks get flagged. <em>Private data</em> stays hidden.',
       lead: 'Every message is screened before Magpie answers it, and personal details are masked before the AI reads them.',
       cards: [
@@ -98,13 +95,12 @@ export default {
           span: 3,
           title: 'Card and phone numbers hidden first',
           text: 'Card numbers, phone numbers and emails are masked before Magpie reads a message. Your team still sees the original in the inbox.',
-          visual: stage({ variant: 'warm', content: V.redact(), pad: 24 }),
+          visual: stage({ tone: 'mint', content: V.redact(), pad: 24 }),
         },
       ],
     }),
     compare({
       id: 'modes',
-      eyebrow: 'Draft and Auto',
       title: 'What happens when a <em>check fails</em>',
       lead: 'The check runs in both modes. What changes is who acts on it.',
       head: ['', 'Draft mode', 'Auto mode'],
@@ -132,6 +128,6 @@ export default {
         ['Are customers shown the sources?', 'Customers see the answer. Your team sees the sources beside it, and in Traces.'],
       ],
     }),
-    cta({ title: 'Answers you can <em>stand behind</em>', ctas: [['Get started', LINKS.SIGNUP, 'light'], ['Try the demo', LINKS.DEMO, 'ghost']] }),
+    cta({ title: 'Answers you can <em>stand behind</em>', ctas: [['Get started', LINKS.SIGNUP], ['Try the demo', LINKS.DEMO, 'link']] }),
   ],
 };

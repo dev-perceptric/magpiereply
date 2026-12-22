@@ -1,24 +1,13 @@
-// Copies the outside libraries the site uses into assets/vendor/ and writes src/icons.json from Lucide.
-// Run it after `npm install` whenever a library version changes, then rebuild the pages:
-//   npm install && npm run vendor && node src/build.mjs
-// The copied files are committed, so building and serving the site never needs node_modules.
+// Writes src/icons.json, the drawings icon() uses, from Lucide. To add an icon, list it here and run:
+//   npm install && npm run icons && node src/build.mjs
+// The result is committed, so building and serving the site never needs node_modules.
 
-import { copyFileSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const modules = join(root, 'node_modules');
-const vendor = join(root, 'assets', 'vendor');
-
-const FILES = [
-  ['gsap/dist/gsap.min.js', 'gsap.min.js'],
-  ['gsap/dist/ScrollTrigger.min.js', 'ScrollTrigger.min.js'],
-  ['lenis/dist/lenis.min.js', 'lenis.min.js'],
-  ['lenis/dist/lenis.css', 'lenis.css'],
-  ['motion/dist/motion.js', 'motion.min.js'],
-  ['open-props/open-props.min.css', 'open-props.min.css'],
-];
 
 // Our icon name → the Lucide icon drawn for it.
 const ICONS = {
@@ -72,9 +61,6 @@ const ICONS = {
   sun: 'sun',
 };
 
-mkdirSync(vendor, { recursive: true });
-for (const [from, to] of FILES) copyFileSync(join(modules, from), join(vendor, to));
-
 // Keep only the drawing inside each <svg>, so kit.mjs wraps it in the site's own stroke settings.
 const icons = {};
 for (const [name, lucide] of Object.entries(ICONS)) {
@@ -82,4 +68,4 @@ for (const [name, lucide] of Object.entries(ICONS)) {
   icons[name] = svg.replace(/<!--[\s\S]*?-->/g, '').replace(/^[\s\S]*?<svg[^>]*>/, '').replace(/<\/svg>[\s\S]*$/, '').replace(/\s*\n\s*/g, '').trim();
 }
 writeFileSync(join(root, 'src', 'icons.json'), `${JSON.stringify(icons, null, 2)}\n`);
-console.log(`vendored ${FILES.length} files and ${Object.keys(icons).length} icons`);
+console.log(`${Object.keys(icons).length} icons written`);

@@ -1,9 +1,9 @@
 import { LINKS } from '../../layout.mjs';
-import { bento, cta, faq, hero, links, pair, section, split, stage, stats, steps } from '../../sections.mjs';
+import { bento, cta, faq, hero, links, pair, section, soonChips, split, stage, stats, steps } from '../../sections.mjs';
 import * as V from '../../visuals.mjs';
 import * as P from './_visuals.mjs';
 
-const CTAS = [['Get started', LINKS.SIGNUP, 'dark'], ['Try the demo', LINKS.DEMO, 'line']];
+const CTAS = [['Get started', LINKS.SIGNUP], ['Try the demo', LINKS.DEMO, 'link']];
 
 // Magpie's draft, citing the help center article it used.
 const citedDraft = (text, articles) => `<div class="ui">${V.draft({ text, sources: articles.map(name => ({ icon: 'book', name })) })}</div>`;
@@ -21,12 +21,11 @@ export default {
     hero({
       layout: 'split',
       crumbs: [['Home', '/'], ['Product'], ['Help center']],
-      eyebrow: 'Help center',
       title: 'A help center your customers and <em>Magpie</em> both read.',
       lead: 'Write an article once. Customers find it on your help site, and Magpie uses it to answer the next person who asks.',
       ctas: CTAS,
       note: ['Your own domain', 'Any language', 'Included in every plan'],
-      visual: stage({ variant: 'blue', content: pair(V.helpCenter(), canadaDraft) }),
+      visual: stage({ tone: 'dark', content: pair(V.helpCenter(), canadaDraft) }),
     }),
     stats({
       items: [
@@ -38,7 +37,6 @@ export default {
     }),
     split({
       id: 'publish',
-      eyebrow: '01 / Publish',
       title: 'Write it once, publish it on <em>your own domain</em>',
       lead: "Write in a simple editor and sort articles into categories. Keep drafts until they're ready, then publish with one click.",
       ticks: [
@@ -47,22 +45,20 @@ export default {
         "<b>Drafts</b> until they're ready, and archive old articles",
         '<b>More than one help center</b>, each with its own brand',
       ],
-      visual: stage({ variant: 'warm', content: pair(P.articleList(), P.portalSettings()) }),
+      visual: stage({ tone: 'mint', content: pair(P.articleList(), P.portalSettings()) }),
     }),
     bento({
       id: 'languages',
-      eyebrow: '02 / Languages',
       title: "Speak your customers' <em>language</em>",
       lead: 'Add a language and publish a version of each article in it. Customers pick their language on the help site.',
       cards: [
         { span: 3, title: 'One help center, many languages', text: 'Track which articles have a version in each language, and publish them as they are ready.', visual: stage({ content: P.languages(), pad: 24 }) },
-        { span: 3, title: 'Each language has its own address', text: 'Spanish readers land on the Spanish help site, with the same categories and search.', visual: stage({ variant: 'warm', content: P.portalSpanish(), pad: 16 }) },
+        { span: 3, title: 'Each language has its own address', text: 'Spanish readers land on the Spanish help site, with the same categories and search.', visual: stage({ tone: 'mint', content: P.portalSpanish(), pad: 16 }) },
       ],
     }),
     split({
       flip: true,
       id: 'search',
-      eyebrow: '03 / Search',
       title: 'Found where customers <em>already look</em>',
       lead: 'Customers can search your help site, or find articles through a search engine. Popular articles also show inside the chat widget.',
       ticks: [
@@ -73,7 +69,6 @@ export default {
     }),
     split({
       id: 'magpie',
-      eyebrow: '04 / Magpie',
       title: 'Every article makes <em>Magpie smarter</em>',
       lead: "Magpie reads your published articles every 15 minutes. Update a policy, and Magpie's answers change with it. Each reply names the articles it used.",
       ticks: [
@@ -84,24 +79,22 @@ export default {
       ],
       link: ['How Magpie learns', '/features/knowledge/'],
       visual: stage({
-        variant: 'ink',
+        tone: 'dark',
         content: pair(V.knowledge(), citedDraft('You can change your billing date once a month from Settings, Billing. The new date starts with your next invoice.', ['Change your billing date'])),
       }),
     }),
     steps({
-      eyebrow: 'Self-serve',
       title: 'Customers help themselves, and <em>Magpie fills the gaps</em>',
       items: [
         { title: 'Customers find answers', text: 'Search on your help site, or popular articles in the chat.', visual: P.widgetArticles() },
-        { title: 'Magpie cites the article', text: 'The same article answers in the chat, with its source.', visual: canadaDraft, variant: 'warm' },
+        { title: 'Magpie cites the article', text: 'The same article answers in the chat, with its source.', visual: canadaDraft, tone: 'mint' },
         { title: 'Gaps go to your team', text: 'No article covers it? Magpie hands off with a note.', visual: V.handoffNote() },
       ],
     }),
     section({
-      eyebrow: 'Coming next',
       title: 'What the help center <em>learns next</em>',
       lead: 'These are on the way and turn on for your plan when they ship.',
-      inner: P.comingChips(['Articles suggested from solved chats', 'Knowledge health: questions with no article']),
+      inner: soonChips(['Articles suggested from solved chats', 'Knowledge health: questions with no article']),
     }),
     links({
       title: 'More in <em>MagpieReply</em>',
@@ -120,6 +113,6 @@ export default {
         ['Does the help center cost extra?', "No. It's part of every plan."],
       ],
     }),
-    cta({ eyebrow: 'Help center', title: 'Write it once. <em>Let it answer for you.</em>', lead: 'Publish your first articles today, and Magpie starts answering from them within 15 minutes.', ctas: [['Get started', LINKS.SIGNUP, 'light'], ['Try the demo', LINKS.DEMO, 'ghost']] }),
+    cta({ title: 'Write it once. <em>Let it answer for you.</em>', lead: 'Publish your first articles today, and Magpie starts answering from them within 15 minutes.', ctas: [['Get started', LINKS.SIGNUP], ['Try the demo', LINKS.DEMO, 'link']] }),
   ],
 };

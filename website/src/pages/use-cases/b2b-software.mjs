@@ -45,12 +45,11 @@ export default useCasePage({
   description: 'Magpie answers how-to questions from your docs, checks Linear for known bugs and Stripe for charges, and sends the hard ones to the right team.',
   crumb: 'B2B software',
   heroCopy: {
-    eyebrow: 'B2B software',
     title: 'Support that knows your <em>bugs and your billing.</em>',
     lead: "Magpie answers how-to questions from your docs, checks Linear for known bugs and Stripe for the account's charges, and sends the hard ones to the right team.",
     note: ['Docs answers with sources', 'Bug status from Linear', 'Charges from Stripe'],
     visual: stage({
-      variant: 'blue',
+      tone: 'ink',
       content: pair(
         chatWidget({ ...LEDGERLY, sub: 'Website chat · Magpie answers right away', messages: [['c', 'Our CSV export has been broken since yesterday?'], ['m', "That's a known bug, and the fix ships this week. Exporting by month works until then.", 'Magpie']] }),
         V.linearIssue(),
@@ -59,7 +58,6 @@ export default useCasePage({
   },
   body: [
     split({
-      eyebrow: '01 / Docs',
       title: 'How-to answers <em>from your docs</em>',
       lead: 'Magpie reads your help center, docs site and files, and answers setup and how-to questions with the article it used.',
       ticks: [
@@ -70,7 +68,7 @@ export default useCasePage({
       ],
       link: ['How knowledge works', '/features/knowledge/'],
       visual: stage({
-        variant: 'warm',
+        tone: 'mint',
         content: pair(
           knowledgeCard({ rows: [['book', 'Help center', 'Read every 15 minutes', 'Synced 4 min ago'], ['globe', 'docs.ledgerly.com', '50 pages', 'Read daily'], ['file', 'security-overview.pdf', 'PDF', 'Ready']] }),
           threadWindow({
@@ -89,7 +87,6 @@ export default useCasePage({
     }),
     split({
       flip: true,
-      eyebrow: '02 / Known bugs',
       state: 'beta',
       title: 'Tell customers <em>when a bug is fixed</em>',
       lead: 'When a customer reports a problem, Magpie checks Linear for a matching issue and tells them its status in plain words.',
@@ -100,7 +97,7 @@ export default useCasePage({
         '<b>New problems</b> go to your team with a note',
       ],
       visual: stage({
-        variant: 'ink',
+        tone: 'dark',
         content: pair(
           V.trace({ title: 'Looked up for this reply', steps: [['Hid private data', 'Email checked', '4 ms'], ['Searched docs', 'Exporting your data', '118 ms'], ['Looked up Linear issues', 'Searched "CSV export fails"', '336 ms'], ['Fact check', 'All claims supported', '412 ms', 'ok']] }),
           threadWindow({
@@ -117,7 +114,6 @@ export default useCasePage({
       }),
     }),
     scene({
-      eyebrow: '03 / Billing',
       state: 'beta',
       title: 'Charge questions, answered <em>from the account itself</em>',
       lead: "Magpie checks the signed-in customer's recent charges in your Stripe account and spots double payments. Refunds and disputes stay with your team.",
@@ -131,7 +127,6 @@ export default useCasePage({
       ],
     }),
     split({
-      eyebrow: '04 / The right team',
       title: 'The hard ones reach <em>the right person</em>',
       lead: 'Rules send billing, security and bug reports to the right team. When Magpie hands off, it leaves a note so nobody asks the customer twice.',
       ticks: [
@@ -149,16 +144,14 @@ export default useCasePage({
       }),
     }),
     steps({
-      eyebrow: 'In the thread',
       title: 'Answers for users, <em>context for your team</em>',
       items: [
         { title: 'A user asks', text: 'Signed-in users are known, so Magpie can look up their account.', visual: contactCard({ name: 'Dana Ruiz', color: '#2b8a3e', ch: 'email', sub: 'dana@acme.example', tag: V.pill('Identity verified', 'green'), kv: [['Company', 'Acme'], ['Plan', 'Enterprise'], ['Seats', '12']] }) },
-        { title: 'Magpie answers from the docs', text: 'With the article it used and a fact check.', variant: 'warm', visual: V.sources([{ icon: 'book', name: 'How seats are billed', sub: 'Docs', tag: 'Article' }, { app: 'stripe', name: 'Charges for Acme', sub: 'Stripe lookup', tag: 'App' }]) },
+        { title: 'Magpie answers from the docs', text: 'With the article it used and a fact check.', visual: V.sources([{ icon: 'book', name: 'How seats are billed', sub: 'Docs', tag: 'Article' }, { app: 'stripe', name: 'Charges for Acme', sub: 'Stripe lookup', tag: 'App' }]) },
         { title: 'Your team stays in the loop', text: 'Private notes and mentions inside the thread.', visual: V.card({ title: 'Private note', iconName: 'lock', right: V.pill('Team only'), body: `<div class="ui-card-b">${V.note('<b>@Sam</b> can you confirm the seat change on Nov 3 before we reply?', 'Keren Ito · Private note')}</div>` }) },
       ],
     }),
     features({
-      eyebrow: 'For software teams',
       title: 'Built for <em>software teams</em>',
       items: [
         { title: 'Known users', text: "Pass in the signed-in user's name and email with an identity check, so every chat links to the right account." },

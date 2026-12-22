@@ -1,9 +1,9 @@
 import { LINKS } from '../../layout.mjs';
-import { cta, duo, faq, hero, links, pair, photoBand, section, split, stage, stateTag } from '../../sections.mjs';
+import { cta, duo, faq, hero, links, pair, photoBand, ruled, section, split, stage } from '../../sections.mjs';
 import * as V from '../../visuals.mjs';
 import * as F from './_visuals.mjs';
 
-const CTAS = [['Get started', LINKS.SIGNUP, 'dark'], ['See pricing', '/pricing/', 'line']];
+const CTAS = [['Get started', LINKS.SIGNUP], ['See pricing', '/pricing/', 'link']];
 
 const ratedThread = V.app({
   layout: 'two',
@@ -36,16 +36,15 @@ export default {
     hero({
       layout: 'split',
       crumbs: [['Home', '/'], ['Product'], ['Platform'], ['Surveys']],
-      eyebrow: `Surveys ${stateTag('live')}`,
+      state: 'live',
       title: 'Ask customers <em>how it went.</em>',
       lead: 'When a conversation is resolved, customers get a quick rating and a comment box. You see the scores by agent, inbox and team.',
       ctas: CTAS,
       note: ['Sent when a chat ends', 'On for each inbox', 'Every comment kept'],
-      visual: stage({ variant: 'blue', content: pair(F.surveyWidget(), V.survey()) }),
+      visual: stage({ tone: 'dark', content: pair(F.surveyWidget(), V.survey()) }),
     }),
     split({
       id: 'ask',
-      eyebrow: '01 / Ask',
       title: 'Sent when the <em>conversation ends</em>',
       lead: "Turn on surveys for an inbox and customers are asked to rate the conversation once it's resolved.",
       ticks: [
@@ -54,12 +53,11 @@ export default {
         '<b>A link</b> for other channels',
         '<b>Only once</b> per conversation',
       ],
-      visual: stage({ variant: 'warm', content: duo(F.surveyLink(), F.surveySettings()) }),
+      visual: stage({ tone: 'mint', content: duo(F.surveyLink(), F.surveySettings()) }),
     }),
     split({
       flip: true,
       id: 'rate',
-      eyebrow: '02 / Rate',
       title: 'A score and <em>a comment</em>',
       lead: 'Customers pick a rating and can add a comment in their own words.',
       ticks: [
@@ -72,18 +70,16 @@ export default {
     }),
     section({
       id: 'see',
-      eyebrow: '03 / See',
       title: 'Scores by agent, <em>inbox and team</em>',
       lead: 'The satisfaction report shows your score, how many customers answered and every comment.',
-      inner: `<div class="rv">${stage({ content: `<div style="width:100%;max-width:760px;margin:0 auto">${F.csatReport()}</div>`, pad: 40 })}</div><div class="grid3 grid4 rv" style="margin-top:28px">${seeTicks.map(([title, text]) => `<div><h4>${title}</h4><p>${text}</p></div>`).join('')}</div>`,
+      inner: `<div class="rv">${stage({ content: `<div style="width:100%;max-width:760px;margin:0 auto">${F.csatReport()}</div>`, pad: 40 })}</div>${ruled(seeTicks.map(([title, text]) => `<h3>${title}</h3><p class="sub">${text}</p>`), 4, 'captions')}`,
     }),
     photoBand({
       photo: 'shoppers',
       alt: 'Shoppers walking past a row of stores',
-      eyebrow: '04 / Act',
       title: 'Follow up on <em>the low ones</em>',
       lead: 'See every low rating in the report, jump to the conversation behind it and reach back out with a reply or a note. Low scores also show which topics need better articles.',
-      floats: [{ html: F.lowRatings(), style: 'right:6%;bottom:8%' }],
+      screen: F.lowRatings(),
     }),
     links({
       title: 'More in <em>MagpieReply</em>',
@@ -104,7 +100,7 @@ export default {
     cta({
       title: 'Hear it from <em>your customers</em>',
       lead: 'Ask customers to rate each chat when it ends. Surveys come with the inbox on every plan.',
-      ctas: [['Get started', LINKS.SIGNUP, 'light'], ['Book a demo', LINKS.CONTACT, 'ghost']],
+      ctas: [['Get started', LINKS.SIGNUP], ['Book a demo', LINKS.CONTACT, 'link']],
     }),
   ],
 };

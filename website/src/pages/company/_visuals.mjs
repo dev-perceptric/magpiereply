@@ -32,7 +32,7 @@ export function exampleMonth({ label, rows }) {
 
 // One line under a card that says what the other tool's own pages state.
 export function theirSide(name, label, text) {
-  return `<span style="display:flex;align-items:flex-start;gap:2px;margin-top:14px;padding-top:12px;border-top:1px solid var(--line);font-size:13.5px;color:var(--ink-3)">${brand(name, 14)}<span><b style="color:var(--ink-2);font-weight:500">${label}:</b> ${text}</span></span>`;
+  return `<span style="display:flex;align-items:flex-start;gap:2px;margin-top:14px;padding-top:12px;border-top:1px solid var(--line);font-size:13.5px;color:var(--text-3)">${brand(name, 14)}<span><b style="color:var(--text-2);font-weight:500">${label}:</b> ${text}</span></span>`;
 }
 
 // Knowledge settings with an old help center added as a website while a team moves over.

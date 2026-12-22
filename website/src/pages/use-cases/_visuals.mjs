@@ -117,8 +117,6 @@ export function languagesCard(list, { quote = true } = {}) {
 }
 
 // A row of "Coming" chips, like the one on the Magpie page.
-export const soonChips = names => `<div class="logo-row" style="justify-content:flex-start">${names.map(name => `<span class="chip soon">${name}<em>Coming</em></span>`).join('')}</div>`;
-
 
 // A short conversation on a card: the customer, then Magpie. messages: [['c' | 'm', html, meta]]
 export function convoCard({ name, ch, right = '', messages }) {

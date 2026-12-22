@@ -45,12 +45,11 @@ export default useCasePage({
   description: 'Magpie answers enrollment, billing and how-to questions for schools, online courses and edtech from your own help content, at any hour, and passes the rest to your team.',
   crumb: 'Education',
   heroCopy: {
-    eyebrow: 'Education',
     title: 'Every student gets <em>an answer tonight.</em>',
     lead: 'Magpie answers enrollment, billing and how-to questions from your own help content, even at 2 a.m. before a deadline, and passes the rest to your team.',
     note: ['Any hour', 'Answers from your handbook', 'Offices get a note'],
     visual: stage({
-      variant: 'blue',
+      tone: 'lilac',
       content: pair(
         chatWidget({ ...SCHOOL, sub: 'Admissions · Magpie answers right away', messages: [['c', 'When does spring enrollment close? I still have to finish my application.'], ['m', 'March 15 at midnight. You can finish your application in your student portal.', 'Magpie · 11:48 pm']] }),
         V.sources([{ icon: 'globe', name: 'Key dates', sub: 'westmere.college/admissions', tag: 'Page' }, { icon: 'book', name: 'How to apply', sub: 'Help center', tag: 'Article' }]),
@@ -59,7 +58,6 @@ export default useCasePage({
   },
   body: [
     split({
-      eyebrow: '01 / Enrollment',
       title: 'Dates, steps and requirements, <em>answered on time</em>',
       lead: 'Magpie answers from your website, help center and handbook, so students get the right date the night before a deadline.',
       ticks: [
@@ -69,7 +67,7 @@ export default useCasePage({
         '<b>Every answer</b> lists its source',
       ],
       visual: stage({
-        variant: 'warm',
+        tone: 'mint',
         content: pair(
           pageCard({ url: 'westmere.college/admissions/key-dates', label: 'Admissions', title: 'Key dates for spring', paras: ['Spring applications close on <span class="ui-mark">March 15 at midnight</span>.', 'Upload letters and documents in your student portal, under Documents.'] }),
           threadWindow({
@@ -88,7 +86,6 @@ export default useCasePage({
     }),
     split({
       flip: true,
-      eyebrow: '02 / Tuition and billing',
       state: 'beta',
       title: 'Payment questions, <em>answered with the facts</em>',
       lead: "Connect Stripe and Magpie explains a student's own charges. Refunds and payment plans stay with your team.",
@@ -106,7 +103,6 @@ export default useCasePage({
       }),
     }),
     scene({
-      eyebrow: 'The night before',
       title: 'Answers when students <em>actually study</em>',
       screen: assignment,
       items: [
@@ -116,13 +112,12 @@ export default useCasePage({
       ],
     }),
     twoUp({
-      eyebrow: '03 / How-to · 04 / The right team',
       title: 'Your handbook, read for you, and <em>the rest to the right office</em>',
       cards: [
         {
           title: 'Your handbook, read for you',
           text: 'Upload your student handbook, course guides and FAQs as PDF or Word files, or add websites of up to 50 pages. Magpie answers how-to questions from them, tables included, and catches up when you replace a file.',
-          variant: 'warm',
+          tone: 'mint',
           screen: knowledgeCard({ title: 'Knowledge · Files', rows: [['file', 'Student handbook.pdf', '84 pages', 'Ready'], ['file', 'Course platform guide.docx', 'Word file', 'Ready'], ['globe', 'westmere.college/faq', '20 pages', 'Read daily']] }),
         },
         {

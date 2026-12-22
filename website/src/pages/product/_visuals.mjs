@@ -46,7 +46,7 @@ export function teamCard() {
     ['Keren Ito', '#c2255c', pill('Busy', 'amber', 'dot'), '5 open'],
     ['Luis Ortega', '#495057', pill('Offline'), '0 open'],
   ];
-  const list = rows.map(([name, color, state, open]) => `<div>${avatar(name, { color, size: 'sm' })}<span>${name}</span><span class="r" style="display:flex;gap:8px;align-items:center"><small style="${mono};color:var(--ink-3)">${open}</small>${state}</span></div>`).join('');
+  const list = rows.map(([name, color, state, open]) => `<div>${avatar(name, { color, size: 'sm' })}<span>${name}</span><span class="r" style="display:flex;gap:8px;align-items:center"><small style="${mono};color:var(--text-3)">${open}</small>${state}</span></div>`).join('');
   return card({ title: 'Team · Billing', iconName: 'users', right: '<span class="ui-label">4 people</span>', body: `<div class="ui-lines">${list}<div><span>Hand out new chats in turn</span><span class="r"><span class="ui-switch on"></span></span></div></div>` });
 }
 
@@ -62,7 +62,7 @@ export function savedReplies() {
     ['/refund-timing', 'Refunds reach your card in 5 to 10 business days...'],
     ['/subscription-pause', 'You can pause from Account, Subscriptions...'],
   ];
-  const list = rows.map(([code, text], index) => `<div${index === 0 ? ' style="background:var(--brand-tint)"' : ''}><code style="${mono};color:var(--brand);white-space:nowrap">${code}</code><span class="muted" style="min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis">${text}</span></div>`).join('');
+  const list = rows.map(([code, text], index) => `<div${index === 0 ? ' style="background:var(--accent-soft)"' : ''}><code style="${mono};color:var(--accent);white-space:nowrap">${code}</code><span class="muted" style="min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis">${text}</span></div>`).join('');
   return card({ title: 'Saved replies', iconName: 'list', body: `<div class="ui-lines">${list}</div><div class="ui-composer" style="margin-top:12px"><span style="color:var(--ink)">Hi {{contact.name}}, /ship</span><span class="send">Send</span></div>` });
 }
 
@@ -84,7 +84,7 @@ export function agentReport() {
     ['Keren Ito', '#c2255c', '131', '2m 05s', '95%'],
   ];
   const head = `<div style="background:#fbfbf9"><span class="ui-label" style="flex:1">Agent</span><span class="ui-label" style="width:48px;text-align:right">Chats</span><span class="ui-label" style="width:64px;text-align:right">First reply</span><span class="ui-label" style="width:44px;text-align:right">CSAT</span></div>`;
-  const list = rows.map(([name, color, chats, first, csat]) => `<div>${avatar(name, { color, size: 'sm' })}<span style="flex:1">${name}</span><b style="width:48px;text-align:right">${chats}</b><span style="width:64px;text-align:right">${first}</span><b style="width:44px;text-align:right;color:var(--ok)">${csat}</b></div>`).join('');
+  const list = rows.map(([name, color, chats, first, csat]) => `<div>${avatar(name, { color, size: 'sm' })}<span style="flex:1">${name}</span><b style="width:48px;text-align:right">${chats}</b><span style="width:64px;text-align:right">${first}</span><b style="width:44px;text-align:right;color:var(--accent)">${csat}</b></div>`).join('');
   return card({ title: 'Reports · Agents', iconName: 'users', right: pill('This week'), body: `<div class="ui-lines">${head}${list}</div>` });
 }
 
@@ -124,7 +124,7 @@ export function searchResults() {
     ['How long does shipping take?', 'Standard orders arrive in 4 to 7 business days...'],
     ['Customs and duties', 'What to expect when your order crosses a border...'],
   ];
-  const list = results.map(([title, text]) => `<div style="padding:10px 0;border-bottom:1px solid #f0eee8"><b style="font-size:13px;color:var(--brand)">${title}</b><p style="font-size:12px;color:var(--ink-2);margin-top:2px">${text}</p></div>`).join('');
+  const list = results.map(([title, text]) => `<div style="padding:10px 0;border-bottom:1px solid #f0eee8"><b style="font-size:13px;color:var(--accent)">${title}</b><p style="font-size:12px;color:var(--text-2);margin-top:2px">${text}</p></div>`).join('');
   return win(`<div class="ui" style="padding:16px 20px"><div class="ui-field" style="color:var(--ink)">${icon('search', 14)}&nbsp; canada shipping</div><div style="margin-top:6px">${list}</div><span class="ui-label" style="display:block;margin-top:10px">3 results</span></div>`, { url: 'help.tidewellcoffee.com/search' });
 }
 
@@ -229,13 +229,13 @@ export function toolAccess() {
 
 // Slack thread created for a conversation (Slack integration that comes with the inbox).
 export function slackThread() {
-  const msg = (name, color, text, time, bot = false) => `<div style="display:grid;grid-template-columns:32px 1fr;gap:10px;padding:8px 14px">${bot ? `<span class="ui-av" style="background:#0b8168;border-radius:7px">${icon('chat', 16)}</span>` : `<span class="ui-av" style="background:${color};border-radius:7px">${esc(name.split(' ').map(part => part[0]).join(''))}</span>`}<div><div style="display:flex;gap:8px;align-items:baseline"><b>${name}</b>${bot ? pill('APP') : ''}<small style="color:var(--ink-3);font-size:11px">${time}</small></div><div style="font-size:12.5px;margin-top:2px">${text}</div></div></div>`;
+  const msg = (name, color, text, time, bot = false) => `<div style="display:grid;grid-template-columns:32px 1fr;gap:10px;padding:8px 14px">${bot ? `<span class="ui-av" style="background:#0b8168;border-radius:7px">${icon('chat', 16)}</span>` : `<span class="ui-av" style="background:${color};border-radius:7px">${esc(name.split(' ').map(part => part[0]).join(''))}</span>`}<div><div style="display:flex;gap:8px;align-items:baseline"><b>${name}</b>${bot ? pill('APP') : ''}<small style="color:var(--text-3);font-size:11px">${time}</small></div><div style="font-size:12.5px;margin-top:2px">${text}</div></div></div>`;
   const body = `<div style="padding:6px 0">${msg('MagpieReply', '', '<b>Priya Nair</b> on Website chat: "Third late order this month. I want a manager."', '10:41', true)}<div style="margin-left:56px;border-left:2px solid #ecebe6">${msg('Keren Ito', '#c2255c', 'Hi Priya, I am sorry about this. I am sending a free reship of order #5110 today.', '10:44')}</div></div><div class="ui-quote">Replies in the Slack thread go back to the customer.</div>`;
   return card({ title: '#support-escalations', logoName: 'slack', right: '<span class="ui-label">Slack</span>', body, cls: 'wide' });
 }
 
 export function translateCard() {
-  const body = `<div class="ui-card-b"><div class="ui-msg in" style="max-width:none;box-shadow:none">¿Hacen envíos a México?</div><div style="display:flex;align-items:center;gap:6px;margin:10px 0 6px">${sized('googletranslate', 14)}<span class="ui-label">Translated</span></div><div class="ui-msg in" style="max-width:none;box-shadow:none;background:#f8f9ff">Do you ship to Mexico?</div></div>`;
+  const body = `<div class="ui-card-b"><div class="ui-msg in" style="max-width:none;box-shadow:none">¿Hacen envíos a México?</div><div style="display:flex;align-items:center;gap:6px;margin:10px 0 6px">${sized('googletranslate', 14)}<span class="ui-label">Translated</span></div><div class="ui-msg in" style="max-width:none;box-shadow:none;background:var(--accent-soft)">Do you ship to Mexico?</div></div>`;
   return card({ title: 'Translate message', logoName: 'googletranslate', body });
 }
 
@@ -311,5 +311,3 @@ export function term(lines, title) {
   return terminal(lines, title).replace('class="term"', 'class="term" style="width:100%;font-size:12.5px"').replace('<pre>', '<pre style="white-space:pre-wrap;overflow-wrap:anywhere">');
 }
 
-// A row of "Coming" chips whose text can wrap on a phone.
-export const comingChips = names => `<div class="logo-row" style="justify-content:flex-start">${names.map(name => `<span class="chip soon" style="height:auto;min-height:40px;padding-block:8px">${name}<em>Coming</em></span>`).join('')}</div>`;

@@ -51,7 +51,7 @@ export function logo(name, color = BRAND[name]) {
   return logoCache.get(name).replace('<svg ', `<svg aria-hidden="true" fill="${fill}" `);
 }
 
-// Line icons from Lucide (24px grid, drawn with the current color). tools/vendor.mjs writes icons.json.
+// Line icons from Lucide (24px grid, drawn with the current color). tools/icons.mjs writes icons.json.
 const ICONS = JSON.parse(readFileSync(new URL('./icons.json', import.meta.url), 'utf8'));
 
 export function icon(name, size) {
@@ -62,3 +62,21 @@ export function icon(name, size) {
 // The MagpieReply mark: dark ring, green quarter, center dot.
 export const mark = (ink = '#222222') =>
   `<svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M3.5 28.5V16A12.5 12.5 0 1 1 16 28.5Z" stroke="${ink}" stroke-width="5"/><path d="M28.5 16A12.5 12.5 0 0 1 16 28.5" stroke="#0b8168" stroke-width="5"/><circle cx="16" cy="16" r="3.5" fill="${ink}"/></svg>`;
+
+// Duotone icons, app logos and example business logos in sprite.svg, drawn with <use>. page() adds the ones a page uses.
+const SYMBOLS = new Map(
+  readFileSync(new URL('./sprite.svg', import.meta.url), 'utf8')
+    .match(/<symbol[\s\S]*?<\/symbol>/g)
+    .map(symbol => [symbol.match(/id="([^"]+)"/)[1], symbol])
+);
+
+export function spriteFor(html) {
+  const used = new Set([...html.matchAll(/href="#([^"]+)"/g)].map(match => match[1]).filter(id => SYMBOLS.has(id)));
+  return `<svg class="sprite" aria-hidden="true">\n${[...used].map(id => SYMBOLS.get(id)).join('\n')}\n</svg>`;
+}
+
+export const glyph = name => `<svg class="i" aria-hidden="true"><use href="#i-${name}"/></svg>`;
+export const brand = name => `<svg class="i" aria-hidden="true"><use href="#l-${name}"/></svg>`;
+
+// An icon in a small speech bubble. Names the sprite doesn't have fall back to the Lucide line icons.
+export const tile = name => `<span class="tile">${SYMBOLS.has(`i-${name}`) ? glyph(name) : icon(name).replace('<svg ', '<svg class="i" ')}</span>`;

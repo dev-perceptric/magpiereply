@@ -1,5 +1,5 @@
 import { LINKS } from '../../layout.mjs';
-import { bento, cta, faq, hero, pair, section, split, stage } from '../../sections.mjs';
+import { bento, cta, faq, hero, pair, section, soonChips, split, stage } from '../../sections.mjs';
 import * as V from '../../visuals.mjs';
 import * as P from './_visuals.mjs';
 
@@ -26,31 +26,28 @@ export default {
     hero({
       layout: 'split',
       crumbs: [['Home', '/'], ['Security']],
-      eyebrow: 'Security',
       title: 'An AI agent you can trust <em>with your customers.</em>',
       lead: "Magpie checks who it's talking to, only reads from your apps and shows its work on every reply. You set the limits, and you can switch it off at any time.",
-      ctas: [['Ask a security question', SECURITY_EMAIL, 'dark'], ['See the rules', '#rules', 'line']],
+      ctas: [['Ask a security question', SECURITY_EMAIL, 'dark'], ['See the rules', '#rules', 'link']],
       note: ['Read-only apps', 'Private data masked', 'Off in one click'],
-      visual: stage({ variant: 'blue', content: pair(V.widget({ title: 'Ledgerly', sub: 'Magpie answers right away', messages: [['in', 'I was charged $49 twice this month?'], ['out', "You're right, Maya: $49 was charged twice on November 1. Would you like me to refund the extra charge?"]] }).replace('background:#8a5a2b">T<', 'background:#0b8168">L<'), P.replyChecks()) }),
+      visual: stage({ tone: 'dark', content: pair(V.widget({ title: 'Ledgerly', sub: 'Magpie answers right away', messages: [['in', 'I was charged $49 twice this month?'], ['out', "You're right, Maya: $49 was charged twice on November 1. Would you like me to refund the extra charge?"]] }).replace('background:#8a5a2b">T<', 'background:#0b8168">L<'), P.replyChecks()) }),
     }),
     bento({
       id: 'rules',
-      eyebrow: 'Built in',
       title: 'Built so a wrong step is <em>hard to take</em>',
       lead: 'These rules are part of how Magpie works, on every plan.',
       cards: [
-        { span: 3, title: 'Identity first', text: 'Magpie only looks things up for a customer it has verified: a signed identity check in chat, the sender on email, or a one-time code. Identity is filled in by code, never typed by the AI.', visual: stage({ variant: 'warm', content: V.verifyCode(), pad: 24 }) },
+        { span: 3, title: 'Identity first', text: 'Magpie only looks things up for a customer it has verified: a signed identity check in chat, the sender on email, or a one-time code. Identity is filled in by code, never typed by the AI.', visual: stage({ tone: 'mint', content: V.verifyCode(), pad: 24 }) },
         { span: 3, title: 'Read-only apps', text: 'Magpie only gets the tools an app marks as read-only. Tools that create refunds or change records are never offered to it.', visual: stage({ content: P.toolAccess(), pad: 24 }) },
         { span: 2, title: 'Private data hidden', text: 'Card, bank, ID and passport numbers, emails, phone numbers and IP addresses are replaced with labels before the AI reads a message.', visual: stage({ content: V.redact(), pad: 20 }) },
-        { span: 2, title: 'Screening for prompt attacks', text: 'Every customer message is checked for attempts to trick Magpie. Flagged messages never get an automatic reply.', visual: stage({ variant: 'warm', content: V.attack(), pad: 20 }) },
+        { span: 2, title: 'Screening for prompt attacks', text: 'Every customer message is checked for attempts to trick Magpie. Flagged messages never get an automatic reply.', visual: stage({ tone: 'mint', content: V.attack(), pad: 20 }) },
         { span: 2, title: 'Keys stored encrypted', text: "Sign-ins for your apps and Magpie's own keys are stored encrypted, and refreshed before they expire.", visual: stage({ content: P.keysCard(), pad: 20 }) },
-        { span: 6, wide: true, title: 'Teams kept apart', text: "Each team's data is kept separate on every row, so one team's Magpie only sees its own conversations, knowledge and apps.", visual: stage({ variant: 'warm', content: P.teamsApart(), pad: 28 }) },
+        { span: 6, wide: true, title: 'Teams kept apart', text: "Each team's data is kept separate on every row, so one team's Magpie only sees its own conversations, knowledge and apps.", visual: stage({ tone: 'mint', content: P.teamsApart(), pad: 28 }) },
       ],
     }),
     split({
       flip: true,
       id: 'control',
-      eyebrow: 'You stay in control',
       title: 'See everything and <em>stop anything</em>',
       lead: 'Magpie starts in Draft mode, and every limit is yours to set.',
       ticks: [
@@ -61,21 +58,19 @@ export default {
         '<b>Draft mode:</b> your team sends Magpie\'s drafts. Switch to Auto when you trust it.',
       ],
       link: ['Tests and Traces', '/features/tests-and-traces/'],
-      visual: stage({ variant: 'ink', content: pair(P.agentControls(), V.trace()) }),
+      visual: stage({ tone: 'dark', content: pair(P.agentControls(), V.trace()) }),
     }),
     section({
-      eyebrow: 'Coming next',
       title: 'Actions, <em>with approvals</em>',
       lead: 'When Magpie learns to take actions, like a refund, they will come with the same care.',
-      inner: P.comingChips(['Money and account changes wait for a person on your team', 'Amount limits and daily caps on every action', 'Every step logged on the conversation']),
+      inner: soonChips(['Money and account changes wait for a person on your team', 'Amount limits and daily caps on every action', 'Every step logged on the conversation']),
     }),
     split({
       id: 'report',
-      eyebrow: 'Report a security issue',
       title: 'Found a problem? <em>Tell us first.</em>',
       lead: "Email us what you found and how to repeat it. We reply as soon as we can. Please don't share it in public until it's fixed.",
       ctas: [['Email security', SECURITY_EMAIL, 'dark']],
-      visual: stage({ variant: 'ink', content: report }),
+      visual: stage({ tone: 'dark', content: report }),
     }),
     faq({
       title: 'Security <em>questions</em>',
@@ -85,6 +80,6 @@ export default {
         ['Can we delete our data?', "Yes. Delete your account in the app, or <a href=\"mailto:hello@magpiereply.com?subject=Delete%20our%20data\">email us</a> and we'll delete it for you."],
       ],
     }),
-    cta({ eyebrow: 'Security', title: 'Questions about <em>security?</em>', lead: 'Ask us anything about how Magpie handles your customers and your data.', ctas: [['Email security', SECURITY_EMAIL, 'light'], ['Get started', LINKS.SIGNUP, 'ghost']] }),
+    cta({ title: 'Questions about <em>security?</em>', lead: 'Ask us anything about how Magpie handles your customers and your data.', ctas: [['Email security', SECURITY_EMAIL, 'light'], ['Get started', LINKS.SIGNUP, 'link']] }),
   ],
 };

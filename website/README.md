@@ -1,6 +1,6 @@
 # MagpieReply website
 
-The marketing site: plain HTML built from small page files, two stylesheets (one for the homepage, one for every other page) and three small scripts. It's served from the domain root, so links start with `/`.
+The marketing site: plain HTML built from small page files. Every page shares one look, with its header, footer, colors and motion in `assets/base.css` and `assets/base.js`. It's served from the domain root, so links start with `/`.
 
 ## How it's built
 
@@ -15,26 +15,23 @@ The build writes plain HTML next to the other files (`/pricing/` → `pricing/in
 | Path | What it holds |
 |---|---|
 | `src/` | page builder: `build.mjs`, `layout.mjs` (head, nav, footer), `sections.mjs`, `visuals.mjs` (product screens), `kit.mjs` (icons, logos) and `pages/` |
-| `src/pages/home.mjs` | the homepage, with its own header and footer; its icons and logos are in `src/home-sprite.svg` |
-| `assets/home.css`, `assets/home.js` | the homepage's styles, and its motion, pickers and price calculator |
-| `assets/site.css` | the styles of every other page |
-| `assets/site.js` | nav, Product menu, reveal on scroll, pricing period switch |
-| `assets/vendor/` | outside libraries copied in by `tools/vendor.mjs`: GSAP with ScrollTrigger (reveals), Lenis (smooth scrolling), Motion (menu animation) and Open Props (CSS values such as `--ease-out-3`) |
-| `src/icons.json` | the Lucide icons that `icon()` draws, also written by `tools/vendor.mjs` |
+| `src/sprite.svg` | the icons and app logos drawn on the homepage and in tiles; each page only carries the ones it uses |
+| `src/icons.json` | the Lucide icons that `icon()` draws, written by `tools/icons.mjs` |
+| `assets/base.css`, `assets/base.js` | shared by every page: colors, type, header, menus, buttons, footer, drawn feathers and the reveal on scroll |
+| `assets/home.css`, `assets/home.js` | the homepage's own scenes, pickers and price calculator |
+| `assets/site.css`, `assets/site.js` | every other page's sections, the product screens kit and the pricing period switch |
 | `assets/demo.js` | the live demo on `/ai-agent/`, which runs on prepared answers and never calls the real Magpie |
 | `assets/logos/` | brand logos from Simple Icons (CC0) |
 | `assets/photos/` | photos, as `.webp` |
 | `.htaccess` | Hostinger server settings |
 
-## Outside libraries
+## Icons
 
-The libraries live in `package.json` and are copied into the site, so building and serving it never needs `node_modules`. To update one, or to add a new icon to the list in `tools/vendor.mjs`:
+The site runs on its own CSS and scripts, with no outside libraries. The one package in `package.json` is Lucide, which supplies the line icons. To add an icon, list it in `tools/icons.mjs`, then run:
 
 ```bash
-cd website && npm install && npm run vendor && node src/build.mjs
+cd website && npm install && npm run icons && node src/build.mjs
 ```
-
-[HyperUI](https://www.hyperui.dev) is a gallery of free sections (heroes, pricing, footers) to borrow layouts from. Its code uses Tailwind, which this site doesn't, so rebuild any section you borrow in `site.css` and the section builders.
 
 ## Keeping the site in step with the app
 
@@ -95,4 +92,4 @@ magpiereply.com is registered elsewhere, so add the DNS records or nameservers h
 
 ## Running cost
 
-Hostinger web hosting: $0 extra a month at Beta (50 teams) and Growth (500 teams) if it shares a plan already paid for. On its own, a Premium Web Hosting plan is about $3 to $12 a month depending on the term (check). Fonts (Inter and Roboto Mono) load from Google Fonts at no cost.
+Hostinger web hosting: $0 extra a month at Beta (50 teams) and Growth (500 teams) if it shares a plan already paid for. On its own, a Premium Web Hosting plan is about $3 to $12 a month depending on the term (check). Fonts (Familjen Grotesk, Inter and Geist Mono) load from Google Fonts at no cost.
