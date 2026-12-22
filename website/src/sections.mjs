@@ -1,7 +1,7 @@
 // Section builders. Pages are lists of these (see src/pages/). Each takes plain data and returns HTML.
 // Text fields are trusted HTML written in the page files, so they may hold <em> or links.
 // Rows, frames, heads and splits are the homepage's own layout (assets/base.css).
-import { icon, logo, tile } from './kit.mjs';
+import { figure, icon, logo, tile } from './kit.mjs';
 import { LINKS } from './layout.mjs';
 
 // [[label, href, 'link'?]] → a black button, or a text link with an arrow when the third value is 'link'.
@@ -105,15 +105,19 @@ export function compare({ id, title, lead, head: columns, rows, us = columns.len
   return section({ id, title, lead, inner: `<div class="tw"><table class="cmp">${thead}${tbody}</table></div>` });
 }
 
+// The questions, next to a photo that stays in view.
+export const questionList = list => `<div class="faqs"><div><img src="/assets/photos/small/agent-smile.webp" alt="A smiling woman at her desk with a laptop" width="640" height="780" loading="lazy"></div><div class="faq">${list}</div></div>`;
+
 // faq({ title, lead, items: [['Question?', 'Answer HTML']] })
 export function faq({ id = 'faq', title = 'Questions', lead = `Something else? Write to <a class="accent" href="${LINKS.CONTACT}">hello@magpiereply.com</a>.`, items }) {
   const list = items.map(([question, answer], index) => `<details${index === 0 ? ' open' : ''}><summary>${question}</summary><p>${answer}</p></details>`).join('');
-  return section({ id, title, lead, inner: `<div class="faq">${list}</div>` });
+  return section({ id, title, lead, inner: questionList(list) });
 }
 
-// cta({ title, lead, ctas }): the closing call to action, with feathers.
+// cta({ title, lead, ctas }): the closing call to action, at night, with one shop's light still on.
 export function cta({ title = 'Let Magpie take the first reply', lead = 'Connect your channels, point Magpie at your help center and watch the drafts come in.', ctas = [['Get started', LINKS.SIGNUP], ['Book a demo', LINKS.CONTACT, 'link']] } = {}) {
-  return `<section class="hero closing">${FEATHERS}<h2 class="giant">${title}</h2><p class="lead">${lead}</p>${buttons(ctas)}</section>`;
+  const photo = (name, alt, side) => `<img class="${side}" src="/assets/photos/small/${name}.webp" alt="${alt}" width="440" height="560" loading="lazy">`;
+  return `<section class="hero closing"><canvas data-f="night" aria-hidden="true"></canvas>${photo('friends', 'A smiling woman in a blue shirt', 'l')}${photo('agent-laptop', 'A woman laughing at her desk', 'r')}${figure('shops', 'night')}<h2 class="giant">${title}</h2><p class="lead">${lead}</p>${buttons(ctas)}</section>`;
 }
 
 // links({ title, items: [{ href, icon, title, text, cta }] })

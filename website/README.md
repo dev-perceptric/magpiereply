@@ -10,19 +10,20 @@ Every page is a file in `src/pages/` that lists its sections. Build them all wit
 cd website && node src/build.mjs
 ```
 
-The build writes plain HTML next to the other files (`/pricing/` → `pricing/index.html`), so commit the page file and the built HTML together. `src/README.md` explains the builder, the section builders and the product screens kit, and the rules for visuals: every visual is a product screen in the app's own look, a real photo or a real brand logo.
+The build writes plain HTML next to the other files (`/pricing/` → `pricing/index.html`), so commit the page file and the built HTML together. `src/README.md` explains the builder, the section builders and the product screens kit, and the rules for visuals: every visual is a product screen in the app's own look, a line drawing, a real photo or a real brand logo.
 
 | Path | What it holds |
 |---|---|
 | `src/` | page builder: `build.mjs`, `layout.mjs` (head, nav, footer), `sections.mjs`, `visuals.mjs` (product screens), `kit.mjs` (icons, logos) and `pages/` |
 | `src/sprite.svg` | the icons and app logos drawn on the homepage and in tiles; each page only carries the ones it uses |
 | `src/icons.json` | the Lucide icons that `icon()` draws, written by `tools/icons.mjs` |
-| `assets/base.css`, `assets/base.js` | shared by every page: colors, type, header, menus, buttons, footer, drawn feathers and the reveal on scroll |
+| `assets/base.css`, `assets/base.js` | shared by every page: colors, type, header, menus, buttons, questions, closing, footer, drawn feathers, line drawings, the motion switch and the reveal on scroll |
 | `assets/home.css`, `assets/home.js` | the homepage's own scenes, pickers and price calculator |
 | `assets/site.css`, `assets/site.js` | every other page's sections, the product screens kit and the pricing period switch |
 | `assets/demo.js` | the live demo on `/ai-agent/`, which runs on prepared answers and never calls the real Magpie |
+| `assets/figures/` | the line drawings: `magpie.js` (ours), `ocelot.js` (six made for Ocelot), `parts.js`, and the Hairline engine they run on (`hairline.js`, MIT) |
 | `assets/logos/` | brand logos from Simple Icons (CC0) |
-| `assets/photos/` | photos, as `.webp` |
+| `assets/photos/` | photos, as `.webp`. `small/` holds the crops for the opening, the questions and the closing |
 | `.htaccess` | Hostinger server settings |
 
 ## Icons

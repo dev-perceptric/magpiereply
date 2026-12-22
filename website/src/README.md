@@ -10,7 +10,7 @@ cd website && node src/build.mjs && python3 -m http.server 8080
 
 | File | What it holds |
 |---|---|
-| `src/kit.mjs` | `icon(name)`, `logo(name)` (brand logos from `assets/logos/`, CC0), `tile(name)` (an icon in a small bubble), `mark()`, `esc()` |
+| `src/kit.mjs` | `icon(name)`, `logo(name)` (brand logos from `assets/logos/`, CC0), `tile(name)` (an icon in a small bubble), `figure(name, tone)` (a line drawing), `mark()`, `esc()` |
 | `src/layout.mjs` | head, header with the Product menu, footer; `LINKS` (signup, login, demo, contact). The homepage uses it too |
 | `src/sections.mjs` | section builders: `hero`, `logos`, `split`, `bento`, `features`, `steps`, `stats`, `photoBand`, `compare`, `faq`, `cta`, `links`, `soonChips`, `prose`, `section`, and `stage`, `pair`, `duo`, `ruled`, `buttons`, `stateTag` |
 | `src/visuals.mjs` | product screens in the app's own look (`V.*`) |
@@ -48,9 +48,28 @@ Section headings sit on the left with their short text on the right. The first b
 
 Motion is part of the look: sections rise into view once, and the lines inside a product screen arrive one after another. People who ask their device for less motion get the finished page right away.
 
+## Line drawings
+
+`figure('tray')` puts a drawing from `assets/figures/` on the page. They're isometric, with one pixel lines and green on the one part that's in use, so they sit well next to the frame lines and feathers. Each one shows the idea next to it:
+
+| Drawing | Shows | Drawing | Shows |
+|---|---|---|---|
+| `tray` | messages dropping into one inbox | `pile` | help articles stacked up |
+| `bubbles` | a question and its answer | `reels` | past chats played back |
+| `loupe` | a lens finding the facts | `gate` | a reply waiting for a person |
+| `chairs` | a team around one table | `faders` | the limits you set |
+| `shelf` | the article you need slides out | `stamp` | a reply that passed its check |
+| `domino` | one event starting the next | `bell` | calling a person |
+| `reader` | reading your content | `coins` | what each plan costs |
+| `index` | finding one customer's card | `shops` | one shop's light still on at night |
+
+- Use each drawing once on a page. Give it the tone `green` or `night` on a dark panel.
+- They follow the pointer and move by themselves. The Pause motion button in the footer stops that, along with the homepage's tabs and its changing word. People who ask their device for less motion get still drawings.
+- They're decoration, so screen readers skip them. Say the idea in the text as well.
+
 ## Rules for visuals
 
-- Show the product. Every section with a visual uses a product screen from `V.*` on a `stage`, a real photo (`photoBand`) or real brand logos.
+- Show the product. Every section with a visual uses a product screen from `V.*` on a `stage`, a line drawing, a real photo (`photoBand`) or real brand logos.
 - Put screens on a `stage`. Tones: default (light gray), `mint`, `lilac` and `sky` (light), `dark`, `green`, `navy` and `ink` (dark). `dark` adds drawn feathers. `bento` cards take the same tones.
 - Each industry keeps the color of its homepage scene: online stores `mint`, B2B software `ink`, fintech `dark`, travel `navy`, education `lilac`, marketplaces `green`, wellness `sky`.
 - Two screens together: `pair(a, b)` stacks them with an offset; `duo(a, b)` puts them side by side with the second overlapping. Put the phone first in a `duo`, so the card stays readable on top of it.

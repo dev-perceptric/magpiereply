@@ -4,7 +4,7 @@
   // The live demo used to be on this page, so old links still reach it.
   if (location.hash === '#demo') location.replace('/ai-agent/#demo');
 
-  const { all, byId, clamp, playOnce, still } = window.magpieSite;
+  const { all, byId, clamp, onMotion, playOnce, still, whenDrawn } = window.magpieSite;
 
   // Shows one panel and hides its siblings.
   const showOnly = (panels, chosen) => panels.forEach((panel, index) => (panel.hidden = index !== chosen));
@@ -18,15 +18,75 @@
     });
   });
 
-  const tourButtons = all('#list button');
-  const tourDetails = all('#list .bd');
-  const tourPanels = [...byId('win').children];
-  tourButtons.forEach((button, index) => {
-    button.addEventListener('click', () => {
-      tourButtons.forEach(other => other.setAttribute('aria-expanded', other === button));
-      showOnly(tourDetails, index);
-      showOnly(tourPanels, index);
+  /* ---------- product tabs: they take turns until someone points at them or picks one ---------- */
+  const TAB_TURN = 9000;
+  const tour = byId('tour');
+  const tabs = all('#tour [role=tab]');
+  const tourPanels = all('#tour [role=tabpanel]');
+  let openTab = 0;
+  let tabTimer = 0;
+  let isTourInView = false;
+
+  function showTab(index) {
+    openTab = index;
+    tabs.forEach((tab, position) => {
+      tab.setAttribute('aria-selected', position === index);
+      tab.tabIndex = position === index ? 0 : -1;
     });
+    showOnly(tourPanels, index);
+    // Feathers are drawn to fit, and a hidden panel has no size.
+    dispatchEvent(new Event('magpie:shown'));
+  }
+  const stopTurns = () => clearInterval(tabTimer);
+
+  tabs.forEach((tab, index) => {
+    tab.addEventListener('click', () => {
+      stopTurns();
+      tabTimer = null;
+      showTab(index);
+    });
+    tab.addEventListener('keydown', event => {
+      const step = { ArrowRight: 1, ArrowLeft: -1 }[event.key];
+      if (!step) return;
+      event.preventDefault();
+      const next = tabs[(index + step + tabs.length) % tabs.length];
+      next.click();
+      next.focus({ preventScroll: true });
+    });
+  });
+  tour.querySelector('.frame').addEventListener('pointerover', () => {
+    stopTurns();
+    tabTimer = null;
+  });
+  new IntersectionObserver(([entry]) => (isTourInView = entry.isIntersecting), { threshold: 0.3 }).observe(tour);
+  onMotion(isPaused => {
+    // null means a person took over, so the tabs stay where they put them.
+    if (tabTimer === null) return;
+    stopTurns();
+    if (isPaused) return;
+    tabTimer = setInterval(() => {
+      if (isTourInView && !document.hidden) showTab((openTab + 1) % tabs.length);
+    }, TAB_TURN);
+  });
+
+  /* ---------- the word that changes in "Questions answered while you sleep" ---------- */
+  const WORDS = ['sleep', 'pack orders', 'eat lunch', 'take a day off'];
+  const WORD_TURN = 2800;
+  const WORD_FADE = 260;
+  const turningWord = byId('turn').firstElementChild;
+  let wordIndex = 0;
+  let wordTimer = 0;
+  onMotion(isPaused => {
+    clearInterval(wordTimer);
+    if (isPaused) return;
+    wordTimer = setInterval(() => {
+      turningWord.classList.add('out');
+      setTimeout(() => {
+        wordIndex = (wordIndex + 1) % WORDS.length;
+        turningWord.textContent = WORDS[wordIndex];
+        turningWord.classList.remove('out');
+      }, WORD_FADE);
+    }, WORD_TURN);
   });
 
   /* ---------- price calculator (keep in step with /pricing/) ---------- */
@@ -38,6 +98,8 @@
   const EXTRA_CONVERSATION = 0.1;
   const conversationsInput = byId('conv');
   const seatsInput = byId('seat');
+
+  let coins = null;
 
   function updatePrices() {
     const conversations = Number(conversationsInput.value);
@@ -56,10 +118,15 @@
       const isLowest = totals[index] === lowest;
       return `<div class="${isLowest ? 'on' : ''}">${plan.name}<strong>$${totals[index].toLocaleString('en-US')}</strong><span>a month${isLowest ? ', lower cost' : ''}</span></div>`;
     }).join('');
+    coins?.set(totals);
   }
   conversationsInput.addEventListener('input', updatePrices);
   seatsInput.addEventListener('input', updatePrices);
   updatePrices();
+  whenDrawn(document.querySelector('[data-hairline=coins]'), drawing => {
+    coins = drawing;
+    updatePrices();
+  });
 
   /* ---------- the thread that joins the five steps ---------- */
   const nodes = all('.node');

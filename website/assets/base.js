@@ -1,4 +1,4 @@
-// Every page: the menus, the feathers, the reading progress line and the reveals.
+// Every page: the menus, the feathers, the line drawings, the reading progress line and the reveals.
 // The page is complete without it. People who ask for less motion get the controls and a still page.
 (() => {
   const byId = id => document.getElementById(id);
@@ -37,6 +37,12 @@
       [-0.06, 1.02, 0.36, -0.5, 0.07],
       [1.05, 1.04, 0.34, -2.55, 0.07],
       [0.62, -0.1, 0.26, 0.3, 0.05],
+    ],
+    // Behind the closing words, where the page is dark from edge to edge.
+    night: [
+      [-0.02, 1.02, 0.4, -0.72, 0.085],
+      [1.02, 1.04, 0.38, -2.4, 0.08],
+      [0.62, -0.12, 0.24, 0.3, 0.05],
     ],
     wide: [
       [-0.03, 0.62, 0.36, -0.95, 0.075],
@@ -84,7 +90,7 @@
   const scenes = all('canvas[data-f]').map(canvas => ({
     canvas,
     ctx: canvas.getContext('2d'),
-    isDark: canvas.dataset.f === 'dark',
+    kind: canvas.dataset.f,
     grown: still ? FULLY_GROWN : 0,
     sway: 0,
     speed: 0,
@@ -92,9 +98,9 @@
   }));
 
   function paint(scene) {
-    const { ctx, isDark, width, height } = scene;
-    const unit = isDark ? width : clamp(width, 560, 1500);
-    const layout = isDark ? FEATHERS.dark : width < 760 ? FEATHERS.phone : FEATHERS.wide;
+    const { ctx, kind, width, height } = scene;
+    const unit = kind === 'dark' ? width : clamp(width, 560, 1500);
+    const layout = FEATHERS[kind] || (width < 760 ? FEATHERS.phone : FEATHERS.wide);
     ctx.clearRect(0, 0, width, height);
     layout.forEach(([x, y, length, angle, featherWidth], index) => {
       drawFeather(ctx, {
@@ -103,7 +109,7 @@
         length: length * unit,
         angle,
         width: featherWidth * unit,
-        colors: isDark ? DARK : LIGHT,
+        colors: kind === 'light' ? LIGHT : DARK,
         grown: clamp(scene.grown * 1.5 - index * 0.08, 0, FULLY_GROWN),
         sway: scene.sway * (1 + index * 0.22) * (index % 2 ? -1 : 1),
       });
@@ -152,6 +158,48 @@
     wakeFeathers();
   }
 
+  /* ---------- one switch for everything that moves by itself ---------- */
+  const motionButtons = all('[data-motion]');
+  const motionListeners = [];
+  let isPaused = still;
+  // Calls back right away, and again each time the switch changes.
+  function onMotion(listener) {
+    motionListeners.push(listener);
+    listener(isPaused);
+  }
+  function setPaused(value) {
+    isPaused = value;
+    motionButtons.forEach(button => {
+      const label = isPaused ? 'Play motion' : 'Pause motion';
+      button.classList.toggle('paused', isPaused);
+      if (button.dataset.motion === 'icon') button.setAttribute('aria-label', label);
+      else button.textContent = label;
+    });
+    motionListeners.forEach(listener => listener(isPaused));
+  }
+  motionButtons.forEach(button => button.addEventListener('click', () => setPaused(!isPaused)));
+
+  /* ---------- line drawings: loaded when the first one is about to be seen ---------- */
+  const figuresUrl = document.currentScript.dataset.figures;
+  const waiting = new Map();
+  // Hands over the drawing in a box once it's there.
+  const whenDrawn = (stage, callback) => waiting.set(stage, callback);
+  const drawingObserver = new IntersectionObserver(
+    entries => {
+      entries
+        .filter(entry => entry.isIntersecting)
+        .forEach(async ({ target }) => {
+          drawingObserver.unobserve(target);
+          const { draw } = await import(figuresUrl);
+          const drawing = draw(target);
+          onMotion(paused => (paused ? drawing.rest() : drawing.play()));
+          waiting.get(target)?.(drawing);
+        });
+    },
+    { rootMargin: '300px 0px' }
+  );
+  all('[data-hairline]').forEach(stage => drawingObserver.observe(stage));
+
   /* ---------- what follows the scroll ---------- */
   function showProgress() {
     byId('prog').style.transform = `scaleX(${clamp(scrollY / (document.documentElement.scrollHeight - innerHeight))})`;
@@ -167,6 +215,9 @@
     },
     { passive: true }
   );
+
+  // A panel that was hidden just came into view.
+  addEventListener('magpie:shown', resizeScenes);
 
   let resizeTimer;
   addEventListener('resize', () => {
@@ -212,5 +263,5 @@
   showProgress();
 
   // The homepage's own script (home.js) uses these too.
-  window.magpieSite = { all, byId, clamp, playOnce, still };
+  window.magpieSite = { all, byId, clamp, onMotion, playOnce, still, whenDrawn };
 })();

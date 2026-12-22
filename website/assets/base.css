@@ -363,6 +363,124 @@ header .btn {
   max-width: 680px;
   color: var(--text-2);
 }
+/* The questions sit beside a photo that stays in view */
+.faqs {
+  display: grid;
+  grid-template-columns: 5fr 8fr;
+  margin: 0 calc(var(--gutter) * -1) calc(var(--section) * -1);
+  border-top: 1px solid var(--line);
+}
+.faqs > div:first-child {
+  padding: var(--gutter);
+  border-right: 1px solid var(--line);
+}
+.faqs img {
+  position: sticky;
+  top: 84px;
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: var(--bubble);
+}
+.faqs .faq {
+  margin: 0;
+  border: 0;
+}
+/* Line drawings: one pixel lines, and green on the part that's in use. Drawn by assets/figures/. */
+.fig {
+  --hairline-stroke: 1;
+  --hairline-plate: #fff;
+  --hairline-hi: var(--accent);
+  --hairline-edge: #2f4a43;
+  --hairline-mid: #6f8a83;
+  --hairline-lo: #a9bdb7;
+  --fig-on: #c5e6dc;
+  width: 100%;
+  aspect-ratio: 5/4;
+}
+.fig.green {
+  --hairline-plate: var(--accent);
+  --hairline-hi: #fff;
+  --hairline-edge: #d9f0e9;
+  --hairline-mid: #a5d6c8;
+  --hairline-lo: #5fae9b;
+  --fig-on: #3fa58c;
+}
+.fig.night {
+  --hairline-plate: var(--panel);
+  --hairline-hi: #b8f3e0;
+  --hairline-edge: #8fc4b5;
+  --hairline-mid: #5d9686;
+  --hairline-lo: #2f6456;
+  --fig-on: #2f9d83;
+}
+.fig .sil.hi {
+  fill: var(--fig-on);
+}
+/* The closing words, at night */
+.hero.closing {
+  background: var(--panel);
+  color: #fff;
+  border: 0;
+}
+.closing .lead {
+  color: #b9d3cc;
+  text-wrap: balance;
+}
+.closing .giant {
+  max-width: 9.5em;
+  font-size: clamp(46px, 6.6vw, 96px);
+}
+.closing .giant em {
+  color: #7fe0c4;
+}
+.closing .btn {
+  background: #fff;
+  color: var(--ink);
+}
+.closing .btn:hover {
+  background: #7fe0c4;
+}
+.closing .link::after {
+  color: #7fe0c4;
+}
+.closing .fig {
+  width: min(480px, 100%);
+  margin: -56px 0 -30px;
+}
+.closing > img {
+  position: absolute;
+  top: 88px;
+  width: 200px;
+  height: auto;
+  border-radius: var(--bubble);
+}
+.closing > img.l {
+  left: max(24px, calc(50% - 552px));
+}
+.closing > img.r {
+  right: max(24px, calc(50% - 552px));
+  border-radius: 18px 18px 3px 18px;
+}
+/* The switch for things that move by themselves. It only shows when something does. */
+html:not(.js) [data-motion] {
+  display: none;
+}
+[data-motion='text'] {
+  float: right;
+  min-height: 44px;
+  margin-top: -11px;
+}
+[data-motion='text']:hover {
+  color: #fff;
+}
+.unseen {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
 /* Footer */
 footer {
   background: var(--ink);
@@ -454,6 +572,22 @@ footer a:hover {
   .fg {
     grid-template-columns: 1fr 1fr;
   }
+  .faqs {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .faqs > div:first-child {
+    border: 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .faqs img {
+    position: static;
+    aspect-ratio: 1.5;
+    object-fit: cover;
+    object-position: 50% 18%;
+  }
+  .closing > img {
+    display: none;
+  }
   .fg > div:first-child {
     grid-column: 1/-1;
   }
@@ -523,8 +657,8 @@ footer a:hover {
   position: absolute;
   left: 0;
   right: 0;
-  bottom: -2px;
-  height: 2px;
+  bottom: -1px;
+  height: 1px;
   background: var(--accent);
   transform: scaleX(0);
   transform-origin: left;

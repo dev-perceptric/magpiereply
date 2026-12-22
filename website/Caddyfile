@@ -25,8 +25,13 @@
 	# Pages: checked on every visit so updates show at once; styles, scripts and drawings an hour; photos a week.
 	@html path *.html */
 	header @html Cache-Control "no-cache"
-	@hour path *.css *.js *.svg
+	@hour {
+		path *.css *.js *.svg
+		not path /assets/figures/*
+	}
 	header @hour Cache-Control "public, max-age=3600"
+	# The line drawings import each other without a version in their address, so they're checked on every visit too.
+	header /assets/figures/* Cache-Control "no-cache"
 	@week path *.webp *.png *.jpg *.jpeg
 	header @week Cache-Control "public, max-age=604800"
 	header /version.json Cache-Control "no-store"

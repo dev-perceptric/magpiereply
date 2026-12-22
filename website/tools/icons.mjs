@@ -43,6 +43,8 @@ const ICONS = {
   bug: 'bug',
   cart: 'shopping-cart',
   building: 'building-2',
+  pause: 'pause',
+  play: 'play',
   plane: 'plane',
   cap: 'graduation-cap',
   heart: 'heart',

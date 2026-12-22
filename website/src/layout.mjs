@@ -7,6 +7,9 @@ import { esc, h, mark, spriteFor, tile } from './kit.mjs';
 const assetsDir = new URL('../assets/', import.meta.url);
 const versioned = name => `/assets/${name}?v=${createHash('sha1').update(readFileSync(new URL(name, assetsDir))).digest('hex').slice(0, 10)}`;
 
+// The line drawings import each other, so they go without a hash and the server has browsers check them on each visit (Caddyfile).
+const FIGURES = '/assets/figures/index.js';
+
 const SIGNUP = 'https://app.magpiereply.com/app/auth/signup';
 const LOGIN = 'https://app.magpiereply.com/app/login';
 export const LINKS = { SIGNUP, LOGIN, DEMO: '/ai-agent/#demo', CONTACT: 'mailto:hello@magpiereply.com' };
@@ -38,7 +41,7 @@ function header(path) {
 <a class="btn" href="${SIGNUP}">Get started</a></div><div id="prog"></div></header>`;
 }
 
-const footer = `<footer><div><div class="fg" id="foot"><div><a class="logo" href="/" aria-label="MagpieReply home">${mark('#ffffff')}MagpieReply</a><p style="max-width:24em">The support inbox with an AI agent that checks its facts before it answers.</p></div>${footerLinks}</div><p class="legal">© 2026 MagpieReply · hello@magpiereply.com</p></div></footer>`;
+const footer = `<footer><div><div class="fg" id="foot"><div><a class="logo" href="/" aria-label="MagpieReply home">${mark('#ffffff')}MagpieReply</a><p style="max-width:24em">The support inbox with an AI agent that checks its facts before it answers.</p></div>${footerLinks}</div><p class="legal">© 2026 MagpieReply · hello@magpiereply.com<button type="button" data-motion="text">Pause motion</button></p></div></footer>`;
 
 // The live chat bubble on every page. It talks to the "MagpieReply website" inbox in the Perceptric account.
 const CHAT_TOKEN = 'MhwBncJgzCmHVbDDqHPzWSMr';
@@ -68,7 +71,8 @@ export function page({ path, title, description, body, styles = ['site.css'], sc
     '</head>\n<body>\n',
     spriteFor(content),
     content,
-    ['base.js', ...scripts].map(name => `<script src="${versioned(name)}" defer></script>\n`),
+    `<script src="${versioned('base.js')}" data-figures="${FIGURES}" defer></script>\n`,
+    scripts.map(name => `<script src="${versioned(name)}" defer></script>\n`),
     chatWidget(),
     '</body>\n</html>\n',
   );

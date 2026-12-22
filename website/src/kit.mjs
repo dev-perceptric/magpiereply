@@ -78,5 +78,8 @@ export function spriteFor(html) {
 export const glyph = name => `<svg class="i" aria-hidden="true"><use href="#i-${name}"/></svg>`;
 export const brand = name => `<svg class="i" aria-hidden="true"><use href="#l-${name}"/></svg>`;
 
+// A line drawing from assets/figures/. base.js draws it when it's about to be seen; tone 'green' or 'night' suits dark panels.
+export const figure = (name, tone = '') => `<div class="fig${tone ? ` ${tone}` : ''}" data-hairline="${name}" aria-hidden="true"></div>`;
+
 // An icon in a small speech bubble. Names the sprite doesn't have fall back to the Lucide line icons.
 export const tile = name => `<span class="tile">${SYMBOLS.has(`i-${name}`) ? glyph(name) : icon(name).replace('<svg ', '<svg class="i" ')}</span>`;
