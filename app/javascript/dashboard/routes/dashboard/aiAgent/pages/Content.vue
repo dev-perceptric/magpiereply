@@ -17,12 +17,10 @@ import {
   takeImportSignIn,
 } from '../constants/imports';
 import { MAX_SNIPPET_TITLE } from '../constants/limits';
+import { FILE_TYPES, SOURCES_POLL_MS } from '../constants/sources';
 import AgentPageHeader from '../components/AgentPageHeader.vue';
 import SectionTitle from '../components/SectionTitle.vue';
 import AppLogo from '../components/AppLogo.vue';
-
-const POLL_MS = 5000;
-const FILE_TYPES = '.pdf,.docx,.pptx,.xlsx,.html,.htm,.md,.txt';
 
 const { t } = useI18n();
 const route = useRoute();
@@ -52,7 +50,7 @@ const loadSources = async () => {
     return false;
   }
   if (sources.value.some(source => source.status === 'reading')) {
-    timer = setTimeout(loadSources, POLL_MS);
+    timer = setTimeout(loadSources, SOURCES_POLL_MS);
   }
   return true;
 };

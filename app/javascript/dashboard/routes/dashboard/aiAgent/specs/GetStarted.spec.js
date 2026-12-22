@@ -4,11 +4,15 @@ import { createMemoryHistory, createRouter } from 'vue-router';
 import { createStore } from 'vuex';
 import { withFullI18n } from 'test-i18n';
 import aiAgentAPI from 'dashboard/api/aiAgent';
+import BuildMyAgent from '../components/BuildMyAgent.vue';
 import GetStarted from '../pages/GetStarted.vue';
+import { changeSet } from './changes';
 
 withFullI18n();
 
-vi.mock('dashboard/api/aiAgent', () => ({ default: { setup: vi.fn() } }));
+vi.mock('dashboard/api/aiAgent', () => ({
+  default: { setup: vi.fn(), changeSets: vi.fn() },
+}));
 
 const page = { template: '<div />' };
 const router = createRouter({
@@ -19,6 +23,7 @@ const router = createRouter({
     { path: '/content', name: 'ai_agent_content', component: page },
     { path: '/agent', name: 'ai_agent_agent', component: page },
     { path: '/deploy/:channel', name: 'ai_agent_deploy', component: page },
+    { path: '/review/:setId', name: 'ai_agent_review', component: page },
     { path: '/inboxes', name: 'settings_inbox_list', component: page },
     { path: '/inboxes/new', name: 'settings_inbox_new', component: page },
   ],
@@ -41,7 +46,13 @@ const reply = (done = [], widget = false) => ({
 
 const openPreview = vi.fn();
 
-const mountPage = async (setupReply, inboxes = [WEB_INBOX]) => {
+const mountPage = async (
+  setupReply,
+  inboxes = [WEB_INBOX],
+  { connected = true, sets = [] } = {}
+) => {
+  if (sets instanceof Error) aiAgentAPI.changeSets.mockRejectedValue(sets);
+  else aiAgentAPI.changeSets.mockResolvedValue({ data: { sets } });
   if (setupReply instanceof Error) {
     aiAgentAPI.setup.mockRejectedValue(setupReply);
   } else {
@@ -55,18 +66,21 @@ const mountPage = async (setupReply, inboxes = [WEB_INBOX]) => {
   const wrapper = mount(GetStarted, {
     global: {
       plugins: [router, store],
-      provide: { aiAgent: { openPreview, agent: ref({ connected: true }) } },
+      stubs: { BuildMyAgent: true },
+      provide: { aiAgent: { openPreview, agent: ref({ connected }) } },
     },
   });
   await flushPromises();
   return wrapper;
 };
 
-const rows = wrapper => wrapper.findAll('ul > li');
+const rows = wrapper => wrapper.findAll('[data-test="setup-steps"] > li');
+const drafts = wrapper => wrapper.findAll('[data-test="drafts"] > li');
 
 describe('GetStarted page', () => {
   beforeEach(async () => {
     openPreview.mockClear();
+    aiAgentAPI.changeSets.mockClear();
     await router.push('/');
   });
 
@@ -174,5 +188,62 @@ describe('GetStarted page', () => {
   it('hides All set while a step is undone', async () => {
     const wrapper = await mountPage(reply(['channel_on']));
     expect(wrapper.text()).not.toContain('All set');
+  });
+
+  it('shows the connect line before Magpie is connected', async () => {
+    const wrapper = await mountPage(reply(), undefined, { connected: false });
+    expect(wrapper.text()).toContain(
+      'Connect Magpie first, then it can build your agent from your content.'
+    );
+    expect(wrapper.findComponent(BuildMyAgent).exists()).toBe(false);
+    expect(aiAgentAPI.changeSets).not.toHaveBeenCalled();
+  });
+
+  it('hands a build that is still running to the card', async () => {
+    const counts = { pending: 0, kept: 0, dropped: 0 };
+    const running = changeSet({ id: 9, status: 'working', counts });
+    const wrapper = await mountPage(reply(), undefined, {
+      sets: [
+        changeSet({ id: 10, status: 'working', origin: 'ask', counts }),
+        running,
+      ],
+    });
+    expect(wrapper.findComponent(BuildMyAgent).props('running')).toEqual(
+      running
+    );
+    expect(drafts(wrapper)).toHaveLength(0);
+  });
+
+  it('lists change sets with pending drafts', async () => {
+    const wrapper = await mountPage(reply(), undefined, {
+      sets: [
+        changeSet({
+          id: 4,
+          origin: 'ask',
+          request: 'Shorten refunds',
+          counts: { pending: 1, kept: 2, dropped: 0 },
+        }),
+        changeSet({ id: 5, counts: { pending: 12, kept: 0, dropped: 0 } }),
+        changeSet({ id: 6, counts: { pending: 0, kept: 3, dropped: 0 } }),
+      ],
+    });
+    expect(wrapper.text()).toContain('Drafts to review');
+    const [ask, build] = drafts(wrapper);
+    expect(drafts(wrapper)).toHaveLength(2);
+    expect(ask.text()).toContain('Ask AI');
+    expect(ask.text()).toContain('Shorten refunds');
+    expect(ask.text()).toContain('1 draft');
+    expect(build.text()).toContain('Build my agent');
+    expect(build.text()).toContain('12 drafts');
+    expect(ask.find('a').attributes('href')).toBe('/review/4');
+  });
+
+  it('leaves the drafts out when they cannot be read', async () => {
+    const wrapper = await mountPage(reply(), undefined, {
+      sets: new Error('offline'),
+    });
+    expect(wrapper.text()).not.toContain('Drafts to review');
+    expect(wrapper.findComponent(BuildMyAgent).exists()).toBe(true);
+    expect(rows(wrapper)).toHaveLength(5);
   });
 });

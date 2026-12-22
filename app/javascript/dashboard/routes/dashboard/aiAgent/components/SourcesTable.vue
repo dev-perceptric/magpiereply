@@ -9,6 +9,7 @@ import Input from 'dashboard/components-next/input/Input.vue';
 import MenuSelect from './MenuSelect.vue';
 import Switch from 'dashboard/components-next/switch/Switch.vue';
 import { isSignInMessage } from '../constants/imports';
+import { sourceStatusText } from '../helpers/sourceStatus';
 import SectionTitle from './SectionTitle.vue';
 
 const props = defineProps({
@@ -64,24 +65,6 @@ const typeOptions = computed(() =>
   ['all', ...TYPES].map(value => ({ value, label: typeLabel(value) }))
 );
 
-const statusText = source => {
-  if (source.status === 'reading') return t('AI_AGENT.CONTENT.SOURCES.READING');
-  if (source.status === 'failed') {
-    return source.error
-      ? t('AI_AGENT.CONTENT.SOURCES.FAILED', { error: source.error })
-      : t('AI_AGENT.CONTENT.SOURCES.FAILED_UNKNOWN');
-  }
-  if (source.kind === 'snippet')
-    return t('AI_AGENT.CONTENT.SOURCES.READY_SHORT');
-  if (source.found > source.pages) {
-    return t('AI_AGENT.CONTENT.IMPORT.COUNT', {
-      pages: source.pages,
-      found: source.found,
-    });
-  }
-  return t('AI_AGENT.CONTENT.SOURCES.READY', { n: source.pages }, source.pages);
-};
-
 // A lost sign-in can be fixed from the row.
 const needsSignIn = source =>
   !!source.provider &&
@@ -107,7 +90,7 @@ const rows = computed(() => [
     key: `source-${source.id}`,
     type: source.kind,
     title: source.title || source.name,
-    status: statusText(source),
+    status: sourceStatusText(t, source),
     failed: source.status === 'failed',
     use: source.use_for_magpie,
     record: source,

@@ -7,12 +7,14 @@ import { useMapGetter } from 'dashboard/composables/store';
 import Button from 'dashboard/components-next/button/Button.vue';
 import Label from 'dashboard/components-next/label/Label.vue';
 import AgentPageHeader from '../components/AgentPageHeader.vue';
+import BuildMyAgent from '../components/BuildMyAgent.vue';
+import DraftsToReview from '../components/DraftsToReview.vue';
 import { groupsFor } from '../constants/channelGroups';
 import { SETUP_STEP_ICONS, setupStepsFrom } from '../constants/setupSteps';
 
 const { t } = useI18n();
 const router = useRouter();
-const { openPreview } = inject('aiAgent');
+const { agent, openPreview } = inject('aiAgent');
 
 const storeInboxes = useMapGetter('inboxes/getInboxes');
 // Until the answer comes, and when there is none (no team yet), nothing is done.
@@ -45,7 +47,29 @@ const isAllDone = computed(() => !firstUndone.value);
 
 const stepKey = step => step.key.toUpperCase();
 
-onMounted(async () => {
+// The sets of AI drafts, for the ones still to review and a build that's still running.
+const changeSets = ref([]);
+const runningBuild = computed(
+  () =>
+    changeSets.value.find(
+      set => set.origin === 'build' && set.status === 'working'
+    ) ?? null
+);
+const setsToReview = computed(() =>
+  changeSets.value.filter(set => set.counts.pending > 0)
+);
+const loadChangeSets = async () => {
+  if (!agent.value?.connected) return;
+  try {
+    const { data } = await aiAgentAPI.changeSets();
+    changeSets.value = data.sets;
+  } catch {
+    // The drafts are extra here, so the rest of the page works without them.
+    changeSets.value = [];
+  }
+};
+
+const loadSteps = async () => {
   try {
     const { data } = await aiAgentAPI.setup();
     steps.value = setupStepsFrom(data);
@@ -53,6 +77,11 @@ onMounted(async () => {
     // The setup answer needs a team; without one every step is still to do.
     steps.value = setupStepsFrom(null);
   }
+};
+
+onMounted(() => {
+  loadSteps();
+  loadChangeSets();
 });
 </script>
 
@@ -68,6 +97,11 @@ onMounted(async () => {
         {{ t('AI_AGENT.GET_STARTED_PAGE.HEADING') }}
       </h2>
     </div>
+    <BuildMyAgent v-if="agent?.connected" :running="runningBuild" />
+    <p v-else class="m-0 text-body-main text-n-slate-11 text-pretty">
+      {{ t('AI_AGENT.BUILD.CONNECT_FIRST') }}
+    </p>
+    <DraftsToReview v-if="setsToReview.length" :sets="setsToReview" />
     <div v-if="isAllDone" class="flex flex-wrap items-center gap-3">
       <Label :label="t('AI_AGENT.GET_STARTED_PAGE.ALL_SET')" color="teal">
         <template #icon>
@@ -82,7 +116,10 @@ onMounted(async () => {
         {{ t('AI_AGENT.GET_STARTED_PAGE.SEE_OVERVIEW') }}
       </router-link>
     </div>
-    <ul class="reset-base list-none flex flex-col gap-3">
+    <ul
+      class="reset-base list-none flex flex-col gap-3"
+      data-test="setup-steps"
+    >
       <li
         v-for="step in steps"
         :key="step.key"

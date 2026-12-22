@@ -1037,7 +1037,9 @@
         "TONE": "Pick a name, a tone and how long answers should be. Publish to finish.",
         "PREVIEW": "Ask a few questions your customers ask.",
         "WIDGET": "Add one line of code to your site so customers can chat."
-      }
+      },
+      "DRAFTS": "Drafts to review",
+      "DRAFT_COUNT": "{count} draft | {count} drafts"
     },
     "SETUP_CARD": {
       "TITLE": "Continue setup",
@@ -1493,6 +1495,31 @@
       "EDIT_TITLE": "Edit draft",
       "SAVE": "Save and keep",
       "CANCEL": "Cancel"
+    },
+    "BUILD": {
+      "TITLE": "Build my agent",
+      "CONNECT_FIRST": "Connect Magpie first, then it can build your agent from your content.",
+      "WEBSITE": "Website",
+      "WEBSITE_ADDRESS": "Website address",
+      "ADD": "Add",
+      "FILES": "Files",
+      "UPLOAD": "Upload files",
+      "HELP_CENTER": "Help center",
+      "SHOPIFY": "Shopify",
+      "CONNECT": {
+        "ZENDESK": "Connect Zendesk",
+        "INTERCOM": "Connect Intercom",
+        "SHOPIFY": "Connect Shopify"
+      },
+      "CONVERSATIONS": "Let Magpie read the last 90 days of conversations",
+      "CONVERSATIONS_HELP": "Magpie learns how your team answers. Names, emails and card numbers are hidden before it reads them.",
+      "LEFT": "{n} build left this month | {n} builds left this month",
+      "STAGES": {
+        "READING": "Reading your content",
+        "DRAFTING": "Drafting"
+      },
+      "REVIEW": "Review {count} draft | Review {count} drafts",
+      "TRY_AGAIN": "Try again"
     }
   }
 }
