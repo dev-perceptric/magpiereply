@@ -1,4 +1,5 @@
 require 'rails_helper'
+require 'ruby-vips'
 
 # Avatars and message previews are resized on the server, so the image packages have to work together for real here.
 RSpec.describe 'Image variants' do # rubocop:disable RSpec/DescribeClass

@@ -57,8 +57,9 @@ gem 'aws-sdk-sesv2', require: false
 gem 'azure-blob', require: false
 gem 'google-cloud-storage', '>= 1.48.0', require: false
 gem 'image_processing', '~> 2.0', '>= 2.0.3'
-# image_processing 2 no longer brings an image library with it; Active Storage uses libvips.
-gem 'ruby-vips'
+# image_processing 2 no longer brings an image library with it; Active Storage uses libvips. It loads when an image is
+# first resized, so the app still starts where libvips isn't installed.
+gem 'ruby-vips', require: false
 
 ##-- for actionmailbox --##
 gem 'aws-actionmailbox-ses', '~> 0'
