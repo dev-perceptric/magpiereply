@@ -53,6 +53,13 @@ en:
       question_missing: 'That question was already deleted.'
       release_missing: "That version doesn't exist."
       import_settings_invalid: 'Send the pages or spaces to import as a list.'
+      request_invalid: 'Tell Magpie what to change in 1 to 1,000 characters.'
+      notes_invalid: 'Keep your notes under 1,000 characters.'
+      section_invalid: "Magpie can't draft that part of the setup."
+      value_invalid: "That edit has a field Magpie doesn't know."
+      name_invalid: 'Give the key a name of 1 to 60 characters.'
+      turn_invalid: 'Send the turn as a number.'
+      include_conversations_invalid: 'Say whether Magpie may read past conversations.'
     verification_email:
       subject: 'Your %{account} verification code'
       body: "Your verification code is %{code}.\n\nType it in your chat with %{account} to continue. It expires in 10 minutes. If you didn't ask for it, you can ignore this email."

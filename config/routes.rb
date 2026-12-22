@@ -234,6 +234,19 @@ Rails.application.routes.draw do
             get 'stats/:kind', to: 'ai_agents/stats#show'
             resource :setup, only: [:show], controller: 'ai_agents/setups'
             resource :deploy, only: [:show], controller: 'ai_agents/deploys'
+            resources :change_sets, only: [:index, :show], controller: 'ai_agents/change_sets' do
+              get :usage, on: :collection
+              post :keep, on: :member
+              post :drop, on: :member
+            end
+            resources :changes, only: [], controller: 'ai_agents/changes' do
+              post :keep, on: :member
+              post :drop, on: :member
+            end
+            resource :ask, only: [:create], controller: 'ai_agents/asks'
+            resources :ai_drafts, only: [:create], controller: 'ai_agents/ai_drafts'
+            resources :builds, only: [:create], controller: 'ai_agents/builds'
+            resources :mcp_keys, only: [:index, :create, :destroy], controller: 'ai_agents/mcp_keys'
           end
           namespace :channels do
             resource :twilio_channel, only: [:create]

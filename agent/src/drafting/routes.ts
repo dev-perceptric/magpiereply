@@ -32,6 +32,10 @@ const BUILD_RUNNING = "Magpie is still building. It'll be ready in a few minutes
 const BUILD_READING = "Magpie is still reading your content. Build once it's ready.";
 const BUILD_EMPTY = 'Add a website, a file or a help center first, or let Magpie read past conversations.';
 const KEYS_FULL = 'You can have 5 keys. Revoke one to make another.';
+// Rails passes these on to the person as they are.
+const TURN_GONE = "That turn isn't there anymore.";
+const DRAFT_GONE = "That draft isn't there anymore.";
+const KEY_GONE = 'That key was already revoked.';
 const NOT_READY = 'Magpie is not set up on this server.';
 
 const Id = z.coerce.number().int().positive();
@@ -120,7 +124,7 @@ export function draftingRoutes(deps: InternalDeps): Hono {
     const setId = Id.safeParse(c.req.param('setId'));
     if (!setId.success) return c.json({ error: 'invalid request' }, HTTP_UNPROCESSABLE);
     const found = await getSet(deps.db, teamId, setId.data);
-    return found ? c.json(found) : c.json({ error: 'not found' }, HTTP_NOT_FOUND);
+    return found ? c.json(found) : c.json({ error: DRAFT_GONE }, HTTP_NOT_FOUND);
   });
 
   ai.post('/ask', async c => {
@@ -130,7 +134,7 @@ export function draftingRoutes(deps: InternalDeps): Hono {
     if (!body.success) return c.json({ error: 'invalid request', issues: body.error.issues }, HTTP_UNPROCESSABLE);
     if (!deps.enqueueDraft) return c.json({ error: NOT_READY }, HTTP_UNAVAILABLE);
     if (body.data.turn_id !== null && !(await turnForAsk(deps.db, teamId, body.data.turn_id))) {
-      return c.json({ error: 'not found' }, HTTP_NOT_FOUND);
+      return c.json({ error: TURN_GONE }, HTTP_NOT_FOUND);
     }
     return start(c, teamId, 'ask', {
       section: body.data.page,
@@ -189,7 +193,7 @@ export function draftingRoutes(deps: InternalDeps): Hono {
     const body = KeepBody.safeParse(await c.req.json().catch(() => null));
     if (!id.success || !body.success) return c.json({ error: 'invalid request' }, HTTP_UNPROCESSABLE);
     const home = await changeSet(teamId, id.data);
-    if (!home) return c.json({ error: 'not found' }, HTTP_NOT_FOUND);
+    if (!home) return c.json({ error: DRAFT_GONE }, HTTP_NOT_FOUND);
     const outcome = await keepChange(deps.db, teamId, id.data, { by: body.data.by ?? null, section: body.data.section, value: body.data.value });
     if (outcome !== 'kept') return c.json({ error: outcome.error }, outcome.status);
     return c.json(await shown(teamId, home.setId));
@@ -203,7 +207,7 @@ export function draftingRoutes(deps: InternalDeps): Hono {
     if (!id.success || !body.success) return c.json({ error: 'invalid request' }, HTTP_UNPROCESSABLE);
     // dropChange answers false for a missing change and for one already handled, so look it up first.
     const home = await changeSet(teamId, id.data);
-    if (!home) return c.json({ error: 'not found' }, HTTP_NOT_FOUND);
+    if (!home) return c.json({ error: DRAFT_GONE }, HTTP_NOT_FOUND);
     if (!(await dropChange(deps.db, teamId, id.data, body.data.by ?? null))) {
       return c.json({ error: 'This draft was already handled.' }, HTTP_CONFLICT);
     }
@@ -216,7 +220,7 @@ export function draftingRoutes(deps: InternalDeps): Hono {
     const setId = Id.safeParse(c.req.param('setId'));
     const body = ByBody.safeParse(await c.req.json().catch(() => ({})));
     if (!setId.success || !body.success) return c.json({ error: 'invalid request' }, HTTP_UNPROCESSABLE);
-    if (!(await getSet(deps.db, teamId, setId.data))) return c.json({ error: 'not found' }, HTTP_NOT_FOUND);
+    if (!(await getSet(deps.db, teamId, setId.data))) return c.json({ error: DRAFT_GONE }, HTTP_NOT_FOUND);
     const { kept, failed } = await keepSet(deps.db, teamId, setId.data, body.data.by ?? null);
     return c.json({ ...(await shown(teamId, setId.data)), kept, failed });
   });
@@ -227,7 +231,7 @@ export function draftingRoutes(deps: InternalDeps): Hono {
     const setId = Id.safeParse(c.req.param('setId'));
     const body = ByBody.safeParse(await c.req.json().catch(() => ({})));
     if (!setId.success || !body.success) return c.json({ error: 'invalid request' }, HTTP_UNPROCESSABLE);
-    if (!(await getSet(deps.db, teamId, setId.data))) return c.json({ error: 'not found' }, HTTP_NOT_FOUND);
+    if (!(await getSet(deps.db, teamId, setId.data))) return c.json({ error: DRAFT_GONE }, HTTP_NOT_FOUND);
     const dropped = await dropSet(deps.db, teamId, setId.data, body.data.by ?? null);
     return c.json({ ...(await shown(teamId, setId.data)), dropped });
   });
@@ -254,7 +258,7 @@ export function draftingRoutes(deps: InternalDeps): Hono {
     if (typeof teamId !== 'number') return teamId;
     const id = Id.safeParse(c.req.param('id'));
     if (!id.success) return c.json({ error: 'invalid request' }, HTTP_UNPROCESSABLE);
-    return (await revokeMcpKey(deps.db, teamId, id.data)) ? c.json({ status: 'revoked' }) : c.json({ error: 'not found' }, HTTP_NOT_FOUND);
+    return (await revokeMcpKey(deps.db, teamId, id.data)) ? c.json({ status: 'revoked' }) : c.json({ error: KEY_GONE }, HTTP_NOT_FOUND);
   });
 
   return ai;
