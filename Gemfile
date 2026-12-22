@@ -56,7 +56,9 @@ gem 'aws-sdk-s3', require: false
 gem 'aws-sdk-sesv2', require: false
 gem 'azure-blob', require: false
 gem 'google-cloud-storage', '>= 1.48.0', require: false
-gem 'image_processing'
+gem 'image_processing', '~> 2.0', '>= 2.0.3'
+# image_processing 2 no longer brings an image library with it; Active Storage uses libvips.
+gem 'ruby-vips'
 
 ##-- for actionmailbox --##
 gem 'aws-actionmailbox-ses', '~> 0'
@@ -90,7 +92,7 @@ gem 'rails-i18n', '~> 7.0'
 # two-factor authentication
 gem 'devise-two-factor', '>= 5.0.0'
 # authorization
-gem 'jwt', '~> 2.10', '>= 2.10.3'
+gem 'jwt', '~> 3.3', '>= 3.3.1'
 gem 'pundit'
 
 # super admin
@@ -236,7 +238,7 @@ group :development do
   gem 'squasher'
 
   # profiling
-  gem 'rack-mini-profiler', '>= 3.2.0', require: false
+  gem 'rack-mini-profiler', '>= 5.0.2', require: false
   gem 'stackprof'
   # Should install the associated chrome extension to view query logs
   gem 'meta_request', '>= 0.8.3'
