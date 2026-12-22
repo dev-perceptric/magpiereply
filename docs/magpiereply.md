@@ -63,8 +63,27 @@ After each sync:
   - Shopify (the import and order lookups; this is the one place its setup is written down) signs in per store with Shopify's own OAuth:
     - Make one Shopify app for every store in the Shopify Dev Dashboard (check the name). Set `SHOPIFY_CLIENT_ID` and `SHOPIFY_CLIENT_SECRET` on `agent-api` and `agent-worker` from it, approve the `read_products` and `read_orders` scopes, and set the allowed redirect URL to `<agent PUBLIC_URL>/connect/callback` (for example `https://agent.magpiereply.com/connect/callback`). It reads through the Admin API version 2026-10 (check).
     - One app installed on many stores needs public distribution, which means Shopify's app review (check). Custom distribution covers one store only (check).
-    - A public app must answer the mandatory compliance webhooks `customers/data_request`, `customers/redact` and `shop/redact` (check). They are not built yet; see Still to do.
     - Order lookups read the customer's email on an order, which is protected customer data: the app needs Shopify's protected customer data approval for it (check).
+    - Privacy webhooks: Shopify won't approve the app without them. The app (Rails) answers all three at `POST /webhooks/shopify`, so set `SHOPIFY_CLIENT_SECRET` from the same Shopify app on `rails` and `sidekiq` too, or every request is refused with a 401. Rails copies the value into its installation settings the first time, so change it in Super Admin after that. Then add this to the app's `shopify.app.toml` and run `shopify app deploy`:
+
+      ```toml
+      [webhooks]
+      api_version = "2026-10"
+
+      [[webhooks.subscriptions]]
+      compliance_topics = ["customers/data_request", "customers/redact", "shop/redact"]
+      uri = "https://app.magpiereply.com/webhooks/shopify"
+      ```
+
+      What each one does, in the background, for every account that connected the store (`agent.shopify_stores` remembers them after a disconnect):
+
+      | Topic | What happens |
+      | --- | --- |
+      | `customers/data_request` | Admins get an email with a text file: the customer's contact details, messages and order lookups. Private notes stay out. |
+      | `customers/redact` | Magpie's own records of the customer's chats are blanked. The contact and conversations stay, since they're the team's records; admins get an email with a link to delete them. |
+      | `shop/redact` | The store's keys, imported products and order lookups are deleted, unless the store was connected again after the request. |
+
+      Customers are matched by email, by phone, and by an email they proved with a code. A failed job (email down, agent restarting) runs again for about a day and a half. The emails need `SMTP_ADDRESS`.
     - `read_orders` reaches only the last 60 days of orders; older orders need `read_all_orders`, which Shopify approves separately (check).
   - Notion, Intercom and Atlassian (Confluence) sign in through self-registration, so they need no variables. Zendesk reads public help centers and needs none either.
   - Intercom is US region only for now. The Intercom, Notion and Atlassian answer shapes are unconfirmed until a real sign-in.
@@ -74,7 +93,6 @@ After each sync:
 ## Still to do
 
 - **Billing:** built but off until the MagpieReply Stripe account's keys are added (`docs/billing.md`).
-- **Shopify compliance webhooks:** build the `customers/data_request`, `customers/redact` and `shop/redact` webhooks in the agent before the Shopify app goes out with public distribution (check). `shop/redact` should delete the store's connection and its Shopify import.
 
 - **Domain and email:** `https://www.magpiereply.com` and `hello@magpiereply.com` are placeholders in `config/installation_config.yml` and `website/`. The domain is registered, but check that you own it before launch.
 - **Other languages:** only English was renamed. The other locale files still say Chatwoot in places.

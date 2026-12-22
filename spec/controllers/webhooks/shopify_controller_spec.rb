@@ -121,6 +121,15 @@ RSpec.describe Webhooks::ShopifyController, type: :request do
       skip('encryption keys missing; see run_mfa_spec workflow') unless Chatwoot.encryption_configured?
     end
 
+    it 'keeps a customer request to the account the custom app belongs to' do
+      create(:integrations_hook, :shopify, account: account, reference_id: shop_domain,
+                                           settings: { custom_app_id: custom_app.id, scope: 'read_orders' })
+      headers['X-Shopify-Topic'] = 'customers/redact'
+
+      expect { post "/webhooks/shopify/accounts/#{account.id}", params: body, headers: headers }
+        .to have_enqueued_job(Shopify::PrivacyRequestJob).with('customers/redact', anything, account_ids: [account.id], magpie: false)
+    end
+
     [:matching, :other_app, :other_account].each do |ownership|
       it "preserves custom webhook isolation for #{ownership}" do
         custom_app
@@ -135,6 +144,47 @@ RSpec.describe Webhooks::ShopifyController, type: :request do
         expect(Integrations::Hook.exists?(owned_hook.id)).to eq(ownership != :matching)
       end
     end
+  end
+
+  context 'with a customer privacy request' do
+    let(:customer) { { id: 191_167, email: 'kim@example.com', phone: '+15556251199' } }
+    let(:payload) { { shop_id: 95_478, shop_domain: shop_domain.upcase, customer: customer, orders_to_redact: [299_938] } }
+    let(:queued) { { 'shop' => shop_domain, 'customer' => customer.stringify_keys, 'triggered_at' => triggered_at } }
+
+    %w[customers/data_request customers/redact].each do |privacy_topic|
+      it "answers #{privacy_topic} at once and does the work in the background" do
+        hook
+        headers['X-Shopify-Topic'] = privacy_topic
+
+        expect { post '/webhooks/shopify', params: body, headers: headers }
+          .to have_enqueued_job(Shopify::PrivacyRequestJob).with(privacy_topic, queued, account_ids: [account.id], magpie: true)
+
+        expect(response).to have_http_status(:ok)
+        expect(response.body).to be_blank
+        expect(hook.reload).to be_persisted
+      end
+    end
+
+    it 'queues nothing when the signature is wrong' do
+      headers.merge!('X-Shopify-Topic' => 'customers/redact', 'X-Shopify-Hmac-SHA256' => 'invalid')
+      expect { post '/webhooks/shopify', params: body, headers: headers }.not_to have_enqueued_job(Shopify::PrivacyRequestJob)
+      expect(response).to have_http_status(:unauthorized)
+    end
+
+    it 'accepts a request without a customer' do
+      no_customer = { shop_domain: shop_domain }.to_json
+      headers.merge!('X-Shopify-Topic' => 'customers/redact',
+                     'X-Shopify-Hmac-SHA256' => Base64.strict_encode64(OpenSSL::HMAC.digest('SHA256', client_secret, no_customer)))
+      expect { post '/webhooks/shopify', params: no_customer, headers: headers }
+        .to have_enqueued_job(Shopify::PrivacyRequestJob).with('customers/redact', queued.merge('customer' => {}), account_ids: [], magpie: true)
+      expect(response).to have_http_status(:ok)
+    end
+  end
+
+  it "also deletes the store's data from Magpie on shop/redact" do
+    expect { post '/webhooks/shopify', params: body, headers: headers }
+      .to have_enqueued_job(Shopify::PrivacyRequestJob)
+      .with('shop/redact', { 'shop' => shop_domain, 'customer' => {}, 'triggered_at' => triggered_at }, account_ids: [], magpie: true)
   end
 
   it 'ignores a delayed redaction from before the current installation' do

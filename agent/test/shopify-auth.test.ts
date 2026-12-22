@@ -151,6 +151,22 @@ describe('signing in to a store', () => {
     expect(row).toEqual({ status: 'failed', access_token_enc: null });
   });
 
+  it('remembers which store the team connected, and since when, for privacy requests', async () => {
+    const { teamId } = await createTestTeam(db);
+    const { fetchFn } = fakeShopify();
+    const stores = async () => (await db.query('select team_id, shop, connected_at from agent.shopify_stores')).rows;
+
+    const state = await startFor(teamId, fetchFn);
+    expect(await stores()).toEqual([]);
+    await finishShopifyConnect(deps(fetchFn), callback(state));
+    expect(await stores()).toEqual([{ team_id: String(teamId), shop: 'acme.myshopify.com', connected_at: expect.any(Date) }]);
+
+    // Signing in again starts the clock again, so an old deletion request can't touch the new connection.
+    await db.query("update agent.shopify_stores set connected_at = '2026-01-01'");
+    await finishShopifyConnect(deps(fetchFn), callback(await startFor(teamId, fetchFn)));
+    expect((await stores())[0].connected_at.getTime()).toBeGreaterThan(new Date('2026-02-01').getTime());
+  });
+
   it('a callback whose values need encoding is accepted', async () => {
     const { teamId } = await createTestTeam(db);
     const { fetchFn } = fakeShopify();

@@ -15,6 +15,7 @@ class Webhooks::ShopifyController < ActionController::API
     when 'shop/redact'
       handle_shop_redact
     end
+    start_privacy_request if COMPLIANCE_TOPICS.include?(request.headers['X-Shopify-Topic'])
 
     head :ok
   end
@@ -62,6 +63,18 @@ class Webhooks::ShopifyController < ActionController::API
       Shopify::UninstallationService.new(hook: hook, occurred_at: webhook_triggered_at, delete_hook: true).perform
     end
     raise CleanupIncomplete, 'Shopify shop redaction is incomplete' if hooks.any? { |hook| redaction_required?(hook) }
+  end
+
+  # Shopify waits 5 seconds for an answer, so the work itself runs in jobs.
+  def start_privacy_request
+    topic = request.headers['X-Shopify-Topic']
+    shop = Shopify::ShopDomain.normalize(params[:shop_domain])
+    return unless Shopify::ShopDomain.valid?(shop)
+
+    customer = params[:customer].is_a?(ActionController::Parameters) ? params[:customer].permit(:id, :email, :phone).to_h : {}
+    details = { 'shop' => shop, 'customer' => customer.to_hash,
+                'triggered_at' => request.headers['X-Shopify-Triggered-At'] || Time.current.iso8601 }
+    Shopify::PrivacyRequestJob.perform_later(topic, details, account_ids: shopify_hooks(shop).pluck(:account_id), magpie: custom_app.nil?)
   end
 
   def handle_app_uninstalled

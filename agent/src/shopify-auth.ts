@@ -107,8 +107,8 @@ async function readShopName(deps: AppsDeps, shop: string, token: string): Promis
 // The store sends the owner back here with a code. Returns where the admin goes next, like finishConnect.
 export async function finishShopifyConnect(deps: AppsDeps, query: Record<string, string>): Promise<ConnectOutcome> {
   if (!query.state) return { accountId: null, provider: null, ok: false, message: 'This sign-in link is missing its state.' };
-  const found = await deps.db.query<{ id: string; account_id: string; site: string | null; created_at: Date }>(
-    `select c.id, t.account_id, c.site, c.created_at from agent.connections c
+  const found = await deps.db.query<{ id: string; team_id: string; account_id: string; site: string | null; created_at: Date }>(
+    `select c.id, c.team_id, t.account_id, c.site, c.created_at from agent.connections c
      join agent.teams t on t.id = c.team_id where c.state_hash = $1 and c.provider = 'shopify'`,
     [hashHookId(query.state)],
   );
@@ -132,6 +132,12 @@ export async function finishShopifyConnect(deps: AppsDeps, query: Record<string,
     if (!tokens) return fail("Shopify didn't finish the sign-in. Try again.");
     await readShopName(deps, row.site, tokens.access_token!);
     await saveTokens(deps, Number(row.id), tokens, null);
+    // Kept apart from the connection: Shopify's privacy requests can come after the team disconnects.
+    await deps.db.query(
+      `insert into agent.shopify_stores (team_id, shop) values ($1, $2)
+       on conflict (team_id, shop) do update set connected_at = now()`,
+      [row.team_id, row.site],
+    );
     return { accountId, provider: 'shopify', ok: true, message: 'Shopify is connected.' };
   } catch (error) {
     return fail(error instanceof AppError ? error.message : "Shopify didn't answer. Try again.");

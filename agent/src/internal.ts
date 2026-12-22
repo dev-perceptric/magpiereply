@@ -31,6 +31,7 @@ import { overviewFor } from './overview.js';
 import { sessionRoutes } from './sessions.js';
 import { draftingRoutes } from './drafting/routes.js';
 import { spendRoutes } from './spend.js';
+import { shopifyPrivacyRoutes } from './shopify-privacy.js';
 import { deploySummaryFor, setupFor } from './setup.js';
 import { isUseKind, itemStats, STATS_DAYS } from './uses.js';
 import { PREVIEW_LIMIT_MESSAGE, PreviewUnavailable, reservePreview, runPreview } from './preview.js';
@@ -591,6 +592,7 @@ export function createInternalRoutes(deps: InternalDeps): Hono {
     return c.json({ status: 'removed' });
   });
 
+  internal.route('/', shopifyPrivacyRoutes(deps));
   internal.route('/accounts/:accountId/train', trainRoutes(deps));
   internal.route('/accounts/:accountId/sessions', sessionRoutes(deps));
   internal.route('/accounts/:accountId/ai', draftingRoutes(deps));

@@ -162,6 +162,26 @@ class Magpie::AgentClient
     request(:get, "/internal/accounts/#{account_id}/overview")
   end
 
+  # Shopify's privacy requests. The accounts that connected this store to Magpie, disconnected ones included.
+  def shopify_account_ids(shop)
+    request(:post, '/internal/shopify/accounts', { shop: shop })['account_ids']
+  end
+
+  # Deletes the store's keys, imported products and order lookups, for a store not connected again since triggered_at.
+  def redact_shopify_store(shop, triggered_at)
+    request(:post, '/internal/shopify/shop-redact', { shop: shop, triggered_at: triggered_at })
+  end
+
+  # The orders Magpie looked up for a customer, and the conversations it knows are theirs.
+  def shopify_customer_data(account_id, email:, conversation_ids:)
+    request(:post, "/internal/accounts/#{account_id}/shopify/customer-data", { email: email, conversation_ids: conversation_ids })
+  end
+
+  # Clears Magpie's own records of a customer's conversations.
+  def redact_shopify_customer(account_id, email:, conversation_ids:)
+    request(:post, "/internal/accounts/#{account_id}/shopify/customer-redact", { email: email, conversation_ids: conversation_ids })
+  end
+
   private
 
   # rack-timeout ends every web request after RACK_TIMEOUT_SERVICE_TIMEOUT (15 s unless set) in production.
