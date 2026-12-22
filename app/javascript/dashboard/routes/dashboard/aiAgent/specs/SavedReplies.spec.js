@@ -87,7 +87,7 @@ describe('Saved replies page', () => {
     });
     await buttonByText(wrapper, 'New saved reply').trigger('click');
     await wrapper
-      .find('textarea#saved-reply-text')
+      .find('textarea[id^="saved-reply-text"]')
       .setValue('Sorry about that.');
     await wrapper.find('input[value="o1"]').setValue(true);
     await wrapper.find('form').trigger('submit');
@@ -142,7 +142,7 @@ describe('Saved replies page', () => {
     async text => {
       const wrapper = await mountPage();
       await buttonByText(wrapper, 'New saved reply').trigger('click');
-      await wrapper.find('textarea#saved-reply-text').setValue(text);
+      await wrapper.find('textarea[id^="saved-reply-text"]').setValue(text);
       expect(wrapper.text()).toContain("Saved replies can't use {{, {% or {#.");
       await wrapper.find('form').trigger('submit');
       await flushPromises();

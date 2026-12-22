@@ -8,10 +8,11 @@ import Button from 'dashboard/components-next/button/Button.vue';
 import Input from 'dashboard/components-next/input/Input.vue';
 import Spinner from 'dashboard/components-next/spinner/Spinner.vue';
 import Switch from 'dashboard/components-next/switch/Switch.vue';
-import { useChangeSet } from '../composables/useChangeSet';
+import { useAiRequest } from '../composables/useAiRequest';
 import { BUILD_POLL_MS, ORIGIN_ICONS } from '../constants/drafting';
 import { FILE_TYPES, SOURCES_POLL_MS } from '../constants/sources';
 import BuildSourceRow from './BuildSourceRow.vue';
+import ConversationsSwitch from './ConversationsSwitch.vue';
 import ImportDialog from './ImportDialog.vue';
 import SectionBranch from './SectionBranch.vue';
 import SectionTitle from './SectionTitle.vue';
@@ -111,41 +112,26 @@ const notConnected = (...kinds) => kinds.filter(kind => !ofKind(kind).length);
 
 // Build
 const includeConversations = ref(false);
-const usage = ref(null);
-const isStarting = ref(false);
-const startError = ref('');
-const { set, pending, working, failed, error, follow } = useChangeSet();
+const {
+  set,
+  pending,
+  working,
+  failed,
+  usage,
+  isStarting,
+  problem,
+  start,
+  follow,
+} = useAiRequest({ intervalMs: BUILD_POLL_MS });
 
 const buildsLeft = computed(() =>
   Math.max(usage.value.builds_limit - usage.value.builds_used, 0)
 );
-const loadUsage = async () => {
-  try {
-    const { data } = await aiAgentAPI.aiUsage();
-    usage.value = data;
-  } catch {
-    // Only the count under the button is missing; the agent still checks the limit.
-    usage.value = null;
-  }
-};
+const build = () =>
+  start(() =>
+    aiAgentAPI.startBuild({ includeConversations: includeConversations.value })
+  );
 
-const build = async () => {
-  isStarting.value = true;
-  startError.value = '';
-  try {
-    const { data } = await aiAgentAPI.startBuild({
-      includeConversations: includeConversations.value,
-    });
-    follow(data.set, BUILD_POLL_MS);
-    loadUsage();
-  } catch (caught) {
-    startError.value = errorMessage(caught);
-  } finally {
-    isStarting.value = false;
-  }
-};
-
-const problem = computed(() => startError.value || error.value);
 const foundNothing = computed(
   () => set.value?.status === 'ready' && !pending.value.length
 );
@@ -166,10 +152,7 @@ watch(
   },
   { immediate: true }
 );
-onMounted(() => {
-  loadSources();
-  loadUsage();
-});
+onMounted(loadSources);
 onBeforeUnmount(() => {
   isGone = true;
   clearTimeout(timer);
@@ -291,28 +274,7 @@ onBeforeUnmount(() => {
         </BuildSourceRow>
       </ul>
 
-      <div class="flex items-start gap-3">
-        <Switch
-          id="read-conversations"
-          v-model="includeConversations"
-          color="teal"
-          class="mt-0.5"
-          :aria-label="t('AI_AGENT.BUILD.CONVERSATIONS')"
-          aria-describedby="read-conversations-help"
-          :disabled="working"
-        />
-        <div class="flex flex-col gap-0.5">
-          <p class="m-0 text-body-main font-medium text-n-slate-12 text-pretty">
-            {{ t('AI_AGENT.BUILD.CONVERSATIONS') }}
-          </p>
-          <p
-            id="read-conversations-help"
-            class="m-0 text-body-main text-n-slate-11 text-pretty"
-          >
-            {{ t('AI_AGENT.BUILD.CONVERSATIONS_HELP') }}
-          </p>
-        </div>
-      </div>
+      <ConversationsSwitch v-model="includeConversations" :disabled="working" />
 
       <p
         v-if="problem"

@@ -1,5 +1,5 @@
 <script setup>
-import { computed, onMounted, ref } from 'vue';
+import { computed, onMounted, ref, useId } from 'vue';
 import { useI18n } from 'vue-i18n';
 import Button from 'dashboard/components-next/button/Button.vue';
 import InlineEditor from './InlineEditor.vue';
@@ -18,6 +18,8 @@ const props = defineProps({
 });
 const emit = defineEmits(['save', 'close']);
 const { t } = useI18n();
+// Two of these can be open at once while reviewing AI drafts, so each one's fields get their own ids.
+const uid = useId();
 
 const panelRef = ref(null);
 const id = props.item?.id ?? newId();
@@ -58,19 +60,19 @@ onMounted(() => panelRef.value?.open());
     @close="emit('close')"
   >
     <form
-      id="observation-form"
+      :id="`observation-form-${uid}`"
       class="flex flex-col gap-4"
       @submit.prevent="submit"
     >
       <div>
         <FieldLabel
-          for="observation-title"
+          :for="`observation-title-${uid}`"
           icon="i-lucide-type"
           :label="t('AI_AGENT.OBSERVATIONS.EDITOR.TITLE')"
           :hint="t('AI_AGENT.OBSERVATIONS.EDITOR.TITLE_HINT')"
         />
         <Input
-          id="observation-title"
+          :id="`observation-title-${uid}`"
           v-model="title"
           :aria-label="t('AI_AGENT.OBSERVATIONS.EDITOR.TITLE')"
           :maxlength="MAX_OBSERVATION_TITLE"
@@ -78,13 +80,13 @@ onMounted(() => panelRef.value?.open());
       </div>
       <div>
         <FieldLabel
-          for="observation-condition"
+          :for="`observation-condition-${uid}`"
           icon="i-lucide-clock"
           :label="t('AI_AGENT.OBSERVATIONS.EDITOR.CONDITION')"
           :hint="t('AI_AGENT.OBSERVATIONS.EDITOR.CONDITION_HINT')"
         />
         <TextArea
-          id="observation-condition"
+          :id="`observation-condition-${uid}`"
           v-model="condition"
           auto-height
           :max-length="MAX_CONDITION"
@@ -124,7 +126,7 @@ onMounted(() => panelRef.value?.open());
         <Button
           color="teal"
           type="submit"
-          form="observation-form"
+          :form="`observation-form-${uid}`"
           :label="t('AI_AGENT.OBSERVATIONS.EDITOR.SAVE')"
           :disabled="invalid"
           :is-loading="isSaving"

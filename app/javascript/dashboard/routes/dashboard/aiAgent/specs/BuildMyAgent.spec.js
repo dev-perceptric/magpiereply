@@ -204,7 +204,7 @@ describe('BuildMyAgent', () => {
     await mountCard();
     await button('Build my agent').trigger('click');
     await flushPromises();
-    await wrapper.find('#read-conversations').trigger('click');
+    await wrapper.find('[data-test="read-conversations"]').trigger('click');
     await button('Build my agent').trigger('click');
     await flushPromises();
     expect(aiAgentAPI.startBuild.mock.calls).toEqual([

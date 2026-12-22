@@ -63,7 +63,7 @@ const buttonByText = (wrapper, text) =>
   wrapper.findAll('button').find(b => b.text() === text);
 
 const addSynonym = async (wrapper, value) => {
-  const input = wrapper.find('input#glossary-synonym');
+  const input = wrapper.find('input[id^="glossary-synonym"]');
   await input.setValue(value);
   await input.trigger('keydown.enter');
 };
@@ -84,9 +84,9 @@ describe('Glossary page', () => {
   it('adds a term with two synonyms', async () => {
     const wrapper = await mountPage();
     await buttonByText(wrapper, 'New term').trigger('click');
-    await wrapper.find('input#glossary-term').setValue('Pro plan');
+    await wrapper.find('input[id^="glossary-term"]').setValue('Pro plan');
     await wrapper
-      .find('textarea#glossary-meaning')
+      .find('textarea[id^="glossary-meaning"]')
       .setValue('Our paid plan with priority support.');
     await addSynonym(wrapper, 'pro');
     await addSynonym(wrapper, 'pro tier');
@@ -114,16 +114,20 @@ describe('Glossary page', () => {
     await buttonByText(wrapper, 'New term').trigger('click');
     await addSynonym(wrapper, 'pro');
     expect(aiAgentAPI.updateTrainSection).not.toHaveBeenCalled();
-    expect(wrapper.find('input#glossary-synonym').element.value).toBe('');
+    expect(wrapper.find('input[id^="glossary-synonym"]').element.value).toBe(
+      ''
+    );
   });
 
   it('saves a synonym still in the box', async () => {
     const wrapper = await mountPage();
     await buttonByText(wrapper, 'New term').trigger('click');
-    await wrapper.find('input#glossary-term').setValue('Pro plan');
-    await wrapper.find('textarea#glossary-meaning').setValue('Our paid plan.');
+    await wrapper.find('input[id^="glossary-term"]').setValue('Pro plan');
+    await wrapper
+      .find('textarea[id^="glossary-meaning"]')
+      .setValue('Our paid plan.');
     await addSynonym(wrapper, 'pro');
-    await wrapper.find('input#glossary-synonym').setValue('pro tier');
+    await wrapper.find('input[id^="glossary-synonym"]').setValue('pro tier');
     await wrapper.find('form').trigger('submit');
     await flushPromises();
     const value = aiAgentAPI.updateTrainSection.mock.calls[0][1];

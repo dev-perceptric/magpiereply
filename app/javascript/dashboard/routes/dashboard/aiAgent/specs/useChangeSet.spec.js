@@ -181,4 +181,13 @@ describe('useChangeSet', () => {
     expect(aiAgentAPI.changeSet).not.toHaveBeenCalled();
     await flushPromises();
   });
+
+  it('does not start polling after the page closed', async () => {
+    vi.useFakeTimers();
+    const { review, wrapper } = mountSet();
+    wrapper.unmount();
+    review.follow({ id: 7, status: 'working' }, POLL_MS);
+    await vi.advanceTimersByTimeAsync(POLL_MS * 2);
+    expect(aiAgentAPI.changeSet).not.toHaveBeenCalled();
+  });
 });

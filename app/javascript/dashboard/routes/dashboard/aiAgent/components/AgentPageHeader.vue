@@ -1,11 +1,13 @@
 <script setup>
-import { computed, inject } from 'vue';
+import { computed, inject, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useRoute } from 'vue-router';
 import Button from 'dashboard/components-next/button/Button.vue';
 import Label from 'dashboard/components-next/label/Label.vue';
+import { DRAFT_PAGES, ORIGIN_ICONS } from '../constants/drafting';
 import { PAGE_ICONS } from '../constants/pageIcons';
 import { GROUP_TINTS, navEntryFor } from '../constants/navigation';
+import DraftWithAiDialog from './DraftWithAiDialog.vue';
 import SaveStatus from './SaveStatus.vue';
 import { GROUP_ICONS } from '../constants/channelGroups';
 
@@ -42,6 +44,10 @@ const parent = computed(() =>
   entry.value && entry.value.name !== route?.name ? entry.value : null
 );
 const hasBreadcrumb = computed(() => group.value !== 'TOP' || parent.value);
+
+// The Train section Draft with AI writes on this page, if any.
+const draftSection = computed(() => DRAFT_PAGES[route?.name]);
+const isDrafting = ref(false);
 
 const menuLabel = computed(() =>
   sidebar?.isCollapsed.value
@@ -103,6 +109,15 @@ const menuLabel = computed(() =>
       <SaveStatus />
       <slot name="actions" />
       <Button
+        v-if="draftSection"
+        :label="t('AI_AGENT.DRAFT_WITH_AI.TITLE')"
+        :icon="ORIGIN_ICONS.draft"
+        variant="ghost"
+        color="slate"
+        size="sm"
+        @click="isDrafting = true"
+      />
+      <Button
         :label="t('AI_AGENT.HEADER.PREVIEW')"
         icon="i-lucide-message-square-text"
         variant="ghost"
@@ -111,5 +126,10 @@ const menuLabel = computed(() =>
         @click="openPreview?.()"
       />
     </div>
+    <DraftWithAiDialog
+      v-if="isDrafting"
+      :section="draftSection"
+      @close="isDrafting = false"
+    />
   </header>
 </template>

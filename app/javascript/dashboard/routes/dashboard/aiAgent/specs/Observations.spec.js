@@ -93,7 +93,7 @@ describe('Observations page', () => {
     await buttonByText(wrapper, 'New observation').trigger('click');
     await wrapper.find('input[aria-label="Title"]').setValue('Upset');
     await wrapper
-      .find('textarea#observation-condition')
+      .find('textarea[id^="observation-condition"]')
       .setValue('The customer is upset.');
     await wrapper.find('form').trigger('submit');
     await flushPromises();

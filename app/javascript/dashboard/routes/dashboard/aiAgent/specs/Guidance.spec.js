@@ -169,7 +169,7 @@ describe('Guidance page', () => {
     expect(wrapper.find('input[aria-label="Title"]').element.value).toBe(
       'Keep answers short'
     );
-    expect(wrapper.find('textarea#policy-do').element.value).toContain(
+    expect(wrapper.find('textarea[id^="policy-do"]').element.value).toContain(
       'two or three sentences'
     );
     // Once there are words, the examples step aside so nothing gets overwritten.
@@ -213,7 +213,7 @@ describe('Guidance page', () => {
     await newPolicy(wrapper, 3);
     await wrapper.find('input[aria-label="Title"]').setValue('Crypto');
     await wrapper
-      .find('textarea#policy-do')
+      .find('textarea[id^="policy-do"]')
       .setValue('Treat crypto offers as spam.');
     await wrapper.find('form').trigger('submit');
     await flushPromises();
@@ -262,7 +262,7 @@ describe('Guidance page', () => {
     });
     await newPolicy(wrapper, 0);
     await wrapper.find('input[aria-label="Title"]').setValue('A');
-    await wrapper.find('textarea#policy-do').setValue('B');
+    await wrapper.find('textarea[id^="policy-do"]').setValue('B');
     await wrapper.find('form').trigger('submit');
     await flushPromises();
     expect(wrapper.find('form').exists()).toBe(true);
@@ -278,10 +278,10 @@ describe('Guidance page', () => {
     });
     await newPolicy(wrapper, 0);
     await wrapper.find('input[aria-label="Title"]').setValue('Ghost');
-    await wrapper.find('textarea#policy-do').setValue('Boo');
+    await wrapper.find('textarea[id^="policy-do"]').setValue('Boo');
     await wrapper.find('form').trigger('submit');
     await flushPromises();
-    expect(wrapper.find('textarea#policy-do').element.value).toBe('Boo');
+    expect(wrapper.find('textarea[id^="policy-do"]').element.value).toBe('Boo');
     await buttonByText(wrapper, 'Cancel').trigger('click');
     expect(wrapper.text()).not.toContain('Ghost');
     expect(wrapper.text()).toContain('No policies yet. Click New to add one.');
@@ -502,7 +502,7 @@ describe('Guidance page', () => {
     const wrapper = await mountPage();
     await newPolicy(wrapper, 0);
     await wrapper.find('input[aria-label="Title"]').setValue('A');
-    await wrapper.find('textarea#policy-do').setValue('x'.repeat(1001));
+    await wrapper.find('textarea[id^="policy-do"]').setValue('x'.repeat(1001));
     expect(wrapper.text()).toContain('1,001 / 1,000');
     const save = wrapper.find(EDITOR).find('button[type="submit"]');
     expect(save.attributes('disabled')).toBeDefined();
@@ -516,17 +516,24 @@ describe('Guidance page', () => {
     const open = async wrapper => {
       await newPolicy(wrapper, 3);
       await wrapper.find('input[aria-label="Title"]').setValue('Refunds');
-      await wrapper.find('textarea#policy-do').setValue('Offer a refund.');
+      await wrapper
+        .find('textarea[id^="policy-do"]')
+        .setValue('Offer a refund.');
     };
 
     it('opens a v1 item with an empty When and Medium weight', async () => {
       const wrapper = await mountPage({ items: [item()] });
       await rowAction(wrapper, 'Edit');
-      expect(wrapper.find('textarea#policy-when').element.value).toBe('');
+      expect(wrapper.find('textarea[id^="policy-when"]').element.value).toBe(
+        ''
+      );
       expect(selectValue(menuSelect(wrapper, 'Weight'))).toBe('medium');
       expect(selectValue(menuSelect(wrapper, 'Priority'))).toBe('0');
       expect(
-        wrapper.find(EDITOR).find('#policy-when').attributes('placeholder')
+        wrapper
+          .find(EDITOR)
+          .find('[id^="policy-when"]')
+          .attributes('placeholder')
       ).toContain('Leave empty to apply in every chat');
     });
 
@@ -536,7 +543,7 @@ describe('Guidance page', () => {
       });
       await rowAction(wrapper, 'Edit');
       await wrapper
-        .find('textarea#policy-when')
+        .find('textarea[id^="policy-when"]')
         .setValue('Asks for money back');
       await pickOption(menuSelect(wrapper, 'Weight'), 'high');
       await pickOption(menuSelect(wrapper, 'Priority'), 3);

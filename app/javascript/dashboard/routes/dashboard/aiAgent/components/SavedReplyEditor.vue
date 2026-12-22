@@ -1,5 +1,5 @@
 <script setup>
-import { computed, onMounted, ref } from 'vue';
+import { computed, onMounted, ref, useId } from 'vue';
 import { useI18n } from 'vue-i18n';
 import Button from 'dashboard/components-next/button/Button.vue';
 import InlineEditor from './InlineEditor.vue';
@@ -20,6 +20,8 @@ const props = defineProps({
 });
 const emit = defineEmits(['save', 'close']);
 const { t } = useI18n();
+// Two of these can be open at once while reviewing AI drafts, so each one's fields get their own ids.
+const uid = useId();
 
 const panelRef = ref(null);
 const id = props.item?.id ?? newId();
@@ -79,19 +81,19 @@ onMounted(() => panelRef.value?.open());
     @close="emit('close')"
   >
     <form
-      id="saved-reply-form"
+      :id="`saved-reply-form-${uid}`"
       class="flex flex-col gap-4"
       @submit.prevent="submit"
     >
       <div>
         <FieldLabel
-          for="saved-reply-text"
+          :for="`saved-reply-text-${uid}`"
           icon="i-lucide-message-square-text"
           :label="t('AI_AGENT.SAVED_REPLIES.EDITOR.TEXT')"
           :hint="t('AI_AGENT.SAVED_REPLIES.EDITOR.TEXT_HINT')"
         />
         <TextArea
-          id="saved-reply-text"
+          :id="`saved-reply-text-${uid}`"
           v-model="text"
           auto-height
           :message="hint"
@@ -163,7 +165,7 @@ onMounted(() => panelRef.value?.open());
         <Button
           color="teal"
           type="submit"
-          form="saved-reply-form"
+          :form="`saved-reply-form-${uid}`"
           :label="t('AI_AGENT.SAVED_REPLIES.EDITOR.SAVE')"
           :disabled="invalid"
           :is-loading="isSaving"

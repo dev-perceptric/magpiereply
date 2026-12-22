@@ -1450,7 +1450,13 @@
     },
     "DRAFTING": {
       "ERROR": "Something went wrong. Try again in a moment.",
-      "FAILED": "Magpie couldn't draft that. Try again in a moment."
+      "FAILED": "Magpie couldn't draft that. Try again in a moment.",
+      "CONVERSATIONS": "Let Magpie read the last 90 days of conversations",
+      "CONVERSATIONS_HELP": "Magpie learns how your team answers. Names, emails and card numbers are hidden before it reads them.",
+      "LEFT": "{n} AI request left this month | {n} AI requests left this month",
+      "REMOVES": "Removes {count} item | Removes {count} items",
+      "CLOSE": "Close",
+      "TRY_AGAIN": "Try again"
     },
     "REVIEW": {
       "TITLE": "Review drafts",
@@ -1511,8 +1517,6 @@
         "INTERCOM": "Connect Intercom",
         "SHOPIFY": "Connect Shopify"
       },
-      "CONVERSATIONS": "Let Magpie read the last 90 days of conversations",
-      "CONVERSATIONS_HELP": "Magpie learns how your team answers. Names, emails and card numbers are hidden before it reads them.",
       "LEFT": "{n} build left this month | {n} builds left this month",
       "STAGES": {
         "READING": "Reading your content",
@@ -1520,6 +1524,12 @@
       },
       "REVIEW": "Review {count} draft | Review {count} drafts",
       "TRY_AGAIN": "Try again"
+    },
+    "DRAFT_WITH_AI": {
+      "TITLE": "Draft with AI",
+      "NOTES": "What should Magpie draft? (optional)",
+      "DRAFT": "Draft",
+      "WORKING": "Magpie is drafting. This usually takes under a minute."
     }
   }
 }

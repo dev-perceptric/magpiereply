@@ -1,6 +1,8 @@
 import { mount } from '@vue/test-utils';
 import { withFullI18n } from 'test-i18n';
+import { createMemoryHistory, createRouter } from 'vue-router';
 import AgentPageHeader from '../components/AgentPageHeader.vue';
+import DraftWithAiDialog from '../components/DraftWithAiDialog.vue';
 import { useNavCollapse } from '../composables/useNavCollapse';
 
 withFullI18n();
@@ -42,5 +44,39 @@ describe('AgentPageHeader', () => {
     await menu().trigger('click');
     expect(localStorage.getItem('magpie-nav-collapsed')).toBe('true');
     expect(wrapper.find('button[aria-label="Show menu"]').exists()).toBe(true);
+  });
+
+  describe('Draft with AI', () => {
+    const mountOn = async name => {
+      const router = createRouter({
+        history: createMemoryHistory(),
+        routes: [{ path: '/', name, component: { template: '<div />' } }],
+      });
+      await router.push('/');
+      return mount(AgentPageHeader, {
+        props: { title: 'Policies' },
+        global: {
+          plugins: [router],
+          provide: { aiAgent: {} },
+          stubs: { DraftWithAiDialog: true },
+        },
+      });
+    };
+
+    it('the button shows on Policies and hides on Tools', async () => {
+      const policies = await mountOn('ai_agent_guidance');
+      expect(buttonNamed(policies, 'Draft with AI')).toBeDefined();
+      const tools = await mountOn('ai_agent_tools');
+      expect(buttonNamed(tools, 'Draft with AI')).toBeUndefined();
+    });
+
+    it("drafts for the page's section, and closes", async () => {
+      const wrapper = await mountOn('ai_agent_saved_replies');
+      await buttonNamed(wrapper, 'Draft with AI').trigger('click');
+      const dialog = wrapper.findComponent(DraftWithAiDialog);
+      expect(dialog.props('section')).toBe('saved_replies');
+      await dialog.vm.$emit('close');
+      expect(wrapper.findComponent(DraftWithAiDialog).exists()).toBe(false);
+    });
   });
 });

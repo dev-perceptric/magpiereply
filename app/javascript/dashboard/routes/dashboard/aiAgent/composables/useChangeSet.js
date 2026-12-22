@@ -63,8 +63,11 @@ export function useChangeSet(setId = null) {
     clearTimeout(timer);
   };
 
+  let isClosed = false;
   const poll = (intervalMs, limitMs = Infinity) => {
     stopPolling();
+    // A request can come back after the page or dialog that sent it has closed.
+    if (isClosed) return;
     timedOut.value = false;
     const thisRun = pollRun;
     let waited = 0;
@@ -164,7 +167,10 @@ export function useChangeSet(setId = null) {
 
   const dropAll = () => decideAll(() => aiAgentAPI.dropChangeSet(id()));
 
-  onBeforeUnmount(stopPolling);
+  onBeforeUnmount(() => {
+    isClosed = true;
+    stopPolling();
+  });
 
   return {
     set,

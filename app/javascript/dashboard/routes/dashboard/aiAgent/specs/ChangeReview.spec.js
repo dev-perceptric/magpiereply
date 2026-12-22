@@ -221,8 +221,8 @@ describe('ChangeReview', () => {
     expect(editor.props('savedReplies')).toEqual([
       { id: 'r1', title: 'Hi', enabled: true },
     ]);
-    await wrapper.find('#policy-do').setValue('Refunds take 3 days.');
-    await wrapper.find('#policy-form').trigger('submit');
+    await wrapper.find('[id^="policy-do"]').setValue('Refunds take 3 days.');
+    await wrapper.find('[id^="policy-form"]').trigger('submit');
     const [[kept, value]] = wrapper.emitted('keep');
     expect(kept.id).toBe(1);
     expect(value).toEqual(
@@ -234,12 +234,27 @@ describe('ChangeReview', () => {
     );
   });
 
+  it('saves the editor whose Save was pressed when two are open', async () => {
+    const wrapper = await mountReview([
+      change(),
+      change({ id: 2, value: policy({ id: 'aiPolicy02', title: 'Returns' }) }),
+    ]);
+    const second = wrapper.find('[data-change="2"]');
+    await button(rows(wrapper)[0], 'Edit').trigger('click');
+    await button(second, 'Edit').trigger('click');
+    await flushPromises();
+    await button(second, 'Save').trigger('click');
+    expect(wrapper.emitted('keep').map(([kept]) => kept.id)).toEqual([2]);
+    const ids = wrapper.findAll('[id]').map(node => node.attributes('id'));
+    expect(new Set(ids).size).toBe(ids.length);
+  });
+
   it('does not open the policy editor without the lists it checks links against', async () => {
     aiAgentAPI.trainSection.mockRejectedValue(new Error('offline'));
     const wrapper = await mountReview([change()]);
     await button(wrapper, 'Edit').trigger('click');
     await flushPromises();
-    expect(wrapper.find('#policy-form').exists()).toBe(false);
+    expect(wrapper.find('[id^="policy-form"]').exists()).toBe(false);
     expect(wrapper.find('[role="alert"]').text()).toBe(
       'Something went wrong. Try again in a moment.'
     );

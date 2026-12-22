@@ -1,5 +1,5 @@
 <script setup>
-import { computed, onMounted, ref } from 'vue';
+import { computed, onMounted, ref, useId } from 'vue';
 import { useI18n } from 'vue-i18n';
 import Button from 'dashboard/components-next/button/Button.vue';
 import InlineEditor from './InlineEditor.vue';
@@ -18,6 +18,8 @@ const props = defineProps({
 });
 const emit = defineEmits(['save', 'close']);
 const { t } = useI18n();
+// Two of these can be open at once while reviewing AI drafts, so each one's fields get their own ids.
+const uid = useId();
 
 const panelRef = ref(null);
 const id = props.item?.id ?? newId();
@@ -81,19 +83,19 @@ onMounted(() => panelRef.value?.open());
     @close="emit('close')"
   >
     <form
-      id="glossary-form"
+      :id="`glossary-form-${uid}`"
       class="flex flex-col gap-4"
       @submit.prevent="submit"
     >
       <div>
         <FieldLabel
-          for="glossary-term"
+          :for="`glossary-term-${uid}`"
           icon="i-lucide-type"
           :label="t('AI_AGENT.GLOSSARY.EDITOR.TERM')"
           :hint="t('AI_AGENT.GLOSSARY.EDITOR.TERM_HINT')"
         />
         <Input
-          id="glossary-term"
+          :id="`glossary-term-${uid}`"
           v-model="term"
           :aria-label="t('AI_AGENT.GLOSSARY.EDITOR.TERM')"
           :maxlength="MAX_TERM"
@@ -101,13 +103,13 @@ onMounted(() => panelRef.value?.open());
       </div>
       <div>
         <FieldLabel
-          for="glossary-meaning"
+          :for="`glossary-meaning-${uid}`"
           icon="i-lucide-book-open"
           :label="t('AI_AGENT.GLOSSARY.EDITOR.MEANING')"
           :hint="t('AI_AGENT.GLOSSARY.EDITOR.MEANING_HINT')"
         />
         <TextArea
-          id="glossary-meaning"
+          :id="`glossary-meaning-${uid}`"
           v-model="meaning"
           auto-height
           :max-length="MAX_MEANING"
@@ -122,14 +124,14 @@ onMounted(() => panelRef.value?.open());
       </div>
       <div class="flex flex-col gap-2">
         <FieldLabel
-          for="glossary-synonym"
+          :for="`glossary-synonym-${uid}`"
           class="!-mb-1"
           icon="i-lucide-replace"
           :label="t('AI_AGENT.GLOSSARY.EDITOR.SYNONYMS')"
           :hint="t('AI_AGENT.GLOSSARY.EDITOR.SYNONYMS_HINT')"
         />
         <Input
-          id="glossary-synonym"
+          :id="`glossary-synonym-${uid}`"
           v-model="draftSynonym"
           :aria-label="t('AI_AGENT.GLOSSARY.EDITOR.SYNONYMS')"
           :maxlength="MAX_TERM"
@@ -191,7 +193,7 @@ onMounted(() => panelRef.value?.open());
         <Button
           color="teal"
           type="submit"
-          form="glossary-form"
+          :form="`glossary-form-${uid}`"
           :label="t('AI_AGENT.GLOSSARY.EDITOR.SAVE')"
           :disabled="invalid"
           :is-loading="isSaving"
