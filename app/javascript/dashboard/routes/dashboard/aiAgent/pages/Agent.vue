@@ -9,6 +9,7 @@ import AgentBehavior from '../components/AgentBehavior.vue';
 import AgentSafety from '../components/AgentSafety.vue';
 import AgentModels from '../components/AgentModels.vue';
 import GuidanceBasics from '../components/GuidanceBasics.vue';
+import McpAccessCard from '../components/McpAccessCard.vue';
 import SectionTitle from '../components/SectionTitle.vue';
 import SectionBranch from '../components/SectionBranch.vue';
 
@@ -127,6 +128,12 @@ const commit = (key, text) => {
       />
       <SectionBranch>
         <AgentModels />
+      </SectionBranch>
+    </section>
+    <section class="flex flex-col gap-3">
+      <SectionTitle icon="i-lucide-plug-zap" :title="t('AI_AGENT.MCP.TITLE')" />
+      <SectionBranch>
+        <McpAccessCard />
       </SectionBranch>
     </section>
     <p

@@ -79,19 +79,33 @@ const rangeTotal = computed(() =>
 );
 
 // month.cost_usd is what the monthly limit counts. It also holds small setup
-// checks, so whatever the three named parts leave over is shown as Other.
+// checks, so whatever the named parts leave over is shown as Other.
 const monthParts = computed(() => {
   const month = spend.value.month;
   const named = [
     ['turns', month.turns_usd],
     ['tests', month.tests_usd],
     ['preview', month.preview_usd],
+    ['drafting', month.drafting_usd],
   ];
   const namedTotal = named.reduce((sum, [, cost]) => sum + Number(cost), 0);
   const other = Math.max(0, Number(month.cost_usd) - namedTotal);
   return [...named, ['other', other]].map(([key, cost]) => ({
     key,
     label: t(`AI_AGENT.SPEND.MONTH.${key.toUpperCase()}`),
+    cost: money(cost),
+  }));
+});
+
+const rangeOther = computed(() => {
+  const { other } = spend.value;
+  return [
+    ['tests', other.tests_usd],
+    ['preview', other.preview_usd],
+    ['drafting', other.drafting_usd],
+  ].map(([key, cost]) => ({
+    key,
+    label: t(`AI_AGENT.SPEND.RANGE_OTHER.${key.toUpperCase()}`),
     cost: money(cost),
   }));
 });
@@ -219,27 +233,17 @@ onMounted(load);
               </h3>
               <dl class="mb-0">
                 <div
+                  v-for="part in rangeOther"
+                  :key="part.key"
                   class="flex items-baseline justify-between gap-3 py-2 border-b border-n-weak"
                 >
                   <dt class="text-body-main text-n-slate-11 text-pretty">
-                    {{ t('AI_AGENT.SPEND.RANGE_OTHER.TESTS') }}
+                    {{ part.label }}
                   </dt>
                   <dd
                     class="mb-0 text-body-main font-medium text-n-slate-12 tabular-nums text-pretty"
                   >
-                    {{ money(spend.other.tests_usd) }}
-                  </dd>
-                </div>
-                <div
-                  class="flex items-baseline justify-between gap-3 py-2 border-b border-n-weak"
-                >
-                  <dt class="text-body-main text-n-slate-11 text-pretty">
-                    {{ t('AI_AGENT.SPEND.RANGE_OTHER.PREVIEW') }}
-                  </dt>
-                  <dd
-                    class="mb-0 text-body-main font-medium text-n-slate-12 tabular-nums text-pretty"
-                  >
-                    {{ money(spend.other.preview_usd) }}
+                    {{ part.cost }}
                   </dd>
                 </div>
               </dl>

@@ -28,7 +28,7 @@ export function useAskAiCommands() {
     ];
   };
 
-  const commands = () => {
+  const askAiCommands = () => {
     if (!isOnAiAgent()) return [];
     return [
       {
@@ -42,9 +42,10 @@ export function useAskAiCommands() {
   };
 
   return {
+    askAiCommands,
     askAiSources: [
       { id: 'ask_ai_search', minQuery: 3, search },
-      { id: 'ask_ai_commands', commands },
+      { id: 'ask_ai_commands', commands: askAiCommands },
     ],
   };
 }

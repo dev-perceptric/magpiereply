@@ -1341,6 +1341,7 @@
         "TURNS": "Replies to customers",
         "TESTS": "Tests",
         "PREVIEW": "Preview try-outs",
+        "DRAFTING": "Drafting with AI",
         "OTHER": "Other, like setup checks"
       },
       "RANGE": {
@@ -1362,9 +1363,10 @@
         "email": "Email"
       },
       "RANGE_OTHER": {
-        "TITLE": "Tests and Preview",
+        "TITLE": "Tests, Preview and drafting",
         "TESTS": "Tests",
-        "PREVIEW": "Preview try-outs"
+        "PREVIEW": "Preview try-outs",
+        "DRAFTING": "Drafting with AI"
       },
       "TOP": {
         "TITLE": "Costliest conversations",
@@ -1538,6 +1540,29 @@
       "ASK": "Ask",
       "TURN": "Turn at {time}",
       "NOTE": "Nothing changes until you keep it, and nothing goes live until you publish."
+    },
+    "MCP": {
+      "TITLE": "Connect an AI app",
+      "HELP": "Connect Claude or another AI app to draft changes for you. It can read your setup and suggest changes, and you keep or drop them here.",
+      "CREATE": "Create key",
+      "NAME": "Key name",
+      "NAME_PLACEHOLDER": "Claude on my laptop",
+      "CANCEL": "Cancel",
+      "CREATED": "Created {date}",
+      "LAST_USED": "Last used {date}",
+      "NEVER_USED": "Never used",
+      "COPY_NOW": "Copy it now. You won't see it again.",
+      "COPY": {
+        "KEY": "Copy key",
+        "ADDRESS": "Copy address"
+      },
+      "COPIED": "Copied",
+      "DONE": "Done",
+      "REVOKE": "Revoke",
+      "REVOKE_LABEL": "Revoke {name}",
+      "REVOKE_TITLE": "Revoke this key?",
+      "REVOKE_BODY": "The app that uses {name} can't connect anymore. Drafts it already made stay.",
+      "REVOKE_CONFIRM": "Revoke key"
     }
   }
 }

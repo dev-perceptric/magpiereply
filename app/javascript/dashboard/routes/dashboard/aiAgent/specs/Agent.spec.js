@@ -8,7 +8,11 @@ import LevelMeter from '../components/LevelMeter.vue';
 withFullI18n();
 
 vi.mock('dashboard/api/aiAgent', () => ({
-  default: { trainSection: vi.fn(), updateTrainSection: vi.fn() },
+  default: {
+    trainSection: vi.fn(),
+    updateTrainSection: vi.fn(),
+    mcpKeys: vi.fn().mockResolvedValue({ data: { keys: [] } }),
+  },
 }));
 
 const BASICS = { name: 'Magpie', tone: 'neutral', length: 'standard' };
@@ -40,6 +44,7 @@ const mountPage = async () => {
   const wrapper = mount(Agent, {
     attachTo: document.body,
     global: {
+      stubs: { TeleportWithDirection: { template: '<div><slot /></div>' } },
       provide: {
         aiAgent: {
           published: ref(0),
@@ -63,6 +68,11 @@ describe('Agent page', () => {
     await mountPage();
     expect(aiAgentAPI.trainSection).toHaveBeenCalledWith('basics');
     expect(aiAgentAPI.trainSection).toHaveBeenCalledWith('agent');
+  });
+
+  it('ends with the keys for connecting an AI app', async () => {
+    const wrapper = await mountPage();
+    expect(wrapper.findAll('h2').at(-1).text()).toBe('Connect an AI app');
   });
 
   it('saves the effort picked', async () => {

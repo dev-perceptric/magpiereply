@@ -11,6 +11,7 @@ import { useGoToCommandHotKeys } from 'dashboard/composables/commands/useGoToCom
 import { useBulkActionsHotKeys } from 'dashboard/composables/commands/useBulkActionsHotKeys';
 import { useConversationHotKeys } from 'dashboard/composables/commands/useConversationHotKeys';
 import { useMacroHotKeys } from 'dashboard/composables/commands/useMacroHotKeys';
+import { useAskAiHotKeys } from 'dashboard/composables/commands/useAskAiHotKeys';
 import ConversationResolveAttributesModal from 'dashboard/components-next/ConversationWorkflow/ConversationResolveAttributesModal.vue';
 import wootConstants from 'dashboard/constants/globals';
 import {
@@ -46,6 +47,7 @@ const resolveAttributesModalRef = ref(null);
 const selectedSnoozeType = ref(null);
 
 const { goToAppearanceHotKeys } = useAppearanceHotKeys();
+const { askAiHotKeys } = useAskAiHotKeys();
 const { inboxHotKeys } = useInboxHotKeys();
 const { goToCommandHotKeys } = useGoToCommandHotKeys(
   toRef(props, 'isPaywalled')
@@ -95,6 +97,7 @@ const hotKeys = computed(() => {
 
   const allActions = [
     ...dynamicSnoozeActions.value,
+    ...askAiHotKeys.value,
     ...inboxHotKeys.value,
     ...goToCommandHotKeys.value,
     ...goToAppearanceHotKeys.value,

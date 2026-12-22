@@ -33,6 +33,7 @@ const hotKeySources = {
     { id: 'until_tomorrow', parent: 'other_menu' },
   ],
   macroHotKeys: [{ id: 'execute_a_macro' }],
+  askAiHotKeys: [{ id: 'ask_ai' }],
 };
 
 const pendingAttributes = ref(null);
@@ -76,6 +77,10 @@ vi.mock('dashboard/composables/commands/useMacroHotKeys', () => ({
     submitPendingAttributes: vi.fn(),
     dismissPendingAttributes: vi.fn(),
   }),
+}));
+
+vi.mock('dashboard/composables/commands/useAskAiHotKeys', () => ({
+  useAskAiHotKeys: () => ({ askAiHotKeys: ref(hotKeySources.askAiHotKeys) }),
 }));
 
 const suggestion = {
@@ -167,6 +172,7 @@ describe('commandbar', () => {
           'bulk',
           'conversation',
           'execute_a_macro',
+          'ask_ai',
         ])
       );
     });
