@@ -34,6 +34,9 @@ const { isCollapsed, toggleSidebar } = useNavCollapse();
 const unpublished = ref([]);
 // Goes up each time Train is published, so the Train pages reload their live copy.
 const published = ref(0);
+// Goes up each time an AI draft is kept, so the open Train page reloads its draft.
+const trainChanged = ref(0);
+const publishBar = ref(null);
 const isPublishing = ref(false);
 // True for a few seconds after a publish, so the bar can say everything is live.
 const justPublished = ref(false);
@@ -113,8 +116,11 @@ provide('aiAgent', {
   reload: loadAgent,
   reloadNeeds: loadNeeds,
   published,
+  unpublished,
+  trainChanged,
   onBeforePublish,
   openPreview,
+  openPublish: () => publishBar.value?.open(),
   saveState,
   sidebar: { isCollapsed, toggleSidebar },
 });
@@ -211,6 +217,7 @@ onBeforeUnmount(() => clearTimeout(publishedTimer));
       />
       <PublishBar
         v-if="agent?.available && agent.connected"
+        ref="publishBar"
         :sections="unpublishedSections"
         :failing-tests="badges.tests"
         :is-publishing="isPublishing"

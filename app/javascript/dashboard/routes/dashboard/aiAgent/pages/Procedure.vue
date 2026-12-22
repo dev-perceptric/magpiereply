@@ -43,8 +43,15 @@ const copyOf = procedure =>
 
 watch(
   saved,
-  procedure => {
-    if (procedure && !local.value) local.value = copyOf(procedure);
+  (procedure, previous) => {
+    if (!procedure) return;
+    // A change from elsewhere, such as a kept AI draft, shows unless an edit is under way.
+    const isUntouched =
+      !local.value ||
+      (previous &&
+        JSON.stringify(cleanProcedure(local.value)) ===
+          JSON.stringify(cleanProcedure(previous)));
+    if (isUntouched) local.value = copyOf(procedure);
   },
   { immediate: true }
 );

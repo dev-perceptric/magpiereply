@@ -51,6 +51,7 @@ vi.mock('../pages/Performance.vue', () => ({
 vi.mock('../pages/Sessions.vue', () => ({ default: { template: '<div />' } }));
 vi.mock('../pages/Session.vue', () => ({ default: { template: '<div />' } }));
 vi.mock('../pages/Spend.vue', () => ({ default: { template: '<div />' } }));
+vi.mock('../pages/Review.vue', () => ({ default: { template: '<div />' } }));
 vi.mock('dashboard/composables', () => ({ useAlert: vi.fn() }));
 
 // A page with an edit still waiting: it answers the publish with whether its save worked.
@@ -366,6 +367,26 @@ describe('AgentLayout publishing', () => {
     const wrapper = await mountLayout(pageWhoseSave(false));
     wrapper.findComponent(PublishBar).vm.$emit('publish');
     await flushPromises();
+    expect(aiAgentAPI.publishTrain).not.toHaveBeenCalled();
+  });
+});
+
+describe('AgentLayout for the review page', () => {
+  const pageWithPublishButton = {
+    template:
+      '<button type="button" data-publish @click="openPublish()">{{ unpublished.join() }}</button>',
+    setup() {
+      const { openPublish, unpublished } = inject('aiAgent');
+      return { openPublish, unpublished };
+    },
+  };
+
+  it('openPublish opens the publish dialog', async () => {
+    HTMLDialogElement.prototype.showModal = vi.fn();
+    const wrapper = await mountLayout(pageWithPublishButton);
+    expect(wrapper.find('[data-publish]').text()).toBe('guidance');
+    await wrapper.find('[data-publish]').trigger('click');
+    expect(HTMLDialogElement.prototype.showModal).toHaveBeenCalledTimes(1);
     expect(aiAgentAPI.publishTrain).not.toHaveBeenCalled();
   });
 });

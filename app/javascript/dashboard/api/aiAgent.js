@@ -221,6 +221,67 @@ class AiAgentAPI extends ApiClient {
   overview() {
     return axios.get(`${this.url}/overview`);
   }
+
+  // How many AI requests and builds are left this month.
+  aiUsage() {
+    return axios.get(`${this.url}/change_sets/usage`);
+  }
+
+  changeSets() {
+    return axios.get(`${this.url}/change_sets`);
+  }
+
+  changeSet(id) {
+    return axios.get(`${this.url}/change_sets/${id}`);
+  }
+
+  keepChangeSet(id) {
+    return axios.post(`${this.url}/change_sets/${id}/keep`);
+  }
+
+  dropChangeSet(id) {
+    return axios.post(`${this.url}/change_sets/${id}/drop`);
+  }
+
+  // The value is the person's edited version; leave it out to keep the draft as it is.
+  keepChange(id, { section, value }) {
+    return axios.post(`${this.url}/changes/${id}/keep`, { section, value });
+  }
+
+  dropChange(id) {
+    return axios.post(`${this.url}/changes/${id}/drop`);
+  }
+
+  // Ask, draft and build answer right away with a set Magpie is still working on.
+  askAi({ request, page = null, turnId = null }) {
+    return axios.post(`${this.url}/ask`, { request, page, turn_id: turnId });
+  }
+
+  draftWithAi(section, { instructions = '', includeConversations = false }) {
+    return axios.post(`${this.url}/ai_drafts`, {
+      section,
+      instructions,
+      include_conversations: includeConversations,
+    });
+  }
+
+  startBuild({ includeConversations }) {
+    return axios.post(`${this.url}/builds`, {
+      include_conversations: includeConversations,
+    });
+  }
+
+  mcpKeys() {
+    return axios.get(`${this.url}/mcp_keys`);
+  }
+
+  createMcpKey(name) {
+    return axios.post(`${this.url}/mcp_keys`, { name });
+  }
+
+  revokeMcpKey(id) {
+    return axios.delete(`${this.url}/mcp_keys/${id}`);
+  }
 }
 
 export default new AiAgentAPI();

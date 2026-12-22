@@ -1,3 +1,4 @@
+import { mount } from '@vue/test-utils';
 import { createMemoryHistory, createRouter } from 'vue-router';
 import store from 'dashboard/store';
 import { routes } from '../aiAgent.routes';
@@ -5,7 +6,9 @@ import { routes } from '../aiAgent.routes';
 vi.mock('dashboard/store', () => ({
   default: { getters: {}, dispatch: vi.fn() },
 }));
-vi.mock('../AgentLayout.vue', () => ({ default: { template: '<div />' } }));
+vi.mock('../AgentLayout.vue', () => ({
+  default: { template: '<div><router-view /></div>' },
+}));
 vi.mock('../pages/GetStarted.vue', () => ({
   default: { template: '<div />' },
 }));
@@ -41,6 +44,9 @@ vi.mock('../pages/Tools.vue', () => ({ default: { template: '<div />' } }));
 vi.mock('../pages/Sessions.vue', () => ({ default: { template: '<div />' } }));
 vi.mock('../pages/Session.vue', () => ({ default: { template: '<div />' } }));
 vi.mock('../pages/Spend.vue', () => ({ default: { template: '<div />' } }));
+vi.mock('../pages/Review.vue', () => ({
+  default: { props: ['setId'], template: '<div data-review>{{ setId }}</div>' },
+}));
 
 const webInbox = { id: 1, name: 'Site', channel_type: 'Channel::WebWidget' };
 
@@ -126,5 +132,18 @@ describe('the Sessions and Spend routes', () => {
   it('sends the old traces path to Sessions', async () => {
     await router.push('/app/accounts/1/ai-agent/traces');
     expect(router.currentRoute.value.name).toBe('ai_agent_sessions');
+  });
+});
+
+describe('the review route', () => {
+  it('ai_agent_review renders Review with the setId', async () => {
+    const router = createRouter({ history: createMemoryHistory(), routes });
+    await router.push('/app/accounts/1/ai-agent/review/12');
+    expect(router.currentRoute.value.name).toBe('ai_agent_review');
+    const wrapper = mount(
+      { template: '<router-view />' },
+      { global: { plugins: [router] } }
+    );
+    expect(wrapper.find('[data-review]').text()).toBe('12');
   });
 });

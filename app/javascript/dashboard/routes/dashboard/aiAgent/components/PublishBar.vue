@@ -21,6 +21,7 @@ const { t } = useI18n();
 const { resolvedLocale } = useLocale();
 
 const dialog = ref(null);
+defineExpose({ open: () => dialog.value?.open() });
 // The dialog stays open while publishing, so a failed publish keeps the note.
 // It closes once the publish is done and nothing is left unpublished.
 watch(

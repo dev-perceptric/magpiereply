@@ -20,5 +20,6 @@ export const PAGE_ICONS = {
   ai_agent_sessions: 'i-lucide-messages-square',
   ai_agent_session: 'i-lucide-messages-square',
   ai_agent_spend: 'i-lucide-wallet',
+  ai_agent_review: 'i-lucide-list-checks',
   ai_agent_performance: 'i-lucide-chart-line',
 };

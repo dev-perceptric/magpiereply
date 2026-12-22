@@ -6,7 +6,7 @@ import aiAgentAPI from 'dashboard/api/aiAgent';
 // A page that edits a copy of its own passes `flush`: what a publish runs first, in place of saving the draft.
 export function useTrainSection(section, { flush } = {}) {
   const { t } = useI18n();
-  const { reloadNeeds, published, onBeforePublish, saveState } =
+  const { reloadNeeds, published, trainChanged, onBeforePublish, saveState } =
     inject('aiAgent');
   // Shows Saving, Saved or Not saved beside the page title.
   const report = state => {
@@ -113,6 +113,18 @@ export function useTrainSection(section, { flush } = {}) {
 
   // After a publish only the live copy is fetched again, so the form keeps what was typed.
   watch(published, () => fetchSection({ keepDraft: true }));
+
+  // A kept AI draft is already in the server's copy. Wait for the save under way, so it isn't lost,
+  // and keep showing why that save failed if it did.
+  watch(
+    () => trainChanged?.value,
+    async () => {
+      const saved = await queue;
+      const reason = error.value;
+      await fetchSection();
+      if (!saved && reason) error.value = reason;
+    }
+  );
 
   let stopFlushing = () => {};
   onMounted(() => {

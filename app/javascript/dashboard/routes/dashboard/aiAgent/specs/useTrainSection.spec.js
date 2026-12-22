@@ -25,10 +25,12 @@ const pair = (value, updatedAt = 't1') => ({
 // Mounts a component that uses the composable inside a layout-like provider.
 const mountSection = () => {
   const published = ref(0);
+  const trainChanged = ref(0);
   const flushers = new Set();
   const stopped = vi.fn();
   const aiAgent = {
     published,
+    trainChanged,
     reloadNeeds: vi.fn(),
     onBeforePublish: flush => {
       flushers.add(flush);
@@ -52,6 +54,7 @@ const mountSection = () => {
     wrapper,
     section: () => section,
     published,
+    trainChanged,
     flushers,
     aiAgent,
     stopped,
@@ -164,6 +167,48 @@ describe('useTrainSection', () => {
     expect(section().live.value).toBe('first');
     expect(section().unpublished.value).toBe(false);
     expect(section().draft.value).toBe('typing');
+  });
+
+  it('shows a kept AI draft once the save under way is in', async () => {
+    const { section, trainChanged } = mountSection();
+    await flushPromises();
+    let finishSave;
+    aiAgentAPI.updateTrainSection.mockImplementationOnce(
+      () =>
+        new Promise(resolve => {
+          finishSave = resolve;
+        })
+    );
+    section().save('mine');
+    await flushPromises();
+    aiAgentAPI.trainSection.mockClear();
+    aiAgentAPI.trainSection.mockResolvedValue(pair('mine and AI', 't3'));
+    trainChanged.value += 1;
+    await flushPromises();
+    expect(aiAgentAPI.trainSection).not.toHaveBeenCalled();
+
+    finishSave(pair('mine', 't2'));
+    await flushPromises();
+    expect(section().draft.value).toBe('mine and AI');
+    aiAgentAPI.updateTrainSection.mockResolvedValue(pair('next', 't4'));
+    await section().save('next');
+    expect(aiAgentAPI.updateTrainSection).toHaveBeenLastCalledWith(
+      'guidance',
+      'next',
+      't3'
+    );
+  });
+
+  it('still says a save failed when a kept AI draft reloads the page', async () => {
+    const { section, trainChanged } = mountSection();
+    await flushPromises();
+    aiAgentAPI.updateTrainSection.mockRejectedValue({
+      response: { status: 409, data: { error: STALE } },
+    });
+    section().save('mine');
+    trainChanged.value += 1;
+    await flushPromises();
+    expect(section().error.value).toBe(STALE);
   });
 
   it('keeps the old updated_at after a publish, so a stale save still gets a 409', async () => {

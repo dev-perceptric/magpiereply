@@ -30,8 +30,10 @@ const base = (over = {}) => ({
 });
 
 let flushers;
+let trainChanged;
 const mountPage = async ({ procedure = base(), problems = {} } = {}) => {
   flushers = new Set();
+  trainChanged = ref(0);
   useMapGetter.mockReturnValue(ref([{ id: 1, name: 'Website chat' }]));
   aiAgentAPI.apps.mockResolvedValue({
     data: {
@@ -89,6 +91,7 @@ const mountPage = async ({ procedure = base(), problems = {} } = {}) => {
         provide: {
           aiAgent: {
             published: ref(0),
+            trainChanged,
             reloadNeeds: vi.fn(),
             onBeforePublish: flush => {
               flushers.add(flush);
@@ -310,5 +313,23 @@ describe('Procedure editor', () => {
     const results = await Promise.all([...flushers].map(flush => flush()));
     expect(results).not.toContain(false);
     expect(savedItem().title).toBe('Returns');
+  });
+
+  it('shows an AI change that was kept, unless you are part way through an edit', async () => {
+    const { wrapper } = await mountPage();
+    const title = () => wrapper.find('input[type="text"], input').element.value;
+    const keepFromAi = async over => {
+      await aiAgentAPI.updateTrainSection('procedures', {
+        items: [base(over)],
+      });
+      trainChanged.value += 1;
+      await flushPromises();
+    };
+    await keepFromAi({ title: 'Refunds by AI' });
+    expect(title()).toBe('Refunds by AI');
+
+    await wrapper.find('input[type="text"], input').setValue('My title');
+    await keepFromAi({ title: 'Refunds again' });
+    expect(title()).toBe('My title');
   });
 });

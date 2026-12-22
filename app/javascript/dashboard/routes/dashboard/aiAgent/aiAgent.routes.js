@@ -23,6 +23,7 @@ import Performance from './pages/Performance.vue';
 import Sessions from './pages/Sessions.vue';
 import Session from './pages/Session.vue';
 import Spend from './pages/Spend.vue';
+import Review from './pages/Review.vue';
 
 const meta = { permissions: ['administrator'] };
 
@@ -128,6 +129,13 @@ export const routes = [
         meta,
       },
       { path: 'spend', name: 'ai_agent_spend', component: Spend, meta },
+      {
+        path: 'review/:setId',
+        name: 'ai_agent_review',
+        component: Review,
+        props: true,
+        meta,
+      },
       {
         path: 'traces',
         name: 'ai_agent_traces',

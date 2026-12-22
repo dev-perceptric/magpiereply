@@ -128,4 +128,78 @@ describe('#AiAgentAPI', () => {
       );
     });
   });
+
+  describe('AI drafting calls', () => {
+    const originalAxios = window.axios;
+    const axiosMock = { get: vi.fn(), post: vi.fn(), delete: vi.fn() };
+    const base = '/api/v1/ai_agent';
+
+    beforeEach(() => {
+      window.axios = axiosMock;
+      vi.clearAllMocks();
+    });
+
+    afterEach(() => {
+      window.axios = originalAxios;
+    });
+
+    it('reads usage, sets and keys', () => {
+      aiAgentAPI.aiUsage();
+      aiAgentAPI.changeSets();
+      aiAgentAPI.changeSet(7);
+      aiAgentAPI.mcpKeys();
+      expect(axiosMock.get.mock.calls).toEqual([
+        [`${base}/change_sets/usage`],
+        [`${base}/change_sets`],
+        [`${base}/change_sets/7`],
+        [`${base}/mcp_keys`],
+      ]);
+    });
+
+    it('keeps and drops', () => {
+      aiAgentAPI.keepChangeSet(7);
+      aiAgentAPI.dropChangeSet(7);
+      aiAgentAPI.keepChange(3, { section: 'glossary', value: { term: 'VIP' } });
+      aiAgentAPI.dropChange(3);
+      expect(axiosMock.post.mock.calls).toEqual([
+        [`${base}/change_sets/7/keep`],
+        [`${base}/change_sets/7/drop`],
+        [
+          `${base}/changes/3/keep`,
+          { section: 'glossary', value: { term: 'VIP' } },
+        ],
+        [`${base}/changes/3/drop`],
+      ]);
+    });
+
+    it('asks, drafts and builds', () => {
+      aiAgentAPI.askAi({ request: 'Shorter', page: 'guidance', turnId: 9 });
+      aiAgentAPI.draftWithAi('glossary', {
+        instructions: 'Product names',
+        includeConversations: true,
+      });
+      aiAgentAPI.startBuild({ includeConversations: false });
+      expect(axiosMock.post.mock.calls).toEqual([
+        [`${base}/ask`, { request: 'Shorter', page: 'guidance', turn_id: 9 }],
+        [
+          `${base}/ai_drafts`,
+          {
+            section: 'glossary',
+            instructions: 'Product names',
+            include_conversations: true,
+          },
+        ],
+        [`${base}/builds`, { include_conversations: false }],
+      ]);
+    });
+
+    it('makes and revokes keys', () => {
+      aiAgentAPI.createMcpKey('Claude Code');
+      aiAgentAPI.revokeMcpKey(4);
+      expect(axiosMock.post).toHaveBeenCalledWith(`${base}/mcp_keys`, {
+        name: 'Claude Code',
+      });
+      expect(axiosMock.delete).toHaveBeenCalledWith(`${base}/mcp_keys/4`);
+    });
+  });
 });

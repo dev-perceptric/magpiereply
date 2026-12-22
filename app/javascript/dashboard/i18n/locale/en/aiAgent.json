@@ -1445,6 +1445,10 @@
       "LABELS": "Labels added",
       "USAGE": "Cost by model",
       "USAGE_ROW": "{tokensIn} tokens in, {tokensOut} tokens out"
+    },
+    "DRAFTING": {
+      "ERROR": "Something went wrong. Try again in a moment.",
+      "FAILED": "Magpie couldn't draft that. Try again in a moment."
     }
   }
 }
