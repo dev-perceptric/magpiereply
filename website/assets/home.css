@@ -149,17 +149,15 @@
 .phone .tag {
   align-self: end;
 }
-/* Product tour: tabs that sit on the line under the opening */
-.tours {
-  position: relative;
+/* Product tour: the heading, a tab for each product, then its text and picture */
+.tours h2 {
+  max-width: 12em;
 }
 .tabs {
-  position: absolute;
-  z-index: 2;
-  top: 0;
-  left: 50%;
-  translate: -50% -50%;
   display: flex;
+  width: fit-content;
+  max-width: 100%;
+  margin: 36px 0 44px;
   padding: 5px;
   gap: 2px;
   background: #fff;
@@ -493,20 +491,11 @@ input[type='range'] {
     gap: 28px;
   }
   .tabs {
-    position: static;
-    translate: none;
-    margin: 0 14px;
-    border-width: 0;
-    padding: 10px 0;
-    border-radius: 0;
+    margin: 26px 0 30px;
   }
   .tabs > div {
     overflow-x: auto;
     scrollbar-width: none;
-  }
-  .tours .frame {
-    padding-top: 40px;
-    border-top: 1px solid var(--line);
   }
 }
 @media (max-width: 640px) {

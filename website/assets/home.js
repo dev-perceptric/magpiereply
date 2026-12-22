@@ -34,6 +34,9 @@
       tab.tabIndex = position === index ? 0 : -1;
     });
     showOnly(tourPanels, index);
+    // On phones the row of tabs scrolls sideways, so it follows the open one.
+    const tabRow = tabs[index].parentElement;
+    tabRow.scrollTo({ left: tabs[index].offsetLeft - tabRow.offsetLeft - 40, behavior: still ? 'auto' : 'smooth' });
     // Feathers are drawn to fit, and a hidden panel has no size.
     dispatchEvent(new Event('magpie:shown'));
   }
@@ -272,7 +275,7 @@
   if (!still) {
     const placeInRow = element => [...element.parentElement.children].indexOf(element);
     all(
-      '.row .head, .card, .panel, .meet, .box, .steps article, .three > div, .price > div, .apps2 > div, .team'
+      '.row .head, .tours h2, .card, .panel, .meet, .box, .steps article, .three > div, .price > div, .apps2 > div, .team'
     ).forEach(element => {
       element.classList.add('rv');
       if (element.matches('.steps article, .three > div, .price > div, .apps2 > div'))
