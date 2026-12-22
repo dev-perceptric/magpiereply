@@ -1455,7 +1455,7 @@
       "ERROR": "Something went wrong. Try again in a moment.",
       "FAILED": "Magpie couldn't draft that. Try again in a moment.",
       "CONVERSATIONS": "Let Magpie read the last 90 days of conversations",
-      "CONVERSATIONS_HELP": "Magpie learns how your team answers. Names, emails and card numbers are hidden before it reads them.",
+      "CONVERSATIONS_HELP": "Magpie learns how your team answers. Emails, phone numbers and card numbers are hidden before it reads them.",
       "LEFT": "{n} AI request left this month | {n} AI requests left this month",
       "REMOVES": "Removes {count} item | Removes {count} items",
       "CLOSE": "Close",

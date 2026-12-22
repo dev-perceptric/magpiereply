@@ -1,5 +1,7 @@
 import type { GuidanceItem } from '../src/train/types.js';
 import { createHmac, randomBytes } from 'node:crypto';
+import { createServer } from 'node:http';
+import type { AddressInfo } from 'node:net';
 import { createDb, migrate, type Db } from '../src/db.js';
 import { encrypt, hashHookId, newHookId } from '../src/crypto.js';
 import { enableInbox, upsertTeam } from '../src/repo.js';
@@ -93,3 +95,27 @@ export const NO_DRAFTING = {
   draft: async () => Promise.reject(new Error('not used here')),
   build: async () => Promise.reject(new Error('not used here')),
 };
+
+// A small HTTP server in the brain's place, so a test runs through the real brain client.
+// `answers` maps a path to the JSON it answers with; any other path answers 404.
+export async function startStubBrain(answers: Record<string, unknown>) {
+  const requests: { method: string; path: string; authorization: string; body: any }[] = [];
+  const server = createServer((request, response) => {
+    let body = '';
+    request.on('data', chunk => (body += chunk));
+    request.on('end', () => {
+      const path = request.url ?? '';
+      requests.push({ method: request.method ?? '', path, authorization: request.headers.authorization ?? '', body: JSON.parse(body) });
+      response.statusCode = path in answers ? 200 : 404;
+      response.setHeader('content-type', 'application/json');
+      response.end(JSON.stringify(answers[path] ?? { detail: 'Not Found' }));
+    });
+  });
+  await new Promise<void>(resolve => server.listen(0, '127.0.0.1', resolve));
+  const { port } = server.address() as AddressInfo;
+  return {
+    url: `http://127.0.0.1:${port}`,
+    requests,
+    stop: () => new Promise<void>(resolve => server.close(() => resolve())),
+  };
+}

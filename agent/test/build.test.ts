@@ -1,14 +1,17 @@
 import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { AppClient } from '../src/chatwoot.js';
-import type { BrainBuildRequest, BrainClient, BrainDraftResult } from '../src/brain.js';
+import { createBrainClient, type BrainBuildRequest, type BrainClient, type BrainDraftResult } from '../src/brain.js';
 import { addSnippet } from '../src/content.js';
 import type { Db } from '../src/db.js';
 import { BUILDS_PER_MONTH, limitMessage } from '../src/drafting/limits.js';
 import { createSet, getSet } from '../src/drafting/store.js';
 import type { ChangeSource, ProposedChange } from '../src/drafting/types.js';
 import { BUILD_FAILED, runBuild } from '../src/jobs/build.js';
+import { listQuestions } from '../src/questions.js';
 import { addWebsite } from '../src/sources.js';
-import { createTestTeam, ENCRYPTION_KEY, freshDb, internalApp, internalCall } from './helpers.js';
+import { getSection } from '../src/train/sections.js';
+import { monthSpend } from '../src/trust.js';
+import { createTestTeam, ENCRYPTION_KEY, freshDb, internalApp, internalCall, startStubBrain } from './helpers.js';
 
 let db: Db;
 let teamId: number;
@@ -153,5 +156,48 @@ describe('runBuild', () => {
     expect(BUILD_FAILED).toBe("Magpie couldn't finish building. Try again, or draft one page at a time.");
     const usage = await db.query('select count(*)::int as n from agent.usage where team_id = $1', [teamId]);
     expect(usage.rows[0].n).toBe(1);
+  });
+});
+
+describe('Build my agent from end to end', () => {
+  const COST = '0.71234';
+  const CHANGES: ProposedChange[] = [
+    good,
+    { ...good, section: 'glossary', value: { term: 'SKU', meaning: 'A product code.' } },
+    { ...good, section: 'tests', value: { question: 'Do you ship to Canada?', expected: 'Yes, in 5 days.' } },
+  ];
+
+  it('builds, keeps the whole set as drafts and counts what it cost', async () => {
+    const stub = await startStubBrain({
+      [`/magpie/knowledge/${teamId}`]: { articles: 0, pieces: 0 },
+      '/magpie/build': { changes: CHANGES, usage: [], cost_usd: COST, failed_stages: [] },
+    });
+    try {
+      const setId = await startBuild();
+      await runBuild(deps(createBrainClient(stub.url, 'brain-key')), setId);
+      expect(stub.requests.map(({ method, path }) => `${method} ${path}`)).toEqual([`PUT /magpie/knowledge/${teamId}`, 'POST /magpie/build']);
+      expect(stub.requests[1]).toMatchObject({ authorization: 'Bearer brain-key', body: { team_id: String(teamId), conversations: CONVERSATIONS } });
+
+      const ask = async (method: string, path: string, body?: unknown) =>
+        json(await internalApp(db).request(`/internal/accounts/${ACCOUNT_ID}${path}`, internalCall(method, body)));
+      const built = await ask('GET', `/ai/sets/${setId}`);
+      expect(built.set).toMatchObject({ status: 'ready', dropped: 0, cost_usd: COST });
+
+      const kept = await ask('POST', `/ai/sets/${setId}/keep`, { by: 'Ada' });
+      expect(kept).toMatchObject({ kept: CHANGES.length, failed: [] });
+      expect((await getSection(db, teamId, 'draft', 'guidance')).value.items).toMatchObject([{ title: 'Shipping', text: 'We ship in 2 days.' }]);
+      expect((await getSection(db, teamId, 'draft', 'glossary')).value.items).toMatchObject([{ term: 'SKU', meaning: 'A product code.' }]);
+      expect((await listQuestions(db, teamId)).map(item => [item.question, item.expected])).toEqual([['Do you ship to Canada?', 'Yes, in 5 days.']]);
+      // Nothing is live until a person publishes.
+      expect((await getSection(db, teamId, 'live', 'guidance')).value.items).toEqual([]);
+      expect((await getSection(db, teamId, 'live', 'glossary')).value.items).toEqual([]);
+
+      const spend = await ask('GET', '/spend?days=30');
+      expect(spend.other.drafting_usd).toBe(COST);
+      expect(spend.month).toMatchObject({ drafting_usd: COST, cost_usd: COST });
+      expect(await monthSpend(db, teamId)).toBeCloseTo(Number(COST));
+    } finally {
+      await stub.stop();
+    }
   });
 });

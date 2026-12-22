@@ -154,6 +154,27 @@ What every screen of Fin's AI Agent admin looks like in December 2026, and what 
 - A checklist of the 5 setup steps (§1.1). Each row has a status icon (`i-lucide-circle-check` teal when done, `i-lucide-circle` slate when not), a title, one line of help, and a button that goes to the page.
 - Skip the industry benchmark bar: there are no benchmarks to show yet.
 
+### AI drafting
+
+You don't have to fill in Train by hand. Magpie can write a first version for you, and you decide what stays.
+
+There are four ways to ask for a draft:
+
+- **Build my agent** (Get started) drafts the whole setup in one go. It reads your website, files and help center. You can also let it read up to 150 recent conversations your team answered, which helps it pick up how you talk to customers.
+- **Draft with AI** (the Train pages) drafts one page, so it's handy when only one part needs work.
+- **Ask AI** (⌘K on any AI Agent page) takes a change in your own words, for example "Offer a refund before an exchange."
+- **Fix this** (on a turn in Sessions) opens Ask AI with that turn attached, so Magpie can see what went wrong.
+
+You can also connect Claude or another AI app with a key from the Agent page. It can read your setup and suggest changes, and those wait for you in the same place.
+
+**Where drafts go.** Every suggestion lands on the review page (`ai_agent_review`) with the reason and the source it came from. You keep, edit or drop each one. Keeping a change puts it in your draft, and customers only see it after a person presses Publish.
+
+**While you wait.** Ask AI and Draft with AI run in the background, and the page checks for the result, so a slow draft never blocks the rest of your work. If you leave, the draft will be waiting on Get started when you come back.
+
+**What Magpie reads.** Emails, phone numbers, and card, bank and ID numbers are hidden in conversations before the AI model sees them. Names and places stay, because answers often need them. Reading past conversations starts off, so it only happens when you turn it on.
+
+The full plan, with limits and costs, is `docs/superpowers/plans/2026-12-20-ai-agent-builder.md`.
+
 ---
 
 ## 3. Train › Content

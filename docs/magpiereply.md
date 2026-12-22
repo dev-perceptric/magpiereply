@@ -57,6 +57,7 @@ After each sync:
 
 - **AI agent:** build it as its own service, connected through the agent bot hook (`AgentBot` with an outgoing URL). Chatwoot sends each new customer message there, and the agent replies or hands off through the API. This keeps the agent out of the Rails app and makes upstream syncs easier.
 - **AI Agent tab:** Magpie has its own main tab, **AI Agent** (`app/javascript/dashboard/routes/dashboard/aiAgent/`), in place of Settings → AI agent. Old `settings/ai-agent` links redirect to it. It has Overview, Content, Data, Guidance, Attributes, Escalation, Procedures, Tests, Channels, Performance and Traces pages, plus a Preview panel (chat or email, with a "What Magpie did" tab) on every page. What a team writes on the Train pages saves as a draft and reaches customers only when an admin publishes it. Channels sets Off, Draft or Auto for each inbox. Only administrators can open the tab. The plan is `docs/superpowers/plans/2026-12-14-ai-agent-tab.md`.
+- **AI drafting:** Magpie can draft the Train setup from a team's content, from a plain-words request, or through an MCP server (a standard way to connect AI apps) at `/mcp` on the agent service. Everything lands as a change set that a person keeps, edits or drops. Models come from `BUILDER_MODEL` and `ASK_MODEL` in the brain. The plan is `docs/superpowers/plans/2026-12-20-ai-agent-builder.md`.
 - **AI Agent Train area:** The AI Agent tab has grouped navigation (Train, Test, Deploy, Analyze). Train has six pages in place of Behavior: Content, Data, Guidance, Attributes, Escalation and Procedures. All of them save as drafts, and one Publish puts every changed section live. Test adds question sets, which are questions with expected answers graded against the draft. Channels adds an audience for each inbox (everyone, signed-in customers or visitors) and the website install code. The agent bot can now list an account's teams, so a hand-off can name a team. The new model calls add about $329 a month at Beta and $3,290 at Growth in the worst case (the "Monthly bill" section of the plan). The plan is `docs/superpowers/plans/2026-12-15-ai-agent-train.md`.
 - **Content imports:** Content has an Import card group that reads Shopify products and Zendesk, Intercom, Notion and Confluence articles into Magpie's knowledge, updated daily. Up to 500 documents per import, one import per kind per team. Setup:
   - Shopify (the import and order lookups; this is the one place its setup is written down) signs in per store with Shopify's own OAuth:
@@ -97,6 +98,18 @@ What the fork costs to run before the AI agent ships: the app, Sidekiq, Postgres
 The AI agent adds its own cost when it ships: about $2,071 a month at Beta and $20,650 at Growth, assuming 1,000 conversations per team each month with about 2.5 agent replies each (`docs/ai-agent-plan.md`).
 
 Sessions and Spend save one record of every AI turn, so you can see what happened and what it cost. Records are kept 180 days, then a daily job deletes them. That adds about $1 a month at Beta and about $8 a month at Growth, all of it extra Postgres storage at about $0.25 a GB (check). Turns are about 4 KB each, which comes to about 3 GB at Beta and 30 GB at Growth once 180 days have built up. Claude token spend stays the same, because this adds no model calls. The plan is `docs/superpowers/plans/2026-12-20-ai-agent-sessions.md`.
+
+AI drafting (Build my agent, Draft with AI, Ask AI and Fix this) writes Train changes for you to review. It reads the team's content, plus past conversations if someone turns that on, and nothing goes live until a person publishes. Ask AI and Draft with AI run in the background while the page waits, so they don't need a new server. If every team used its full monthly allowance (3 builds and 100 requests), it would add this much:
+
+| Item | Beta (50 teams) | Growth (500 teams) |
+|---|---|---|
+| Claude tokens, builds (about $0.70 each, check) | ~$105 | ~$1,050 |
+| Claude tokens, Ask AI and Draft with AI (at most about $0.01 a request, check) | ~$50 | ~$500 |
+| Voyage embeddings (one short search per Ask AI request, check) | under $1 | under $1 |
+| Server and Postgres storage | $0 more | $0 more |
+| **Added at full use** | **~$155** | **~$1,550** |
+
+Most teams will usually cost less than this, because they tend to build in their first month and then make small changes. Each request also counts toward the team's own monthly spending limit, and Spend shows it as "Drafting with AI". AI apps connected with a key cost us nothing in tokens, since the person's own app does the thinking. The plan is `docs/superpowers/plans/2026-12-20-ai-agent-builder.md`.
 
 Content imports add no servers or paid services beyond the embeddings (`docs/superpowers/specs/2026-12-18-content-imports-design.md`):
 

@@ -429,7 +429,7 @@ Why no SDK: the official `@modelcontextprotocol/sdk` would add a runtime depende
   - Shopify (`i-lucide-shopping-bag`): `ImportDialog` with kind `shopify`.
 
   Below them:
-  - A `Switch` "Let Magpie read the last 90 days of conversations", with the help line "Magpie learns how your team answers. Names, emails and card numbers are hidden before it reads them."
+  - A `Switch` "Let Magpie read the last 90 days of conversations", with the help line "Magpie learns how your team answers. Emails, phone numbers and card numbers are hidden before it reads them."
   - "Build my agent" (`i-lucide-hammer`), disabled while a source is reading. Its hint reads "{n} builds left this month" from `aiUsage`.
   - While building, a progress list (Reading your content, Drafting) that polls `changeSet` every `BUILD_POLL_MS`.
   - When ready, "Review {count} drafts" goes to `ai_agent_review`. When failed, the set's error and "Try again".

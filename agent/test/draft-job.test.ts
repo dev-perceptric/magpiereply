@@ -1,12 +1,12 @@
 import { afterAll, beforeEach, describe, expect, it } from 'vitest';
-import type { BrainAskRequest, BrainClient, BrainDraftRequest, BrainDraftResult } from '../src/brain.js';
+import { createBrainClient, type BrainAskRequest, type BrainClient, type BrainDraftRequest, type BrainDraftResult } from '../src/brain.js';
 import type { Db } from '../src/db.js';
 import { DRAFT_FAILED, runDraft } from '../src/jobs/draft.js';
 import { reserveAiRequest } from '../src/drafting/limits.js';
 import { createSet, getSet } from '../src/drafting/store.js';
 import type { ChangeSource, ProposedChange } from '../src/drafting/types.js';
 import { getSection, saveSection } from '../src/train/sections.js';
-import { createTestTeam, freshDb, POLICY_DEFAULTS } from './helpers.js';
+import { createTestTeam, freshDb, internalApp, internalCall, POLICY_DEFAULTS, startStubBrain } from './helpers.js';
 
 let db: Db;
 let teamId: number;
@@ -143,5 +143,32 @@ describe('runDraft', () => {
 
   it('ignores a set that does not exist', async () => {
     await expect(runDraft({ db, brain: stubBrain().brain }, 9999)).resolves.toBeUndefined();
+  });
+});
+
+describe('Ask AI from end to end', () => {
+  it('answers 202 before the brain is asked, then the job finishes the set', async () => {
+    const stub = await startStubBrain({ '/magpie/ask': { changes: [good], usage: [], cost_usd: COST } });
+    try {
+      const queued: number[] = [];
+      const app = internalApp(db, { enqueueDraft: async setId => void queued.push(setId) });
+      const response = await app.request('/internal/accounts/1/ai/ask', internalCall('POST', { request: 'Add shipping', page: 'guidance', turn_id: null, by: 'Ada' }));
+      expect(response.status).toBe(202);
+      const { set } = (await response.json()) as any;
+      expect(set).toMatchObject({ status: 'working', origin: 'ask' });
+      expect(queued).toEqual([set.id]);
+      expect(stub.requests).toEqual([]);
+
+      await runDraft({ db, brain: createBrainClient(stub.url, 'brain-key') }, set.id);
+      expect(stub.requests).toHaveLength(1);
+      expect(stub.requests[0]!.body).toMatchObject({ team_id: String(teamId), request: 'Add shipping', page: 'guidance', turn: null });
+      const done = (await (await app.request(`/internal/accounts/1/ai/sets/${set.id}`, internalCall('GET'))).json()) as any;
+      expect(done.set).toMatchObject({ status: 'ready', cost_usd: COST });
+      expect(done.changes).toMatchObject([{ status: 'pending', section: 'guidance' }]);
+      const usage = await db.query('select kind, cost_usd::text as cost from agent.usage where team_id = $1', [teamId]);
+      expect(usage.rows).toEqual([{ kind: 'ask', cost: COST }]);
+    } finally {
+      await stub.stop();
+    }
   });
 });
