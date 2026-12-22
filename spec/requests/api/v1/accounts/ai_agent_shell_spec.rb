@@ -2,7 +2,7 @@ require 'rails_helper'
 
 RSpec.describe 'AI Agent shell API', type: :request do
   let(:account) { create(:account) }
-  let(:admin) { create(:user, :administrator, account: account, display_name: 'Priya Shah') }
+  let(:admin) { create(:user, :administrator, account: account, display_name: 'Priya Shah', email: 'priya@example.com') }
   let(:agent_user) { create(:user, account: account, role: :agent) }
   let(:agent_url) { 'http://agent-api:8080' }
   let(:env) { { MAGPIE_AGENT_URL: agent_url, MAGPIE_AGENT_KEY: 'k' * 40 } }

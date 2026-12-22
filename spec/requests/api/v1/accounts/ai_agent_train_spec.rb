@@ -157,13 +157,16 @@ RSpec.describe 'AI Agent Train API', type: :request do
       stub_request(:get, customer_internal).to_return(status: 200, headers: json,
                                                       body: { draft: {}, live: {}, unpublished: false, fields: [] }.to_json)
       call(:get, '/customer_data')
-      expect(response.parsed_body['custom_fields']).to eq([{ 'key' => 'custom:plan', 'label' => 'Plan', 'description' => nil }])
+      expect(response.parsed_body['custom_fields']).to match(
+        [a_hash_including('key' => 'custom:plan', 'label' => 'Plan', 'description' => nil, 'object' => 'people', 'locked' => false)]
+      )
     end
 
-    it 'sends labels for custom fields on save' do
+    it 'sends what each custom field means on save' do
       value = { enabled: ['name', 'custom:plan', 'custom:gone'] }
+      fields = { 'custom:plan' => { label: 'Plan', description: '', type: 'number' } }
       stub = stub_request(:put, customer_internal)
-             .with(body: { value: value.merge(labels: { 'plan' => 'Plan' }), updated_at: 'v1' }.to_json)
+             .with(body: { value: value.merge(fields: fields), updated_at: 'v1' }.to_json)
              .to_return(status: 200, headers: json, body: {}.to_json)
       call(:put, '/customer_data', params: { value: value, updated_at: 'v1' })
       expect(stub).to have_been_requested
