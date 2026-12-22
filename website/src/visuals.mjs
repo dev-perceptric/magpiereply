@@ -263,7 +263,7 @@ export function widget({ messages, title = 'Tidewell Coffee', sub = 'Magpie answ
     ['in', 'Hi, how long does shipping take?'],
     ['out', 'Standard orders arrive in 4 to 7 business days. We roast fresh Monday to Thursday, and orders before noon Pacific ship the next business day.'],
   ];
-  return `<div class="ui ui-widget"><div class="ui-widget-h">${avatar('Tidewell', { color: '#8a5a2b' })}<div><b>${title}</b><small>${sub}</small></div></div><div class="ui-widget-b">${list.map(([who, text]) => (who === 'in' ? msgOut(text) : msgIn(text))).join('')}</div><div class="ui-widget-f">Write a message...</div></div>`;
+  return `<div class="ui ui-widget"><div class="ui-widget-h">${avatar(title.split(' ')[0], { color: title === 'Tidewell Coffee' ? '#8a5a2b' : 'var(--accent)' })}<div><b>${title}</b><small>${sub}</small></div></div><div class="ui-widget-b">${list.map(([who, text]) => (who === 'in' ? msgOut(text) : msgIn(text))).join('')}</div><div class="ui-widget-f">Write a message...</div></div>`;
 }
 
 export function terminal(lines, title = 'zsh') {
