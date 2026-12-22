@@ -296,22 +296,3 @@ export function inboxOnly({ rows = STORE_ROWS, name = 'Sam Patel', ch = 'email',
   return app({ cols: [inboxList(rows, { active: 2 }), thread({ name, ch, messages: list, footer: composer(), badges: [STATUS.solved] })], minHeight: 480 });
 }
 
-// The homepage hero: an app window with a customer question, Magpie's answer and its fact check,
-// plus the website chat widget floating at the side.
-export function heroShowcase() {
-  const ok = icon('check', 14);
-  const checks = ['Ships to Canada', 'Canada Standard is $14', '5 to 10 business days'].map(claim => `<div class="row">${claim}</div>`).join('');
-  const win = `<div class="show-win"><div class="show-bar"><i></i><b></b></div><div class="show-body">
-    <div class="bub-who r"><b>Sam Patel</b> · Email</div>
-    <div class="bub cust">Hi, do you ship to Canada, and what does it cost?</div>
-    <div class="bub-who">${avatar('Magpie', { bot: true, size: 'sm' })}<b>Magpie</b> · Auto mode</div>
-    <div class="bub agent">Yes. We ship from Portland to the US, Canada and the UK. Canada Standard is $14 and takes 5 to 10 business days.</div>
-    <div class="show-check">${ok}Fact check passed</div>
-    <div class="show-src"><div class="h">${icon('book', 14)}Shipping and delivery</div>${checks}</div>
-  </div></div>`;
-  const chat = `<div class="show-chat"><div class="show-chat-h">${avatar('Tidewell', { color: '#8a5a2b' })}<div><b>Tidewell Coffee</b><br>Magpie answers right away</div></div>
-    <p>Hi! Ask me about your order, shipping or your subscription.</p>
-    <span class="opt">Where is my order?</span><span class="opt">Skip next month's delivery</span><span class="opt go">Talk to a person</span>
-    <div class="field">Write a message...<i>↑</i></div></div>`;
-  return `<div class="show">${win}${chat}</div>`;
-}

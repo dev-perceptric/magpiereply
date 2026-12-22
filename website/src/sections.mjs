@@ -133,23 +133,8 @@ export { h };
 
 // ---------- blocks for the homepage layout (also fine on other pages) ----------
 
-// statement({ icon, text, sub, ctas }): one big centered line, in place of a quote.
-export function statement({ icon: iconName = 'shield', text, sub, ctas }) {
-  return `<section class="statement"><div class="wrap rv"><span class="mark-ic">${icon(iconName)}</span><p class="big">${text}</p>${sub ? `<p class="sub">${sub}</p>` : ''}${buttons(ctas)}</div></section>`;
-}
 
-// tiles({ eyebrow, title, lead, items: [{ logo | icon, name, soon }], link: [label, href] })
-export function tiles({ id, eyebrow, title, lead, items, link }) {
-  const html = items.map(item => `<div class="tile">${item.logo ? logo(item.logo) : `<span class="ic">${icon(item.icon)}</span>`}${item.name}${item.soon ? '<em>Coming</em>' : ''}</div>`).join('');
-  const foot = link ? `<div class="tiles-foot"><a class="textlink" href="${link[1]}">${link[0]}</a></div>` : '';
-  return section({ id, eyebrow, title, lead, center: true, inner: `<div class="tiles rv">${html}</div>${foot}` });
-}
 
-// qcards({ eyebrow, title, items: [{ icon, title, text, name, role, href }], ctas })
-export function qcards({ eyebrow, title, lead, items, ctas }) {
-  const html = items.map(item => `<a class="qcard rv" href="${item.href}"><span class="q">${icon(item.icon)}</span><h3>${item.title}</h3><p>${item.text}</p><div class="foot"><div><b>${item.name}</b><span>${item.role}</span></div>${icon('arrow')}</div></a>`).join('');
-  return section({ eyebrow, title, lead, center: true, inner: `<div class="qcards">${html}</div>${buttons(ctas)}` });
-}
 
 // vs({ eyebrow, title, lead, them: 'Other helpdesks', rows: [[label, them, us]] })
 export function vs({ id, eyebrow, title, lead, them = 'Other helpdesks', rows }) {
@@ -164,7 +149,3 @@ export function rows({ id, eyebrow, title, lead, ctas, items }) {
   return section({ id, eyebrow, title, lead, ctas, center: true, inner: `<div class="rows">${html}</div>` });
 }
 
-// dotsBand({ title, lead, ctas }): a centered heading over a field of dots.
-export function dotsBand({ eyebrow, title, lead, ctas }) {
-  return `<section class="dots-band"><div class="wrap rv">${eyebrow ? `<span class="eyebrow both">${eyebrow}</span>` : ''}<h2 style="margin-top:16px">${title}</h2>${lead ? `<p class="lead">${lead}</p>` : ''}${buttons(ctas)}</div></section>`;
-}

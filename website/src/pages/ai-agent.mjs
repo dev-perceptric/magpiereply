@@ -19,10 +19,28 @@ const lookupThread = V.app({
   })],
 });
 
+// The live demo, run by assets/demo.js. Every "Try the demo" link on the site points here (LINKS.DEMO).
+const demo = `<section class="demo" id="demo"><div class="wrap"><div class="demo-frame rv">
+  <div class="demo-head">
+    <div><h2><span class="crumb">Try Magpie yourself</span><span class="tagpill">Live demo</span></h2><p>Pick a chat, or type as the customer. Watch Magpie look things up, write a reply and check it before it goes out.</p></div>
+    <div class="demo-ctrls"><span class="lbl">Company</span><div class="seg" id="wsSeg"><button class="on" data-ws="store">Online store</button><button data-ws="saas">Software</button></div><span class="lbl">Mode</span><div class="seg" id="modeSeg"><button class="on" data-mode="draft">Draft</button><button data-mode="auto">Auto</button></div></div>
+  </div>
+  <div class="app">
+    <div class="app-top"><div class="dots"><i></i><i></i><i></i></div><div class="ws"><span class="ws-badge" id="wsBadge">N</span><span id="wsName">Northwind Outfitters</span></div><div class="stat"><span>Solved by Magpie <b id="stSolved">0</b></span><span>Handed off <b id="stHand">0</b></span></div></div>
+    <div class="app-body">
+      <aside class="list"><div class="list-h"><span class="label">Inbox</span><span class="label" id="openCount"></span></div><div id="convs"></div></aside>
+      <div class="thread"><div class="th-h"><span class="who" id="thWho"></span><span class="via" id="thVia"></span><span class="mode" id="thMode">Draft mode</span></div><div class="msgs" id="msgs"></div><div id="draftBox"></div><form class="compose" id="compose"><span class="label">As customer</span><input id="cin" placeholder="Type a question for Magpie..." autocomplete="off" aria-label="Type a question for Magpie"><button>Send</button></form></div>
+      <aside class="side"><div class="tabs2"><button class="on" data-p="src">Sources</button><button data-p="trace">Trace</button></div><div class="pane" id="pane"></div></aside>
+    </div>
+  </div>
+  <div class="demo-foot" id="tryRow"></div>
+</div></div></section>`;
+
 export default {
   path: '/ai-agent/',
   title: 'Magpie, the AI agent that shows its work',
   description: 'Magpie answers from your help content, looks up the facts in Stripe and Linear, and fact checks every reply before anyone sees it. Draft mode first, Auto when it has earned it.',
+  scripts: ['/assets/demo.js'],
   sections: [
     hero({
       layout: 'split',
@@ -36,6 +54,7 @@ export default {
         content: pair(V.widget({ messages: [['in', 'Can I change my billing date?'], ['out', 'Yes, once a month from Settings, Billing. It starts with your next invoice.']], title: 'Ledgerly', sub: 'Magpie answers right away' }), V.factCheck({ claims: [['Once a month from Settings, Billing', true], ['Starts with the next invoice', true]] })),
       }),
     }),
+    demo,
     split({
       id: 'knowledge',
       eyebrow: '01 / Knowledge',

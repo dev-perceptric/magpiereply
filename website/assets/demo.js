@@ -1,4 +1,4 @@
-// The homepage's live demo: prepared answers (WS), so it never calls the real Magpie.
+// The live demo on /ai-agent/: prepared answers (WS), so it never calls the real Magpie.
 (() => {
 const SI='/assets/logos/';
 const si=(n,c)=>`<i class="si" style="--m:url(${SI}${n}.svg)${c?';color:'+c:''}"></i>`;
