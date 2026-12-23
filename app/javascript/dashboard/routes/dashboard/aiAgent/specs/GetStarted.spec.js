@@ -117,6 +117,7 @@ describe('GetStarted page', () => {
         reply(['channel_on', 'content', 'tone', 'preview'], true)
       );
       expect(card(wrapper).text()).toContain('Magpie is ready for customers');
+      expect(card(wrapper).text()).toContain('Change your answers any time');
       expect(card(wrapper).find('button').text()).toBe('Go through it again');
     });
   });

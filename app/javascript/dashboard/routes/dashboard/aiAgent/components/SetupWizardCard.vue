@@ -40,7 +40,11 @@ const label = computed(() => {
         }}
       </h2>
       <p class="m-0 text-base text-n-slate-11 text-pretty">
-        {{ t('AI_AGENT.SETUP_WIZARD.CARD.HELP') }}
+        {{
+          isDone
+            ? t('AI_AGENT.SETUP_WIZARD.CARD.HELP_DONE')
+            : t('AI_AGENT.SETUP_WIZARD.CARD.HELP')
+        }}
       </p>
       <Button
         color="teal"
