@@ -30,5 +30,19 @@ do
   sleep 2;
 done
 
+# Bring the database up to date before the app starts. Only the web container changes it: Sidekiq starts at the same
+# time from the same image, so it waits until nothing is left to run. If an update fails, the web container stops here.
+case "$*" in
+  *sidekiq*)
+    until bundle exec rails db:abort_if_pending_migrations
+    do
+      sleep 5;
+    done
+    ;;
+  *)
+    POSTGRES_STATEMENT_TIMEOUT=600s bundle exec rails db:chatwoot_prepare || exit 1
+    ;;
+esac
+
 # Execute the main process of the container
 exec "$@"

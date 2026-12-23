@@ -28,7 +28,7 @@ Each piece is a Docker Compose project in `/docker/<name>/docker-compose.yml`.
 1. Push to `claude/brave-mayer-66phgz`.
 2. `.github/workflows/build-images.yml` builds `ghcr.io/dev-perceptric/magpiereply`, `magpie-agent`, `magpie-brain` and `magpie-reader` and tags them `latest`.
 3. Job `deploy` SSHes to the server and runs `docker/deploy.sh <commit>`: it pulls the images and restarts `web`, `worker`, `agent-api`, `agent-worker`, `brain` and `reader` (found by image, in whichever compose project started them). The newest copy of the script is inside the app image, so a change to it needs nothing done on the server. `autodeploy` also pulls the new images within 5 minutes; until the SSH settings below exist, the job relies on it.
-4. Rails runs its migrations on start (`docker/entrypoints/rails.sh`). The agent runs its own on start of `agent-api` and `agent-worker`.
+4. `web` updates the database before it starts (`docker/entrypoints/rails.sh` runs `rails db:chatwoot_prepare`), and `worker` waits until that's done. If an update fails, `web` stops and tries again, so the site stays down and the deploy run turns red: read `docker compose logs web` to see why. The agent runs its own migrations on start of `agent-api` and `agent-worker`.
 5. The job waits until `https://app.magpiereply.com/app/login` shows the commit (`GIT_SHA`), and fails the run if it doesn't within 8 minutes (15 without SSH). A red run means the push is not live.
 
 SSH setup, once:

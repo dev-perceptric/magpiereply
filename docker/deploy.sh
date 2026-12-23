@@ -12,8 +12,8 @@
 # runs in a throwaway docker CLI container instead, which reads them as root through the Docker socket (the docker
 # group already allows it).
 #
-# Migrations run when the containers start: Rails in web and worker (docker/entrypoints/rails.sh), the agent's in
-# agent-api and agent-worker.
+# Migrations run when the containers start: Rails' in web, while worker waits for them (docker/entrypoints/rails.sh), and
+# the agent's in agent-api and agent-worker.
 #
 # Setup, once, on the server (docs/hostinger.md, How a change goes live):
 #   1. Put this file in the deploy user's home (/home/ubuntu/magpiereply/deploy.sh), owned by that user so it can
