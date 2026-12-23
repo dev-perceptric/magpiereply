@@ -23,17 +23,17 @@ time. Every step draws itself inside `WizardPage`, the frame later wizards share
 
 ## Tasks
 
-- [ ] **1. Server:** `widget_seen` in `app/controllers/api/v1/accounts/ai_agents/setups_controller.rb`, a list of website
+- [x] **1. Server:** `widget_seen` in `app/controllers/api/v1/accounts/ai_agents/setups_controller.rb`, a list of website
       inbox ids with a visitor. Test in `spec/requests/api/v1/accounts/ai_agent_shell_spec.rb`: a widget with a contact
       inbox is listed; one without, an email inbox and another account's widget are not.
-- [ ] **2. Address and place helpers:** `helpers/websiteAddress.js` (`toWebsiteUrl(text)` gives a URL or `''`,
+- [x] **2. Address and place helpers:** `helpers/websiteAddress.js` (`toWebsiteUrl(text)` gives a URL or `''`,
       `hostOf(text)` drops `www.`), `helpers/setupProgress.js` (`readSetupProgress(accountId)`,
       `saveSetupProgress(accountId, value)`, `clearSetupProgress(accountId)`, `rememberSetupReturn()`,
       `takeSetupReturn()`).
-- [ ] **3. Drawings:** `figures/` and `components/HairlineFigure.vue` (props `name`, `still`, `hold`).
-- [ ] **4. Frame:** `components/wizard/WizardPage.vue` (props `name`, `title`, `help`, `step`, `steps`; slots default,
+- [x] **3. Drawings:** `figures/` and `components/HairlineFigure.vue` (props `name`, `still`, `hold`).
+- [x] **4. Frame:** `components/wizard/WizardPage.vue` (props `name`, `title`, `help`, `step`, `steps`; slots default,
       `actions`, `stage`; emits `back`), `WizardChoice.vue`, `BrowserPicture.vue`, `ChatPicture.vue`, `ReplyFlow.vue`.
-- [ ] **5. State:** `composables/useSetupWizard.js`: `load`, `saveWebsite`, `refreshSources`, `turnOn`.
-- [ ] **6. Steps and page:** `components/setup/Step*.vue`, `pages/SetupWizard.vue`, the route, the sidebar highlight.
-- [ ] **7. Ways in:** the Get started card, Continue after sign-up, and coming back from an Intercom sign-in.
-- [ ] **8. Check:** all AI Agent, onboarding and sidebar tests, lint, and screenshots in light, dark and phone width.
+- [x] **5. State:** `composables/useSetupWizard.js`: `load`, `saveWebsite`, `refreshSources`, `turnOn`.
+- [x] **6. Steps and page:** `components/setup/Step*.vue`, `pages/SetupWizard.vue`, the route, the sidebar highlight.
+- [x] **7. Ways in:** the Get started card, Continue after sign-up, and coming back from an Intercom sign-in.
+- [x] **8. Check:** all AI Agent, onboarding and sidebar tests, lint, and screenshots in light, dark and phone width.

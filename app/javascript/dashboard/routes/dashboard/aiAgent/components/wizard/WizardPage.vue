@@ -70,7 +70,9 @@ const isReached = number => number <= props.step;
       </div>
     </header>
     <div class="grid flex-1 gap-2 px-3 pb-3 lg:grid-cols-2">
-      <div class="flex justify-center px-2 pt-6 pb-8 sm:px-8 lg:pt-16 lg:pb-12">
+      <div
+        class="flex justify-center min-w-0 px-2 pt-6 pb-8 sm:px-8 lg:pt-16 lg:pb-12"
+      >
         <div
           class="flex flex-col w-full max-w-lg min-w-0 motion-safe:animate-fade-in-up"
         >

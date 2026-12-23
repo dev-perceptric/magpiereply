@@ -95,7 +95,7 @@ onMounted(start);
 </script>
 
 <template>
-  <main class="flex-1 w-full h-full min-w-0 overflow-y-auto bg-n-surface-1">
+  <div class="flex-1 w-full h-full min-w-0 overflow-y-auto bg-n-surface-1">
     <div v-if="isLoading" class="flex justify-center py-20">
       <Spinner />
     </div>
@@ -132,5 +132,5 @@ onMounted(start);
       @back="back"
       @go-to="goTo"
     />
-  </main>
+  </div>
 </template>

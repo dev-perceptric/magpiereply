@@ -106,6 +106,12 @@ describe('GetStarted page', () => {
       expect(card(wrapper).find('button').text()).toBe('Carry on with setup');
     });
 
+    it('counts the chat as added once a visitor has loaded it', async () => {
+      const { data } = reply(['channel_on', 'content', 'tone', 'preview']);
+      const wrapper = await mountPage({ data: { ...data, widget_seen: [7] } });
+      expect(card(wrapper).text()).toContain('Magpie is ready for customers');
+    });
+
     it('steps back once everything is done', async () => {
       const wrapper = await mountPage(
         reply(['channel_on', 'content', 'tone', 'preview'], true)

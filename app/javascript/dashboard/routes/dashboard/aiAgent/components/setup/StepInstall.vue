@@ -19,7 +19,7 @@ const { inbox, builder, isSeen } = inject('setupWizard');
 const TAG = '</body>';
 const COPY = 'AI_AGENT.SETUP_WIZARD.INSTALL';
 
-const code = computed(() => inbox.value?.web_widget_script ?? '');
+const code = computed(() => (inbox.value?.web_widget_script ?? '').trim());
 const steps = computed(() =>
   ['FIRST', 'SECOND', 'THIRD'].map(step =>
     t(`${COPY}.BUILDERS.${builder.value.toUpperCase()}.${step}`, { tag: TAG })
