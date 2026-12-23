@@ -9,6 +9,7 @@ import Label from 'dashboard/components-next/label/Label.vue';
 import AgentPageHeader from '../components/AgentPageHeader.vue';
 import BuildMyAgent from '../components/BuildMyAgent.vue';
 import DraftsToReview from '../components/DraftsToReview.vue';
+import SetupWizardCard from '../components/SetupWizardCard.vue';
 import { groupsFor } from '../constants/channelGroups';
 import { SETUP_STEP_ICONS, setupStepsFrom } from '../constants/setupSteps';
 
@@ -88,15 +89,7 @@ onMounted(() => {
 <template>
   <div class="flex flex-col gap-8 max-w-3xl">
     <AgentPageHeader :title="t('AI_AGENT.GET_STARTED_PAGE.TITLE')" />
-    <div class="flex flex-col gap-2">
-      <h2 class="flex items-center gap-2 m-0 text-heading-1 text-n-slate-12">
-        <span
-          class="i-lucide-bird size-5 shrink-0 text-n-teal-9"
-          aria-hidden="true"
-        />
-        {{ t('AI_AGENT.GET_STARTED_PAGE.HEADING') }}
-      </h2>
-    </div>
+    <SetupWizardCard :is-done="isAllDone" />
     <BuildMyAgent v-if="agent?.connected" :running="runningBuild" />
     <p v-else class="m-0 text-body-main text-n-slate-11 text-pretty">
       {{ t('AI_AGENT.BUILD.CONNECT_FIRST') }}

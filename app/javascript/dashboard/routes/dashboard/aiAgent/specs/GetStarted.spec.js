@@ -6,6 +6,7 @@ import { withFullI18n } from 'test-i18n';
 import aiAgentAPI from 'dashboard/api/aiAgent';
 import BuildMyAgent from '../components/BuildMyAgent.vue';
 import GetStarted from '../pages/GetStarted.vue';
+import { saveSetupProgress } from '../helpers/setupProgress';
 import { changeSet } from './changes';
 
 withFullI18n();
@@ -24,6 +25,7 @@ const router = createRouter({
     { path: '/agent', name: 'ai_agent_agent', component: page },
     { path: '/deploy/:channel', name: 'ai_agent_deploy', component: page },
     { path: '/review/:setId', name: 'ai_agent_review', component: page },
+    { path: '/setup/:step?', name: 'ai_agent_setup', component: page },
     { path: '/inboxes', name: 'settings_inbox_list', component: page },
     { path: '/inboxes/new', name: 'settings_inbox_new', component: page },
   ],
@@ -66,7 +68,7 @@ const mountPage = async (
   const wrapper = mount(GetStarted, {
     global: {
       plugins: [router, store],
-      stubs: { BuildMyAgent: true },
+      stubs: { BuildMyAgent: true, HairlineFigure: true },
       provide: { aiAgent: { openPreview, agent: ref({ connected }) } },
     },
   });
@@ -82,6 +84,42 @@ describe('GetStarted page', () => {
     openPreview.mockClear();
     aiAgentAPI.changeSets.mockClear();
     await router.push('/');
+  });
+
+  describe('the setup wizard card', () => {
+    const card = wrapper => wrapper.find('[data-test="setup-wizard"]');
+    beforeEach(() => localStorage.clear());
+
+    it('invites a new team in and opens the wizard', async () => {
+      const wrapper = await mountPage(reply());
+      expect(card(wrapper).text()).toContain(
+        'Set up your AI agent in six small steps'
+      );
+      await card(wrapper).find('button').trigger('click');
+      await flushPromises();
+      expect(router.currentRoute.value.name).toBe('ai_agent_setup');
+    });
+
+    it('offers to carry on after stopping halfway', async () => {
+      saveSetupProgress(undefined, { step: 'try' });
+      const wrapper = await mountPage(reply(['channel_on']));
+      expect(card(wrapper).find('button').text()).toBe('Carry on with setup');
+    });
+
+    it('counts the chat as added once a visitor has loaded it', async () => {
+      const { data } = reply(['channel_on', 'content', 'tone', 'preview']);
+      const wrapper = await mountPage({ data: { ...data, widget_seen: [7] } });
+      expect(card(wrapper).text()).toContain('Magpie is ready for customers');
+    });
+
+    it('steps back once everything is done', async () => {
+      const wrapper = await mountPage(
+        reply(['channel_on', 'content', 'tone', 'preview'], true)
+      );
+      expect(card(wrapper).text()).toContain('Magpie is ready for customers');
+      expect(card(wrapper).text()).toContain('Change your answers any time');
+      expect(card(wrapper).find('button').text()).toBe('Go through it again');
+    });
   });
 
   it('shows five steps with done ones checked', async () => {
@@ -111,7 +149,6 @@ describe('GetStarted page', () => {
       ).toBe(true);
       expect(row.find('button span[class*="i-lucide-"]').exists()).toBe(true);
     });
-    expect(wrapper.find('h2 .i-lucide-bird').exists()).toBe(true);
   });
 
   it("the first undone step's button is solid and the rest are faded", async () => {

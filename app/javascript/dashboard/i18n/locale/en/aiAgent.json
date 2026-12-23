@@ -1024,7 +1024,6 @@
     },
     "GET_STARTED_PAGE": {
       "TITLE": "Get started",
-      "HEADING": "Magpie answers your customers for you.",
       "DO_IT": "Do it",
       "OPEN": "Open",
       "DONE": "Done",
@@ -1566,6 +1565,176 @@
       "REVOKE_TITLE": "Revoke this key?",
       "REVOKE_BODY": "The app that uses {name} can't connect anymore. Drafts it already made stay.",
       "REVOKE_CONFIRM": "Revoke key"
+    },
+    "SETUP_WIZARD": {
+      "NAME": "Set up Magpie",
+      "BACK": "Back",
+      "PROGRESS": "Step {step} of {steps}",
+      "CONTINUE": "Continue",
+      "SKIP": "Skip for now",
+      "ERROR": "Something went wrong. Give it another try.",
+      "LOAD_ERROR": "We couldn't open setup just now. Nothing was lost, so give it another try.",
+      "TRY_AGAIN": "Try again",
+      "PICTURE": {
+        "HEADLINE": "Good things, made with care",
+        "GREETING": "Hi! What can I help you with?"
+      },
+      "WEBSITE": {
+        "TITLE": "What's your website?",
+        "HELP": "Magpie reads it to learn about your business, so you don't have to type everything in.",
+        "LABEL": "Website address",
+        "PLACEHOLDER": "yourshop.com",
+        "INVALID": "That doesn't look like a website address yet. Try something like yourshop.com.",
+        "GO_ON": "Go on without reading it"
+      },
+      "LEARN": {
+        "TITLE": "What should Magpie learn from?",
+        "HELP": "Add everything you have. The more it can read, the fewer questions it passes to you.",
+        "WEBSITE": "Your website",
+        "FILES": "Files",
+        "FILES_HELP": "PDF, Word, Excel or text files",
+        "ZENDESK": "Zendesk",
+        "INTERCOM": "Intercom",
+        "ARTICLES_HELP": "Bring in your help articles",
+        "NOTE": "Type it yourself",
+        "NOTE_HELP": "A short note, such as your opening hours",
+        "ADD": "Add",
+        "READING": "Reading…",
+        "READY": "{n} page | {n} pages",
+        "FAILED": "Couldn't read it",
+        "PAGES": "page to answer from | pages to answer from",
+        "KEEPS_READING": "Magpie keeps reading while you go on.",
+        "READY_CAPTION": "You can add more any time."
+      },
+      "VOICE": {
+        "TITLE": "How should Magpie sound?",
+        "HELP": "Change anything and watch the reply change with it.",
+        "NAME": "Name customers see",
+        "TONE": "Tone",
+        "LENGTH": "Answer length",
+        "EXAMPLE": "An example, so you can hear the difference",
+        "QUESTION": "How long does shipping take?",
+        "HELLO": {
+          "WARM": "Hi there! ",
+          "NEUTRAL": "",
+          "FORMAL": "Good afternoon. "
+        },
+        "ANSWER": {
+          "SHORT": "Orders arrive in 3 to 5 days.",
+          "STANDARD": "Orders leave us the next working day and arrive in 3 to 5 days.",
+          "LONG": "Orders leave us the next working day and arrive in 3 to 5 days. You'll get a tracking link by email as soon as yours is on its way."
+        },
+        "BYE": {
+          "WARM": " Anything else I can help with?",
+          "NEUTRAL": "",
+          "FORMAL": " Please let us know if you need further help."
+        }
+      },
+      "TRY": {
+        "TITLE": "Ask it what your customers ask",
+        "HELP": "This chat is private, so try anything. You'll see which page each answer came from.",
+        "QUESTIONS": {
+          "OFFER": "What do you offer?",
+          "PRICE": "How much does it cost?",
+          "PERSON": "Can I talk to a person?"
+        },
+        "STILL_READING": "Magpie is still reading, so its answers will get better in a few minutes.",
+        "LOOKS_GOOD": "Looks good",
+        "TEACH": "Teach it more",
+        "MESSAGE": "Type a question",
+        "SEND": "Send",
+        "THINKING": "Magpie is writing…",
+        "FROM": "From {title}",
+        "HANDOFF": "Magpie would pass this one to your team."
+      },
+      "INSTALL": {
+        "TITLE": "Put the chat on your website",
+        "HELP": "Choose what your site is built with, and you'll get the right steps.",
+        "BUILDER": "What your site is built with",
+        "CODE": "Chat code",
+        "COPY": "Copy",
+        "COPIED": "Copied",
+        "WAITING": "Waiting to see it on your site. Open your site once the code is in.",
+        "FOUND": "Found it. The chat is on your site.",
+        "EMAIL": "Email this to my developer",
+        "EMAIL_SUBJECT": "Please add this chat code to our website",
+        "EMAIL_BODY": "Hi,\n\nPlease paste this code on every page of our website, just above {tag}. It adds our customer chat.\n\n{code}\n\nThank you!",
+        "BUILDERS": {
+          "SHOPIFY": {
+            "NAME": "Shopify",
+            "FIRST": "In Shopify, open Online Store, then Themes.",
+            "SECOND": "Open the menu beside your theme, choose Edit code, then open theme.liquid.",
+            "THIRD": "Paste the code just above {tag} and save."
+          },
+          "WORDPRESS": {
+            "NAME": "WordPress",
+            "FIRST": "Install a header and footer plugin, such as WPCode.",
+            "SECOND": "Open its Header and Footer page and find the Footer box.",
+            "THIRD": "Paste the code there and save."
+          },
+          "WEBFLOW": {
+            "NAME": "Webflow",
+            "FIRST": "Open Site settings, then Custom code.",
+            "SECOND": "Paste the code in the Footer code box and save.",
+            "THIRD": "Publish your site, so visitors get the change."
+          },
+          "WIX": {
+            "NAME": "Wix",
+            "FIRST": "Open Settings, then Custom code.",
+            "SECOND": "Add the code to all pages and place it at the end of the body.",
+            "THIRD": "Choose Apply, then publish your site."
+          },
+          "TAG_MANAGER": {
+            "NAME": "Tag Manager",
+            "FIRST": "Make a new Custom HTML tag and paste the code.",
+            "SECOND": "Choose All Pages as its trigger.",
+            "THIRD": "Save it, then choose Submit so it goes live."
+          },
+          "OTHER": {
+            "NAME": "Something else",
+            "FIRST": "Open the file that every page of your site shares.",
+            "SECOND": "Paste the code just above {tag}.",
+            "THIRD": "Publish your site, so visitors get the change."
+          }
+        }
+      },
+      "REPLIES": {
+        "TITLE": "Who sends the replies?",
+        "HELP": "You can switch any time, and most teams start with Draft to build trust.",
+        "LABEL": "How Magpie replies",
+        "DRAFT": "Draft",
+        "DRAFT_TAG": "Best to start",
+        "DRAFT_HELP": "Magpie writes each reply. A person sends it.",
+        "AUTO": "Auto",
+        "AUTO_HELP": "Magpie sends replies that pass its checks. The rest wait for you.",
+        "TURN_ON": "Turn Magpie on",
+        "FLOW": {
+          "LABEL": "How a reply reaches your customer",
+          "ASKS": "Customer asks",
+          "WRITES": "Magpie writes",
+          "YOU_CHECK": "You check it",
+          "CHECKS_PASS": "Checks pass",
+          "GETS": "Customer gets it"
+        }
+      },
+      "DONE": {
+        "TITLE": "{name} is on",
+        "DRAFT_HELP": "The next time a customer writes, you'll find a reply ready to check in your inbox.",
+        "AUTO_HELP": "Magpie will answer the next customer by itself, and pass you anything it isn't sure about.",
+        "NOT_SEEN": "We haven't seen the chat on your site yet. Once the code is in, customers can reach you there.",
+        "UNPUBLISHED": "You had other changes waiting, so we left publishing to you. Your new name and tone go live when you publish.",
+        "FINISH": "Back to Get started",
+        "ADD_CHANNEL": "Add another channel"
+      },
+      "CARD": {
+        "TITLE": "Set up your AI agent in six small steps",
+        "TITLE_DONE": "Magpie is ready for customers",
+        "HELP": "Tell Magpie where your website is, hear how it sounds, then put it to work. You can stop and come back.",
+        "HELP_DONE": "Change your answers any time, so replies keep up with your business.",
+        "START": "Set up Magpie",
+        "RESUME": "Carry on with setup",
+        "AGAIN": "Go through it again"
+      }
     }
   }
 }

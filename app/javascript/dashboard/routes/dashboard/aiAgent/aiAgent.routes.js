@@ -24,10 +24,18 @@ import Sessions from './pages/Sessions.vue';
 import Session from './pages/Session.vue';
 import Spend from './pages/Spend.vue';
 import Review from './pages/Review.vue';
+import SetupWizard from './pages/SetupWizard.vue';
 
 const meta = { permissions: ['administrator'] };
 
 export const routes = [
+  // Outside AgentLayout, so the wizard has the whole panel to itself.
+  {
+    path: frontendURL('accounts/:accountId/ai-agent/setup/:step?'),
+    name: 'ai_agent_setup',
+    component: SetupWizard,
+    meta,
+  },
   {
     path: frontendURL('accounts/:accountId/ai-agent'),
     component: AgentLayout,

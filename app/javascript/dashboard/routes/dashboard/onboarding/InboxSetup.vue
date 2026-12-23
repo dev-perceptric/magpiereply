@@ -2,6 +2,7 @@
 import { computed, onMounted, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useRouter } from 'vue-router';
+import aiAgentAPI from 'dashboard/api/aiAgent';
 import { useStore, useMapGetter } from 'dashboard/composables/store';
 import { useAlert, useTrack } from 'dashboard/composables';
 import { useAccount } from 'dashboard/composables/useAccount';
@@ -61,7 +62,17 @@ onMounted(() => {
   useTrack(ONBOARDING_EVENTS.INBOX_SETUP_VISITED);
 });
 
-const completeOnboarding = async event => {
+// Continue goes on to setting Magpie up, on servers that have the agent.
+const hasAgent = async () => {
+  try {
+    const { data } = await aiAgentAPI.show();
+    return data.available !== false;
+  } catch {
+    return false;
+  }
+};
+
+const completeOnboarding = async (event, { opensWizard = false } = {}) => {
   if (isSubmitting.value) return;
 
   isSubmitting.value = true;
@@ -72,7 +83,8 @@ const completeOnboarding = async event => {
     await finishOnboarding({ onboarding_step: 'inbox_setup' });
     useTrack(event);
     await store.dispatch('setUser');
-    router.push({ name: 'home', params: { accountId: accountId.value } });
+    const name = opensWizard && (await hasAgent()) ? 'ai_agent_setup' : 'home';
+    router.push({ name, params: { accountId: accountId.value } });
   } catch {
     useAlert(t('ONBOARDING_INBOX_SETUP.ERROR'));
   } finally {
@@ -81,7 +93,9 @@ const completeOnboarding = async event => {
 };
 
 const handleContinue = () =>
-  completeOnboarding(ONBOARDING_EVENTS.INBOX_SETUP_COMPLETED);
+  completeOnboarding(ONBOARDING_EVENTS.INBOX_SETUP_COMPLETED, {
+    opensWizard: true,
+  });
 const handleSkip = () =>
   completeOnboarding(ONBOARDING_EVENTS.INBOX_SETUP_SKIPPED);
 const openChannelsDialog = () => channelsDialogRef.value?.open();
