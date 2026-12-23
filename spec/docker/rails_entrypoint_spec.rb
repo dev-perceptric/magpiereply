@@ -3,7 +3,7 @@ require 'open3'
 require 'tmpdir'
 
 # Runs docker/entrypoints/rails.sh with stand-ins for bundle, pg_isready and sleep, which write down each call in order.
-RSpec.describe 'docker/entrypoints/rails.sh' do
+RSpec.describe 'docker/entrypoints/rails.sh' do # rubocop:disable RSpec/DescribeClass
   let(:bin) { Dir.mktmpdir }
   let(:calls) { File.join(bin, 'calls.log') }
   let(:prepare) { 'bundle exec rails db:chatwoot_prepare' }
