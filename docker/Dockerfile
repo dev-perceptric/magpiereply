@@ -152,4 +152,7 @@ COPY --from=pre-builder /app/.git_sha /app/.git_sha
 
 WORKDIR /app
 
+# Updates the database, then runs the container's command. A compose file that sets its own entrypoint overrides it.
+ENTRYPOINT ["docker/entrypoints/rails.sh"]
+
 EXPOSE 3000
