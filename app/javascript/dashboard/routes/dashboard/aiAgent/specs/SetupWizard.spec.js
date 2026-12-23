@@ -42,7 +42,7 @@ const INBOX = {
 const WEBSITE = {
   id: 1,
   kind: 'website',
-  url: 'https://shop.com',
+  name: 'https://shop.com/',
   status: 'ready',
   pages: 24,
 };
@@ -313,6 +313,25 @@ describe('SetupWizard', () => {
       await flushPromises();
       expect(aiAgentAPI.addFile).toHaveBeenCalledWith(file);
       expect(wrapper.text()).toContain('3 pages');
+    });
+
+    it('says why a site could not be read', async () => {
+      aiAgentAPI.sources.mockResolvedValue({
+        data: {
+          sources: [
+            {
+              ...WEBSITE,
+              status: 'failed',
+              pages: 0,
+              error: 'No pages with text were found.',
+            },
+          ],
+          portals: [],
+        },
+      });
+      const { wrapper } = await open('/1/setup/learn');
+      expect(wrapper.text()).toContain('No pages with text were found.');
+      expect(button(wrapper, 'Continue').attributes('disabled')).toBeDefined();
     });
 
     it('shows why a file was turned down', async () => {

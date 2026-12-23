@@ -59,7 +59,7 @@ export function useSetupWizard(accountId) {
   );
   const hasContent = computed(
     () =>
-      sources.value.length > 0 ||
+      sources.value.some(source => source.status !== 'failed') ||
       portals.value.some(portal => portal.use_for_magpie)
   );
 
@@ -103,9 +103,10 @@ export function useSetupWizard(accountId) {
     }
   };
 
+  // A website's address is its name.
   const websiteSource = host =>
     sources.value.find(
-      source => source.kind === 'website' && hostOf(source.url) === host
+      source => source.kind === 'website' && hostOf(source.name) === host
     );
 
   const load = async () => {
@@ -183,8 +184,10 @@ export function useSetupWizard(accountId) {
       }
       hasInbox = true;
       await refreshSources();
-      if (!websiteSource(host)) {
-        await aiAgentAPI.addWebsite(url);
+      const known = websiteSource(host);
+      if (!known || known.status === 'failed') {
+        if (known) await aiAgentAPI.readSource(known.id);
+        else await aiAgentAPI.addWebsite(url);
         await refreshSources();
       }
       return { isSaved: true };

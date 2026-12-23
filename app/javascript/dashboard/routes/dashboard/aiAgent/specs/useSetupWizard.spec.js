@@ -16,6 +16,7 @@ vi.mock('dashboard/api/aiAgent', () => ({
     publishTrain: vi.fn(),
     updateInbox: vi.fn(),
     addWebsite: vi.fn(),
+    readSource: vi.fn(),
   },
 }));
 vi.mock('dashboard/api/inboxMembers', () => ({ default: { update: vi.fn() } }));
@@ -101,7 +102,7 @@ describe('useSetupWizard', () => {
     it('skips the website when sign-up already added it', async () => {
       const { wizard } = await setUp({
         inboxes: [SHOP],
-        sources: [{ id: 1, kind: 'website', url: 'https://shop.com' }],
+        sources: [{ id: 1, kind: 'website', name: 'https://shop.com/' }],
       });
       expect(wizard.firstStep()).toBe('learn');
       expect(wizard.inbox.value.id).toBe(7);
@@ -207,9 +208,27 @@ describe('useSetupWizard', () => {
     it('does not add a site Magpie already reads', async () => {
       const { wizard } = await setUp({
         inboxes: [SHOP],
-        sources: [{ id: 1, kind: 'website', url: 'https://shop.com/help' }],
+        sources: [{ id: 1, kind: 'website', name: 'https://shop.com/help' }],
       });
       await wizard.saveWebsite('shop.com');
+      expect(aiAgentAPI.addWebsite).not.toHaveBeenCalled();
+    });
+
+    it('reads a site again when the last try failed', async () => {
+      const { wizard } = await setUp({
+        inboxes: [SHOP],
+        sources: [
+          {
+            id: 4,
+            kind: 'website',
+            name: 'https://shop.com/',
+            status: 'failed',
+          },
+        ],
+      });
+      expect(wizard.hasContent.value).toBe(false);
+      expect(await wizard.saveWebsite('shop.com')).toEqual({ isSaved: true });
+      expect(aiAgentAPI.readSource).toHaveBeenCalledWith(4);
       expect(aiAgentAPI.addWebsite).not.toHaveBeenCalled();
     });
 

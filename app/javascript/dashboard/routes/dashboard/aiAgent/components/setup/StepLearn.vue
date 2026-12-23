@@ -91,7 +91,11 @@ const progressOf = kind => {
     };
   }
   if (items.every(source => source.status === 'failed')) {
-    return { status: t('AI_AGENT.SETUP_WIZARD.LEARN.FAILED'), tone: 'failed' };
+    return {
+      status: t('AI_AGENT.SETUP_WIZARD.LEARN.FAILED'),
+      tone: 'failed',
+      ...(items[0].error && { help: items[0].error }),
+    };
   }
   const total = items.reduce((sum, source) => sum + (source.pages || 0), 0);
   return {

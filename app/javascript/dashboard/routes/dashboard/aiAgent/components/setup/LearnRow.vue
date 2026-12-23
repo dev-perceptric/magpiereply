@@ -51,7 +51,12 @@ const TONES = {
     </span>
     <span class="flex flex-col flex-1 min-w-0">
       <span class="text-base font-medium text-n-slate-12">{{ title }}</span>
-      <span class="truncate text-body-main text-n-slate-11">{{ help }}</span>
+      <span
+        class="text-body-main text-n-slate-11"
+        :class="{ truncate: tone !== 'failed' }"
+      >
+        {{ help }}
+      </span>
     </span>
     <span
       v-if="status"
