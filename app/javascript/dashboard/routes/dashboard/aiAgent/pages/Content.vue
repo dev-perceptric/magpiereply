@@ -16,6 +16,7 @@ import {
   kindForProvider,
   takeImportSignIn,
 } from '../constants/imports';
+import { takeSetupReturn } from '../helpers/setupProgress';
 import { MAX_SNIPPET_TITLE } from '../constants/limits';
 import { FILE_TYPES, SOURCES_POLL_MS } from '../constants/sources';
 import AgentPageHeader from '../components/AgentPageHeader.vue';
@@ -249,8 +250,13 @@ const tiles = computed(() => [
 
 onMounted(async () => {
   loadGaps();
+  const isSignInReturn = Boolean(kindForProvider(route.query.app));
   // Without the list there is no telling whether the import already exists.
   if (await loadSources()) await showSignInReturn();
+  // A sign-in started in the setup wizard goes back there.
+  if (isSignInReturn && takeSetupReturn()) {
+    router.push({ name: 'ai_agent_setup', params: { step: 'learn' } });
+  }
 });
 onBeforeUnmount(stopPolling);
 </script>

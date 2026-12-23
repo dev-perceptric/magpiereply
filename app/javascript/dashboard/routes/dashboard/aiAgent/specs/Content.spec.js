@@ -9,12 +9,13 @@ import { menuSelect, pickOption } from './menuSelect';
 withFullI18n();
 
 const replace = vi.fn();
+const push = vi.fn();
 let query = {};
 
 vi.mock('vue-router', async importOriginal => ({
   ...(await importOriginal()),
   useRoute: () => ({ query }),
-  useRouter: () => ({ replace }),
+  useRouter: () => ({ replace, push }),
 }));
 vi.mock('dashboard/composables', () => ({ useAlert: vi.fn() }));
 vi.mock('dashboard/api/aiAgent', () => ({
@@ -356,6 +357,28 @@ describe('AI Agent → Content', () => {
       const wrapper = await mountPage();
       expect(aiAgentAPI.addImport).toHaveBeenCalledWith({ kind: 'shopify' });
       expect(wrapper.findComponent(ImportDialog).exists()).toBe(false);
+    });
+
+    it('goes back to the setup wizard when the sign-in started there', async () => {
+      query = { app: 'intercom', result: 'connected', message: '' };
+      sessionStorage.setItem('magpie.importSignIn', 'intercom');
+      sessionStorage.setItem('magpie.setupReturn', 'true');
+      aiAgentAPI.addImport.mockResolvedValue({ data: {} });
+      await mountPage({ sources: [] });
+      expect(aiAgentAPI.addImport).toHaveBeenCalledWith({ kind: 'intercom' });
+      expect(push).toHaveBeenCalledWith({
+        name: 'ai_agent_setup',
+        params: { step: 'learn' },
+      });
+      expect(sessionStorage.getItem('magpie.setupReturn')).toBeNull();
+    });
+
+    it('stays on Content when the page is opened by hand', async () => {
+      query = {};
+      sessionStorage.setItem('magpie.setupReturn', 'true');
+      await mountPage();
+      expect(push).not.toHaveBeenCalled();
+      sessionStorage.clear();
     });
 
     it('only says how it went when the sign-in was not started here', async () => {

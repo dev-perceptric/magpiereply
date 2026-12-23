@@ -120,14 +120,22 @@ RSpec.describe 'AI Agent shell API', type: :request do
       inbox = create(:inbox, account: account, channel: create(:channel_widget, account: account))
       create(:conversation, account: account, inbox: inbox)
       call(:get, '/setup')
-      expect(response.parsed_body).to eq('steps' => steps.stringify_keys, 'widget' => true)
+      expect(response.parsed_body).to eq('steps' => steps.stringify_keys, 'widget' => true, 'widget_seen' => [inbox.id])
     end
 
     it 'adds widget false without one' do
       email_inbox = create(:inbox, account: account, channel: create(:channel_email, account: account))
       create(:conversation, account: account, inbox: email_inbox)
       call(:get, '/setup')
-      expect(response.parsed_body).to eq('steps' => steps.stringify_keys, 'widget' => false)
+      expect(response.parsed_body).to eq('steps' => steps.stringify_keys, 'widget' => false, 'widget_seen' => [])
+    end
+
+    it 'lists the website inboxes a visitor has loaded the chat from' do
+      seen, = Array.new(2) { create(:inbox, account: account, channel: create(:channel_widget, account: account)) }
+      other_account_inbox = create(:inbox, channel: create(:channel_widget))
+      [seen, other_account_inbox].each { |inbox| create(:contact_inbox, inbox: inbox, contact: create(:contact, account: inbox.account)) }
+      call(:get, '/setup')
+      expect(response.parsed_body['widget_seen']).to eq([seen.id])
     end
 
     it 'answers 404 when the account has no team yet' do

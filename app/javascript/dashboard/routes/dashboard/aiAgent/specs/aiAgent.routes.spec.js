@@ -12,6 +12,9 @@ vi.mock('../AgentLayout.vue', () => ({
 vi.mock('../pages/GetStarted.vue', () => ({
   default: { template: '<div />' },
 }));
+vi.mock('../pages/SetupWizard.vue', () => ({
+  default: { template: '<div data-setup />' },
+}));
 vi.mock('../pages/Overview.vue', () => ({ default: { template: '<div />' } }));
 vi.mock('../pages/Content.vue', () => ({ default: { template: '<div />' } }));
 vi.mock('../pages/Data.vue', () => ({ default: { template: '<div />' } }));
@@ -132,6 +135,20 @@ describe('the Sessions and Spend routes', () => {
   it('sends the old traces path to Sessions', async () => {
     await router.push('/app/accounts/1/ai-agent/traces');
     expect(router.currentRoute.value.name).toBe('ai_agent_sessions');
+  });
+});
+
+describe('the setup wizard route', () => {
+  it('has the panel to itself, without the AI Agent menu', async () => {
+    const router = createRouter({ history: createMemoryHistory(), routes });
+    await router.push({
+      name: 'ai_agent_setup',
+      params: { accountId: 1, step: 'voice' },
+    });
+    const { path, matched, meta } = router.currentRoute.value;
+    expect(path).toBe('/app/accounts/1/ai-agent/setup/voice');
+    expect(matched).toHaveLength(1);
+    expect(meta.permissions).toEqual(['administrator']);
   });
 });
 

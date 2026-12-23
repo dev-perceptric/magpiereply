@@ -530,6 +530,7 @@ const menuItems = computed(() => {
       to: accountScopedRoute('ai_agent_get_started'),
       activeOn: [
         'ai_agent_get_started',
+        'ai_agent_setup',
         'ai_agent_overview',
         'ai_agent_content',
         'ai_agent_data',
