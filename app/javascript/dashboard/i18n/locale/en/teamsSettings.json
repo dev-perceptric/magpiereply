@@ -1,9 +1,9 @@
 {
   "TEAMS_SETTINGS": {
-    "NEW_TEAM": "Create new team",
+    "NEW_TEAM": "Add team",
     "HEADER": "Teams",
     "LOADING": "Fetching teams",
-    "DESCRIPTION": "Teams allow you to organize agents into groups based on their responsibilities. An agent can belong to multiple teams. When working collaboratively, you can assign conversations to specific teams.",
+    "DESCRIPTION": "Group agents by what they look after, such as billing or returns. That way, you can send a conversation to the right group. An agent can be in more than one team.",
     "LEARN_MORE": "Learn more about teams",
     "COUNT": "{n} team | {n} teams",
     "SEARCH_PLACEHOLDER": "Search teams...",

@@ -85,7 +85,7 @@ onUnmounted(() => {
 
 <template>
   <div
-    class="rounded-xl transition-[border-bottom] duration-[0.2s] ease-[ease-in-out] relative flex items-start flex-col border border-solid bg-n-solid-1 divide-y divide-n-strong"
+    class="rounded-xl transition-[border-bottom] duration-[0.2s] ease-out relative flex items-start flex-col border border-solid bg-n-solid-1 divide-y divide-n-strong"
     :class="{
       'border-n-brand': isInputFocused,
       'border-n-strong': !isInputFocused,
@@ -121,7 +121,7 @@ onUnmounted(() => {
     <slot />
 
     <div
-      class="transition-all duration-200 ease-out grid overflow-hidden w-full !border-t-0"
+      class="transition-[grid-template-rows,opacity] duration-200 ease-out grid overflow-hidden w-full !border-t-0"
       :class="
         showRecentSearches
           ? 'grid-rows-[1fr] opacity-100'

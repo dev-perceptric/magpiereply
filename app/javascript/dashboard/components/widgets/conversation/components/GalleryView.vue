@@ -298,7 +298,7 @@ onMounted(() => {
                 :key="activeAttachment.message_id"
                 :src="activeAttachment.data_url"
                 :style="imageStyle"
-                class="max-h-full max-w-full object-contain duration-100 ease-in-out transform select-none"
+                class="max-h-full max-w-full object-contain duration-100 ease-out transform select-none"
                 @click.stop
                 @dblclick.stop="onDoubleClickZoomImage"
                 @wheel.prevent.stop="onWheelImageZoom"

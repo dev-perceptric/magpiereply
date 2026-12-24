@@ -179,9 +179,7 @@ watch(
     v-if="showPaywall"
     class="flex flex-col w-full h-full px-6 overflow-y-auto bg-n-surface-1"
   >
-    <h1
-      class="w-full max-w-5xl py-6 mx-auto text-xl font-medium text-n-slate-12"
-    >
+    <h1 class="w-full max-w-5xl py-6 mx-auto text-heading-1 text-n-slate-12">
       {{ t('COMPANIES.HEADER') }}
     </h1>
     <Paywall feature-prefix="COMPANIES" />

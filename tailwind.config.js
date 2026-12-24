@@ -104,7 +104,16 @@ const tailwindConfig = {
         display: '-0.03em',
       },
       transitionTimingFunction: {
-        standard: 'cubic-bezier(0.4, 0, 0.2, 1)',
+        // One easing for the whole app: quick to start, soft to stop.
+        DEFAULT: 'cubic-bezier(0.23, 1, 0.32, 1)',
+        out: 'cubic-bezier(0.23, 1, 0.32, 1)',
+      },
+      // Tailwind's own lists, plus the outline that our buttons and fields draw their edge with.
+      transitionProperty: {
+        DEFAULT:
+          'color, background-color, border-color, outline-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter',
+        colors:
+          'color, background-color, border-color, outline-color, text-decoration-color, fill, stroke',
       },
       backgroundImage: {
         'dot-grid':

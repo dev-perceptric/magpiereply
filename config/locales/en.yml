@@ -573,36 +573,36 @@ en:
       description: 'View customer details, subscriptions, and recent invoices from Stripe alongside your conversations.'
     # Note: webhooks and dashboard_apps don't need short_description as they use different modal components
     dashboard_apps:
-      name: 'Dashboard Apps'
-      description: 'Dashboard Apps allow you to create and embed applications that display user information, orders, or payment history, providing more context to your customer support agents.'
+      name: 'Dashboard apps'
+      description: "Show one of your own web pages, such as a customer's orders, inside a conversation."
     dyte:
       name: 'Cloudflare RealtimeKit'
-      short_description: 'Start video/voice calls with customers directly from MagpieReply.'
-      description: 'Cloudflare RealtimeKit lets your agents start video/voice calls with your customers directly from MagpieReply.'
+      short_description: 'Start voice and video calls from a conversation.'
+      description: 'Start a voice or video call with a customer without leaving the conversation.'
       meeting_name: '%{agent_name} has started a meeting'
     slack:
       name: 'Slack'
-      short_description: 'Receive notifications and respond to conversations directly in Slack.'
-      description: "Integrate MagpieReply with Slack to keep your team in sync. This integration allows you to receive notifications for new conversations and respond to them directly within Slack's interface."
+      short_description: 'See new conversations in Slack and reply from there.'
+      description: "See new conversations in a Slack channel and reply from there, so your team doesn't have to switch apps."
     webhooks:
       name: 'Webhooks'
-      description: 'Webhook events provide real-time updates about activities in your MagpieReply account. You can subscribe to your preferred events, and MagpieReply will send you HTTP callbacks with the updates.'
+      description: 'Send a message to your own tools each time something happens here, such as a new conversation.'
     dialogflow:
       name: 'Dialogflow'
-      short_description: 'Build chatbots to handle initial queries before transferring to agents.'
-      description: 'Build chatbots with Dialogflow and easily integrate them into your inbox. These bots can handle initial queries before transferring them to a customer service agent.'
+      short_description: 'Let a Dialogflow bot answer first.'
+      description: 'Let a Dialogflow bot answer first, then pass the chat to your team when it needs a person.'
     google_translate:
       name: 'Google Translate'
-      short_description: 'Automatically translate customer messages for agents.'
-      description: "Integrate Google Translate to help agents easily translate customer messages. This integration automatically detects the language and converts it to the agent's or admin's preferred language."
+      short_description: 'Translate customer messages for your team.'
+      description: 'Translate customer messages into the language each agent uses.'
     openai:
       name: 'OpenAI'
-      short_description: 'AI-powered reply suggestions, summarization, and message enhancement.'
-      description: 'Leverage the power of large language models from OpenAI with the features such as reply suggestions, summarization, message rephrasing, and spell-checking.'
+      short_description: 'Get reply ideas, summaries and rewrites from OpenAI.'
+      description: 'Get reply ideas, short summaries and rewrites while you answer, using your own OpenAI account.'
     linear:
       name: 'Linear'
-      short_description: 'Create and link Linear issues directly from conversations.'
-      description: 'Create issues in Linear directly from your conversation window. Alternatively, link existing Linear issues for a more streamlined and efficient issue tracking process.'
+      short_description: 'Create and link Linear issues from a conversation.'
+      description: "Create a Linear issue from a conversation, or link one you already have, so your product team sees the customer's words."
       attachment_link_title: 'Conversation (#%{conversation_id}) with %{name}'
     notion:
       name: 'Notion'
@@ -610,12 +610,12 @@ en:
       description: 'Connect your Notion workspace to enable Captain to access and generate intelligent responses using content from your databases, documents, and pages to provide more contextual customer support.'
     shopify:
       name: 'Shopify'
-      short_description: 'Access order details and customer data from your Shopify store.'
-      description: 'Connect your Shopify store to access order details, customer information, and product data directly within your conversations and helps your support team provide faster, more contextual assistance to your customers.'
+      short_description: "See a customer's Shopify orders beside the chat."
+      description: "See a customer's Shopify orders and details beside the chat, so you can answer order questions faster."
     leadsquared:
       name: 'LeadSquared'
-      short_description: 'Sync your contacts and conversations with LeadSquared CRM.'
-      description: 'Sync your contacts and conversations with LeadSquared CRM. This integration automatically creates leads in LeadSquared when new contacts are added, and logs conversation activity to provide your sales team with complete context.'
+      short_description: 'Send contacts and conversations to LeadSquared.'
+      description: 'Add new contacts to LeadSquared as leads and keep a record of their conversations there.'
   conversation_monitors:
     slack_alert:
       not_connected: needs a connected Slack integration

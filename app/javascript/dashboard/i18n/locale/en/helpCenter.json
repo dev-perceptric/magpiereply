@@ -2,8 +2,8 @@
   "HELP_CENTER": {
     "TITLE": "Help center",
     "NEW_PAGE": {
-      "DESCRIPTION": "Create self-service help center portals for your customers. Help them find answers quickly, without waiting. Streamline inquiries, boost agent efficiency, and elevate customer support.",
-      "CREATE_PORTAL_BUTTON": "Create portal",
+      "DESCRIPTION": "Publish answers to common questions, so customers can help themselves at any hour.",
+      "CREATE_PORTAL_BUTTON": "Create help center",
       "EMPTY_TITLE": "Create your help center",
       "EMPTY_DESCRIPTION": "Publish answers your customers can find on their own, at any hour."
     },

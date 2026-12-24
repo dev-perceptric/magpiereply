@@ -51,7 +51,7 @@ const { t } = useI18n();
       </div>
     </header>
     <div
-      class="transition-[height] duration-300 ease-in-out text-n-slate-12"
+      class="transition-[height] duration-300 ease-out text-n-slate-12"
       :class="{ 'overflow-hidden h-0': hideContent, 'h-auto': !hideContent }"
     >
       <slot />

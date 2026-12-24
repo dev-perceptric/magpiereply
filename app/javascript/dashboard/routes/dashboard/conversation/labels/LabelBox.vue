@@ -76,7 +76,7 @@ useKeyboardEvents({
         <AddLabel @add="toggleLabels" />
         <TransitionGroup
           enter-active-class="animate-pop-in"
-          leave-active-class="transition duration-150 ease-in absolute"
+          leave-active-class="transition duration-150 ease-out absolute"
           leave-to-class="opacity-0 scale-90"
           move-class="transition-transform duration-200"
         >
@@ -115,7 +115,7 @@ useKeyboardEvents({
           </span>
           <TransitionGroup
             v-else
-            leave-active-class="transition duration-150 ease-in absolute"
+            leave-active-class="transition duration-150 ease-out absolute"
             leave-to-class="opacity-0 scale-90"
             move-class="transition-transform duration-200"
           >
@@ -131,7 +131,7 @@ useKeyboardEvents({
             <button
               v-if="suggestedLabels.length > 1"
               key="accept-all"
-              class="inline-flex items-center h-6 gap-1 px-2 mb-1 text-xs font-medium transition-all rounded text-n-iris-11 bg-n-iris-3 hover:bg-n-iris-4 hover:text-n-iris-12 active:scale-95 animate-pop-in [animation-delay:210ms]"
+              class="inline-flex items-center h-6 gap-1 px-2 mb-1 text-xs font-medium transition rounded text-n-iris-11 bg-n-iris-3 hover:bg-n-iris-4 hover:text-n-iris-12 active:scale-95 animate-pop-in [animation-delay:210ms]"
               @click="emit('acceptAllSuggestions')"
             >
               <Icon icon="i-lucide-check-check" />

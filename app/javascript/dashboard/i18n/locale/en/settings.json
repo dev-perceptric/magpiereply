@@ -440,7 +440,7 @@
   },
   "DATA_IMPORTS": {
     "HEADER": "Data",
-    "DESCRIPTION": "Bring your existing contacts and past conversations into this account from another support tool. Each import runs in the background, so you can keep working while it finishes, track its progress, and review anything that was skipped along the way.",
+    "DESCRIPTION": "Bring in contacts and past conversations from another support tool. Imports run in the background, so you can keep working and check anything that was skipped.",
     "LOADING": "Fetching imports",
     "DEFAULT_IMPORT_NAME": "Intercom import",
     "DEFAULT_IMPORT_NAMES": {
@@ -663,7 +663,7 @@
   },
   "SECURITY_SETTINGS": {
     "TITLE": "Security",
-    "DESCRIPTION": "Manage your account security settings.",
+    "DESCRIPTION": "Choose how your team signs in to this account.",
     "LINK_TEXT": "Learn more about SAML SSO",
     "SAML_DISABLED_MESSAGE": "SAML SSO is currently disabled. Please contact your administrator to enable this feature.",
     "NO_SETTINGS_AVAILABLE": "No security settings are available for this installation. Configure MFA encryption keys to enable two-factor enforcement.",
@@ -751,7 +751,7 @@
     "INDEX": {
       "HEADER": {
         "TITLE": "Conversation workflows",
-        "DESCRIPTION": "Configure rules and required fields for conversation resolution."
+        "DESCRIPTION": "Choose what happens before a conversation can be marked as resolved."
       }
     },
     "REQUIRED_ATTRIBUTES": {
@@ -840,7 +840,7 @@
     "INDEX": {
       "HEADER": {
         "TITLE": "Agent assignment",
-        "DESCRIPTION": "Define policies to effectively manage workload and route conversations based on the needs of inboxes and agents. Learn more here"
+        "DESCRIPTION": "Decide how new conversations are shared out, so nobody gets too many at once."
       },
       "ASSIGNMENT_POLICY": {
         "TITLE": "Assignment policy",

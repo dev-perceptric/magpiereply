@@ -7,14 +7,13 @@ defineProps({
 </script>
 
 <template>
-  <div class="flex items-center justify-center p-8">
-    <h6
-      class="flex items-center gap-3 text-base text-center w-100 text-n-slate-11"
-    >
-      <span class="text-body-main !text-base text-n-slate-12">
-        {{ message }}
-      </span>
-      <Spinner class="text-n-brand" />
-    </h6>
+  <div
+    class="flex flex-col items-center justify-center gap-3 p-8"
+    role="status"
+  >
+    <Spinner class="text-n-brand" />
+    <p v-if="message" class="mb-0 text-center text-body-main text-n-slate-11">
+      {{ message }}
+    </p>
   </div>
 </template>

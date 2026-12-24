@@ -94,7 +94,7 @@ defineExpose({ open, close });
     <Transition
       enter-active-class="transition-opacity duration-300 ease-[cubic-bezier(0.4,0,0.2,1)]"
       enter-from-class="opacity-0"
-      leave-active-class="transition-opacity duration-200 ease-in"
+      leave-active-class="transition-opacity duration-200 ease-out"
       leave-to-class="opacity-0"
     >
       <div
@@ -107,7 +107,7 @@ defineExpose({ open, close });
     <Transition
       enter-active-class="transition-transform duration-300 ease-[cubic-bezier(0.4,0,0.2,1)]"
       enter-from-class="translate-x-[calc(100%+0.75rem)] rtl:translate-x-[calc(-100%-0.75rem)]"
-      leave-active-class="transition-transform duration-200 ease-in"
+      leave-active-class="transition-transform duration-200 ease-out"
       leave-to-class="translate-x-[calc(100%+0.75rem)] rtl:translate-x-[calc(-100%-0.75rem)]"
       @after-enter="onAfterEnter"
       @after-leave="emit('afterLeave')"

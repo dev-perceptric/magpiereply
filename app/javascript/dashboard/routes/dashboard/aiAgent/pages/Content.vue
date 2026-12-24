@@ -286,7 +286,7 @@ onBeforeUnmount(stopPolling);
           :data-test="`add-${tile.key.toLowerCase()}`"
           :aria-description="tile.body"
           :disabled="tile.done"
-          class="group flex items-center gap-3 h-16 px-4 text-start rounded-xl outline outline-1 -outline-offset-1 outline-n-weak bg-n-solid-1 transition-all duration-150 enabled:hover:outline-n-teal-7 enabled:hover:shadow-sm disabled:cursor-default"
+          class="group flex items-center gap-3 h-16 px-4 text-start rounded-xl outline outline-1 -outline-offset-1 outline-n-weak bg-n-solid-1 transition duration-150 enabled:hover:outline-n-teal-7 enabled:hover:shadow-sm disabled:cursor-default"
           @click="tile.onClick"
         >
           <AppLogo v-if="tile.app" :app="tile.app" />

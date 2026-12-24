@@ -40,7 +40,7 @@ const steps = computed(() =>
     >
       <!-- Circle -->
       <div
-        class="rounded-2xl flex-shrink-0 size-8 border-2 border-n-slate-3 flex items-center justify-center left-2 leading-4 z-10 top-5 transition-all duration-300 ease-in-out"
+        class="rounded-2xl flex-shrink-0 size-8 border-2 border-n-slate-3 flex items-center justify-center left-2 leading-4 z-10 top-5 transition duration-200 ease-out"
         :class="{
           'bg-n-slate-3': step.isActive || step.isOver,
           'bg-n-background': !step.isActive && !step.isOver,

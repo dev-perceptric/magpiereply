@@ -186,7 +186,7 @@ const onDownloadFile = async attachment => {
         :key="attachment.id"
         role="button"
         tabindex="0"
-        class="relative w-full overflow-hidden transition-all duration-200 rounded-lg cursor-pointer aspect-square bg-n-slate-3 shadow-sm hover:shadow-md hover:-translate-y-px group focus:outline-none focus-visible:ring-2 focus-visible:ring-n-blue-9"
+        class="relative w-full overflow-hidden transition duration-200 rounded-lg cursor-pointer aspect-square bg-n-slate-3 shadow-sm hover:shadow-md hover:-translate-y-px group focus:outline-none focus-visible:ring-2 focus-visible:ring-n-blue-9"
         @click="onTileActivate(attachment, index)"
         @keydown.enter="onTileActivate(attachment, index)"
         @keydown.space.prevent="onTileActivate(attachment, index)"
@@ -266,7 +266,7 @@ const onDownloadFile = async attachment => {
 
           <button
             type="button"
-            class="absolute flex items-center justify-center !p-px transition-all rounded-full opacity-0 bottom-1.5 ltr:right-1.5 rtl:left-1.5 size-6 bg-white/95 shadow-md group-hover:opacity-100 hover:bg-white disabled:opacity-50"
+            class="absolute flex items-center justify-center !p-px transition rounded-full opacity-0 bottom-1.5 ltr:right-1.5 rtl:left-1.5 size-6 bg-white/95 shadow-md group-hover:opacity-100 hover:bg-white disabled:opacity-50"
             :disabled="downloadingId === attachment.id"
             :aria-label="t('CONVERSATION_SIDEBAR.SHARED_FILES.DOWNLOAD')"
             @click.stop="onDownloadFile(attachment)"
@@ -283,7 +283,7 @@ const onDownloadFile = async attachment => {
               delay: { show: 500, hide: 0 },
             }"
             type="button"
-            class="absolute flex items-center justify-center !p-px transition-all rounded-full opacity-0 top-1.5 ltr:right-1.5 rtl:left-1.5 size-6 bg-white/95 shadow-md group-hover:opacity-100 hover:bg-white"
+            class="absolute flex items-center justify-center !p-px transition rounded-full opacity-0 top-1.5 ltr:right-1.5 rtl:left-1.5 size-6 bg-white/95 shadow-md group-hover:opacity-100 hover:bg-white"
             :aria-label="t('CONVERSATION_SIDEBAR.SHARED_FILES.JUMP_TO_MESSAGE')"
             @click.stop="emit('jumpToMessage', attachment)"
             @keydown.enter.stop

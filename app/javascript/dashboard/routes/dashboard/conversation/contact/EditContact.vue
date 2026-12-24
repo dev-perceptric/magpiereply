@@ -38,7 +38,7 @@ useKeyboardEvents({
   <transition
     enter-active-class="transition duration-200 ease-out"
     enter-from-class="ltr:translate-x-full rtl:-translate-x-full opacity-0"
-    leave-active-class="transition duration-150 ease-in"
+    leave-active-class="transition duration-150 ease-out"
     leave-to-class="ltr:translate-x-[30%] rtl:-translate-x-[30%] opacity-0"
   >
     <div

@@ -19,7 +19,7 @@ const emit = defineEmits(['search', 'update:sort', 'create']);
     <div
       class="flex items-center justify-between w-full py-6 gap-4 mx-auto max-w-5xl"
     >
-      <span class="text-xl font-medium shrink-0 text-n-slate-12">
+      <span class="text-heading-1 shrink-0 text-n-slate-12">
         {{ headerTitle }}
       </span>
       <div class="flex items-center min-w-0 gap-2 sm:gap-4">

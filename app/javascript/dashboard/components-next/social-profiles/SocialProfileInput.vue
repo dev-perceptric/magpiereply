@@ -34,7 +34,7 @@ const onInput = event => {
       {{ label }}
     </span>
     <span
-      class="flex items-center h-10 gap-2 px-3 transition-all duration-500 ease-in-out rounded-lg outline outline-1 outline-offset-[-1px] bg-n-alpha-black2 outline-n-weak hover:outline-n-slate-6 focus-within:outline-n-brand"
+      class="flex items-center h-10 gap-2 px-3 transition duration-200 ease-out rounded-lg outline outline-1 outline-offset-[-1px] bg-n-alpha-black2 outline-n-weak hover:outline-n-slate-6 focus-within:outline-n-brand"
       :class="{ 'opacity-50 cursor-not-allowed': disabled }"
     >
       <a

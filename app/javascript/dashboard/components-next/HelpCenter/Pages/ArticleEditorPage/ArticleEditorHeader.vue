@@ -282,7 +282,7 @@ const onDraftFailed = error => {
       </button>
       <span
         v-if="isUpdating || isSaved"
-        class="text-xs font-medium transition-all duration-300 text-n-slate-11"
+        class="text-xs font-medium transition duration-200 text-n-slate-11"
       >
         {{ statusText }}
       </span>

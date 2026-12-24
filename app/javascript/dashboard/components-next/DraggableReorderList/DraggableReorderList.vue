@@ -346,7 +346,7 @@ onBeforeUnmount(() => {
         v-for="edge in edges"
         :key="edge.dir"
         :style="pillStyle(edge.onLeft)"
-        class="fixed top-0 left-0 z-50 flex items-center justify-center transition-all duration-150 border rounded-full pointer-events-none size-9 backdrop-blur-sm"
+        class="fixed top-0 left-0 z-50 flex items-center justify-center transition duration-150 border rounded-full pointer-events-none size-9 backdrop-blur-sm"
         :class="
           activeEdge === edge.dir
             ? 'scale-110 border-n-brand bg-n-brand/20 text-n-brand shadow-md'

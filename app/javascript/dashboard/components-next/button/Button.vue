@@ -183,15 +183,15 @@ const STYLE_CONFIG = {
   clickAnimation: {
     xs: 'active:enabled:scale-[0.97]',
     sm: 'active:enabled:scale-[0.97]',
-    md: 'active:enabled:scale-[0.98]',
-    lg: 'active:enabled:scale-[0.98]',
+    md: 'active:enabled:scale-[0.97]',
+    lg: 'active:enabled:scale-[0.97]',
   },
   justify: {
     start: 'justify-start',
     center: 'justify-center',
     end: 'justify-end',
   },
-  base: 'inline-flex items-center min-w-0 gap-2 transition-all duration-150 ease-standard border-0 rounded-md outline-1 outline disabled:opacity-50',
+  base: 'inline-flex items-center min-w-0 gap-2 transition duration-150 ease-out border-0 rounded-md outline-1 outline disabled:opacity-50',
 };
 
 const variantClasses = computed(() => {

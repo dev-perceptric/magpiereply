@@ -334,7 +334,7 @@ watch(currentIndex, async () => {
                 @click="selectedId = item.id"
               >
                 <span
-                  class="block h-2 transition-all rounded-full"
+                  class="block h-2 transition-[width,background-color] rounded-full"
                   :class="
                     isCurrent(item)
                       ? 'w-6 bg-n-brand'
