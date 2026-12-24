@@ -47,7 +47,7 @@ export default {
       lead: 'Magpie answers from your help content, checks your apps for the facts and runs a fact check on every reply before anyone sees it.',
       note: ['Free trial', 'Draft mode first', 'Every source listed'],
       visual: stage({
-        tone: 'dark',
+        tone: 'feathers',
         content: pair(V.widget({ messages: [['in', 'Can I change my billing date?'], ['out', 'Yes, once a month from Settings, Billing. It starts with your next invoice.']], title: 'Ledgerly', sub: 'Magpie answers right away' }), V.factCheck({ claims: [['Once a month from Settings, Billing', true], ['Starts with the next invoice', true]] })),
       }),
     }),
@@ -116,7 +116,7 @@ export default {
         '<b>A monthly spending limit</b> for each team, so there are no surprise bills',
       ],
       link: ['Tests and Traces', '/features/tests-and-traces/'],
-      visual: stage({ tone: 'dark', content: pair(V.trace(), V.usage()) }),
+      visual: stage({ tone: 'feathers', content: pair(V.trace(), V.usage()) }),
     }),
     bento({
       title: 'Built for the questions your customers <em>ask most</em>',

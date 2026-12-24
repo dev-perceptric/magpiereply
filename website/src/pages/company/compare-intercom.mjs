@@ -18,7 +18,7 @@ export default {
       lead: 'Both give you an AI agent and a shared inbox. MagpieReply charges one flat price and checks every reply against your sources.',
       ctas: [['Get started', LINKS.SIGNUP], ['See pricing', '/pricing/', 'link']],
       visual: stage({
-        tone: 'dark',
+        tone: 'feathers',
         content: pair(
           exampleMonth({
             label: '1,000 AI answers',

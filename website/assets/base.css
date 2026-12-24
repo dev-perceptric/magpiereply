@@ -1,28 +1,86 @@
 /* Every page: colors, type, header, buttons, openings, questions, footer and motion.
    home.css and site.css add to it. */
-/* Tokens */
+/* The app's two typefaces, both under the SIL Open Font License (assets/fonts/*-OFL.txt). */
+@font-face {
+  font-family: 'Hanken Grotesk';
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('/assets/fonts/hanken-grotesk-vietnamese.woff2') format('woff2');
+  unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1,
+    U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329,
+    U+1EA0-1EF9, U+20AB;
+}
+@font-face {
+  font-family: 'Hanken Grotesk';
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('/assets/fonts/hanken-grotesk-latin-ext.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF,
+    U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020,
+    U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Hanken Grotesk';
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('/assets/fonts/hanken-grotesk-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA,
+    U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193,
+    U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Commissioner';
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('/assets/fonts/commissioner-latin-ext.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF,
+    U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020,
+    U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Commissioner';
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('/assets/fonts/commissioner-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA,
+    U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193,
+    U+2212, U+2215, U+FEFF, U+FFFD;
+}
+/* Tokens: the same colors and type as the app */
 :root {
   color-scheme: light;
   --accent: #0b8168;
   --accent-ink: #075f50;
   --accent-soft: #e9f3f2;
-  --panel: #06382f;
-  --ink: #101514;
-  --paper: #fff;
-  --card: #f4f6f5;
-  --text: rgb(8 16 14/0.92);
-  --text-2: rgb(8 16 14/0.64);
-  --line: rgb(8 16 14/0.09);
-  --line-2: rgb(8 16 14/0.16);
-  --warn: #9a4308;
-  --warn-soft: #fff2e6;
-  --display: 'Familjen Grotesk', system-ui, sans-serif;
-  --body: Inter, system-ui, sans-serif;
-  --mono: 'Geist Mono', ui-monospace, monospace;
-  --frame: 1152px;
+  --soft: #f4faf8;
+  --soft-line: #cfe4de;
+  --ink: #222;
+  --paper: #fcfcfc;
+  --surface: #fff;
+  --card: #f4f4f4;
+  --text: #222;
+  --text-2: #565656;
+  --unlit: #cfcfcf;
+  --line: #ebebeb;
+  --line-2: #dedede;
+  --warn: #8a5a00;
+  --warn-soft: #fff2d6;
+  --mark: #ffd75e;
+  --shadow: 0 1px 2px rgb(34 34 34 / 0.04),
+    0 18px 44px -18px rgb(34 34 34 / 0.18);
+  --display: Commissioner, system-ui, sans-serif;
+  --body: 'Hanken Grotesk', system-ui, sans-serif;
+  --mono: var(--body);
+  --frame: 1200px;
   --gutter: 24px;
-  --section: 120px;
-  --bubble: 18px 18px 18px 3px;
+  --section: 96px;
+  --bar: 72px;
+  --bubble: 20px;
   --ease: cubic-bezier(0.16, 1, 0.3, 1);
 }
 /* Base */
@@ -33,7 +91,7 @@
 }
 html {
   scroll-behavior: smooth;
-  scroll-padding-top: 56px;
+  scroll-padding-top: var(--bar);
 }
 body {
   font: 400 16px/1.55 var(--body);
@@ -62,29 +120,30 @@ h1,
 h2,
 h3 {
   font-family: var(--display);
-  font-weight: 500;
+  font-weight: 400;
   text-wrap: balance;
 }
 h1,
 .giant {
-  font-size: clamp(50px, 7.8vw, 112px);
-  line-height: 0.93;
+  font-size: clamp(40px, 4.4vw, 60px);
+  line-height: 1.18;
   letter-spacing: -0.05em;
 }
 h2 {
-  font-size: clamp(40px, 4.44vw, 64px);
-  line-height: 0.98;
+  font-size: clamp(32px, 3.55vw, 48px);
+  line-height: 1.16;
   letter-spacing: -0.05em;
 }
 h3 {
-  font-size: 26px;
-  line-height: 1.2;
+  font-size: 24px;
+  line-height: 1.28;
   letter-spacing: -0.03em;
 }
 .lead {
-  font-size: clamp(17px, 1.4vw, 20px);
-  color: var(--text-2);
-  max-width: 34em;
+  font-size: clamp(18px, 1.5vw, 21px);
+  font-weight: 300;
+  color: #444;
+  max-width: 32em;
 }
 .sub {
   color: var(--text-2);
@@ -93,25 +152,40 @@ h3 {
   color: var(--accent);
 }
 .mono {
-  font: 400 13px/1.5 var(--mono);
+  font: 400 14px/1.5 var(--body);
   color: var(--text-2);
 }
-/* Frame: the thin lines every section sits in */
-.row {
-  border-bottom: 1px solid var(--line);
+h1 {
+  font-weight: 600;
+  color: #333;
 }
+/* Section headings light up word by word as they come into view (base.js) */
+.word {
+  transition: color 0.5s;
+}
+.js .word:not(.on) {
+  color: var(--unlit);
+}
+/* Frame: the width every section shares */
 .frame {
   max-width: var(--frame);
   margin: auto;
-  border-inline: 1px solid var(--line);
   padding: var(--section) var(--gutter);
 }
 .head {
   display: grid;
-  grid-template-columns: 1fr 408px;
-  gap: 48px;
-  align-items: end;
-  margin-bottom: 64px;
+  justify-items: center;
+  gap: 18px;
+  margin-bottom: 56px;
+  text-align: center;
+}
+.head h2 {
+  max-width: 17em;
+}
+.head .sub {
+  max-width: 36em;
+  font-size: 18px;
+  text-wrap: balance;
 }
 .split {
   display: grid;
@@ -121,7 +195,9 @@ h3 {
 }
 /* Offer and header */
 #bar {
-  background: var(--accent-soft);
+  background: var(--soft);
+  border-bottom: 1px solid var(--soft-line);
+  color: var(--accent-ink);
   font-size: 14px;
 }
 #bar div {
@@ -144,23 +220,27 @@ header {
   top: 0;
   z-index: 9;
   background: var(--paper);
-  border-bottom: 1px solid var(--line);
+  box-shadow: 0 1px 0 transparent;
+  transition: box-shadow 0.3s;
+}
+header.moved {
+  box-shadow: 0 1px 0 var(--line);
 }
 header .top {
   max-width: var(--frame);
-  height: 60px;
+  height: var(--bar);
   margin: auto;
   padding: 0 var(--gutter);
   display: flex;
   align-items: center;
   gap: 28px;
-  font-size: 14px;
+  font-size: 16px;
 }
 .logo {
   display: flex;
   align-items: center;
   gap: 9px;
-  font: 600 20px var(--display);
+  font: 600 21px var(--display);
   letter-spacing: -0.03em;
   flex: none;
 }
@@ -176,13 +256,14 @@ nav {
 }
 nav a,
 nav summary {
-  color: var(--text-2);
+  color: var(--ink);
   padding: 12px 0;
   cursor: pointer;
+  transition: color 0.2s;
 }
 nav a:hover,
 nav summary:hover {
-  color: var(--ink);
+  color: var(--accent);
 }
 nav summary {
   list-style: none;
@@ -205,16 +286,16 @@ nav details {
 }
 .pop {
   position: absolute;
-  top: 47px;
+  top: 52px;
   left: -20px;
   width: 560px;
   background: #fff;
   border: 1px solid var(--line);
-  border-radius: 3px 18px 18px 18px;
+  border-radius: 18px;
   padding: 12px;
   display: grid;
   grid-template-columns: 1fr 1fr;
-  box-shadow: 0 18px 44px -12px rgb(6 56 47/0.2);
+  box-shadow: var(--shadow);
 }
 .pop a {
   padding: 12px;
@@ -223,7 +304,7 @@ nav details {
   font-weight: 500;
 }
 .pop a:hover {
-  background: var(--accent-soft);
+  background: var(--soft);
 }
 .pop span {
   display: block;
@@ -242,30 +323,31 @@ nav details {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-height: 52px;
-  padding: 0 30px;
-  background: var(--ink);
+  min-height: 48px;
+  padding: 0 32px;
+  background: var(--accent);
   color: #fff;
-  font-size: 15px;
+  font-size: 16px;
   font-weight: 500;
-  border-radius: var(--bubble);
+  letter-spacing: 0.01em;
+  border-radius: 28px;
   transition:
     background 0.3s,
     transform 0.3s var(--ease);
 }
 .btn:hover {
-  background: var(--accent);
+  background: #09715b;
 }
 header .btn {
   min-height: 44px;
-  padding: 0 18px;
-  font-size: 14px;
-  border-radius: 14px 14px 14px 3px;
+  padding: 0 20px;
+  font-size: 15px;
   flex: none;
 }
 .link {
   font-weight: 500;
-  font-size: 15px;
+  font-size: 16px;
+  color: var(--accent-ink);
 }
 .link::after {
   content: '→';
@@ -281,7 +363,28 @@ header .btn {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 16px 26px;
+  gap: 14px 16px;
+}
+/* The second button of a pair is an outline */
+.actions .link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+  padding: 0 28px;
+  border: 1px solid var(--accent-ink);
+  border-radius: 28px;
+  transition:
+    background 0.3s,
+    transform 0.3s var(--ease);
+}
+.actions .link:hover {
+  background: var(--accent-soft);
+}
+.actions .link:active {
+  transform: scale(0.96);
+}
+.actions .link::after {
+  content: none;
 }
 /* Openings and closings */
 .hero {
@@ -293,7 +396,6 @@ header .btn {
   text-align: center;
   gap: 26px;
   padding: 96px 20px;
-  border-bottom: 1px solid var(--line);
   overflow: hidden;
 }
 .hero > * {
@@ -315,25 +417,54 @@ header .btn {
 }
 /* Row of app names, small print and questions */
 .apps {
-  padding-block: 26px;
+  padding-block: 24px 56px;
   display: flex;
   align-items: center;
-  gap: 16px 12px;
+  gap: 22px 28px;
   flex-wrap: wrap;
   justify-content: space-between;
-  font-size: 13.5px;
+  font-size: 15px;
+  color: var(--text-2);
 }
 .apps span {
   display: flex;
-  gap: 6px;
+  gap: 8px;
   align-items: center;
+}
+.apps .mono {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  justify-content: center;
+  gap: 14px;
+}
+.apps .mono::before,
+.apps .mono::after {
+  content: '';
+  width: 28px;
+  border-top: 1px solid var(--line-2);
+}
+@media (max-width: 1100px) {
+  .apps {
+    justify-content: center;
+  }
+}
+.apps svg {
+  filter: grayscale(1);
+  opacity: 0.62;
+  transition:
+    filter 0.3s,
+    opacity 0.3s;
+}
+.apps span:hover svg {
+  filter: none;
+  opacity: 1;
 }
 .small {
   font-size: 14px;
   color: var(--text-2);
 }
 .faq {
-  margin: 0 calc(var(--gutter) * -1) calc(var(--section) * -1);
   border-top: 1px solid var(--line);
 }
 .faq summary {
@@ -342,10 +473,9 @@ header .btn {
   display: flex;
   justify-content: space-between;
   gap: 16px;
-  padding: 25px var(--gutter);
-  font-size: 20px;
-  font-weight: 500;
-  letter-spacing: -0.02em;
+  padding: 22px 0;
+  font: 400 21px/1.35 var(--display);
+  letter-spacing: -0.03em;
 }
 .faq summary::after {
   content: '+';
@@ -359,108 +489,63 @@ header .btn {
   border-top: 1px solid var(--line);
 }
 .faq p {
-  padding: 0 var(--gutter) 28px;
+  padding: 0 0 26px;
   max-width: 680px;
   color: var(--text-2);
+}
+.faq details:last-child {
+  border-bottom: 1px solid var(--line);
 }
 /* The questions sit beside a photo that stays in view */
 .faqs {
   display: grid;
   grid-template-columns: 5fr 8fr;
-  margin: 0 calc(var(--gutter) * -1) calc(var(--section) * -1);
-  border-top: 1px solid var(--line);
-}
-.faqs > div:first-child {
-  padding: var(--gutter);
-  border-right: 1px solid var(--line);
+  gap: 56px;
 }
 .faqs img {
   position: sticky;
-  top: 84px;
+  top: calc(var(--bar) + 24px);
   display: block;
   width: 100%;
   height: auto;
   border-radius: var(--bubble);
 }
 .faqs .faq {
-  margin: 0;
-  border: 0;
+  margin-top: -22px;
+  border-top: 0;
 }
 /* Line drawings: one pixel lines, and green on the part that's in use. Drawn by assets/figures/. */
 .fig {
   --hairline-stroke: 1;
   --hairline-plate: #fff;
   --hairline-hi: var(--accent);
-  --hairline-edge: #2f4a43;
+  --hairline-edge: #333;
   --hairline-mid: #6f8a83;
   --hairline-lo: #a9bdb7;
   --fig-on: #c5e6dc;
   width: 100%;
   aspect-ratio: 5/4;
 }
-.fig.green {
-  --hairline-plate: var(--accent);
-  --hairline-hi: #fff;
-  --hairline-edge: #d9f0e9;
-  --hairline-mid: #a5d6c8;
-  --hairline-lo: #5fae9b;
-  --fig-on: #3fa58c;
-}
-.fig.night {
-  --hairline-plate: var(--panel);
-  --hairline-hi: #b8f3e0;
-  --hairline-edge: #8fc4b5;
-  --hairline-mid: #5d9686;
-  --hairline-lo: #2f6456;
-  --fig-on: #2f9d83;
-}
 .fig .sil.hi {
   fill: var(--fig-on);
 }
-/* The closing words, at night */
+/* The closing words, in the middle of the page with feathers around them */
 .hero.closing {
-  background: var(--panel);
-  color: #fff;
-  border: 0;
-}
-.closing .lead {
-  color: #b9d3cc;
-  text-wrap: balance;
+  min-height: 600px;
 }
 .closing .giant {
-  max-width: 9.5em;
-  font-size: clamp(46px, 6.6vw, 96px);
+  max-width: 12em;
+  font-size: clamp(38px, 4.4vw, 60px);
 }
-.closing .giant em {
-  color: #7fe0c4;
+.closing em {
+  font-style: normal;
 }
-.closing .btn {
-  background: #fff;
-  color: var(--ink);
-}
-.closing .btn:hover {
-  background: #7fe0c4;
-}
-.closing .link::after {
-  color: #7fe0c4;
+.closing .lead {
+  text-wrap: balance;
 }
 .closing .fig {
-  width: min(480px, 100%);
-  margin: -56px 0 -30px;
-}
-.closing > img {
-  position: absolute;
-  top: 88px;
-  width: 200px;
-  height: auto;
-  border-radius: var(--bubble);
-}
-.closing > img.l {
-  left: max(24px, calc(50% - 552px));
-}
-.closing > img.r {
-  right: max(24px, calc(50% - 552px));
-  border-radius: 18px 18px 3px 18px;
+  width: min(380px, 100%);
+  margin: -40px 0 -20px;
 }
 /* The switch for things that move by themselves. It only shows when something does. */
 html:not(.js) [data-motion] {
@@ -472,7 +557,7 @@ html:not(.js) [data-motion] {
   margin-top: -11px;
 }
 [data-motion='text']:hover {
-  color: #fff;
+  color: var(--accent);
 }
 .unseen {
   position: absolute;
@@ -483,9 +568,9 @@ html:not(.js) [data-motion] {
 }
 /* Footer */
 footer {
-  background: var(--ink);
-  color: rgb(255 255 255/0.7);
-  font-size: 14px;
+  border-top: 1px solid var(--line);
+  color: var(--text-2);
+  font-size: 15px;
 }
 footer > div {
   max-width: var(--frame);
@@ -498,26 +583,30 @@ footer > div {
   gap: 32px;
 }
 footer .logo {
-  color: #fff;
-  margin-bottom: 12px;
+  color: var(--ink);
+  margin-bottom: 14px;
 }
 footer b {
   display: block;
-  color: #fff;
+  color: var(--ink);
   font-weight: 500;
   margin-bottom: 6px;
 }
 .fg a:not(.logo) {
   display: block;
-  padding: 6px 0;
+  padding: 5px 0;
 }
 footer a:hover {
-  color: #fff;
+  color: var(--accent);
 }
 .legal {
-  border-top: 1px solid rgb(255 255 255/0.16);
+  border-top: 1px solid var(--line);
   margin-top: 44px;
   padding-top: 22px;
+}
+/* The live chat bubble, in the site's green */
+.woot-widget-bubble {
+  background: var(--accent) !important;
 }
 /* Motion */
 @keyframes rise {
@@ -556,14 +645,12 @@ footer a:hover {
 }
 @media (max-width: 1000px) {
   :root {
-    --section: 64px;
+    --section: 56px;
   }
-  .head,
   .split {
     grid-template-columns: minmax(0, 1fr);
   }
   .head {
-    gap: 14px;
     margin-bottom: 40px;
   }
   .split {
@@ -574,19 +661,13 @@ footer a:hover {
   }
   .faqs {
     grid-template-columns: minmax(0, 1fr);
-  }
-  .faqs > div:first-child {
-    border: 0;
-    border-bottom: 1px solid var(--line);
+    gap: 40px;
   }
   .faqs img {
     position: static;
     aspect-ratio: 1.5;
     object-fit: cover;
     object-position: 50% 18%;
-  }
-  .closing > img {
-    display: none;
   }
   .fg > div:first-child {
     grid-column: 1/-1;
@@ -597,7 +678,7 @@ footer a:hover {
     min-height: 44px;
     padding: 0 14px;
     border: 1px solid var(--line-2);
-    border-radius: 14px 14px 14px 3px;
+    border-radius: 28px;
   }
   header .top {
     gap: 10px;
@@ -639,13 +720,16 @@ footer a:hover {
     min-height: 0;
     padding-block: 88px;
   }
-  .apps {
-    justify-content: flex-start;
-    gap: 16px 24px;
-    font-size: 14px;
-  }
   .apps .mono {
-    width: 100%;
+    text-align: center;
+  }
+  .apps .mono::before,
+  .apps .mono::after {
+    content: none;
+  }
+  .apps {
+    justify-content: center;
+    gap: 16px 22px;
   }
   header .top,
   #bar div {
@@ -688,7 +772,7 @@ footer a:hover {
 .tile {
   width: 46px;
   height: 46px;
-  border-radius: 14px 14px 14px 3px;
+  border-radius: 14px;
   background: #fff;
   color: var(--accent);
   display: grid;
@@ -711,7 +795,7 @@ footer a:hover {
   margin: 0;
   flex: none;
   display: grid;
-  border-radius: 11px 11px 11px 3px;
+  border-radius: 11px;
   background: var(--accent-soft);
   color: var(--accent);
   border: 0;
@@ -727,4 +811,16 @@ footer a:hover {
 }
 [hidden] {
   display: none !important;
+}
+@media (max-width: 350px) {
+  header .top {
+    gap: 8px;
+    padding-inline: 14px;
+  }
+  header .btn {
+    padding: 0 14px;
+  }
+  header .logo {
+    font-size: 18px;
+  }
 }

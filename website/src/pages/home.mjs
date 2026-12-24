@@ -36,12 +36,12 @@ const TOUR = [
   { name: 'Automations', title: 'Get each chat to the right person', figure: 'domino', icon: 'replay', text: 'Set rules that assign, label and prioritize new conversations for you. You won\'t write any code, and your team spends less time sorting.', href: '/features/automations/', linkText: 'See automations', panel: rulesDemo },
 ];
 const tourTabs = TOUR.map((item, i) => `<button type="button" role="tab" id="tab${i}" aria-controls="panel${i}" aria-selected="${i === 0}"${i ? ' tabindex="-1"' : ''}>${glyph(item.icon)}${item.name}</button>`).join('');
-const tourPanels = TOUR.map((item, i) => `<div class="tour" role="tabpanel" id="panel${i}" aria-labelledby="tab${i}"${i ? ' hidden' : ''}><div class="about"><h3>${item.title}</h3><p class="sub">${item.text}</p><a class="link" href="${item.href}">${item.linkText}</a>${figure(item.figure)}</div><div class="panel"><canvas data-f="dark" aria-hidden="true"></canvas>${item.panel}</div></div>`).join('');
+const tourPanels = TOUR.map((item, i) => `<div class="tour" role="tabpanel" id="panel${i}" aria-labelledby="tab${i}"${i ? ' hidden' : ''}><div class="about"><h3>${item.title}</h3><p class="sub">${item.text}</p><a class="link" href="${item.href}">${item.linkText}</a>${figure(item.figure)}</div><div class="panel"><canvas data-f="panel" aria-hidden="true"></canvas>${item.panel}</div></div>`).join('');
 
 // Use cases: each has a photo from that industry (assets/photos/industries/) and a short chat.
 const USE_CASES = [
   {
-    business: 'Northwind Outfitters', badge: 'north', color: '#d5e8e3', dark: false, customer: 'jordan', channel: 'Instagram',
+    business: 'Northwind Outfitters', badge: 'north', customer: 'jordan', channel: 'Instagram',
     href: '/online-stores/', linkText: 'See online stores', title: 'Support that keeps shoppers coming back',
     text: 'Magpie answers shipping, returns and payment questions from your own policies, at any hour, and hands the tricky ones to your team with a note.',
     question: 'Can I return a jacket I wore once? Tags are still on.',
@@ -50,7 +50,7 @@ const USE_CASES = [
     photo: 'clothing', alt: 'A clothing shop, with one person bagging an order and another at a laptop',
   },
   {
-    business: 'Ledgerly', badge: 'ledger', color: '#101514', dark: true, customer: 'leo', channel: 'Chat',
+    business: 'Ledgerly', badge: 'ledger', customer: 'leo', channel: 'Chat',
     href: '/b2b-software/', linkText: 'See software companies', title: 'Support that knows your bugs and your billing',
     text: "Magpie answers how-to questions from your docs, checks Linear for known bugs and Stripe for the account's charges, and sends the hard ones to the right team.",
     question: 'CSV export has been broken since yesterday. What is going on?',
@@ -59,7 +59,7 @@ const USE_CASES = [
     photo: 'software', alt: 'A developer at a desk with code on two screens',
   },
   {
-    business: 'Kestrel Pay', badge: 'kestrel', color: '#06382f', dark: true, customer: 'keren', channel: 'Chat',
+    business: 'Kestrel Pay', badge: 'kestrel', customer: 'keren', channel: 'Chat',
     href: '/industries/fintech/', linkText: 'See fintech', title: 'Support your customers can trust with money',
     text: "Magpie checks who it's talking to before it looks anything up, and hides card numbers before the AI sees them.",
     question: 'Why is my transfer still pending? I sent it at 6 last night.',
@@ -68,7 +68,7 @@ const USE_CASES = [
     photo: 'payments', alt: 'Two customers paying with a phone at a card reader',
   },
   {
-    business: 'Alder Bay Hotel', badge: 'alder', color: '#13274a', dark: true, customer: 'hana', channel: 'WhatsApp',
+    business: 'Alder Bay Hotel', badge: 'alder', customer: 'hana', channel: 'WhatsApp',
     href: '/industries/travel/', linkText: 'See travel and hospitality', title: 'Answers for travelers, in every time zone',
     text: 'Magpie answers booking, change and baggage questions from your own policies at any hour, and hands urgent trips to your team.',
     question: 'Hi! Our flight lands at 1:40. Can we still check in tonight?',
@@ -77,7 +77,7 @@ const USE_CASES = [
     photo: 'hotel', alt: 'A guest checking in at a hotel front desk',
   },
   {
-    business: 'Westmere College', badge: 'west', color: '#e6e2f5', dark: false, customer: 'noah', channel: 'Chat',
+    business: 'Westmere College', badge: 'west', customer: 'noah', channel: 'Chat',
     href: '/industries/education/', linkText: 'See education', title: 'Every student gets an answer tonight',
     text: 'Magpie answers enrollment, billing and how-to questions from your own help content, even at 2 a.m. before a deadline, and passes the rest to your team.',
     question: 'When does spring enrollment close? I still have to finish my application.',
@@ -86,7 +86,7 @@ const USE_CASES = [
     photo: 'college', alt: 'Two students studying together in a library',
   },
   {
-    business: 'Loomstall', badge: 'loom', color: '#0a6f5a', dark: true, customer: 'kofi', channel: 'Email',
+    business: 'Loomstall', badge: 'loom', customer: 'kofi', channel: 'Email',
     href: '/industries/marketplaces/', linkText: 'See marketplaces', title: 'Support for both sides of your marketplace',
     text: 'Buyers and sellers ask different questions. Magpie answers each from the right help content and sends payouts and disputes to your team.',
     question: "When do I get paid for last week's orders?",
@@ -95,7 +95,7 @@ const USE_CASES = [
     photo: 'maker', alt: 'A smiling potter putting a finished piece on a shelf',
   },
   {
-    business: 'Saltmoor Studio', badge: 'salt', color: '#cbe7ee', dark: false, customer: 'nina', channel: 'Instagram',
+    business: 'Saltmoor Studio', badge: 'salt', customer: 'nina', channel: 'Instagram',
     href: '/industries/wellness/', linkText: 'See health and wellness', title: 'Calm, quick answers for your members',
     text: 'Magpie answers membership, booking and billing questions for gyms, studios and wellness brands, and hands anything personal to your team.',
     question: 'Hi! Can I move my 6 pm spin class tomorrow to Thursday?',
@@ -104,7 +104,7 @@ const USE_CASES = [
     photo: 'gym', alt: 'A row of people riding bikes in an indoor cycling class',
   },
 ];
-const useCaseCard = (item, i) => `<article class="uc${item.dark ? ' dk' : ''}" style="--i:${i};background:${item.color}"><div><p class="logo2"><svg aria-hidden="true"><use href="#b-${item.badge}"/></svg>${item.business}</p><h3>${item.title}</h3><p>${item.text}</p><a class="link" href="${item.href}">${item.linkText}</a></div><div class="scene"><img src="/assets/photos/industries/${item.photo}.webp" alt="${item.alt}" width="1360" height="1080" loading="lazy"><div class="talk"><div class="ln an" style="--t:.5s">${face(item.customer, item.channel)}<p class="q">${item.question}</p></div><div class="ln r an" style="--t:1.6s"><p class="a">${item.answer}<span class="dots" aria-hidden="true">${repeat(3, n => `<i style="--n:${n}"></i>`)}</span></p>${MAGPIE_FACE}</div><small class="an" style="--t:3s">${glyph('check')} ${item.proof}</small></div></div></article>`;
+const useCaseCard = (item, i) => `<article class="uc" style="--i:${i}"><div><p class="logo2"><svg aria-hidden="true"><use href="#b-${item.badge}"/></svg>${item.business}</p><h3>${item.title}</h3><p>${item.text}</p><a class="link" href="${item.href}">${item.linkText}</a></div><div class="scene"><img src="/assets/photos/industries/${item.photo}.webp" alt="${item.alt}" width="1360" height="1080" loading="lazy"><div class="talk"><div class="ln an" style="--t:.5s">${face(item.customer, item.channel)}<p class="q">${item.question}</p></div><div class="ln r an" style="--t:1.6s"><p class="a">${item.answer}<span class="dots" aria-hidden="true">${repeat(3, n => `<i style="--n:${n}"></i>`)}</span></p>${MAGPIE_FACE}</div><small class="an" style="--t:3s">${glyph('check')} ${item.proof}</small></div></div></article>`;
 
 const FAQ = [
   ['What is Magpie?', 'Magpie is the AI agent inside MagpieReply. It learns your business from your help center, websites and files, then answers customers on chat, email, WhatsApp and more. Your team can approve its replies, or let it answer on its own.'],
@@ -115,12 +115,11 @@ const FAQ = [
   ['What does it cost?', 'Starter is $49 a month and Growth is $149 a month, each with a set number of AI conversations. Larger teams can talk to us about Scale.'],
 ];
 
-// A customer's photo with what they're asking, and a drawing under it.
-const flank = (side, photo, channel, question, drawing) => `<div class="flank ${side} fade" style="--d:700ms"><div class="snap"><img src="/assets/photos/small/${photo}.webp" alt="" width="520" height="480"><p>${brand(channel)}${question}</p></div>${figure(drawing)}</div>`;
-
-const heroSection = `<section class="hero"><canvas data-f="light" aria-hidden="true"></canvas><h1><span class="up"><span>The AI Helpdesk</span></span><span class="up accent"><span style="--d:90ms">You Can Trust</span></span></h1><p class="lead fade" style="--d:260ms">MagpieReply answers your customers in seconds on whatever app they use. Your team steps in only when a person is needed.</p><div class="actions fade" style="--d:360ms"><a class="btn" href="${LINKS.SIGNUP}">Get started</a><a class="link" href="#trip">See how it works</a></div><div class="flanks" aria-hidden="true">${flank('l', 'traveler', 'WhatsApp', 'Can we still check in tonight?', 'tray')}${flank('r', 'student', 'Messenger', 'When does enrollment close?', 'bubbles')}</div></section>`;
-
-const channelStrip = `<section class="row"><div class="frame apps" id="apps"><span class="mono">Every app, one inbox</span>${CHANNELS.map(([name, id]) => `<span>${brand(id)}${name}</span>`).join('')}</div></section>`;
+// The opening's picture: Magpie answers one chat from the help center, and hands the next one to the team.
+const FOUND = [['Ships to Canada', 'Found'], ['Canada Standard is $14', 'Found'], ['5 to 10 business days', 'Found']];
+const openingPicture = `<div class="show" aria-hidden="true"><div class="chatwin fade" style="--d:200ms"><div class="wintop"><i></i><i></i></div><div class="winchat"><p class="q fade" style="--d:600ms">Do you ship to Canada?</p><p class="a fade" style="--d:1300ms">Yes. Canada Standard is $14 and takes 5 to 10 business days.</p><div class="found fade" style="--d:1900ms"><p><b>${glyph('shield')}Fact check</b><span class="tag">Passed</span></p>${FOUND.map(([claim, result]) => `<p>${claim}<span class="tag">${result}</span></p>`).join('')}</div></div></div><div class="mate fade" style="--d:2500ms"><p><b>Elena Ruiz</b><small>needs a person</small></p><img src="/assets/photos/small/traveler.webp" alt="" width="520" height="480"><p class="ask2">Can someone call me about a group booking?</p><span>Read Magpie's note</span><span>Reply to Elena</span></div></div>`;
+const channelStrip = `<div class="frame apps" id="apps"><p class="mono">Works on the apps your customers already use</p>${CHANNELS.map(([name, id]) => `<span>${brand(id)}${name}</span>`).join('')}</div>`;
+const opening = `<section class="start"><div class="frame split"><div><h1><span class="up"><span>The AI Helpdesk</span></span><span class="up"><span style="--d:90ms">You Can Trust</span></span></h1><p class="lead fade" style="--d:220ms">MagpieReply answers your customers in seconds on whatever app they use. Your team steps in only when a person is needed.</p><div class="actions fade" style="--d:320ms"><a class="btn" href="${LINKS.SIGNUP}">Get started</a><a class="link" href="#trip">See how it works</a></div></div>${openingPicture}</div>${channelStrip}</section>`;
 
 // What the agent does: three jobs, each with a drawing and a short chat. The script lights them in turn.
 const JOBS = [
@@ -129,7 +128,7 @@ const JOBS = [
   { name: 'Product guidance', figure: 'signpost', href: '/b2b-software/', text: 'Walks people through setup and how-to questions, using the steps from your own help articles.', question: 'How do I add a teammate?', answer: 'Open Settings, choose Team, then press Invite.' },
 ];
 const jobCard = (job, i) => `<a class="job${i ? '' : ' on'}" href="${job.href}"><div class="booth" aria-hidden="true">${figure(job.figure)}<p class="q">${job.question}</p><p class="a">${job.answer}</p></div><h3 class="link">${job.name}</h3><p class="sub">${job.text}</p></a>`;
-const agentJobs = `<section class="row" id="jobs"><div class="frame"><h2 class="duo">One agent for every customer interaction <span>runs customer service, sales and product guidance 24/7</span></h2><div class="jobs">${JOBS.map(jobCard).join('')}</div></div></section>`;
+const agentJobs = `<section class="row" id="jobs"><div class="frame"><h2 class="duo">One agent for every customer interaction runs customer service, sales and product guidance 24/7</h2><div class="jobs">${JOBS.map(jobCard).join('')}</div></div></section>`;
 
 const promise = `<section class="row"><div class="frame said"><p id="said">Fast answers don't matter if they're wrong. <span>Magpie only says what your business knows is true.</span></p></div></section>`;
 
@@ -142,7 +141,7 @@ const benefits = `<section class="row"><div class="frame"><div class="head"><h2>
 </div><p class="small" style="margin-top:20px">The conversations and records on this page are examples.</p></div></section>`;
 
 const questionStory = `<section class="trip" id="trip"><div class="pin"><div class="head"><h2>Follow one question</h2><p class="sub">Keep scrolling to see what Magpie does between a customer's message and its reply.</p></div><div class="nodes" id="nodes"><svg aria-hidden="true"><path class="t0"/><path class="t1" pathLength="1" stroke-dasharray="1" stroke-dashoffset="0"/><circle id="dot" r="8"/></svg>
-<article class="node" style="--x:13%;--y:27%"><div class="hd2">${face('maya', 'WhatsApp', 'lg')}<span style="display:block!important">Maya Chen<br><small class="sub" style="color:inherit;opacity:.7">on WhatsApp</small></span></div><h3>Hi, I got charged twice for order #4821??</h3></article>
+<article class="node" style="--x:13%;--y:27%"><div class="hd2">${face('maya', 'WhatsApp', 'lg')}<span style="display:block!important">Maya Chen<br><small class="sub">on WhatsApp</small></span></div><h3>Hi, I got charged twice for order #4821??</h3></article>
 <article class="node" style="--x:31.5%;--y:74%"><div class="hd2">${tile('shield')}<h3>Magpie checks who's asking</h3></div><div><span>${glyph('user')}Email</span><span class="tag">Verified</span></div><div><span>${glyph('lock')}Private details</span><span class="tag">Hidden</span></div></article>
 <article class="node" style="--x:50%;--y:27%"><div class="hd2">${tile('search')}<h3>It looks up the facts</h3></div><div><span>${brand('Stripe')}Nov 12, $86.00</span><span class="tag">Paid</span></div><div><span>${brand('Stripe')}Nov 12 hold</span><span class="tag">Released</span></div><div><span>${glyph('book')}Help center</span><span class="tag">1 article</span></div></article>
 <article class="node" style="--x:68.5%;--y:74%"><div class="hd2">${tile('check')}<h3>It checks its own reply</h3></div><div><span>Charged once</span><span class="tag">Found</span></div><div><span>Second line is a hold</span><span class="tag">Found</span></div><div><span>Drops in 3 to 5 days</span><span class="tag">Found</span></div></article>
@@ -160,14 +159,14 @@ const calculator = `<section class="row"><div class="frame split"><div><h2>AI yo
 <div class="box"><label for="conv"><span>${glyph('chat')}AI conversations a month</span> <output id="co"></output></label><input id="conv" type="range" min="100" max="3000" step="50" value="600"><label for="seat"><span>${glyph('users')}People on your team</span> <output id="so"></output></label><input id="seat" type="range" min="1" max="25" value="4"><div class="res" id="res" aria-live="polite"></div><p class="small" style="margin-top:14px">Extra seats are $15 a month and extra AI conversations are $0.10 each.</p></div></div></section>`;
 
 const trustSteps = `<section class="row"><div class="frame"><div class="head"><h2>Starts supervised, then earns your trust</h2><p class="sub">Magpie proves itself on your real conversations before it ever answers alone. You decide what it handles and how much it spends.</p></div>
-<div class="steps"><article class="s1"><div><h3>It learns your business</h3><p>From the help content you already have.</p></div>${figure('pile')}<p class="mono">Help center connected</p></article><article class="s2"><div><h3>It proves itself</h3><p>Magpie replays your real past conversations, and you see how its answers compare with your team.</p></div>${figure('reels')}<p class="mono">Past chats replayed</p></article><article class="s3"><div><h3>Your team approves</h3><p>In Draft mode a person checks every reply until you're ready.</p></div>${figure('gate', 'green')}<p class="mono">Draft mode on</p></article><article class="s4"><div><h3>It earns autopilot</h3><p>Turn on Auto inbox by inbox, with a spending cap you set.</p></div>${figure('faders', 'night')}<p class="mono">Auto on, $50 cap</p></article></div>
+<div class="steps"><article class="s1"><div><h3>It learns your business</h3><p>From the help content you already have.</p></div>${figure('pile')}<p class="mono">Help center connected</p></article><article class="s2"><div><h3>It proves itself</h3><p>Magpie replays your real past conversations, and you see how its answers compare with your team.</p></div>${figure('reels')}<p class="mono">Past chats replayed</p></article><article class="s3"><div><h3>Your team approves</h3><p>In Draft mode a person checks every reply until you're ready.</p></div>${figure('gate')}<p class="mono">Draft mode on</p></article><article class="s4"><div><h3>It earns autopilot</h3><p>Turn on Auto inbox by inbox, with a spending cap you set.</p></div>${figure('faders')}<p class="mono">Auto on, $50 cap</p></article></div>
 <div class="team" role="img" aria-label="A smiling customer support team wearing headsets"><div><h3>A person is always close by</h3><p class="sub" style="margin-top:8px">Hard chats reach your team with a short note, so nobody asks the customer twice.</p><div class="nm">${face('priya', 'Messenger')}<span>Third late order. The customer asked for a manager.</span></div><div class="nm">${face('keren')}<span>Assigned to Keren Ito</span></div></div></div>
 <div class="three"><div>${tile('eye')}<h3>Checked answers</h3><p class="sub">See what Magpie said and which sources it used, for every reply it writes.</p><a class="link" href="/features/tests-and-traces/">Tests and Traces</a></div><div>${tile('lock')}<h3>Their account only</h3><p class="sub">Personal details are hidden from the AI, and each customer sees only their own records.</p><a class="link" href="/security/">Security</a></div><div>${tile('hand')}<h3>You choose the mode</h3><p class="sub">Keep a person on every reply, or let Magpie send what passes its checks.</p><a class="link" href="/features/draft-and-auto/">Draft and Auto</a></div></div></div></section>`;
 
 const pricing = `<section class="row" id="pricing"><div class="frame split" style="align-items:start"><div><h2>Every channel and an AI agent, from $49</h2><p class="lead" style="margin:20px 0 34px">Flat plans with Magpie built in. Conversations your team handles alone are always free.</p><div class="actions"><a class="btn" href="${LINKS.SIGNUP}">Get started</a><a class="link" href="/pricing/">Compare plans</a></div></div>
 <div class="price"><div><span class="nm">${glyph('chat')}Starter</span><span>$49 <small>a month</small></span><small class="d">3 seats and 300 AI conversations a month, with every channel in one inbox. Use team approval or full autopilot.</small></div><div><span class="nm">${glyph('chart')}Growth</span><span>$149 <small>a month</small></span><small class="d">10 seats and 1,000 AI conversations a month, plus Stripe and Linear lookups. Proven on your past chats first.</small></div><div><span class="nm">${glyph('globe')}Scale</span><span><a class="link" href="${LINKS.CONTACT}">Talk to us</a></span><small class="d">Everything in Growth, with custom seats and AI volume, onboarding help and volume pricing.</small></div><div><span class="nm">${glyph('user')}Extra seat</span><span>$15 <small>a month</small></span></div><div><span class="nm">${glyph('bolt')}Extra AI conversation</span><span>$0.10 <small>each</small></span></div><p class="small" style="margin-top:16px">These are early access prices.</p></div></div></section>`;
 
-const questions = `<section class="row" id="faq"><div class="frame"><div class="head" style="margin-bottom:48px"><h2>Questions</h2><p class="sub">Something else? Write to <a class="accent" style="text-decoration:underline" href="${LINKS.CONTACT}">hello@magpiereply.com</a>.</p></div>${questionList(FAQ.map(([question, answer], index) => `<details${index ? '' : ' open'}><summary>${question}</summary><p>${answer}</p></details>`).join(''))}</div></section>`;
+const questions = `<section class="row" id="faq"><div class="frame"><div class="head"><h2>Questions</h2><p class="sub">Something else? Write to <a class="accent" style="text-decoration:underline" href="${LINKS.CONTACT}">hello@magpiereply.com</a>.</p></div>${questionList(FAQ.map(([question, answer], index) => `<details${index ? '' : ' open'}><summary>${question}</summary><p>${answer}</p></details>`).join(''))}</div></section>`;
 
 const closing = cta({ lead: 'Set up in an afternoon. Your customers will feel the difference tomorrow.' });
 
@@ -177,5 +176,5 @@ export default {
   description: 'MagpieReply answers your customers in seconds on whatever app they use, and only says what your business knows is true. Your team steps in when a person is needed.',
   styles: ['home.css'],
   scripts: ['home.js'],
-  sections: [heroSection, productTour, channelStrip, agentJobs, promise, benefits, questionStory, channelPicker, integrations, useCases, calculator, trustSteps, pricing, questions, closing],
+  sections: [opening, productTour, agentJobs, promise, benefits, questionStory, channelPicker, integrations, useCases, calculator, trustSteps, pricing, questions, closing],
 };

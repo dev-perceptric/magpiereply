@@ -34,7 +34,7 @@ export default {
       lead: 'Rules sort every new conversation. Macros run several steps in one click. Saved replies drop in with a slash.',
       ctas: CTAS,
       note: ['On every plan', 'No code', 'Webhooks'],
-      visual: stage({ tone: 'dark', content: pair(F.ruleBilling(), F.ruleResult()) }),
+      visual: stage({ tone: 'feathers', content: pair(F.ruleBilling(), F.ruleResult()) }),
     }),
     steps({
       id: 'rules',

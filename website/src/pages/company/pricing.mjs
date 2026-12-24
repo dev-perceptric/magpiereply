@@ -13,7 +13,7 @@ function plan({ kind, name, text, price, per, items, button, hot = false }) {
     : `<b data-monthly="${price.monthly}" data-yearly="${price.yearly}">${price.monthly}</b><small data-monthly="a month" data-yearly="a month, billed yearly">a month</small>`;
   const list = items.map(item => (item.startsWith('!') ? `<li class="no">${item.slice(1)}</li>` : `<li><span>${item.replace(' (coming)', ' <em>Coming</em>')}</span></li>`)).join('');
   const [label, href] = button;
-  return `<div class="plan${hot ? ' hot' : ''} rv">${hot ? '<canvas data-f="dark" aria-hidden="true"></canvas><span class="state">Most teams</span>' : ''}<span class="mono">${kind}</span><h3>${name}</h3><p>${text}</p><div class="amt">${amount}</div><ul>${list}</ul><a class="btn" href="${href}">${label}</a></div>`;
+  return `<div class="plan${hot ? ' hot' : ''} rv">${hot ? '<span class="state">Most teams</span>' : ''}<span class="mono">${kind}</span><h3>${name}</h3><p>${text}</p><div class="amt">${amount}</div><ul>${list}</ul><a class="btn" href="${href}">${label}</a></div>`;
 }
 
 const plans = [
@@ -90,7 +90,7 @@ export default {
         '<b>Replay tests</b> show how Magpie would have answered before it goes live',
       ],
       link: ['Tests and Traces', '/features/tests-and-traces/'],
-      visual: stage({ tone: 'dark', content: pair(V.usage(), V.trace()) }),
+      visual: stage({ tone: 'feathers', content: pair(V.usage(), V.trace()) }),
     }),
     scrollable(compare({
       id: 'compare',

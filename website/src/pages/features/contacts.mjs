@@ -29,7 +29,7 @@ export default {
       lead: 'Everyone who writes in gets a profile with their past conversations. Add custom fields, group them by company, and link signed-in users safely.',
       ctas: CTAS,
       note: ['Custom fields', 'Every channel', 'CSV import'],
-      visual: stage({ tone: 'dark', content: `<div style="width:100%;max-width:980px">${F.contactsApp()}</div>`, pad: 48 }),
+      visual: stage({ tone: 'feathers', content: `<div style="width:100%;max-width:980px">${F.contactsApp()}</div>`, pad: 48 }),
     }),
     split({
       id: 'profiles',
@@ -66,7 +66,7 @@ export default {
         '<b>Magpie can look up their records</b>, only theirs',
         "<b>Visitors who aren't signed in</b> can prove it with an email code",
       ],
-      visual: stage({ tone: 'dark', content: pair(setUser, F.identityCheck()) }),
+      visual: stage({ tone: 'feathers', content: pair(setUser, F.identityCheck()) }),
     }),
     bento({
       id: 'lists',

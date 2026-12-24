@@ -33,7 +33,7 @@ export default {
       lead: "A second model reads each reply against the sources it used. Claims it can't find are flagged, private data is hidden, and tricks never get an automatic answer.",
       note: ['Sources listed', 'Claims checked', 'Tricks held'],
       visual: stage({
-        tone: 'dark',
+        tone: 'feathers',
         content: pair(
           V.widget({ messages: [['in', 'How long do refunds take?'], ['out', 'Refunds show up in 5 to 10 business days after we receive your return.']] }),
           V.factCheck({ claims: [['5 to 10 business days', true], ['Counted from when the return arrives', true]] }),

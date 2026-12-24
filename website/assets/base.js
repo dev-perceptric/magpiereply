@@ -25,11 +25,10 @@
 
   /* ---------- feathers: curved spines with fine barbs, drawn on canvas ---------- */
   const FULLY_GROWN = 1.17;
-  const LIGHT = { base: '#dde5e2', tip: '#a5d3c7' };
-  const DARK = { base: '#14493f', tip: '#1d6656' };
+  const COLORS = { base: '#e2e9e6', tip: '#b9dcd3' };
   // Each feather: x and y (share of the canvas), length, angle in radians, width.
   const FEATHERS = {
-    dark: [
+    panel: [
       [0.02, 0.3, 0.8, -0.75, 0.17],
       [0.5, 1.02, 0.75, -0.5, 0.16],
     ],
@@ -38,11 +37,10 @@
       [1.05, 1.04, 0.34, -2.55, 0.07],
       [0.62, -0.1, 0.26, 0.3, 0.05],
     ],
-    // Behind the closing words, where the page is dark from edge to edge.
-    night: [
+    // Around the closing words.
+    closing: [
       [-0.02, 1.02, 0.4, -0.72, 0.085],
       [1.02, 1.04, 0.38, -2.4, 0.08],
-      [0.62, -0.12, 0.24, 0.3, 0.05],
     ],
     wide: [
       [-0.03, 0.62, 0.36, -0.95, 0.075],
@@ -53,7 +51,7 @@
     ],
   };
 
-  function drawFeather(ctx, { x, y, length, angle, width, colors, grown, sway }) {
+  function drawFeather(ctx, { x, y, length, angle, width, grown, sway }) {
     const barbs = Math.round(length / 4.2);
     const bend = t => -length * (0.09 + sway * 1.6) * Math.sin(Math.PI * t * 0.9);
     ctx.save();
@@ -62,7 +60,7 @@
     ctx.lineWidth = 1.3;
     for (const side of [-1, 1]) {
       for (const isTip of [false, true]) {
-        ctx.strokeStyle = isTip ? colors.tip : colors.base;
+        ctx.strokeStyle = isTip ? COLORS.tip : COLORS.base;
         ctx.beginPath();
         for (let i = 2; i <= barbs * grown; i += 1) {
           const t = i / barbs;
@@ -79,7 +77,7 @@
         ctx.stroke();
       }
     }
-    ctx.strokeStyle = colors.base;
+    ctx.strokeStyle = COLORS.base;
     ctx.lineWidth = 2.4;
     ctx.beginPath();
     for (let t = -0.14; t <= Math.min(0.97, grown); t += 0.02) ctx.lineTo(t * length, bend(Math.max(0, t)));
@@ -99,7 +97,7 @@
 
   function paint(scene) {
     const { ctx, kind, width, height } = scene;
-    const unit = kind === 'dark' ? width : clamp(width, 560, 1500);
+    const unit = kind === 'panel' ? width : clamp(width, 560, 1500);
     const layout = FEATHERS[kind] || (width < 760 ? FEATHERS.phone : FEATHERS.wide);
     ctx.clearRect(0, 0, width, height);
     layout.forEach(([x, y, length, angle, featherWidth], index) => {
@@ -109,7 +107,6 @@
         length: length * unit,
         angle,
         width: featherWidth * unit,
-        colors: kind === 'light' ? LIGHT : DARK,
         grown: clamp(scene.grown * 1.5 - index * 0.08, 0, FULLY_GROWN),
         sway: scene.sway * (1 + index * 0.22) * (index % 2 ? -1 : 1),
       });
@@ -197,9 +194,47 @@
   );
   all('[data-hairline]').forEach(stage => drawingObserver.observe(stage));
 
+  /* ---------- section headings: each word goes from gray to ink as it comes up the screen, and stays lit ---------- */
+  // Wraps the words of a heading in spans. Parts that change by themselves are left alone.
+  function splitWords(heading) {
+    const texts = [];
+    const walker = document.createTreeWalker(heading, NodeFilter.SHOW_TEXT);
+    while (walker.nextNode()) {
+      if (!walker.currentNode.parentElement.closest('.turn, .unseen')) texts.push(walker.currentNode);
+    }
+    texts.forEach(text => {
+      const pieces = text.textContent.split(/(\s+)/).map(piece => {
+        if (!piece.trim()) return piece;
+        const word = document.createElement('span');
+        word.className = 'word';
+        word.textContent = piece;
+        return word;
+      });
+      text.replaceWith(...pieces);
+    });
+    return { heading, words: [...heading.querySelectorAll('.word')], lit: 0 };
+  }
+  const headings = still ? [] : all('main h2').map(splitWords);
+
+  function lightHeadings(isAtEnd) {
+    headings.forEach(item => {
+      if (item.lit === item.words.length) return;
+      const box = item.heading.getBoundingClientRect();
+      const isShown = box.height > 0 && box.top < innerHeight;
+      const progress = isAtEnd ? 1 : clamp((innerHeight * 0.9 - box.top) / (innerHeight * 0.28 + box.height));
+      if (!isShown || progress * item.words.length <= item.lit) return;
+      item.lit = Math.min(item.words.length, Math.ceil(progress * item.words.length));
+      item.words.slice(0, item.lit).forEach(word => word.classList.add('on'));
+    });
+  }
+
   /* ---------- what follows the scroll ---------- */
+  const header = document.querySelector('header');
   function showProgress() {
-    byId('prog').style.transform = `scaleX(${clamp(scrollY / (document.documentElement.scrollHeight - innerHeight))})`;
+    const share = clamp(scrollY / (document.documentElement.scrollHeight - innerHeight));
+    byId('prog').style.transform = `scaleX(${share})`;
+    header.classList.toggle('moved', scrollY > 8);
+    lightHeadings(share > 0.995);
   }
 
   let lastScroll = scrollY;

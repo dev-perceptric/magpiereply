@@ -34,7 +34,7 @@ export default {
       title: 'Your team sends first. <em>Magpie earns Auto.</em>',
       lead: 'In Draft mode, Magpie writes and your team sends. When a replay test shows it answers like your team, switch that inbox to Auto.',
       note: ['Draft mode first', 'Auto per inbox', 'Spending cap'],
-      visual: stage({ tone: 'dark', content: pair(canadaDraft, F.inboxModes()) }),
+      visual: stage({ tone: 'feathers', content: pair(canadaDraft, F.inboxModes()) }),
     }),
     stats({
       items: [

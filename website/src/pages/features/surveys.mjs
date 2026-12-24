@@ -41,7 +41,7 @@ export default {
       lead: 'When a conversation is resolved, customers get a quick rating and a comment box. You see the scores by agent, inbox and team.',
       ctas: CTAS,
       note: ['Sent when a chat ends', 'On for each inbox', 'Every comment kept'],
-      visual: stage({ tone: 'dark', content: pair(F.surveyWidget(), V.survey()) }),
+      visual: stage({ tone: 'feathers', content: pair(F.surveyWidget(), V.survey()) }),
     }),
     split({
       id: 'ask',

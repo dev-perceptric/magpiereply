@@ -25,7 +25,7 @@ export default {
       lead: 'Write an article once. Customers find it on your help site, and Magpie uses it to answer the next person who asks.',
       ctas: CTAS,
       note: ['Your own domain', 'Any language', 'Included in every plan'],
-      visual: stage({ tone: 'dark', content: pair(V.helpCenter(), canadaDraft) }),
+      visual: stage({ tone: 'feathers', content: pair(V.helpCenter(), canadaDraft) }),
     }),
     stats({
       items: [
@@ -79,7 +79,7 @@ export default {
       ],
       link: ['How Magpie learns', '/features/knowledge/'],
       visual: stage({
-        tone: 'dark',
+        tone: 'feathers',
         content: pair(V.knowledge(), citedDraft('You can change your billing date once a month from Settings, Billing. The new date starts with your next invoice.', ['Change your billing date'])),
       }),
     }),

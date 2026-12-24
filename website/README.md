@@ -93,4 +93,4 @@ magpiereply.com is registered elsewhere, so add the DNS records or nameservers h
 
 ## Running cost
 
-Hostinger web hosting: $0 extra a month at Beta (50 teams) and Growth (500 teams) if it shares a plan already paid for. On its own, a Premium Web Hosting plan is about $3 to $12 a month depending on the term (check). Fonts (Familjen Grotesk, Inter and Geist Mono) load from Google Fonts at no cost.
+Hostinger web hosting: $0 extra a month at Beta (50 teams) and Growth (500 teams) if it shares a plan already paid for. On its own, a Premium Web Hosting plan is about $3 to $12 a month depending on the term (check). Fonts (Commissioner and Hanken Grotesk, the same two as the app) are served from `assets/fonts/` at no cost, under the SIL Open Font License.

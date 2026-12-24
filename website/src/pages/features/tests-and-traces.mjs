@@ -33,7 +33,7 @@ export default {
       title: 'Test it on your past chats. <em>See every step.</em>',
       lead: 'Replay tests show how Magpie would have answered real conversations. Traces show what it read, looked up and checked for every reply, with the time and cost.',
       note: ['Graded on real chats', 'Every step shown', 'Cost per reply'],
-      visual: stage({ tone: 'dark', content: pair(V.replay({ same: 24, fine: 4, wrong: 2 }), F.tracesTable()) }),
+      visual: stage({ tone: 'feathers', content: pair(V.replay({ same: 24, fine: 4, wrong: 2 }), F.tracesTable()) }),
     }),
     split({
       id: 'replay',
@@ -59,7 +59,7 @@ export default {
         '<b>The fact check</b> result',
         '<b>Time and AI cost</b> for each reply',
       ],
-      visual: stage({ tone: 'dark', content: pair(mayaThread, V.trace({ title: 'Trace, conversation #2381', cost: '$0.004', result: 'Passed' })) }),
+      visual: stage({ tone: 'feathers', content: pair(mayaThread, V.trace({ title: 'Trace, conversation #2381', cost: '$0.004', result: 'Passed' })) }),
     }),
     bento({
       id: 'outcomes',

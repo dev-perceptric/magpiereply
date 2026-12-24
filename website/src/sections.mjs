@@ -4,7 +4,7 @@
 import { figure, icon, logo, tile } from './kit.mjs';
 import { LINKS } from './layout.mjs';
 
-// [[label, href, 'link'?]] → a black button, or a text link with an arrow when the third value is 'link'.
+// [[label, href, 'link'?]] → a green button, or an outlined one when the third value is 'link'.
 export const buttons = list => (list && list.length ? `<div class="actions">${list.map(([label, href, style]) => `<a class="${style === 'link' ? 'link' : 'btn'}" href="${href}">${label}</a>`).join('')}</div>` : '');
 
 export const DEFAULT_CTAS = [['Get started', LINKS.SIGNUP], ['Try the demo', LINKS.DEMO, 'link']];
@@ -12,19 +12,19 @@ export const DEFAULT_CTAS = [['Get started', LINKS.SIGNUP], ['Try the demo', LIN
 export const stateTag = state => (state ? `<span class="state ${state}">${{ live: 'Live', beta: 'Early access', soon: 'Coming' }[state]}</span>` : '');
 
 const FEATHERS = '<canvas data-f="light" aria-hidden="true"></canvas>';
-const DARK_FEATHERS = '<canvas data-f="dark" aria-hidden="true"></canvas>';
+const PANEL_FEATHERS = '<canvas data-f="panel" aria-hidden="true"></canvas>';
 
-// The panel a product screen sits on. tone is one of the homepage's scene colors:
-// '' (light gray), 'mint', 'dark' (deep green with feathers), 'green', 'navy', 'ink', 'lilac' or 'sky'.
+// The panel a product screen sits on. tone is a pale tint:
+// '' (light gray), 'mint', 'feathers' (mint with drawn feathers), 'gray', 'blue', 'lilac' or 'sky'.
 export function stage({ tone = '', content = '', pad }) {
-  return `<div class="stage${tone ? ` t-${tone}` : ''}"${pad == null ? '' : ` style="--pad:${pad}px"`}>${tone === 'dark' ? DARK_FEATHERS : ''}<div class="screen">${content}</div></div>`;
+  return `<div class="stage${tone ? ` t-${tone}` : ''}"${pad == null ? '' : ` style="--pad:${pad}px"`}>${tone === 'feathers' ? PANEL_FEATHERS : ''}<div class="screen">${content}</div></div>`;
 }
 
-// The heading on the left with its short text on the right, as on the homepage.
+// The heading in the middle with its short text under it, as on the homepage.
 function head({ title, lead, ctas }) {
   if (!title) return '';
   const side = [lead ? `<p class="sub">${lead}</p>` : '', buttons(ctas)].join('');
-  return `<div class="head rv"><h2>${title}</h2>${side ? `<div>${side}</div>` : ''}</div>`;
+  return `<div class="head"><h2>${title}</h2>${side ? `<div>${side}</div>` : ''}</div>`;
 }
 
 // Generic section with a heading and any inner HTML.
@@ -77,7 +77,7 @@ export function features({ id, title, lead, items, cols = 3 }) {
   return section({ id, title, lead, inner: ruled(cells, cols) });
 }
 
-// steps({ title, lead, cols: 2|3, items: [{ title, text, visual }] }): each step is a deeper green than the one before.
+// steps({ title, lead, cols: 2|3, items: [{ title, text, visual }] }): each step is a little greener than the one before.
 export function steps({ id, title, lead, ctas, items, cols = 3 }) {
   const html = items.map((item, index) => `<article class="s${index + 1} rv" style="--d:${index * 110}ms"><div class="screen">${item.visual}</div><div><h3>${item.title}</h3><p>${item.text}</p></div></article>`).join('');
   return section({ id, title, lead, ctas, inner: `<div class="steps" style="--cols:${cols}">${html}</div>` });
@@ -114,10 +114,9 @@ export function faq({ id = 'faq', title = 'Questions', lead = `Something else? W
   return section({ id, title, lead, inner: questionList(list) });
 }
 
-// cta({ title, lead, ctas }): the closing call to action, at night, with one shop's light still on.
+// cta({ title, lead, ctas }): the closing call to action, with one shop's light still on.
 export function cta({ title = 'Let Magpie take the first reply', lead = 'Connect your channels, point Magpie at your help center and watch the drafts come in.', ctas = [['Get started', LINKS.SIGNUP], ['Book a demo', LINKS.CONTACT, 'link']] } = {}) {
-  const photo = (name, alt, side) => `<img class="${side}" src="/assets/photos/small/${name}.webp" alt="${alt}" width="440" height="560" loading="lazy">`;
-  return `<section class="hero closing"><canvas data-f="night" aria-hidden="true"></canvas>${photo('friends', 'A smiling woman in a blue shirt', 'l')}${photo('agent-laptop', 'A woman laughing at her desk', 'r')}${figure('shops', 'night')}<h2 class="giant">${title}</h2><p class="lead">${lead}</p>${buttons(ctas)}</section>`;
+  return `<section class="hero closing"><canvas data-f="closing" aria-hidden="true"></canvas>${figure('shops')}<h2 class="giant">${title}</h2><p class="lead">${lead}</p>${buttons(ctas)}</section>`;
 }
 
 // links({ title, items: [{ href, icon, title, text, cta }] })

@@ -30,7 +30,7 @@ export default {
       lead: "Magpie checks who it's talking to, only reads from your apps and shows its work on every reply. You set the limits, and you can switch it off at any time.",
       ctas: [['Ask a security question', SECURITY_EMAIL, 'dark'], ['See the rules', '#rules', 'link']],
       note: ['Read-only apps', 'Private data masked', 'Off in one click'],
-      visual: stage({ tone: 'dark', content: pair(V.widget({ title: 'Ledgerly', sub: 'Magpie answers right away', messages: [['in', 'I was charged $49 twice this month?'], ['out', "You're right, Maya: $49 was charged twice on November 1. Would you like me to refund the extra charge?"]] }).replace('background:#8a5a2b">T<', 'background:#0b8168">L<'), P.replyChecks()) }),
+      visual: stage({ tone: 'feathers', content: pair(V.widget({ title: 'Ledgerly', sub: 'Magpie answers right away', messages: [['in', 'I was charged $49 twice this month?'], ['out', "You're right, Maya: $49 was charged twice on November 1. Would you like me to refund the extra charge?"]] }).replace('background:#8a5a2b">T<', 'background:#0b8168">L<'), P.replyChecks()) }),
     }),
     bento({
       id: 'rules',
@@ -58,7 +58,7 @@ export default {
         '<b>Draft mode:</b> your team sends Magpie\'s drafts. Switch to Auto when you trust it.',
       ],
       link: ['Tests and Traces', '/features/tests-and-traces/'],
-      visual: stage({ tone: 'dark', content: pair(P.agentControls(), V.trace()) }),
+      visual: stage({ tone: 'feathers', content: pair(P.agentControls(), V.trace()) }),
     }),
     section({
       title: 'Actions, <em>with approvals</em>',
@@ -70,7 +70,7 @@ export default {
       title: 'Found a problem? <em>Tell us first.</em>',
       lead: "Email us what you found and how to repeat it. We reply as soon as we can. Please don't share it in public until it's fixed.",
       ctas: [['Email security', SECURITY_EMAIL, 'dark']],
-      visual: stage({ tone: 'dark', content: report }),
+      visual: stage({ tone: 'feathers', content: report }),
     }),
     faq({
       title: 'Security <em>questions</em>',

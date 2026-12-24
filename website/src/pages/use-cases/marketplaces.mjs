@@ -48,7 +48,7 @@ export default useCasePage({
     lead: 'Buyers and sellers ask different questions. Magpie answers each from the right help content and sends payouts and disputes to your team.',
     note: ['A help center for each side', 'Disputes go to people', 'Read only'],
     visual: stage({
-      tone: 'green',
+      tone: 'mint',
       content: pair(
         chatWidget({ ...MARKET, title: 'Loomstall for sellers', sub: 'Seller support · Magpie answers right away', messages: [['c', "When do I get paid for last week's orders?"], ['m', 'Payouts go out every Monday for orders delivered by Friday.', 'Magpie']] }),
         pageCard({ url: 'sellers.loomstall.com/payouts', label: 'Seller help center', title: 'When do payouts go out?', paras: ['Payouts go out <span class="ui-mark">every Monday</span> for orders delivered by Friday.'] }),

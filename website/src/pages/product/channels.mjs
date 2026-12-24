@@ -48,7 +48,7 @@ export default {
       lead: 'Customers write wherever they like. Every message lands in one shared inbox, and every reply goes back on the channel they used.',
       ctas: CTAS,
       note: ['11 channels', 'Magpie on any of them', 'Replies go back where they came'],
-      visual: stage({ tone: 'dark', content: P.channelPicker(), pad: 28 }),
+      visual: stage({ tone: 'feathers', content: P.channelPicker(), pad: 28 }),
     }),
     split({
       id: 'website-chat',
@@ -103,7 +103,7 @@ export default {
         '<b>Works with Magpie</b> like any other channel',
         '<b>A documented API</b> for accounts and users',
       ],
-      visual: stage({ tone: 'dark', content: pair(apiCall, P.webhookLog()) }),
+      visual: stage({ tone: 'feathers', content: pair(apiCall, P.webhookLog()) }),
     }),
     links({
       title: 'More in <em>MagpieReply</em>',

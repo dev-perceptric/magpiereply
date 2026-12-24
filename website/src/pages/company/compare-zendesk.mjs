@@ -17,7 +17,7 @@ export default {
       lead: 'Both give you a help desk and an AI agent. MagpieReply includes AI conversations in one flat plan and checks every reply against your sources.',
       ctas: [['Get started', LINKS.SIGNUP], ['See pricing', '/pricing/', 'link']],
       visual: stage({
-        tone: 'dark',
+        tone: 'feathers',
         content: pair(
           exampleMonth({
             label: '5 agents, 1,000 AI answers',

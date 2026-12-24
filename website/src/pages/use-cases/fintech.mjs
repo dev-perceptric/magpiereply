@@ -52,7 +52,7 @@ export default useCasePage({
     ctas: [['Get started', LINKS.SIGNUP], ['Read about security', '/security/', 'link']],
     note: ['Identity checked first', 'Card numbers hidden', 'Read only'],
     visual: stage({
-      tone: 'dark',
+      tone: 'feathers',
       content: pair(
         chatWidget({ ...BRAND, sub: 'In-app chat · Magpie answers right away', messages: [['c', 'Why is my transfer still pending? I sent it at 6 last night.'], ['m', 'Transfers sent after 5 pm clear the next business day, so yours will land tomorrow morning.', 'Magpie']] }),
         V.factCheck({ claims: [['Transfers sent after 5 pm clear the next business day', true], ['Found in "Transfer times"', true]] }),
@@ -125,7 +125,7 @@ export default useCasePage({
         {
           title: 'Every answer can be traced back',
           text: 'Each reply lists its sources and passes a fact check before anyone sees it. Traces keep every step, its time and its cost, and replay tests come before Magpie answers alone.',
-          tone: 'dark',
+          tone: 'feathers',
           screen: V.trace({ title: 'Trace, conversation #4120', steps: [['Hid private data', 'Card number masked', '4 ms'], ['Searched help center', 'Transfer times', '118 ms'], ['Wrote a reply', 'Saved as a draft', '1,180 ms'], ['Fact check', 'All claims supported', '412 ms', 'ok']] }),
         },
       ],

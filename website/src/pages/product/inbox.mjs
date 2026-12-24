@@ -63,7 +63,7 @@ export default {
       lead: "Chat, email, WhatsApp and social messages land in one shared list. Your team sees who owns each one, and Magpie's draft is waiting beside it.",
       ctas: CTAS,
       note: ['11 channels', 'Rules and macros', 'Magpie built in'],
-      visual: stage({ tone: 'dark', content: heroApp, pad: 48 }),
+      visual: stage({ tone: 'feathers', content: heroApp, pad: 48 }),
     }),
     logos({ text: 'Every channel your customers use, in one list', items: CHANNEL_CHIPS }),
     split({
@@ -114,7 +114,7 @@ export default {
         "<b>Magpie's usage:</b> drafts sent, edited, discarded and solved",
       ],
       link: ['Reports and surveys', '/features/reports/'],
-      visual: stage({ tone: 'dark', content: pair(V.reports(), P.agentReport()) }),
+      visual: stage({ tone: 'feathers', content: pair(V.reports(), P.agentReport()) }),
     }),
     stats({
       items: [

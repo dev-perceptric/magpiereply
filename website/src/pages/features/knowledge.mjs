@@ -22,7 +22,7 @@ export default {
       lead: 'Point Magpie at your help center, websites and files. It reads them in minutes, keeps up as they change, and answers with the article it used.',
       note: ['Help center', 'Websites', 'Files'],
       visual: stage({
-        tone: 'dark',
+        tone: 'feathers',
         content: pair(
           V.widget({ title: 'Ledgerly', messages: [['in', 'Do you have a student discount?'], ['out', 'Yes, 20% off any plan with a school email. Apply from Settings, Billing.']] }),
           V.sources([{ icon: 'book', name: 'Discounts and offers', sub: 'Help center', tag: 'Article' }]),
@@ -80,7 +80,7 @@ export default {
         '<b>Only the best few passages</b> go into the answer',
         "<b>No match?</b> Magpie hands off instead of guessing",
       ],
-      visual: stage({ tone: 'dark', content: pair(F.knowledgeSearch(), studentDraft) }),
+      visual: stage({ tone: 'feathers', content: pair(F.knowledgeSearch(), studentDraft) }),
     }),
     links({
       title: 'More in <em>MagpieReply</em>',

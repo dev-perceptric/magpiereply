@@ -53,7 +53,7 @@ export default {
       lead: "Click Connect, approve MagpieReply on the app's own sign-in page, and you're done. Magpie can then look things up for the customer it's talking to.",
       ctas: CTAS,
       note: ['One-click sign-in', 'Read-only', 'This customer only'],
-      visual: stage({ tone: 'dark', content: pair(P.appsSettings(), P.linearFixed()) }),
+      visual: stage({ tone: 'feathers', content: pair(P.appsSettings(), P.linearFixed()) }),
     }),
     logos({
       text: 'Lookups for Magpie, plus the apps that come with the inbox',
@@ -90,7 +90,7 @@ export default {
         '<b>Every lookup</b> shows up on the Traces page',
       ],
       link: ['How we keep it safe', '/security/'],
-      visual: stage({ tone: 'dark', content: pair(P.toolAccess(), V.trace()) }),
+      visual: stage({ tone: 'feathers', content: pair(P.toolAccess(), V.trace()) }),
     }),
     split({
       flip: true,
@@ -128,7 +128,7 @@ export default {
         { span: 2, state: 'live', title: 'Dialogflow', text: 'Connect a Dialogflow bot to an inbox. It answers first and hands the chat to your team.', visual: stage({ tone: 'mint', content: P.dialogflowCard(), pad: 20 }) },
         { span: 2, state: 'live', title: 'Google Translate', text: "Translate a customer's message into your language in one click.", visual: stage({ content: P.translateCard(), pad: 20 }) },
         { span: 2, state: 'live', title: 'Dashboard apps', text: 'Show your own page beside each conversation, with the customer passed in.', visual: stage({ tone: 'mint', content: P.dashboardApp(), pad: 20 }) },
-        { span: 6, wide: true, state: 'live', title: 'Webhooks and API', text: 'Send events like new messages and resolved conversations to your own URL, and build on the full API.', href: '/channels/#api', linkText: 'See the API channel', visual: stage({ tone: 'dark', content: P.webhookLog(), pad: 28 }) },
+        { span: 6, wide: true, state: 'live', title: 'Webhooks and API', text: 'Send events like new messages and resolved conversations to your own URL, and build on the full API.', href: '/channels/#api', linkText: 'See the API channel', visual: stage({ tone: 'feathers', content: P.webhookLog(), pad: 28 }) },
       ],
     }),
     section({

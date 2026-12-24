@@ -60,7 +60,7 @@ export default useCasePage({
     lead: 'Magpie answers booking, change and baggage questions from your own policies at any hour, on the channels travelers use, and hands urgent trips to your team.',
     note: ['Any hour', 'WhatsApp, chat and email', 'A person for urgent trips'],
     visual: stage({
-      tone: 'navy',
+      tone: 'blue',
       pad: 24,
       content: duo(lateCheckIn, narrow(V.sources([{ icon: 'book', name: 'Check-in and arrival', sub: 'Help center', tag: 'Article' }]))),
     }),

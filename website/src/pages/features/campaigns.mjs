@@ -73,7 +73,7 @@ export default {
       id: 'replies',
       title: 'Every reply <em>lands in the inbox</em>',
       lead: 'Campaign replies arrive like any other conversation, so your team or Magpie can answer them.',
-      inner: `<div class="rv">${stage({ tone: 'dark', content: `<div style="width:100%;max-width:980px">${F.campaignReplies()}</div>`, pad: 40 })}</div>${ruled(repliesTicks.map(([title, text]) => `<h3>${title}</h3><p class="sub">${text}</p>`), 4, 'captions')}`,
+      inner: `<div class="rv">${stage({ tone: 'feathers', content: `<div style="width:100%;max-width:980px">${F.campaignReplies()}</div>`, pad: 40 })}</div>${ruled(repliesTicks.map(([title, text]) => `<h3>${title}</h3><p class="sub">${text}</p>`), 4, 'captions')}`,
     }),
     links({
       title: 'More in <em>MagpieReply</em>',

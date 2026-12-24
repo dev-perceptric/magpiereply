@@ -41,7 +41,7 @@ function header(path) {
 <a class="btn" href="${SIGNUP}">Get started</a></div><div id="prog"></div></header>`;
 }
 
-const footer = `<footer><div><div class="fg" id="foot"><div><a class="logo" href="/" aria-label="MagpieReply home">${mark('#ffffff')}MagpieReply</a><p style="max-width:24em">The support inbox with an AI agent that checks its facts before it answers.</p></div>${footerLinks}</div><p class="legal">© 2026 MagpieReply · hello@magpiereply.com<button type="button" data-motion="text">Pause motion</button></p></div></footer>`;
+const footer = `<footer><div><div class="fg" id="foot"><div><a class="logo" href="/" aria-label="MagpieReply home">${mark()}MagpieReply</a><p style="max-width:24em">The support inbox with an AI agent that checks its facts before it answers.</p></div>${footerLinks}</div><p class="legal">© 2026 MagpieReply · hello@magpiereply.com<button type="button" data-motion="text">Pause motion</button></p></div></footer>`;
 
 // The live chat bubble on every page. It talks to the "MagpieReply website" inbox in the Perceptric account.
 const CHAT_TOKEN = 'MhwBncJgzCmHVbDDqHPzWSMr';
@@ -49,7 +49,8 @@ function chatWidget() {
   return `<script>window.chatwootSettings={position:'right',type:'standard'};(function(d,t){var B='https://app.magpiereply.com',g=d.createElement(t),s=d.getElementsByTagName(t)[0];g.src=B+'/packs/js/sdk.js';g.defer=true;g.async=true;s.parentNode.insertBefore(g,s);g.onload=function(){window.chatwootSDK.run({websiteToken:'${CHAT_TOKEN}',baseUrl:B})}})(document,'script');</script>\n`;
 }
 
-const FONTS = 'family=Familjen+Grotesk:wght@500;600&family=Geist+Mono:wght@400;500&family=Inter:wght@400;500;600';
+// The two font files every page needs right away. base.css has the rest.
+const FONTS = ['hanken-grotesk-latin', 'commissioner-latin'];
 
 // Marks the page as animated before it's drawn, so nothing flashes. People who ask for less motion get the still page.
 const MOTION_FLAG = "<script>if (!matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('js');</script>\n";
@@ -64,8 +65,7 @@ export function page({ path, title, description, body, styles = ['site.css'], sc
     noindex ? '<meta name="robots" content="noindex">\n' : `<link rel="canonical" href="https://magpiereply.com${path}">\n`,
     `<meta property="og:title" content="${esc(fullTitle)}">\n<meta property="og:description" content="${esc(description)}">\n<meta property="og:image" content="https://magpiereply.com/assets/og.png">\n<meta property="og:type" content="website">\n<meta name="twitter:card" content="summary_large_image">\n`,
     '<link rel="icon" href="/assets/logo_thumbnail.svg" type="image/svg+xml">\n',
-    '<link rel="preconnect" href="https://fonts.googleapis.com">\n<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>\n',
-    `<link href="https://fonts.googleapis.com/css2?${FONTS}&display=swap" rel="stylesheet">\n`,
+    FONTS.map(name => `<link rel="preload" href="/assets/fonts/${name}.woff2" as="font" type="font/woff2" crossorigin>\n`),
     ['base.css', ...styles].map(name => `<link rel="stylesheet" href="${versioned(name)}">\n`),
     MOTION_FLAG,
     '</head>\n<body>\n',

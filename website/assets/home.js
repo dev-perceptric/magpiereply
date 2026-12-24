@@ -19,7 +19,7 @@
   });
 
   /* ---------- product tour: scrolling goes through the tabs while the tour stays put, and picking a tab goes to it ---------- */
-  const HEADER = 60;
+  const HEADER = document.querySelector('header').offsetHeight;
   const track = byId('track');
   const stick = track.querySelector('.stick');
   const tabs = all('#tour [role=tab]');
@@ -218,7 +218,7 @@
     const storyBox = story.getBoundingClientRect();
     const nodesBox = byId('nodes').getBoundingClientRect();
     const progress = isPinned
-      ? clamp(((60 - storyBox.top) / (storyBox.height - viewport + 60)) * 1.12)
+      ? clamp(((HEADER - storyBox.top) / (storyBox.height - viewport + HEADER)) * 1.12)
       : clamp((viewport * 0.68 - nodesBox.top) / nodesBox.height);
     const point = threadBase.getPointAtLength(progress * threadLength);
     threadLit.style.strokeDashoffset = 1 - progress;
@@ -273,7 +273,7 @@
   if (!still) {
     const placeInRow = element => [...element.parentElement.children].indexOf(element);
     all(
-      '.row .head, .tours h2, .card, .panel, .meet, .box, .steps article, .three > div, .price > div, .apps2 > div, .team'
+      '.card, .panel, .meet, .box, .steps article, .three > div, .price > div, .apps2 > div, .team'
     ).forEach(element => {
       element.classList.add('rv');
       if (element.matches('.steps article, .three > div, .price > div, .apps2 > div'))

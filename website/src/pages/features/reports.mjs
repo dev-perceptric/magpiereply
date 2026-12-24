@@ -18,7 +18,7 @@ export default {
       lead: 'Live views for right now, and reports for any date range, by agent, inbox, team and label. Plus what Magpie solved on its own.',
       ctas: CTAS,
       note: ['Live and historical', 'CSV download', 'Business hours aware'],
-      visual: stage({ tone: 'dark', content: F.reportsApp(), pad: 32 }),
+      visual: stage({ tone: 'feathers', content: F.reportsApp(), pad: 32 }),
     }),
     split({
       id: 'live',
@@ -67,7 +67,7 @@ export default {
         '<b>Spend</b> against your monthly cap',
       ],
       link: ['Tests and Traces', '/features/tests-and-traces/'],
-      visual: stage({ tone: 'dark', content: pair(F.magpieReport(), F.spendCap()) }),
+      visual: stage({ tone: 'feathers', content: pair(F.magpieReport(), F.spendCap()) }),
     }),
     links({
       title: 'More in <em>MagpieReply</em>',

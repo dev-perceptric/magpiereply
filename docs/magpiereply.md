@@ -21,7 +21,7 @@ MagpieReply is a fork of Chatwoot's open source core. This page covers what chan
 | Font | Text is Hanken Grotesk and titles are Commissioner (`font-display`), both under the SIL Open Font License, in the app, widget, help center and sign-in pages (`shared/assets/fonts/brand.scss`). Inter covers alphabets they don't have, such as Cyrillic. |
 | UI style | Calm and light, in the style of parlant.io: a near-white page and sidebar, pill buttons, 10px fields and menu items, 16px cards with a thin 1px ring, and a pale green behind the current menu item. Tokens live in `tailwind.config.js` (`borderRadius`, `shadow-ring`, `shadow-card`) and `_next-colors.scss`. |
 | Docker | `docker-compose.production.yaml` builds the MagpieReply image from this repo instead of pulling `chatwoot/chatwoot`. |
-| Website | New marketing site in `website/`. |
+| Website | New marketing site in `website/`, in the same look and fonts as the app. |
 | Dashboard speed | Only English ships with the dashboard; each other language is its own file, loaded the first time someone uses it (`dashboard/i18n/index.js`). The build writes brotli and gzip copies of every JS and CSS file, and Rails sends the one the browser accepts (`vite.config.ts`). The dashboard's start-up download went from about 20 MB to 1.8 MB. |
 | Paid-edition pages | Audit logs, custom roles and SLA stay out of the sidebar and the command bar, since their code is in the paid upstream edition. |
 | Empty screens | Every empty screen uses `components-next/EmptyStateLayout.vue`: a line drawing from `components-next/hairline`, a short title, one line of help and, where it fits, the next step. Drawings hold still when someone prefers reduced motion. |

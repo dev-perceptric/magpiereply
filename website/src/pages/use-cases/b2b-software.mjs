@@ -49,7 +49,7 @@ export default useCasePage({
     lead: "Magpie answers how-to questions from your docs, checks Linear for known bugs and Stripe for the account's charges, and sends the hard ones to the right team.",
     note: ['Docs answers with sources', 'Bug status from Linear', 'Charges from Stripe'],
     visual: stage({
-      tone: 'ink',
+      tone: 'gray',
       content: pair(
         chatWidget({ ...LEDGERLY, sub: 'Website chat · Magpie answers right away', messages: [['c', 'Our CSV export has been broken since yesterday?'], ['m', "That's a known bug, and the fix ships this week. Exporting by month works until then.", 'Magpie']] }),
         V.linearIssue(),
@@ -97,7 +97,7 @@ export default useCasePage({
         '<b>New problems</b> go to your team with a note',
       ],
       visual: stage({
-        tone: 'dark',
+        tone: 'feathers',
         content: pair(
           V.trace({ title: 'Looked up for this reply', steps: [['Hid private data', 'Email checked', '4 ms'], ['Searched docs', 'Exporting your data', '118 ms'], ['Looked up Linear issues', 'Searched "CSV export fails"', '336 ms'], ['Fact check', 'All claims supported', '412 ms', 'ok']] }),
           threadWindow({
