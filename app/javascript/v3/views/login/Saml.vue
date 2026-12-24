@@ -120,7 +120,7 @@ onMounted(async () => {
           :label="t('LOGIN.SAML.WORK_EMAIL.LABEL')"
           :placeholder="t('LOGIN.SAML.WORK_EMAIL.PLACEHOLDER')"
           :has-error="v$.credentials.email.$error"
-          @input="v$.credentials.email.$touch"
+          @change="v$.credentials.email.$touch"
         />
         <input
           type="hidden"

@@ -111,7 +111,7 @@ export default {
           :has-error="v$.credentials.email.$error"
           :error-message="$t('RESET_PASSWORD.EMAIL.ERROR')"
           :placeholder="$t('RESET_PASSWORD.EMAIL.PLACEHOLDER')"
-          @input="v$.credentials.email.$touch"
+          @change="v$.credentials.email.$touch"
         />
         <NextButton
           lg

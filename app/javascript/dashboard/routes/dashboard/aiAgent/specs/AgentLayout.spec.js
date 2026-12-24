@@ -462,4 +462,15 @@ describe('AI Agent routes', () => {
       wrapper.unmount();
     });
   });
+
+  it('starts each page at the top, wherever the last one was scrolled to', async () => {
+    const wrapper = await mountLayout(pageWhoseSave(true));
+    const main = wrapper.find('main').element;
+    main.scrollTop = 400;
+
+    await wrapper.vm.$router.push({ name: 'ai_agent_sessions' });
+    await flushPromises();
+
+    expect(main.scrollTop).toBe(0);
+  });
 });

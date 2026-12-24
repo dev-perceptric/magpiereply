@@ -85,7 +85,7 @@ usePageCommands(() =>
     >
       <p
         v-if="description || $slots.description"
-        class="mb-0 line-clamp-5 sm:line-clamp-none max-w-3xl text-body-main"
+        class="mb-0 line-clamp-5 sm:line-clamp-none max-w-3xl text-body-main text-pretty"
       >
         <slot name="description">{{ description }}</slot>
       </p>

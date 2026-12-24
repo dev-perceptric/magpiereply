@@ -165,6 +165,7 @@ Every action should answer within a moment, so people never wonder whether a cli
 - Show lists of items people measure (policies, tools) in `ItemTable`, with Used, Solved and Handed off columns, the way Fin does. Show every category even when it's empty, each with its own "+ New" under its table, so people always know where a new item goes.
 - Show apps with `AppLogo`, the real brand mark, so nobody has to read a word to recognize Stripe or Notion.
 - Add `text-pretty` to body text and `text-balance` to centered text, so no line ends with one lonely word.
+- Use `EmptyStateLayout` with `tone="teal"` for an empty page, the same screen the rest of the app uses.
 - Center the "+ New" button under an empty state's message, so the next step is the first thing people see.
 
 ### Don't
