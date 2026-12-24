@@ -30,13 +30,13 @@ const goToDeploy = channel =>
 const installWidget = () =>
   storeInboxes.value.some(inbox => inbox.channel_type === 'Channel::WebWidget')
     ? goToDeploy('chat')
-    : router.push({ name: 'settings_inbox_new' });
+    : router.push({ name: 'channels_add', params: { kind: 'website' } });
 
 const ACTIONS = {
   channel_on: () =>
     firstGroup.value
       ? goToDeploy(firstGroup.value.key)
-      : router.push({ name: 'settings_inbox_list' }),
+      : router.push({ name: 'channels_index' }),
   content: () => router.push({ name: 'ai_agent_content' }),
   tone: () => router.push({ name: 'ai_agent_agent' }),
   preview: () => openPreview(),

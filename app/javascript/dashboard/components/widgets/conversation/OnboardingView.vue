@@ -19,7 +19,7 @@ const router = useRouter();
           size="sm"
           icon="i-lucide-plus"
           :label="$t('ONBOARDING.CONNECT_CHANNEL')"
-          @click="router.push({ name: 'settings_inbox_new' })"
+          @click="router.push({ name: 'channels_index' })"
         />
         <Button
           size="sm"

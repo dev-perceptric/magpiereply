@@ -9,6 +9,10 @@ import WizardChoice from '../wizard/WizardChoice.vue';
 import WizardPage from '../wizard/WizardPage.vue';
 import WizardError from './WizardError.vue';
 
+defineProps({
+  // Adds Off, for a channel the team answers without Magpie.
+  canStayOff: { type: Boolean, default: false },
+});
 const emit = defineEmits(['next']);
 const { t } = useI18n();
 const { mode, turnOn, hasOtherChanges } = inject('setupWizard');
@@ -81,20 +85,32 @@ const finish = async () => {
           {{ auto.reason }}
         </span>
       </WizardChoice>
+      <WizardChoice
+        v-if="canStayOff"
+        icon="i-lucide-power-off"
+        :title="t('AI_AGENT.SETUP_WIZARD.REPLIES.OFF')"
+        :help="t('AI_AGENT.SETUP_WIZARD.REPLIES.OFF_HELP')"
+        :chosen="chosen === 'off'"
+        @choose="chosen = 'off'"
+      />
     </div>
     <WizardError v-if="error" :message="error" />
     <template #actions>
       <Button
         color="teal"
         size="lg"
-        :label="t('AI_AGENT.SETUP_WIZARD.REPLIES.TURN_ON')"
+        :label="
+          chosen === 'off'
+            ? t('AI_AGENT.SETUP_WIZARD.REPLIES.KEEP_OFF')
+            : t('AI_AGENT.SETUP_WIZARD.REPLIES.TURN_ON')
+        "
         :is-loading="isSaving"
         @click="finish"
       />
     </template>
     <template #stage>
       <HairlineFigure tone="teal" name="gate" :hold="gate" />
-      <ReplyFlow :mode="chosen" />
+      <ReplyFlow v-if="chosen !== 'off'" :mode="chosen" />
     </template>
   </WizardPage>
 </template>

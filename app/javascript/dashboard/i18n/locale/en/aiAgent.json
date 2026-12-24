@@ -1710,7 +1710,10 @@
         "DRAFT_HELP": "Magpie writes each reply. A person sends it.",
         "AUTO": "Auto",
         "AUTO_HELP": "Magpie sends replies that pass its checks. The rest wait for you.",
+        "OFF": "Off",
+        "OFF_HELP": "Your team answers. You can turn Magpie on any time.",
         "TURN_ON": "Turn Magpie on",
+        "KEEP_OFF": "Keep Magpie off",
         "FLOW": {
           "LABEL": "How a reply reaches your customer",
           "ASKS": "Customer asks",

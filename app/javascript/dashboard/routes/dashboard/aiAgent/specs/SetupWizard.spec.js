@@ -69,8 +69,8 @@ const open = async path => {
         component: page,
       },
       {
-        path: '/:accountId/inboxes/new',
-        name: 'settings_inbox_new',
+        path: '/:accountId/channels',
+        name: 'channels_index',
         component: page,
       },
       {
