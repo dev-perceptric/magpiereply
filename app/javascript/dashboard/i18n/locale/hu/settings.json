@@ -255,7 +255,6 @@
     "APPEARANCE": "Change appearance",
     "SUPER_ADMIN_CONSOLE": "SuperAdmin console",
     "DOCS": "Read documentation",
-    "CHANGELOG": "Changelog",
     "LOGOUT": "Log out"
   },
   "APP_GLOBAL": {
@@ -814,7 +813,7 @@
     "API": {
       "SUCCESS_MESSAGE": "Ügynök sikeresen létrehozva",
       "EXIST_MESSAGE": "A fiók már létezik",
-      "ERROR_MESSAGE": "Nem sikerült csatlakozni a Woot szerverhez, kérjük próbáld később"
+      "ERROR_MESSAGE": "Nem sikerült csatlakozni a MagpieReply szerverhez, kérjük próbáld később"
     },
     "FORM": {
       "NAME": {

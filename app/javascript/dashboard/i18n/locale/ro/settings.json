@@ -255,7 +255,6 @@
     "APPEARANCE": "Change appearance",
     "SUPER_ADMIN_CONSOLE": "SuperAdmin console",
     "DOCS": "Read documentation",
-    "CHANGELOG": "Changelog",
     "LOGOUT": "Log out"
   },
   "APP_GLOBAL": {
@@ -814,7 +813,7 @@
     "API": {
       "SUCCESS_MESSAGE": "Agent actualizat cu succes",
       "EXIST_MESSAGE": "Contul există deja",
-      "ERROR_MESSAGE": "Nu s-a putut conecta la Woot Server, încercați din nou mai târziu"
+      "ERROR_MESSAGE": "Nu s-a putut conecta la MagpieReply Server, încercați din nou mai târziu"
     },
     "FORM": {
       "NAME": {

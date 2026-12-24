@@ -1,4 +1,7 @@
+import { shallowMount } from '@vue/test-utils';
+import { createStore } from 'vuex';
 import Login from './Index.vue';
+import FormInput from '../../components/Form/Input.vue';
 import routes from '../routes';
 import { getLoginRedirectURL } from '../../helpers/AuthHelper';
 import { login } from '../../api/auth';
@@ -126,5 +129,25 @@ describe('Shopify signup and password recovery', () => {
         redirectUrl: pendingInstallRedirect,
       },
     });
+  });
+});
+
+describe('checking the email address', () => {
+  it('waits until someone leaves the field before it says the address is wrong', async () => {
+    window.chatwootConfig = {};
+    const wrapper = shallowMount(Login, {
+      global: {
+        plugins: [createStore({ getters: { 'globalConfig/get': () => ({}) } })],
+        stubs: { RouterLink: true },
+      },
+    });
+    const emailField = () => wrapper.findComponent(FormInput);
+
+    await emailField().vm.$emit('update:modelValue', 'ana@');
+    await emailField().trigger('input');
+    expect(emailField().props('hasError')).toBe(false);
+
+    await emailField().trigger('change');
+    expect(emailField().props('hasError')).toBe(true);
   });
 });

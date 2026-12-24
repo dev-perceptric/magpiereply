@@ -23,7 +23,7 @@ function app() {
 
 async function post(hookId: string, secret: string, event: unknown) {
   const body = JSON.stringify(event);
-  return app().request(`/hooks/chatwoot/${hookId}`, { method: 'POST', body, headers: signedHeaders(secret, body) });
+  return app().request(`/hooks/magpie/${hookId}`, { method: 'POST', body, headers: signedHeaders(secret, body) });
 }
 
 beforeEach(async () => {
@@ -37,7 +37,16 @@ afterAll(async () => {
   await db?.end();
 });
 
-describe('POST /hooks/chatwoot/:hookId', () => {
+describe('POST /hooks/magpie/:hookId', () => {
+  it('still answers at the older address, which connected teams have saved', async () => {
+    const { hookId, secret } = await createTestTeam(db);
+    const body = JSON.stringify(customerMessageEvent());
+
+    const response = await app().request(`/hooks/chatwoot/${hookId}`, { method: 'POST', body, headers: signedHeaders(secret, body) });
+
+    expect(await response.json()).toEqual({ status: 'queued' });
+  });
+
   it('saves a customer message and queues a turn for its conversation', async () => {
     const { teamId, hookId, secret } = await createTestTeam(db);
 

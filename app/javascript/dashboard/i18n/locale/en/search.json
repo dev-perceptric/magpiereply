@@ -18,13 +18,13 @@
     "SEARCHING_DATA": "Searching",
     "LOADING_DATA": "Loading",
     "EMPTY_STATE": "No {item} found for query '{query}'",
-    "EMPTY_STATE_FULL": "No results found for query '{query}'",
+    "EMPTY_STATE_FULL": "No results for “{query}”",
     "PLACEHOLDER_KEYBINDING": "/to focus",
     "INPUT_PLACEHOLDER": "Type 3 or more characters to search",
     "RECENT_SEARCHES": "Recent searches",
     "CLEAR_ALL": "Clear all",
     "MOST_RECENT": "Most recent",
-    "EMPTY_STATE_DEFAULT": "Search by conversation id, email, phone number, messages for better search results. ",
+    "EMPTY_STATE_DEFAULT": "Find a person or a conversation",
     "BOT_LABEL": "Bot",
     "READ_MORE": "Read more",
     "READ_LESS": "Read less",
@@ -63,6 +63,8 @@
       "NO_AGENTS": "No agents found",
       "NO_CONTACTS": "Start by searching to see results",
       "NO_INBOXES": "No inboxes found"
-    }
+    },
+    "EMPTY_STATE_FULL_DESCRIPTION": "Check the spelling, or try fewer words.",
+    "EMPTY_STATE_DEFAULT_DESCRIPTION": "Try a name, an email address, a phone number or a few words from a message."
   }
 }

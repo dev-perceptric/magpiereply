@@ -61,7 +61,7 @@
     "PLACEHOLDER": "Enter duration"
   },
   "CHANNEL_SELECTOR": {
-    "COMING_SOON": "Coming Soon!"
+    "COMING_SOON": "Coming soon!"
   },
   "SLASH_COMMANDS": {
     "HEADING_1": "Heading 1",
@@ -71,8 +71,8 @@
     "ITALIC": "Italic",
     "STRIKETHROUGH": "Strikethrough",
     "CODE": "Code",
-    "BULLET_LIST": "Bullet List",
-    "ORDERED_LIST": "Ordered List",
+    "BULLET_LIST": "Bullet list",
+    "ORDERED_LIST": "Ordered list",
     "TABLE": "Table",
     "IMAGE": "Image",
     "VIDEO": "Video",

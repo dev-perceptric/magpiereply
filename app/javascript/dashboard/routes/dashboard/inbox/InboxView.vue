@@ -192,9 +192,7 @@ onMounted(async () => {
 <template>
   <div class="h-full w-full min-w-0 flex-1">
     <div v-if="showEmptyState" class="flex w-full h-full">
-      <InboxEmptyState
-        :empty-state-message="$t('INBOX.LIST.NO_MESSAGES_AVAILABLE')"
-      />
+      <InboxEmptyState has-failed />
     </div>
     <div v-else class="flex flex-col w-full h-full">
       <InboxItemHeader
@@ -208,7 +206,7 @@ onMounted(async () => {
         v-if="isConversationLoading"
         class="flex items-center flex-1 my-4 justify-center bg-n-solid-1"
       >
-        <Spinner class="text-n-brand" />
+        <Spinner class="text-n-blue-11" />
       </div>
       <div v-else class="flex h-[calc(100%-48px)] min-w-0">
         <ConversationBox

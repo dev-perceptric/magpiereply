@@ -9,9 +9,9 @@ import { PORTALS_EVENTS } from 'dashboard/helper/AnalyticsHelper/events';
 import HelpCenterLayout from 'dashboard/components-next/HelpCenter/HelpCenterLayout.vue';
 import CategoryList from 'dashboard/components-next/HelpCenter/Pages/CategoryPage/CategoryList.vue';
 import CategoryHeaderControls from 'dashboard/components-next/HelpCenter/Pages/CategoryPage/CategoryHeaderControls.vue';
-import CategoryEmptyState from 'dashboard/components-next/HelpCenter/EmptyState/Category/CategoryEmptyState.vue';
 import EditCategoryDialog from 'dashboard/components-next/HelpCenter/Pages/CategoryPage/EditCategoryDialog.vue';
 import Spinner from 'dashboard/components-next/spinner/Spinner.vue';
+import EmptyStateLayout from 'dashboard/components-next/EmptyStateLayout.vue';
 
 const props = defineProps({
   categories: {
@@ -151,15 +151,15 @@ const reorderCategories = async reorderedGroup => {
         @action="handleAction"
         @reorder="reorderCategories"
       />
-      <CategoryEmptyState
+      <EmptyStateLayout
         v-else-if="isSearching"
-        class="pt-14"
+        figure="loupe"
         :title="t('HELP_CENTER.CATEGORY_PAGE.SEARCH_EMPTY_STATE.TITLE')"
         :subtitle="t('HELP_CENTER.CATEGORY_PAGE.SEARCH_EMPTY_STATE.SUBTITLE')"
       />
-      <CategoryEmptyState
+      <EmptyStateLayout
         v-else
-        class="pt-14"
+        figure="shelf"
         :title="t('HELP_CENTER.CATEGORY_PAGE.CATEGORY_EMPTY_STATE.TITLE')"
         :subtitle="t('HELP_CENTER.CATEGORY_PAGE.CATEGORY_EMPTY_STATE.SUBTITLE')"
       />

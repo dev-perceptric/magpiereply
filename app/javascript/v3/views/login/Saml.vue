@@ -105,7 +105,7 @@ onMounted(async () => {
       </h2>
     </section>
     <section
-      class="bg-white shadow sm:mx-auto mt-11 sm:w-full sm:max-w-lg dark:bg-n-solid-2 p-11 sm:shadow-lg sm:rounded-lg"
+      class="bg-white shadow sm:mx-auto mt-11 sm:w-full sm:max-w-lg dark:bg-n-solid-2 p-11 sm:shadow-card sm:rounded-2xl"
       :class="{
         'animate-wiggle': loginApi.hasErrored,
       }"
@@ -120,7 +120,7 @@ onMounted(async () => {
           :label="t('LOGIN.SAML.WORK_EMAIL.LABEL')"
           :placeholder="t('LOGIN.SAML.WORK_EMAIL.PLACEHOLDER')"
           :has-error="v$.credentials.email.$error"
-          @input="v$.credentials.email.$touch"
+          @change="v$.credentials.email.$touch"
         />
         <input
           type="hidden"
@@ -154,7 +154,7 @@ onMounted(async () => {
       </form>
     </section>
     <p class="mt-6 text-sm text-center text-n-slate-11">
-      <router-link :to="loginRoute" class="text-link text-n-brand">
+      <router-link :to="loginRoute" class="text-link text-n-blue-11">
         {{ t('LOGIN.SAML.BACK_TO_LOGIN') }}
       </router-link>
     </p>

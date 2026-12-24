@@ -3,7 +3,7 @@ import { computed, inject, onMounted, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import aiAgentAPI from 'dashboard/api/aiAgent';
 import Button from 'dashboard/components-next/button/Button.vue';
-import HairlineFigure from '../HairlineFigure.vue';
+import HairlineFigure from 'dashboard/components-next/hairline/HairlineFigure.vue';
 import ReplyFlow from '../wizard/ReplyFlow.vue';
 import WizardChoice from '../wizard/WizardChoice.vue';
 import WizardPage from '../wizard/WizardPage.vue';
@@ -93,7 +93,7 @@ const finish = async () => {
       />
     </template>
     <template #stage>
-      <HairlineFigure name="gate" :hold="gate" />
+      <HairlineFigure tone="teal" name="gate" :hold="gate" />
       <ReplyFlow :mode="chosen" />
     </template>
   </WizardPage>

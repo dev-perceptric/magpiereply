@@ -88,7 +88,7 @@ export function createPanelRoutes(deps: PanelDeps): Hono {
   return panel;
 }
 
-// One small page, no build step. Colors and type follow MagpieReply's brand (#0943b0, Inter).
+// One small page, no build step. Colors and type follow MagpieReply's brand (#0b8168, Hanken Grotesk).
 function panelPage(appOrigin: string): string {
   return `<!doctype html>
 <html lang="en">
@@ -97,23 +97,23 @@ function panelPage(appOrigin: string): string {
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Magpie</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-  :root { --brand: #0943b0; --brand-hover: #07368f; --text: #1f2328; --muted: #646b73; --line: #e4e7eb; --card: #ffffff; --page: #f7f8fa; --soft: #eef3fc; --warn: #8a5300; --warn-soft: #fff6e5; }
-  :root[data-theme="dark"] { --brand: #5b8def; --brand-hover: #7aa3f2; --text: #e8eaed; --muted: #9aa1a9; --line: #2c3036; --card: #1b1e22; --page: #131518; --soft: #1d2a42; --warn: #f0b75c; --warn-soft: #33270f; }
+  :root { --brand: #0b8168; --brand-hover: #075f50; --text: #222222; --muted: #565656; --line: #e7e7e7; --card: #ffffff; --page: #fafafa; --soft: #e9f3f2; --warn: #8a5300; --warn-soft: #fff6e5; }
+  :root[data-theme="dark"] { --brand: #0b8168; --brand-hover: #149478; --link: #74d6bc; --text: #eeeeee; --muted: #b5b5b5; --line: #323232; --card: #1d1d1d; --page: #161616; --soft: #122823; --warn: #f0b75c; --warn-soft: #33270f; }
   * { box-sizing: border-box; }
-  body { margin: 0; padding: 16px; font: 14px/1.5 Inter, system-ui, sans-serif; color: var(--text); background: var(--page); }
+  body { margin: 0; padding: 16px; font: 14px/1.5 "Hanken Grotesk", system-ui, sans-serif; color: var(--text); background: var(--page); }
   h1 { margin: 0 0 12px; font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
-  .card { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 12px; }
-  textarea { width: 100%; min-height: 160px; resize: vertical; border: 1px solid var(--line); border-radius: 6px; padding: 10px; font: inherit; color: inherit; background: var(--card); }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 12px; }
+  textarea { width: 100%; min-height: 160px; resize: vertical; border: 1px solid var(--line); border-radius: 10px; padding: 10px; font: inherit; color: inherit; background: var(--card); }
   textarea:focus { outline: 2px solid var(--brand); outline-offset: 1px; }
   .tag { display: inline-block; margin: 8px 0 0; padding: 4px 8px; border-radius: 4px; font-size: 12px; background: var(--soft); }
   .tag.warn { background: var(--warn-soft); color: var(--warn); }
   .claims { margin: 4px 0 0; padding-left: 18px; }
   .sources { display: flex; flex-direction: column; gap: 2px; margin-top: 10px; font-size: 13px; }
-  .sources a { color: var(--brand); overflow-wrap: anywhere; }
+  .sources a { color: var(--link, var(--brand)); overflow-wrap: anywhere; }
   .row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
-  button { font: inherit; font-weight: 500; border-radius: 6px; padding: 7px 14px; cursor: pointer; border: 1px solid var(--line); background: var(--card); color: var(--text); }
+  button { font: inherit; font-weight: 500; border-radius: 99px; padding: 7px 14px; cursor: pointer; border: 1px solid var(--line); background: var(--card); color: var(--text); }
   button.primary { background: var(--brand); border-color: var(--brand); color: #fff; }
   button.primary:hover { background: var(--brand-hover); }
   button:disabled { opacity: .5; cursor: default; }

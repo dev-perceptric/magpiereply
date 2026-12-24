@@ -20,10 +20,7 @@ export default {
           name: 'custom_roles_list',
           meta: {
             featureFlag: FEATURE_FLAGS.CUSTOM_ROLES,
-            installationTypes: [
-              INSTALLATION_TYPES.CLOUD,
-              INSTALLATION_TYPES.ENTERPRISE,
-            ],
+            installationTypes: [INSTALLATION_TYPES.ENTERPRISE],
             permissions: ['administrator'],
           },
           component: CustomRolesHome,

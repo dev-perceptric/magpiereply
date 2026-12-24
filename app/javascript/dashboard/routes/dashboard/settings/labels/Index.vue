@@ -128,6 +128,8 @@ usePageCommands(() => [
     :loading-message="$t('LABEL_MGMT.LOADING')"
     :no-records-found="!records.length"
     :no-records-message="$t('LABEL_MGMT.LIST.404')"
+    :no-records-description="$t('LABEL_MGMT.LIST.EMPTY_DESCRIPTION')"
+    no-records-figure="signpost"
   >
     <template #header>
       <BaseSettingsHeader

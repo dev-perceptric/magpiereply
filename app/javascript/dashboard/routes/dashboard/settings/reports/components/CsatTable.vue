@@ -11,7 +11,6 @@ import UserAvatarWithName from 'dashboard/components/widgets/UserAvatarWithName.
 import ShowMore from 'dashboard/components/widgets/ShowMore.vue';
 import CsatContactCell from './CsatContactCell.vue';
 import CsatExpandedRow from './CsatExpandedRow.vue';
-import CsatEmptyState from './CsatEmptyState.vue';
 import CsatTableLoader from './CsatTableLoader.vue';
 
 import { CSAT_RATINGS } from 'shared/constants/messages';
@@ -21,6 +20,7 @@ import {
   createColumnHelper,
   getCoreRowModel,
 } from '@tanstack/vue-table';
+import EmptyStateLayout from 'dashboard/components-next/EmptyStateLayout.vue';
 
 const { pageIndex } = defineProps({
   pageIndex: {
@@ -241,10 +241,11 @@ const table = useVueTable({
       </table>
     </div>
 
-    <CsatEmptyState
+    <EmptyStateLayout
       v-else
+      figure="stamp"
       :title="$t('CSAT_REPORTS.NO_RECORDS')"
-      :description="$t('CSAT_REPORTS.NO_RECORDS_DESCRIPTION')"
+      :subtitle="$t('CSAT_REPORTS.NO_RECORDS_DESCRIPTION')"
     />
 
     <div

@@ -123,7 +123,6 @@
         "CUSTOM_EMAIL_DOMAIN_ENABLED": "您现在可以在您的自定义域名的电子邮件中接收消息。"
       }
     },
-    "UPDATE_CHATWOOT": "MagpieReply 有可用更新{latestChatwootVersion}，请更新您的应用。",
     "LEARN_MORE": "了解更多",
     "PAYMENT_PENDING": "您的付款尚未完成。请更新您的付款信息以继续使用MagpieReply",
     "UPGRADE": "升级以继续使用 MagpieReply",
@@ -152,12 +151,7 @@
     "LIST": {
       "LOADING_MESSAGE": "正在加载通知...",
       "404": "没有通知",
-      "TABLE_HEADER": [
-        "姓名：",
-        "电话号码",
-        "会话",
-        "上次联系"
-      ]
+      "TABLE_HEADER": ["姓名：", "电话号码", "会话", "上次联系"]
     },
     "TYPE_LABEL": {
       "conversation_creation": "新建对话",

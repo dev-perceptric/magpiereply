@@ -76,7 +76,7 @@ describe('the internal API for the settings page', () => {
     const body = (await response.json()) as { hook_url: string; panel_url: string };
     expect(response.status).toBe(200);
 
-    const hookId = body.hook_url.replace('https://agent.example.com/hooks/chatwoot/', '');
+    const hookId = body.hook_url.replace('https://agent.example.com/hooks/magpie/', '');
     const panelKey = body.panel_url.replace('https://agent.example.com/panel/', '');
     const team = await findTeamByHookHash(db, hashHookId(hookId));
     expect(team).toMatchObject({ accountId: 4, botId: 7, mode: 'draft' });

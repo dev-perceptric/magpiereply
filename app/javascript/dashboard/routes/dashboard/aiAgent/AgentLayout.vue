@@ -206,11 +206,15 @@ const needsSetup = computed(
     !SETUP_PAGES.includes(route.name)
 );
 
+// The part that scrolls. It stays while pages change, so each page has to start at the top again.
+const main = ref(null);
+
 watch(
   () => route.name,
   () => {
     saveState.value = 'idle';
     loadNeeds();
+    if (main.value) main.value.scrollTop = 0;
   }
 );
 onMounted(loadAgent);
@@ -222,7 +226,7 @@ onBeforeUnmount(() => clearTimeout(publishedTimer));
     class="flex flex-col w-full h-full overflow-auto bg-n-surface-1 lg:flex-row lg:overflow-hidden"
   >
     <aside
-      class="flex flex-col gap-4 shrink-0 px-4 pt-4 lg:py-8 lg:border-e lg:border-n-weak"
+      class="flex flex-col gap-4 shrink-0 px-4 pt-4 lg:py-8 lg:border-e lg:border-n-weak lg:overflow-y-auto"
       :class="isRail ? 'lg:w-16' : 'lg:w-60'"
     >
       <VersionChip
@@ -250,6 +254,7 @@ onBeforeUnmount(() => clearTimeout(publishedTimer));
       <SetupCard v-if="!isRail" :steps="setupSteps" class="mt-auto" />
     </aside>
     <main
+      ref="main"
       class="flex-1 min-w-0 px-5 pt-8 pb-24 md:pb-10 lg:px-14 lg:pt-10 lg:overflow-y-auto"
     >
       <div v-if="isLoading" class="flex justify-center py-20">

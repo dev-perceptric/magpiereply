@@ -19,6 +19,7 @@ import EditAgent from './EditAgent.vue';
 import BaseSettingsHeader from '../components/BaseSettingsHeader.vue';
 import SettingsLayout from '../SettingsLayout.vue';
 import Button from 'dashboard/components-next/button/Button.vue';
+import EmptyStateLayout from 'dashboard/components-next/EmptyStateLayout.vue';
 
 const getters = useStoreGetters();
 const store = useStore();
@@ -175,6 +176,8 @@ usePageCommands(() => [
     :loading-message="$t('AGENT_MGMT.LOADING')"
     :no-records-found="!agentList.length"
     :no-records-message="$t('AGENT_MGMT.LIST.404')"
+    :no-records-description="$t('AGENT_MGMT.LIST.EMPTY_DESCRIPTION')"
+    no-records-figure="chairs"
   >
     <template #header>
       <BaseSettingsHeader
@@ -200,12 +203,11 @@ usePageCommands(() => [
       </BaseSettingsHeader>
     </template>
     <template #body>
-      <span
+      <EmptyStateLayout
         v-if="!filteredAgentList.length && searchQuery"
-        class="flex-1 flex items-center justify-center py-20 text-center text-body-main !text-base text-n-slate-11"
-      >
-        {{ $t('AGENT_MGMT.NO_RESULTS') }}
-      </span>
+        figure="loupe"
+        :title="$t('AGENT_MGMT.NO_RESULTS')"
+      />
       <div v-else class="divide-y divide-n-weak border-t border-n-weak">
         <div
           v-for="(agent, index) in filteredAgentList"

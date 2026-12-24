@@ -1,6 +1,6 @@
 {
   "LOGIN": {
-    "TITLE": "Login to MagpieReply",
+    "TITLE": "Log in to MagpieReply",
     "EMAIL": {
       "LABEL": "Email",
       "PLACEHOLDER": "example{'@'}companyname.com",
@@ -12,7 +12,7 @@
     },
     "API": {
       "SUCCESS_MESSAGE": "Login successful",
-      "ERROR_MESSAGE": "Could not connect to Woot server. Please try again.",
+      "ERROR_MESSAGE": "We couldn't reach MagpieReply. Check your connection and try again.",
       "UNAUTH": "Username or password is incorrect. Please try again."
     },
     "OAUTH": {
@@ -23,14 +23,14 @@
     },
     "FORGOT_PASSWORD": "Forgot your password?",
     "CREATE_NEW_ACCOUNT": "Create a new account",
-    "SUBMIT": "Login",
+    "SUBMIT": "Log in",
     "SAML": {
       "LABEL": "Login via SSO",
-      "TITLE": "Initiate Single Sign-on (SSO)",
+      "TITLE": "Initiate single sign-on (SSO)",
       "SUBTITLE": "Enter your work email to access your organization",
-      "BACK_TO_LOGIN": "Login via Password",
+      "BACK_TO_LOGIN": "Login via password",
       "WORK_EMAIL": {
-        "LABEL": "Work Email",
+        "LABEL": "Work email",
         "PLACEHOLDER": "Enter your work email"
       },
       "SUBMIT": "Continue with SSO",

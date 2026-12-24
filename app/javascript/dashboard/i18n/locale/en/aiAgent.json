@@ -523,7 +523,9 @@
           "GREATER_THAN": "greater than",
           "LESS_THAN": "less than"
         }
-      }
+      },
+      "RULES_EMPTY": "No rules yet. Add one to pass certain chats straight to a person.",
+      "GUIDANCE_EMPTY": "Nothing here yet. Tell Magpie in your own words when to bring in your team."
     },
     "GUIDANCE": {
       "BASICS": {
@@ -945,8 +947,8 @@
       "PROBLEMS": "{count} problem | {count} problems",
       "COUNT": "{count} of {max}",
       "NO_MATCH": "No procedures match.",
-      "EMPTY_TITLE": "Get started with Procedures",
-      "EMPTY_BODY": "Write the steps in plain words and add rules where they must be exact. Magpie can look things up in your connected apps along the way.",
+      "EMPTY_TITLE": "No procedures yet",
+      "EMPTY_BODY": "Write the steps for a task in plain words, like how to handle a return, and Magpie follows them in order.",
       "BACK": "Procedures",
       "NOT_FOUND": "That procedure doesn't exist anymore.",
       "TITLE": "Title",
@@ -1013,9 +1015,10 @@
       "ROLL_BACK": "Roll back",
       "CONFIRM_TITLE": "Go back to version {number}?",
       "CONFIRM_BODY": "Customers get version {number} right away. Your unpublished changes are replaced.",
-      "EMPTY": "Nothing published yet. Your first publish shows up here.",
+      "EMPTY": "Your first publish shows up here, and you can always go back to it.",
       "LOAD_ERROR": "Couldn't load the versions. Try again.",
-      "ROLL_BACK_ERROR": "Couldn't roll back. Try again."
+      "ROLL_BACK_ERROR": "Couldn't roll back. Try again.",
+      "EMPTY_TITLE": "No versions yet"
     },
     "VERSION_CHIP": {
       "LIVE": "Live",
@@ -1330,7 +1333,7 @@
       "LOAD_MORE": "Load more",
       "ERROR": "Couldn't load sessions. Try again in a moment.",
       "EMPTY_TITLE": "No sessions yet",
-      "EMPTY_BODY": "Conversations Magpie works on show up here, newest first. Try a wider date range or fewer filters."
+      "EMPTY_BODY": "Chats Magpie works on show up here, newest first. If you expect some, try a wider date range."
     },
     "SPEND": {
       "TITLE": "Spend",

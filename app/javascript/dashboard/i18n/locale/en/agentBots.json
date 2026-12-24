@@ -2,11 +2,11 @@
   "AGENT_BOTS": {
     "HEADER": "Bots",
     "LOADING_EDITOR": "Loading editor...",
-    "DESCRIPTION": "Agent Bots are like the most fabulous members of your team. They can handle the small stuff, so you can focus on the stuff that matters. Give them a try. You can manage your bots from this page or create new ones using the 'Add Bot' button.",
+    "DESCRIPTION": "Connect a bot you've built yourself, so it can reply before a person steps in. If you'd like ready-made AI replies, try AI Agent in the sidebar.",
     "LEARN_MORE": "Learn about agent bots",
     "COUNT": "{n} bot | {n} bots",
     "SEARCH_PLACEHOLDER": "Search bots...",
-    "NO_RESULTS": "No bots found matching your search",
+    "NO_RESULTS": "No bots match your search",
     "GLOBAL_BOT": "System bot",
     "GLOBAL_BOT_BADGE": "System",
     "AVATAR": {
@@ -25,7 +25,7 @@
       "SELECT_PLACEHOLDER": "Select bot"
     },
     "ADD": {
-      "TITLE": "Add Bot",
+      "TITLE": "Add bot",
       "CANCEL_BUTTON_TEXT": "Cancel",
       "API": {
         "SUCCESS_MESSAGE": "Bot added successfully.",
@@ -33,22 +33,23 @@
       }
     },
     "LIST": {
-      "404": "No bots found. You can create a bot by clicking the 'Add Bot' button.",
+      "404": "No bots yet",
       "LOADING": "Fetching bots...",
       "TABLE_HEADER": {
-        "DETAILS": "Bot Details",
+        "DETAILS": "Bot details",
         "URL": "Webhook URL",
         "ACTIONS": "Actions"
-      }
+      },
+      "EMPTY_DESCRIPTION": "Connect a bot of your own to answer or sort new conversations first."
     },
     "DELETE": {
       "BUTTON_TEXT": "Delete",
       "TITLE": "Delete bot",
       "CONFIRM": {
-        "TITLE": "Confirm Deletion",
+        "TITLE": "Confirm deletion",
         "MESSAGE": "Are you sure you want to delete {name}?",
-        "YES": "Yes, Delete",
-        "NO": "No, Keep"
+        "YES": "Yes, delete",
+        "NO": "No, keep"
       },
       "API": {
         "SUCCESS_MESSAGE": "Bot deleted successfully.",
@@ -64,7 +65,7 @@
       }
     },
     "SECRET": {
-      "LABEL": "Webhook Secret",
+      "LABEL": "Webhook secret",
       "COPY": "Copy secret to clipboard",
       "COPY_SUCCESS": "Secret copied to clipboard",
       "TOGGLE": "Toggle secret visibility",
@@ -74,7 +75,7 @@
       "RESET_ERROR": "Unable to regenerate webhook secret. Please try again"
     },
     "ACCESS_TOKEN": {
-      "TITLE": "Access Token",
+      "TITLE": "Access token",
       "DESCRIPTION": "Copy the access token and save it securely",
       "COPY_SUCCESSFUL": "Access token copied to clipboard",
       "RESET_SUCCESS": "Access token regenerated successfully",
@@ -104,8 +105,8 @@
         "VALID_URL": "Please enter a valid URL starting with http:// or https://"
       },
       "CANCEL": "Cancel",
-      "CREATE": "Create Bot",
-      "UPDATE": "Update Bot"
+      "CREATE": "Create bot",
+      "UPDATE": "Update bot"
     },
     "WEBHOOK": {
       "DESCRIPTION": "Configure a webhook bot to integrate with your custom services. The bot will receive and process events from conversations and can respond to them."

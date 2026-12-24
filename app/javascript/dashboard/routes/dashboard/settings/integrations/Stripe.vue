@@ -193,7 +193,7 @@ onMounted(async () => {
                 :href="dashboardURL"
                 target="_blank"
                 rel="noopener noreferrer"
-                class="text-sm text-n-brand hover:underline"
+                class="text-sm text-n-blue-11 hover:underline"
               >
                 {{ $t('STRIPE_INTEGRATION.OPEN_STRIPE') }}
               </a>

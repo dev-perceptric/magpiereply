@@ -1,5 +1,6 @@
 <script setup>
 import { computed } from 'vue';
+import EmptyStateLayout from 'dashboard/components-next/EmptyStateLayout.vue';
 
 const props = defineProps({
   headers: {
@@ -47,11 +48,8 @@ const showHeaders = computed(
           <slot name="row" :items="items" />
         </template>
         <tr v-else-if="noDataMessage && !loading">
-          <td
-            :colspan="headers.length || 1"
-            class="py-20 text-center text-body-main !text-base text-n-slate-11"
-          >
-            {{ noDataMessage }}
+          <td :colspan="headers.length || 1">
+            <EmptyStateLayout figure="loupe" :title="noDataMessage" />
           </td>
         </tr>
       </tbody>

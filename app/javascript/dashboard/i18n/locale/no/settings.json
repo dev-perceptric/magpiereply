@@ -255,7 +255,6 @@
     "APPEARANCE": "Change appearance",
     "SUPER_ADMIN_CONSOLE": "SuperAdmin console",
     "DOCS": "Read documentation",
-    "CHANGELOG": "Changelog",
     "LOGOUT": "Log out"
   },
   "APP_GLOBAL": {
@@ -814,7 +813,7 @@
     "API": {
       "SUCCESS_MESSAGE": "Kontoen ble opprettet",
       "EXIST_MESSAGE": "Kontoen eksisterer allerede",
-      "ERROR_MESSAGE": "Kunne ikke koble til Woot Server, vennligst prøv igjen senere"
+      "ERROR_MESSAGE": "Kunne ikke koble til MagpieReply Server, vennligst prøv igjen senere"
     },
     "FORM": {
       "NAME": {

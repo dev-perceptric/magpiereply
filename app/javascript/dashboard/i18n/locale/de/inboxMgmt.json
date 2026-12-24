@@ -50,8 +50,7 @@
         "PICK_NAME": "Wählen Sie einen Namen für Ihren Posteingang aus",
         "PICK_A_VALUE": "Wählen Sie einen Wert aus",
         "CREATE_INBOX": "Posteingang erstellen",
-        "RESTRICTED_WARNING": "Das Erstellen von Facebook-Posteingängen ist wegen eines API-Problems bei Meta vorübergehend nicht verfügbar; das Problem liegt nicht bei MagpieReply. Wir arbeiten eng mit Meta zusammen, um es so schnell wie möglich zu beheben.",
-        "STATUS_LINK": "Statusaktualisierungen ansehen"
+        "RESTRICTED_WARNING": "Das Erstellen von Facebook-Posteingängen ist wegen eines API-Problems bei Meta vorübergehend nicht verfügbar; das Problem liegt nicht bei MagpieReply. Wir arbeiten eng mit Meta zusammen, um es so schnell wie möglich zu beheben."
       },
       "INSTAGRAM": {
         "CONTINUE_WITH_INSTAGRAM": "Mit Instagram fortfahren",
@@ -62,8 +61,7 @@
         "NEW_INBOX_SUGGESTION": "This Instagram account was previously linked to a different inbox and has now been migrated here. All new messages will appear here. The old inbox will no longer be able to send or receive messages for this account.",
         "DUPLICATE_INBOX_BANNER": "This Instagram account was migrated to the new Instagram channel inbox. You won’t be able to send/receive Instagram messages from this inbox anymore.",
         "RESTRICTED_WARNING": "Das Erstellen von Instagram-Posteingängen ist wegen eines API-Problems bei Meta vorübergehend nicht verfügbar; das Problem liegt nicht bei MagpieReply. Wir arbeiten eng mit Meta zusammen, um es so schnell wie möglich zu beheben.",
-        "SETTINGS_RESTRICTED_WARNING": "Instagram-Nachrichten sind derzeit von einem API-Problem bei Meta betroffen; das Problem liegt nicht bei MagpieReply. Einige Nachrichten oder Aktionen können verzögert oder nicht verfügbar sein. Wir arbeiten eng mit Meta zusammen, um es so schnell wie möglich zu beheben.",
-        "STATUS_LINK": "Statusaktualisierungen ansehen"
+        "SETTINGS_RESTRICTED_WARNING": "Instagram-Nachrichten sind derzeit von einem API-Problem bei Meta betroffen; das Problem liegt nicht bei MagpieReply. Einige Nachrichten oder Aktionen können verzögert oder nicht verfügbar sein. Wir arbeiten eng mit Meta zusammen, um es so schnell wie möglich zu beheben."
       },
       "TIKTOK": {
         "CONTINUE_WITH_TIKTOK": "Continue with TikTok",
@@ -434,13 +432,11 @@
             "ERROR": "We couldn’t enable access. Please try again."
           },
           "RESTRICTED_WARNING": "WhatsApp Embedded Signup ist wegen eines API-Problems bei Meta vorübergehend nicht verfügbar; das Problem liegt nicht bei MagpieReply. Für geeignete Cloud API-Nummern kannst du die manuelle Einrichtung verwenden. Wir arbeiten eng mit Meta zusammen, um es so schnell wie möglich zu beheben.",
-          "STATUS_LINK": "Statusaktualisierungen ansehen",
           "CALLING_ENABLE_FAILED": "Dein WhatsApp-Posteingang ist bereit, aber Sprachanrufe konnten nicht aktiviert werden – diese Nummer ist noch nicht für die WhatsApp Business Calling API registriert. Wende dich an Meta oder deinen WhatsApp Business Solution Provider, um sie zu registrieren. Aktiviere Anrufe anschließend in den Anrufeinstellungen des Posteingangs."
         },
         "API": {
           "ERROR_MESSAGE": "Wir konnten den WhatsApp-Kanal nicht speichern",
-          "MANUAL_RESTRICTION_WARNING": "WhatsApp Embedded Signup ist wegen eines API-Problems bei Meta vorübergehend nicht verfügbar; das Problem liegt nicht bei MagpieReply. Die manuelle Einrichtung funktioniert nur für Nummern, die bereits mit der WhatsApp Cloud API verbunden sind. Nummern, die die Koexistenz mit der WhatsApp Business app nutzen, werden in diesem Ablauf noch nicht unterstützt. Wir arbeiten eng mit Meta zusammen, um das Problem so schnell wie möglich zu beheben. Danke für deine Geduld.",
-          "STATUS_LINK": "Statusaktualisierungen ansehen"
+          "MANUAL_RESTRICTION_WARNING": "WhatsApp Embedded Signup ist wegen eines API-Problems bei Meta vorübergehend nicht verfügbar; das Problem liegt nicht bei MagpieReply. Die manuelle Einrichtung funktioniert nur für Nummern, die bereits mit der WhatsApp Cloud API verbunden sind. Nummern, die die Koexistenz mit der WhatsApp Business app nutzen, werden in diesem Ablauf noch nicht unterstützt. Wir arbeiten eng mit Meta zusammen, um das Problem so schnell wie möglich zu beheben. Danke für deine Geduld."
         }
       },
       "VOICE": {
@@ -1604,7 +1600,7 @@
         "AGENT_MESSAGE": "Hallo"
       },
       "BRANDING_TEXT": "Unterstützt von MagpieReply",
-      "SCRIPT_SETTINGS": "\n      window.chatwootSettings = {options};"
+      "SCRIPT_SETTINGS": "\n      window.magpieReplySettings = {options};"
     },
     "EMAIL_PROVIDERS": {
       "MICROSOFT": {

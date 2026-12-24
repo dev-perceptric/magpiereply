@@ -68,7 +68,7 @@ const bulkCheckboxState = computed({
 <template>
   <transition
     name="slide-fade"
-    enter-active-class="transition-all duration-300 ease-out"
+    enter-active-class="transition-[opacity,transform] duration-200 ease-out"
     enter-from-class="opacity-0 transform ltr:-translate-x-4 rtl:translate-x-4"
     enter-to-class="opacity-100 transform translate-x-0"
     leave-active-class="hidden opacity-0"

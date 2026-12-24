@@ -82,7 +82,7 @@ const lastMessage = computed(() => {
       >
         <Icon
           :icon="isOlder ? 'i-lucide-arrow-up' : 'i-lucide-arrow-down'"
-          class="flex-shrink-0 transition-transform size-3.5 text-n-slate-11 group-hover:text-n-brand"
+          class="flex-shrink-0 transition-transform size-3.5 text-n-slate-11 group-hover:text-n-blue-11"
           :class="
             isOlder
               ? 'group-hover:-translate-y-0.5'

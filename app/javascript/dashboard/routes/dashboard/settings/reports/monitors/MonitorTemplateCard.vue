@@ -41,7 +41,7 @@ const { t } = useI18n();
       <Icon
         v-if="canCreate"
         icon="i-lucide-arrow-right"
-        class="size-4 shrink-0 text-n-slate-10 transition-colors group-hover:text-n-brand rtl:rotate-180"
+        class="size-4 shrink-0 text-n-slate-10 transition-colors group-hover:text-n-blue-11 rtl:rotate-180"
       />
     </span>
     <span class="text-body-main text-n-slate-11">

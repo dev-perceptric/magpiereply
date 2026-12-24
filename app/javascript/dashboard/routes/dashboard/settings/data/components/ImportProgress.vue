@@ -89,7 +89,7 @@ const columnsClass = computed(() => {
           class="h-1.5 w-full overflow-hidden rounded-full bg-n-alpha-2"
         >
           <div
-            class="h-full rounded-full bg-n-brand transition-all duration-500"
+            class="h-full rounded-full bg-n-brand transition-[width] duration-500"
             :style="{ width: `${item.percent}%` }"
           />
         </div>

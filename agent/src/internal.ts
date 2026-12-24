@@ -216,7 +216,7 @@ export function createInternalRoutes(deps: InternalDeps): Hono {
     await setPanelKeyHash(deps.db, accountId.data, hashHookId(panelKey));
     return c.json({
       team_id: teamId,
-      hook_url: new URL(`/hooks/chatwoot/${hookId}`, deps.publicUrl).toString(),
+      hook_url: new URL(`/hooks/magpie/${hookId}`, deps.publicUrl).toString(),
       panel_url: new URL(`/panel/${panelKey}`, deps.publicUrl).toString(),
     });
   });

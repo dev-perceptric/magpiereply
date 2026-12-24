@@ -965,7 +965,7 @@ watch(appliedFilters, () => resetBulkActions());
 
     <p
       v-if="!chatListLoading && !conversationList.length"
-      class="flex overflow-auto justify-center items-center p-4"
+      class="p-4 mb-0 text-center text-body-main text-n-slate-11 text-balance"
     >
       {{ $t('CHAT_LIST.LIST.404') }}
     </p>

@@ -22,6 +22,7 @@ import {
   groupTemplates,
   templateTypeKey,
 } from './templateUtils';
+import EmptyStateLayout from 'dashboard/components-next/EmptyStateLayout.vue';
 
 const FUZZY_SEARCH_KEYS = [
   { name: 'name', weight: 4 },
@@ -334,6 +335,8 @@ onDeactivated(abortTemplateRequest);
     :loading-message="$t('WHATSAPP_TEMPLATE_MGMT.LOADING')"
     :no-records-found="!templates.length"
     :no-records-message="$t('WHATSAPP_TEMPLATE_MGMT.EMPTY')"
+    :no-records-description="$t('WHATSAPP_TEMPLATE_MGMT.EMPTY_DESCRIPTION')"
+    no-records-figure="stamp"
   >
     <template #header>
       <BaseSettingsHeader
@@ -405,14 +408,11 @@ onDeactivated(abortTemplateRequest);
     </template>
 
     <template #body>
-      <div
+      <EmptyStateLayout
         v-if="!filteredTemplates.length"
-        class="flex items-center justify-center p-8"
-      >
-        <span class="text-base text-n-slate-11">
-          {{ $t('WHATSAPP_TEMPLATE_MGMT.NO_RESULTS') }}
-        </span>
-      </div>
+        figure="loupe"
+        :title="$t('WHATSAPP_TEMPLATE_MGMT.NO_RESULTS')"
+      />
 
       <div v-else class="border-t divide-y divide-n-weak border-n-weak">
         <TemplateCard

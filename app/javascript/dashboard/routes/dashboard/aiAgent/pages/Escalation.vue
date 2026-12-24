@@ -316,6 +316,12 @@ const onRuleMenu = (rule, index, action) => {
               </li>
             </template>
           </ul>
+          <p
+            v-else-if="!editingNewRule"
+            class="mb-0 text-body-main text-n-slate-11 text-pretty"
+          >
+            {{ t('AI_AGENT.ESCALATION.RULES_EMPTY') }}
+          </p>
         </template>
       </SectionBranch>
     </section>
@@ -421,6 +427,12 @@ const onRuleMenu = (rule, index, action) => {
             </template>
           </li>
         </ul>
+        <p
+          v-else-if="!isAdding"
+          class="mb-0 text-body-main text-n-slate-11 text-pretty"
+        >
+          {{ t('AI_AGENT.ESCALATION.GUIDANCE_EMPTY') }}
+        </p>
         <div v-if="isAdding" class="flex flex-col gap-2">
           <TextArea
             v-model="newText"

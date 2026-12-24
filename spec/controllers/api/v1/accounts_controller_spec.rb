@@ -357,14 +357,12 @@ RSpec.describe 'Accounts API', type: :request do
         expect(response.body).to include(account.locale)
       end
 
-      it 'does not expose upstream release numbers as MagpieReply updates' do
-        Redis::Alfred.set(Redis::Alfred::LATEST_CHATWOOT_VERSION, '4.16.1')
-
+      it 'does not mention upstream releases' do
         get "/api/v1/accounts/#{account.id}",
             headers: admin.create_new_auth_token,
             as: :json
 
-        expect(response.parsed_body['latest_chatwoot_version']).to be_nil
+        expect(response.parsed_body).not_to have_key('latest_chatwoot_version')
       end
 
       it 'exposes the Shopify account feature when the installation switch is enabled' do

@@ -38,7 +38,7 @@ const monthlyPrice = computed(() => {
       </span>
       <span
         v-if="isCurrent"
-        class="text-xs font-medium uppercase tracking-wider text-n-brand"
+        class="text-xs font-medium uppercase tracking-wider text-n-blue-11"
       >
         {{ t('BILLING_SETTINGS.PLANS.CURRENT') }}
       </span>

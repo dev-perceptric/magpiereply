@@ -31,7 +31,7 @@ const toggleExpanded = () => {
     </button>
 
     <div
-      class="transition-[height] duration-200 ease-in-out overflow-hidden"
+      class="transition-[height] duration-200 ease-out overflow-hidden"
       :class="isExpanded ? 'h-auto' : 'h-0'"
     >
       <div class="px-4 pb-3">

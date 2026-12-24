@@ -32,7 +32,7 @@ const runSummary = computed(() =>
 </script>
 
 <template>
-  <details class="mt-3 border-t border-n-iris-5 pt-2 text-xs text-n-slate-11">
+  <details class="mt-3 border-t border-n-blue-5 pt-2 text-xs text-n-slate-11">
     <summary class="cursor-pointer font-medium text-n-slate-12">
       {{ runSummary }}
     </summary>
@@ -46,7 +46,7 @@ const runSummary = computed(() =>
           }}
           <span
             v-if="runDetails.handler?.temporary"
-            class="ms-1 rounded bg-n-iris-3 px-1 py-0.5"
+            class="ms-1 rounded bg-n-blue-3 px-1 py-0.5"
           >
             {{ t('CAPTAIN.PLAYGROUND.SETUP.TEMPORARY') }}
           </span>

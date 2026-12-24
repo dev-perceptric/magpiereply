@@ -1,6 +1,6 @@
 <% content_for(:title) { t("super_admin.navigation.dashboard") } %>
 <% content_for(:head) { vite_javascript_tag "superadmin_pages" } %>
-<% content_for(:head) { render "font_preload", file: "InterDisplay/InterDisplay-SemiBold.woff2" } %>
+<% content_for(:head) { render "font_preload", file: "Commissioner/latin.woff2" } %>
 <%
   shortcuts = [
     [t("super_admin.navigation.settings"), super_admin_settings_path, "i-lucide-settings", "bg-n-blue-3 text-n-blue-11"],
@@ -57,10 +57,6 @@
         <div class="flex items-center justify-between gap-3">
           <dt class="text-n-slate-11"><%= t("super_admin.dashboard.version") %></dt>
           <dd class="tabular-nums"><%= Chatwoot.config[:version] %></dd>
-        </div>
-        <div class="flex items-center justify-between gap-3">
-          <dt class="text-n-slate-11"><%= t("super_admin.dashboard.plan") %></dt>
-          <dd><%= render "badge", label: ChatwootHub.pricing_plan.titleize, tone: :info %></dd>
         </div>
       </dl>
     <% end %>

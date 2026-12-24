@@ -255,7 +255,6 @@
     "APPEARANCE": "Cambiar apariencia",
     "SUPER_ADMIN_CONSOLE": "Consola SuperAdmin",
     "DOCS": "Leer la documentación",
-    "CHANGELOG": "Notas de versión",
     "LOGOUT": "Cerrar sesión"
   },
   "APP_GLOBAL": {
@@ -814,7 +813,7 @@
     "API": {
       "SUCCESS_MESSAGE": "Cuenta creada con éxito",
       "EXIST_MESSAGE": "La cuenta ya existe",
-      "ERROR_MESSAGE": "No se pudo conectar al servidor Woot, por favor inténtelo de nuevo más tarde"
+      "ERROR_MESSAGE": "No se pudo conectar al servidor MagpieReply, por favor inténtelo de nuevo más tarde"
     },
     "FORM": {
       "NAME": {

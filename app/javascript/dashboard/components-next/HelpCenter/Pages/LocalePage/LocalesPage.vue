@@ -88,9 +88,9 @@ const hasResults = computed(() => filteredLocales.value?.length > 0);
       </div>
       <EmptyStateLayout
         v-else-if="isSearching && !hasResults"
+        figure="loupe"
         :title="t('HELP_CENTER.LOCALES_PAGE.SEARCH_EMPTY_STATE.TITLE')"
         :subtitle="t('HELP_CENTER.LOCALES_PAGE.SEARCH_EMPTY_STATE.SUBTITLE')"
-        :show-backdrop="false"
       />
       <LocaleList v-else :locales="filteredLocales" :portal="portal" />
     </template>

@@ -10,9 +10,9 @@ import ContactEmptyState from './ContactEmptyState.vue';
     <!-- Default Story -->
     <Variant title="Default">
       <ContactEmptyState
-        title="No contacts found"
-        subtitle="Create your first contact to get started"
-        button-label="Add Contact"
+        title="No contacts yet"
+        subtitle="People are added here when they message you."
+        button-label="Add contact"
       />
     </Variant>
 

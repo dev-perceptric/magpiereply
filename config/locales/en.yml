@@ -573,36 +573,36 @@ en:
       description: 'View customer details, subscriptions, and recent invoices from Stripe alongside your conversations.'
     # Note: webhooks and dashboard_apps don't need short_description as they use different modal components
     dashboard_apps:
-      name: 'Dashboard Apps'
-      description: 'Dashboard Apps allow you to create and embed applications that display user information, orders, or payment history, providing more context to your customer support agents.'
+      name: 'Dashboard apps'
+      description: "Show one of your own web pages, such as a customer's orders, inside a conversation."
     dyte:
       name: 'Cloudflare RealtimeKit'
-      short_description: 'Start video/voice calls with customers directly from MagpieReply.'
-      description: 'Cloudflare RealtimeKit lets your agents start video/voice calls with your customers directly from MagpieReply.'
+      short_description: 'Start voice and video calls from a conversation.'
+      description: 'Start a voice or video call with a customer without leaving the conversation.'
       meeting_name: '%{agent_name} has started a meeting'
     slack:
       name: 'Slack'
-      short_description: 'Receive notifications and respond to conversations directly in Slack.'
-      description: "Integrate MagpieReply with Slack to keep your team in sync. This integration allows you to receive notifications for new conversations and respond to them directly within Slack's interface."
+      short_description: 'See new conversations in Slack and reply from there.'
+      description: "See new conversations in a Slack channel and reply from there, so your team doesn't have to switch apps."
     webhooks:
       name: 'Webhooks'
-      description: 'Webhook events provide real-time updates about activities in your MagpieReply account. You can subscribe to your preferred events, and MagpieReply will send you HTTP callbacks with the updates.'
+      description: 'Send a message to your own tools each time something happens here, such as a new conversation.'
     dialogflow:
       name: 'Dialogflow'
-      short_description: 'Build chatbots to handle initial queries before transferring to agents.'
-      description: 'Build chatbots with Dialogflow and easily integrate them into your inbox. These bots can handle initial queries before transferring them to a customer service agent.'
+      short_description: 'Let a Dialogflow bot answer first.'
+      description: 'Let a Dialogflow bot answer first, then pass the chat to your team when it needs a person.'
     google_translate:
       name: 'Google Translate'
-      short_description: 'Automatically translate customer messages for agents.'
-      description: "Integrate Google Translate to help agents easily translate customer messages. This integration automatically detects the language and converts it to the agent's or admin's preferred language."
+      short_description: 'Translate customer messages for your team.'
+      description: 'Translate customer messages into the language each agent uses.'
     openai:
       name: 'OpenAI'
-      short_description: 'AI-powered reply suggestions, summarization, and message enhancement.'
-      description: 'Leverage the power of large language models from OpenAI with the features such as reply suggestions, summarization, message rephrasing, and spell-checking.'
+      short_description: 'Get reply ideas, summaries and rewrites from OpenAI.'
+      description: 'Get reply ideas, short summaries and rewrites while you answer, using your own OpenAI account.'
     linear:
       name: 'Linear'
-      short_description: 'Create and link Linear issues directly from conversations.'
-      description: 'Create issues in Linear directly from your conversation window. Alternatively, link existing Linear issues for a more streamlined and efficient issue tracking process.'
+      short_description: 'Create and link Linear issues from a conversation.'
+      description: "Create a Linear issue from a conversation, or link one you already have, so your product team sees the customer's words."
       attachment_link_title: 'Conversation (#%{conversation_id}) with %{name}'
     notion:
       name: 'Notion'
@@ -610,12 +610,12 @@ en:
       description: 'Connect your Notion workspace to enable Captain to access and generate intelligent responses using content from your databases, documents, and pages to provide more contextual customer support.'
     shopify:
       name: 'Shopify'
-      short_description: 'Access order details and customer data from your Shopify store.'
-      description: 'Connect your Shopify store to access order details, customer information, and product data directly within your conversations and helps your support team provide faster, more contextual assistance to your customers.'
+      short_description: "See a customer's Shopify orders beside the chat."
+      description: "See a customer's Shopify orders and details beside the chat, so you can answer order questions faster."
     leadsquared:
       name: 'LeadSquared'
-      short_description: 'Sync your contacts and conversations with LeadSquared CRM.'
-      description: 'Sync your contacts and conversations with LeadSquared CRM. This integration automatically creates leads in LeadSquared when new contacts are added, and logs conversation activity to provide your sales team with complete context.'
+      short_description: 'Send contacts and conversations to LeadSquared.'
+      description: 'Add new contacts to LeadSquared as leads and keep a record of their conversations there.'
   conversation_monitors:
     slack_alert:
       not_connected: needs a connected Slack integration
@@ -880,7 +880,7 @@ en:
       custom_domain_not_configured: 'Custom domain is not configured'
   installation:
     onboarding:
-      heading: 'Howdy, Welcome to MagpieReply 👋'
+      heading: 'Welcome to MagpieReply'
       name: 'Name'
       name_placeholder: 'Enter your full name. eg: Bruce Wayne'
       company: 'Company Name'
@@ -889,7 +889,6 @@ en:
       email_placeholder: 'Enter your work email address. eg: bruce@wayne.enterprises'
       password: 'Password'
       password_placeholder: 'Enter a password with 6 characters or more.'
-      subscribe: 'Subscribe to release notes, newsletters & product feedback surveys.'
       submit: 'Finish Setup'
 
   super_admin:
@@ -1003,7 +1002,6 @@ en:
       new_account: 'New account'
       installation: 'Installation'
       version: 'Version'
-      plan: 'Plan'
       shortcuts: 'Shortcuts'
     features:
       title: 'Features'
@@ -1231,29 +1229,16 @@ en:
         internal: 'Internal'
         internal_description: 'Keys and switches used by MagpieReply Cloud'
       configure: 'Configure'
-      enterprise_badge: 'EE'
       included: 'Included'
-      locked: 'Locked'
       installation_identifier_description: 'Unique ID of this installation.'
       default_description: 'Instance-wide options'
-      description: 'Update your instance settings, access billing portal'
+      description: 'Update your instance settings'
       configure_title: 'Configure Settings - %{config}'
-      alert: 'Alert!'
-      unauthorized_changes: 'Unauthorized premium changes detected in MagpieReply. To keep using them, please upgrade your plan.'
-      contact_for_help: 'Contact for help:'
-      agents_over_limit: 'You have %{count} agents. Please add more licenses to add more users.'
-      current_plan: 'Current plan'
-      refresh: 'Refresh'
-      refresh_succeeded: 'Instance status refreshed'
-      refresh_failed: 'Could not reach the update server. Try again later.'
-      manage: 'Manage'
       installation_identifier: 'Installation Identifier'
       need_help: 'Need help?'
       need_help_description: 'Do you face any issues? We are here to help.'
       community_support: 'Community Support'
       chat_support: 'Chat Support'
-      switch_to_enterprise: 'Switch to Enterprise edition'
-      upgrade_now: 'Upgrade now'
     users:
       impersonate: 'Impersonate user'
       copy_impersonation_link: 'Copy link'

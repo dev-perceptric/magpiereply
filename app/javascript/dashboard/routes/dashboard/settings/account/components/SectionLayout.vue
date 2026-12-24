@@ -34,7 +34,7 @@ const { t } = useI18n();
           <div
             v-if="beta"
             v-tooltip.top="t('GENERAL.BETA_DESCRIPTION')"
-            class="text-xs uppercase text-n-iris-11 border border-1 border-n-iris-10 leading-none rounded-lg px-1 py-0.5"
+            class="text-xs uppercase text-n-blue-11 border border-1 border-n-blue-10 leading-none rounded-lg px-1 py-0.5"
           >
             {{ t('GENERAL.BETA') }}
           </div>
@@ -51,7 +51,7 @@ const { t } = useI18n();
       </div>
     </header>
     <div
-      class="transition-[height] duration-300 ease-in-out text-n-slate-12"
+      class="transition-[height] duration-300 ease-out text-n-slate-12"
       :class="{ 'overflow-hidden h-0': hideContent, 'h-auto': !hideContent }"
     >
       <slot />

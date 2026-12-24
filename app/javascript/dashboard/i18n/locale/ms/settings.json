@@ -255,7 +255,6 @@
     "APPEARANCE": "Tukar penampilan",
     "SUPER_ADMIN_CONSOLE": "Konsol SuperAdmin",
     "DOCS": "Baca dokumentasi",
-    "CHANGELOG": "Changelog",
     "LOGOUT": "Log keluar"
   },
   "APP_GLOBAL": {
@@ -814,7 +813,7 @@
     "API": {
       "SUCCESS_MESSAGE": "Akaun berjaya dibuat",
       "EXIST_MESSAGE": "Akaun sudah wujud",
-      "ERROR_MESSAGE": "Masalah untuk hubungi Woot Server, Sila cuba sebentar lagi"
+      "ERROR_MESSAGE": "Masalah untuk hubungi MagpieReply Server, Sila cuba sebentar lagi"
     },
     "FORM": {
       "NAME": {

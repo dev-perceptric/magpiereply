@@ -468,8 +468,8 @@ describe('FullEditor', () => {
         'Divider',
         'Strikethrough',
         'Code',
-        'Bullet List',
-        'Ordered List',
+        'Bullet list',
+        'Ordered list',
       ]);
     });
 

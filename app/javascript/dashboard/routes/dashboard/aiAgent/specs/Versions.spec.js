@@ -168,10 +168,8 @@ describe('Versions', () => {
 
   it('shows the empty text', async () => {
     const { wrapper } = await mountPage({ releases: [], live: null });
-    expect(wrapper.text()).toContain(
-      'Nothing published yet. Your first publish shows up here.'
-    );
-    expect(wrapper.find('.i-lucide-git-branch').exists()).toBe(true);
+    expect(wrapper.text()).toContain('Your first publish shows up here');
+    expect(wrapper.find('[data-hairline]').exists()).toBe(true);
     wrapper.unmount();
   });
 });

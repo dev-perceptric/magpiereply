@@ -23,7 +23,7 @@ const selectedEmoji = ref(5);
 
 <template>
   <button
-    class="flex items-center rounded-lg transition-all duration-500 cursor-pointer outline outline-1 px-4 py-2 gap-2 min-w-56"
+    class="flex items-center rounded-lg transition duration-200 cursor-pointer outline outline-1 px-4 py-2 gap-2 min-w-56"
     :class="selectionClass"
     @click="emit('update', CSAT_DISPLAY_TYPES.EMOJI)"
   >

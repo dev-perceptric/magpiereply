@@ -16,9 +16,9 @@ const emit = defineEmits(['click']);
     blue
     xs
     icon="i-ph-sparkle-fill"
-    class="flex-shrink-0 !h-5 !w-5 !text-sm !text-n-iris-10 hover:enabled:!bg-n-iris-3 hover:enabled:!text-n-iris-11"
+    class="flex-shrink-0 !h-5 !w-5 !text-sm !text-n-blue-10 hover:enabled:!bg-n-blue-3 hover:enabled:!text-n-blue-11"
     :class="{
-      '!bg-n-iris-3 !text-n-iris-11': isActive,
+      '!bg-n-blue-3 !text-n-blue-11': isActive,
       'animate-twinkle': isLoading,
     }"
     @click="emit('click')"

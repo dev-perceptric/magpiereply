@@ -9,7 +9,11 @@ export const createEvent = ({ eventName, data = null }) => {
   return event;
 };
 
+// Events go out under the MagpieReply name too. Sites that listen for the older name keep working.
 export const dispatchWindowEvent = ({ eventName, data }) => {
-  const event = createEvent({ eventName, data });
-  window.dispatchEvent(event);
+  window.dispatchEvent(createEvent({ eventName, data }));
+  if (eventName.startsWith('chatwoot:')) {
+    const currentName = eventName.replace('chatwoot:', 'magpiereply:');
+    window.dispatchEvent(createEvent({ eventName: currentName, data }));
+  }
 };

@@ -172,6 +172,8 @@ usePageCommands(() => [
     :loading-message="$t('CANNED_MGMT.LOADING')"
     :no-records-found="!records.length"
     :no-records-message="$t('CANNED_MGMT.LIST.404')"
+    :no-records-description="$t('CANNED_MGMT.LIST.EMPTY_DESCRIPTION')"
+    no-records-figure="reels"
   >
     <template #header>
       <BaseSettingsHeader

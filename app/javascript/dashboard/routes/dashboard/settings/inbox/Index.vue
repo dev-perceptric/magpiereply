@@ -15,6 +15,7 @@ import ChannelName from './components/ChannelName.vue';
 import ChannelIcon from 'next/icon/ChannelIcon.vue';
 import Button from 'dashboard/components-next/button/Button.vue';
 import { getInboxIdentifier, searchInboxes } from 'dashboard/helper/inbox';
+import EmptyStateLayout from 'dashboard/components-next/EmptyStateLayout.vue';
 
 const IDENTIFIER_SEPARATOR = '·';
 
@@ -95,6 +96,8 @@ const openDelete = inbox => {
   <SettingsLayout
     :no-records-found="!inboxesList.length"
     :no-records-message="$t('INBOX_MGMT.LIST.404')"
+    :no-records-description="$t('INBOX_MGMT.LIST.EMPTY_DESCRIPTION')"
+    no-records-figure="tray"
     :is-loading="uiFlags.isFetching"
   >
     <template #header>
@@ -119,12 +122,11 @@ const openDelete = inbox => {
       </BaseSettingsHeader>
     </template>
     <template #body>
-      <span
+      <EmptyStateLayout
         v-if="!filteredInboxesList.length && searchQuery"
-        class="flex-1 flex items-center justify-center py-20 text-center text-body-main !text-base text-n-slate-11"
-      >
-        {{ $t('INBOX_MGMT.NO_RESULTS') }}
-      </span>
+        figure="loupe"
+        :title="$t('INBOX_MGMT.NO_RESULTS')"
+      />
       <div v-else class="divide-y divide-n-weak border-t border-n-weak">
         <div
           v-for="inbox in filteredInboxesList"
@@ -152,7 +154,7 @@ const openDelete = inbox => {
             <div class="flex flex-col items-start gap-1 min-w-0">
               <span
                 :title="inbox.name"
-                class="block text-heading-3 text-n-slate-12 capitalize truncate max-w-full"
+                class="block text-heading-3 text-n-slate-12 truncate max-w-full"
               >
                 {{ inbox.name }}
               </span>

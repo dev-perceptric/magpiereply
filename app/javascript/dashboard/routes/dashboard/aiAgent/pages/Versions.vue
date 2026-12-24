@@ -11,6 +11,7 @@ import Spinner from 'dashboard/components-next/spinner/Spinner.vue';
 import AgentPageHeader from '../components/AgentPageHeader.vue';
 import { TRAIN_SECTIONS } from '../constants/trainSections';
 import SectionTitle from '../components/SectionTitle.vue';
+import EmptyStateLayout from 'dashboard/components-next/EmptyStateLayout.vue';
 
 const { t } = useI18n();
 const { published, reloadNeeds } = inject('aiAgent');
@@ -83,22 +84,13 @@ onMounted(load);
     <div v-if="isLoading" class="flex justify-center py-20">
       <Spinner />
     </div>
-    <div
+    <EmptyStateLayout
       v-else-if="!newestFirst.length"
-      class="flex flex-col items-center gap-3 py-16 text-center"
-    >
-      <span
-        class="flex items-center justify-center size-12 rounded-full bg-n-alpha-2"
-      >
-        <span
-          class="i-lucide-git-branch size-6 text-n-slate-11"
-          aria-hidden="true"
-        />
-      </span>
-      <p class="mb-0 text-body-main text-n-slate-11 text-balance">
-        {{ t('AI_AGENT.VERSIONS.EMPTY') }}
-      </p>
-    </div>
+      figure="stamp"
+      tone="teal"
+      :title="t('AI_AGENT.VERSIONS.EMPTY_TITLE')"
+      :subtitle="t('AI_AGENT.VERSIONS.EMPTY')"
+    />
     <ul v-else class="reset-base list-none flex flex-col gap-3">
       <li
         v-for="release in newestFirst"

@@ -75,7 +75,7 @@ defineEmits(['toggle', 'download']);
       />
     </div>
     <div
-      class="grid transition-[grid-template-rows] duration-300 ease-in-out"
+      class="grid transition-[grid-template-rows] duration-300 ease-out"
       :class="isOpen ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]'"
     >
       <div class="min-h-0 overflow-hidden">

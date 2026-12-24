@@ -11,7 +11,7 @@ import { useTrainSection } from '../composables/useTrainSection';
 import { MAX_PROCEDURES, COUNT_FROM_SHARE } from '../constants/limits';
 import { newProcedure, procedureStatus } from '../constants/procedures';
 import AgentPageHeader from '../components/AgentPageHeader.vue';
-import SectionTitle from '../components/SectionTitle.vue';
+import EmptyStateLayout from 'dashboard/components-next/EmptyStateLayout.vue';
 
 const STATUSES = ['live', 'changed', 'not_published', 'off'];
 const STATUS_COLORS = {
@@ -128,24 +128,13 @@ const canCreate = computed(
       {{ section.error.value }}
     </p>
 
-    <section
+    <EmptyStateLayout
       v-if="section.draft.value && !items.length"
-      class="flex flex-col items-start gap-3 py-10"
-    >
-      <SectionTitle
-        icon="i-lucide-list-checks"
-        :title="t('AI_AGENT.PROCEDURES.EMPTY_TITLE')"
-      />
-      <p class="mb-0 text-body-para text-n-slate-11 text-pretty">
-        {{ t('AI_AGENT.PROCEDURES.EMPTY_BODY') }}
-      </p>
-      <Button
-        color="teal"
-        :label="t('AI_AGENT.PROCEDURES.NEW')"
-        :disabled="section.saving.value"
-        @click="create"
-      />
-    </section>
+      figure="domino"
+      tone="teal"
+      :title="t('AI_AGENT.PROCEDURES.EMPTY_TITLE')"
+      :subtitle="t('AI_AGENT.PROCEDURES.EMPTY_BODY')"
+    />
 
     <template v-else-if="items.length">
       <div class="flex flex-wrap items-center gap-2">

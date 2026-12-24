@@ -3,7 +3,7 @@ import { computed, inject } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useRouter } from 'vue-router';
 import Button from 'dashboard/components-next/button/Button.vue';
-import HairlineFigure from '../HairlineFigure.vue';
+import HairlineFigure from 'dashboard/components-next/hairline/HairlineFigure.vue';
 import WizardPage from '../wizard/WizardPage.vue';
 
 const { t } = useI18n();
@@ -59,7 +59,7 @@ const name = computed(() => agentName.value || 'Magpie');
       />
     </template>
     <template #stage>
-      <HairlineFigure name="bell" />
+      <HairlineFigure tone="teal" name="bell" />
     </template>
   </WizardPage>
 </template>

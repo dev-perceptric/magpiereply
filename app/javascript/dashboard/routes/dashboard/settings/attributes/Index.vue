@@ -22,6 +22,7 @@ import {
   recordCommands,
 } from 'dashboard/modules/command-bar/composables/usePageCommands';
 import { FEATURE_FLAGS } from 'dashboard/featureFlags';
+import EmptyStateLayout from 'dashboard/components-next/EmptyStateLayout.vue';
 
 const { t } = useI18n();
 
@@ -234,12 +235,11 @@ usePageCommands(() => [
     </template>
     <template #body>
       <div class="flex flex-col gap-4">
-        <span
+        <EmptyStateLayout
           v-if="!filteredAttributes.length && searchQuery"
-          class="flex-1 flex items-center justify-center py-20 text-center text-body-main !text-base text-n-slate-11"
-        >
-          {{ $t('ATTRIBUTES_MGMT.NO_RESULTS') }}
-        </span>
+          figure="loupe"
+          :title="$t('ATTRIBUTES_MGMT.NO_RESULTS')"
+        />
         <div
           v-else-if="filteredAttributes.length"
           class="flex flex-col divide-y divide-n-weak border-t border-n-weak"
@@ -253,12 +253,12 @@ usePageCommands(() => [
             @delete="handleDeleteAttribute"
           />
         </div>
-        <p
+        <EmptyStateLayout
           v-else
-          class="flex-1 py-20 text-n-slate-12 flex items-center justify-center text-base"
-        >
-          {{ $t('ATTRIBUTES_MGMT.LIST.EMPTY_RESULT.404') }}
-        </p>
+          figure="faders"
+          :title="$t('ATTRIBUTES_MGMT.LIST.EMPTY_RESULT.404')"
+          :subtitle="$t('ATTRIBUTES_MGMT.LIST.EMPTY_RESULT.DESCRIPTION')"
+        />
       </div>
     </template>
     <AddAttribute

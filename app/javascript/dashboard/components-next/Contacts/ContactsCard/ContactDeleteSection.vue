@@ -39,7 +39,7 @@ const openConfirmDeleteContactDialog = () => {
       />
 
       <div
-        class="transition-all duration-300 ease-in-out grid w-full overflow-hidden"
+        class="transition-[grid-template-rows,opacity,margin] duration-200 ease-out grid w-full overflow-hidden"
         :class="
           showDeleteSection
             ? 'grid-rows-[1fr] opacity-100 mt-2'

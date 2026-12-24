@@ -25,6 +25,7 @@ import SearchResultConversationsList from './SearchResultConversationsList.vue';
 import SearchResultMessagesList from './SearchResultMessagesList.vue';
 import SearchResultContactsList from './SearchResultContactsList.vue';
 import SearchResultArticlesList from './SearchResultArticlesList.vue';
+import EmptyStateLayout from 'dashboard/components-next/EmptyStateLayout.vue';
 
 const router = useRouter();
 const route = useRoute();
@@ -520,26 +521,18 @@ onUnmounted(() => {
               />
             </div>
           </div>
-          <div
+          <EmptyStateLayout
             v-else-if="showEmptySearchResults"
-            class="flex flex-col items-center justify-center px-4 py-6 mt-8 rounded-md"
-          >
-            <fluent-icon icon="info" size="16px" class="text-n-slate-11" />
-            <p class="m-2 text-center text-n-slate-11">
-              {{ t('SEARCH.EMPTY_STATE_FULL', { query }) }}
-            </p>
-          </div>
-          <div
+            figure="loupe"
+            :title="t('SEARCH.EMPTY_STATE_FULL', { query })"
+            :subtitle="t('SEARCH.EMPTY_STATE_FULL_DESCRIPTION')"
+          />
+          <EmptyStateLayout
             v-else-if="!query"
-            class="flex flex-col items-center justify-center px-4 py-6 mt-8 text-center rounded-md"
-          >
-            <p class="text-center margin-bottom-0">
-              <fluent-icon icon="search" size="24px" class="text-n-slate-11" />
-            </p>
-            <p class="m-2 text-center text-n-slate-11">
-              {{ t('SEARCH.EMPTY_STATE_DEFAULT') }}
-            </p>
-          </div>
+            figure="loupe"
+            :title="t('SEARCH.EMPTY_STATE_DEFAULT')"
+            :subtitle="t('SEARCH.EMPTY_STATE_DEFAULT_DESCRIPTION')"
+          />
         </div>
       </div>
     </section>

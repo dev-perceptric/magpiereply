@@ -91,8 +91,8 @@ export default {
           :title="$t('MACROS.EDITOR.ADD_BTN_TOOLTIP')"
           class="shadow-sm"
           solid
-          teal
-          icon="i-lucide-plus-circle"
+          blue
+          icon="i-lucide-plus"
           @click="$emit('addNewNode')"
         >
           {{ $t('MACROS.EDITOR.ADD_BTN_TOOLTIP') }}

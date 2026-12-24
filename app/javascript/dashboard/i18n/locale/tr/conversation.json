@@ -68,7 +68,6 @@
     "TWILIO_WHATSAPP_24_HOURS_WINDOW": "24 saat mesaj penceresi kısıtlaması",
     "OLD_INSTAGRAM_INBOX_REPLY_BANNER": "Bu Instagram hesabı, yeni Instagram kanal gelen kutusuna taşındı. Tüm yeni mesajlar orada görünecektir. Artık bu konuşmadan mesaj gönderemeyeceksiniz.",
     "INSTAGRAM_RESTRICTION_BANNER": "Instagram mesajlaşması şu anda MagpieReply kaynaklı olmayan, Meta tarafındaki API düzeyinde bir sorundan etkileniyor. Bazı mesajlar veya işlemler gecikebilir ya da kullanılamayabilir. Sorunu mümkün olan en kısa sürede çözmek için Meta ile yakın şekilde çalışıyoruz.",
-    "INSTAGRAM_RESTRICTION_STATUS_LINK": "Durum güncellemelerini görüntüle",
     "REPLYING_TO": "Cevap veriyorsun:",
     "REMOVE_SELECTION": "Seçimi Kaldır",
     "DOWNLOAD": "İndir",

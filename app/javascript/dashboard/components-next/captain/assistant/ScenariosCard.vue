@@ -135,7 +135,7 @@ const instructionError = computed(() =>
 );
 
 const LINK_INSTRUCTION_CLASS =
-  '[&_a[href^="tool://"]]:text-n-iris-11 [&_a:not([href^="tool://"])]:text-n-slate-12 [&_a]:pointer-events-none [&_a]:cursor-default';
+  '[&_a[href^="tool://"]]:text-n-blue-11 [&_a:not([href^="tool://"])]:text-n-slate-12 [&_a]:pointer-events-none [&_a]:cursor-default';
 </script>
 
 <template>
@@ -199,7 +199,7 @@ const LINK_INSTRUCTION_CLASS =
       </div>
 
       <div
-        class="relative overflow-hidden transition-all duration-300 ease-in-out group/expandable"
+        class="relative overflow-hidden transition-[max-height] duration-200 ease-out group/expandable"
         :class="{ 'cursor-pointer': needsOverlay }"
         :style="{
           maxHeight: isInstructionExpanded ? `${contentHeight}px` : '10rem',
@@ -215,7 +215,7 @@ const LINK_INSTRUCTION_CLASS =
         </div>
 
         <div
-          class="absolute bottom-0 w-full flex items-end justify-center text-xs text-n-slate-11 bg-gradient-to-t h-40 from-n-solid-2 via-n-solid-2 via-10% to-transparent transition-all duration-500 ease-in-out px-2 py-1 rounded pointer-events-none"
+          class="absolute bottom-0 w-full flex items-end justify-center text-xs text-n-slate-11 bg-gradient-to-t h-40 from-n-solid-2 via-n-solid-2 via-10% to-transparent transition duration-200 ease-out px-2 py-1 rounded pointer-events-none"
           :class="{
             'visible opacity-100': !isInstructionExpanded,
             'invisible opacity-0': isInstructionExpanded || !needsOverlay,

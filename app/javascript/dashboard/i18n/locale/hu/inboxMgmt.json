@@ -50,8 +50,7 @@
         "PICK_NAME": "Pick a Name for your Inbox",
         "PICK_A_VALUE": "Válassz értéket",
         "CREATE_INBOX": "Fiók létrehozása",
-        "RESTRICTED_WARNING": "A Facebook-postafiók létrehozása átmenetileg nem érhető el a Meta API-jának hibája miatt. A problémát nem a MagpieReply okozza. A Meta csapatával együttműködve dolgozunk a mielőbbi megoldáson.",
-        "STATUS_LINK": "Állapotfrissítések megtekintése"
+        "RESTRICTED_WARNING": "A Facebook-postafiók létrehozása átmenetileg nem érhető el a Meta API-jának hibája miatt. A problémát nem a MagpieReply okozza. A Meta csapatával együttműködve dolgozunk a mielőbbi megoldáson."
       },
       "INSTAGRAM": {
         "CONTINUE_WITH_INSTAGRAM": "Continue with Instagram",
@@ -62,8 +61,7 @@
         "NEW_INBOX_SUGGESTION": "This Instagram account was previously linked to a different inbox and has now been migrated here. All new messages will appear here. The old inbox will no longer be able to send or receive messages for this account.",
         "DUPLICATE_INBOX_BANNER": "This Instagram account was migrated to the new Instagram channel inbox. You won’t be able to send/receive Instagram messages from this inbox anymore.",
         "RESTRICTED_WARNING": "Az Instagram-postafiók létrehozása átmenetileg nem érhető el a Meta API-jának hibája miatt. A problémát nem a MagpieReply okozza. A Meta csapatával együttműködve dolgozunk a mielőbbi megoldáson.",
-        "SETTINGS_RESTRICTED_WARNING": "Az Instagramon zajló üzenetküldést jelenleg a Meta oldalán fellépő API szintű probléma érinti, nem a MagpieReply hibája. Egyes üzenetek vagy műveletek késhetnek vagy átmenetileg nem érhetők el. A hiba mielőbbi elhárításán szorosan együttműködünk a Metával.",
-        "STATUS_LINK": "Állapotfrissítések megtekintése"
+        "SETTINGS_RESTRICTED_WARNING": "Az Instagramon zajló üzenetküldést jelenleg a Meta oldalán fellépő API szintű probléma érinti, nem a MagpieReply hibája. Egyes üzenetek vagy műveletek késhetnek vagy átmenetileg nem érhetők el. A hiba mielőbbi elhárításán szorosan együttműködünk a Metával."
       },
       "TIKTOK": {
         "CONTINUE_WITH_TIKTOK": "Continue with TikTok",
@@ -434,13 +432,11 @@
             "ERROR": "Nem sikerült engedélyezni a hozzáférést. Próbálja újra."
           },
           "RESTRICTED_WARNING": "A WhatsApp beágyazott regisztrációja átmenetileg nem érhető el egy, a Meta oldalán fellépett API-hiba miatt; a MagpieReplytal nincs probléma. A jogosult Cloud API-számokhoz manuális beállítás használható. A hiba mielőbbi elhárításán szorosan együttműködünk a Metával.",
-          "STATUS_LINK": "Állapotfrissítések megtekintése",
           "CALLING_ENABLE_FAILED": "WhatsApp-postafiókja készen áll, de a hanghívást nem sikerült bekapcsolni, mert ez a szám még nincs regisztrálva a WhatsApp Business Calling API-ban. Vegye fel a kapcsolatot a Metával vagy a WhatsApp üzleti megoldásszolgáltatójával a regisztrációhoz, majd kapcsolja be a hívást a postafiók Hívások beállításainál."
         },
         "API": {
           "ERROR_MESSAGE": "Nem tudtuk elmenteni a WhatsApp csatornát",
-          "MANUAL_RESTRICTION_WARNING": "A WhatsApp beágyazott regisztrációja átmenetileg nem érhető el egy, a Meta oldalán fellépett API-hiba miatt; a MagpieReplytal nincs probléma. Manuális beállítás csak a WhatsApp Cloud API-hoz már csatlakoztatott telefonszámoknál használható. A WhatsApp Business alkalmazással együtt használt számok ebben a folyamatban még nem támogatottak. A hiba mielőbbi elhárításán szorosan együttműködünk a Metával. Köszönjük türelmét.",
-          "STATUS_LINK": "Állapotfrissítések megtekintése"
+          "MANUAL_RESTRICTION_WARNING": "A WhatsApp beágyazott regisztrációja átmenetileg nem érhető el egy, a Meta oldalán fellépett API-hiba miatt; a MagpieReplytal nincs probléma. Manuális beállítás csak a WhatsApp Cloud API-hoz már csatlakoztatott telefonszámoknál használható. A WhatsApp Business alkalmazással együtt használt számok ebben a folyamatban még nem támogatottak. A hiba mielőbbi elhárításán szorosan együttműködünk a Metával. Köszönjük türelmét."
         }
       },
       "VOICE": {
@@ -1604,7 +1600,7 @@
         "AGENT_MESSAGE": "Hello"
       },
       "BRANDING_TEXT": "MagpieReply",
-      "SCRIPT_SETTINGS": "\nwindow.chatwootSettings = {options};"
+      "SCRIPT_SETTINGS": "\nwindow.magpieReplySettings = {options};"
     },
     "EMAIL_PROVIDERS": {
       "MICROSOFT": {

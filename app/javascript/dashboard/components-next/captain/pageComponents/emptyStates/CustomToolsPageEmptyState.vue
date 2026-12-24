@@ -23,13 +23,11 @@ const onClick = () => {
     :hide-actions="!isOnChatwootCloud"
   />
   <EmptyStateLayout
+    figure="parcel"
     :title="$t('CAPTAIN.CUSTOM_TOOLS.EMPTY_STATE.TITLE')"
     :subtitle="$t('CAPTAIN.CUSTOM_TOOLS.EMPTY_STATE.SUBTITLE')"
     :action-perms="['administrator']"
   >
-    <template #empty-state-item>
-      <div class="min-h-[600px]" />
-    </template>
     <template #actions>
       <Button
         :label="$t('CAPTAIN.CUSTOM_TOOLS.ADD_NEW')"

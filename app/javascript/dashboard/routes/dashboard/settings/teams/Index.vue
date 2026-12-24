@@ -12,6 +12,7 @@ import { useI18n } from 'vue-i18n';
 import Icon from 'dashboard/components-next/icon/Icon.vue';
 import Button from 'dashboard/components-next/button/Button.vue';
 import EmojiIcon from 'dashboard/components-next/emoji-icon-picker/EmojiIcon.vue';
+import EmptyStateLayout from 'dashboard/components-next/EmptyStateLayout.vue';
 
 const store = useStore();
 const { t } = useI18n();
@@ -86,6 +87,8 @@ const confirmPlaceHolderText = computed(() =>
     :loading-message="$t('TEAMS_SETTINGS.LOADING')"
     :no-records-found="!teamsList.length"
     :no-records-message="$t('TEAMS_SETTINGS.LIST.404')"
+    :no-records-description="$t('TEAMS_SETTINGS.LIST.EMPTY_DESCRIPTION')"
+    no-records-figure="chairs"
   >
     <template #header>
       <BaseSettingsHeader
@@ -109,12 +112,11 @@ const confirmPlaceHolderText = computed(() =>
       </BaseSettingsHeader>
     </template>
     <template #body>
-      <span
+      <EmptyStateLayout
         v-if="!filteredTeamsList.length && searchQuery"
-        class="flex-1 flex items-center justify-center py-20 text-center text-body-main !text-base text-n-slate-11"
-      >
-        {{ $t('TEAMS_SETTINGS.NO_RESULTS') }}
-      </span>
+        figure="loupe"
+        :title="$t('TEAMS_SETTINGS.NO_RESULTS')"
+      />
 
       <div v-else class="divide-y divide-n-weak border-t border-n-weak">
         <div

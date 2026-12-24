@@ -216,7 +216,7 @@ onUnmounted(() => {
       <EmptyStateLayout
         :title="$t('CAPTAIN.FAQ_SUGGESTIONS.EMPTY_STATE.TITLE')"
         :subtitle="$t('CAPTAIN.FAQ_SUGGESTIONS.EMPTY_STATE.SUBTITLE')"
-        :show-backdrop="false"
+        figure="loupe"
       >
         <template #actions>
           <Button

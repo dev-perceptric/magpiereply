@@ -111,7 +111,7 @@ const BADGE_COLORS = {
   tests: 'bg-n-ruby-9 text-white',
 };
 
-const ACTIVE_CLASSES = 'bg-n-alpha-2 !text-n-slate-12 font-medium';
+const ACTIVE_CLASSES = 'bg-n-teal-3 !text-n-teal-11 font-medium';
 
 const UNPUBLISHED_DOT_CLASSES = 'size-2 rounded-full bg-n-amber-9';
 

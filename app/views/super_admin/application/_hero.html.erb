@@ -1,5 +1,5 @@
 <%# locals: (title:, back:, facts:, avatar: nil, badges: nil, details: {}) -%>
-<% content_for(:head) { render "font_preload", file: "InterDisplay/InterDisplay-SemiBold.woff2" } %>
+<% content_for(:head) { render "font_preload", file: "Commissioner/latin.woff2" } %>
 <header class="pb-5 pt-6 lg:pt-8">
   <%= render "back_link", label: back %>
 
@@ -9,7 +9,7 @@
       <% if avatar %>
         <%= image_tag avatar, alt: "", class: "-mt-7 size-14 shrink-0 rounded-full bg-n-solid-1 object-cover ring-4 ring-n-solid-1" %>
       <% else %>
-        <span class="-mt-7 grid size-14 shrink-0 place-items-center rounded-xl bg-n-slate-3 font-interDisplay text-xl font-semibold uppercase text-n-slate-11 ring-4 ring-n-solid-1"><%= title.to_s.first %></span>
+        <span class="-mt-7 grid size-14 shrink-0 place-items-center rounded-xl bg-n-slate-3 font-display text-xl font-semibold uppercase text-n-slate-11 ring-4 ring-n-solid-1"><%= title.to_s.first %></span>
       <% end %>
       <div class="min-w-0 flex-1 pt-3">
         <div class="flex flex-wrap items-center gap-x-2.5 gap-y-1">
@@ -35,7 +35,7 @@
             <span class="<%= fact[:icon] %> size-3.5"></span>
             <%= fact[:label] %>
           </dt>
-          <dd class="mt-1 font-interDisplay text-lg font-semibold tabular-nums tracking-tight text-n-slate-12"><%= fact[:value] %></dd>
+          <dd class="mt-1 font-display text-lg font-semibold tabular-nums tracking-tight text-n-slate-12"><%= fact[:value] %></dd>
         </div>
       <% end %>
     </dl>

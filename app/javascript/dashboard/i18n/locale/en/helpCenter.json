@@ -1,26 +1,28 @@
 {
   "HELP_CENTER": {
-    "TITLE": "Help Center",
+    "TITLE": "Help center",
     "NEW_PAGE": {
-      "DESCRIPTION": "Create self-service help center portals for your customers. Help them find answers quickly, without waiting. Streamline inquiries, boost agent efficiency, and elevate customer support.",
-      "CREATE_PORTAL_BUTTON": "Create Portal"
+      "DESCRIPTION": "Publish answers to common questions, so customers can help themselves at any hour.",
+      "CREATE_PORTAL_BUTTON": "Create help center",
+      "EMPTY_TITLE": "Create your help center",
+      "EMPTY_DESCRIPTION": "Publish answers your customers can find on their own, at any hour."
     },
     "HEADER": {
       "FILTER": "Filter by",
       "SORT": "Sort by",
       "LOCALE": "Locale",
       "SETTINGS_BUTTON": "Settings",
-      "NEW_BUTTON": "New Article",
+      "NEW_BUTTON": "New article",
       "DROPDOWN_OPTIONS": {
         "PUBLISHED": "Published",
         "DRAFT": "Draft",
         "ARCHIVED": "Archived"
       },
       "TITLES": {
-        "ALL_ARTICLES": "All Articles",
-        "MINE": "My Articles",
-        "DRAFT": "Draft Articles",
-        "ARCHIVED": "Archived Articles"
+        "ALL_ARTICLES": "All articles",
+        "MINE": "My articles",
+        "DRAFT": "Draft articles",
+        "ARCHIVED": "Archived articles"
       },
       "LOCALE_SELECT": {
         "TITLE": "Select locale",
@@ -30,7 +32,7 @@
       }
     },
     "EDIT_HEADER": {
-      "ALL_ARTICLES": "All Articles",
+      "ALL_ARTICLES": "All articles",
       "PUBLISH_BUTTON": "Publish",
       "MOVE_TO_ARCHIVE_BUTTON": "Move to archived",
       "PREVIEW": "Preview",
@@ -58,7 +60,7 @@
       }
     },
     "ARTICLE_SETTINGS": {
-      "TITLE": "Article Settings",
+      "TITLE": "Article settings",
       "FORM": {
         "CATEGORY": {
           "LABEL": "Category",
@@ -106,7 +108,7 @@
     "PORTAL": {
       "HEADER": "Portals",
       "DEFAULT": "Default",
-      "NEW_BUTTON": "New Portal",
+      "NEW_BUTTON": "New portal",
       "ACTIVE_BADGE": "active",
       "CHOOSE_LOCALE_LABEL": "Choose a locale",
       "LOADING_MESSAGE": "Loading portals...",
@@ -130,7 +132,7 @@
             "DELETE": "Delete"
           },
           "PORTAL_CONFIG": {
-            "TITLE": "Portal Configurations",
+            "TITLE": "Portal configurations",
             "ITEMS": {
               "NAME": "Name",
               "DOMAIN": "Custom domain",
@@ -216,14 +218,14 @@
             "BODY": "Customize portal"
           },
           "FINISH": {
-            "TITLE": "Voila! 🎉",
+            "TITLE": "All set",
             "BODY": "You're all set!"
           }
         },
         "CREATE_FLOW_PAGE": {
           "BACK_BUTTON": "Back",
           "BASIC_SETTINGS_PAGE": {
-            "HEADER": "Create Portal",
+            "HEADER": "Create portal",
             "TITLE": "Help center information",
             "CREATE_BASIC_SETTING_BUTTON": "Create portal basic settings"
           },
@@ -233,7 +235,7 @@
             "UPDATE_PORTAL_BUTTON": "Update portal settings"
           },
           "FINISH_PAGE": {
-            "TITLE": "Voila!🎉 You're all set up!",
+            "TITLE": "Your help center is ready",
             "MESSAGE": "You can now see this created portal on your all portals page.",
             "FINISH": "Go to all portals page"
           }
@@ -258,13 +260,13 @@
           "ERROR": "Slug is required"
         },
         "DOMAIN": {
-          "LABEL": "Custom Domain",
+          "LABEL": "Custom domain",
           "PLACEHOLDER": "Portal custom domain",
           "HELP_TEXT": "Add only If you want to use a custom domain for your portals. Eg: {exampleURL}",
           "ERROR": "Enter a valid domain URL"
         },
         "HOME_PAGE_LINK": {
-          "LABEL": "Home Page Link",
+          "LABEL": "Home page link",
           "PLACEHOLDER": "Portal home page link",
           "HELP_TEXT": "The link used to return from the portal to the home page. Eg: {exampleURL}",
           "ERROR": "Enter a valid home page URL"
@@ -274,13 +276,13 @@
           "HELP_TEXT": "This color will show as the theme color for the portal."
         },
         "PAGE_TITLE": {
-          "LABEL": "Page Title",
+          "LABEL": "Page title",
           "PLACEHOLDER": "Portal page title",
           "HELP_TEXT": "The page title will be used in the public facing portal.",
           "ERROR": "Page title is required"
         },
         "HEADER_TEXT": {
-          "LABEL": "Header Text",
+          "LABEL": "Header text",
           "PLACEHOLDER": "Portal header text",
           "HELP_TEXT": "The Portal header text will be used in the public facing portal.",
           "ERROR": "Portal header text is required"
@@ -337,7 +339,7 @@
     },
     "TABLE": {
       "LOADING_MESSAGE": "Loading articles...",
-      "404": "No articles matches your search 🔍",
+      "404": "No articles match your search",
       "NO_ARTICLES": "There are no available articles",
       "HEADERS": {
         "TITLE": "Title",
@@ -380,10 +382,10 @@
     "DELETE_ARTICLE": {
       "MODAL": {
         "CONFIRM": {
-          "TITLE": "Confirm Deletion",
+          "TITLE": "Confirm deletion",
           "MESSAGE": "Are you sure to delete the article?",
-          "YES": "Yes, Delete",
-          "NO": "No, Keep it"
+          "YES": "Yes, delete",
+          "NO": "No, keep it"
         }
       },
       "API": {
@@ -493,7 +495,7 @@
       "SEARCH_BUTTON": "Search",
       "INSERT_ARTICLE": "Insert link",
       "IFRAME_ERROR": "URL is empty or invalid. Unable to display content.",
-      "OPEN_ARTICLE_SEARCH": "Insert article from Help Center",
+      "OPEN_ARTICLE_SEARCH": "Insert article from help center",
       "SUCCESS_ARTICLE_INSERTED": "Article inserted successfully",
       "PREVIEW_LINK": "Preview article",
       "CANCEL": "Close",
@@ -501,7 +503,7 @@
       "BACK_RESULTS": "Back to results"
     },
     "UPGRADE_PAGE": {
-      "TITLE": "Help Center",
+      "TITLE": "Help center",
       "DESCRIPTION": "Create user-friendly self-service portals. Help your users to access the articles and get support 24/7. Upgrade your subscription to enable this feature.",
       "SELF_HOSTED_DESCRIPTION": "Create user-friendly self-service portals. Help your users to access the articles and get support 24/7. Please contact your administrator to enable this feature.",
       "BUTTON": {
@@ -576,8 +578,8 @@
       },
       "EMPTY_STATE": {
         "ALL": {
-          "TITLE": "Write an article",
-          "SUBTITLE": "Write a rich article, let’s get started!",
+          "TITLE": "Write your first article",
+          "SUBTITLE": "Try starting with a question you answer every week, because that one saves you the most time.",
           "BUTTON_LABEL": "New article"
         },
         "AUTHOR": {
@@ -585,24 +587,24 @@
           "SUBTITLE": "Try another author or change the selected filters."
         },
         "DRAFT": {
-          "TITLE": "There are no articles in drafts",
-          "SUBTITLE": "Draft articles will appear here"
+          "TITLE": "No drafts",
+          "SUBTITLE": "Articles you’re still working on show up here."
         },
         "PUBLISHED": {
-          "TITLE": "There are no published articles",
-          "SUBTITLE": "Published articles will appear here"
+          "TITLE": "No published articles",
+          "SUBTITLE": "Articles your customers can read show up here."
         },
         "ARCHIVED": {
-          "TITLE": "There are no articles in the archive",
-          "SUBTITLE": "Archived articles don't show up on the portal, you can use it to mark deprecated or outdated pages"
+          "TITLE": "No archived articles",
+          "SUBTITLE": "Archive a page that’s out of date, and it leaves your help center without being deleted."
         },
         "CATEGORY": {
-          "TITLE": "There are no articles in this category",
-          "SUBTITLE": "Articles in this category will appear here"
+          "TITLE": "No articles in this category",
+          "SUBTITLE": "Add one, or move an article here from its settings."
         },
         "SEARCH": {
           "TITLE": "No matching articles",
-          "SUBTITLE": "We couldn't find any articles matching your search. Try a different term."
+          "SUBTITLE": "Try a different word, or check the spelling."
         }
       },
       "BULK_TRANSLATE": {
@@ -658,12 +660,12 @@
         }
       },
       "CATEGORY_EMPTY_STATE": {
-        "TITLE": "No categories found",
-        "SUBTITLE": "Categories will appear here. You can add a category by clicking the 'New Category' button."
+        "TITLE": "No categories yet",
+        "SUBTITLE": "Group related articles, so people can browse their way to an answer."
       },
       "SEARCH_EMPTY_STATE": {
         "TITLE": "No matching categories",
-        "SUBTITLE": "We couldn't find any categories matching your search. Try a different term."
+        "SUBTITLE": "Try a different word, or check the spelling."
       },
       "CATEGORY_CARD": {
         "ARTICLES_COUNT": "{count} article | {count} articles"
@@ -725,7 +727,7 @@
       "SEARCH_PLACEHOLDER": "Search locales...",
       "SEARCH_EMPTY_STATE": {
         "TITLE": "No matching locales",
-        "SUBTITLE": "We couldn't find any locales matching your search. Try a different term."
+        "SUBTITLE": "Try a different word, or check the spelling."
       },
       "LOCALE_CARD": {
         "ARTICLES_COUNT": "{count} article | {count} articles",
@@ -1027,7 +1029,7 @@
           "INVALID": "Enter a valid container ID, for example GTM-XXXXXXX."
         },
         "GA4": {
-          "TITLE": "Google Analytics 4",
+          "TITLE": "Google analytics 4",
           "DESCRIPTION": "Measure traffic and visitor behavior on your help center with Google Analytics.",
           "PLACEHOLDER": "G-XXXXXXXXXX",
           "HELP": "Find the measurement ID under Admin → Data streams in Google Analytics. Leave empty to disable.",
@@ -1089,21 +1091,21 @@
       }
     },
     "PDF_UPLOAD": {
-      "TITLE": "Upload PDF Document",
+      "TITLE": "Upload PDF document",
       "DESCRIPTION": "Upload a PDF document to automatically generate FAQs using AI",
       "DRAG_DROP_TEXT": "Drag and drop your PDF file here, or click to select",
-      "SELECT_FILE": "Select PDF File",
-      "ADDITIONAL_CONTEXT_LABEL": "Additional Context (Optional)",
+      "SELECT_FILE": "Select PDF file",
+      "ADDITIONAL_CONTEXT_LABEL": "Additional context (Optional)",
       "ADDITIONAL_CONTEXT_PLACEHOLDER": "Provide any additional context or instructions for FAQ generation...",
       "UPLOADING": "Uploading...",
-      "UPLOAD": "Upload & Process",
+      "UPLOAD": "Upload & process",
       "CANCEL": "Cancel",
       "ERROR_INVALID_TYPE": "Please select a valid PDF file",
       "ERROR_FILE_TOO_LARGE": "File size must be less than 512MB",
       "ERROR_UPLOAD_FAILED": "Failed to upload PDF. Please try again."
     },
     "PDF_DOCUMENTS": {
-      "TITLE": "PDF Documents",
+      "TITLE": "PDF documents",
       "DESCRIPTION": "Manage uploaded PDF documents and generate FAQs from them",
       "UPLOAD_PDF": "Upload PDF",
       "UPLOAD_FIRST_PDF": "Upload your first PDF",
@@ -1123,18 +1125,18 @@
       }
     },
     "CONTENT_GENERATION": {
-      "TITLE": "Content Generation",
+      "TITLE": "Content generation",
       "DESCRIPTION": "Upload PDF documents to automatically generate FAQ content using AI",
-      "UPLOAD_TITLE": "Upload PDF Document",
+      "UPLOAD_TITLE": "Upload PDF document",
       "DRAG_DROP": "Drag and drop your PDF file here, or click to select",
-      "SELECT_FILE": "Select PDF File",
+      "SELECT_FILE": "Select PDF file",
       "UPLOADING": "Processing document...",
       "UPLOAD_SUCCESS": "Document processed successfully!",
       "UPLOAD_ERROR": "Failed to upload document. Please try again.",
       "INVALID_FILE_TYPE": "Please select a valid PDF file",
       "FILE_TOO_LARGE": "File size must be less than 512MB",
-      "GENERATED_CONTENT": "Generated FAQ Content",
-      "PUBLISH_SELECTED": "Publish Selected",
+      "GENERATED_CONTENT": "Generated FAQ content",
+      "PUBLISH_SELECTED": "Publish selected",
       "PUBLISHING": "Publishing...",
       "FROM_DOCUMENT": "From document",
       "NO_CONTENT": "No generated content available. Upload a PDF document to get started.",

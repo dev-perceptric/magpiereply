@@ -372,6 +372,8 @@ usePageCommands(() => [
     :loading-message="$t('AUTOMATION.LOADING')"
     :no-records-found="!records.length"
     :no-records-message="$t('AUTOMATION.LIST.404')"
+    :no-records-description="$t('AUTOMATION.LIST.EMPTY_DESCRIPTION')"
+    no-records-figure="gate"
   >
     <template #header>
       <BaseSettingsHeader

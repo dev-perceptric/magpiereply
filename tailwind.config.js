@@ -9,9 +9,9 @@ const {
   getIconCollections,
 } = require('@egoist/tailwindcss-icons');
 
-// Geist leads in the dashboard; the widget and portal don't load it, so they fall back to Inter.
+// Inter covers the alphabets Hanken Grotesk doesn't have, such as Cyrillic and Greek.
 const defaultSansFonts = [
-  'Geist',
+  '"Hanken Grotesk"',
   'Inter',
   '-apple-system',
   'system-ui',
@@ -66,19 +66,17 @@ const tailwindConfig = {
       },
       fontFamily: {
         sans: defaultSansFonts,
-        inter: defaultSansFonts,
-        interDisplay: ['Geist', 'InterDisplay', ...defaultSansFonts],
-        mono: ['"Geist Mono"', ...defaultTheme.fontFamily.mono],
+        display: ['Commissioner', ...defaultSansFonts],
       },
-      // Square corners, matching the marketing site. Pills (rounded-full) stay round.
+      // Soft corners: buttons are pills, fields and menu items 10px, cards 16px.
       borderRadius: {
-        sm: '0.125rem',
-        DEFAULT: '0.1875rem',
-        md: '0.25rem',
-        lg: '0.25rem',
-        xl: '0.375rem',
-        '2xl': '0.5rem',
-        '3xl': '0.625rem',
+        sm: '0.25rem',
+        DEFAULT: '0.375rem',
+        md: '0.5rem',
+        lg: '0.625rem',
+        xl: '1rem',
+        '2xl': '1.25rem',
+        '3xl': '1.5rem',
       },
       fontWeight: {
         420: '420',
@@ -87,7 +85,7 @@ const tailwindConfig = {
         520: '520',
         620: '620',
       },
-      // MagpieReply edges and texture, matching the marketing site.
+      // MagpieReply edges and texture.
       boxShadow: {
         ring: 'inset 0 0 0 1px rgb(var(--ring-strong))',
         'ring-soft': 'inset 0 0 0 1px rgb(var(--ring-weak))',
@@ -96,22 +94,21 @@ const tailwindConfig = {
           'inset 0 0 0 1px rgb(var(--ring-weak)), 0 1px 2px rgb(var(--shadow-tint) / 0.06)',
         'ring-brand': 'inset 0 0 0 1px rgb(var(--blue-5))',
         card: '0 0 0 1px rgb(var(--ring-weak))',
-        sticker:
-          '0 0 0 1.5px rgb(var(--slate-12)), 3px 3px 0 rgb(var(--slate-12))',
       },
       letterSpacing: {
-        label: '0.12em',
         display: '-0.03em',
       },
       transitionTimingFunction: {
-        standard: 'cubic-bezier(0.4, 0, 0.2, 1)',
+        // One easing for the whole app: quick to start, soft to stop.
+        DEFAULT: 'cubic-bezier(0.23, 1, 0.32, 1)',
+        out: 'cubic-bezier(0.23, 1, 0.32, 1)',
       },
-      backgroundImage: {
-        'dot-grid':
-          'radial-gradient(rgb(var(--dot-ground)) 0.05rem, transparent 0.075rem)',
-      },
-      backgroundSize: {
-        dots: '0.625rem 0.625rem',
+      // Tailwind's own lists, plus the outline that our buttons and fields draw their edge with.
+      transitionProperty: {
+        DEFAULT:
+          'color, background-color, border-color, outline-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter',
+        colors:
+          'color, background-color, border-color, outline-color, text-decoration-color, fill, stroke',
       },
       typography: {
         bubble: {

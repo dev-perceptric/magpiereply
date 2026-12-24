@@ -255,7 +255,6 @@
     "APPEARANCE": "መልእክት መቀየሪያ",
     "SUPER_ADMIN_CONSOLE": "SuperAdmin ኮንሶል",
     "DOCS": "ሰነዶችን አንብብ",
-    "CHANGELOG": "የለውጥ መዝገብ",
     "LOGOUT": "ውጣ"
   },
   "APP_GLOBAL": {
@@ -814,7 +813,7 @@
     "API": {
       "SUCCESS_MESSAGE": "አካውንት በተሳካ ሁኔታ ተፈጥሯል",
       "EXIST_MESSAGE": "አካውንት አስቀድሞ አለ",
-      "ERROR_MESSAGE": "ከWoot አገልግሎት አልተገናኘም፣ እባክዎ በኋላ ደግመው ይሞክሩ"
+      "ERROR_MESSAGE": "ከMagpieReply አገልግሎት አልተገናኘም፣ እባክዎ በኋላ ደግመው ይሞክሩ"
     },
     "FORM": {
       "NAME": {

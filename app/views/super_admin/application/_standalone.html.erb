@@ -8,7 +8,7 @@
     <title>SuperAdmin | MagpieReply</title>
     <%= render "super_admin/application/theme" %>
     <%= render "super_admin/application/font_preload", file: "Inter/InterVariable.woff2" %>
-    <%= render "super_admin/application/font_preload", file: "InterDisplay/InterDisplay-SemiBold.woff2" %>
+    <%= render "super_admin/application/font_preload", file: "Commissioner/latin.woff2" %>
     <%= vite_client_tag %>
     <%= vite_stylesheet_tag 'superadmin.scss' %>
   </head>
@@ -17,7 +17,7 @@
     <main class="relative mx-auto flex min-h-screen w-full max-w-md flex-col justify-center px-4 py-10">
       <img src="/brand-assets/logo.svg" alt="MagpieReply" class="mx-auto h-8 w-auto dark:hidden">
       <img src="/brand-assets/logo_dark.svg" alt="MagpieReply" class="mx-auto hidden h-8 w-auto dark:block">
-      <h1 class="mt-6 text-center font-interDisplay text-2xl font-semibold tracking-tight"><%= heading %></h1>
+      <h1 class="mt-6 text-center font-display text-2xl font-semibold tracking-tight"><%= heading %></h1>
       <div class="rounded-xl border border-n-weak bg-n-solid-1 mt-8 p-6 sm:p-8">
         <% if flash[:error].present? %>
           <%= render "super_admin/application/alert", extra: "mb-4" do %>

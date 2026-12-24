@@ -255,74 +255,74 @@ const handleToggleWidget = () => {
 // Widget-specific color variables to match actual widget appearance
 .widget-wrapper {
   // Light mode - widget colors
-  --slate-1: 252 252 253;
-  --slate-2: 249 249 251;
-  --slate-3: 240 240 243;
-  --slate-4: 232 232 236;
-  --slate-5: 224 225 230;
-  --slate-6: 217 217 224;
-  --slate-7: 205 206 214;
-  --slate-8: 185 187 198;
-  --slate-9: 139 141 152;
-  --slate-10: 128 131 141;
-  --slate-11: 96 100 108;
-  --slate-12: 28 32 36;
+  --slate-1: 252 252 252;
+  --slate-2: 250 250 250;
+  --slate-3: 244 244 244;
+  --slate-4: 239 239 239;
+  --slate-5: 231 231 231;
+  --slate-6: 222 222 222;
+  --slate-7: 207 207 207;
+  --slate-8: 186 186 186;
+  --slate-9: 142 142 142;
+  --slate-10: 115 115 115;
+  --slate-11: 86 86 86;
+  --slate-12: 34 34 34;
 
   --background-color: 253 253 253;
-  --text-blue: 8 109 224;
+  --text-blue: 7 95 80;
   --border-container: 236 236 236;
-  --border-strong: 235 235 235;
-  --border-weak: 234 234 234;
+  --border-strong: 222 222 222;
+  --border-weak: 236 236 236;
   --solid-1: 255 255 255;
   --solid-2: 255 255 255;
   --solid-3: 255 255 255;
   --solid-active: 255 255 255;
-  --solid-amber: 252 232 193;
-  --solid-blue: 218 236 255;
-  --solid-iris: 230 231 255;
+  --solid-amber: 255 236 204;
+  --solid-blue: 225 240 236;
+  --solid-iris: 239 243 252;
 
   --alpha-1: 67, 67, 67, 0.06;
   --alpha-2: 201, 202, 207, 0.15;
   --alpha-3: 255, 255, 255, 0.96;
   --black-alpha-1: 0, 0, 0, 0.12;
   --black-alpha-2: 0, 0, 0, 0.04;
-  --border-blue: 39, 129, 246, 0.5;
+  --border-blue: 11, 129, 104, 0.5;
   --white-alpha: 255, 255, 255, 0.8;
 }
 
 // Dark mode - widget colors
 .dark .widget-wrapper {
-  --slate-1: 17 17 19;
-  --slate-2: 24 25 27;
-  --slate-3: 33 34 37;
-  --slate-4: 39 42 45;
-  --slate-5: 46 49 53;
-  --slate-6: 54 58 63;
-  --slate-7: 67 72 78;
-  --slate-8: 90 97 105;
-  --slate-9: 105 110 119;
-  --slate-10: 119 123 132;
-  --slate-11: 176 180 186;
-  --slate-12: 237 238 240;
+  --slate-1: 18 18 18;
+  --slate-2: 25 25 25;
+  --slate-3: 34 34 34;
+  --slate-4: 41 41 41;
+  --slate-5: 49 49 49;
+  --slate-6: 58 58 58;
+  --slate-7: 72 72 72;
+  --slate-8: 97 97 97;
+  --slate-9: 112 112 112;
+  --slate-10: 130 130 130;
+  --slate-11: 181 181 181;
+  --slate-12: 238 238 238;
 
   --background-color: 18 18 19;
-  --border-strong: 52 52 52;
-  --border-weak: 38 38 42;
-  --solid-1: 23 23 26;
-  --solid-2: 29 30 36;
-  --solid-3: 44 45 54;
-  --solid-active: 53 57 66;
+  --border-strong: 50 50 50;
+  --border-weak: 36 36 36;
+  --solid-1: 22 22 22;
+  --solid-2: 29 29 29;
+  --solid-3: 44 44 44;
+  --solid-active: 54 54 54;
   --solid-amber: 42 37 30;
-  --solid-blue: 16 49 91;
-  --solid-iris: 38 42 101;
-  --text-blue: 126 182 255;
+  --solid-blue: 19 56 47;
+  --solid-iris: 33 41 62;
+  --text-blue: 160 226 206;
 
-  --alpha-1: 36, 36, 36, 0.8;
-  --alpha-2: 139, 147, 182, 0.15;
-  --alpha-3: 36, 38, 45, 0.9;
+  --alpha-1: 38, 38, 38, 0.8;
+  --alpha-2: 160, 160, 160, 0.12;
+  --alpha-3: 34, 34, 34, 0.95;
   --black-alpha-1: 0, 0, 0, 0.3;
   --black-alpha-2: 0, 0, 0, 0.2;
-  --border-blue: 39, 129, 246, 0.5;
+  --border-blue: 11, 129, 104, 0.5;
   --border-container: 236, 236, 236, 0;
   --white-alpha: 255, 255, 255, 0.1;
 }

@@ -97,6 +97,8 @@ onMounted(() => {
     :loading-message="t('AGENT_BOTS.LIST.LOADING')"
     :no-records-found="!agentBots.length"
     :no-records-message="t('AGENT_BOTS.LIST.404')"
+    :no-records-description="t('AGENT_BOTS.LIST.EMPTY_DESCRIPTION')"
+    no-records-figure="reader"
   >
     <template #header>
       <BaseSettingsHeader

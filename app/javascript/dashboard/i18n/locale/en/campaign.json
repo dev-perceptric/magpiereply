@@ -16,8 +16,8 @@
         }
       },
       "EMPTY_STATE": {
-        "TITLE": "No live chat campaigns are available",
-        "SUBTITLE": "Connect with your customers using proactive messages.  Click 'Create campaign' to get started."
+        "TITLE": "No live chat campaigns yet",
+        "SUBTITLE": "Say hello to visitors while they browse, for example by offering help on your pricing page."
       },
       "CREATE": {
         "TITLE": "Create a live chat campaign",
@@ -35,7 +35,7 @@
             "ERROR": "Message is required"
           },
           "INBOX": {
-            "LABEL": "Select Inbox",
+            "LABEL": "Select inbox",
             "PLACEHOLDER": "Select Inbox",
             "ERROR": "Inbox is required"
           },
@@ -83,8 +83,8 @@
       "HEADER_TITLE": "SMS campaigns",
       "NEW_CAMPAIGN": "Create campaign",
       "EMPTY_STATE": {
-        "TITLE": "No SMS campaigns are available",
-        "SUBTITLE": "Launch an SMS campaign to reach your customers directly. Send offers or make announcements with ease. Click 'Create campaign' to get started."
+        "TITLE": "No SMS campaigns yet",
+        "SUBTITLE": "Send news or an offer to a group of contacts by text message."
       },
       "CARD": {
         "STATUS": {
@@ -113,7 +113,7 @@
             "ERROR": "Message is required"
           },
           "INBOX": {
-            "LABEL": "Select Inbox",
+            "LABEL": "Select inbox",
             "PLACEHOLDER": "Select Inbox",
             "ERROR": "Inbox is required"
           },
@@ -142,8 +142,8 @@
       "HEADER_TITLE": "WhatsApp campaigns",
       "NEW_CAMPAIGN": "Create campaign",
       "EMPTY_STATE": {
-        "TITLE": "No WhatsApp campaigns are available",
-        "SUBTITLE": "Launch a WhatsApp campaign to reach your customers directly. Send offers or make announcements with ease. Click 'Create campaign' to get started."
+        "TITLE": "No WhatsApp campaigns yet",
+        "SUBTITLE": "Send an approved template to a group of contacts on WhatsApp."
       },
       "CARD": {
         "ANALYTICS": "View analytics",

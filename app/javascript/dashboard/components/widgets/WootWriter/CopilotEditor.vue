@@ -245,14 +245,14 @@ onBeforeUnmount(() => {
     >
       <p
         v-dompurify-html="formatMessage(generatedContent, false)"
-        class="text-n-iris-12 text-sm prose-sm font-normal"
+        class="text-n-blue-12 text-sm prose-sm font-normal"
       />
     </div>
     <div ref="followUp" class="editor-root relative editor--copilot shrink-0">
       <div ref="editor" />
       <div class="flex items-center justify-end absolute end-2 bottom-2">
         <NextButton
-          class="bg-n-iris-9 text-white !rounded-full"
+          class="bg-n-blue-9 text-white !rounded-full"
           icon="i-lucide-arrow-up"
           solid
           sm
@@ -271,7 +271,7 @@ onBeforeUnmount(() => {
 }
 
 .editor--copilot {
-  @apply bg-n-iris-5 rounded;
+  @apply bg-n-blue-5 rounded;
 
   .ProseMirror-woot-style {
     min-height: 5rem;
@@ -281,7 +281,7 @@ onBeforeUnmount(() => {
 
     .empty-node {
       &::before {
-        @apply text-n-iris-9 dark:text-n-iris-11;
+        @apply text-n-blue-9 dark:text-n-blue-11;
       }
     }
   }

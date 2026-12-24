@@ -55,13 +55,13 @@ export default {
 @tailwind components;
 @tailwind utilities;
 
+@import 'shared/assets/fonts/inter';
+@import 'shared/assets/fonts/brand';
 @import '../dashboard/assets/scss/next-colors';
 
 html,
 body {
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto,
-    Oxygen-Sans, Ubuntu, Cantarell, 'Helvetica Neue', sans-serif;
-  @apply h-full w-full;
+  @apply font-sans antialiased h-full w-full;
 
   input,
   select {
@@ -69,8 +69,13 @@ body {
   }
 }
 
+h1,
+h2 {
+  @apply font-display;
+}
+
 .text-link {
-  @apply text-n-brand font-medium hover:text-n-blue-10;
+  @apply text-n-blue-11 font-medium hover:underline;
 }
 
 .v-popper--theme-tooltip .v-popper__inner {

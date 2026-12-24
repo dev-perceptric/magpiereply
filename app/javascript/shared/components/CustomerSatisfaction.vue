@@ -186,7 +186,7 @@ export default {
 .customer-satisfaction {
   .ratings {
     .emoji-button {
-      @apply shadow-none grayscale text-2xl outline-none transition-all duration-200;
+      @apply shadow-none grayscale text-2xl outline-none transition duration-200;
 
       &.selected,
       &:hover,

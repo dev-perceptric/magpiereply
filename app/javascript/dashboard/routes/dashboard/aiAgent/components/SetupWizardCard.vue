@@ -4,7 +4,7 @@ import { useI18n } from 'vue-i18n';
 import { useRoute, useRouter } from 'vue-router';
 import Button from 'dashboard/components-next/button/Button.vue';
 import { readSetupProgress } from '../helpers/setupProgress';
-import HairlineFigure from './HairlineFigure.vue';
+import HairlineFigure from 'dashboard/components-next/hairline/HairlineFigure.vue';
 
 // The way into the setup wizard, at the top of Get started.
 const props = defineProps({
@@ -56,6 +56,10 @@ const label = computed(() => {
         @click="router.push({ name: 'ai_agent_setup' })"
       />
     </div>
-    <HairlineFigure name="bubbles" class="mx-auto max-sm:max-w-64" />
+    <HairlineFigure
+      tone="teal"
+      name="bubbles"
+      class="mx-auto max-sm:max-w-64"
+    />
   </section>
 </template>

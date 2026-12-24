@@ -15,6 +15,7 @@ import ContactsList from 'dashboard/components-next/Contacts/Pages/ContactsList.
 import ContactsBulkActionBar from '../components/ContactsBulkActionBar.vue';
 import Dialog from 'dashboard/components-next/dialog/Dialog.vue';
 import BulkActionsAPI from 'dashboard/api/bulkActions';
+import EmptyStateLayout from 'dashboard/components-next/EmptyStateLayout.vue';
 
 // Only order backed by index_contacts_on_account_id_and_last_activity_at
 const DEFAULT_SORT = '-last_activity_at';
@@ -130,12 +131,24 @@ const headerTitle = computed(() => {
   return t('CONTACTS_LAYOUT.HEADER.TITLE');
 });
 
-const emptyStateMessage = computed(() => {
+const emptyState = computed(() => {
   if (isActiveView.value)
-    return t('CONTACTS_LAYOUT.EMPTY_STATE.ACTIVE_EMPTY_STATE_TITLE');
+    return {
+      figure: 'chairs',
+      title: t('CONTACTS_LAYOUT.EMPTY_STATE.ACTIVE_EMPTY_STATE_TITLE'),
+      subtitle: t('CONTACTS_LAYOUT.EMPTY_STATE.ACTIVE_EMPTY_STATE_SUBTITLE'),
+    };
   if (!searchQuery.value || hasAppliedFilters.value)
-    return t('CONTACTS_LAYOUT.EMPTY_STATE.LIST_EMPTY_STATE_TITLE');
-  return t('CONTACTS_LAYOUT.EMPTY_STATE.SEARCH_EMPTY_STATE_TITLE');
+    return {
+      figure: 'loupe',
+      title: t('CONTACTS_LAYOUT.EMPTY_STATE.LIST_EMPTY_STATE_TITLE'),
+      subtitle: t('CONTACTS_LAYOUT.EMPTY_STATE.LIST_EMPTY_STATE_SUBTITLE'),
+    };
+  return {
+    figure: 'loupe',
+    title: t('CONTACTS_LAYOUT.EMPTY_STATE.SEARCH_EMPTY_STATE_TITLE'),
+    subtitle: t('CONTACTS_LAYOUT.EMPTY_STATE.SEARCH_EMPTY_STATE_SUBTITLE'),
+  };
 });
 
 const visibleContactIds = computed(() =>
@@ -542,21 +555,18 @@ onMounted(async () => {
         />
         <ContactEmptyState
           v-if="showEmptyStateLayout"
-          class="pt-14"
           :title="t('CONTACTS_LAYOUT.EMPTY_STATE.TITLE')"
           :subtitle="t('CONTACTS_LAYOUT.EMPTY_STATE.SUBTITLE')"
           :button-label="t('CONTACTS_LAYOUT.EMPTY_STATE.BUTTON_LABEL')"
           @create="createContact"
         />
 
-        <div
+        <EmptyStateLayout
           v-else-if="showEmptyText"
-          class="flex items-center justify-center py-10"
-        >
-          <span class="text-base text-n-slate-11">
-            {{ emptyStateMessage }}
-          </span>
-        </div>
+          :figure="emptyState.figure"
+          :title="emptyState.title"
+          :subtitle="emptyState.subtitle"
+        />
 
         <div v-else class="flex flex-col gap-4 pt-4 pb-6">
           <ContactsList

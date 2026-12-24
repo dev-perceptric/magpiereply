@@ -11,7 +11,7 @@ const props = defineProps({
   },
 });
 
-const CHART_COLOR = '#2450ff';
+const CHART_COLOR = '#0b8168';
 const CHART_HEIGHT = 300;
 const BAR_MAX_WIDTH = 28;
 const BAR_RADIUS = 6;
@@ -140,7 +140,7 @@ const chartSummary = computed(() => {
             {{ item.label }}
           </span>
           <span
-            class="text-3xl font-semibold tracking-tight font-interDisplay tabular-nums text-n-slate-12"
+            class="text-3xl font-semibold tracking-tight font-display tabular-nums text-n-slate-12"
           >
             <span
               v-if="loading"
@@ -166,7 +166,7 @@ const chartSummary = computed(() => {
               {{ item.label }}
             </dt>
             <dd
-              class="text-base font-semibold font-interDisplay tabular-nums text-n-slate-12"
+              class="text-base font-semibold font-display tabular-nums text-n-slate-12"
             >
               {{ item.value }}
             </dd>

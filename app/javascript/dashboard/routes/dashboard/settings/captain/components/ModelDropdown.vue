@@ -134,7 +134,7 @@ const selectModel = model => {
               {{ model.display_name }}
               <span
                 v-if="model.id === recommendedModelId"
-                class="text-[10px] uppercase text-n-iris-11 border border-1 border-n-iris-10 leading-none rounded-lg px-1 py-0.5"
+                class="text-[10px] uppercase text-n-blue-11 border border-1 border-n-blue-10 leading-none rounded-lg px-1 py-0.5"
               >
                 {{ t('GENERAL.PREFERRED') }}
               </span>

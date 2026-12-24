@@ -72,6 +72,8 @@ const tableHeaders = computed(() => {
 <template>
   <SettingsLayout
     :no-records-message="$t('MACROS.LIST.404')"
+    :no-records-description="$t('MACROS.LIST.EMPTY_DESCRIPTION')"
+    no-records-figure="domino"
     :no-records-found="!records.length"
     :is-loading="uiFlags.isFetching"
     :loading-message="$t('MACROS.LOADING')"

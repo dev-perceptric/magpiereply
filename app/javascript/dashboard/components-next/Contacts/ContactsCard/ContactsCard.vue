@@ -209,7 +209,7 @@ const handleAvatarHover = isHovered => {
 
       <template #after>
         <div
-          class="transition-all duration-500 ease-in-out grid overflow-hidden"
+          class="transition-[grid-template-rows,opacity] duration-200 ease-out grid overflow-hidden"
           :class="
             isExpanded
               ? 'grid-rows-[1fr] opacity-100'

@@ -1,20 +1,20 @@
 {
   "AUTOMATION": {
     "HEADER": "Automation",
-    "DESCRIPTION": "Automation can replace and streamline existing processes that require manual effort, such as adding labels and assigning conversations to the most suitable agent. This allows the team to focus on their strengths while reducing time spent on routine tasks.",
+    "DESCRIPTION": "Let MagpieReply handle repeat steps for you, such as adding a label or choosing an agent. Each rule runs when something you pick happens.",
     "LEARN_MORE": "Learn more about automation",
     "COUNT": "{n} automation | {n} automations",
-    "HEADER_BTN_TXT": "Create Automation",
+    "HEADER_BTN_TXT": "Add automation",
     "LOADING": "Fetching automation rules",
     "SEARCH_PLACEHOLDER": "Search automation rules...",
-    "NO_RESULTS": "No automation rules found matching your search",
+    "NO_RESULTS": "No automation rules match your search",
     "ADD": {
-      "TITLE": "Add Automation Rule",
+      "TITLE": "Add automation rule",
       "SUBMIT": "Create",
       "CANCEL_BUTTON_TEXT": "Cancel",
       "FORM": {
         "NAME": {
-          "LABEL": "Rule Name",
+          "LABEL": "Rule name",
           "PLACEHOLDER": "Enter rule name",
           "ERROR": "Name is required"
         },
@@ -85,8 +85,8 @@
           "LABEL": "Actions"
         }
       },
-      "CONDITION_BUTTON_LABEL": "Add Condition",
-      "ACTION_BUTTON_LABEL": "Add Action",
+      "CONDITION_BUTTON_LABEL": "Add condition",
+      "ACTION_BUTTON_LABEL": "Add action",
       "API": {
         "SUCCESS_MESSAGE": "Automation rule added successfully",
         "ERROR_MESSAGE": "Could not able to create a automation rule, Please try again later"
@@ -98,7 +98,7 @@
         "ACTIVE": "Active",
         "CREATED_ON": "Created on"
       },
-      "404": "No automation rules found",
+      "404": "No automation rules yet",
       "404_DELAYED": "No rules run after a wait yet",
       "TABS": {
         "INSTANT": "Runs instantly",
@@ -108,17 +108,18 @@
       "MONITOR_PAUSED": "Monitor paused",
       "MONITOR_DELETED": "Monitor deleted",
       "MONITOR_UNAVAILABLE": "Monitor feature unavailable",
-      "DELAY_DISABLED_BANNER": "Delayed execution is turned off for this account, so the rules below that run after a wait are paused until it is turned back on."
+      "DELAY_DISABLED_BANNER": "Delayed execution is turned off for this account, so the rules below that run after a wait are paused until it is turned back on.",
+      "EMPTY_DESCRIPTION": "Let routine steps happen on their own, such as sending billing questions to the right team."
     },
     "DELETE": {
-      "TITLE": "Delete Automation Rule",
+      "TITLE": "Delete automation rule",
       "SUBMIT": "Delete",
       "CANCEL_BUTTON_TEXT": "Cancel",
       "CONFIRM": {
-        "TITLE": "Confirm Deletion",
+        "TITLE": "Confirm deletion",
         "MESSAGE": "Are you sure to delete ",
-        "YES": "Yes, Delete ",
-        "NO": "No, Keep "
+        "YES": "Yes, delete ",
+        "NO": "No, keep "
       },
       "API": {
         "SUCCESS_MESSAGE": "Automation rule deleted successfully",
@@ -126,19 +127,19 @@
       }
     },
     "EDIT": {
-      "TITLE": "Edit Automation Rule",
+      "TITLE": "Edit automation rule",
       "SUBMIT": "Update",
       "CANCEL_BUTTON_TEXT": "Cancel",
       "API": {
         "SUCCESS_MESSAGE": "Automation rule updated successfully",
-        "ERROR_MESSAGE": "Could not update automation rule, Please try again later"
+        "ERROR_MESSAGE": "Could not update automation rule, please try again later"
       }
     },
     "CLONE": {
       "TOOLTIP": "Clone",
       "API": {
         "SUCCESS_MESSAGE": "Automation cloned successfully",
-        "ERROR_MESSAGE": "Could not clone automation rule, Please try again later"
+        "ERROR_MESSAGE": "Could not clone automation rule, please try again later"
       }
     },
     "FORM": {
@@ -150,8 +151,8 @@
     },
     "CONDITION": {
       "DELETE_MESSAGE": "You need to have atleast one condition to save",
-      "CONTACT_CUSTOM_ATTR_LABEL": "Contact Custom Attributes",
-      "CONVERSATION_CUSTOM_ATTR_LABEL": "Conversation Custom Attributes",
+      "CONTACT_CUSTOM_ATTR_LABEL": "Contact custom attributes",
+      "CONVERSATION_CUSTOM_ATTR_LABEL": "Conversation custom attributes",
       "PLACEHOLDERS": {
         "CAPTAIN": "Describe what to look for, e.g. customer wants to cancel"
       }
@@ -165,23 +166,23 @@
       "INSERT_CONTACT_EMAIL": "Use contact's email"
     },
     "TOGGLE": {
-      "ACTIVATION_TITLE": "Activate Automation Rule",
-      "DEACTIVATION_TITLE": "Deactivate Automation Rule",
+      "ACTIVATION_TITLE": "Activate automation rule",
+      "DEACTIVATION_TITLE": "Deactivate automation rule",
       "ACTIVATION_DESCRIPTION": "This action will activate the automation rule '{automationName}'. Are you sure you want to proceed?",
       "DEACTIVATION_DESCRIPTION": "This action will deactivate the automation rule '{automationName}'. Are you sure you want to proceed?",
-      "ACTIVATION_SUCCESFUL": "Automation Rule Activated Successfully",
-      "DEACTIVATION_SUCCESFUL": "Automation Rule Deactivated Successfully",
-      "ACTIVATION_ERROR": "Could not Activate Automation, Please try again later",
-      "DEACTIVATION_ERROR": "Could not Deactivate Automation, Please try again later",
+      "ACTIVATION_SUCCESFUL": "Automation rule activated successfully",
+      "DEACTIVATION_SUCCESFUL": "Automation rule deactivated successfully",
+      "ACTIVATION_ERROR": "Could not activate automation, please try again later",
+      "DEACTIVATION_ERROR": "Could not deactivate automation, please try again later",
       "CONFIRMATION_LABEL": "Yes",
       "CANCEL_LABEL": "No"
     },
     "ATTACHMENT": {
-      "UPLOAD_ERROR": "Could not upload attachment, Please try again",
-      "LABEL_IDLE": "Upload Attachment",
+      "UPLOAD_ERROR": "Could not upload attachment, please try again",
+      "LABEL_IDLE": "Upload attachment",
       "LABEL_UPLOADING": "Uploading...",
-      "LABEL_UPLOADED": "Successfully Uploaded",
-      "LABEL_UPLOAD_FAILED": "Upload Failed"
+      "LABEL_UPLOADED": "Successfully uploaded",
+      "LABEL_UPLOAD_FAILED": "Upload failed"
     },
     "ERRORS": {
       "ATTRIBUTE_KEY_REQUIRED": "Attribute key is required",
@@ -193,39 +194,39 @@
       "ATLEAST_ONE_ACTION_REQUIRED": "At least one action is required"
     },
     "NONE_OPTION": "None",
-    "LAST_RESPONDING_AGENT": "Last Responding Agent",
+    "LAST_RESPONDING_AGENT": "Last responding agent",
     "EVENTS": {
-      "CONVERSATION_CREATED": "Conversation Created",
-      "CONVERSATION_UPDATED": "Conversation Updated",
-      "MESSAGE_CREATED": "Message Created",
-      "CONVERSATION_RESOLVED": "Conversation Resolved",
-      "CONVERSATION_OPENED": "Conversation Opened",
-      "MONITOR_MATCHED": "Monitor Matched"
+      "CONVERSATION_CREATED": "Conversation created",
+      "CONVERSATION_UPDATED": "Conversation updated",
+      "MESSAGE_CREATED": "Message created",
+      "CONVERSATION_RESOLVED": "Conversation resolved",
+      "CONVERSATION_OPENED": "Conversation opened",
+      "MONITOR_MATCHED": "Monitor matched"
     },
     "ACTIONS": {
-      "ASSIGN_AGENT": "Assign to Agent",
-      "ASSIGN_TEAM": "Assign a Team",
-      "REMOVE_ASSIGNED_AGENT": "Remove Assigned Agent",
-      "REMOVE_ASSIGNED_TEAM": "Remove Assigned Team",
-      "ADD_LABEL": "Add a Label",
-      "REMOVE_LABEL": "Remove a Label",
-      "SEND_EMAIL_TO_TEAM": "Send an Email to Team",
-      "SEND_EMAIL_TRANSCRIPT": "Send an Email Transcript",
-      "MUTE_CONVERSATION": "Mute Conversation",
-      "SNOOZE_CONVERSATION": "Snooze Conversation",
-      "RESOLVE_CONVERSATION": "Resolve Conversation",
-      "SEND_WEBHOOK_EVENT": "Send Webhook Event",
-      "SEND_ATTACHMENT": "Send Attachment",
-      "SEND_MESSAGE": "Send a Message",
-      "ADD_PRIVATE_NOTE": "Add a Private Note",
-      "CHANGE_PRIORITY": "Change Priority",
+      "ASSIGN_AGENT": "Assign to agent",
+      "ASSIGN_TEAM": "Assign a team",
+      "REMOVE_ASSIGNED_AGENT": "Remove assigned agent",
+      "REMOVE_ASSIGNED_TEAM": "Remove assigned team",
+      "ADD_LABEL": "Add a label",
+      "REMOVE_LABEL": "Remove a label",
+      "SEND_EMAIL_TO_TEAM": "Send an email to team",
+      "SEND_EMAIL_TRANSCRIPT": "Send an email transcript",
+      "MUTE_CONVERSATION": "Mute conversation",
+      "SNOOZE_CONVERSATION": "Snooze conversation",
+      "RESOLVE_CONVERSATION": "Resolve conversation",
+      "SEND_WEBHOOK_EVENT": "Send webhook event",
+      "SEND_ATTACHMENT": "Send attachment",
+      "SEND_MESSAGE": "Send a message",
+      "ADD_PRIVATE_NOTE": "Add a private note",
+      "CHANGE_PRIORITY": "Change priority",
       "ADD_SLA": "Add SLA",
       "OPEN_CONVERSATION": "Open conversation",
       "PENDING_CONVERSATION": "Mark conversation as pending"
     },
     "MESSAGE_TYPES": {
-      "INCOMING": "Incoming Message",
-      "OUTGOING": "Outgoing Message"
+      "INCOMING": "Incoming message",
+      "OUTGOING": "Outgoing message"
     },
     "PRIORITY_TYPES": {
       "NONE": "None",
@@ -235,19 +236,19 @@
       "URGENT": "Urgent"
     },
     "ATTRIBUTES": {
-      "MESSAGE_TYPE": "Message Type",
-      "PRIVATE_NOTE": "Private Note",
-      "MESSAGE_CONTAINS": "Message Content",
+      "MESSAGE_TYPE": "Message type",
+      "PRIVATE_NOTE": "Private note",
+      "MESSAGE_CONTAINS": "Message content",
       "EMAIL": "Email",
       "INBOX": "Inbox",
       "CONVERSATION_LANGUAGE": "Conversation Language",
-      "PHONE_NUMBER": "Phone Number",
+      "PHONE_NUMBER": "Phone number",
       "STATUS": "Status",
       "BROWSER_LANGUAGE": "Browser Language",
-      "MAIL_SUBJECT": "Email Subject",
+      "MAIL_SUBJECT": "Email subject",
       "COUNTRY_NAME": "Country",
       "COMPANY_NAME": "Company",
-      "REFERER_LINK": "Referrer Link",
+      "REFERER_LINK": "Referrer link",
       "ASSIGNEE_NAME": "Assignee",
       "TEAM_NAME": "Team",
       "PRIORITY": "Priority",

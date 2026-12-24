@@ -76,7 +76,7 @@ const closeMobileSidebar = () => {
     class="flex w-full h-full overflow-hidden justify-evenly bg-n-surface-1"
   >
     <div
-      class="flex flex-col w-full h-full transition-all duration-300 ltr:2xl:ml-56 rtl:2xl:mr-56"
+      class="flex flex-col w-full h-full transition duration-200 ltr:2xl:ml-56 rtl:2xl:mr-56"
     >
       <header class="sticky top-0 z-10 px-6 3xl:px-0">
         <div class="w-full mx-auto max-w-[40.625rem]">
@@ -141,7 +141,7 @@ const closeMobileSidebar = () => {
     <!-- Mobile sidebar container -->
     <div
       v-if="slots.sidebar"
-      class="lg:hidden fixed top-0 ltr:right-0 rtl:left-0 h-full z-50 flex justify-end transition-all duration-200 ease-in-out"
+      class="lg:hidden fixed top-0 ltr:right-0 rtl:left-0 h-full z-50 flex justify-end transition duration-200 ease-out"
       :class="isContactSidebarOpen ? 'w-full' : 'w-16'"
     >
       <!-- Toggle button -->
@@ -150,7 +150,7 @@ const closeMobileSidebar = () => {
           closeMobileSidebar,
           { ignore: ['#contact-sidebar-content'] },
         ]"
-        class="flex items-start p-1 w-fit h-fit relative order-1 xs:top-24 top-28 transition-all bg-n-solid-2 border border-n-weak duration-500 ease-in-out"
+        class="flex items-start p-1 w-fit h-fit relative order-1 xs:top-24 top-28 transition bg-n-solid-2 border border-n-weak duration-200 ease-out"
         :class="[
           isContactSidebarOpen
             ? 'justify-end ltr:rounded-l-full rtl:rounded-r-full ltr:rounded-r-none rtl:rounded-l-none'
@@ -174,8 +174,8 @@ const closeMobileSidebar = () => {
       </div>
 
       <Transition
-        enter-active-class="transition-transform duration-200 ease-in-out"
-        leave-active-class="transition-transform duration-200 ease-in-out"
+        enter-active-class="transition-transform duration-200 ease-out"
+        leave-active-class="transition-transform duration-200 ease-out"
         enter-from-class="ltr:translate-x-full rtl:-translate-x-full"
         enter-to-class="ltr:translate-x-0 rtl:-translate-x-0"
         leave-from-class="ltr:translate-x-0 rtl:-translate-x-0"

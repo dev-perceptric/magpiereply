@@ -138,15 +138,15 @@ const handleDismiss = () => {
     <Transition
       :enter-active-class="
         !isTypeContact
-          ? 'transition-all duration-150 ease-out origin-bottom'
-          : 'transition-all duration-150 ease-out origin-top'
+          ? 'transition-[opacity,transform] duration-150 ease-out origin-bottom'
+          : 'transition-[opacity,transform] duration-150 ease-out origin-top'
       "
       enter-from-class="opacity-0 scale-95"
       enter-to-class="opacity-100 scale-100"
       :leave-active-class="
         !isTypeContact
-          ? 'transition-all duration-100 ease-in origin-bottom'
-          : 'transition-all duration-100 ease-in origin-top'
+          ? 'transition-[opacity,transform] duration-100 ease-out origin-bottom'
+          : 'transition-[opacity,transform] duration-100 ease-out origin-top'
       "
       leave-from-class="opacity-100 scale-100"
       leave-to-class="opacity-0 scale-95"

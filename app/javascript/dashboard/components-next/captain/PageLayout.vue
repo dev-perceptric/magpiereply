@@ -134,7 +134,7 @@ const handleCreateAssistant = () => {
               <div class="flex items-center gap-2">
                 <span
                   v-if="!isFetchingAssistants"
-                  class="text-xl font-medium truncate text-n-slate-12"
+                  class="text-heading-1 truncate text-n-slate-12"
                 >
                   {{ activeAssistantName }}
                 </span>
@@ -170,10 +170,7 @@ const handleCreateAssistant = () => {
                 v-if="showAssistantSwitcher && !showPaywall && headerTitle"
                 class="w-0.5 h-4 rounded-2xl bg-n-weak"
               />
-              <span
-                v-if="headerTitle"
-                class="text-xl font-medium text-n-slate-12"
-              >
+              <span v-if="headerTitle" class="text-heading-1 text-n-slate-12">
                 {{ headerTitle }}
               </span>
               <div

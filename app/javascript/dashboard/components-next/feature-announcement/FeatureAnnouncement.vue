@@ -297,7 +297,7 @@ watch(currentIndex, async () => {
           >
             <div :key="announcement.id" class="animate-fade-in">
               <h1
-                class="mb-3 text-2xl font-medium tracking-tight font-interDisplay text-n-slate-12 text-balance"
+                class="mb-3 text-2xl font-medium tracking-tight font-display text-n-slate-12 text-balance"
               >
                 {{ announcement.title }}
               </h1>
@@ -334,7 +334,7 @@ watch(currentIndex, async () => {
                 @click="selectedId = item.id"
               >
                 <span
-                  class="block h-2 transition-all rounded-full"
+                  class="block h-2 transition-[width,background-color] rounded-full"
                   :class="
                     isCurrent(item)
                       ? 'w-6 bg-n-brand'

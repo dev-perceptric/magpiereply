@@ -6,12 +6,14 @@ import Input from 'dashboard/components-next/input/Input.vue';
 import Switch from 'dashboard/components-next/switch/Switch.vue';
 import ActionMenu from './ActionMenu.vue';
 import { COUNT_FROM_SHARE } from '../constants/limits';
+import EmptyStateLayout from 'dashboard/components-next/EmptyStateLayout.vue';
 
 const props = defineProps({
   items: { type: Array, default: () => [] },
   // Item fields the search box looks in.
   searchKeys: { type: Array, default: () => [] },
-  icon: { type: String, default: '' },
+  // The drawing for an empty list, from components-next/hairline/figures.
+  figure: { type: String, required: true },
   emptyTitle: { type: String, default: '' },
   emptyBody: { type: String, default: '' },
   addLabel: { type: String, required: true },
@@ -109,31 +111,23 @@ const onMenu = (item, action) => {
 
     <slot v-if="editingNew" name="editor" />
 
-    <div
+    <EmptyStateLayout
       v-if="!items.length && !editingNew"
-      class="flex flex-col items-center gap-2 px-6 py-16 text-center"
+      tone="teal"
+      :figure="figure"
+      :title="emptyTitle"
+      :subtitle="emptyBody"
     >
-      <span
-        v-if="icon"
-        class="size-8 mb-1 text-n-slate-8"
-        :class="icon"
-        aria-hidden="true"
-      />
-      <h2 class="m-0 text-body-main font-medium text-n-slate-12 text-pretty">
-        {{ emptyTitle }}
-      </h2>
-      <p class="max-w-md m-0 text-body-main text-n-slate-10 text-balance">
-        {{ emptyBody }}
-      </p>
-      <Button
-        color="teal"
-        icon="i-lucide-plus"
-        :label="addLabel"
-        size="sm"
-        class="mt-3"
-        @click="emit('add')"
-      />
-    </div>
+      <template #actions>
+        <Button
+          color="teal"
+          icon="i-lucide-plus"
+          :label="addLabel"
+          size="sm"
+          @click="emit('add')"
+        />
+      </template>
+    </EmptyStateLayout>
     <p
       v-else-if="items.length && !shown.length"
       class="m-0 text-body-main text-n-slate-11 text-pretty"

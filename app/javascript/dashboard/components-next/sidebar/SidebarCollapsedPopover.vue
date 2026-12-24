@@ -55,10 +55,12 @@ const transition = computed(() =>
   skipTransition.value
     ? {}
     : {
-        enterActiveClass: 'transition-all duration-200 ease-out',
+        enterActiveClass:
+          'transition-[opacity,transform] duration-200 ease-out',
         enterFromClass: 'opacity-0 -translate-y-2 max-h-0',
         enterToClass: 'opacity-100 translate-y-0 max-h-96',
-        leaveActiveClass: 'transition-all duration-150 ease-in',
+        leaveActiveClass:
+          'transition-[opacity,transform] duration-150 ease-out',
         leaveFromClass: 'opacity-100 translate-y-0 max-h-96',
         leaveToClass: 'opacity-0 -translate-y-2 max-h-0',
       }
@@ -182,7 +184,7 @@ onMounted(async () => {
                       :to="subChild.to"
                       class="flex items-center gap-2 px-2 py-1.5 w-full rounded-lg text-sm text-left rtl:text-right transition-colors duration-150 ease-out"
                       :class="{
-                        'text-n-slate-12 bg-n-alpha-2': isActive(subChild),
+                        'text-n-blue-11 bg-n-blue-3': isActive(subChild),
                         'text-n-slate-11 hover:bg-n-alpha-2':
                           !isActive(subChild),
                       }"
@@ -221,7 +223,7 @@ onMounted(async () => {
                 :to="child.to"
                 class="flex items-center gap-2 px-2 py-1.5 w-full rounded-lg text-sm text-left rtl:text-right transition-colors duration-150 ease-out"
                 :class="{
-                  'text-n-slate-12 bg-n-alpha-2': isActive(child),
+                  'text-n-blue-11 bg-n-blue-3': isActive(child),
                   'text-n-slate-11 hover:bg-n-alpha-2': !isActive(child),
                 }"
                 @click="emit('close')"

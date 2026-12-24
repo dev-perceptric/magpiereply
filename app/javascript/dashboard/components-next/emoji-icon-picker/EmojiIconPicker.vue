@@ -159,7 +159,7 @@ const selectEmoji = emoji => {
           :key="tab.id"
           v-tooltip.top="tab.label"
           type="button"
-          class="flex items-center justify-center !p-0 transition-all rounded-md size-7 active:scale-[0.92]"
+          class="flex items-center justify-center !p-0 transition rounded-md size-7 active:scale-[0.92]"
           :class="
             activeTab === tab.id
               ? 'bg-n-surface-1 shadow-sm text-n-slate-12'
@@ -214,7 +214,7 @@ const selectEmoji = emoji => {
               : t('EMOJI_ICON_PICKER.STYLE.OUTLINE')
           "
           type="button"
-          class="flex items-center justify-center flex-shrink-0 transition-all rounded-lg !p-2 size-9 text-n-slate-11 hover:bg-[var(--ep-tint)] active:scale-[0.92]"
+          class="flex items-center justify-center flex-shrink-0 transition rounded-lg !p-2 size-9 text-n-slate-11 hover:bg-[var(--ep-tint)] active:scale-[0.92]"
           @click="toggleIconStyle"
         >
           <span

@@ -255,7 +255,6 @@
     "APPEARANCE": "שנה מראה",
     "SUPER_ADMIN_CONSOLE": "קונסולת מנהל-על",
     "DOCS": "קרא תיעוד",
-    "CHANGELOG": "יומן שינויים",
     "LOGOUT": "התנתק"
   },
   "APP_GLOBAL": {
@@ -814,7 +813,7 @@
     "API": {
       "SUCCESS_MESSAGE": "החשבון נוצר בהצלחה",
       "EXIST_MESSAGE": "החשבון כבר קיים",
-      "ERROR_MESSAGE": "לא ניתן להתחבר לשרת Woot, נסה שוב מאוחר יותר"
+      "ERROR_MESSAGE": "לא ניתן להתחבר לשרת MagpieReply, נסה שוב מאוחר יותר"
     },
     "FORM": {
       "NAME": {

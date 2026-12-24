@@ -84,7 +84,7 @@ watch(
       {{ label }}
     </label>
     <div
-      class="flex flex-col w-full gap-2 px-3 py-3 transition-all duration-500 ease-in-out border rounded-lg editor-wrapper bg-n-alpha-black2"
+      class="flex flex-col w-full gap-2 px-3 py-3 transition duration-200 ease-out border rounded-lg editor-wrapper bg-n-alpha-black2"
       :class="[
         {
           'cursor-not-allowed opacity-50 pointer-events-none !bg-n-alpha-black2 disabled:border-n-weak dark:disabled:border-n-weak':
@@ -134,7 +134,7 @@ watch(
     </div>
     <p
       v-if="message"
-      class="min-w-0 mt-1 mb-0 text-xs truncate transition-all duration-500 ease-in-out"
+      class="min-w-0 mt-1 mb-0 text-xs truncate transition duration-200 ease-out"
       :class="messageClass"
     >
       {{ message }}

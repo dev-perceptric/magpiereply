@@ -50,8 +50,7 @@
         "PICK_NAME": "Pick a Name for your Inbox",
         "PICK_A_VALUE": "Bir değer seçin",
         "CREATE_INBOX": "Gelen Kutusu Oluştur",
-        "RESTRICTED_WARNING": "Facebook gelen kutusu oluşturma, Meta tarafındaki API düzeyindeki bir sorun nedeniyle geçici olarak kullanılamıyor. Sorun MagpieReply kaynaklı değildir. Sorunu mümkün olan en kısa sürede çözmek için Meta ile yakın bir şekilde çalışıyoruz.",
-        "STATUS_LINK": "Durum güncellemelerini görüntüle"
+        "RESTRICTED_WARNING": "Facebook gelen kutusu oluşturma, Meta tarafındaki API düzeyindeki bir sorun nedeniyle geçici olarak kullanılamıyor. Sorun MagpieReply kaynaklı değildir. Sorunu mümkün olan en kısa sürede çözmek için Meta ile yakın bir şekilde çalışıyoruz."
       },
       "INSTAGRAM": {
         "CONTINUE_WITH_INSTAGRAM": "Instagram ile devam et",
@@ -62,8 +61,7 @@
         "NEW_INBOX_SUGGESTION": "Bu Instagram hesabı daha önce farklı bir gelen kutusuna bağlıydı ve şimdi buraya taşındı. Tüm yeni mesajlar burada görünecektir. Eski gelen kutusu, bu hesap için artık mesaj gönderemeyecek veya alamayacaktır.",
         "DUPLICATE_INBOX_BANNER": "Bu Instagram hesabı yeni Instagram kanal gelen kutusuna taşındı. Artık bu gelen kutusundan Instagram mesajı gönderip alamayacaksınız.",
         "RESTRICTED_WARNING": "Instagram gelen kutusu oluşturma, Meta tarafındaki API düzeyindeki bir sorun nedeniyle geçici olarak kullanılamıyor. Sorun MagpieReply kaynaklı değildir. Sorunu mümkün olan en kısa sürede çözmek için Meta ile yakın bir şekilde çalışıyoruz.",
-        "SETTINGS_RESTRICTED_WARNING": "Instagram mesajlaşması şu anda MagpieReply kaynaklı olmayan, Meta tarafındaki API düzeyinde bir sorundan etkileniyor. Bazı mesajlar veya işlemler gecikebilir ya da kullanılamayabilir. Sorunu mümkün olan en kısa sürede çözmek için Meta ile yakın şekilde çalışıyoruz.",
-        "STATUS_LINK": "Durum güncellemelerini görüntüle"
+        "SETTINGS_RESTRICTED_WARNING": "Instagram mesajlaşması şu anda MagpieReply kaynaklı olmayan, Meta tarafındaki API düzeyinde bir sorundan etkileniyor. Bazı mesajlar veya işlemler gecikebilir ya da kullanılamayabilir. Sorunu mümkün olan en kısa sürede çözmek için Meta ile yakın şekilde çalışıyoruz."
       },
       "TIKTOK": {
         "CONTINUE_WITH_TIKTOK": "Continue with TikTok",
@@ -434,13 +432,11 @@
             "ERROR": "We couldn’t enable access. Please try again."
           },
           "RESTRICTED_WARNING": "WhatsApp Embedded Signup is temporarily unavailable due to an API-level issue on Meta’s side, not a problem with MagpieReply. You can use manual setup for eligible Cloud API numbers. We’re working closely with Meta to resolve it as quickly as possible.",
-          "STATUS_LINK": "Durum güncellemelerini görüntüle",
           "CALLING_ENABLE_FAILED": "WhatsApp gelen kutunuz hazır, ancak sesli arama etkinleştirilemedi; bu numara henüz WhatsApp Business Arama API'sine kayıtlı değil. Numarayı kaydettirmek için Meta veya WhatsApp İş Çözümü Sağlayıcınızla iletişime geçin, ardından gelen kutusunun Arama ayarlarından aramayı etkinleştirin."
         },
         "API": {
           "ERROR_MESSAGE": "WhatsApp kanalını kaydedemedik",
-          "MANUAL_RESTRICTION_WARNING": "WhatsApp Embedded Signup is temporarily unavailable due to an API-level issue on Meta’s side, not a problem with MagpieReply. Manual setup works only for numbers already connected to WhatsApp Cloud API. Numbers using WhatsApp Business app coexistence are not supported in this flow yet. We’re working closely with Meta to resolve the issue as quickly as possible. Thanks for your patience.",
-          "STATUS_LINK": "Durum güncellemelerini görüntüle"
+          "MANUAL_RESTRICTION_WARNING": "WhatsApp Embedded Signup is temporarily unavailable due to an API-level issue on Meta’s side, not a problem with MagpieReply. Manual setup works only for numbers already connected to WhatsApp Cloud API. Numbers using WhatsApp Business app coexistence are not supported in this flow yet. We’re working closely with Meta to resolve the issue as quickly as possible. Thanks for your patience."
         }
       },
       "VOICE": {
@@ -1604,7 +1600,7 @@
         "AGENT_MESSAGE": "Merhaba"
       },
       "BRANDING_TEXT": "MagpieReply tarafından desteklenmektedir",
-      "SCRIPT_SETTINGS": "\nwindow.chatwootSettings = {options};"
+      "SCRIPT_SETTINGS": "\nwindow.magpieReplySettings = {options};"
     },
     "EMAIL_PROVIDERS": {
       "MICROSOFT": {

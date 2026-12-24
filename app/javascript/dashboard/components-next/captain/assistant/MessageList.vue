@@ -95,12 +95,12 @@ watch(() => props.messages.length, scrollToBottom);
           class="max-w-sm rounded-lg p-3 text-sm bg-n-solid-iris text-n-slate-12"
         >
           <div class="flex gap-1">
-            <div class="w-2 h-2 rounded-full bg-n-iris-10 animate-bounce" />
+            <div class="w-2 h-2 rounded-full bg-n-blue-10 animate-bounce" />
             <div
-              class="w-2 h-2 rounded-full bg-n-iris-10 animate-bounce [animation-delay:0.2s]"
+              class="w-2 h-2 rounded-full bg-n-blue-10 animate-bounce [animation-delay:0.2s]"
             />
             <div
-              class="w-2 h-2 rounded-full bg-n-iris-10 animate-bounce [animation-delay:0.4s]"
+              class="w-2 h-2 rounded-full bg-n-blue-10 animate-bounce [animation-delay:0.4s]"
             />
           </div>
         </div>

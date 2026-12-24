@@ -150,7 +150,7 @@ onBeforeMount(contextMenuActions.close);
 <template>
   <div
     role="button"
-    class="flex flex-col w-full gap-1 p-3 transition-all duration-300 ease-in-out cursor-pointer"
+    class="flex flex-col w-full gap-1 p-3 transition duration-200 ease-out cursor-pointer"
     @contextmenu="contextMenuActions.open($event)"
     @click="emit('click')"
   >
@@ -165,7 +165,7 @@ onBeforeMount(contextMenuActions.close);
       <p class="mb-0 line-clamp-2">
         <template v-if="isUnread">
           <span
-            class="inline-flex flex-shrink-0 w-2 h-2 mb-px rounded-full bg-n-iris-10 ltr:mr-1 rtl:ml-1"
+            class="inline-flex flex-shrink-0 w-2 h-2 mb-px rounded-full bg-n-blue-10 ltr:mr-1 rtl:ml-1"
           />{{ ' ' }}
         </template>
         <span :class="messageClasses.normal">

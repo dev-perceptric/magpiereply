@@ -63,7 +63,7 @@ const confirmDelete = async () => {
       :editing="editing"
       :items="items"
       :search-keys="['title', 'condition']"
-      icon="i-lucide-eye"
+      figure="loupe"
       :empty-title="t('AI_AGENT.OBSERVATIONS.EMPTY_TITLE')"
       :empty-body="t('AI_AGENT.OBSERVATIONS.EMPTY_BODY')"
       :add-label="t('AI_AGENT.OBSERVATIONS.NEW')"

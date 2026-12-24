@@ -366,7 +366,7 @@ const rejectSuggestedLabel = ({ title }) => {
         mode="out-in"
         enter-active-class="transition duration-200 ease-out"
         enter-from-class="opacity-0 scale-[0.98]"
-        leave-active-class="transition duration-150 ease-in"
+        leave-active-class="transition duration-150 ease-out"
         leave-to-class="opacity-0 scale-[0.98]"
       >
         <SuggestionSkeleton
@@ -375,7 +375,7 @@ const rejectSuggestedLabel = ({ title }) => {
         />
         <div
           v-else-if="isPrioritySuggestionActive && suggestedPriority"
-          class="relative flex items-center w-full h-10 gap-2 mb-2 overflow-hidden text-sm font-medium transition-all duration-100 ease-out rounded-lg outline outline-1 outline-n-iris-6 bg-n-iris-2 hover:bg-n-iris-3 group before:absolute before:inset-0 before:bg-gradient-to-r before:from-transparent before:via-white/50 dark:before:via-white/5 before:to-transparent before:animate-shimmer before:pointer-events-none"
+          class="relative flex items-center w-full h-10 gap-2 mb-2 overflow-hidden text-sm font-medium transition duration-100 ease-out rounded-lg outline outline-1 outline-n-blue-6 bg-n-blue-2 hover:bg-n-blue-3 group before:absolute before:inset-0 before:bg-gradient-to-r before:from-transparent before:via-white/50 dark:before:via-white/5 before:to-transparent before:animate-shimmer before:pointer-events-none"
         >
           <button
             v-tooltip.top="$t('CONVERSATION.SUGGESTIONS.APPLY_HINT')"
@@ -385,7 +385,7 @@ const rejectSuggestedLabel = ({ title }) => {
           >
             <Icon
               icon="i-ph-sparkle-fill"
-              class="flex-shrink-0 text-n-iris-9"
+              class="flex-shrink-0 text-n-blue-9"
             />
             <template v-if="assignedPriority.id">
               <span class="inline-flex items-center gap-1.5 text-n-slate-10">
@@ -396,7 +396,7 @@ const rejectSuggestedLabel = ({ title }) => {
               </span>
               <Icon
                 icon="i-lucide-arrow-right"
-                class="flex-shrink-0 text-n-iris-9 transition-transform group-hover:translate-x-0.5"
+                class="flex-shrink-0 text-n-blue-9 transition-transform group-hover:translate-x-0.5"
               />
             </template>
             <span
@@ -409,7 +409,7 @@ const rejectSuggestedLabel = ({ title }) => {
           <button
             v-tooltip.top="$t('CONVERSATION.SUGGESTIONS.REJECT')"
             type="button"
-            class="flex items-center justify-center flex-shrink-0 p-0 text-sm transition-all rounded-md outline-none opacity-0 me-2 size-6 text-n-slate-11 group-hover:opacity-100 focus-visible:opacity-100 hover:bg-n-iris-4 hover:text-n-slate-12 focus-visible:outline-2 focus-visible:outline-n-brand focus-visible:outline-offset-0"
+            class="flex items-center justify-center flex-shrink-0 p-0 text-sm transition rounded-md outline-none opacity-0 me-2 size-6 text-n-slate-11 group-hover:opacity-100 focus-visible:opacity-100 hover:bg-n-blue-4 hover:text-n-slate-12 focus-visible:outline-2 focus-visible:outline-n-brand focus-visible:outline-offset-0"
             @click="dismissPrioritySuggestion"
           >
             <Icon icon="i-lucide-x" />
@@ -440,7 +440,7 @@ const rejectSuggestedLabel = ({ title }) => {
         "
         class="inline-flex items-center gap-1 mb-2 -mt-1 text-xs text-n-slate-11 animate-fade-in-up"
       >
-        <Icon icon="i-ph-sparkle-fill" class="text-n-iris-9" />
+        <Icon icon="i-ph-sparkle-fill" class="text-n-blue-9" />
         {{ $t('CONVERSATION.SUGGESTIONS.EMPTY') }}
       </span>
     </div>

@@ -255,7 +255,6 @@
     "APPEARANCE": "Görünüşü dəyişdir",
     "SUPER_ADMIN_CONSOLE": "SuperAdmin konsolu",
     "DOCS": "Sənədləri oxu",
-    "CHANGELOG": "Dəyişikliklər jurnalı",
     "LOGOUT": "Çıxış"
   },
   "APP_GLOBAL": {
@@ -814,7 +813,7 @@
     "API": {
       "SUCCESS_MESSAGE": "Hesab uğurla yaradıldı",
       "EXIST_MESSAGE": "Hesab artıq mövcuddur",
-      "ERROR_MESSAGE": "Woot Server-ə qoşulmaq mümkün olmadı, zəhmət olmasa sonra yenidən cəhd edin"
+      "ERROR_MESSAGE": "MagpieReply Server-ə qoşulmaq mümkün olmadı, zəhmət olmasa sonra yenidən cəhd edin"
     },
     "FORM": {
       "NAME": {
