@@ -168,10 +168,12 @@ describe('turns', () => {
   it('finds old turns through an index on their age', async () => {
     const client = await db.connect();
     try {
-      // The test table is tiny, so the planner would read it whole, or fall back to scanning the team index by its
-      // second column. With both ruled out (and rolled back), the plan shows the purge's filter has an index to seek.
+      // The test table is tiny, so the planner would read it whole, walk the id index in order, or fall back to scanning
+      // the team index by its second column. With all three ruled out (and rolled back), the plan shows the purge's
+      // filter has an index to seek.
       await client.query('begin');
       await client.query('set local enable_seqscan = off');
+      await client.query('set local enable_indexscan = off');
       await client.query('drop index agent.turns_team_created_idx');
       const plan = await client.query(
         'explain select id from agent.turns where created_at < now() - make_interval(days => 180) order by id limit 5000',
