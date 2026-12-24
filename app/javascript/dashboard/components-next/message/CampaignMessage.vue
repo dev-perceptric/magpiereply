@@ -39,7 +39,7 @@ const statusLabel = computed(
   >
     <div class="max-w-[30rem] min-w-0 text-sm">
       <div
-        class="flex items-center gap-2 font-interDisplay text-xs leading-5 tracking-[0.0125rem] font-medium text-n-amber-11 mb-1.5 px-2"
+        class="flex items-center gap-2 font-display text-xs leading-5 tracking-[0.0125rem] font-medium text-n-amber-11 mb-1.5 px-2"
       >
         <Icon
           v-tooltip.top="t('CAMPAIGN.HISTORY.LABEL')"

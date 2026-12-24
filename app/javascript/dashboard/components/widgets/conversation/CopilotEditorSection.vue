@@ -89,11 +89,11 @@ const onSend = () => {
         class="resizable-editor-body flex flex-col justify-end mb-3"
       >
         <div
-          class="bg-n-iris-5 rounded min-h-[4.75rem] w-full p-4 flex items-start"
+          class="bg-n-blue-5 rounded min-h-[4.75rem] w-full p-4 flex items-start"
         >
           <div class="flex items-center gap-2">
-            <CaptainLoader class="text-n-iris-10 size-4" />
-            <span class="text-sm text-n-iris-10">
+            <CaptainLoader class="text-n-blue-10 size-4" />
+            <span class="text-sm text-n-blue-10">
               {{ $t('CONVERSATION.REPLYBOX.COPILOT_THINKING') }}
             </span>
           </div>

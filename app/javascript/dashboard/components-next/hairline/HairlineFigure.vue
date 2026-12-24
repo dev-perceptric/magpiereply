@@ -5,7 +5,7 @@ import { onBeforeUnmount, onMounted, ref, watch } from 'vue';
 // holds still. It's decoration, so whatever it shows is also said in words beside it.
 const props = defineProps({
   name: { type: String, required: true },
-  // Blue is the app's accent. The AI Agent area uses teal.
+  // Both scales hold the brand green. The AI Agent area uses teal.
   tone: {
     type: String,
     default: 'blue',

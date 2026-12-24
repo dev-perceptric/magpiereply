@@ -1,7 +1,7 @@
 import { shallowMount } from '@vue/test-utils';
 import InboxCard from '../InboxCard.vue';
 
-const UNREAD_DOT = 'p .bg-n-iris-10';
+const UNREAD_DOT = 'p .bg-n-blue-10';
 const SENDER_NAME = 'p .font-medium';
 
 const mountCard = (inboxItem = {}) =>

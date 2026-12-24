@@ -32,10 +32,11 @@ const customThumbnail = computed(() => {
       d="M3.5 28.5V16A12.5 12.5 0 1 1 16 28.5Z"
       stroke="currentColor"
       stroke-width="5"
+      stroke-linejoin="round"
     />
     <path
       d="M28.5 16A12.5 12.5 0 0 1 16 28.5"
-      stroke="#2450ff"
+      class="stroke-n-brand"
       stroke-width="5"
     />
     <circle cx="16" cy="16" r="3.5" fill="currentColor" />

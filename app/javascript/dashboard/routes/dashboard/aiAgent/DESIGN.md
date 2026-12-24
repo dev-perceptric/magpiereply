@@ -37,7 +37,7 @@ motion:
 
 # AI Agent design
 
-This file describes how the AI Agent area should look and feel, so anyone working on it, a person or an AI agent, keeps the pages consistent. It sits beside the code it covers. The rest of the dashboard keeps the MagpieReply brand blue; only this area uses the green accent.
+This file describes how the AI Agent area should look and feel, so anyone working on it, a person or an AI agent, keeps the pages consistent. It sits beside the code it covers. It uses the same green as the rest of MagpieReply, plus a color per menu group.
 
 ## Overview
 
@@ -67,7 +67,7 @@ Here's why amber means "not published": green is kept for things that are live, 
 
 ## Typography
 
-The dashboard font is Geist. Use the existing type utilities:
+Text is Hanken Grotesk and titles are Commissioner. Use the existing type utilities, which pick the right one:
 
 | Utility                      | Use                                                       |
 | ---------------------------- | --------------------------------------------------------- |
@@ -89,9 +89,9 @@ It helps to keep headings small and let spacing do the work. A section title at 
 
 | Token          | Use                                                       |
 | -------------- | --------------------------------------------------------- |
-| `rounded-md`   | Buttons, inputs, menu links                               |
+| `rounded-md`   | Inputs, menu links                                        |
 | `rounded-lg`   | Banners, the publish bar, icon tiles, Back and Next cards |
-| `rounded-full` | Status dots and count badges only                         |
+| `rounded-full` | Buttons, status dots and count badges                     |
 
 Depth comes from fills, not shadows. A row gets `hover:bg-n-alpha-1`, the current menu link gets `bg-n-alpha-2`, and dialogs keep the shadow their shared component already has.
 

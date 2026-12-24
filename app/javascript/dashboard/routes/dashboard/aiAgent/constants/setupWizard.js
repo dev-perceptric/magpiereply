@@ -20,7 +20,7 @@ export const SITE_BUILDERS = [
 ];
 
 // The chat bubble's color on a new website inbox: MagpieReply's blue.
-export const WIDGET_COLOR = '#2450ff';
+export const WIDGET_COLOR = '#0b8168';
 
 // How often the install step looks for the chat on the site.
 export const SEEN_POLL_MS = 5000;

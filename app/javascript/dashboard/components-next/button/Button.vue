@@ -101,7 +101,7 @@ const STYLE_CONFIG = {
   colors: {
     blue: {
       solid:
-        'bg-n-brand text-white hover:enabled:brightness-110 focus-visible:brightness-110 outline-transparent',
+        'bg-n-brand text-white hover:enabled:bg-n-blue-10 focus-visible:bg-n-blue-10 outline-transparent',
       faded:
         'bg-n-brand/10 text-n-blue-11 hover:enabled:bg-n-brand/20 focus-visible:bg-n-brand/20 outline-transparent',
       outline: 'text-n-blue-11 outline-n-brand',
@@ -177,7 +177,7 @@ const STYLE_CONFIG = {
   fontSize: {
     xs: 'text-xs',
     sm: 'text-sm',
-    md: 'text-sm font-semibold',
+    md: 'text-sm',
     lg: 'text-base',
   },
   clickAnimation: {
@@ -191,13 +191,13 @@ const STYLE_CONFIG = {
     center: 'justify-center',
     end: 'justify-end',
   },
-  base: 'inline-flex items-center min-w-0 gap-2 transition duration-150 ease-out border-0 rounded-md outline-1 outline disabled:opacity-50',
+  base: 'inline-flex items-center min-w-0 gap-2 font-medium transition duration-150 ease-out border-0 rounded-full outline-1 outline disabled:opacity-50',
 };
 
 const variantClasses = computed(() => {
   const variantMap = {
     ghost: `${STYLE_CONFIG.colors[computedColor.value].ghost}`,
-    link: `${STYLE_CONFIG.colors[computedColor.value].link} p-0 font-medium underline-offset-2`,
+    link: `${STYLE_CONFIG.colors[computedColor.value].link} p-0 underline-offset-2`,
     outline: STYLE_CONFIG.colors[computedColor.value].outline,
     faded: STYLE_CONFIG.colors[computedColor.value].faded,
     solid: STYLE_CONFIG.colors[computedColor.value].solid,

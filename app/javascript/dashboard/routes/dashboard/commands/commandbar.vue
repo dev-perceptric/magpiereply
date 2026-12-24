@@ -272,8 +272,8 @@ onMounted(() => {
 
 <style lang="scss">
 ninja-keys {
-  --ninja-accent-color: rgba(39, 129, 246, 1);
-  --ninja-font-family: 'Inter';
+  --ninja-accent-color: rgb(var(--blue-9));
+  --ninja-font-family: 'Hanken Grotesk', 'Inter';
   z-index: 9999;
 }
 

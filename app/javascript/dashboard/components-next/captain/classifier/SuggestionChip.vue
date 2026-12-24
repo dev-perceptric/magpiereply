@@ -18,7 +18,7 @@ const STAGGER_CLASSES = [
 
 <template>
   <div
-    class="relative inline-flex items-center h-6 mb-1 overflow-hidden text-xs font-medium border rounded pe-1 me-1 border-n-iris-6 bg-n-iris-2 text-n-slate-12 transition duration-150 hover:bg-n-iris-3 hover:border-n-iris-7 hover:-translate-y-px active:translate-y-0 active:scale-95 animate-pop-in before:absolute before:inset-0 before:bg-gradient-to-r before:from-transparent before:via-white/50 dark:before:via-white/5 before:to-transparent before:animate-shimmer before:pointer-events-none"
+    class="relative inline-flex items-center h-6 mb-1 overflow-hidden text-xs font-medium border rounded pe-1 me-1 border-n-blue-6 bg-n-blue-2 text-n-slate-12 transition duration-150 hover:bg-n-blue-3 hover:border-n-blue-7 hover:-translate-y-px active:translate-y-0 active:scale-95 animate-pop-in before:absolute before:inset-0 before:bg-gradient-to-r before:from-transparent before:via-white/50 dark:before:via-white/5 before:to-transparent before:animate-shimmer before:pointer-events-none"
     :class="STAGGER_CLASSES[index] || STAGGER_CLASSES.at(-1)"
   >
     <button
@@ -29,7 +29,7 @@ const STAGGER_CLASSES = [
     >
       <Icon
         icon="i-ph-sparkle-fill"
-        class="flex-shrink-0 size-3 text-n-iris-9"
+        class="flex-shrink-0 size-3 text-n-blue-9"
       />
       <span
         v-if="color"
@@ -42,7 +42,7 @@ const STAGGER_CLASSES = [
     </button>
     <button
       type="button"
-      class="flex items-center justify-center p-0 rounded-sm outline-none text-n-slate-11 transition-colors hover:bg-n-iris-4 hover:text-n-slate-12 focus-visible:outline-2 focus-visible:outline-n-brand focus-visible:outline-offset-0"
+      class="flex items-center justify-center p-0 rounded-sm outline-none text-n-slate-11 transition-colors hover:bg-n-blue-4 hover:text-n-slate-12 focus-visible:outline-2 focus-visible:outline-n-brand focus-visible:outline-offset-0"
       :title="$t('CONVERSATION.SUGGESTIONS.REJECT')"
       @click="emit('reject')"
     >

@@ -73,12 +73,12 @@ const toggleLabel = computed(() => {
     <Icon
       v-else-if="icon && autoTranslate.language"
       icon="i-lucide-sparkles"
-      class="size-3 text-n-iris-9"
+      class="size-3 text-n-blue-9"
       :class="{ 'animate-twinkle motion-reduce:animate-none': state.pending }"
     />
     <span
       v-if="state.pending"
-      class="bg-clip-text text-transparent bg-gradient-to-r from-n-iris-9 from-30% via-n-iris-12 to-n-iris-9 to-70% dark:from-n-slate-12 dark:from-40% dark:via-n-iris-9 dark:to-n-slate-12 dark:to-60% bg-[length:300%_100%] animate-text-shimmer motion-reduce:animate-none truncate"
+      class="bg-clip-text text-transparent bg-gradient-to-r from-n-blue-9 from-30% via-n-blue-12 to-n-blue-9 to-70% dark:from-n-slate-12 dark:from-40% dark:via-n-blue-9 dark:to-n-slate-12 dark:to-60% bg-[length:300%_100%] animate-text-shimmer motion-reduce:animate-none truncate"
     >
       {{
         isOutgoing

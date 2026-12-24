@@ -7,7 +7,7 @@ const props = defineProps({
     type: Number,
     default: 0,
   },
-  // The active tab's text color: the brand blue, or teal in the AI Agent area.
+  // The active tab's text color: the brand color, or teal in the AI Agent area.
   color: {
     type: String,
     default: 'blue',
@@ -93,7 +93,7 @@ const showDivider = index => {
         type="button"
         class="relative z-10 inline-flex items-center min-w-0 gap-1.5 px-4 py-1.5 text-sm border-0 outline-1 outline-transparent rounded-lg transition duration-200 ease-out"
         :class="[
-          color === 'teal' ? 'hover:text-n-teal-11' : 'hover:text-n-brand',
+          color === 'teal' ? 'hover:text-n-teal-11' : 'hover:text-n-blue-11',
           activeTab === index
             ? `${color === 'teal' ? 'text-n-teal-11' : 'text-n-blue-11'}`
             : 'text-n-slate-10',

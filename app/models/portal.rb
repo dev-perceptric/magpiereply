@@ -28,7 +28,7 @@ class Portal < ApplicationRecord
   include Rails.application.routes.url_helpers
   include PortalConfigSchema
 
-  DEFAULT_COLOR = '#0943b0'.freeze
+  DEFAULT_COLOR = '#0b8168'.freeze
 
   belongs_to :account
   has_many :categories, dependent: :destroy_async

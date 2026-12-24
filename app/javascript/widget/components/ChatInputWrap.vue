@@ -136,7 +136,7 @@ export default {
   <div
     class="items-center flex ltr:pl-3 rtl:pr-3 ltr:pr-2 rtl:pl-2 rounded-[7px] transition duration-200 bg-n-background !shadow-[0_0_0_1px,0_0_2px_3px]"
     :class="{
-      '!shadow-[var(--widget-color,#0943b0)]': isFocused,
+      '!shadow-[var(--widget-color,#0b8168)]': isFocused,
       '!shadow-n-strong dark:!shadow-n-strong': !isFocused,
     }"
     @keydown.esc="hideEmojiPicker"
@@ -171,7 +171,7 @@ export default {
           class="transition duration-150"
           :class="{
             'text-n-slate-12': !showEmojiPicker,
-            'text-n-brand': showEmojiPicker,
+            'text-n-blue-11': showEmojiPicker,
           }"
         />
       </button>

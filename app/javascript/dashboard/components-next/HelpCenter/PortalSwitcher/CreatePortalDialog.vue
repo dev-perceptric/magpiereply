@@ -109,7 +109,7 @@ const handleDialogConfirm = async () => {
     slug: state.slug,
     custom_domain: state.domain,
     blob_id: state.avatarBlobId || null,
-    color: '#2450ff', // The default color is the MagpieReply brand color
+    color: '#0b8168', // The default color is the MagpieReply brand color
   };
   await createPortal(portal);
 };

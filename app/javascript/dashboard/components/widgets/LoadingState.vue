@@ -11,7 +11,7 @@ defineProps({
     class="flex flex-col items-center justify-center gap-3 p-8"
     role="status"
   >
-    <Spinner class="text-n-brand" />
+    <Spinner class="text-n-blue-11" />
     <p v-if="message" class="mb-0 text-center text-body-main text-n-slate-11">
       {{ message }}
     </p>

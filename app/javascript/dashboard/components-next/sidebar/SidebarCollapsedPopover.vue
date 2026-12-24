@@ -184,7 +184,7 @@ onMounted(async () => {
                       :to="subChild.to"
                       class="flex items-center gap-2 px-2 py-1.5 w-full rounded-lg text-sm text-left rtl:text-right transition-colors duration-150 ease-out"
                       :class="{
-                        'text-n-slate-12 bg-n-alpha-2': isActive(subChild),
+                        'text-n-blue-11 bg-n-blue-3': isActive(subChild),
                         'text-n-slate-11 hover:bg-n-alpha-2':
                           !isActive(subChild),
                       }"
@@ -223,7 +223,7 @@ onMounted(async () => {
                 :to="child.to"
                 class="flex items-center gap-2 px-2 py-1.5 w-full rounded-lg text-sm text-left rtl:text-right transition-colors duration-150 ease-out"
                 :class="{
-                  'text-n-slate-12 bg-n-alpha-2': isActive(child),
+                  'text-n-blue-11 bg-n-blue-3': isActive(child),
                   'text-n-slate-11 hover:bg-n-alpha-2': !isActive(child),
                 }"
                 @click="emit('close')"

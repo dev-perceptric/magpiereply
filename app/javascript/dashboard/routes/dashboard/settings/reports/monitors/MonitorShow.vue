@@ -498,7 +498,7 @@ const duplicate = () =>
         >
           <button
             type="button"
-            class="min-w-0 truncate rounded-md p-0 text-start text-body-main text-n-slate-12 hover:text-n-brand focus-visible:outline focus-visible:outline-2 focus-visible:outline-n-brand"
+            class="min-w-0 truncate rounded-md p-0 text-start text-body-main text-n-slate-12 hover:text-n-blue-11 focus-visible:outline focus-visible:outline-2 focus-visible:outline-n-brand"
             @click="editAutomation(rule)"
           >
             {{ rule.name }}

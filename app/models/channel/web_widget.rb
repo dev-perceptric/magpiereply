@@ -39,6 +39,9 @@ class Channel::WebWidget < ApplicationRecord
                                                  :locale, { values: [] }, :regex_pattern, :regex_cue] }] },
                     { selected_feature_flags: [] }].freeze
 
+  DEFAULT_COLOR = '#0b8168'.freeze
+  attribute :widget_color, :string, default: DEFAULT_COLOR
+
   before_validation :validate_pre_chat_options
   validates :website_url, presence: true
   validates :widget_color, presence: true

@@ -3,9 +3,8 @@
 @import 'tailwindcss/components';
 @import 'tailwindcss/utilities';
 
-@import 'shared/assets/fonts/InterDisplay/inter-display';
 @import 'shared/assets/fonts/inter';
-@import 'shared/assets/fonts/geist';
+@import 'shared/assets/fonts/brand';
 
 // Typography Utilities
 @import 'typography';
@@ -22,7 +21,7 @@
 html,
 body {
   font-family:
-    'Geist',
+    'Hanken Grotesk',
     'Inter',
     -apple-system,
     system-ui,

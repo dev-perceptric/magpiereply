@@ -11,12 +11,17 @@ h6 {
   @apply font-medium text-n-slate-12;
 }
 
+h1,
+h2 {
+  @apply font-display;
+}
+
 p {
   text-rendering: optimizeLegibility;
   @apply mb-2 leading-[1.65] text-sm;
 
   a {
-    @apply text-n-brand dark:text-n-brand cursor-pointer;
+    @apply text-n-blue-11 cursor-pointer;
   }
 }
 

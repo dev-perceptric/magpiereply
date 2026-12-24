@@ -57,22 +57,22 @@ const fileInput = ref(null);
 
 const AVATAR_COLORS = {
   dark: [
-    ['#4B143D', '#FF8DCC'],
-    ['#3F220D', '#FFA366'],
-    ['#2A2A2A', '#ADB1B8'],
-    ['#023B37', '#0BD8B6'],
-    ['#27264D', '#A19EFF'],
-    ['#1D2E62', '#9EB1FF'],
+    ['#4A1E31', '#FF9EC4'],
+    ['#45290A', '#FFB547'],
+    ['#2C2C2C', '#B4B4B4'],
+    ['#12382F', '#74D6BC'],
+    ['#352654', '#B79CFF'],
+    ['#1B3154', '#8DBAFF'],
   ],
   light: [
-    ['#FBDCEF', '#C2298A'],
-    ['#FFE0BB', '#99543A'],
-    ['#E8E8E8', '#60646C'],
-    ['#CCF3EA', '#008573'],
-    ['#EBEBFE', '#4747C2'],
-    ['#E1E9FF', '#3A5BC7'],
+    ['#FFE3EE', '#A0305F'],
+    ['#FFE9C7', '#8A5200'],
+    ['#EBEBEB', '#565656'],
+    ['#DDEFEA', '#075F50'],
+    ['#EDE6FF', '#5B3FB0'],
+    ['#E1EDFF', '#24579E'],
   ],
-  default: { bg: '#E8E8E8', text: '#60646C' },
+  default: { bg: '#EBEBEB', text: '#565656' },
 };
 
 const STATUS_CLASSES = computed(() => ({

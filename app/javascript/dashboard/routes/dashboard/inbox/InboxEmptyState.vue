@@ -33,7 +33,7 @@ const emptyState = computed(() => {
   <div
     class="items-center justify-center hidden w-full h-full bg-n-surface-1 lg:flex"
   >
-    <Spinner v-if="uiFlags.isFetching" class="text-n-brand" />
+    <Spinner v-if="uiFlags.isFetching" class="text-n-blue-11" />
     <EmptyStateLayout v-else v-bind="emptyState" />
   </div>
 </template>
