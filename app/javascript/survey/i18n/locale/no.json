@@ -12,7 +12,7 @@
     },
     "API": {
       "SUCCESS_MESSAGE": "Spørreundersøkelse oppdatert",
-      "ERROR_MESSAGE": "Kunne ikke koble til Woot Server, vennligst prøv igjen senere"
+      "ERROR_MESSAGE": "Kunne ikke koble til MagpieReply Server, vennligst prøv igjen senere"
     }
   },
   "POWERED_BY": "Drevet av MagpieReply"

@@ -55,7 +55,7 @@ const name = computed(() => agentName.value || 'Magpie');
         variant="link"
         color="slate"
         :label="t('AI_AGENT.SETUP_WIZARD.DONE.ADD_CHANNEL')"
-        @click="router.push({ name: 'settings_inbox_new' })"
+        @click="router.push({ name: 'channels_index' })"
       />
     </template>
     <template #stage>

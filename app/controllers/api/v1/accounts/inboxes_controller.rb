@@ -113,9 +113,7 @@ class Api::V1::Accounts::InboxesController < Api::V1::Accounts::BaseController
 
   def update_channel
     channel_attributes = get_channel_attributes(@inbox.channel_type)
-    return if permitted_params(channel_attributes)[:channel].blank?
-
-    validate_and_update_email_channel(channel_attributes) if @inbox.inbox_type == 'Email'
+    check_email_channel(channel_attributes) if @inbox.inbox_type == 'Email'
 
     reauthorize_and_update_channel(channel_attributes)
     update_channel_feature_flags
@@ -125,10 +123,12 @@ class Api::V1::Accounts::InboxesController < Api::V1::Accounts::BaseController
     permitted_params(get_channel_attributes(@inbox.channel_type))[:channel].present?
   end
 
-  def validate_and_update_email_channel(channel_attributes)
+  def check_email_channel(channel_attributes)
     validate_email_channel(channel_attributes)
   rescue StandardError => e
-    render json: { message: e }, status: :unprocessable_entity and return
+    render json: { message: e }, status: :unprocessable_entity
+    # Settings that don't work are never saved, so an inbox can't look connected when it isn't.
+    raise ActiveRecord::Rollback
   end
 
   def reauthorize_and_update_channel(channel_attributes)

@@ -519,6 +519,13 @@ const menuItems = computed(() => {
       ],
     },
     {
+      name: 'Channels Page',
+      label: t('SIDEBAR.CHANNELS'),
+      icon: 'i-lucide-plug',
+      to: accountScopedRoute('channels_index'),
+      activeOn: ['channels_index', 'channels_add'],
+    },
+    {
       name: 'AI Agent',
       label: t('SIDEBAR.AI_AGENT'),
       icon: 'i-lucide-sparkles',

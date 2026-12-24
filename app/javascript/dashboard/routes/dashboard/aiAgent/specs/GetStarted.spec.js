@@ -26,8 +26,8 @@ const router = createRouter({
     { path: '/deploy/:channel', name: 'ai_agent_deploy', component: page },
     { path: '/review/:setId', name: 'ai_agent_review', component: page },
     { path: '/setup/:step?', name: 'ai_agent_setup', component: page },
-    { path: '/inboxes', name: 'settings_inbox_list', component: page },
-    { path: '/inboxes/new', name: 'settings_inbox_new', component: page },
+    { path: '/channels', name: 'channels_index', component: page },
+    { path: '/channels/add/:kind', name: 'channels_add', component: page },
   ],
 });
 
@@ -192,7 +192,7 @@ describe('GetStarted page', () => {
     const wrapper = await mountPage(reply(), []);
     await rows(wrapper)[0].find('button').trigger('click');
     await flushPromises();
-    expect(router.currentRoute.value.name).toBe('settings_inbox_list');
+    expect(router.currentRoute.value.name).toBe('channels_index');
   });
 
   it('with no website inbox, installing the widget goes to add an inbox', async () => {
@@ -200,7 +200,7 @@ describe('GetStarted page', () => {
     await router.push('/');
     await rows(wrapper)[4].find('button').trigger('click');
     await flushPromises();
-    expect(router.currentRoute.value.name).toBe('settings_inbox_new');
+    expect(router.currentRoute.value.name).toBe('channels_add');
   });
 
   it('shows every step as not done when setup is unavailable', async () => {

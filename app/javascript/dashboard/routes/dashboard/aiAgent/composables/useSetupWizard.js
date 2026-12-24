@@ -1,14 +1,13 @@
 import { computed, onBeforeUnmount, ref } from 'vue';
 import aiAgentAPI from 'dashboard/api/aiAgent';
-import InboxMembersAPI from 'dashboard/api/inboxMembers';
 import { useMapGetter, useStore } from 'dashboard/composables/store';
 import {
   DONE_STEP,
   SITE_BUILDERS,
-  WIDGET_COLOR,
   WIZARD_STEPS,
 } from '../constants/setupWizard';
 import { SOURCES_POLL_MS } from '../constants/sources';
+import { createWebsiteInbox } from '../helpers/newInbox';
 import { readSetupProgress } from '../helpers/setupProgress';
 import { hostOf, toWebsiteUrl } from '../helpers/websiteAddress';
 
@@ -143,27 +142,6 @@ export function useSetupWizard(accountId) {
       : 'website';
   };
 
-  const createInbox = async url => {
-    const created = await store.dispatch('inboxes/createWebsiteChannel', {
-      name: hostOf(url),
-      greeting_enabled: false,
-      greeting_message: '',
-      channel: {
-        type: 'web_widget',
-        website_url: url,
-        widget_color: WIDGET_COLOR,
-        welcome_title: '',
-        welcome_tagline: '',
-      },
-    });
-    // Administrators see every inbox, so setup goes on even when this fails.
-    await InboxMembersAPI.update({
-      inboxId: created.id,
-      agentList: [userId.value],
-    }).catch(() => {});
-    return created;
-  };
-
   const addWebsite = async typed => {
     const url = toWebsiteUrl(typed);
     if (!url) return { isSaved: false, error: '', isBadAddress: true };
@@ -174,7 +152,9 @@ export function useSetupWizard(accountId) {
       const existing = webInboxes.value.find(
         item => hostOf(item.website_url) === host
       );
-      inboxId.value = (existing ?? (await createInbox(url))).id;
+      inboxId.value = (
+        existing ?? (await createWebsiteInbox(store, userId.value, url))
+      ).id;
       // Sign-up may have connected Magpie since this page opened.
       await refreshAgent();
       if (!agent.value.connected) {

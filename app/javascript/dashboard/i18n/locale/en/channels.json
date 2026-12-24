@@ -1,0 +1,145 @@
+{
+  "CHANNELS_PAGE": {
+    "TITLE": "Channels",
+    "HELP": "Connect the places customers write to you. Every message lands in Conversations, where Magpie or your team replies, and the reply goes back the same way.",
+    "CONNECTED": "Connected channels",
+    "ADD": "Add a channel",
+    "SETTINGS": "Settings for {name}",
+    "MODE": "How Magpie replies in {name}",
+    "MODES": {
+      "OFF": "Magpie: Off",
+      "DRAFT": "Magpie: Draft",
+      "AUTO": "Magpie: Auto"
+    },
+    "MODE_ERROR": "We couldn't change that just now. Give it another try.",
+    "EMPTY": {
+      "TITLE": "No channels yet",
+      "HELP": "Pick the first place your customers write to you. Website chat is the quickest one to set up."
+    },
+    "STATUS": {
+      "READY": "Connected",
+      "NOT_SEEN": "Not on your site yet",
+      "UNFINISHED": "Not finished",
+      "NO_SENDING": "Can't send yet",
+      "SIGN_IN": "Sign in again"
+    },
+    "FIX": {
+      "NOT_SEEN": "Get the code",
+      "UNFINISHED": "Finish setup",
+      "NO_SENDING": "Set up sending",
+      "SIGN_IN": "Sign in"
+    },
+    "KINDS": {
+      "WEBSITE": {
+        "NAME": "Website chat",
+        "HELP": "A chat bubble on your site"
+      },
+      "EMAIL": { "NAME": "Email", "HELP": "Your support address" },
+      "WHATSAPP": {
+        "NAME": "WhatsApp",
+        "HELP": "Your WhatsApp Business number"
+      },
+      "TELEGRAM": { "NAME": "Telegram", "HELP": "A Telegram bot" },
+      "SMS": { "NAME": "SMS", "HELP": "Texts through Twilio or Bandwidth" },
+      "LINE": { "NAME": "LINE", "HELP": "Your LINE account" },
+      "FACEBOOK": { "NAME": "Facebook", "HELP": "Messages to your page" },
+      "INSTAGRAM": { "NAME": "Instagram", "HELP": "Your direct messages" },
+      "TIKTOK": { "NAME": "TikTok", "HELP": "Your direct messages" },
+      "API": { "NAME": "API", "HELP": "For your own app, with a developer" }
+    },
+    "NOT_AVAILABLE": "{names} can't be connected on this server yet.",
+    "WIZARD": {
+      "NAME": {
+        "WEBSITE": "Add website chat",
+        "EMAIL": "Add your support email"
+      },
+      "WEBSITE": {
+        "TITLE": "Which website gets the chat?",
+        "HELP": "Visitors will see a chat bubble in the corner, and what they write comes to Conversations."
+      },
+      "EMAIL": {
+        "TITLE": "What's your support email address?",
+        "HELP": "It's the address customers write to today. You keep it, and their emails also show up in Conversations.",
+        "LABEL": "Support email address",
+        "PLACEHOLDER": "support{'@'}yourshop.com",
+        "INVALID": "That doesn't look like an email address yet. Try something like support{'@'}yourshop.com."
+      },
+      "MAILBOX": {
+        "TITLE": "Where do you read {email}?",
+        "HELP": "Pick who runs your mailbox, and you'll get the right steps.",
+        "PROVIDER": "Who runs your mailbox",
+        "PROVIDERS": {
+          "GOOGLE": {
+            "NAME": "Google",
+            "HELP": "Gmail or Google Workspace",
+            "FIRST": "Google asks for an app password here, which is a separate password made for one app. You need 2-Step Verification switched on to make one.",
+            "SECOND": "Open Google's app passwords page, sign in as {email} and make one called MagpieReply.",
+            "THIRD": "Copy the 16 letters and paste them below."
+          },
+          "MICROSOFT": {
+            "NAME": "Outlook",
+            "HELP": "Outlook.com or Microsoft 365",
+            "LOCKED": "Microsoft doesn't accept passwords from other apps any more, and its sign-in isn't switched on here yet."
+          },
+          "ZOHO": {
+            "NAME": "Zoho Mail",
+            "HELP": "Business or personal",
+            "FIRST": "In Zoho Mail, open Settings, then Mail Accounts, and switch on IMAP Access.",
+            "SECOND": "If you sign in with a code as well as a password, make an app password in your Zoho account and use it below.",
+            "THIRD": "If your Zoho address ends in .eu or .in, change .com to match it in the server details."
+          },
+          "HOSTINGER": {
+            "NAME": "Hostinger",
+            "HELP": "Hostinger Email",
+            "FIRST": "Use the password you open this mailbox with. It can be different from your Hostinger account password.",
+            "SECOND": "If you've forgotten it, you can set a new one in hPanel, under Emails."
+          },
+          "OTHER": {
+            "NAME": "Something else",
+            "HELP": "Any mailbox with IMAP",
+            "FIRST": "Look for IMAP and SMTP settings in your email provider's help pages.",
+            "SECOND": "Copy the two server names into the boxes below. IMAP brings emails in, and SMTP sends your replies."
+          }
+        },
+        "OPEN_PASSWORDS": "Open app passwords",
+        "PASSWORD": "Mailbox password",
+        "APP_PASSWORD": "App password",
+        "SERVERS": "Server details",
+        "LOGIN": "Sign-in name",
+        "IMAP_HOST": "Incoming server (IMAP)",
+        "IMAP_PORT": "Incoming port",
+        "SMTP_HOST": "Outgoing server (SMTP)",
+        "SMTP_PORT": "Outgoing port",
+        "HOST_PLACEHOLDER": "mail.yourshop.com",
+        "NOTE": "Emails from about the last day come in too. Magpie stays off until you choose how it replies.",
+        "CONNECT": "Connect",
+        "SIGN_IN_GOOGLE": "Sign in with Google",
+        "SIGN_IN_MICROSOFT": "Sign in with Microsoft",
+        "RECEIVE_FAILED": "We couldn't open the mailbox. {reason}",
+        "SEND_FAILED": "Emails can come in, but sending didn't work. {reason}",
+        "TAKEN": "{email} is already connected to MagpieReply. If you can't see it in Channels, it may be in another account.",
+        "GO_ON": "Go on without sending",
+        "GO_ON_HELP": "Until sending works, your replies go out from your account's own address instead of {email}.",
+        "RECEIVING": "Emails come in",
+        "SENDING": "Replies go out",
+        "STATES": {
+          "WAITING": "Checked when you connect",
+          "CHECKING": "Checking…",
+          "OK": "Working",
+          "FAILED": "Not working yet"
+        }
+      },
+      "DONE": {
+        "TITLE": "{name} is connected",
+        "WEBSITE_HELP": "Open your site and say hi in the chat, so you can see where messages arrive.",
+        "EMAIL_HELP": "Send it an email from another address, so you can see where messages arrive. It can take a minute or two.",
+        "WAITING": "Waiting for the first message…",
+        "ARRIVED": "Your first message is in Conversations.",
+        "OPEN_MESSAGE": "Open the message",
+        "OPEN_SITE": "Open your website",
+        "SEND_TEST": "Write a test email",
+        "FINISH": "Back to Channels"
+      }
+    }
+  }
+}

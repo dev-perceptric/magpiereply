@@ -1049,6 +1049,21 @@ RSpec.describe 'Inboxes API', type: :request do
       let(:email_channel) { create(:channel_email, account: account) }
       let(:email_inbox) { create(:inbox, channel: email_channel, account: account) }
 
+      it 'keeps the old mailbox settings when the new ones cannot sign in' do
+        allow(Net::IMAP).to receive(:new).and_raise(SocketError)
+
+        patch "/api/v1/accounts/#{account.id}/inboxes/#{email_inbox.id}",
+              headers: admin.create_new_auth_token,
+              params: { name: 'New name', channel: { imap_enabled: true, imap_address: 'imap.wrong.test', imap_port: 993,
+                                                     imap_login: 'me@wrong.test', imap_password: 'nope' } },
+              as: :json
+
+        expect(response).to have_http_status(:unprocessable_entity)
+        expect(response.parsed_body['message']).to eq(I18n.t('errors.inboxes.imap.socket_error'))
+        expect(email_channel.reload).to have_attributes(imap_enabled: false, imap_address: '')
+        expect(email_inbox.reload.name).not_to eq('New name')
+      end
+
       it 'updates smtp configuration with starttls encryption' do
         smtp_connection = double
         allow(smtp_connection).to receive(:open_timeout=).and_return(10)
