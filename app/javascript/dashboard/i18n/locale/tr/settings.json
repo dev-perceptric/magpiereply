@@ -255,7 +255,6 @@
     "APPEARANCE": "Change appearance",
     "SUPER_ADMIN_CONSOLE": "SuperAdmin console",
     "DOCS": "Read documentation",
-    "CHANGELOG": "Değişiklik Günlüğü",
     "LOGOUT": "Log out"
   },
   "APP_GLOBAL": {
@@ -814,7 +813,7 @@
     "API": {
       "SUCCESS_MESSAGE": "Hesap başarıyla oluşturuldu",
       "EXIST_MESSAGE": "Bu Hesap Zaten Mevcut",
-      "ERROR_MESSAGE": "Woot Sunucusuna bağlanılamadı, Lütfen daha sonra tekrar deneyin"
+      "ERROR_MESSAGE": "MagpieReply Sunucusuna bağlanılamadı, Lütfen daha sonra tekrar deneyin"
     },
     "FORM": {
       "NAME": {

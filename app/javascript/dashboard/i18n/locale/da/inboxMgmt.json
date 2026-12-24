@@ -50,8 +50,7 @@
         "PICK_NAME": "Pick a Name for your Inbox",
         "PICK_A_VALUE": "Vælg en værdi",
         "CREATE_INBOX": "Opret Indbakke",
-        "RESTRICTED_WARNING": "Oprettelse af Facebook-indbakker er midlertidigt utilgængelig på grund af et problem på API-niveau hos Meta – ikke et problem med MagpieReply. Vi arbejder tæt sammen med Meta om at løse det hurtigst muligt.",
-        "STATUS_LINK": "Vis statusopdateringer"
+        "RESTRICTED_WARNING": "Oprettelse af Facebook-indbakker er midlertidigt utilgængelig på grund af et problem på API-niveau hos Meta – ikke et problem med MagpieReply. Vi arbejder tæt sammen med Meta om at løse det hurtigst muligt."
       },
       "INSTAGRAM": {
         "CONTINUE_WITH_INSTAGRAM": "Continue with Instagram",
@@ -62,8 +61,7 @@
         "NEW_INBOX_SUGGESTION": "This Instagram account was previously linked to a different inbox and has now been migrated here. All new messages will appear here. The old inbox will no longer be able to send or receive messages for this account.",
         "DUPLICATE_INBOX_BANNER": "This Instagram account was migrated to the new Instagram channel inbox. You won’t be able to send/receive Instagram messages from this inbox anymore.",
         "RESTRICTED_WARNING": "Instagram-indbakke er midlertidigt utilgængelig på grund af et API-niveau problem på Metas side, ikke et problem med MagpieReply. Vi arbejder tæt sammen med Meta for at løse det så hurtigt som muligt.",
-        "SETTINGS_RESTRICTED_WARNING": "Instagram messaging er i øjeblikket påvirket af en API-niveau problem på Metas side, ikke et problem med MagpieReply. Nogle beskeder eller handlinger kan være forsinkede eller utilgængelige. Vi arbejder tæt sammen med Meta for at løse det så hurtigt som muligt.",
-        "STATUS_LINK": "Vis statusopdateringer"
+        "SETTINGS_RESTRICTED_WARNING": "Instagram messaging er i øjeblikket påvirket af en API-niveau problem på Metas side, ikke et problem med MagpieReply. Nogle beskeder eller handlinger kan være forsinkede eller utilgængelige. Vi arbejder tæt sammen med Meta for at løse det så hurtigt som muligt."
       },
       "TIKTOK": {
         "CONTINUE_WITH_TIKTOK": "Continue with TikTok",
@@ -434,13 +432,11 @@
             "ERROR": "Vi kunne ikke aktivere adgang. Prøv venligst igen."
           },
           "RESTRICTED_WARNING": "WhatsApp Embedded Signup er midlertidigt utilgængelig på grund af et problem på API-niveau hos Meta – ikke et problem hos MagpieReply. Du kan benytte manuel opsætning til numre, der er kvalificerede til Cloud API. Vi arbejder tæt sammen med Meta om at løse problemet hurtigst muligt.",
-          "STATUS_LINK": "Vis statusopdateringer",
           "CALLING_ENABLE_FAILED": "Din WhatsApp-indbakke er klar, men taleopkald kunne ikke aktiveres – dette nummer er endnu ikke tilmeldt WhatsApp Business Calling API. Kontakt Meta eller din WhatsApp Business-løsningsleverandør for at få nummeret tilmeldt, og aktivér derefter opkald under indstillingerne for opkald i indbakken."
         },
         "API": {
           "ERROR_MESSAGE": "Vi kunne ikke gemme WhatsApp-kanalen",
-          "MANUAL_RESTRICTION_WARNING": "WhatsApp Embedded Signup er midlertidigt utilgængelig på grund af et problem på API-niveau hos Meta – det skyldes altså ikke et problem med MagpieReply. Manuel opsætning fungerer kun for numre, der allerede er forbundet til WhatsApp Cloud API. Numre, der benytter sameksistens med WhatsApp Business-appen, understøttes endnu ikke i dette forløb. Vi arbejder tæt sammen med Meta om at løse problemet hurtigst muligt. Tak for din tålmodighed.",
-          "STATUS_LINK": "Vis statusopdateringer"
+          "MANUAL_RESTRICTION_WARNING": "WhatsApp Embedded Signup er midlertidigt utilgængelig på grund af et problem på API-niveau hos Meta – det skyldes altså ikke et problem med MagpieReply. Manuel opsætning fungerer kun for numre, der allerede er forbundet til WhatsApp Cloud API. Numre, der benytter sameksistens med WhatsApp Business-appen, understøttes endnu ikke i dette forløb. Vi arbejder tæt sammen med Meta om at løse problemet hurtigst muligt. Tak for din tålmodighed."
         }
       },
       "VOICE": {
@@ -1604,7 +1600,7 @@
         "AGENT_MESSAGE": "Hej"
       },
       "BRANDING_TEXT": "Drevet af MagpieReply",
-      "SCRIPT_SETTINGS": "\n      window.chatwootSettings = {options};"
+      "SCRIPT_SETTINGS": "\n      window.magpieReplySettings = {options};"
     },
     "EMAIL_PROVIDERS": {
       "MICROSOFT": {

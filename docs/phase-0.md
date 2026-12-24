@@ -87,14 +87,14 @@ The agent bot's API key can't yet read message history, contacts or help article
 
 - **A setup script,** `agent/scripts/enable-team.ts --account <id> --inboxes <ids>`:
   1. Asks for an admin API key (typed in, never saved).
-  2. Creates an agent bot in that account through the app's API, with its webhook set to `https://agent.magpiereply.com/hooks/chatwoot/<hook-id>`. The hook ID is long and random, and stored hashed.
+  2. Creates an agent bot in that account through the app's API, with its webhook set to `https://agent.magpiereply.com/hooks/magpie/<hook-id>`. The hook ID is long and random, and stored hashed.
   3. Attaches the bot to the chosen inboxes (`set_agent_bot`).
   4. Saves the team, the encrypted bot key and the inbox settings.
 - **Later:** this becomes a button in `/admin`.
 
 ### Day 5: webhook to queue to worker
 
-- **`POST /hooks/chatwoot/:hookId`:**
+- **`POST /hooks/magpie/:hookId`:**
   - Looks up the team by hashed hook ID. Unknown → 404.
   - Keeps only `message_created` for incoming customer messages (skips agent, bot and private messages).
   - Saves the event. A duplicate message ID is skipped and answered with 200.

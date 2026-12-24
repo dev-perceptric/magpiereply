@@ -57,3 +57,44 @@ describe('$chatwoot.setUser', () => {
     });
   });
 });
+
+describe('MagpieReply names', () => {
+  const start = () =>
+    window.magpieReplySDK.run({
+      baseUrl: 'https://app.test',
+      websiteToken: 't',
+    });
+
+  beforeEach(() => {
+    delete window.$chatwoot;
+    delete window.$magpieReply;
+  });
+
+  afterEach(() => {
+    ['$chatwoot', '$magpieReply', 'chatwootSettings'].forEach(name => {
+      delete window[name];
+    });
+    delete window.magpieReplySettings;
+  });
+
+  it('starts the chat and exposes the same controls under both names', () => {
+    start();
+    expect(window.$magpieReply.websiteToken).toBe('t');
+    expect(window.$magpieReply).toBe(window.$chatwoot);
+  });
+
+  it('reads magpieReplySettings', () => {
+    window.magpieReplySettings = { position: 'left', launcherTitle: 'Hello' };
+    start();
+    expect(window.$magpieReply.position).toBe('left');
+    expect(window.$magpieReply.launcherTitle).toBe('Hello');
+  });
+
+  it('still reads chatwootSettings, for sites with the older code', () => {
+    window.chatwootSettings = { position: 'left', launcherTitle: 'Old' };
+    window.magpieReplySettings = { launcherTitle: 'New' };
+    start();
+    expect(window.$magpieReply.position).toBe('left');
+    expect(window.$magpieReply.launcherTitle).toBe('New');
+  });
+});

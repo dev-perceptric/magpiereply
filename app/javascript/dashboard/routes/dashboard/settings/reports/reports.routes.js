@@ -158,7 +158,7 @@ export default {
         {
           path: 'sla',
           name: 'sla_reports',
-          meta,
+          meta: { ...meta, installationTypes: [INSTALLATION_TYPES.ENTERPRISE] },
           component: SLAReports,
         },
         {

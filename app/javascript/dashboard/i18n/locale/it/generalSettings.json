@@ -160,7 +160,6 @@
         "CUSTOM_EMAIL_DOMAIN_ENABLED": "Puoi ricevere email nel tuo dominio personalizzato ora."
       }
     },
-    "UPDATE_CHATWOOT": "È disponibile un aggiornamento {latestChatwootVersion} per MagpieReply. Aggiorna la tua istanza.",
     "LEARN_MORE": "Scopri di più",
     "PAYMENT_PENDING": "Il pagamento del tuo account è scaduto. Aggiorna i dati di pagamento per evitare la cancellazione dell'abbonamento.",
     "PAYMENT_PENDING_AGENT": "Il pagamento del tuo account è scaduto. Contatta il tuo amministratore per risolvere.",

@@ -23,10 +23,7 @@ export default {
           meta: {
             reuseOnQueryChange: true,
             featureFlag: FEATURE_FLAGS.AUDIT_LOGS,
-            installationTypes: [
-              INSTALLATION_TYPES.CLOUD,
-              INSTALLATION_TYPES.ENTERPRISE,
-            ],
+            installationTypes: [INSTALLATION_TYPES.ENTERPRISE],
             permissions: ['administrator'],
           },
           component: AuditLogsHome,

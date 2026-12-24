@@ -17,6 +17,7 @@ RSpec.describe 'Installation::Onboarding API', type: :request do
         Redis::Alfred.set(Redis::Alfred::CHATWOOT_INSTALLATION_ONBOARDING, true)
         get '/installation/onboarding'
         expect(response).to have_http_status(:success)
+        expect(response.body).not_to include('subscribe_to_updates')
         Redis::Alfred.delete(Redis::Alfred::CHATWOOT_INSTALLATION_ONBOARDING)
       end
     end
@@ -28,7 +29,6 @@ RSpec.describe 'Installation::Onboarding API', type: :request do
     before do
       allow(AccountBuilder).to receive(:new).and_return(account_builder)
       allow(account_builder).to receive(:perform).and_return(true)
-      allow(ChatwootHub).to receive(:register_instance).and_return(true)
       Redis::Alfred.set(Redis::Alfred::CHATWOOT_INSTALLATION_ONBOARDING, true)
     end
 
@@ -42,14 +42,10 @@ RSpec.describe 'Installation::Onboarding API', type: :request do
         expect(Redis::Alfred.get(Redis::Alfred::CHATWOOT_INSTALLATION_ONBOARDING)).to be_nil
       end
 
-      it 'will not call register instance when checkboxes are unchecked' do
-        post '/installation/onboarding', params: { user: {} }
-        expect(ChatwootHub).not_to have_received(:register_instance)
-      end
-
-      it 'will call register instance when checkboxes are checked' do
-        post '/installation/onboarding', params: { user: {}, subscribe_to_updates: 1 }
-        expect(ChatwootHub).to have_received(:register_instance)
+      it 'keeps the owner details on this server, even when an old form asks to subscribe' do
+        allow(RestClient).to receive(:post)
+        post '/installation/onboarding', params: { user: { email: 'owner@example.test' }, subscribe_to_updates: 1 }
+        expect(RestClient).not_to have_received(:post)
       end
     end
 

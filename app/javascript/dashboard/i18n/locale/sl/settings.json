@@ -255,7 +255,6 @@
     "APPEARANCE": "Spremeni videz",
     "SUPER_ADMIN_CONSOLE": "Konzola SuperAdmin",
     "DOCS": "Preberite dokumentacijo",
-    "CHANGELOG": "Zapisnik sprememb",
     "LOGOUT": "Odjava"
   },
   "APP_GLOBAL": {
@@ -814,7 +813,7 @@
     "API": {
       "SUCCESS_MESSAGE": "Račun je bil uspešno ustvarjen",
       "EXIST_MESSAGE": "Račun že obstaja",
-      "ERROR_MESSAGE": "Povezava s strežnikom Woot ni uspela, prosimo, poskusite znova kasneje"
+      "ERROR_MESSAGE": "Povezava s strežnikom MagpieReply ni uspela, prosimo, poskusite znova kasneje"
     },
     "FORM": {
       "NAME": {

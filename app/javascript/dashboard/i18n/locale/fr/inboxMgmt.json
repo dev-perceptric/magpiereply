@@ -50,8 +50,7 @@
         "PICK_NAME": "Choisissez un nom pour votre boîte de réception",
         "PICK_A_VALUE": "Choisir une valeur",
         "CREATE_INBOX": "Créer une boîte de réception",
-        "RESTRICTED_WARNING": "La création de boîtes de réception Facebook est temporairement indisponible en raison d’un problème lié à l’API chez Meta, et non à MagpieReply. Nous travaillons en étroite collaboration avec Meta pour résoudre ce problème au plus vite.",
-        "STATUS_LINK": "Voir les mises à jour de statut"
+        "RESTRICTED_WARNING": "La création de boîtes de réception Facebook est temporairement indisponible en raison d’un problème lié à l’API chez Meta, et non à MagpieReply. Nous travaillons en étroite collaboration avec Meta pour résoudre ce problème au plus vite."
       },
       "INSTAGRAM": {
         "CONTINUE_WITH_INSTAGRAM": "Continuer avec Instagram",
@@ -62,8 +61,7 @@
         "NEW_INBOX_SUGGESTION": "Ce compte Instagram était précédemment lié à une autre boîte de réception et a maintenant été migré ici. Tous les nouveaux messages apparaîtront ici. L'ancienne boîte de réception ne pourra plus envoyer ni recevoir de messages pour ce compte.",
         "DUPLICATE_INBOX_BANNER": "Ce compte Instagram a été migré vers la nouvelle boîte de réception du canal Instagram. Vous ne pourrez plus envoyer ni recevoir de messages Instagram depuis cette boîte de réception.",
         "RESTRICTED_WARNING": "La création d’une boîte de réception Instagram est temporairement indisponible en raison d’un problème lié à l’API chez Meta, et non à MagpieReply. Nous travaillons en étroite collaboration avec Meta pour résoudre ce problème au plus vite.",
-        "SETTINGS_RESTRICTED_WARNING": "La messagerie Instagram est actuellement affectée par un problème de niveau API du côté de Meta, pas un problème avec MagpieReply. Certains messages ou actions peuvent être retardés ou indisponibles. Nous travaillons en étroite collaboration avec Meta pour le résoudre le plus rapidement possible.",
-        "STATUS_LINK": "Voir les mises à jour de statut"
+        "SETTINGS_RESTRICTED_WARNING": "La messagerie Instagram est actuellement affectée par un problème de niveau API du côté de Meta, pas un problème avec MagpieReply. Certains messages ou actions peuvent être retardés ou indisponibles. Nous travaillons en étroite collaboration avec Meta pour le résoudre le plus rapidement possible."
       },
       "TIKTOK": {
         "CONTINUE_WITH_TIKTOK": "Continuer avec TikTok",
@@ -434,13 +432,11 @@
             "ERROR": "We couldn’t enable access. Please try again."
           },
           "RESTRICTED_WARNING": "L’inscription intégrée WhatsApp est temporairement indisponible en raison d’un problème lié à l’API chez Meta, et non à MagpieReply. Vous pouvez utiliser la configuration manuelle pour les numéros admissibles à l’API WhatsApp Cloud. Nous travaillons en étroite collaboration avec Meta pour résoudre ce problème au plus vite.",
-          "STATUS_LINK": "Voir les mises à jour de statut",
           "CALLING_ENABLE_FAILED": "Votre boîte de réception WhatsApp est prête, mais les appels vocaux n’ont pas pu être activés : ce numéro n’est pas encore inscrit à l’API WhatsApp Business Calling. Contactez Meta ou votre fournisseur de solutions WhatsApp Business pour l’inscrire, puis activez les appels dans les paramètres de la boîte de réception."
         },
         "API": {
           "ERROR_MESSAGE": "Nous n'avons pas pu enregistrer le canal WhatsApp",
-          "MANUAL_RESTRICTION_WARNING": "L’inscription intégrée WhatsApp est temporairement indisponible en raison d’un problème au niveau de l’API de Meta, et non de MagpieReply. La configuration manuelle fonctionne uniquement pour les numéros déjà connectés à l’API WhatsApp Cloud. Les numéros utilisant la coexistence avec l’application WhatsApp Business ne sont pas encore pris en charge dans ce parcours. Nous travaillons étroitement avec Meta pour résoudre le problème au plus vite. Merci de votre patience.",
-          "STATUS_LINK": "Voir les mises à jour de statut"
+          "MANUAL_RESTRICTION_WARNING": "L’inscription intégrée WhatsApp est temporairement indisponible en raison d’un problème au niveau de l’API de Meta, et non de MagpieReply. La configuration manuelle fonctionne uniquement pour les numéros déjà connectés à l’API WhatsApp Cloud. Les numéros utilisant la coexistence avec l’application WhatsApp Business ne sont pas encore pris en charge dans ce parcours. Nous travaillons étroitement avec Meta pour résoudre le problème au plus vite. Merci de votre patience."
         }
       },
       "VOICE": {
@@ -1604,7 +1600,7 @@
         "AGENT_MESSAGE": "Bonjour"
       },
       "BRANDING_TEXT": "Propulsé par MagpieReply",
-      "SCRIPT_SETTINGS": "\n      window.chatwootSettings = {options};"
+      "SCRIPT_SETTINGS": "\n      window.magpieReplySettings = {options};"
     },
     "EMAIL_PROVIDERS": {
       "MICROSOFT": {

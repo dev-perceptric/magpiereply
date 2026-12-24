@@ -85,7 +85,8 @@ export function createHttpApp(deps: HttpDeps): Hono {
     }
   });
 
-  app.post('/hooks/chatwoot/:hookId', async c => {
+  // Teams connected before the rename have the second address saved on their bot, so it keeps working.
+  app.on('POST', ['/hooks/magpie/:hookId', '/hooks/chatwoot/:hookId'], async c => {
     const team = await findTeamByHookHash(deps.db, hashHookId(c.req.param('hookId')));
     if (!team) return c.json({ error: 'not found' }, 404);
 

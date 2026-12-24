@@ -255,7 +255,6 @@
     "APPEARANCE": "Change appearance",
     "SUPER_ADMIN_CONSOLE": "SuperAdmin console",
     "DOCS": "Read documentation",
-    "CHANGELOG": "Changelog",
     "LOGOUT": "Log out"
   },
   "APP_GLOBAL": {
@@ -814,7 +813,7 @@
     "API": {
       "SUCCESS_MESSAGE": "Akun berhasil dibuat",
       "EXIST_MESSAGE": "Akun sudah ada",
-      "ERROR_MESSAGE": "Tidak dapat terhubung ke Server Woot, Silakan coba lagi nanti"
+      "ERROR_MESSAGE": "Tidak dapat terhubung ke Server MagpieReply, Silakan coba lagi nanti"
     },
     "FORM": {
       "NAME": {

@@ -33,7 +33,7 @@ const hookId = newHookId();
 const bot = await admin.createAgentBot(accountId, {
   name: 'Magpie AI',
   description: 'MagpieReply AI agent',
-  outgoingUrl: new URL(`/hooks/chatwoot/${hookId}`, config.PUBLIC_URL).toString(),
+  outgoingUrl: new URL(`/hooks/magpie/${hookId}`, config.PUBLIC_URL).toString(),
 });
 if (!bot.access_token || !bot.secret) {
   throw new Error('The app did not return the bot key and secret. Use an administrator API key.');

@@ -21,7 +21,6 @@ class Api::V1::AccountsController < Api::BaseController
   rescue_from Shopify::PendingInstallation::Error, with: :render_shopify_signup_error
 
   def show
-    @latest_chatwoot_version = latest_chatwoot_version
     render 'api/v1/accounts/show', format: :json
   end
 
@@ -67,11 +66,6 @@ class Api::V1::AccountsController < Api::BaseController
   end
 
   private
-
-  # The hub reports upstream release numbers, which aren't MagpieReply releases, so no update banner shows.
-  def latest_chatwoot_version
-    nil
-  end
 
   def account_builder_params
     attributes = {

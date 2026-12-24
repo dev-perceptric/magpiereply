@@ -50,8 +50,7 @@
         "PICK_NAME": "为收件箱选择一个名称",
         "PICK_A_VALUE": "选择一个数值",
         "CREATE_INBOX": "新增收件箱",
-        "RESTRICTED_WARNING": "Facebook inbox creation is temporarily unavailable due to an API-level issue on Meta’s side, not a problem with MagpieReply. We’re working closely with Meta to resolve it as quickly as possible.",
-        "STATUS_LINK": "View status updates"
+        "RESTRICTED_WARNING": "Facebook inbox creation is temporarily unavailable due to an API-level issue on Meta’s side, not a problem with MagpieReply. We’re working closely with Meta to resolve it as quickly as possible."
       },
       "INSTAGRAM": {
         "CONTINUE_WITH_INSTAGRAM": "在 Instagram 中继续",
@@ -62,8 +61,7 @@
         "NEW_INBOX_SUGGESTION": "这个 Instagram 账户先前已连接到一个不同的收件箱，现在已经迁移到这里。 所有新消息都将出现在这里。旧收件箱将无法再发送或接收此账户的消息。",
         "DUPLICATE_INBOX_BANNER": "此 Instagram 账户已迁移到新的 Instagram 通道收件箱。您将无法从此收件箱发送/接收 Instagram 消息。",
         "RESTRICTED_WARNING": "由于 Meta 端的 API 问题（并非 MagpieReply 的问题），Instagram 收件箱创建暂时不可用。我们正在与 Meta 密切合作，尽快解决此问题。",
-        "SETTINGS_RESTRICTED_WARNING": "由于 Meta 端的 API 问题（并非 MagpieReply 的问题），Instagram 消息功能目前受到影响。部分消息或操作可能会延迟或不可用。我们正在与 Meta 密切合作，尽快解决此问题。",
-        "STATUS_LINK": "查看状态更新"
+        "SETTINGS_RESTRICTED_WARNING": "由于 Meta 端的 API 问题（并非 MagpieReply 的问题），Instagram 消息功能目前受到影响。部分消息或操作可能会延迟或不可用。我们正在与 Meta 密切合作，尽快解决此问题。"
       },
       "TIKTOK": {
         "CONTINUE_WITH_TIKTOK": "使用 TikTok 继续",
@@ -434,13 +432,11 @@
             "ERROR": "We couldn’t enable access. Please try again."
           },
           "RESTRICTED_WARNING": "由于 Meta 端的 API 问题（并非 MagpieReply 的问题），WhatsApp 嵌入式注册暂时不可用。符合条件的 Cloud API 号码仍可使用手动设置。我们正在与 Meta 密切合作，尽快解决此问题。",
-          "STATUS_LINK": "查看状态更新",
           "CALLING_ENABLE_FAILED": "您的 WhatsApp 收件箱已就绪，但无法启用语音通话：此号码尚未加入 WhatsApp Business Calling API。请联系 Meta 或您的 WhatsApp Business Solution Provider 完成接入，然后在收件箱的“通话”设置中启用通话。"
         },
         "API": {
           "ERROR_MESSAGE": "我们无法保存 WhatsApp 通道",
-          "MANUAL_RESTRICTION_WARNING": "WhatsApp Embedded Signup is temporarily unavailable due to an API-level issue on Meta’s side, not a problem with MagpieReply. Manual setup works only for numbers already connected to WhatsApp Cloud API. Numbers using WhatsApp Business app coexistence are not supported in this flow yet. We’re working closely with Meta to resolve the issue as quickly as possible. Thanks for your patience.",
-          "STATUS_LINK": "View status updates"
+          "MANUAL_RESTRICTION_WARNING": "WhatsApp Embedded Signup is temporarily unavailable due to an API-level issue on Meta’s side, not a problem with MagpieReply. Manual setup works only for numbers already connected to WhatsApp Cloud API. Numbers using WhatsApp Business app coexistence are not supported in this flow yet. We’re working closely with Meta to resolve the issue as quickly as possible. Thanks for your patience."
         }
       },
       "VOICE": {
@@ -1604,7 +1600,7 @@
         "AGENT_MESSAGE": "您好"
       },
       "BRANDING_TEXT": "由 MagpieReply 支持",
-      "SCRIPT_SETTINGS": "\n      window.chatwootSettings = {options};"
+      "SCRIPT_SETTINGS": "\n      window.magpieReplySettings = {options};"
     },
     "EMAIL_PROVIDERS": {
       "MICROSOFT": {

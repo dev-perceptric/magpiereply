@@ -23,8 +23,8 @@ config.global.stubs = {
 globalThis.IntersectionObserver ??= function IntersectionObserver() {
   return { observe() {}, unobserve() {}, disconnect() {} };
 };
-globalThis.matchMedia ??= () => ({
-  matches: true,
+globalThis.matchMedia ??= query => ({
+  matches: query.includes('prefers-reduced-motion'),
   addEventListener() {},
   removeEventListener() {},
 });

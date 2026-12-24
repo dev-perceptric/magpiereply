@@ -7,7 +7,7 @@ Customer message → app → signed webhook → api: verify, save, queue
                                      → worker: read the conversation with the bot key → private note → run recorded
 ```
 
-- `src/http.ts`: `GET /health` and `POST /hooks/chatwoot/:hookId`. Checks the team's hook address and the app's signature (`X-Chatwoot-Signature`, at most 5 minutes old), skips duplicates and anything that isn't a new customer message in a turned-on inbox, then queues a turn.
+- `src/http.ts`: `GET /health` and `POST /hooks/magpie/:hookId`. Checks the team's hook address and the app's signature (`X-Chatwoot-Signature`, at most 5 minutes old), skips duplicates and anything that isn't a new customer message in a turned-on inbox, then queues a turn.
 - `src/queue.ts`: pg-boss in the `pgboss` schema. One waiting and one running turn per conversation, so a burst of messages becomes one turn. 3 retries with growing waits.
 - `src/jobs/turn.ts`: phase 0 turn. Reads the last 20 messages and posts a private note. Later phases add the brain.
 - `src/db/migrations`: the `agent` schema, applied on deploy (`node dist/migrate.js`).
