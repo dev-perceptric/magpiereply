@@ -1,8 +1,8 @@
 {
   "SLA": {
-    "HEADER": "Service Level Agreements",
+    "HEADER": "Service level agreements",
     "ADD_ACTION": "Add SLA",
-    "ADD_ACTION_LONG": "Create a new SLA Policy",
+    "ADD_ACTION_LONG": "Create a new SLA policy",
     "DESCRIPTION": "Service Level Agreements (SLAs) are contracts that define clear expectations between your team and customers. They establish standards for response and resolution times, creating a framework for accountability and ensures a consistent, high-quality experience.",
     "LEARN_MORE": "Learn more about SLA",
     "COUNT": "{n} SLA | {n} SLAs",
@@ -50,30 +50,30 @@
     },
     "FORM": {
       "NAME": {
-        "LABEL": "SLA Name",
+        "LABEL": "SLA name",
         "PLACEHOLDER": "SLA Name",
         "REQUIRED_ERROR": "SLA name is required",
         "MINIMUM_LENGTH_ERROR": "Minimum length 2 is required",
-        "VALID_ERROR": "Only Alphabets, Numbers, Hyphen and Underscore are allowed"
+        "VALID_ERROR": "Only alphabets, numbers, hyphen and underscore are allowed"
       },
       "DESCRIPTION": {
         "LABEL": "Description",
         "PLACEHOLDER": "SLA for premium customers"
       },
       "FIRST_RESPONSE_TIME": {
-        "LABEL": "First Response Time",
+        "LABEL": "First response time",
         "PLACEHOLDER": "5"
       },
       "NEXT_RESPONSE_TIME": {
-        "LABEL": "Next Response Time",
+        "LABEL": "Next response time",
         "PLACEHOLDER": "5"
       },
       "RESOLUTION_TIME": {
-        "LABEL": "Resolution Time",
+        "LABEL": "Resolution time",
         "PLACEHOLDER": "60"
       },
       "BUSINESS_HOURS": {
-        "LABEL": "Business Hours",
+        "LABEL": "Business hours",
         "PLACEHOLDER": "Only during business hours"
       },
       "THRESHOLD_TIME": {
@@ -99,14 +99,14 @@
         "ERROR_MESSAGE": "There was an error, please try again"
       },
       "CONFIRM": {
-        "TITLE": "Confirm Deletion",
+        "TITLE": "Confirm deletion",
         "MESSAGE": "Are you sure you want to delete ",
-        "YES": "Yes, Delete ",
-        "NO": "No, Keep "
+        "YES": "Yes, delete ",
+        "NO": "No, keep "
       }
     },
     "EVENTS": {
-      "TITLE": "SLA Misses",
+      "TITLE": "SLA misses",
       "FRT": "First response time",
       "NRT": "Next response time",
       "RT": "Resolution time",

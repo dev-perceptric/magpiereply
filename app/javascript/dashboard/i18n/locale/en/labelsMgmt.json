@@ -7,10 +7,10 @@
     "LEARN_MORE": "Learn more about labels",
     "COUNT": "{n} label | {n} labels",
     "SEARCH_PLACEHOLDER": "Search labels...",
-    "NO_RESULTS": "No labels found matching your search",
+    "NO_RESULTS": "No labels match your search",
     "SEARCH_404": "There are no items matching this query",
     "LIST": {
-      "404": "There are no labels available in this account.",
+      "404": "No labels yet",
       "TITLE": "Manage labels",
       "DESC": "Labels let you group the conversations together.",
       "TABLE_HEADER": {
@@ -18,15 +18,16 @@
         "DESCRIPTION": "Description",
         "COLOR": "Color",
         "ACTION": "Actions"
-      }
+      },
+      "EMPTY_DESCRIPTION": "Add one like “refund” or “urgent”, so related conversations are easy to find later."
     },
     "FORM": {
       "NAME": {
-        "LABEL": "Label Name",
+        "LABEL": "Label name",
         "PLACEHOLDER": "Label name",
         "REQUIRED_ERROR": "Label name is required",
         "MINIMUM_LENGTH_ERROR": "Minimum length 2 is required",
-        "VALID_ERROR": "Only Alphabets, Numbers, Hyphen and Underscore are allowed"
+        "VALID_ERROR": "Only alphabets, numbers, hyphen and underscore are allowed"
       },
       "DESCRIPTION": {
         "LABEL": "Description",
@@ -65,10 +66,10 @@
         "ERROR_MESSAGE": "There was an error, please try again"
       },
       "CONFIRM": {
-        "TITLE": "Confirm Deletion",
+        "TITLE": "Confirm deletion",
         "MESSAGE": "Are you sure to delete ",
-        "YES": "Yes, Delete ",
-        "NO": "No, Keep "
+        "YES": "Yes, delete ",
+        "NO": "No, keep "
       }
     }
   }

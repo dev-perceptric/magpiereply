@@ -6,8 +6,8 @@
     "APPLY_BUTTON": "Apply",
     "CLEAR_BUTTON": "Clear",
     "DATE_RANGE_INPUT": {
-      "START": "Start Date",
-      "END": "End Date"
+      "START": "Start date",
+      "END": "End date"
     },
     "DATE_RANGE_OPTIONS": {
       "TITLE": "DATE RANGE",

@@ -73,10 +73,15 @@ export default {
     <!-- No inboxes attached -->
     <div
       v-if="!inboxesList.length && !uiFlags.isFetching && !loadingChatList"
-      class="clearfix mx-auto"
+      class="h-full w-full"
     >
       <OnboardingView v-if="isAdmin" />
-      <EmptyStateMessage v-else :message="$t('CONVERSATION.NO_INBOX_AGENT')" />
+      <EmptyStateMessage
+        v-else
+        figure="gate"
+        :message="$t('CONVERSATION.NO_INBOX_AGENT')"
+        :description="$t('CONVERSATION.NO_INBOX_AGENT_DESCRIPTION')"
+      />
     </div>
     <!-- Show empty state images if not loading -->
 
@@ -87,10 +92,13 @@ export default {
       <!-- No conversations available -->
       <EmptyStateMessage
         v-if="!allConversations.length"
+        figure="bubbles"
+        :description="$t('CONVERSATION.NO_MESSAGE_DESCRIPTION')"
         :message="$t('CONVERSATION.NO_MESSAGE_1')"
       />
       <EmptyStateMessage
         v-else-if="allConversations.length && !currentChat.id"
+        :figure="isOnExpandedLayout ? 'loupe' : 'tray'"
         :message="conversationMissingMessage"
       />
     </div>

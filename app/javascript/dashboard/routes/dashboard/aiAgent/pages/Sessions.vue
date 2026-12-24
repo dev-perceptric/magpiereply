@@ -146,7 +146,8 @@ onMounted(() => {
       v-else-if="!sessions.length && !error"
       :title="t('AI_AGENT.SESSIONS.EMPTY_TITLE')"
       :subtitle="t('AI_AGENT.SESSIONS.EMPTY_BODY')"
-      :show-backdrop="false"
+      figure="bubbles"
+      tone="teal"
     />
     <template v-else-if="sessions.length">
       <BaseTable :headers="headers" :items="sessions">

@@ -1,4 +1,5 @@
 <script>
+import EmptyStateLayout from 'dashboard/components-next/EmptyStateLayout.vue';
 import { mapGetters } from 'vuex';
 import { useAlert } from 'dashboard/composables';
 import { picoSearch } from '@chatwoot/pico-search';
@@ -11,6 +12,7 @@ import NextButton from 'dashboard/components-next/button/Button.vue';
 
 export default {
   components: {
+    EmptyStateLayout,
     BaseSettingsHeader,
     SettingsLayout,
     BaseTable,
@@ -103,6 +105,10 @@ export default {
     :loading-message="$t('INTEGRATION_SETTINGS.DASHBOARD_APPS.LIST.LOADING')"
     :no-records-found="!records.length"
     :no-records-message="$t('INTEGRATION_SETTINGS.DASHBOARD_APPS.LIST.404')"
+    :no-records-description="
+      $t('INTEGRATION_SETTINGS.DASHBOARD_APPS.LIST.EMPTY_DESCRIPTION')
+    "
+    no-records-figure="till"
   >
     <template #header>
       <BaseSettingsHeader
@@ -135,12 +141,11 @@ export default {
       </BaseSettingsHeader>
     </template>
     <template #body>
-      <span
+      <EmptyStateLayout
         v-if="!filteredRecords.length && searchQuery"
-        class="flex-1 flex items-center justify-center py-20 text-center text-body-main !text-base text-n-slate-11"
-      >
-        {{ $t('INTEGRATION_SETTINGS.DASHBOARD_APPS.NO_RESULTS') }}
-      </span>
+        figure="loupe"
+        :title="$t('INTEGRATION_SETTINGS.DASHBOARD_APPS.NO_RESULTS')"
+      />
       <BaseTable v-else :headers="tableHeaders" :items="filteredRecords">
         <template #row="{ items }">
           <DashboardAppsRow

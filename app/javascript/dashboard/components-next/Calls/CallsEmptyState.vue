@@ -20,13 +20,15 @@ const setupVoiceChannel = () => {
   <EmptyStateLayout
     :title="t('CALLS_PAGE.SETUP.TITLE')"
     :subtitle="t('CALLS_PAGE.SETUP.SUBTITLE')"
-    :show-backdrop="false"
+    figure="bell"
+    class="h-full"
     :action-perms="['administrator']"
   >
     <template #actions>
       <Button
         :label="t('CALLS_PAGE.SETUP.ACTION')"
         icon="i-lucide-plus"
+        size="sm"
         @click="setupVoiceChannel"
       />
     </template>

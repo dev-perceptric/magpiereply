@@ -10,9 +10,9 @@ import { useI18n } from 'vue-i18n';
 import { useUISettings } from 'dashboard/composables/useUISettings';
 
 import Spinner from 'shared/components/Spinner.vue';
-import EmptyState from 'dashboard/components/widgets/EmptyState.vue';
 import Table from 'dashboard/components/table/Table.vue';
 import Pagination from 'dashboard/components/table/Pagination.vue';
+import EmptyStateLayout from 'dashboard/components-next/EmptyStateLayout.vue';
 
 const { teams, teamMetrics } = defineProps({
   teams: {
@@ -133,8 +133,9 @@ const table = useVueTable({
         {{ $t('OVERVIEW_REPORTS.TEAM_CONVERSATIONS.LOADING_MESSAGE') }}
       </span>
     </div>
-    <EmptyState
+    <EmptyStateLayout
       v-else-if="!isLoading && !teams.length"
+      figure="chairs"
       :title="$t('OVERVIEW_REPORTS.TEAM_CONVERSATIONS.NO_TEAMS')"
     />
   </div>

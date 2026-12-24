@@ -1,4 +1,6 @@
 <script setup>
+import EmptyStateLayout from 'dashboard/components-next/EmptyStateLayout.vue';
+
 defineProps({
   isLoading: {
     type: Boolean,
@@ -16,6 +18,15 @@ defineProps({
     type: String,
     default: '',
   },
+  noRecordsDescription: {
+    type: String,
+    default: '',
+  },
+  // A name from components-next/hairline/figures.
+  noRecordsFigure: {
+    type: String,
+    default: 'tray',
+  },
 });
 </script>
 
@@ -28,12 +39,12 @@ defineProps({
       <slot v-if="isLoading" name="loading">
         <woot-loading-state :message="loadingMessage" />
       </slot>
-      <p
+      <EmptyStateLayout
         v-else-if="noRecordsFound"
-        class="flex-1 py-20 text-n-slate-12 flex items-center justify-center text-base"
-      >
-        {{ noRecordsMessage }}
-      </p>
+        :figure="noRecordsFigure"
+        :title="noRecordsMessage"
+        :subtitle="noRecordsDescription"
+      />
       <slot v-else name="body" />
       <!-- Do not delete the slot below. It is required to render anything that is not defined in the above slots. -->
       <slot />

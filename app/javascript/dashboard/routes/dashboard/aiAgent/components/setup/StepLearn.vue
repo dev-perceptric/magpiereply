@@ -9,7 +9,7 @@ import {
   takeSetupReturn,
 } from '../../helpers/setupProgress';
 import { hostOf } from '../../helpers/websiteAddress';
-import HairlineFigure from '../HairlineFigure.vue';
+import HairlineFigure from 'dashboard/components-next/hairline/HairlineFigure.vue';
 import ImportDialog from '../ImportDialog.vue';
 import SnippetEditor from '../SnippetEditor.vue';
 import WizardPage from '../wizard/WizardPage.vue';
@@ -206,7 +206,7 @@ const rows = computed(() => [
       />
     </template>
     <template #stage>
-      <HairlineFigure name="pile" />
+      <HairlineFigure tone="teal" name="pile" />
       <p class="m-0 text-lg font-medium text-center text-n-slate-12">
         <span class="tabular-nums">{{ pages }}</span>
         {{ t('AI_AGENT.SETUP_WIZARD.LEARN.PAGES', pages) }}

@@ -87,8 +87,10 @@ describe('Procedures page', () => {
 
   it('shows the empty state with New procedure', async () => {
     const { wrapper } = await mountPage([], []);
-    expect(wrapper.text()).toContain('Get started with Procedures');
-    expect(wrapper.text()).toContain('Write the steps in plain words');
+    expect(wrapper.text()).toContain('No procedures yet');
+    expect(wrapper.text()).toContain(
+      'Write the steps for a task in plain words'
+    );
     expect(
       wrapper.findAll('button').some(b => b.text() === 'New procedure')
     ).toBe(true);

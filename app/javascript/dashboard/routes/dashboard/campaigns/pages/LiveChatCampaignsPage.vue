@@ -10,7 +10,7 @@ import CampaignList from 'dashboard/components-next/Campaigns/Pages/CampaignPage
 import LiveChatCampaignDialog from 'dashboard/components-next/Campaigns/Pages/CampaignPage/LiveChatCampaign/LiveChatCampaignDialog.vue';
 import EditLiveChatCampaignDialog from 'dashboard/components-next/Campaigns/Pages/CampaignPage/LiveChatCampaign/EditLiveChatCampaignDialog.vue';
 import ConfirmDeleteCampaignDialog from 'dashboard/components-next/Campaigns/Pages/CampaignPage/ConfirmDeleteCampaignDialog.vue';
-import LiveChatCampaignEmptyState from 'dashboard/components-next/Campaigns/EmptyState/LiveChatCampaignEmptyState.vue';
+import EmptyStateLayout from 'dashboard/components-next/EmptyStateLayout.vue';
 
 const { t } = useI18n();
 const getters = useStoreGetters();
@@ -69,11 +69,11 @@ const handleDelete = campaign => {
       @edit="handleEdit"
       @delete="handleDelete"
     />
-    <LiveChatCampaignEmptyState
+    <EmptyStateLayout
       v-else
+      figure="bubbles"
       :title="t('CAMPAIGN.LIVE_CHAT.EMPTY_STATE.TITLE')"
       :subtitle="t('CAMPAIGN.LIVE_CHAT.EMPTY_STATE.SUBTITLE')"
-      class="pt-14"
     />
     <EditLiveChatCampaignDialog
       ref="editLiveChatCampaignDialogRef"

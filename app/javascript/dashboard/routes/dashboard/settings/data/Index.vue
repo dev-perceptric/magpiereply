@@ -27,6 +27,7 @@ import {
   isActiveIntegrationImport,
   statusDotClass,
 } from './importStatus';
+import EmptyStateLayout from 'dashboard/components-next/EmptyStateLayout.vue';
 
 const { t } = useI18n();
 const getters = useStoreGetters();
@@ -265,30 +266,12 @@ onBeforeUnmount(() => {
         </span>
       </div>
 
-      <div
+      <EmptyStateLayout
         v-else-if="!dataImports.length"
-        class="flex min-h-80 flex-col items-center justify-center gap-4 rounded-xl border border-n-weak bg-n-solid-1 px-6 py-16 text-center"
-      >
-        <span
-          class="flex size-12 items-center justify-center rounded-full bg-n-alpha-2"
-        >
-          <Icon icon="i-lucide-database" class="size-5 text-n-slate-11" />
-        </span>
-        <div class="flex flex-col gap-1">
-          <h3 class="text-heading-2 text-n-slate-12">
-            {{ $t('DATA_IMPORTS.TABLE.EMPTY') }}
-          </h3>
-          <p class="max-w-sm text-body-main text-n-slate-11">
-            {{ $t('DATA_IMPORTS.TABLE.EMPTY_DESCRIPTION') }}
-          </p>
-        </div>
-        <Button
-          size="sm"
-          icon="i-lucide-download"
-          :label="$t('DATA_IMPORTS.TABLE.NEW_IMPORT')"
-          @click="openImportDrawer"
-        />
-      </div>
+        figure="parcel"
+        :title="$t('DATA_IMPORTS.TABLE.EMPTY')"
+        :subtitle="$t('DATA_IMPORTS.TABLE.EMPTY_DESCRIPTION')"
+      />
 
       <div v-else class="divide-y divide-n-weak border-t border-n-weak">
         <div

@@ -7,11 +7,12 @@
     "LEARN_MORE": "Learn more about teams",
     "COUNT": "{n} team | {n} teams",
     "SEARCH_PLACEHOLDER": "Search teams...",
-    "NO_RESULTS": "No teams found matching your search",
+    "NO_RESULTS": "No teams match your search",
     "LIST": {
-      "404": "There are no teams created on this account.",
+      "404": "No teams yet",
       "EDIT_TEAM": "Edit team",
-      "NONE": "None"
+      "NONE": "None",
+      "EMPTY_DESCRIPTION": "Group people by what they handle, so each conversation reaches someone who can help."
     },
     "CREATE_FLOW": {
       "CREATE": {
@@ -28,7 +29,7 @@
         "BODY": "Create a new team of agents."
       },
       "WIZARD_ADD_AGENTS": {
-        "TITLE": "Add Agents",
+        "TITLE": "Add agents",
         "BODY": "Add agents to the team."
       },
       "WIZARD_FINISH": {
@@ -53,7 +54,7 @@
         "BODY": "Change name, description and other details."
       },
       "EDIT_WIZARD_AGENTS": {
-        "TITLE": "Edit Agents",
+        "TITLE": "Edit agents",
         "ROUTE": "settings_teams_edit_members",
         "BODY": "Edit agents in your team."
       },
@@ -70,7 +71,7 @@
       "AGENT": "Agent",
       "EMAIL": "Email",
       "BUTTON_TEXT": "Add agents",
-      "ADD_AGENTS": "Adding Agents to your Team...",
+      "ADD_AGENTS": "Adding agents to your team...",
       "SELECT": "select",
       "SELECT_ALL": "select all agents",
       "SELECTED_COUNT": "{selected} out of {total} agents selected."
@@ -85,9 +86,9 @@
       "AGENT_VALIDATION_ERROR": "Select at least one agent."
     },
     "FINISH": {
-      "TITLE": "Your team is ready!",
-      "MESSAGE": "You can now collaborate as a team on conversations. Happy supporting ",
-      "BUTTON_TEXT": "Finish"
+      "TITLE": "Your team is ready",
+      "MESSAGE": "You can now assign conversations to this team.",
+      "BUTTON_TEXT": "See all teams"
     },
     "DELETE": {
       "BUTTON_TEXT": "Delete",
@@ -112,7 +113,7 @@
         "PLACEHOLDER": "Example: Sales, Customer Support"
       },
       "DESCRIPTION": {
-        "LABEL": "Team Description",
+        "LABEL": "Team description",
         "PLACEHOLDER": "Short description about this team."
       },
       "AUTO_ASSIGN": {

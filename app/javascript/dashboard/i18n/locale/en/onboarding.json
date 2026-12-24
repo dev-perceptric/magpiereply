@@ -6,11 +6,11 @@
     "COMPANY_DETAILS": "Company details",
     "FIELDS": {
       "EMAIL": "Email",
-      "YOUR_ROLE": "Your Role",
+      "YOUR_ROLE": "Your role",
       "WEBSITE": "Website",
       "LANGUAGE": "Language",
       "TIMEZONE": "Timezone",
-      "COMPANY_SIZE": "Company Size",
+      "COMPANY_SIZE": "Company size",
       "INDUSTRY": "Industry",
       "REFERRAL_SOURCE": "Where did you find us?"
     },
@@ -45,7 +45,7 @@
     },
     "CREATED_FOR_YOU": {
       "TITLE": "We've created the following for you",
-      "LIVE_CHAT": "Live Chat widget",
+      "LIVE_CHAT": "Live chat widget",
       "LIVE_CHAT_DESCRIPTION": "Instant messenger for your website",
       "LIVE_CHAT_STATUS": "Almost done…",
       "LIVE_CHAT_READY": "Ready",
@@ -53,10 +53,10 @@
       "MAGPIE_DESCRIPTION": "Drafts replies in your chat widget for your team to send",
       "MAGPIE_TURNING_ON": "Turning on…",
       "MAGPIE_READING": "Reading your website…",
-      "MAGPIE_READY": "Ready, in Draft mode",
+      "MAGPIE_READY": "Ready, in draft mode",
       "MAGPIE_READY_PAGES": "Ready, read {count} page | Ready, read {count} pages",
-      "MAGPIE_WEBSITE_FAILED": "Ready, add your website later in Settings",
-      "HELP_CENTER": "Help Center",
+      "MAGPIE_WEBSITE_FAILED": "Ready, add your website later in settings",
+      "HELP_CENTER": "Help center",
       "HELP_CENTER_DESCRIPTION": "Your digital encyclopedia",
       "HELP_CENTER_GENERATING": "Creating your help center…",
       "HELP_CENTER_ANALYZING_WEBSITE": "Analyzing your website…",
@@ -77,7 +77,7 @@
       "VIEW_ALL": "View all",
       "GMAIL": "Gmail",
       "OUTLOOK": "Outlook",
-      "OTHER_EMAIL": "Other Email Providers"
+      "OTHER_EMAIL": "Other email providers"
     },
     "CHANNELS_DIALOG": {
       "TITLE": "Connect all your channels instantly",

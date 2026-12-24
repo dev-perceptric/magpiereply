@@ -14,6 +14,7 @@ import { picoSearch } from '@chatwoot/pico-search';
 import IntegrationItem from './IntegrationItem.vue';
 import SettingsLayout from '../SettingsLayout.vue';
 import BaseSettingsHeader from '../components/BaseSettingsHeader.vue';
+import EmptyStateLayout from 'dashboard/components-next/EmptyStateLayout.vue';
 
 const store = useStore();
 const getters = useStoreGetters();
@@ -76,12 +77,11 @@ usePageCommands(() =>
     </template>
     <template #body>
       <div class="flex-grow flex-shrink overflow-auto">
-        <span
+        <EmptyStateLayout
           v-if="!filteredIntegrationList.length && searchQuery"
-          class="flex-1 flex items-center justify-center py-20 text-center text-body-main !text-base text-n-slate-11"
-        >
-          {{ $t('INTEGRATION_SETTINGS.NO_RESULTS') }}
-        </span>
+          figure="loupe"
+          :title="$t('INTEGRATION_SETTINGS.NO_RESULTS')"
+        />
         <div
           v-else
           class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4"

@@ -21,13 +21,13 @@ import ArticleList from 'dashboard/components-next/HelpCenter/Pages/ArticlePage/
 import ArticleHeaderControls from 'dashboard/components-next/HelpCenter/Pages/ArticlePage/ArticleHeaderControls.vue';
 import CategoryHeaderControls from 'dashboard/components-next/HelpCenter/Pages/CategoryPage/CategoryHeaderControls.vue';
 import Spinner from 'dashboard/components-next/spinner/Spinner.vue';
-import ArticleEmptyState from 'dashboard/components-next/HelpCenter/EmptyState/Article/ArticleEmptyState.vue';
 import BulkSelectBar from 'dashboard/components-next/captain/assistant/BulkSelectBar.vue';
 import Button from 'dashboard/components-next/button/Button.vue';
 import Input from 'dashboard/components-next/input/Input.vue';
 import Dialog from 'dashboard/components-next/dialog/Dialog.vue';
 import DropdownMenu from 'dashboard/components-next/dropdown-menu/DropdownMenu.vue';
 import BulkTranslateDialog from './BulkTranslateDialog.vue';
+import EmptyStateLayout from 'dashboard/components-next/EmptyStateLayout.vue';
 
 const props = defineProps({
   articles: {
@@ -528,17 +528,21 @@ watch(
           @dragging="isArticleDragging = $event"
         />
       </template>
-      <ArticleEmptyState
+      <EmptyStateLayout
         v-else
-        class="pt-14"
+        :figure="isSearching || authorId ? 'loupe' : 'pile'"
         :title="getEmptyStateTitle"
         :subtitle="getEmptyStateSubtitle"
-        :show-button="hasNoArticlesInPortal && !isSearching"
-        :button-label="
-          t('HELP_CENTER.ARTICLES_PAGE.EMPTY_STATE.ALL.BUTTON_LABEL')
-        "
-        @click="navigateToNewArticlePage"
-      />
+      >
+        <template v-if="hasNoArticlesInPortal && !isSearching" #actions>
+          <Button
+            :label="t('HELP_CENTER.ARTICLES_PAGE.EMPTY_STATE.ALL.BUTTON_LABEL')"
+            icon="i-lucide-plus"
+            size="sm"
+            @click="navigateToNewArticlePage"
+          />
+        </template>
+      </EmptyStateLayout>
     </template>
     <BulkTranslateDialog
       ref="bulkTranslateDialogRef"

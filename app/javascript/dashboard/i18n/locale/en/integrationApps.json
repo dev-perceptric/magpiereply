@@ -1,11 +1,11 @@
 {
   "INTEGRATION_APPS": {
-    "FETCHING": "Fetching Integrations",
+    "FETCHING": "Fetching integrations",
     "NO_HOOK_CONFIGURED": "There are no {integrationId} integrations configured in this account.",
     "HEADER": "Applications",
     "COUNT": "{n} integration | {n} integrations",
     "SEARCH_PLACEHOLDER": "Search...",
-    "NO_RESULTS": "No results found matching your search",
+    "NO_RESULTS": "Nothing matches your search",
     "STATUS": {
       "ENABLED": "Enabled",
       "DISABLED": "Disabled"
@@ -22,13 +22,13 @@
         "ACCOUNT": "Are you sure to disconnect?"
       },
       "CONFIRM_BUTTON_TEXT": {
-        "INBOX": "Yes, Delete",
-        "ACCOUNT": "Yes, Disconnect"
+        "INBOX": "Yes, delete",
+        "ACCOUNT": "Yes, disconnect"
       },
       "CANCEL_BUTTON_TEXT": "Cancel",
       "API": {
         "SUCCESS_MESSAGE": "Hook deleted successfully",
-        "ERROR_MESSAGE": "Could not connect to Woot Server, Please try again later"
+        "ERROR_MESSAGE": "We couldn't reach MagpieReply. Check your connection and try again."
       }
     },
     "LIST": {
@@ -42,7 +42,7 @@
     "ADD": {
       "FORM": {
         "INBOX": {
-          "LABEL": "Select Inbox",
+          "LABEL": "Select inbox",
           "PLACEHOLDER": "Select Inbox"
         },
         "SUBMIT": "Create",
@@ -51,7 +51,7 @@
       },
       "API": {
         "SUCCESS_MESSAGE": "Integration hook added successfully",
-        "ERROR_MESSAGE": "Could not connect to Woot Server, Please try again later"
+        "ERROR_MESSAGE": "We couldn't reach MagpieReply. Check your connection and try again."
       }
     },
     "CONNECT": {

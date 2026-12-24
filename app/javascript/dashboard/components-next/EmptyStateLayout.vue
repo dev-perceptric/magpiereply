@@ -1,68 +1,41 @@
 <script setup>
 import Policy from 'dashboard/components/policy.vue';
+import HairlineFigure from 'dashboard/components-next/hairline/HairlineFigure.vue';
 
+// The one empty screen of the dashboard: a line drawing, what's missing, and what to do about it.
 defineProps({
-  title: {
-    type: String,
-    required: true,
-  },
-  subtitle: {
-    type: String,
-    required: true,
-  },
-  actionPerms: {
-    type: Array,
-    default: () => [],
-  },
-  showBackdrop: {
-    type: Boolean,
-    default: true,
-  },
+  // A name from hairline/figures.
+  figure: { type: String, required: true },
+  tone: { type: String, default: 'blue' },
+  title: { type: String, required: true },
+  subtitle: { type: String, default: '' },
+  actionPerms: { type: Array, default: () => [] },
 });
 </script>
 
 <template>
   <section
-    class="relative flex flex-col items-center justify-center w-full h-full overflow-hidden"
+    class="flex flex-col items-center justify-center w-full px-6 pt-6 pb-14 text-center"
   >
-    <div
-      class="relative w-full max-w-5xl mx-auto overflow-hidden h-full max-h-[28rem]"
+    <HairlineFigure :name="figure" :tone="tone" once class="!w-64" />
+    <h2 class="mb-0 mt-1 text-heading-2 text-n-slate-12 text-balance">
+      {{ title }}
+    </h2>
+    <p
+      v-if="subtitle"
+      class="max-w-sm mb-0 mt-1.5 text-body-para text-n-slate-11 text-balance"
     >
-      <div
-        v-if="showBackdrop"
-        class="w-full h-full space-y-4 overflow-y-hidden opacity-50 pointer-events-none"
-      >
-        <slot name="empty-state-item" />
-      </div>
-      <div
-        class="flex flex-col items-center justify-end w-full h-full pb-20"
-        :class="{
-          'absolute inset-x-0 bottom-0 bg-gradient-to-t from-n-surface-1 from-25% to-transparent':
-            showBackdrop,
-        }"
-      >
-        <div
-          class="flex flex-col items-center justify-center gap-6"
-          :class="{
-            'mt-48': !showBackdrop,
-          }"
-        >
-          <div class="flex flex-col items-center justify-center gap-3">
-            <h2 class="text-3xl font-medium text-center text-n-slate-12">
-              {{ title }}
-            </h2>
-            <p
-              v-if="subtitle"
-              class="max-w-xl text-base text-center text-n-slate-11 tracking-[0.3px]"
-            >
-              {{ subtitle }}
-            </p>
-          </div>
-          <Policy :permissions="actionPerms">
-            <slot name="actions" />
-          </Policy>
-        </div>
-      </div>
+      {{ subtitle }}
+    </p>
+    <Policy
+      v-if="$slots.actions && actionPerms.length"
+      :permissions="actionPerms"
+      class="mt-5"
+    >
+      <slot name="actions" />
+    </Policy>
+    <div v-else-if="$slots.actions" class="mt-5">
+      <slot name="actions" />
     </div>
   </section>
 </template>

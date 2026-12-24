@@ -92,6 +92,10 @@ onMounted(() => {
     :no-records-message="
       $t('ASSIGNMENT_POLICY.AGENT_CAPACITY_POLICY.INDEX.NO_RECORDS_FOUND')
     "
+    :no-records-description="
+      $t('ASSIGNMENT_POLICY.AGENT_CAPACITY_POLICY.INDEX.NO_RECORDS_DESCRIPTION')
+    "
+    no-records-figure="pile"
   >
     <template #header>
       <div class="flex items-center gap-2 w-full justify-between min-h-10">

@@ -43,6 +43,7 @@ const to = ref(0);
 const businessHours = ref(false);
 import { useI18n } from 'vue-i18n';
 import SummaryReportLink from './SummaryReportLink.vue';
+import EmptyStateLayout from 'dashboard/components-next/EmptyStateLayout.vue';
 
 const flagMap = {
   agent: 'isFetchingAgentSummaryReports',
@@ -210,7 +211,13 @@ defineExpose({ downloadReports });
   <div
     class="relative flex-1 overflow-auto px-2 py-2 mt-5 shadow outline-1 outline outline-n-container rounded-xl bg-n-solid-2"
   >
-    <Table :table="table" />
+    <EmptyStateLayout
+      v-if="!rowItems.length && !isLoading"
+      figure="faders"
+      :title="t('SUMMARY_REPORTS.EMPTY.TITLE')"
+      :subtitle="t(`SUMMARY_REPORTS.EMPTY.${type.toUpperCase()}`)"
+    />
+    <Table v-else :table="table" />
     <Transition
       enter-active-class="transition-opacity duration-300 ease-out"
       leave-active-class="transition-opacity duration-200 ease-in"

@@ -130,6 +130,10 @@ export default {
     :is-loading="apiAndWebhooksEnabled && uiFlags.fetchingList"
     :loading-message="$t('INTEGRATION_SETTINGS.WEBHOOK.LOADING')"
     :no-records-message="$t('INTEGRATION_SETTINGS.WEBHOOK.LIST.404')"
+    :no-records-description="
+      $t('INTEGRATION_SETTINGS.WEBHOOK.LIST.EMPTY_DESCRIPTION')
+    "
+    no-records-figure="parcel"
     :no-records-found="apiAndWebhooksEnabled && !records.length"
   >
     <template #header>

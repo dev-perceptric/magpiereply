@@ -55,7 +55,7 @@ const confirmDelete = async () => {
       :editing="editing"
       :items="items"
       :search-keys="['term', 'meaning', 'synonyms']"
-      icon="i-lucide-book-open"
+      figure="shelf"
       item-label-key="term"
       :empty-title="t('AI_AGENT.GLOSSARY.EMPTY_TITLE')"
       :empty-body="t('AI_AGENT.GLOSSARY.EMPTY_BODY')"

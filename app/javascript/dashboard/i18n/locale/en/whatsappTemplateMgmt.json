@@ -12,8 +12,8 @@
     "MANAGE_IN_META": "Manage in Meta",
     "MANAGE_IN_TWILIO": "Manage in Twilio",
     "LOADING": "Loading WhatsApp templates...",
-    "EMPTY": "No WhatsApp templates found.",
-    "NO_RESULTS": "No templates match your filters.",
+    "EMPTY": "No WhatsApp templates yet",
+    "NO_RESULTS": "No templates match your filters",
     "FETCH_ERROR": "Unable to load WhatsApp templates. Please try again.",
     "PARTIAL_FETCH_ERROR": "Some WhatsApp templates could not be loaded. Please try again.",
     "LAST_SYNC_ATTEMPT": "Last sync attempt on {date}",
@@ -48,6 +48,7 @@
       "CATEGORY": "Category",
       "LANGUAGE": "Language",
       "INBOXES": "Inboxes"
-    }
+    },
+    "EMPTY_DESCRIPTION": "Templates you create with your WhatsApp provider show up here after a sync."
   }
 }

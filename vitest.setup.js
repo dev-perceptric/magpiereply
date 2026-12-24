@@ -18,3 +18,13 @@ config.global.stubs = {
   WootModalHeader: { template: '<div><slot/></div>' },
   NextButton: { template: '<button><slot/></button>' },
 };
+
+// jsdom lacks these two, and the hairline drawings use them. Here the drawings hold still.
+globalThis.IntersectionObserver ??= function IntersectionObserver() {
+  return { observe() {}, unobserve() {}, disconnect() {} };
+};
+globalThis.matchMedia ??= () => ({
+  matches: true,
+  addEventListener() {},
+  removeEventListener() {},
+});

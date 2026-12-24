@@ -12,6 +12,7 @@ import Paywall from 'dashboard/components-next/captain/pageComponents/Paywall.vu
 import CompaniesListLayout from 'dashboard/components-next/Companies/CompaniesListLayout.vue';
 import CompaniesCard from 'dashboard/components-next/Companies/CompaniesCard/CompaniesCard.vue';
 import CompanyCreateDialog from 'dashboard/components-next/Companies/CompanyCreateDialog.vue';
+import EmptyStateLayout from 'dashboard/components-next/EmptyStateLayout.vue';
 
 const DEFAULT_SORT_FIELD = 'name';
 const DEBOUNCE_DELAY = 300;
@@ -208,14 +209,18 @@ watch(
         t('COMPANIES.LOADING')
       }}</span>
     </div>
-    <div
-      v-else-if="companies.length === 0"
-      class="flex items-center justify-center p-8"
-    >
-      <span class="text-n-slate-11 text-base">{{
-        t('COMPANIES.EMPTY_STATE.TITLE')
-      }}</span>
-    </div>
+    <EmptyStateLayout
+      v-else-if="!companies.length && searchQuery"
+      figure="loupe"
+      :title="t('COMPANIES.EMPTY_STATE.SEARCH_TITLE')"
+      :subtitle="t('COMPANIES.EMPTY_STATE.SEARCH_SUBTITLE')"
+    />
+    <EmptyStateLayout
+      v-else-if="!companies.length"
+      figure="shops"
+      :title="t('COMPANIES.EMPTY_STATE.TITLE')"
+      :subtitle="t('COMPANIES.EMPTY_STATE.SUBTITLE')"
+    />
     <div v-else class="divide-y divide-n-weak">
       <CompaniesCard
         v-for="company in companies"

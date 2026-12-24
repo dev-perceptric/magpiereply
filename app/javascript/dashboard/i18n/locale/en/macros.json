@@ -8,7 +8,7 @@
     "HEADER_BTN_TXT_SAVE": "Save macro",
     "LOADING": "Fetching macros",
     "SEARCH_PLACEHOLDER": "Search macros...",
-    "NO_RESULTS": "No macros found matching your search",
+    "NO_RESULTS": "No macros match your search",
     "ERROR": "Something went wrong. Please try again",
     "ORDER_INFO": "Macros will run in the order you add your actions. You can rearrange them by dragging them by the handle beside each node.",
     "ADD": {
@@ -24,7 +24,7 @@
       },
       "API": {
         "SUCCESS_MESSAGE": "Macro added successfully",
-        "ERROR_MESSAGE": "Unable to create macro, Please try again later"
+        "ERROR_MESSAGE": "Unable to create macro, please try again later"
       }
     },
     "LIST": {
@@ -35,13 +35,14 @@
         "VISIBILITY": "Visibility",
         "ACTIONS": "Actions"
       },
-      "404": "No macros found"
+      "404": "No macros yet",
+      "EMPTY_DESCRIPTION": "Save the steps you repeat for each conversation, then run them all with one click."
     },
     "DELETE": {
       "TOOLTIP": "Delete macro",
       "CONFIRM": {
         "MESSAGE": "Are you sure to delete ",
-        "YES": "Yes, Delete",
+        "YES": "Yes, delete",
         "NO": "No"
       },
       "API": {
@@ -56,17 +57,17 @@
       "TOOLTIP": "Edit macro",
       "API": {
         "SUCCESS_MESSAGE": "Macro updated successfully",
-        "ERROR_MESSAGE": "Could not update Macro, Please try again later"
+        "ERROR_MESSAGE": "Could not update macro, please try again later"
       }
     },
     "EDITOR": {
-      "START_FLOW": "Start Flow",
-      "END_FLOW": "End Flow",
+      "START_FLOW": "Start flow",
+      "END_FLOW": "End flow",
       "LOADING": "Fetching macro",
       "ADD_BTN_TOOLTIP": "Add new action",
-      "DELETE_BTN_TOOLTIP": "Delete Action",
+      "DELETE_BTN_TOOLTIP": "Delete action",
       "VISIBILITY": {
-        "LABEL": "Macro Visibility",
+        "LABEL": "Macro visibility",
         "GLOBAL": {
           "LABEL": "Public",
           "DESCRIPTION": "This macro is available publicly for all agents in this account.",
@@ -81,7 +82,7 @@
     },
     "EXECUTE": {
       "BUTTON_TOOLTIP": "Execute",
-      "PREVIEW": "Preview Macro",
+      "PREVIEW": "Preview macro",
       "EXECUTED_SUCCESSFULLY": "Macro executed successfully",
       "EXECUTED_WITHOUT_RESOLVING": "Macro executed. The conversation was not resolved because required attributes are missing."
     },
@@ -95,22 +96,22 @@
       "ATLEAST_ONE_ACTION_REQUIRED": "At least one action is required"
     },
     "ACTIONS": {
-      "ASSIGN_TEAM": "Assign a Team",
-      "ASSIGN_AGENT": "Assign an Agent",
-      "ADD_LABEL": "Add a Label",
-      "REMOVE_LABEL": "Remove a Label",
-      "REMOVE_ASSIGNED_AGENT": "Remove Assigned Agent",
-      "REMOVE_ASSIGNED_TEAM": "Remove Assigned Team",
-      "SEND_EMAIL_TRANSCRIPT": "Send an Email Transcript",
-      "MUTE_CONVERSATION": "Mute Conversation",
-      "SNOOZE_CONVERSATION": "Snooze Conversation",
-      "RESOLVE_CONVERSATION": "Resolve Conversation",
-      "CHANGE_STATUS": "Change Status",
-      "SEND_ATTACHMENT": "Send Attachment",
-      "SEND_MESSAGE": "Send a Message",
-      "CHANGE_PRIORITY": "Change Priority",
-      "ADD_PRIVATE_NOTE": "Add a Private Note",
-      "SEND_WEBHOOK_EVENT": "Send Webhook Event"
+      "ASSIGN_TEAM": "Assign a team",
+      "ASSIGN_AGENT": "Assign an agent",
+      "ADD_LABEL": "Add a label",
+      "REMOVE_LABEL": "Remove a label",
+      "REMOVE_ASSIGNED_AGENT": "Remove assigned agent",
+      "REMOVE_ASSIGNED_TEAM": "Remove assigned team",
+      "SEND_EMAIL_TRANSCRIPT": "Send an email transcript",
+      "MUTE_CONVERSATION": "Mute conversation",
+      "SNOOZE_CONVERSATION": "Snooze conversation",
+      "RESOLVE_CONVERSATION": "Resolve conversation",
+      "CHANGE_STATUS": "Change status",
+      "SEND_ATTACHMENT": "Send attachment",
+      "SEND_MESSAGE": "Send a message",
+      "CHANGE_PRIORITY": "Change priority",
+      "ADD_PRIVATE_NOTE": "Add a private note",
+      "SEND_WEBHOOK_EVENT": "Send webhook event"
     },
     "PRIORITY_TYPES": {
       "NONE": "None",

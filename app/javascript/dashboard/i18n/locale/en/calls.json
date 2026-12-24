@@ -1,9 +1,9 @@
 {
   "CALLS_PAGE": {
     "HEADER": "Calls",
-    "ALL_CALLS": "All Calls",
-    "ALL_CALLS_COUNT": "All Calls ({count})",
-    "EMPTY_STATE": "No calls found",
+    "ALL_CALLS": "All calls",
+    "ALL_CALLS_COUNT": "All calls ({count})",
+    "EMPTY_STATE": "No calls yet",
     "SETUP": {
       "TITLE": "Make and receive calls in one place",
       "SUBTITLE": "Set up a voice channel to start handling calls with your team. Every call, along with its recording, will appear here.",

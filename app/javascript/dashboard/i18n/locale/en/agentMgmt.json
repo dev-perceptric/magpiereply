@@ -1,8 +1,8 @@
 {
   "AGENT_MGMT": {
     "HEADER": "Agents",
-    "HEADER_BTN_TXT": "Add Agent",
-    "LOADING": "Fetching Agent List",
+    "HEADER_BTN_TXT": "Add agent",
+    "LOADING": "Fetching agent list",
     "DESCRIPTION": "An agent is a member of your customer support team who can view and respond to user messages. The list below shows all the agents in your account.",
     "LEARN_MORE": "Learn about user roles",
     "AGENT_TYPES": {
@@ -11,7 +11,7 @@
     },
     "COUNT": "{n} agent | {n} agents",
     "LIST": {
-      "404": "There are no agents associated to this account",
+      "404": "No agents yet",
       "TITLE": "Manage agents in your team",
       "DESC": "You can add/remove agents to/in your team.",
       "NAME": "Name",
@@ -19,8 +19,9 @@
       "STATUS": "Status",
       "ACTIONS": "Actions",
       "VERIFIED": "Verified",
-      "VERIFICATION_PENDING": "Verification Pending",
-      "AVAILABLE_CUSTOM_ROLE": "Available custom role permissions"
+      "VERIFICATION_PENDING": "Verification pending",
+      "AVAILABLE_CUSTOM_ROLE": "Available custom role permissions",
+      "EMPTY_DESCRIPTION": "Invite the people who answer customers, so they can reply from here."
     },
     "ADD": {
       "TITLE": "Add agent to your team",
@@ -28,7 +29,7 @@
       "CANCEL_BUTTON_TEXT": "Cancel",
       "FORM": {
         "NAME": {
-          "LABEL": "Agent Name",
+          "LABEL": "Agent name",
           "PLACEHOLDER": "Please enter a name of the agent"
         },
         "AGENT_TYPE": {
@@ -37,35 +38,35 @@
           "ERROR": "Role is required"
         },
         "EMAIL": {
-          "LABEL": "Email Address",
+          "LABEL": "Email address",
           "PLACEHOLDER": "Please enter an email address of the agent"
         },
-        "SUBMIT": "Add Agent"
+        "SUBMIT": "Add agent"
       },
       "API": {
         "SUCCESS_MESSAGE": "Agent added successfully",
         "EXIST_MESSAGE": "Agent email already in use, Please try another email address",
-        "ERROR_MESSAGE": "Could not connect to Woot Server, Please try again later"
+        "ERROR_MESSAGE": "We couldn't reach MagpieReply. Check your connection and try again."
       }
     },
     "DELETE": {
       "BUTTON_TEXT": "Delete",
       "API": {
         "SUCCESS_MESSAGE": "Agent deleted successfully",
-        "ERROR_MESSAGE": "Could not connect to Woot Server, Please try again later"
+        "ERROR_MESSAGE": "We couldn't reach MagpieReply. Check your connection and try again."
       },
       "CONFIRM": {
-        "TITLE": "Confirm Deletion",
+        "TITLE": "Confirm deletion",
         "MESSAGE": "Are you sure to delete ",
-        "YES": "Yes, Delete ",
-        "NO": "No, Keep "
+        "YES": "Yes, delete ",
+        "NO": "No, keep "
       }
     },
     "EDIT": {
       "TITLE": "Edit agent",
       "FORM": {
         "NAME": {
-          "LABEL": "Agent Name",
+          "LABEL": "Agent name",
           "PLACEHOLDER": "Please enter a name of the agent"
         },
         "AGENT_TYPE": {
@@ -74,7 +75,7 @@
           "ERROR": "Role is required"
         },
         "EMAIL": {
-          "LABEL": "Email Address",
+          "LABEL": "Email address",
           "PLACEHOLDER": "Please enter an email address of the agent"
         },
         "AGENT_AVAILABILITY": {
@@ -82,23 +83,23 @@
           "PLACEHOLDER": "Please select an availability status",
           "ERROR": "Availability is required"
         },
-        "SUBMIT": "Edit Agent"
+        "SUBMIT": "Edit agent"
       },
       "BUTTON_TEXT": "Edit",
       "CANCEL_BUTTON_TEXT": "Cancel",
       "API": {
         "SUCCESS_MESSAGE": "Agent updated successfully",
-        "ERROR_MESSAGE": "Could not connect to Woot Server, Please try again later"
+        "ERROR_MESSAGE": "We couldn't reach MagpieReply. Check your connection and try again."
       },
       "PASSWORD_RESET": {
-        "ADMIN_RESET_BUTTON": "Reset Password",
+        "ADMIN_RESET_BUTTON": "Reset password",
         "ADMIN_SUCCESS_MESSAGE": "An email with reset password instructions has been sent to the agent",
         "SUCCESS_MESSAGE": "Agent password reset successfully",
-        "ERROR_MESSAGE": "Could not connect to Woot Server, Please try again later"
+        "ERROR_MESSAGE": "We couldn't reach MagpieReply. Check your connection and try again."
       }
     },
     "SEARCH_PLACEHOLDER": "Search agents...",
-    "NO_RESULTS": "No agents found matching your search",
+    "NO_RESULTS": "No agents match your search",
     "SEARCH": {
       "NO_RESULTS": "No results found."
     },
