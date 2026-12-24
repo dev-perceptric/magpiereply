@@ -113,8 +113,6 @@ class Api::V1::Accounts::InboxesController < Api::V1::Accounts::BaseController
 
   def update_channel
     channel_attributes = get_channel_attributes(@inbox.channel_type)
-    return if permitted_params(channel_attributes)[:channel].blank?
-
     check_email_channel(channel_attributes) if @inbox.inbox_type == 'Email'
 
     reauthorize_and_update_channel(channel_attributes)
