@@ -24,7 +24,7 @@ Cartesia runs the calls: it hears the caller, runs the language model and speaks
 ## Setting it up
 
 1. In Cartesia, make an API key.
-2. In hPanel → Docker Manager → `magpiereply` → Environment, add these to `agent-api` and `agent-worker`:
+2. On the server, add these to `agent-api` and `agent-worker` in `/docker/magpiereply/docker-compose.yml`, with the key itself in `/docker/magpiereply/.env`. Then restart both. A GitHub secret isn't enough, because deploys don't copy secrets to the server:
    - `CARTESIA_API_KEY`: the key. Without it, nothing about voice shows up in the dashboard.
    - `VOICE_ACCOUNTS`: `all`, or account ids such as `1,42`. It's empty by default, so nobody has voice until you choose who.
 3. For Account access, also turn on `VERIFICATION_EMAILS` (`docs/phase-3.md`).
