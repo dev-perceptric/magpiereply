@@ -186,7 +186,6 @@ describe('signing in to a store', () => {
 
     const back = new URL(response.headers.get('location')!);
     expect(Object.fromEntries(back.searchParams)).toEqual({
-      tab: 'connectors',
       app: 'shopify',
       result: 'failed',
       message: "This sign-in couldn't be checked. Start again.",
@@ -349,7 +348,7 @@ describe('routes', () => {
     expect(response.status).toBe(302);
     const back = new URL(response.headers.get('location')!);
     // Shopify is used for lookups too, so it returns to the Data page; the dashboard passes an import's sign-in on.
-    expect(back.pathname).toBe(`/app/accounts/${ACCOUNT_ID}/ai-agent/data`);
-    expect(Object.fromEntries(back.searchParams)).toEqual({ tab: 'connectors', app: 'shopify', result: 'connected', message: 'Shopify is connected.' });
+    expect(back.pathname).toBe(`/app/accounts/${ACCOUNT_ID}/ai-agent/connectors`);
+    expect(Object.fromEntries(back.searchParams)).toEqual({ app: 'shopify', result: 'connected', message: 'Shopify is connected.' });
   });
 });

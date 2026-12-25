@@ -73,7 +73,7 @@ const mountPage = async ({ procedure = base(), problems = {} } = {}) => {
         component: Procedure,
       },
       { path: '/', name: 'ai_agent_procedures', component: Blank },
-      { path: '/data', name: 'ai_agent_data', component: Blank },
+      { path: '/connectors', name: 'ai_agent_connectors', component: Blank },
     ],
   });
   router.push('/p/p1');

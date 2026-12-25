@@ -1,24 +1,29 @@
 import { createHash, randomBytes } from 'node:crypto';
+import { ComposioError, createSignIn, isActive, removeAccount } from './composio.js';
 import { decrypt, encrypt, hashHookId } from './crypto.js';
 import type { Db } from './db.js';
+import { hubspotSwitches } from './lookups/hubspot.js';
 import { refreshShopify, SHOPIFY_SIGN_IN_AGAIN, shopifyAdminUrl } from './shopify-auth.js';
+import type { Lookup } from './imports/public-fetch.js';
 import type { ImportKind } from './sources.js';
 
 // The apps a team can connect. Most go through their own MCP server: Stripe, Linear, Notion, Intercom and Atlassian let
-// any app register itself, so they work with no setup; HubSpot needs an app made in its developer dashboard first.
-// Shopify has no MCP server for a store: it signs in per store with its own OAuth (shopify-auth.ts) and is read through
-// the store's Admin API. HubSpot's and Shopify's client id and secret come from the environment.
+// any app register itself, so they work with no setup. Shopify has no MCP server for a store: it signs in per store
+// with its own OAuth (shopify-auth.ts) and is read through the store's Admin API, with a client id and secret from the
+// environment. HubSpot is signed in to and read through Composio (composio.ts), which keeps its keys.
 
 export type Provider = 'stripe' | 'linear' | 'hubspot' | 'shopify' | 'notion' | 'intercom' | 'atlassian';
 
 export interface ProviderInfo {
   name: string;
-  // Null for Shopify, which has no MCP server for a store.
+  // Null for Shopify, which has no MCP server for a store, and for apps read through Composio.
   mcpUrl: string | null;
   scope: string;
   // Set when the app has no self-registration and needs a client from its developer dashboard.
   clientFromEnv?: { id: string; secret: string };
-  // Lookups: Magpie calls the app's tools during a conversation, and the app shows on the Data page. Imports: the
+  // Set when Composio signs in to the app and runs its tools: the environment name of its auth config id.
+  composioAuthConfig?: string;
+  // Lookups: Magpie calls the app's tools during a conversation, and the app shows on the Connectors page. Imports: the
   // app's content is read into Magpie's knowledge from the Content page.
   usedFor: Array<'lookups' | 'imports'>;
 }
@@ -26,7 +31,7 @@ export interface ProviderInfo {
 export const PROVIDERS: Record<Provider, ProviderInfo> = {
   stripe: { name: 'Stripe', mcpUrl: 'https://mcp.stripe.com', scope: 'mcp', usedFor: ['lookups'] },
   linear: { name: 'Linear', mcpUrl: 'https://mcp.linear.app/mcp', scope: 'read', usedFor: ['lookups'] },
-  hubspot: { name: 'HubSpot', mcpUrl: 'https://mcp.hubspot.com', scope: '', clientFromEnv: { id: 'HUBSPOT_CLIENT_ID', secret: 'HUBSPOT_CLIENT_SECRET' }, usedFor: ['lookups'] },
+  hubspot: { name: 'HubSpot', mcpUrl: null, scope: '', composioAuthConfig: 'COMPOSIO_HUBSPOT_AUTH_CONFIG_ID', usedFor: ['lookups'] },
   shopify: {
     name: 'Shopify',
     mcpUrl: null,
@@ -92,6 +97,8 @@ export interface AppsDeps {
   publicUrl: string;
   env: Record<string, string | undefined>;
   fetch?: typeof fetch;
+  // Resolves the hosts of custom connectors; tests swap it.
+  lookupHost?: Lookup;
 }
 
 export class AppError extends Error {}
@@ -126,9 +133,10 @@ export function callbackUrl(deps: AppsDeps): string {
   return new URL('/connect/callback', deps.publicUrl).toString();
 }
 
-// Whether the app can be connected here: self-registration, or a client from the environment.
+// Whether the app can be connected here: self-registration, or a client or Composio key from the environment.
 export function configured(deps: AppsDeps, provider: Provider): boolean {
-  const fromEnv = PROVIDERS[provider].clientFromEnv;
+  const { clientFromEnv: fromEnv, composioAuthConfig } = PROVIDERS[provider];
+  if (composioAuthConfig) return Boolean(deps.env.COMPOSIO_API_KEY && deps.env[composioAuthConfig]);
   return !fromEnv || Boolean(deps.env[fromEnv.id] && deps.env[fromEnv.secret]);
 }
 
@@ -183,6 +191,7 @@ function pkce(): { verifier: string; challenge: string } {
 // answer back to this team, and only its hash is stored.
 export async function startConnect(deps: AppsDeps, teamId: number, provider: Provider): Promise<string> {
   if (!configured(deps, provider)) throw new AppError(`${PROVIDERS[provider].name} isn't set up on this installation yet.`);
+  if (PROVIDERS[provider].composioAuthConfig) return startComposioConnect(deps, teamId, provider);
   const { resource, server } = await discover(deps, provider);
   const client = await clientFor(deps, provider, server);
   const state = randomBytes(32).toString('base64url');
@@ -207,6 +216,27 @@ export async function startConnect(deps: AppsDeps, teamId: number, provider: Pro
     ...(PROVIDERS[provider].scope ? { scope: PROVIDERS[provider].scope } : {}),
   }).toString();
   return url.toString();
+}
+
+// Starts a sign-in through Composio. The state goes in the address it sends the admin back to.
+async function startComposioConnect(deps: AppsDeps, teamId: number, provider: Provider): Promise<string> {
+  const state = randomBytes(32).toString('base64url');
+  const back = new URL('/connect/composio', deps.publicUrl);
+  back.searchParams.set('state', state);
+  const authConfigId = deps.env[PROVIDERS[provider].composioAuthConfig!]!;
+  const signIn = await createSignIn(deps, teamId, authConfigId, back.toString()).catch(error => {
+    if (error instanceof ComposioError) throw new AppError(`Couldn't open ${PROVIDERS[provider].name}'s sign-in. Try again.`);
+    throw error;
+  });
+  await deps.db.query(
+    `insert into agent.connections (team_id, provider, status, state_hash, pending_external_id, created_at)
+     values ($1, $2, 'pending', $3, $4, now())
+     on conflict (team_id, provider) do update set state_hash = excluded.state_hash,
+       pending_external_id = excluded.pending_external_id, created_at = now(), error = null,
+       status = case when agent.connections.status = 'connected' then 'connected' else 'pending' end`,
+    [teamId, provider, hashHookId(state), signIn.accountId],
+  );
+  return signIn.url;
 }
 
 export interface TokenAnswer {
@@ -297,6 +327,45 @@ export async function finishConnect(
   }
 }
 
+// Composio sends the admin back here. The account checked is the one this sign-in made, never the id in the address.
+export async function finishComposioConnect(deps: AppsDeps, query: { state?: string; status?: string }): Promise<ConnectOutcome> {
+  if (!query.state) return { accountId: null, provider: null, ok: false, message: 'This sign-in link is missing its state.' };
+  const found = await deps.db.query<{ id: string; provider: Provider; account_id: string; external_id: string | null; pending_external_id: string | null; created_at: Date }>(
+    `select c.id, c.provider, t.account_id, c.external_id, c.pending_external_id, c.created_at from agent.connections c
+     join agent.teams t on t.id = c.team_id where c.state_hash = $1`,
+    [hashHookId(query.state)],
+  );
+  const row = found.rows[0];
+  if (!row?.pending_external_id) return { accountId: null, provider: null, ok: false, message: 'This sign-in expired. Start again from Connectors.' };
+  const answer = (ok: boolean, message: string) => ({ accountId: Number(row.account_id), provider: row.provider, ok, message });
+  const { name } = PROVIDERS[row.provider];
+  let problem: string | null = null;
+  if (Date.now() - row.created_at.getTime() > SIGN_IN_MINUTES * 60_000) problem = 'This sign-in expired. Start again.';
+  else if (query.status !== 'success') problem = 'The sign-in was cancelled.';
+  else {
+    const active = await isActive(deps, row.pending_external_id).catch(() => null);
+    if (active === null) problem = `${name} didn't answer. Try again.`;
+    else if (!active) problem = "The sign-in didn't finish.";
+  }
+  if (problem) {
+    await deps.db.query(
+      `update agent.connections set state_hash = null, pending_external_id = null, error = $2,
+         status = case when status = 'connected' then status else 'failed' end where id = $1`,
+      [row.id, problem],
+    );
+    return answer(false, problem);
+  }
+  await deps.db.query(
+    `update agent.connections set status = 'connected', error = null, state_hash = null, external_id = pending_external_id,
+       pending_external_id = null, connected_at = now() where id = $1`,
+    [row.id],
+  );
+  if (row.external_id && row.external_id !== row.pending_external_id) {
+    await removeAccount(deps, row.external_id).catch(error => console.error('[apps] could not remove a replaced Composio account:', error));
+  }
+  return answer(true, `${name} is connected.`);
+}
+
 export interface TeamConnection {
   provider: Provider;
   url: string;
@@ -309,7 +378,8 @@ export async function connectionsForTurn(deps: AppsDeps, teamId: number): Promis
   const rows = await deps.db.query<{ provider: string }>("select provider from agent.connections where team_id = $1 and status = 'connected'", [teamId]);
   const result: TeamConnection[] = [];
   for (const { provider } of rows.rows) {
-    if (!isProvider(provider) || !usedForLookups(provider)) continue;
+    // Apps read through Composio are lookups (lookups/), so their keys never leave it.
+    if (!isProvider(provider) || !usedForLookups(provider) || PROVIDERS[provider].composioAuthConfig) continue;
     const access = await accessFor(deps, teamId, provider);
     if (!access) continue;
     const url = provider === 'shopify' ? shopifyAdminUrl(access.site!) : mcpUrlFor(provider);
@@ -385,7 +455,7 @@ export async function markSignInLost(deps: AppsDeps, teamId: number, provider: P
   for (const row of found.rows) await markFailed(deps, Number(row.id), 'The sign-in expired. Connect again.');
 }
 
-async function markFailed(deps: AppsDeps, connectionId: number, error: string): Promise<void> {
+export async function markFailed(deps: AppsDeps, connectionId: number, error: string): Promise<void> {
   await deps.db.query("update agent.connections set status = 'failed', error = $2 where id = $1", [connectionId, error]);
 }
 
@@ -397,12 +467,14 @@ export interface ConnectionRow {
   error: string | null;
   connectedAt: string | null;
   toolCount: number | null;
+  // Apps with lookups the team can turn on and off.
+  lookups?: Array<{ key: string; enabled: boolean }>;
 }
 
-// The lookup apps for the Data page, connected or not.
+// The lookup apps for the Connectors page, connected or not.
 export async function listConnections(deps: AppsDeps, teamId: number): Promise<ConnectionRow[]> {
-  const rows = await deps.db.query<{ provider: Provider; status: ConnectionRow['status']; error: string | null; connected_at: Date | null; tool_count: number | null }>(
-    'select provider, status, error, connected_at, tool_count from agent.connections where team_id = $1',
+  const rows = await deps.db.query<{ provider: Provider; status: ConnectionRow['status']; error: string | null; connected_at: Date | null; tool_count: number | null; enabled_lookups: string[] | null }>(
+    'select provider, status, error, connected_at, tool_count, enabled_lookups from agent.connections where team_id = $1',
     [teamId],
   );
   const byProvider = new Map(rows.rows.map(row => [row.provider, row]));
@@ -416,11 +488,28 @@ export async function listConnections(deps: AppsDeps, teamId: number): Promise<C
       error: row?.error ?? null,
       connectedAt: row?.connected_at?.toISOString() ?? null,
       toolCount: row?.tool_count ?? null,
+      ...(provider === 'hubspot' ? { lookups: hubspotSwitches(row?.enabled_lookups ?? null) } : {}),
     };
   });
 }
 
 export async function disconnect(deps: AppsDeps, teamId: number, provider: Provider): Promise<boolean> {
+  if (PROVIDERS[provider].composioAuthConfig) await removeComposioAccounts(deps, teamId, provider);
   const result = await deps.db.query('delete from agent.connections where team_id = $1 and provider = $2', [teamId, provider]);
   return (result.rowCount ?? 0) > 0;
+}
+
+// Composio holds the keys, so they're removed there first. If that fails the app stays connected and the admin can retry.
+async function removeComposioAccounts(deps: AppsDeps, teamId: number, provider: Provider): Promise<void> {
+  const found = await deps.db.query<{ external_id: string | null; pending_external_id: string | null }>(
+    'select external_id, pending_external_id from agent.connections where team_id = $1 and provider = $2',
+    [teamId, provider],
+  );
+  const ids = [found.rows[0]?.external_id, found.rows[0]?.pending_external_id].filter(id => id !== null && id !== undefined);
+  try {
+    for (const id of ids) await removeAccount(deps, id);
+  } catch (error) {
+    if (error instanceof ComposioError) throw new AppError(`Couldn't disconnect ${PROVIDERS[provider].name}. Try again.`);
+    throw error;
+  }
 }

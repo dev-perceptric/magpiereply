@@ -1,7 +1,6 @@
 import { ref } from 'vue';
 import { flushPromises, mount } from '@vue/test-utils';
 import { withFullI18n } from 'test-i18n';
-import { useAlert } from 'dashboard/composables';
 import aiAgentAPI from 'dashboard/api/aiAgent';
 import ContactsAPI from 'dashboard/api/contacts';
 import AttributeAPI from 'dashboard/api/attributes';
@@ -337,49 +336,12 @@ describe('Data page', () => {
     );
   });
 
-  it('keeps the connectors tab in the URL', async () => {
+  it('keeps the tests tab in the URL', async () => {
     const wrapper = await mountPage();
     await wrapper
       .findAll('button')
-      .find(b => b.text() === 'Data connectors')
+      .find(b => b.text() === 'Tests')
       .trigger('click');
-    expect(replace).toHaveBeenCalledWith({
-      query: { tab: 'connectors' },
-    });
-  });
-
-  it('opens on the connectors tab from the URL', async () => {
-    query = { tab: 'connectors' };
-    const wrapper = await mountPage();
-    expect(wrapper.find('table').exists()).toBe(false);
-    expect(wrapper.text()).not.toContain('Let Magpie look things up');
-  });
-
-  it("shows how Stripe's sign-in went on the connectors tab", async () => {
-    query = {
-      tab: 'connectors',
-      app: 'stripe',
-      result: 'connected',
-      message: 'Stripe is connected.',
-    };
-    await mountPage();
-    expect(useAlert).toHaveBeenCalledWith('Stripe is connected.');
-    expect(replace).toHaveBeenCalledWith({ query: { tab: 'connectors' } });
-  });
-
-  it('connecting Shopify here does not create an import', async () => {
-    sessionStorage.clear();
-    query = {
-      tab: 'connectors',
-      app: 'shopify',
-      result: 'connected',
-      message: 'Shopify is connected.',
-    };
-    await mountPage();
-    expect(useAlert).toHaveBeenCalledWith('Shopify is connected.');
-    expect(aiAgentAPI.addImport).not.toHaveBeenCalled();
-    expect(replace).not.toHaveBeenCalledWith(
-      expect.objectContaining({ name: 'ai_agent_content' })
-    );
+    expect(replace).toHaveBeenCalledWith({ query: { tab: 'tests' } });
   });
 });

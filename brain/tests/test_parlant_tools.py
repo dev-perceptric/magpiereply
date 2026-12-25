@@ -4,7 +4,7 @@ from pathlib import Path
 import parlant.sdk as p
 import pytest
 
-from magpie_brain.apps import Connection, ReadOnlyTools
+from magpie_brain.apps import Connection, Lookups, LookupTools, ReadOnlyTools
 from magpie_brain.engine import Customer, Message, ReplyRequest, _run_tool
 from magpie_brain.parlant_agents import TeamAgents
 from magpie_brain.parlant_tools import (
@@ -15,7 +15,9 @@ from magpie_brain.parlant_tools import (
     TurnContext,
     attach_tools,
     call_linear,
+    call_lookup,
     linear_tool_list,
+    lookup_list,
     list_recent_charges,
     propose_refund,
     send_verification_code,
@@ -342,6 +344,38 @@ async def test_linear_arguments_must_be_an_object(turn):
     assert linear.called == [("linear__search_issues", {"query": "login"})]
 
 
+class FakeLookups(LookupTools):
+    def __init__(self) -> None:
+        super().__init__(Lookups(url="http://agent.test", token="pass", tools=[{"name": "lookup__points_1", "description": "Loyalty points"}]))
+        self.called: list[str] = []
+
+    async def call(self, name, arguments):
+        self.called.append(name)
+        return {"result": {"points": 1240}}
+
+
+async def test_a_lookup_runs_only_through_its_own_tool(turn):
+    lookups = FakeLookups()
+    stripe = SpyStripe()
+    context = turn(stripe=stripe, team_tools=[FakeLinear(), lookups])
+
+    assert (await call(call_lookup, name="lookup__points_1")).data == {"result": {"points": 1240}}
+    assert (await call(call_linear, name="lookup__points_1", arguments="{}")).data["error"] == "not_allowed"
+    assert (await call(call_lookup, name="linear__search_issues")).data["error"] == "not_allowed"
+    assert (await call(call_lookup, name="list_recent_charges")).data["error"] == "not_allowed"
+    assert lookups.called == ["lookup__points_1"]
+    assert stripe.asked == []
+    assert context.tools_used[0]["name"] == "lookup__points_1"
+
+
+async def test_lookups_are_listed_apart_from_linear(turn):
+    context = turn(team_tools=[FakeLinear(), FakeLookups()])
+
+    assert "lookup__points_1: Loyalty points" in await lookup_list(context)
+    assert "lookup__" not in await linear_tool_list(context)
+    assert await lookup_list(turn(team_tools=[FakeLinear()])) == ""
+
+
 async def test_linear_tool_list_lists_the_teams_tools(turn):
     assert await linear_tool_list(turn()) == ""
 
@@ -493,7 +527,7 @@ async def test_attach_tools_adds_one_always_on_observation(scripted_host):
         assert len({association.rule_id for association in linked}) == 1
         return sorted(association.tool_id.tool_name for association in linked)
 
-    base = ["call_linear", "list_recent_charges", "propose_refund_checked", "send_verification_code", "shopify_orders", "transfer_to_human"]
+    base = ["call_linear", "call_lookup", "list_recent_charges", "propose_refund_checked", "send_verification_code", "shopify_orders", "transfer_to_human"]
     assert await tools_of(plain.agent_id) == base
     assert await tools_of(with_procedures.agent_id) == sorted([*base, "start_procedure"])
 
@@ -537,7 +571,7 @@ async def test_flagged_tool_gets_checked_twin(scripted_host):
 def test_checked_twins_are_consequential():
     assert CHECKED_SUFFIX == "_checked"
     assert "transfer_to_human" not in CHECKED_TOOLS
-    assert set(CHECKED_TOOLS) == set(PLAIN_TOOLS) - {"transfer_to_human"}
+    assert set(CHECKED_TOOLS) == set(PLAIN_TOOLS) - {"transfer_to_human", "call_lookup"}
     assert all(entry.tool.consequential is True for entry in CHECKED_TOOLS.values())
     assert all(entry.tool.consequential is False for entry in PLAIN_TOOLS.values())
     assert all(entry.tool.name == name + CHECKED_SUFFIX for name, entry in CHECKED_TOOLS.items())

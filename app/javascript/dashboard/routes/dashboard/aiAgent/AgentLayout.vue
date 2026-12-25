@@ -143,7 +143,8 @@ provide('aiAgent', {
 const countOf = kinds =>
   needs.value.filter(need => kinds.includes(need.kind)).length;
 const badges = computed(() => ({
-  content: countOf(['source_failed', 'app_failed']),
+  content: countOf(['source_failed']),
+  connectors: countOf(['app_failed']),
   train: unpublished.value.length,
   tests: countOf(['test_failing']),
 }));

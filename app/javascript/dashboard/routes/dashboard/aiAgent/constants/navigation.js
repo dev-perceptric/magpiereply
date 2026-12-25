@@ -34,6 +34,17 @@ export const GROUPS = [
         section: 'data',
       },
       {
+        name: 'ai_agent_connectors',
+        key: 'CONNECTORS',
+        icon: PAGE_ICONS.ai_agent_connectors,
+        badge: 'connectors',
+        subpages: [
+          'ai_agent_connector_app',
+          'ai_agent_connector_new',
+          'ai_agent_connector',
+        ],
+      },
+      {
         name: 'ai_agent_guidance',
         key: 'GUIDANCE',
         icon: PAGE_ICONS.ai_agent_guidance,

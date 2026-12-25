@@ -34,6 +34,7 @@ describe('AgentNav', () => {
       'ai_agent_agent',
       'ai_agent_content',
       'ai_agent_data',
+      'ai_agent_connectors',
       'ai_agent_guidance',
       'ai_agent_observations',
       'ai_agent_saved_replies',
@@ -58,6 +59,7 @@ describe('AgentNav', () => {
     expect(train.map(link => link.text())).toEqual([
       'Content',
       'Data',
+      'Connectors',
       'Policies',
       'Observations',
       'Saved replies',
@@ -199,6 +201,7 @@ describe('AgentNav', () => {
       ['overview', 'ai_agent_overview'],
       ['content', 'ai_agent_content'],
       ['data', 'ai_agent_data'],
+      ['connectors', 'ai_agent_connectors'],
       ['agent', 'ai_agent_agent'],
       ['tools', 'ai_agent_tools'],
       ['guidance', 'ai_agent_guidance'],

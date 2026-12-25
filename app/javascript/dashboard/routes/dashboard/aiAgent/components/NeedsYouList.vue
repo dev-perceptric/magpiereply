@@ -15,6 +15,8 @@ const ROUTES = {
   tests: 'ai_agent_tests',
   train: 'ai_agent_guidance',
 };
+const pageOf = need =>
+  need.kind === 'app_failed' ? 'ai_agent_connectors' : ROUTES[need.link];
 const ICONS = {
   source_failed: 'i-lucide-file-warning text-n-ruby-11',
   app_failed: 'i-lucide-plug-zap text-n-ruby-11',
@@ -40,7 +42,7 @@ const ICONS = {
       >
         <li v-for="need in needs" :key="`${need.kind}-${need.title}`">
           <router-link
-            :to="{ name: ROUTES[need.link] }"
+            :to="{ name: pageOf(need) }"
             class="flex items-start gap-3 px-4 py-3 hover:bg-n-alpha-1 focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-n-teal-9"
           >
             <span

@@ -220,6 +220,12 @@ Rails.application.routes.draw do
             resources :verification_emails, only: [:create], controller: 'ai_agents/verification_emails'
             resources :apps, only: [:index, :destroy], controller: 'ai_agents/apps', param: :provider do
               post :connect, on: :member
+              put :lookups, on: :member
+              post :test, on: :member
+            end
+            resources :connectors, only: [:index, :create, :update, :destroy], controller: 'ai_agents/connectors' do
+              post :test, on: :collection
+              put :enabled, on: :member
             end
             post 'train/customer_data/preview', to: 'ai_agents/train_sections#preview_customer'
             resources :train, only: [:index, :show, :update], controller: 'ai_agents/train_sections', param: :section do

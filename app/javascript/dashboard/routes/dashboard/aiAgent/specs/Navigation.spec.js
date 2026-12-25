@@ -121,7 +121,7 @@ describe('PageSteps', () => {
 
   it('links the pages before and after in menu order', async () => {
     const wrapper = await mountSteps('ai_agent_guidance');
-    expect(wrapper.text()).toContain('Back: Data');
+    expect(wrapper.text()).toContain('Back: Connectors');
     expect(wrapper.text()).toContain('Next: Observations');
   });
 

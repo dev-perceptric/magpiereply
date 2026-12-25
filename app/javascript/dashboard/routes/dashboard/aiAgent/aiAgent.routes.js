@@ -7,6 +7,9 @@ import Agent from './pages/Agent.vue';
 import Tools from './pages/Tools.vue';
 import Overview from './pages/Overview.vue';
 import Content from './pages/Content.vue';
+import Connector from './pages/Connector.vue';
+import ConnectorApp from './pages/ConnectorApp.vue';
+import Connectors from './pages/Connectors.vue';
 import Data from './pages/Data.vue';
 import Guidance from './pages/Guidance.vue';
 import Observations from './pages/Observations.vue';
@@ -55,7 +58,43 @@ export const routes = [
         meta,
       },
       { path: 'content', name: 'ai_agent_content', component: Content, meta },
-      { path: 'data', name: 'ai_agent_data', component: Data, meta },
+      {
+        path: 'data',
+        name: 'ai_agent_data',
+        component: Data,
+        meta,
+        // Connectors was a tab here; a sign-in under way can still return to it.
+        beforeEnter: ({ params, query: { tab, ...query } }) =>
+          tab === 'connectors'
+            ? { name: 'ai_agent_connectors', params, query }
+            : true,
+      },
+      {
+        path: 'connectors',
+        name: 'ai_agent_connectors',
+        component: Connectors,
+        meta,
+      },
+      {
+        path: 'connectors/apps/:provider',
+        name: 'ai_agent_connector_app',
+        component: ConnectorApp,
+        props: true,
+        meta,
+      },
+      {
+        path: 'connectors/new',
+        name: 'ai_agent_connector_new',
+        component: Connector,
+        meta,
+      },
+      {
+        path: 'connectors/:connectorId(\\d+)',
+        name: 'ai_agent_connector',
+        component: Connector,
+        props: true,
+        meta,
+      },
       {
         path: 'guidance',
         name: 'ai_agent_guidance',

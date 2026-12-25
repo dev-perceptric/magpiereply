@@ -5,8 +5,8 @@
   model as they are, under a "linear__" prefix. Tools that change anything are never offered.
 - Shopify holds customer data, so its order lookup is coded in shopify.py and always uses the verified customer's
   email. The connection is the store's Admin GraphQL address and an Admin access token, not an MCP server.
-- HubSpot holds customer data too; its identity-locked lookups come once a team has connected it and its tools can be
-  read.
+- HubSpot and a team's own APIs hold customer data too. The agent reads those itself: it sends the names of the lookups
+  and a pass it signed for this customer, and LookupTools asks it to run one. No key or email passes through here.
 """
 
 from __future__ import annotations
@@ -16,6 +16,7 @@ import json
 import time
 from typing import Any, Literal
 
+import httpx
 from fastmcp.client import Client
 from fastmcp.client.transports import StreamableHttpTransport
 from pydantic import BaseModel, Field
@@ -26,6 +27,8 @@ from .stripe import GatewayStripe, StripeBackend
 TOOLS_CACHE_SECONDS = 600
 MAX_TOOLS_PER_APP = 15
 MAX_RESULT_CHARS = 4000
+# HubSpot can take three calls in a row.
+LOOKUP_TIMEOUT_SECONDS = 50
 
 _tool_cache: dict[tuple[str, str], tuple[float, list[dict[str, Any]]]] = {}
 
@@ -34,6 +37,19 @@ class Connection(BaseModel):
     provider: Literal["stripe", "linear", "hubspot", "shopify"]
     url: str = Field(min_length=1)
     token: str = Field(min_length=1)
+
+
+class Lookup(BaseModel):
+    name: str = Field(pattern=r"^lookup__[a-z0-9_]{1,56}$")
+    description: str = Field(min_length=1, max_length=1000)
+
+
+class Lookups(BaseModel):
+    """What the agent will look up about this turn's signed-in customer, and the pass that says who that is."""
+
+    url: str = Field(min_length=1)
+    token: str = Field(min_length=1)
+    tools: list[Lookup] = Field(max_length=30)
 
 
 def stripe_for(connections: list[Connection], default: StripeBackend | None) -> StripeBackend | None:
@@ -105,6 +121,45 @@ class ReadOnlyTools:
         if getattr(result, "is_error", False):
             return {"error": "tool_failed", "detail": text[:300]}
         return {"result": text[:MAX_RESULT_CHARS]}
+
+
+class LookupTools:
+    """The agent's lookups about the signed-in customer. They take no input, so the model can't pick whose record."""
+
+    def __init__(self, lookups: Lookups, transport: httpx.AsyncBaseTransport | None = None):
+        self._lookups = lookups
+        self._transport = transport
+        self._names = {lookup.name for lookup in lookups.tools}
+
+    async def definitions(self) -> list[dict[str, Any]]:
+        return [
+            {"name": lookup.name, "description": lookup.description, "input_schema": {"type": "object", "properties": {}}}
+            for lookup in self._lookups.tools
+        ]
+
+    def owns(self, name: str) -> bool:
+        return name in self._names
+
+    async def call(self, name: str, arguments: dict[str, Any]) -> dict[str, Any]:
+        failed = {"error": "lookup_failed", "say": "Say you can't see that right now and offer a person."}
+        try:
+            async with httpx.AsyncClient(timeout=LOOKUP_TIMEOUT_SECONDS, transport=self._transport) as client:
+                response = await client.post(
+                    self._lookups.url, headers={"authorization": f"Bearer {self._lookups.token}"}, json={"tool": name}
+                )
+            answer = response.json()
+        except (httpx.HTTPError, ValueError):
+            return failed
+        return answer if response.status_code == 200 and isinstance(answer, dict) else failed
+
+
+# What a turn's extra tools can be: the team's own data, or lookups about the customer.
+AppTools = ReadOnlyTools | LookupTools
+
+
+def app_tools(connections: list[Connection], lookups: Lookups | None, verified: bool) -> list[AppTools]:
+    """The turn's extra tools. Lookups are about one person, so only someone who is signed in gets them."""
+    return [*team_data_tools(connections), *([LookupTools(lookups)] if lookups and verified else [])]
 
 
 def team_data_tools(connections: list[Connection]) -> list[ReadOnlyTools]:

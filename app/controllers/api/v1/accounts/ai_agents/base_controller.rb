@@ -30,6 +30,10 @@ class Api::V1::Accounts::AiAgents::BaseController < Api::V1::Accounts::BaseContr
     @drafting_client ||= Magpie::DraftingClient.new
   end
 
+  def connectors_client
+    @connectors_client ||= Magpie::ConnectorsClient.new
+  end
+
   # Input the agent service would refuse, answered with a sentence before calling it.
   def refuse(reason)
     render json: { error: I18n.t(reason, scope: 'magpie.ai_agent') }, status: :unprocessable_entity

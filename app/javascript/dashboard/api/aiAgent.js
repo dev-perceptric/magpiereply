@@ -92,6 +92,40 @@ class AiAgentAPI extends ApiClient {
     return axios.delete(`${this.url}/apps/${provider}`);
   }
 
+  // Which of an app's lookups Magpie may use, such as HubSpot's tickets.
+  setAppLookups(provider, enabled) {
+    return axios.put(`${this.url}/apps/${provider}/lookups`, { enabled });
+  }
+
+  testApp(provider, { lookup, email }) {
+    return axios.post(`${this.url}/apps/${provider}/test`, { lookup, email });
+  }
+
+  connectors() {
+    return axios.get(`${this.url}/connectors`);
+  }
+
+  createConnector(connector) {
+    return axios.post(`${this.url}/connectors`, connector);
+  }
+
+  updateConnector(id, connector) {
+    return axios.put(`${this.url}/connectors/${id}`, connector);
+  }
+
+  setConnectorEnabled(id, enabled) {
+    return axios.put(`${this.url}/connectors/${id}/enabled`, { enabled });
+  }
+
+  removeConnector(id) {
+    return axios.delete(`${this.url}/connectors/${id}`);
+  }
+
+  // Asks the API about one customer and returns the fields it answered with. Nothing is saved.
+  testConnector({ id, url, auth, email }) {
+    return axios.post(`${this.url}/connectors/test`, { id, url, auth, email });
+  }
+
   sources() {
     return axios.get(`${this.url}/sources`);
   }

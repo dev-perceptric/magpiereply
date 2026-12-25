@@ -21,6 +21,8 @@ import { autoGate, getFlag, listRuns, monthSpend, runSteps, setCaps, setMonthlyC
 import { accessFor, AppError, connectionsForTurn, IMPORT_PROVIDER, importAppName, disconnect, isProvider, listConnections, startConnect, type AppsDeps } from './apps.js';
 import { BAD_SHOP_MESSAGE, startShopifyConnect } from './shopify-auth.js';
 import type { BrainClient } from './brain.js';
+import { lookupsForTurn } from './lookups/index.js';
+import { connectorRoutes } from './lookups/routes.js';
 import { IMPORT_CHOOSERS } from './imports/index.js';
 import { MAX_CHOICES, SignInLostError, type ImportChooser } from './imports/types.js';
 import { normalizeZendeskUrl } from './imports/zendesk.js';
@@ -272,6 +274,7 @@ export function createInternalRoutes(deps: InternalDeps): Hono {
     const usageId = await reservePreview(deps.db, state.teamId);
     if (usageId === null) return c.json({ error: PREVIEW_LIMIT_MESSAGE }, 429);
     const connections = deps.apps ? await connectionsForTurn(appsDeps(), state.teamId) : [];
+    const lookups = deps.apps ? await lookupsForTurn(appsDeps(), state.teamId, body.data.customer) : undefined;
     const app = deps.appClientFor(decrypt(team!.botTokenEnc, deps.encryptionKey));
     try {
       return c.json(
@@ -280,6 +283,7 @@ export function createInternalRoutes(deps: InternalDeps): Hono {
           customer: body.data.customer,
           useDraft: body.data.use_draft,
           connections,
+          lookups,
           accountId: accountId.data,
           contactId: body.data.contact_id ?? null,
           channel: body.data.channel,
@@ -359,7 +363,12 @@ export function createInternalRoutes(deps: InternalDeps): Hono {
     const provider = c.req.param('provider');
     if (!accountId.success || !isProvider(provider) || !deps.apps) return c.json({ error: 'invalid request' }, 422);
     const state = await getAccountState(deps.db, accountId.data);
-    if (!state || !(await disconnect(appsDeps(), state.teamId, provider))) return c.json({ error: 'not found' }, 404);
+    try {
+      if (!state || !(await disconnect(appsDeps(), state.teamId, provider))) return c.json({ error: 'not found' }, 404);
+    } catch (error) {
+      if (error instanceof AppError) return c.json({ error: error.message }, 502);
+      throw error;
+    }
     return c.json({ status: 'disconnected' });
   });
 
@@ -592,6 +601,7 @@ export function createInternalRoutes(deps: InternalDeps): Hono {
     return c.json({ status: 'removed' });
   });
 
+  if (deps.apps) internal.route('/accounts/:accountId', connectorRoutes(appsDeps()));
   internal.route('/', shopifyPrivacyRoutes(deps));
   internal.route('/accounts/:accountId/train', trainRoutes(deps));
   internal.route('/accounts/:accountId/sessions', sessionRoutes(deps));

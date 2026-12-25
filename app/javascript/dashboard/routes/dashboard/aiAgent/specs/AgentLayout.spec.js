@@ -134,6 +134,7 @@ const mountLayout = async (page, options = {}) => {
           ['overview', 'ai_agent_overview'],
           ['content', 'ai_agent_content'],
           ['data', 'ai_agent_data'],
+          ['connectors', 'ai_agent_connectors'],
           ['guidance', 'ai_agent_guidance'],
           ['observations', 'ai_agent_observations'],
           ['saved-replies', 'ai_agent_saved_replies'],

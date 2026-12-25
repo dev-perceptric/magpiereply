@@ -4,6 +4,7 @@ import type { AppContact } from '../train/customer-data.js';
 import { decrypt } from '../crypto.js';
 import type { Db } from '../db.js';
 import { findTeam } from '../repo.js';
+import { lookupsForTurn } from '../lookups/index.js';
 import { connectionsForTurn, type AppsDeps } from '../apps.js';
 import { customerOf, historyOf } from './turn.js';
 import { trainForBrain } from '../train/for-brain.js';
@@ -82,7 +83,9 @@ export async function runReplay(deps: ReplayDeps, evalRunId: number): Promise<vo
       if (senderId !== undefined && !companies.has(senderId)) companies.set(senderId, await companyOf(app, team.accountId, contact, customerData.enabled));
       const company = senderId === undefined ? null : (companies.get(senderId) ?? null);
       const facts = customerFacts(customerData.enabled, { contact, conversation, company }, details);
-      const now = await deps.brain.runTurn({ train, team_id: String(team.id), customer: { ...customerOf(conversation), facts }, history, connections });
+      const customer = { ...customerOf(conversation), facts };
+      const lookups = deps.apps ? await lookupsForTurn({ db: deps.db, encryptionKey: deps.encryptionKey, ...deps.apps }, team.id, customer) : undefined;
+      const now = await deps.brain.runTurn({ train, team_id: String(team.id), customer, history, connections, lookups });
       const grade = await deps.brain.grade({ history, candidate: now.reply ?? '', reference: past.reference });
       cost += Number(now.cost_usd ?? 0) + Number(grade.cost_usd ?? 0);
       cases += 1;

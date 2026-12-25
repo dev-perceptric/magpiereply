@@ -80,8 +80,7 @@ const channelsText = item => {
 
 const open = id =>
   router.push({ name: 'ai_agent_procedure', params: { procedureId: id } });
-const openConnectors = () =>
-  router.push({ name: 'ai_agent_data', query: { tab: 'connectors' } });
+const openConnectors = () => router.push({ name: 'ai_agent_connectors' });
 
 const create = async () => {
   const procedure = newProcedure(t('AI_AGENT.PROCEDURES.UNTITLED'));

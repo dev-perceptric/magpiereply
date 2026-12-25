@@ -7,6 +7,7 @@ import { getSection } from './train/sections.js';
 import { prepareTurn } from './train/pipeline.js';
 import type { MatchedRule } from './train/escalation.js';
 import type { PreparedTurn, Team } from './train/pipeline.js';
+import type { TurnLookups } from './lookups/index.js';
 import type { AppContact } from './train/customer-data.js';
 import type { Matched } from './turns.js';
 
@@ -21,6 +22,8 @@ export type PreviewInput = {
   customer: { email?: string; verified: boolean };
   useDraft: boolean;
   connections: Array<{ provider: string; url: string; token: string }>;
+  // The lookups open to a signed-in customer.
+  lookups?: TurnLookups;
   accountId: number;
   contactId: number | null;
   channel: 'chat' | 'email';
@@ -116,12 +119,13 @@ export async function runPreview(
     },
     history,
     connections: input.connections,
+    lookups: input.lookups,
     train: prepared.train,
     preview: true,
     channel: input.channel,
   });
   await saveCost(db, usageId, detectionCost + Number(result.cost_usd ?? 0));
-  const steps = result.tools.map(tool => ({ label: stepLabel(tool) }));
+  const steps = result.tools.map(tool => ({ label: lookupLabel(tool.name, input.lookups) ?? stepLabel(tool) }));
   if (result.procedure) steps.unshift({ label: `Followed procedure: ${result.procedure.title}` });
   if (Object.keys(attributes).length > 0) {
     steps.unshift({ label: `Tagged: ${Object.entries(attributes).map(([name, value]) => `${name} ${value}`).join(', ')}` });
@@ -185,6 +189,11 @@ function ruleResult(rule: MatchedRule, teams: Team[], attributes: Record<string,
 function money(amount: unknown): string {
   const [value, currency] = String(amount).split(' ');
   return currency === 'USD' ? `$${value}` : String(amount);
+}
+
+function lookupLabel(name: string, lookups: TurnLookups | undefined): string | null {
+  const title = lookups?.tools.find(tool => tool.name === name)?.title;
+  return title ? `Looked up ${title}` : null;
 }
 
 function stepLabel(tool: BrainTurnResult['tools'][number]): string {

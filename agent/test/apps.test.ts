@@ -123,7 +123,7 @@ describe('connecting an app', () => {
       ['hubspot', false, 'not_connected'],
       ['shopify', false, 'not_connected'],
     ]);
-    expect((await listConnections(deps(fetchFn, { HUBSPOT_CLIENT_ID: 'id', HUBSPOT_CLIENT_SECRET: 'secret' }), teamId))[2]!.available).toBe(true);
+    expect((await listConnections(deps(fetchFn, { COMPOSIO_API_KEY: 'key', COMPOSIO_HUBSPOT_AUTH_CONFIG_ID: 'ac_1' }), teamId))[2]!.available).toBe(true);
   });
 
   it('refreshes a key that is about to expire, and drops an app whose sign-in can no longer be refreshed', async () => {
@@ -151,7 +151,7 @@ async function connectFake(teamId: number, provider: Provider) {
 }
 
 describe('import-only apps', () => {
-  it('stay out of turns and the Data page', async () => {
+  it('stay out of turns and the Connectors page', async () => {
     const { teamId } = await createTestTeam(db);
     const { fetchFn } = fakeStripe();
     await connectFake(teamId, 'notion');
@@ -204,7 +204,7 @@ describe('accessFor', () => {
 });
 
 describe('the sign-in callback', () => {
-  it("sends the admin back to the Data page's connectors with how it went", async () => {
+  it("sends the admin back to Connectors with how it went", async () => {
     const { fetchFn } = fakeStripe();
     const http = createHttpApp({
       db,
@@ -220,9 +220,8 @@ describe('the sign-in callback', () => {
     const response = await http.request(`/connect/callback?error=access_denied&state=${url.searchParams.get('state')}`);
     expect(response.status).toBe(302);
     const back = new URL(response.headers.get('location')!);
-    expect(back.origin + back.pathname).toBe('https://app.example.com/app/accounts/4/ai-agent/data');
+    expect(back.origin + back.pathname).toBe('https://app.example.com/app/accounts/4/ai-agent/connectors');
     expect(Object.fromEntries(back.searchParams)).toEqual({
-      tab: 'connectors',
       app: 'stripe',
       result: 'failed',
       message: 'The sign-in was cancelled.',

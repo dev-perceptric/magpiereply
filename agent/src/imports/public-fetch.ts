@@ -44,7 +44,8 @@ export function isPublicAddress(input: string): boolean {
   return true;
 }
 
-async function check(url: URL, lookup: Lookup): Promise<void> {
+// Throws unless the address is https on 443 and every address its host resolves to is public.
+export async function checkPublic(url: URL, lookup: Lookup): Promise<void> {
   if (url.protocol !== 'https:' || (url.port !== '' && url.port !== '443')) throw new ImportError(NOT_PUBLIC);
   const addresses = await lookup(url.hostname.replace(/^\[|\]$/g, '')).catch(() => []);
   if (addresses.length === 0 || !addresses.every(isPublicAddress)) throw new ImportError(NOT_PUBLIC);
@@ -55,7 +56,7 @@ async function check(url: URL, lookup: Lookup): Promise<void> {
 export async function publicFetch(fetcher: typeof fetch, input: string, init: RequestInit = {}, lookup: Lookup = resolveAll): Promise<Response> {
   let url = new URL(input);
   for (let hop = 0; ; hop += 1) {
-    await check(url, lookup);
+    await checkPublic(url, lookup);
     const response = await fetcher(url.toString(), { ...init, redirect: 'manual', signal: AbortSignal.timeout(TIMEOUT_MS) });
     if (![301, 302, 303, 307, 308].includes(response.status)) return response;
     const location = response.headers.get('location');

@@ -16,6 +16,8 @@ const props = defineProps({
   id: { type: String, default: '' },
   // Stretch to the parent's width.
   block: { type: Boolean, default: false },
+  // As tall as a text field, for a form where the two sit side by side.
+  tall: { type: Boolean, default: false },
 });
 
 const emit = defineEmits(['change']);
@@ -117,8 +119,9 @@ onClickOutside(root, close);
       aria-haspopup="listbox"
       :aria-expanded="isOpen"
       :aria-controls="listId"
-      class="flex items-center justify-between w-full gap-2 h-9 ps-3 pe-2 min-w-24 rounded-lg border-0 outline outline-1 -outline-offset-1 bg-n-alpha-1 text-body-main text-start transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-n-teal-9 text-pretty"
+      class="flex items-center justify-between w-full gap-2 ps-3 pe-2 min-w-24 rounded-lg border-0 outline outline-1 -outline-offset-1 bg-n-alpha-1 text-body-main text-start transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-n-teal-9 text-pretty"
       :class="[
+        tall ? 'h-10' : 'h-9',
         disabled
           ? 'opacity-60 cursor-not-allowed outline-n-weak'
           : 'cursor-pointer hover:bg-n-alpha-2',

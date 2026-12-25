@@ -108,6 +108,7 @@ const STATUS_DOT_CLASSES = {
 // Trouble is red. Not published is only news, so it's an amber dot, the same as a draft channel.
 const BADGE_COLORS = {
   content: 'bg-n-ruby-9 text-white',
+  connectors: 'bg-n-ruby-9 text-white',
   tests: 'bg-n-ruby-9 text-white',
 };
 

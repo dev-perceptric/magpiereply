@@ -57,7 +57,7 @@ const mountPage = async (items, live, problems, failure = null) => {
     routes: [
       { path: '/', name: 'ai_agent_procedures', component: Procedures },
       { path: '/p/:procedureId', name: 'ai_agent_procedure', component: Blank },
-      { path: '/data', name: 'ai_agent_data', component: Blank },
+      { path: '/connectors', name: 'ai_agent_connectors', component: Blank },
     ],
   });
   router.push('/');
@@ -208,14 +208,13 @@ describe('Procedures page', () => {
     expect(wrapper.find('[role="alert"]').text()).toBe(message);
   });
 
-  it('opens the data connectors', async () => {
+  it('opens the connectors', async () => {
     const { wrapper, router } = await mountPage([], []);
     await wrapper
       .findAll('button')
-      .find(b => b.text() === 'Data connectors')
+      .find(b => b.text() === 'Connectors')
       .trigger('click');
     await flushPromises();
-    expect(router.currentRoute.value.name).toBe('ai_agent_data');
-    expect(router.currentRoute.value.query.tab).toBe('connectors');
+    expect(router.currentRoute.value.name).toBe('ai_agent_connectors');
   });
 });

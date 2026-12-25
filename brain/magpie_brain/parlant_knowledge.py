@@ -17,7 +17,7 @@ from .customer import customer_block
 from .engine import NO_ARTICLES, reply_notes, search_query, signed_in_line
 from .knowledge import format_hits
 from .parlant_agents import AgentHandle
-from .parlant_tools import TURNS, TurnContext, linear_tool_list
+from .parlant_tools import TURNS, TurnContext, linear_tool_list, lookup_list
 from .train import Train, with_offered_tool_names
 
 logger = logging.getLogger(__name__)
@@ -45,6 +45,9 @@ async def turn_knowledge(turn: TurnContext) -> dict[str, Any]:
     tool_list = await linear_tool_list(turn)
     if tool_list:
         notes.append(tool_list)
+    lookups = await lookup_list(turn)
+    if lookups:
+        notes.append(lookups)
     if notes:
         data["notes"] = notes
     data["help_articles"] = format_hits(turn.hits) or NO_ARTICLES

@@ -35,23 +35,15 @@
       }
     },
     "APPS": {
-      "HEADER": "Apps",
       "CONNECT": "Connect",
       "DISCONNECT": "Disconnect",
       "CONNECTED": "Connected",
-      "NOT_CONNECTED": "Not connected",
       "NEEDS_SETUP": "Needs setup",
       "FAILED": "Couldn't connect",
       "PENDING": "Waiting for sign-in",
-      "SHOPIFY_STORE": "Your store address",
+      "SHOPIFY_STORE": "Store address",
       "SHOPIFY_STORE_PLACEHOLDER": "name.myshopify.com",
       "CONTINUE": "Continue to Shopify",
-      "DETAILS": {
-        "stripe": "Charges and duplicate payments for the signed-in customer.",
-        "linear": "Whether a reported bug is known or fixed.",
-        "hubspot": "The customer's company and owner.",
-        "shopify": "The customer's orders and tracking."
-      },
       "ERROR": "Something went wrong. Try again."
     }
   },
@@ -65,6 +57,7 @@
       "TOOLS": "Tools",
       "CONTENT": "Content",
       "DATA": "Data",
+      "CONNECTORS": "Connectors",
       "GUIDANCE": "Policies",
       "OBSERVATIONS": "Observations",
       "SAVED_REPLIES": "Saved replies",
@@ -77,6 +70,7 @@
       "PERFORMANCE": "Performance",
       "BADGES": {
         "CONTENT": "{count} source needs attention | {count} sources need attention",
+        "CONNECTORS": "{count} app needs attention | {count} apps need attention",
         "TRAIN": "Not published",
         "TESTS": "{count} failing test | {count} failing tests"
       },
@@ -355,7 +349,6 @@
       "TITLE": "Data",
       "TABS": {
         "CUSTOMER": "Customer data",
-        "CONNECTORS": "Data connectors",
         "TESTS": "Tests"
       },
       "GROUPS": {
@@ -431,6 +424,113 @@
         "NO_RESULTS": "No contacts found."
       },
       "CUSTOM_BADGE": "Custom"
+    },
+    "CONNECTORS": {
+      "TITLE": "Connectors",
+      "NEW": "Custom connector",
+      "CONNECTED": "Connected",
+      "CUSTOM": "Custom connectors",
+      "APPS": "Apps",
+      "COLUMNS": {
+        "APP": "App",
+        "STATUS": "Status",
+        "NAME": "Name",
+        "FIELDS": "Fields",
+        "ON": "On",
+        "FIELD": "Field",
+        "SAMPLE": "Sample",
+        "VALUE": "Value",
+        "RECORD": "Record",
+        "VISIBLE": "Visible to AI"
+      },
+      "LOOKUPS_ON": "No records on | {n} record on | {n} records on",
+      "FIELD_COUNT": "No fields | {n} field | {n} fields",
+      "LAST_FAILED": "Last request failed",
+      "ACTIONS": "Actions for {name}",
+      "CONNECT": "Connect {name}",
+      "TOGGLE": "Use {name}",
+      "SHOPIFY_TITLE": "Shopify store",
+      "DISCONNECT": "Disconnect {name}",
+      "DISCONNECT_BODY": "Magpie stops reading it right away. Saved sign-in details are removed.",
+      "CUSTOMER_RECORDS": "Customer records",
+      "LOOKUPS": {
+        "CONTACT": {
+          "NAME": "Contact",
+          "HINT": "Name, company and account owner"
+        },
+        "TICKETS": {
+          "NAME": "Tickets",
+          "HINT": "Subject, status and dates of the 10 most recent tickets"
+        },
+        "DEALS": {
+          "NAME": "Deals",
+          "HINT": "Name, status, amount and close date of the 10 most recent deals. Customers may hear these."
+        }
+      },
+      "RECORD_FIELDS": {
+        "NAME": "Name",
+        "COMPANY": "Company",
+        "ACCOUNT_OWNER": "Account owner",
+        "SUBJECT": "Subject",
+        "STATUS": "Status",
+        "OPENED": "Opened",
+        "CLOSED": "Closed",
+        "AMOUNT": "Amount",
+        "CLOSE_DATE": "Close date"
+      },
+      "NO_RECORDS": "No records for this customer.",
+      "NO_CONTACT": "No contact with that email in {name}.",
+      "TEST": "Test request",
+      "TEST_EMAIL": "Customer email",
+      "TEST_EMAIL_HINT": "The email of a real customer. Nothing is sent to them.",
+      "TEST_EMAIL_PLACEHOLDER": "name{'@'}example.com",
+      "RUN": "Run",
+      "CONNECTION": "Connection",
+      "FIELDS": {
+        "NAME": "Name",
+        "PURPOSE": "Purpose",
+        "ADDRESS": "Address",
+        "SIGN_IN": "Sign-in",
+        "HEADER": "Header name",
+        "KEY": "Key",
+        "EMAIL_FIELD": "Email check",
+        "ENABLED": "On for customers"
+      },
+      "HINTS": {
+        "PURPOSE": "Magpie reads this to know when to use the connector.",
+        "ADDRESS": "An https address that answers with JSON. {placeholder} becomes the signed-in customer's email.",
+        "KEY": "Stored encrypted. Never shown again and never sent to the AI.",
+        "EMAIL_FIELD": "The field that holds the customer's email. Rows with any other email are dropped."
+      },
+      "PLACEHOLDERS": {
+        "NAME": "Loyalty points",
+        "PURPOSE": "Points balance, tier and next reward",
+        "HEADER": "X-Api-Key",
+        "SAVED_KEY": "Saved"
+      },
+      "SIGN_INS": {
+        "NONE": "None",
+        "BEARER": "Bearer token",
+        "HEADER": "Custom header"
+      },
+      "NO_EMAIL_FIELD": "None",
+      "MISSING": {
+        "NAME": "Name missing",
+        "PURPOSE": "Purpose missing",
+        "ADDRESS": "Email placeholder missing from the address",
+        "KEY": "Key missing",
+        "FIELDS": "No field visible to AI yet"
+      },
+      "SAVE": "Save connector",
+      "SAVED": "Connector saved.",
+      "CANCEL": "Cancel",
+      "DELETE": "Delete",
+      "DELETE_TITLE": "Delete connector",
+      "DELETE_BODY": "Magpie stops using it right away. This can't be undone.",
+      "LEAVE_TITLE": "Unsaved changes",
+      "LEAVE_BODY": "Your changes to this connector will be lost.",
+      "LEAVE": "Leave",
+      "STAY": "Stay"
     },
     "TRAIN": {
       "ERROR": "Couldn't save your changes. Try again."
@@ -930,7 +1030,7 @@
     },
     "GENERIC_ERROR": "Something went wrong. Try again.",
     "PROCEDURES": {
-      "DATA_CONNECTORS": "Data connectors",
+      "DATA_CONNECTORS": "Connectors",
       "NEW": "New procedure",
       "UNTITLED": "Untitled procedure",
       "SEARCH": "Search procedures",

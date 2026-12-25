@@ -17,7 +17,7 @@ from typing import Annotated, Any
 
 import parlant.sdk as p
 
-from .apps import ReadOnlyTools, shopify_for, stripe_for, team_data_tools
+from .apps import AppTools, LookupTools, app_tools, shopify_for, stripe_for
 from .engine import ReplyRequest, ToolLog, run_tool_call
 from .knowledge import Hit, KnowledgeStore
 from .parlant_agents import AgentHandle
@@ -40,7 +40,7 @@ class TurnContext(ToolLog):
     request: ReplyRequest
     stripe: StripeBackend | None
     shopify: ShopifyBackend | None
-    team_tools: list[ReadOnlyTools]
+    team_tools: list[AppTools]
     # Where the help-article retriever searches; None searches nothing.
     knowledge: KnowledgeStore | None = None
     # The help articles the retriever found, for the reply's Sources line.
@@ -59,7 +59,7 @@ class TurnContext(ToolLog):
             request=request,
             stripe=stripe_for(request.connections, default_stripe),
             shopify=shopify_for(request.connections) if verified else None,
-            team_tools=team_data_tools(request.connections),
+            team_tools=app_tools(request.connections, request.lookups, verified),
             knowledge=knowledge,
         )
 
@@ -206,15 +206,28 @@ async def call_linear(
             turn, name, {"arguments": arguments[:200]}, {"error": "bad_arguments", "say": "Pass the arguments as a JSON object."}
         )
     # Only names a team app owns: anything else (Magpie's own tools included) is refused here.
-    if not any(app.owns(name) for app in turn.team_tools):
+    if not any(app.owns(name) for app in turn.team_tools if not isinstance(app, LookupTools)):
         return _refuse(turn, name, parsed, NOT_ALLOWED)
     return await _run(context, name, parsed)
+
+
+@p.tool
+async def call_lookup(context: p.ToolContext, name: str) -> p.ToolResult:
+    """Look up the signed-in customer's own record by the lookup's name, from the list of lookups you were given."""
+    turn = _turn_for(context)
+    if turn is None:
+        return _result(NO_TURN)
+    if not any(app.owns(name) for app in turn.team_tools if isinstance(app, LookupTools)):
+        return _refuse(turn, name, {}, NOT_ALLOWED)
+    return await _run(context, name, {})
 
 
 async def linear_tool_list(turn: TurnContext) -> str:
     """The team's Linear tools by name, description and input, and how to run them; empty when the team has none."""
     lines: list[str] = []
     for app in turn.team_tools:
+        if isinstance(app, LookupTools):
+            continue
         for definition in await app.definitions():
             schema = json.dumps(definition["input_schema"])
             lines.append(f"- {definition['name']}: {definition['description']} Input: {schema}")
@@ -223,6 +236,17 @@ async def linear_tool_list(turn: TurnContext) -> str:
     call = offered_tool_name("call_linear", turn.request.train)
     header = f"Run one of these with {call}, passing its name and its input as a JSON object:"
     return "\n".join([header, *lines])
+
+
+async def lookup_list(turn: TurnContext) -> str:
+    """The lookups open to this customer and how to run them; empty when there are none."""
+    lines = [
+        f"- {definition['name']}: {definition['description']}"
+        for app in turn.team_tools
+        if isinstance(app, LookupTools)
+        for definition in await app.definitions()
+    ]
+    return "\n".join(["Run one of these with call_lookup, passing its name:", *lines]) if lines else ""
 
 
 # Parlant fixes `consequential` when @p.tool runs and shares one registry keyed by name, so a team's switch needs a
@@ -235,13 +259,15 @@ PLAIN_TOOLS: dict[str, p.ToolEntry] = {
     "transfer_to_human": transfer_to_human,
     "start_procedure": start_procedure,
     "call_linear": call_linear,
+    "call_lookup": call_lookup,
 }
 
-# A second check never stands between a customer and a person, so transfer_to_human has no twin.
+# A second check never stands between a customer and a person, so transfer_to_human has no twin. Lookups only read, so
+# teams can't ask for one there either.
 CHECKED_TOOLS: dict[str, p.ToolEntry] = {
     name: p.tool(name=name + CHECKED_SUFFIX, consequential=True)(entry.function)
     for name, entry in PLAIN_TOOLS.items()
-    if name != NEVER_CHECKED
+    if name not in (NEVER_CHECKED, "call_lookup")
 }
 
 ALWAYS_ATTACHED = [
@@ -251,6 +277,7 @@ ALWAYS_ATTACHED = [
     "send_verification_code",
     "transfer_to_human",
     "call_linear",
+    "call_lookup",
 ]
 
 

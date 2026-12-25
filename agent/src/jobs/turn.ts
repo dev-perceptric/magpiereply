@@ -28,7 +28,8 @@ import { TURN_RETRY_LIMIT, type TurnJob } from '../queue.js';
 import { addRunCost, countAutoReply, getFlag, MAX_AUTO_REPLIES, monthSpend } from '../trust.js';
 import { connectionsForTurn, type AppsDeps } from '../apps.js';
 import { recordUses, type UseKind } from '../uses.js';
-import { NEEDS_HUMAN, TOOL_NAMES, type ToolName } from '../train/types.js';
+import { lookupsForTurn, TOOL_PREFIX } from '../lookups/index.js';
+import { NEEDS_HUMAN, TOOL_NAMES } from '../train/types.js';
 import { checkCode, MAX_CODES_PER_CONVERSATION, sendCode, verificationState } from '../verify.js';
 
 const HISTORY_LIMIT = 20;
@@ -277,6 +278,7 @@ async function answerWithBrain(
     await actOnRule(deps, app, { ...ids, conversationId }, { state, lastMessageId }, prepared.rule, prepared.teams, conversation, record);
     return;
   }
+  const lookups = deps.apps ? await lookupsForTurn({ db: deps.db, encryptionKey: deps.encryptionKey, ...deps.apps }, team.id, customer) : undefined;
   const brainStart = Date.now();
   const result = await brain.runTurn({
     train,
@@ -284,6 +286,7 @@ async function answerWithBrain(
     customer,
     history: historyOf(messages),
     connections,
+    lookups,
     can_verify_email: Boolean(deps.verificationEmails) && verify.codesSent < MAX_CODES_PER_CONVERSATION,
     verification,
     channel,
@@ -299,6 +302,7 @@ async function answerWithBrain(
     input: {
       messageIds: fresh.map(message => message.id),
       apps: connections.map(connection => connection.provider),
+      lookups: (lookups?.tools ?? []).map(tool => tool.name),
       verified: customer.verified,
       facts: facts.length,
       verification,
@@ -679,9 +683,10 @@ async function recordUsesSafely(
   }
 }
 
-// A team's own tools (their Linear ones) all count under call_linear.
-function toolUseId(name: string): ToolName {
-  return (TOOL_NAMES as readonly string[]).includes(name) ? (name as ToolName) : 'call_linear';
+// Lookups count under their own name. A team's other tools (their Linear ones) all count under call_linear.
+function toolUseId(name: string): string {
+  if (name.startsWith(TOOL_PREFIX)) return name;
+  return (TOOL_NAMES as readonly string[]).includes(name) ? name : 'call_linear';
 }
 
 function usesOf(result: BrainTurnResult): Array<{ kind: UseKind; itemId: string }> {

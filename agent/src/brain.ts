@@ -1,6 +1,7 @@
 // The client for the brain (brain/ in this repo): one reply from the Magpie engine.
 import { request as httpRequest } from 'node:http';
 import { request as httpsRequest } from 'node:https';
+import type { TurnLookups } from './lookups/index.js';
 import type { BrainTrain } from './train/for-brain.js';
 import type { Matched, ModelUsage, ToolResult } from './turns.js';
 import type { AiSection, AiTrain, PastConversation, ProposedChange } from './drafting/types.js';
@@ -12,6 +13,8 @@ export interface BrainTurnRequest {
   history: Array<{ role: 'customer' | 'agent'; content: string }>;
   // The team's connected apps for this turn: the MCP server and a fresh key for each.
   connections?: Array<{ provider: string; url: string; token: string }>;
+  // What the brain may look up about this customer by calling us back; only for a customer who is signed in.
+  lookups?: TurnLookups;
   // Whether Magpie may offer an email verification code (the app can send email), and how the last one went.
   can_verify_email?: boolean;
   verification?: 'passed' | 'failed' | null;

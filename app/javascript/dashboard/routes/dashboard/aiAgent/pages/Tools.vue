@@ -157,10 +157,7 @@ const toggle = (name, on) => {
                   </span>
                   <router-link
                     v-if="tool.app && !connected.includes(tool.app)"
-                    :to="{
-                      name: 'ai_agent_data',
-                      query: { tab: 'connectors' },
-                    }"
+                    :to="{ name: 'ai_agent_connectors' }"
                     class="flex items-center gap-1 w-fit text-label-small font-medium text-n-teal-11 hover:underline text-pretty"
                   >
                     {{ t('AI_AGENT.TOOLS.CONNECT', { app: appName(tool) }) }}

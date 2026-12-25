@@ -7,12 +7,11 @@ import TabBar from 'dashboard/components-next/tabbar/TabBar.vue';
 import { useTrainSection } from '../composables/useTrainSection';
 import { MAX_CUSTOMER_FIELDS } from '../constants/limits';
 import { GROUP_OF_SOURCE, SYSTEM_FIELD_KEYS } from '../constants/customerData';
-import AppConnections from '../components/AppConnections.vue';
 import CustomerFields from '../components/CustomerFields.vue';
 import CustomerTests from '../components/CustomerTests.vue';
 import AgentPageHeader from '../components/AgentPageHeader.vue';
 
-const TABS = ['customer', 'connectors', 'tests'];
+const TABS = ['customer', 'tests'];
 
 const { t } = useI18n();
 const route = useRoute();
@@ -138,10 +137,6 @@ const lock = async (row, locked) => {
         @lock="lock"
       />
     </template>
-
-    <section v-else-if="activeTab === 'connectors'" class="max-w-3xl">
-      <AppConnections />
-    </section>
 
     <template v-else>
       <CustomerTests

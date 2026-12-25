@@ -117,7 +117,7 @@ The bridge owns everything specific to MagpieReply. The brain owns deciding what
     - **Engineering:** GitHub, GitLab, Linear, Jira, Confluence, Sentry, Datadog, PagerDuty, Vercel, Cloudflare, Supabase
     - **Team:** Slack, Notion, Asana, monday.com, ClickUp, Airtable, Box
     - **Other:** PostHog, Amplitude, Klaviyo, Customer.io, Postscript, Intercom, Gorgias, Cal.com, Calendly, DocuSign
-34. **Custom tools.** Any in-house API becomes an MCP tool (check ContextForge's REST-to-MCP feature).
+34. **Custom tools.** Any in-house API becomes a read-only lookup for the signed-in customer (built: `docs/phase-3.md`, custom connectors).
 35. **Omniscient connection.** An Omniscient MCP server (ours to build) for account context, deals and contracts.
 36. **MagpieReply MCP server.** A customer's own AI tools (Claude, ChatGPT, Cursor) can read their tickets, customer overviews and bug reports.
 

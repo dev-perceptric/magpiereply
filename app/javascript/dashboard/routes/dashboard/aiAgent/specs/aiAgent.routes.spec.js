@@ -18,6 +18,13 @@ vi.mock('../pages/SetupWizard.vue', () => ({
 vi.mock('../pages/Overview.vue', () => ({ default: { template: '<div />' } }));
 vi.mock('../pages/Content.vue', () => ({ default: { template: '<div />' } }));
 vi.mock('../pages/Data.vue', () => ({ default: { template: '<div />' } }));
+vi.mock('../pages/Connectors.vue', () => ({
+  default: { template: '<div />' },
+}));
+vi.mock('../pages/ConnectorApp.vue', () => ({
+  default: { template: '<div />' },
+}));
+vi.mock('../pages/Connector.vue', () => ({ default: { template: '<div />' } }));
 vi.mock('../pages/Guidance.vue', () => ({ default: { template: '<div />' } }));
 vi.mock('../pages/Observations.vue', () => ({
   default: { template: '<div />' },
@@ -104,6 +111,29 @@ describe('the rule pages', () => {
       expect(resolved.path).toBe(`/app/accounts/1/ai-agent/${path}`);
       expect(resolved.meta.permissions).toEqual(['administrator']);
     });
+  });
+});
+
+describe('the Connectors routes', () => {
+  const at = async path => {
+    const router = createRouter({ history: createMemoryHistory(), routes });
+    await router.push(`/app/accounts/1/ai-agent/${path}`);
+    return router.currentRoute.value;
+  };
+
+  it('keep a sign-in that returns to the old tab on Data', async () => {
+    const route = await at('data?tab=connectors&app=stripe&result=connected');
+    expect(route.name).toBe('ai_agent_connectors');
+    expect(route.query).toEqual({ app: 'stripe', result: 'connected' });
+    expect((await at('data?tab=tests')).name).toBe('ai_agent_data');
+  });
+
+  it('tell a new connector, a saved one and an app apart', async () => {
+    expect((await at('connectors/new')).name).toBe('ai_agent_connector_new');
+    expect((await at('connectors/3')).name).toBe('ai_agent_connector');
+    expect((await at('connectors/apps/hubspot')).name).toBe(
+      'ai_agent_connector_app'
+    );
   });
 });
 

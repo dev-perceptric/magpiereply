@@ -243,7 +243,7 @@ async def test_only_linears_read_only_tools_are_offered_and_called(knowledge, mo
         def _transport(self):
             return server
 
-    monkeypatch.setattr("magpie_brain.engine.team_data_tools", lambda connections: [InMemory(connections[0])])
+    monkeypatch.setattr("magpie_brain.apps.team_data_tools", lambda connections: [InMemory(connections[0])])
     claude = ScriptedClaude([
         [block("tool_use", id="l1", name="linear__search_issues", input={"query": "login loop"})],
         [block("tool_use", id="l2", name="linear__create_issue", input={"title": "x"})],
