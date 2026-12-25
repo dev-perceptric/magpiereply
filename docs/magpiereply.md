@@ -87,12 +87,29 @@ After each sync:
       | `customers/redact` | Magpie's own records of the customer's chats are blanked. The contact and conversations stay, since they're the team's records; admins get an email with a link to delete them. |
       | `shop/redact` | The store's keys, imported products and order lookups are deleted, unless the store was connected again after the request. |
 
-      Customers are matched by email, by phone, and by an email they proved with a code. A failed job (email down, agent restarting) runs again for about a day and a half. The emails need `SMTP_ADDRESS`.
+      Customers are matched by email, by phone, and by an email they proved with a code. A failed job (email down, agent restarting) runs again for about a day and a half. The emails need email set up (see Email below).
     - `read_orders` reaches only the last 60 days of orders; older orders need `read_all_orders`, which Shopify approves separately (check).
   - Notion, Intercom and Atlassian (Confluence) sign in through self-registration, so they need no variables. Zendesk reads public help centers and needs none either.
   - Intercom is US region only for now. The Intercom, Notion and Atlassian answer shapes are unconfirmed until a real sign-in.
   - The plan is `docs/superpowers/plans/2026-12-18-content-imports.md`; the design and cost are in `docs/superpowers/specs/2026-12-18-content-imports-design.md`.
 - **Changes inside the app:** `prepend_mod_with` already looks for a `Custom::` module when a `custom/` folder exists (`ChatwootApp.extensions`). Only `enterprise/` is on the load path in `config/application.rb`, so add `custom/` there the same way before putting MagpieReply-only overrides in it. That keeps core files close to upstream.
+
+## Email
+
+Claritia, our own email service, sends the emails MagpieReply writes itself: invites, password resets, notifications, exports and Magpie's verification codes. MagpieReply has its own workspace there, so a problem with another product's emails never holds these up. Claritia runs on the same server, so one script sets up everything:
+
+```bash
+docker exec magpiereply-web-1 cat docker/emails.sh > emails.sh && bash emails.sh
+```
+
+It asks which Claritia account should own the workspace and which address the emails come from. Then it makes the workspace, sender, domain, key and webhook, and lists the DNS records to add. DNS can take a while, so it's fine to stop and run it again later: it picks up where it was. Once the records are found, it saves the key in the app's settings (Super Admin, Email) and sends you a test. `bash emails.sh new-keys` replaces the key and the webhook secret.
+
+- **How it sends:** `ApplicationMailer` hands each email to `ClaritiaDelivery` (`lib/claritia_delivery.rb`) once `CLARITIA_API_KEY` is set. Without a key, the app uses SMTP as before.
+- **Emails that don't arrive:** Claritia reports them to `POST /webhooks/claritia`. If someone hasn't confirmed their account yet, the Agents page says their invite didn't arrive, so you can check the address and invite them again.
+- **Replies to customers stay on SMTP:** they come from the team's own address and carry the headers that keep a thread together, and Claritia takes neither. Inboxes connected to Gmail, Outlook or their own SMTP server work as they do today. The others, along with chat transcripts, still need `SMTP_ADDRESS`.
+- **Room to grow:** the workspace can send 250,000 emails a month, and starts at 1,000 a day for its first weeks.
+
+At $0.16 per 1,000 emails, and about 500 emails a team each month, this comes to about $4 a month at Beta and $40 at Growth. It uses no Claude tokens and no extra server. That volume is an estimate, so it's worth checking against Claritia's numbers after the first month.
 
 ## Still to do
 
@@ -113,9 +130,9 @@ What the fork costs to run before the AI agent ships: the app, Sidekiq, Postgres
 | Server (a fifth of the shared KVM 2 at Beta, its own KVM 8 at Growth) | ~$3 | $49.99 |
 | Postgres with pgvector, Redis, file storage (containers on the server) | $0 | $0 |
 | Off-site backups (check) | ~$1 | ~$5 |
-| Email sending (Resend Pro at Beta, larger plan at Growth, check) | $20 | $90 |
+| The app's own emails (Claritia, see Email above) | ~$4 | ~$40 |
 | Claude tokens | $0 | $0 |
-| **Monthly total** | **~$24** | **~$145** |
+| **Monthly total** | **~$8** | **~$95** |
 
 The AI agent adds its own cost when it ships: about $2,071 a month at Beta and $20,650 at Growth, assuming 1,000 conversations per team each month with about 2.5 agent replies each (`docs/ai-agent-plan.md`).
 

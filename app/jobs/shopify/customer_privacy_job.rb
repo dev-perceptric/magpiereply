@@ -31,7 +31,7 @@ class Shopify::CustomerPrivacyJob < Shopify::PrivacyJob
   end
 
   def mailer
-    raise EmailNotSetUp, 'Set SMTP_ADDRESS so admins hear about Shopify privacy requests' unless email_set_up?
+    raise EmailNotSetUp, 'Set up email so admins hear about Shopify privacy requests' unless Shopify::PrivacyMailer.email_set_up?
 
     Shopify::PrivacyMailer.with(account: @account)
   end
@@ -65,9 +65,5 @@ class Shopify::CustomerPrivacyJob < Shopify::PrivacyJob
   # How the emails name the customer: Shopify sometimes sends only their number.
   def name
     email || phone || "customer #{@customer['id']}"
-  end
-
-  def email_set_up?
-    ENV.fetch('SMTP_ADDRESS', nil).present? || Rails.env.development?
   end
 end

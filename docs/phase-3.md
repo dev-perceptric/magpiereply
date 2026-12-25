@@ -23,12 +23,11 @@ Part of `docs/ai-agent-plan.md`, after `docs/phase-2.md`. Phase 3 lets Magpie lo
 
 ## Setting up what needs you
 
-**Email (needed for verification codes, and for every email the app sends).** The app has no email provider today, so invites and password resets don't go out either.
+**Email (needed for verification codes, and for every email the app sends).** Claritia, our own email service, sends them.
 
-1. Make an account at an email provider with SMTP (Resend, Postmark or Amazon SES).
-2. Add its DNS records for `magpiereply.com` in Hostinger DNS.
-3. In hPanel → Docker Manager → `magpiereply` → Environment, add `SMTP_ADDRESS`, `SMTP_PORT`, `SMTP_USERNAME`, `SMTP_PASSWORD`, `SMTP_AUTHENTICATION=login` and `SMTP_ENABLE_STARTTLS_AUTO=true`. Set `MAILER_SENDER_EMAIL` to `MagpieReply <hello@magpiereply.com>`.
-4. Add `VERIFICATION_EMAILS: 'on'` to `agent-api` and `agent-worker`.
+1. On the server, run `docker/emails.sh` (`docs/magpiereply.md`, Email, has the command). It makes the Claritia workspace and lists the DNS records for `magpiereply.com`.
+2. Add those records where the domain's DNS is managed. The script waits until it finds them, then turns emails on and sends you a test.
+3. Add `VERIFICATION_EMAILS: 'on'` to `agent-api` and `agent-worker`.
 
 **HubSpot.** Composio holds the HubSpot sign-ins and runs the lookups.
 
