@@ -244,7 +244,8 @@ export default {
       return !!(
         this.currentChat?.can_reply ||
         this.isAWhatsAppChannel ||
-        this.isAPIInbox
+        // Phone calls land in an API inbox, and a call that's over can't be answered.
+        (this.isAPIInbox && !this.inbox.additional_attributes?.magpie_voice)
       );
     },
     canSendPublicReply() {

@@ -30,7 +30,13 @@ const pageIcon = computed(
     PAGE_ICONS[route?.name] ||
     ''
 );
-const { openPreview, sidebar } = inject('aiAgent', {});
+// A voice agent opens a test call here instead of a preview chat.
+const {
+  openPreview,
+  previewKey = 'PREVIEW',
+  previewIcon = 'i-lucide-message-square-text',
+  sidebar,
+} = inject('aiAgent', {});
 
 // Which menu group this page sits in, for the breadcrumb and the tile's color.
 const entry = computed(() => navEntryFor(route?.name));
@@ -118,8 +124,8 @@ const menuLabel = computed(() =>
         @click="isDrafting = true"
       />
       <Button
-        :label="t('AI_AGENT.HEADER.PREVIEW')"
-        icon="i-lucide-message-square-text"
+        :label="t(`AI_AGENT.HEADER.${previewKey}`)"
+        :icon="previewIcon"
         variant="ghost"
         color="slate"
         size="sm"

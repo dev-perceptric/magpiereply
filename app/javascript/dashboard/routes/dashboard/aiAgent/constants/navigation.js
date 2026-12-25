@@ -105,6 +105,11 @@ export const GROUPS = [
         icon: PAGE_ICONS.ai_agent_tests,
         badge: 'tests',
       },
+      {
+        name: 'ai_agent_playground',
+        key: 'PLAYGROUND',
+        icon: PAGE_ICONS.ai_agent_playground,
+      },
     ],
   },
   { key: 'DEPLOY', icon: 'i-lucide-rocket' },
@@ -157,11 +162,38 @@ export const PAGE_ORDER = [
   ),
 ];
 
+const voicePage = (page, key, group, more = {}) => ({
+  name: `ai_agent_voice_${page}`,
+  key,
+  icon: PAGE_ICONS[`ai_agent_voice_${page}`],
+  group,
+  ...more,
+});
+// A voice agent's own menu. It's trained apart from the chat agent, so it has its own pages.
+export const VOICE_PAGES = [
+  voicePage('agent', 'AGENT', 'TOP'),
+  voicePage('library', 'VOICE', 'TRAIN'),
+  voicePage('languages', 'LANGUAGES', 'TRAIN'),
+  voicePage('content', 'CONTENT', 'TRAIN'),
+  voicePage('procedures', 'PROCEDURES', 'TRAIN'),
+  voicePage('connectors', 'CONNECTORS', 'TRAIN'),
+  voicePage('transfers', 'TRANSFERS', 'TRAIN'),
+  voicePage('settings', 'CALL_SETTINGS', 'DEPLOY'),
+  voicePage('numbers', 'PHONE_NUMBERS', 'DEPLOY'),
+  voicePage('calls', 'CALLS', 'ANALYZE', {
+    subpages: ['ai_agent_voice_call'],
+  }),
+];
+
 // The menu entry a page belongs to; a subpage such as one procedure belongs to its list.
 export const navEntryFor = routeName =>
-  PAGE_ORDER.find(
+  [...PAGE_ORDER, ...VOICE_PAGES].find(
     page => page.name === routeName || page.subpages?.includes(routeName)
   );
+
+export const LINK_CLASSES =
+  'flex items-center gap-2.5 px-2 h-8 rounded-md text-body-main text-n-slate-11 transition-[background-color,color,transform] duration-150 active:scale-[0.98] hover:bg-n-alpha-1 hover:text-n-slate-12 focus-visible:outline focus-visible:outline-2 focus-visible:outline-n-teal-9';
+export const ACTIVE_LINK_CLASSES = 'bg-n-teal-3 !text-n-teal-11 font-medium';
 
 // The current page's menu icon takes its group's color.
 export const GROUP_ICON_COLORS = {

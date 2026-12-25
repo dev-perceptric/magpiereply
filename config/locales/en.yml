@@ -63,6 +63,7 @@ en:
     voice:
       inbox_name: 'Phone calls'
       unknown_caller: 'Unknown caller'
+      no_reply: 'This call has ended. Call back, or add a private note for your team.'
       note_title: 'Call with %{agent} · %{length}'
       message_left: 'Message:'
       call_back: 'Call back:'

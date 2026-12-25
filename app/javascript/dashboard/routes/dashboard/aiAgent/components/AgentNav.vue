@@ -10,6 +10,8 @@ import {
   GET_STARTED,
   GROUPS,
   GROUP_ICON_COLORS,
+  LINK_CLASSES,
+  ACTIVE_LINK_CLASSES as ACTIVE_CLASSES,
 } from '../constants/navigation';
 
 const props = defineProps({
@@ -112,17 +114,12 @@ const BADGE_COLORS = {
   tests: 'bg-n-ruby-9 text-white',
 };
 
-const ACTIVE_CLASSES = 'bg-n-teal-3 !text-n-teal-11 font-medium';
-
 const UNPUBLISHED_DOT_CLASSES = 'size-2 rounded-full bg-n-amber-9';
 
 // A page reached from a link, such as one procedure, keeps that link marked as the current one.
 const isOnSubpage = link => Boolean(link.subpages?.includes(route.name));
 
 const CHILD_ACTIVE_CLASSES = ACTIVE_CLASSES;
-
-const LINK_CLASSES =
-  'flex items-center gap-2.5 px-2 h-8 rounded-md text-body-main text-n-slate-11 transition-[background-color,color,transform] duration-150 active:scale-[0.98] hover:bg-n-alpha-1 hover:text-n-slate-12 focus-visible:outline focus-visible:outline-2 focus-visible:outline-n-teal-9';
 </script>
 
 <template>

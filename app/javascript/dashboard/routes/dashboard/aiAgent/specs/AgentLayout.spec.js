@@ -56,6 +56,13 @@ vi.mock('../pages/Sessions.vue', () => ({ default: { template: '<div />' } }));
 vi.mock('../pages/Session.vue', () => ({ default: { template: '<div />' } }));
 vi.mock('../pages/Spend.vue', () => ({ default: { template: '<div />' } }));
 vi.mock('../pages/Review.vue', () => ({ default: { template: '<div />' } }));
+vi.mock('dashboard/api/voiceAgents', () => ({
+  default: {
+    overview: vi.fn().mockResolvedValue({
+      data: { status: 'not_enabled', agents: [], numbers: [] },
+    }),
+  },
+}));
 vi.mock('dashboard/composables', () => ({ useAlert: vi.fn() }));
 
 // A page with an edit still waiting: it answers the publish with whether its save worked.
@@ -145,6 +152,7 @@ const mountLayout = async (page, options = {}) => {
           ['escalation', 'ai_agent_escalation'],
           ['procedures', 'ai_agent_procedures'],
           ['tests', 'ai_agent_tests'],
+          ['playground', 'ai_agent_playground'],
           ['deploy/:channel', 'ai_agent_deploy'],
           ['versions', 'ai_agent_versions'],
           ['settings/inboxes', 'settings_inbox_list'],

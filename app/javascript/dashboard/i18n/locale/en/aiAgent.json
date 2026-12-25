@@ -94,7 +94,14 @@
         "OFF": "Off"
       },
       "SESSIONS": "Sessions",
-      "SPEND": "Spend"
+      "SPEND": "Spend",
+      "PLAYGROUND": "Playground",
+      "VOICE": "Voice",
+      "LANGUAGES": "Languages",
+      "TRANSFERS": "Transfers",
+      "CALL_SETTINGS": "Call settings",
+      "PHONE_NUMBERS": "Phone numbers",
+      "CALLS": "Calls"
     },
     "LAYOUT": {
       "UNAVAILABLE": "Magpie isn't set up on this MagpieReply server yet.",
@@ -1166,7 +1173,8 @@
       "PAGES": "Move between pages",
       "SHOW_MENU": "Show menu",
       "BETA": "Beta",
-      "PREVIEW": "Preview"
+      "PREVIEW": "Preview",
+      "TEST_CALL": "Test call"
     },
     "DEPLOY": {
       "STATUS": {
@@ -1840,6 +1848,290 @@
         "START": "Set up Magpie",
         "RESUME": "Carry on with setup",
         "AGAIN": "Go through it again"
+      }
+    },
+    "AGENTS": {
+      "TITLE": "Agents",
+      "NEW": "New voice agent",
+      "CREATE": "Create agent",
+      "NAME_PLACEHOLDER": "Riley",
+      "ALL": "All agents",
+      "SWITCH": "Agent: {name}",
+      "CHAT_NAME": "Support chat",
+      "CHAT_CHANNELS": "Chat, email and social",
+      "NO_NUMBER": "No phone number",
+      "CALLS": "{count} call this month | {count} calls this month",
+      "STATUS": {
+        "LIVE": "Live",
+        "UNPUBLISHED": "Unpublished",
+        "OFF": "Not live"
+      },
+      "JOBS": {
+        "SUPPORT": "Customer support",
+        "RECEPTION": "Reception",
+        "AFTER_HOURS": "After hours",
+        "OTHER": "Other"
+      },
+      "DELETE_BODY": "Its phone numbers stop answering right away. Past calls stay in the inbox."
+    },
+    "PLAYGROUND": {
+      "LIVE": "Live",
+      "DRAFT": "Draft",
+      "EMPTY": "No messages yet"
+    },
+    "TRAINING": {
+      "TITLE": "AI training",
+      "HINT": "The AI couldn't answer this. Save the answer and it can reply to the next customer who asks.",
+      "QUESTION": "Customer question",
+      "ANSWER": "Answer",
+      "SAVE": "Save answer",
+      "SAVED": "Answer saved. The AI can use it now.",
+      "DISMISS": "Dismiss"
+    },
+    "VOICE": {
+      "UNAVAILABLE": "We couldn't open this voice agent.",
+      "PUBLISHED": "Published. Callers reach the new version now.",
+      "NEW": "New",
+      "SAVE": "Save",
+      "CANCEL": "Cancel",
+      "MORE": "Show more",
+      "AUTOMATIC": "Automatic",
+      "DELETE_ITEM": "Delete {name}",
+      "TEST": {
+        "START": "Start call",
+        "STOP": "End call",
+        "CONNECTING": "Connecting…",
+        "LEFT": "{count} test minute left this month | {count} test minutes left this month",
+        "ERRORS": {
+          "NO_MIC": "No microphone found. Connect one, then try again.",
+          "MIC_BLOCKED": "Your browser blocked the microphone. Allow it for this page, then try again.",
+          "MIC_STOPPED": "The microphone stopped working. Try again.",
+          "NO_CONNECTION": "The call didn't connect. Try again.",
+          "ENDED_EARLY": "The call ended early because of a problem. Try again.",
+          "NOT_SAVED": "Your last change isn't saved. Fix it, then call again."
+        }
+      },
+      "ACTIONS": {
+        "GUIDANCE": "Guidance",
+        "GUIDANCE_HINT": "When the agent should do this, and when it shouldn't.",
+        "SPEECH": "Spoken notice",
+        "SPEECH_HINT": "Whether the agent says something before it does this.",
+        "SPEECH_OPTIONS": {
+          "AUTO": "Automatic",
+          "FORCE": "Always",
+          "OFF": "Never"
+        }
+      },
+      "AGENT": {
+        "IDENTITY": "Identity",
+        "NAME": "Name",
+        "NAME_HINT": "The name callers hear.",
+        "BUSINESS": "Business name",
+        "BUSINESS_HINT": "The business this agent answers for.",
+        "JOB": "Role",
+        "JOB_HINT": "What this agent is here to do, in a sentence or two.",
+        "TIMEZONE": "Time zone",
+        "TIMEZONE_HINT": "Used when callers ask about today, tomorrow or opening hours.",
+        "GREETING": "Greeting",
+        "OPENING": "Opening line",
+        "OPENING_HINT": "Write {'{business}'} and {'{agent}'} to fill in the names.",
+        "FIRST_SPEAKER": "First speaker",
+        "SPEAKERS": {
+          "AGENT": "Agent",
+          "CALLER": "Caller"
+        },
+        "INTERRUPTIONS": "Interruptions",
+        "INTERRUPTIONS_HINT": "What happens when a caller talks over the opening line. Automatic plays a recording notice to the end.",
+        "INTERRUPTION_OPTIONS": {
+          "AUTO": "Automatic",
+          "ALLOW": "Stop and listen",
+          "IGNORE": "Keep talking",
+          "RESPOND_AFTER": "Finish, then respond"
+        },
+        "NOTICE": "Recording notice",
+        "NOTICE_HINT": "Many places require callers to be told a call is recorded. It's spoken in each caller's language unless you write your own.",
+        "NOTICE_PLACEHOLDER": "This call may be recorded.",
+        "ANSWERS": "Answers",
+        "INSTRUCTIONS": "Instructions",
+        "INSTRUCTIONS_HINT": "How the agent should sound, what matters most and what to avoid. It writes its own replies from this.",
+        "LENGTH": "Reply length",
+        "LENGTHS": {
+          "SHORT": "Short",
+          "NORMAL": "Normal",
+          "DETAILED": "Detailed"
+        }
+      },
+      "LIBRARY": {
+        "TITLE": "Voice library",
+        "UNKNOWN": "Voice",
+        "SEARCH": "Search voices",
+        "LANGUAGE": "Language",
+        "GENDER": "Gender",
+        "ALL_LANGUAGES": "All languages",
+        "ALL_GENDERS": "All genders",
+        "GENDERS": {
+          "FEMALE": "Female",
+          "MALE": "Male",
+          "NEUTRAL": "Neutral"
+        },
+        "PLAY": "Sample of {name}",
+        "SELECT": "Select",
+        "SELECTED": "Selected",
+        "RECOMMENDED": "Recommended",
+        "SPEED": "Speed",
+        "VOLUME": "Volume",
+        "EMOTION": "Emotion",
+        "EMOTION_HINT": "Works in English only. Automatic follows the meaning of each sentence.",
+        "EMOTIONS": {
+          "NEUTRAL": "Neutral",
+          "CALM": "Calm",
+          "CONTENT": "Content",
+          "HAPPY": "Happy",
+          "ENTHUSIASTIC": "Enthusiastic",
+          "GRATEFUL": "Grateful",
+          "SYMPATHETIC": "Sympathetic",
+          "APOLOGETIC": "Apologetic",
+          "CONFIDENT": "Confident",
+          "CURIOUS": "Curious"
+        },
+        "SPEECH_MODEL": "Speech model",
+        "SPEECH_MODEL_HINT": "A fixed Cartesia version, such as sonic-3.6. Leave it empty for the newest.",
+        "PRONUNCIATIONS": "Pronunciations",
+        "WORD": "Word",
+        "SAY": "Pronunciation",
+        "SAY_HINT": "Spell it the way it sounds, such as AK-mee."
+      },
+      "LANGUAGES": {
+        "SPOKEN": "Spoken languages",
+        "ADD": "Add language",
+        "MAIN": "Main",
+        "MAKE_MAIN": "Make main",
+        "REGION": "Region",
+        "REGION_HINT": "Sets the accent, and how numbers and dates are read out.",
+        "SAME_VOICE": "Same as main",
+        "GREETING_HINT": "Used when the caller switches to this language.",
+        "VOCABULARY": "Vocabulary",
+        "VOCABULARY_HINT": "Product names, brands and other words the agent should recognize when a caller says them.",
+        "VOCABULARY_PLACEHOLDER": "Add a word"
+      },
+      "CONTENT": {
+        "FACTS": "Facts and answers",
+        "NAME": "Topic",
+        "BODY": "Text",
+        "BODY_HINT": "What the agent can tell callers. It puts this in its own words."
+      },
+      "PROCEDURES": {
+        "STEP_BY_STEP": "Step-by-step",
+        "REQUIRED": "Required statements",
+        "NAME": "Name",
+        "WHEN": "Trigger",
+        "WHEN_HINT": "The situation that starts this, such as a caller asking for a refund.",
+        "STEPS": "Steps",
+        "STEPS_HINT": "One step per line, in order.",
+        "STATEMENT": "Statement",
+        "STATEMENT_HINT": "Spoken word for word, such as a legal notice."
+      },
+      "CONNECTORS": {
+        "ACCESS": "Account access",
+        "VERIFIED": "Verified callers",
+        "VERIFIED_HINT": "The agent emails a code and the caller reads it back. Only then can it look up that caller's own records.",
+        "LOOKUPS": "Lookups",
+        "MANAGE": "Connectors",
+        "EMPTY": "No connected apps"
+      },
+      "TRANSFERS": {
+        "CONTACTS": "Contacts",
+        "NAME": "Name",
+        "NUMBER": "Phone number",
+        "WHEN_HINT": "The calls this person should get, such as billing disputes.",
+        "BEHAVIOR": "Transfer behavior"
+      },
+      "SETTINGS": {
+        "SECONDS": "{count} s",
+        "SILENCE": "Silence",
+        "CHECK_IN": "Check-in delay",
+        "CHECK_IN_HINT": "How long a caller can be quiet before the agent checks in.",
+        "HANG_UP": "Disconnection delay",
+        "HANG_UP_HINT": "How long a caller can be quiet before the call ends.",
+        "ENDING": "Call ending",
+        "PAUSE": "Pauses",
+        "PAUSE_LENGTH": "Maximum wait",
+        "KEYPAD": "Keypad tones",
+        "VOICEMAIL": "Voicemail detection",
+        "VOICEMAIL_MESSAGE": "Voicemail message",
+        "LISTENING": "Listening",
+        "NOISE": "Noise reduction",
+        "NOISE_OPTIONS": {
+          "AUTO": "Automatic",
+          "MAX": "Maximum",
+          "OFF": "Off"
+        },
+        "HEARING": "Speech recognition",
+        "HEARING_OPTIONS": {
+          "AUTO": "Automatic",
+          "INK_2": "Ink 2",
+          "INK_PREVIEW": "Ink preview",
+          "ORIGINAL": "Ink Whisper"
+        },
+        "MODEL": "Language model",
+        "LANGUAGE_MODEL": "Model",
+        "TEMPERATURE": "Temperature",
+        "TEMPERATURE_HINT": "Lower is more predictable, higher is more varied.",
+        "TOKENS": "Response limit",
+        "TOKENS_HINT": "The most tokens one reply can use. A token is about three quarters of a word.",
+        "FALLBACK": "Backup model",
+        "FALLBACK_HINT": "Another model takes over when this one is down.",
+        "EARLY_REPLY": "Early replies",
+        "EARLY_REPLY_HINT": "The agent starts on its reply before the caller has fully stopped, so it answers sooner.",
+        "PROMPT_OPTIMIZATION": "Prompt optimization",
+        "PROMPT_OPTIMIZATION_HINT": "Cartesia adds its own guidance for natural phone speech."
+      },
+      "NUMBERS": {
+        "TITLE": "Your numbers",
+        "EMPTY": "No phone numbers",
+        "US_NUMBER": "New US number",
+        "TWILIO_NUMBER": "Twilio number",
+        "LABEL": "Label",
+        "LABEL_PLACEHOLDER": "Main line",
+        "NUMBER_HINT": "With the country code, such as +14155550100.",
+        "ACCOUNT_SID": "Account SID",
+        "KEY_SID": "API key SID",
+        "KEY_HINT": "Create one in the Twilio Console, under API keys. It goes to Cartesia, which answers the calls, and isn't stored here.",
+        "KEY_SECRET": "API key secret",
+        "REGION": "Twilio region",
+        "REGIONS": {
+          "US1": "United States",
+          "IE1": "Ireland",
+          "AU1": "Australia"
+        },
+        "ADD": "Add number",
+        "NO_AGENT": "No agent",
+        "AGENT_FOR": "Agent for {number}",
+        "RELEASE": "Remove",
+        "RELEASE_TITLE": "Remove {number}",
+        "RELEASE_BODY": "This number is gone for good and can't be brought back.",
+        "RELEASE_TWILIO": "The agent stops answering this number. It stays in your Twilio account."
+      },
+      "CALLS": {
+        "WHEN": "Time",
+        "CALLER": "Caller",
+        "SUMMARY": "Summary",
+        "OUTCOME": "Outcome",
+        "LENGTH": "Length",
+        "ERROR": "Couldn't load the calls. Try again.",
+        "EMPTY": "No calls yet",
+        "EMPTY_BODY": "Calls show up here a moment after they end.",
+        "MISSING": "That call isn't there any more.",
+        "UNKNOWN_CALLER": "Unknown caller",
+        "RECORDING": "Recording",
+        "TRANSCRIPT": "Transcript",
+        "OUTCOMES": {
+          "ANSWERED": "Answered",
+          "MESSAGE": "Message",
+          "TRANSFERRED": "Transferred",
+          "DROPPED": "Dropped",
+          "SILENT": "No speech"
+        }
       }
     }
   }

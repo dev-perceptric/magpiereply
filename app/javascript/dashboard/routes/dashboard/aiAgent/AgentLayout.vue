@@ -11,6 +11,7 @@ import { useMapGetter } from 'dashboard/composables/store';
 import Button from 'dashboard/components-next/button/Button.vue';
 import Spinner from 'dashboard/components-next/spinner/Spinner.vue';
 import AskAiDialog from './components/AskAiDialog.vue';
+import AgentSwitcher from './components/AgentSwitcher.vue';
 import AgentNav from './components/AgentNav.vue';
 import SetupCard from './components/SetupCard.vue';
 import VersionChip from './components/VersionChip.vue';
@@ -230,6 +231,7 @@ onBeforeUnmount(() => clearTimeout(publishedTimer));
       class="flex flex-col gap-4 shrink-0 px-4 pt-4 lg:py-8 lg:border-e lg:border-n-weak lg:overflow-y-auto"
       :class="isRail ? 'lg:w-16' : 'lg:w-60'"
     >
+      <AgentSwitcher v-if="!isRail" />
       <VersionChip
         v-if="!isRail"
         :unpublished-count="unpublishedSections.length"

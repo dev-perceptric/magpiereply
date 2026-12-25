@@ -35,7 +35,9 @@ class Magpie::VoiceCallRecorder
   end
 
   def create_inbox
-    channel = @account.api_channels.create!(additional_attributes: { INBOX_MARK => true })
+    # The banner over the reply box, in place of the one about a reply window.
+    attributes = { INBOX_MARK => true, 'agent_reply_time_window_message' => I18n.t('magpie.voice.no_reply') }
+    channel = @account.api_channels.create!(additional_attributes: attributes)
     @account.inboxes.create!(name: I18n.t('magpie.voice.inbox_name'), channel: channel)
   end
 

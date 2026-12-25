@@ -183,8 +183,11 @@ class AiAgentAPI extends ApiClient {
     return axios.put(`${this.url}/portals/${slug}`, { use_for_magpie: use });
   }
 
-  gaps() {
-    return axios.get(`${this.url}/gaps`);
+  // Every open one, or one conversation's.
+  gaps(conversationId) {
+    return axios.get(`${this.url}/gaps`, {
+      params: { conversation_id: conversationId },
+    });
   }
 
   dismissGap(id) {

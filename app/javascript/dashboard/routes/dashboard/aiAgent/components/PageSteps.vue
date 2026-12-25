@@ -4,18 +4,22 @@ import { useI18n } from 'vue-i18n';
 import { useRoute } from 'vue-router';
 import { PAGE_ORDER } from '../constants/navigation';
 
+const props = defineProps({
+  pages: { type: Array, default: () => PAGE_ORDER },
+});
+
 const { t } = useI18n();
 const route = useRoute();
 
 // Back and Next follow the menu order, so a team can walk through setup page by page.
 const index = computed(() =>
-  PAGE_ORDER.findIndex(page => page.name === route?.name)
+  props.pages.findIndex(page => page.name === route?.name)
 );
 const previous = computed(() =>
-  index.value > 0 ? PAGE_ORDER[index.value - 1] : null
+  index.value > 0 ? props.pages[index.value - 1] : null
 );
 const next = computed(() =>
-  index.value >= 0 ? (PAGE_ORDER[index.value + 1] ?? null) : null
+  index.value >= 0 ? (props.pages[index.value + 1] ?? null) : null
 );
 
 const STEP_CLASSES =

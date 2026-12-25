@@ -10,7 +10,7 @@ const text = (max: number, what: string) => z.string().trim().max(max, `Keep the
 const needed = (max: number, what: string) => text(max, what).min(1, `Add the ${what}.`);
 const range = ([low, high]: readonly [number, number], what: string) =>
   z.number().min(low, `${what} goes from ${low} to ${high}.`).max(high, `${what} goes from ${low} to ${high}.`);
-const id = z.string().regex(/^[a-z0-9-]{4,40}$/);
+const id = z.string().regex(/^[\w-]{4,40}$/);
 const unique = <T>(rows: T[], key: (row: T) => string) => new Set(rows.map(key)).size === rows.length;
 // When the agent says something before it acts.
 const speech = z.enum(['auto', 'force', 'off']);

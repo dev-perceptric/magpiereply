@@ -16,6 +16,7 @@ import {
 } from '@vueuse/core';
 // composable
 import { useTrack } from 'dashboard/composables';
+import { useAdmin } from 'dashboard/composables/useAdmin';
 import { useCampaignHistory } from 'dashboard/composables/useCampaignHistory';
 import { useKeyboardEvents } from 'dashboard/composables/useKeyboardEvents';
 import { useSnakeCase } from 'dashboard/composables/useTransformKeys';
@@ -23,6 +24,7 @@ import { CONTACT_CONVERSATION_NAVIGATION } from 'dashboard/composables/useContac
 
 // components
 import ReplyBox from './ReplyBox.vue';
+import TrainingCard from 'dashboard/routes/dashboard/aiAgent/components/TrainingCard.vue';
 import MessageList from 'next/message/MessageList.vue';
 import ContactConversationLink from './ContactConversationLink.vue';
 import Banner from 'dashboard/components/ui/Banner.vue';
@@ -55,6 +57,7 @@ import {
 
 // constants
 import { BUS_EVENTS } from 'shared/constants/busEvents';
+import { MESSAGE_TYPE } from 'shared/constants/messages';
 import { CMD_AI_ASSIST } from 'dashboard/helper/commandbar/events';
 import { REPLY_POLICY } from 'shared/constants/links';
 import { SESSION_STORAGE_KEYS } from 'dashboard/constants/sessionStorage';
@@ -76,6 +79,7 @@ export default {
   components: {
     MessageList,
     ReplyBox,
+    TrainingCard,
     Banner,
     ContactConversationLink,
     Spinner,
@@ -86,6 +90,7 @@ export default {
   },
   mixins: [inboxMixin],
   setup() {
+    const { isAdmin } = useAdmin();
     const conversationPanelRef = ref(null);
     const resizableEditorWrapperRef = ref(null);
     const replyBoxRef = ref(null);
@@ -172,6 +177,7 @@ export default {
       isReadingHistory,
       isReplyFolded,
       canSendPublicReply,
+      isAdmin,
       foldMotion: FOLD_MOTION,
       foldTransition: FOLD_TRANSITION,
       latestConversation,
@@ -278,6 +284,17 @@ export default {
     },
     isInstagramRestrictionBannerVisible() {
       return this.isMetaMessageSendingDisabled && this.isAnInstagramChannel;
+    },
+    // Each one may answer a question the AI couldn't, which AI training offers to save.
+    teammateReplyCount() {
+      return this.currentChat.messages.filter(message => {
+        const sender = message.sender?.type ?? message.sender_type;
+        return (
+          message.message_type === MESSAGE_TYPE.OUTGOING &&
+          !message.private &&
+          sender?.toLowerCase() === 'user'
+        );
+      }).length;
     },
     replyWindowBannerMessage() {
       if (this.isAWhatsAppChannel) {
@@ -651,6 +668,11 @@ export default {
           />
         </div>
       </div>
+      <TrainingCard
+        v-if="isAdmin && !isReplyFolded"
+        :conversation-id="currentChat.id"
+        :reply-count="teammateReplyCount"
+      />
       <Transition v-bind="foldTransition">
         <div
           v-if="isReplyFolded"

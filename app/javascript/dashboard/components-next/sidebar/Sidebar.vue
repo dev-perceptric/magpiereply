@@ -22,6 +22,7 @@ import ChannelIcon from 'next/icon/ChannelIcon.vue';
 import EmojiIcon from 'next/emoji-icon-picker/EmojiIcon.vue';
 import SidebarAccountSwitcher from './SidebarAccountSwitcher.vue';
 import Logo from 'next/icon/Logo.vue';
+import { VOICE_PAGES } from 'dashboard/routes/dashboard/aiAgent/constants/navigation';
 import ComposeConversation from 'dashboard/components-next/NewConversation/ComposeConversation.vue';
 import {
   SIDEBAR_SORT_SECTIONS,
@@ -552,6 +553,10 @@ const menuItems = computed(() => {
         'ai_agent_sessions',
         'ai_agent_session',
         'ai_agent_spend',
+        'ai_agent_playground',
+        'ai_agent_agents',
+        ...VOICE_PAGES.map(page => page.name),
+        'ai_agent_voice_call',
       ],
     },
     {

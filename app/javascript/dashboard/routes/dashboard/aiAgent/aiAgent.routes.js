@@ -28,6 +28,9 @@ import Session from './pages/Session.vue';
 import Spend from './pages/Spend.vue';
 import Review from './pages/Review.vue';
 import SetupWizard from './pages/SetupWizard.vue';
+import Agents from './pages/Agents.vue';
+import Playground from './pages/Playground.vue';
+import { voiceRoutes } from './voice.routes';
 
 const meta = { permissions: ['administrator'] };
 
@@ -39,6 +42,13 @@ export const routes = [
     component: SetupWizard,
     meta,
   },
+  {
+    path: frontendURL('accounts/:accountId/ai-agent/agents'),
+    name: 'ai_agent_agents',
+    component: Agents,
+    meta,
+  },
+  ...voiceRoutes,
   {
     path: frontendURL('accounts/:accountId/ai-agent'),
     component: AgentLayout,
@@ -145,6 +155,12 @@ export const routes = [
         meta,
       },
       { path: 'tests', name: 'ai_agent_tests', component: Tests, meta },
+      {
+        path: 'playground',
+        name: 'ai_agent_playground',
+        component: Playground,
+        meta,
+      },
       {
         path: 'deploy/:channel',
         name: 'ai_agent_deploy',
