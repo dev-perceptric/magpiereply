@@ -34,6 +34,16 @@ describe('#Inbox Helpers', () => {
       ).toBe(expected);
     });
 
+    it('leaves out the API id of the inbox phone calls land in', () => {
+      expect(
+        getInboxIdentifier({
+          channel_type: INBOX_TYPES.API,
+          inbox_identifier: 'abc',
+          additional_attributes: { magpie_voice: true },
+        })
+      ).toBe('');
+    });
+
     it('normalizes the Twilio WhatsApp prefix', () => {
       expect(
         getInboxIdentifier({

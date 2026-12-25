@@ -276,6 +276,19 @@ describe('ReplyBox', () => {
     });
   });
 
+  it('opens a finished phone call on a note that can be written', async () => {
+    const { wrapper } = mountWith({
+      inbox: {
+        channel_type: 'Channel::Api',
+        additional_attributes: { magpie_voice: true },
+      },
+      chat: { can_reply: false },
+    });
+    await nextTick();
+    expect(topPanel(wrapper).isReplyRestricted).toBe(true);
+    expect(topPanel(wrapper).isEditorDisabled).toBe(false);
+  });
+
   it('locks the composer when the conversation has a Captain assistant assignee', () => {
     const { wrapper } = mountWith({
       inbox: { channel_type: 'Channel::WebWidget' },

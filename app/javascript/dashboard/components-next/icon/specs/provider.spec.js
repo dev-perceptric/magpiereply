@@ -7,6 +7,14 @@ describe('useChannelIcon', () => {
     expect(icon).toBe('i-woot-api');
   });
 
+  it('returns a phone for the inbox calls land in', () => {
+    const { value: icon } = useChannelIcon({
+      channel_type: 'Channel::Api',
+      additional_attributes: { magpie_voice: true },
+    });
+    expect(icon).toBe('i-ri-phone-fill');
+  });
+
   it('returns correct icon for Facebook channel', () => {
     const inbox = { channel_type: 'Channel::FacebookPage' };
     const { value: icon } = useChannelIcon(inbox);

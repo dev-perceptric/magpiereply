@@ -111,6 +111,10 @@ const INBOX_ICON_MAP_LINE = {
 
 const DEFAULT_ICON_LINE = 'i-ri-chat-1-line';
 
+// The inbox finished phone agent calls land in. Its calls are over, so there's nobody to reply to.
+export const isPhoneCallsInbox = inbox =>
+  Boolean(inbox?.additional_attributes?.magpie_voice);
+
 // Facebook, Instagram, TikTok, and X initialize the editable inbox name from
 // the provider account name; their opaque routing IDs should not be displayed.
 const INBOX_IDENTIFIER_RESOLVERS = {
@@ -119,7 +123,8 @@ const INBOX_IDENTIFIER_RESOLVERS = {
   [INBOX_TYPES.WHATSAPP]: inbox => inbox.phone_number,
   [INBOX_TYPES.SMS]: inbox => inbox.phone_number,
   [INBOX_TYPES.LINE]: inbox => inbox.line_channel_id,
-  [INBOX_TYPES.API]: inbox => inbox.inbox_identifier,
+  [INBOX_TYPES.API]: inbox =>
+    isPhoneCallsInbox(inbox) ? '' : inbox.inbox_identifier,
   [INBOX_TYPES.TWILIO]: inbox =>
     inbox.phone_number?.replace(/^whatsapp:/, '') ||
     inbox.messaging_service_sid ||

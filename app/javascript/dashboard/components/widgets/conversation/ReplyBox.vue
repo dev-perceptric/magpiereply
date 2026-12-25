@@ -55,6 +55,7 @@ import { useKbd } from 'dashboard/composables/utils/useKbd';
 import { isFileTypeAllowedForChannel } from 'shared/helpers/FileHelper';
 import { isAIAssigneeType } from 'dashboard/helper/agentHelper';
 import { getLastMessage } from 'dashboard/helper/conversationHelper';
+import { isPhoneCallsInbox } from 'dashboard/helper/inbox';
 import { CONTENT_TYPES } from 'dashboard/components-next/message/constants';
 
 import { LOCAL_STORAGE_KEYS } from 'dashboard/constants/localStorage';
@@ -244,8 +245,7 @@ export default {
       return !!(
         this.currentChat?.can_reply ||
         this.isAWhatsAppChannel ||
-        // Phone calls land in an API inbox, and a call that's over can't be answered.
-        (this.isAPIInbox && !this.inbox.additional_attributes?.magpie_voice)
+        (this.isAPIInbox && !isPhoneCallsInbox(this.inbox))
       );
     },
     canSendPublicReply() {
@@ -256,6 +256,7 @@ export default {
       );
     },
     isVoiceCallConversation() {
+      if (isPhoneCallsInbox(this.inbox)) return true;
       if (!this.currentChat.messages) return false;
       return (
         getLastMessage(this.currentChat)?.content_type ===

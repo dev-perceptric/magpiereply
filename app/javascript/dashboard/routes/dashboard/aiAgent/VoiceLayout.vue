@@ -49,7 +49,7 @@ const options = ref(null);
 const optionsFailed = ref(false);
 const loadOptions = async () => {
   try {
-    const { data } = await voiceAgentsAPI.options();
+    const { data } = await voiceAgentsAPI.editorOptions();
     options.value = data;
   } catch {
     optionsFailed.value = true;

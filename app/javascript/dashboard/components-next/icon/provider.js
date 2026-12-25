@@ -1,6 +1,7 @@
 import {
   INBOX_TYPES,
   TWILIO_CHANNEL_MEDIUM,
+  isPhoneCallsInbox,
   isVoiceCallEnabled,
   getInboxVoiceIcon,
 } from 'dashboard/helper/inbox';
@@ -69,6 +70,10 @@ export function useChannelIcon(inbox) {
     // Voice-enabled inboxes use the combined channel + voice-wave badge glyph.
     if (isVoiceCallEnabled(inboxDetails)) {
       icon = getInboxVoiceIcon(type, inboxDetails.medium);
+    }
+
+    if (isPhoneCallsInbox(inboxDetails)) {
+      icon = 'i-ri-phone-fill';
     }
 
     return icon ?? 'i-ri-global-fill';

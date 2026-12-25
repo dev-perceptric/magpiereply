@@ -194,7 +194,7 @@ const onMenu = (action, index) =>
       >
         <button
           type="button"
-          class="reset-base flex flex-col flex-1 min-w-0 gap-0.5 text-start rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-n-teal-9"
+          class="reset-base !p-0 flex flex-col flex-1 min-w-0 gap-0.5 text-start rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-n-teal-9"
           :class="{ 'opacity-50': withSwitch && !item.enabled }"
           @click="open(index)"
         >

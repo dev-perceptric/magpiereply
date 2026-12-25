@@ -13,7 +13,7 @@ class VoiceAgentsAPI extends ApiClient {
   }
 
   // Voices, languages, models and limits, for the editor.
-  options() {
+  editorOptions() {
     return axios.get(`${this.url}/options`);
   }
 

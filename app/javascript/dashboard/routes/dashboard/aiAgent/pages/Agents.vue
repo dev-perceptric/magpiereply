@@ -268,7 +268,7 @@ const confirmDelete = async () => {
         >
           <router-link
             :to="row.to"
-            class="flex items-center flex-1 min-w-0 gap-3 px-2 py-3 rounded-lg transition-colors hover:bg-n-alpha-1 focus-visible:outline focus-visible:outline-2 focus-visible:outline-n-teal-9"
+            class="flex items-center group/agent flex-1 min-w-0 gap-3 py-3 rounded-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-n-teal-9"
           >
             <span
               class="grid place-content-center size-9 shrink-0 rounded-lg bg-n-alpha-2 text-n-slate-11"
@@ -278,7 +278,7 @@ const confirmDelete = async () => {
             </span>
             <span class="flex flex-col flex-1 min-w-0">
               <span
-                class="text-body-main font-medium text-n-slate-12 truncate"
+                class="text-body-main font-medium text-n-slate-12 truncate transition-colors group-hover/agent:text-n-teal-11"
               >
                 {{ row.name }}
               </span>
