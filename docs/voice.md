@@ -1,0 +1,56 @@
+# Voice agents
+
+A voice agent answers a phone number. It's separate from the chat agent: its own voice, instructions, content and procedures. The two share one inbox, one set of customers and the apps signed in to under Connectors.
+
+Cartesia runs the calls: it hears the caller, runs the language model and speaks. The agent service holds each voice agent's settings and turns them into a Cartesia agent when someone publishes.
+
+## Where things are
+
+| Part | Code |
+|---|---|
+| Settings, publishing, numbers, tools and calls | `agent/src/voice/` |
+| Tables | `agent/src/db/migrations/024_voice_agents.sql` |
+| Dashboard endpoints | `app/controllers/api/v1/accounts/ai_agents/voice/` |
+| A finished call as a conversation | `app/services/magpie/voice_call_recorder.rb` |
+| Screens | `app/javascript/dashboard/routes/dashboard/aiAgent/pages/voice/` |
+
+## How a call works
+
+1. An admin edits a draft, which saves itself. Test calls use the draft on a private copy of the agent. Publish sends it to the agent that answers the phone.
+2. During a call, the agent can take a message, transfer to a person or end the call. With Account access on, it can also look up the caller's own records. For that it emails a six-digit code and the caller reads it back, so knowing someone's email address isn't enough.
+3. When the call ends, Cartesia sends a signed event. The transcript and a private note with the summary and a link to the recording land in the "Phone calls" inbox. A call that left a message or dropped stays open for a person. The rest are resolved.
+4. A question the agent couldn't answer shows up as AI training in that conversation. Saving the answer teaches the chosen agents, and they can use it on the next call.
+
+## Setting it up
+
+1. In Cartesia, make an API key.
+2. In hPanel → Docker Manager → `magpiereply` → Environment, add these to `agent-api` and `agent-worker`:
+   - `CARTESIA_API_KEY`: the key. Without it, nothing about voice shows up in the dashboard.
+   - `VOICE_ACCOUNTS`: `all`, or account ids such as `1,42`. It's empty by default, so nobody has voice until you choose who.
+3. For Account access, also turn on `VERIFICATION_EMAILS` (`docs/phase-3.md`).
+
+## Limits
+
+- 10 voice agents and 5 phone numbers per account.
+- 20 test minutes per agent each month, and 5 minutes per test call.
+
+New numbers are US only. Teams elsewhere can bring a Twilio number.
+
+## Before you open it to everyone
+
+**Voice minutes aren't billed yet.** Plans don't count them, so each account in `VOICE_ACCOUNTS` calls at our cost. Keep the list to accounts you trust until minutes are on the bill.
+
+## Running cost
+
+A call costs about 5¢ a minute: 3.5¢ for the agent and 1.4¢ for a Cartesia number (check both against Cartesia's pricing page). A Twilio number swaps the 1.4¢ for what Twilio charges the team.
+
+This assumes one team in four uses voice, for 500 minutes a month each.
+
+| Item | Beta (50 teams) | Growth (500 teams) |
+|---|---|---|
+| Calls (about 5¢ a minute, check) | ~$300 | ~$3,100 |
+| Test calls (at most 20 minutes per agent, one agent per team, check) | ~$10 | ~$90 |
+| Server and Postgres | $0 more | $0 more |
+| **Added each month** | **~$310** | **~$3,190** |
+
+The Playground asks Claude twice for each question, once for the live version and once for the draft. It shares Preview's limit of 60 answers an hour per account, so it can't cost more than Preview already could. AI training in the inbox adds no model calls.

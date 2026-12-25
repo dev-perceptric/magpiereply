@@ -96,6 +96,7 @@ After each sync:
 
 ## Still to do
 
+- **Voice billing:** voice agents are built but off. Turn them on for chosen accounts with `VOICE_ACCOUNTS`, and bill minutes before opening them to everyone (`docs/voice.md`).
 - **Billing:** built but off until the MagpieReply Stripe account's keys are added (`docs/billing.md`).
 
 - **Domain and email:** `https://www.magpiereply.com` and `hello@magpiereply.com` are placeholders in `config/installation_config.yml` and `website/`. The domain is registered, but check that you own it before launch.
@@ -132,6 +133,8 @@ AI drafting (Build my agent, Draft with AI, Ask AI and Fix this) writes Train ch
 | **Added at full use** | **~$155** | **~$1,550** |
 
 Most teams will usually cost less than this, because they tend to build in their first month and then make small changes. Each request also counts toward the team's own monthly spending limit, and Spend shows it as "Drafting with AI". AI apps connected with a key cost us nothing in tokens, since the person's own app does the thinking. The plan is `docs/superpowers/plans/2026-12-20-ai-agent-builder.md`.
+
+Voice agents add about $310 a month at Beta and $3,190 at Growth if one team in four uses 500 minutes a month (check). The working is in `docs/voice.md`.
 
 Content imports add no servers or paid services beyond the embeddings (`docs/superpowers/specs/2026-12-18-content-imports-design.md`):
 
