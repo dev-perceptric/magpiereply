@@ -13,7 +13,9 @@ module AccessTokenAuthHelper
     # Magpie lists the account's teams, to route hand-offs.
     'api/v1/accounts/teams' => ['index'],
     # The Magpie AI agent bot asks the app to email a customer their verification code.
-    'api/v1/accounts/ai_agents/verification_emails' => ['create']
+    'api/v1/accounts/ai_agents/verification_emails' => ['create'],
+    # And to put a finished phone call in the inbox.
+    'api/v1/accounts/ai_agents/voice_calls' => ['create']
   }.freeze
 
   def authenticate_by_access_token?

@@ -7,12 +7,18 @@ class Conversations::MessageWindowService
   end
 
   def can_reply?
+    # A phone call has nobody on the other end once it's over.
+    return false if phone_call?
     return true if messaging_window.blank?
 
     last_message_in_messaging_window?(messaging_window)
   end
 
   private
+
+  def phone_call?
+    @conversation.inbox.api? && @conversation.inbox.channel.additional_attributes[Magpie::VoiceCallRecorder::INBOX_MARK].present?
+  end
 
   def messaging_window
     case @conversation.inbox.channel_type

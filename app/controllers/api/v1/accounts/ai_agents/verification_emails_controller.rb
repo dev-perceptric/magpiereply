@@ -18,9 +18,9 @@ class Api::V1::Accounts::AiAgents::VerificationEmailsController < Api::V1::Accou
   private
 
   def ensure_magpie_bot
-    bot = Current.user
-    magpie = bot.is_a?(AgentBot) && bot.account_id == Current.account.id && bot.name == Magpie::AiAgent::BOT_NAME
-    render json: { error: 'Only the Magpie AI bot can send verification codes' }, status: :unauthorized unless magpie
+    return if Magpie::AiAgent.bot_of?(Current.account, Current.user)
+
+    render json: { error: 'Only the Magpie AI bot can send verification codes' }, status: :unauthorized
   end
 
   def email_set_up?

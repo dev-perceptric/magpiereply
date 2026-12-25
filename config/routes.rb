@@ -253,6 +253,18 @@ Rails.application.routes.draw do
             resources :ai_drafts, only: [:create], controller: 'ai_agents/ai_drafts'
             resources :builds, only: [:create], controller: 'ai_agents/builds'
             resources :mcp_keys, only: [:index, :create, :destroy], controller: 'ai_agents/mcp_keys'
+            resources :voice_calls, only: [:create], controller: 'ai_agents/voice_calls'
+            resource :voice, only: [:show], controller: 'ai_agents/voice/overviews' do
+              get :options
+              post :teach
+              resources :agents, only: [:show, :create, :update, :destroy], controller: 'ai_agents/voice/agents' do
+                post :publish, on: :member
+                post :tests, on: :member, action: :start_test
+                post 'tests/:call_id/end', on: :member, action: :end_test
+              end
+              resources :calls, only: [:index, :show], controller: 'ai_agents/voice/calls'
+              resources :numbers, only: [:create, :update, :destroy], controller: 'ai_agents/voice/numbers'
+            end
           end
           namespace :channels do
             resource :twilio_channel, only: [:create]

@@ -69,8 +69,9 @@ class Magpie::TrainClient < Magpie::AgentClient
     request(:put, "/internal/accounts/#{account_id}/portals/#{ERB::Util.url_encode(slug)}", { use_for_magpie: use })
   end
 
-  def gaps(account_id)
-    request(:get, "/internal/accounts/#{account_id}/gaps")
+  # Every open one, or only a conversation's, for the AI training card in the inbox.
+  def gaps(account_id, conversation_id: nil)
+    request(:get, "/internal/accounts/#{account_id}/gaps#{"?conversation_id=#{conversation_id.to_i}" if conversation_id.present?}")
   end
 
   def dismiss_gap(account_id, gap_id)

@@ -14,6 +14,16 @@ class Magpie::AiAgent
     @client = client
   end
 
+  # Whether this is the account's own Magpie bot, for the endpoints only it may use.
+  def self.bot_of?(account, bot)
+    bot.is_a?(AgentBot) && bot.account_id == account.id && bot.name == BOT_NAME
+  end
+
+  # Makes the bot and tells the agent service about it, once.
+  def ensure_connected
+    connect unless bot.present? && @client.state(@account.id)['connected']
+  end
+
   def state
     remote = @client.state(@account.id)
     inbox_ids = @account.inboxes.pluck(:id)
@@ -31,7 +41,7 @@ class Magpie::AiAgent
   # refuses auto until the team's replay test passes, and that refusal reaches the person as Rejected.
   def update(enabled:, inbox_ids:, mode: 'draft')
     inbox_ids = @account.inboxes.where(id: inbox_ids).pluck(:id)
-    connect unless bot.present? && @client.state(@account.id)['connected']
+    ensure_connected
 
     chosen = enabled ? inbox_ids : []
     @client.update(@account.id, mode: enabled ? mode : 'off', inbox_ids: chosen)
@@ -46,7 +56,7 @@ class Magpie::AiAgent
 
   # Off, Draft or Auto for one channel, from the AI Agent tab. The first channel turned on connects the account.
   def set_inbox_mode(inbox, mode, audience: nil)
-    connect unless bot.present? && @client.state(@account.id)['connected']
+    ensure_connected
     result = @client.update_inbox(@account.id, inbox.id, mode: mode, audience: audience)
     if mode == 'off'
       AgentBotInbox.where(account: @account, agent_bot: bot, inbox: inbox).destroy_all
