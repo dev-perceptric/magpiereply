@@ -63,6 +63,25 @@ export interface CreatedBot {
   secret: string;
 }
 
+// A finished phone call, for the inbox.
+export interface VoiceCallRecord {
+  call_id: number;
+  agent_name: string;
+  caller: string;
+  caller_name: string;
+  started_at: string;
+  seconds: number;
+  summary: string;
+  message: { text: string; phone: string } | null;
+  needs_reply: boolean;
+  transcript: Array<{ who: 'agent' | 'caller'; text: string }>;
+}
+
+export interface CallInbox {
+  // Adds a phone call to the inbox as a conversation. The same call again answers with the same conversation.
+  addVoiceCall(accountId: number, call: VoiceCallRecord): Promise<{ conversation_id: number }>;
+}
+
 export interface AppClient {
   getConversation(accountId: number, conversationId: number): Promise<AppConversation>;
   // The newest messages, or with `before` the ones older than that message id (about 20 at a time).
@@ -110,8 +129,11 @@ async function request<T>(baseUrl: string, token: string, method: string, path: 
   return (text ? JSON.parse(text) : undefined) as T;
 }
 
-export function createAppClient(baseUrl: string, botToken: string): AppClient {
+export function createAppClient(baseUrl: string, botToken: string): AppClient & CallInbox {
   return {
+    async addVoiceCall(accountId, call) {
+      return request<{ conversation_id: number }>(baseUrl, botToken, 'POST', `/api/v1/accounts/${accountId}/ai_agent/voice_calls`, call);
+    },
     async getConversation(accountId, conversationId) {
       return request<AppConversation>(baseUrl, botToken, 'GET', `/api/v1/accounts/${accountId}/conversations/${conversationId}`);
     },

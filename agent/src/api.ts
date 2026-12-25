@@ -4,7 +4,10 @@ import { createDb, migrate } from './db.js';
 import { createAppClient } from './chatwoot.js';
 import { createBrainClient } from './brain.js';
 import { createHttpApp } from './http.js';
-import { enqueueBuild, enqueueDraft, enqueueQuestions, enqueueRead, enqueueReplay, enqueueSync, enqueueTurn, startQueue } from './queue.js';
+import { createCartesiaClient } from './voice/cartesia.js';
+import type { VoiceDeps } from './voice/publisher.js';
+import { createVoiceLibrary } from './voice/voices.js';
+import { enqueueBuild, enqueueDraft, enqueueQuestions, enqueueRead, enqueueReplay, enqueueSync, enqueueTurn, enqueueVoiceCall, startQueue } from './queue.js';
 
 const config = loadConfig();
 const db = createDb(config.DATABASE_URL);
@@ -12,6 +15,20 @@ await migrate(db);
 const boss = await startQueue(config.DATABASE_URL);
 
 const brain = config.BRAIN_URL && config.BRAIN_API_KEY ? createBrainClient(config.BRAIN_URL, config.BRAIN_API_KEY) : undefined;
+
+const cartesia = config.CARTESIA_API_KEY ? createCartesiaClient(config.CARTESIA_API_KEY) : undefined;
+const voice: VoiceDeps | undefined = cartesia && {
+  db,
+  encryptionKey: config.ENCRYPTION_KEY,
+  publicUrl: config.PUBLIC_URL,
+  client: cartesia,
+  voices: createVoiceLibrary(cartesia),
+  accounts: config.VOICE_ACCOUNTS,
+  apps: { db, encryptionKey: config.ENCRYPTION_KEY, publicUrl: config.PUBLIC_URL, env: process.env },
+  appClientFor: token => createAppClient(config.APP_URL, token),
+  verificationEmails: config.VERIFICATION_EMAILS === 'on',
+  enqueueCall: callId => enqueueVoiceCall(boss, { callId }),
+};
 
 const app = createHttpApp({
   db,
@@ -33,8 +50,10 @@ const app = createHttpApp({
         apps: { publicUrl: config.PUBLIC_URL, env: process.env },
         appClientFor: token => createAppClient(config.APP_URL, token),
         brain,
+        voice,
       }
     : undefined,
+  voice,
   apps: { publicUrl: config.PUBLIC_URL, env: process.env, publicAppUrl: config.APP_PUBLIC_URL ?? config.APP_URL },
   // Keys are made through the internal routes, so without those nobody could sign in.
   mcp: config.INTERNAL_API_KEY ? { publicAppUrl: config.APP_PUBLIC_URL ?? config.APP_URL } : undefined,

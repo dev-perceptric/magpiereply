@@ -300,9 +300,17 @@ export function contentRoutes(deps: InternalDeps): Hono {
   content.get('/gaps', async c => {
     const teamId = await teamIdFor(c.req.param('accountId') ?? '');
     if (teamId === null) return c.json({ gaps: [] });
-    const gaps = await listGaps(deps.db, teamId);
+    const conversationId = AccountId.optional().safeParse(c.req.query('conversation_id'));
+    const gaps = await listGaps(deps.db, teamId, conversationId.data);
     return c.json({
-      gaps: gaps.map(gap => ({ id: gap.id, conversation_id: gap.conversationId, question: gap.question, answer: gap.answer, created_at: gap.createdAt })),
+      gaps: gaps.map(gap => ({
+        id: gap.id,
+        conversation_id: gap.conversationId,
+        question: gap.question,
+        answer: gap.answer,
+        created_at: gap.createdAt,
+        voice_agent_id: gap.voiceAgentId,
+      })),
     });
   });
 

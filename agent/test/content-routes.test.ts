@@ -117,7 +117,7 @@ describe('gaps', () => {
   it('GET /gaps lists open gaps in snake case', async () => {
     await recordGap(db, teamId, { conversationId: 7, runId: 1, question: 'Crypto?' });
     const { gaps } = await (await call('GET', '/gaps')).json();
-    expect(gaps).toEqual([{ id: expect.any(Number), conversation_id: 7, question: 'Crypto?', answer: null, created_at: expect.any(String) }]);
+    expect(gaps).toEqual([{ id: expect.any(Number), conversation_id: 7, question: 'Crypto?', answer: null, created_at: expect.any(String), voice_agent_id: null }]);
   });
 
   it('POST /gaps/:id/dismiss hides it', async () => {

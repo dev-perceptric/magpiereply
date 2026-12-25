@@ -117,7 +117,7 @@ export const MAX_GAP_QUESTION = 1000;
 const MAX_GAP_ANSWER = MAX_SNIPPET_BODY;
 const MAX_GAPS_LISTED = 50;
 
-export type Gap = { id: number; conversationId: number; question: string; answer: string | null; createdAt: string };
+export type Gap = { id: number; conversationId: number; question: string; answer: string | null; createdAt: string; voiceAgentId: number | null };
 
 export async function recordGap(db: Db, teamId: number, gap: { conversationId: number; runId: number; question: string }): Promise<void> {
   await db.query(
@@ -136,10 +136,12 @@ export async function answerGap(db: Db, teamId: number, conversationId: number, 
   ]);
 }
 
-export async function listGaps(db: Db, teamId: number): Promise<Gap[]> {
-  const result = await db.query<{ id: string; conversation_id: string; question: string; answer: string | null; created_at: Date }>(
-    "select id, conversation_id, question, answer, created_at from agent.gaps where team_id = $1 and status = 'open' order by id desc limit $2",
-    [teamId, MAX_GAPS_LISTED],
+// Open gaps, newest first: the whole team's, or one conversation's for the AI training card in the inbox.
+export async function listGaps(db: Db, teamId: number, conversationId?: number): Promise<Gap[]> {
+  const result = await db.query<{ id: string; conversation_id: string; question: string; answer: string | null; created_at: Date; voice_agent_id: string | null }>(
+    `select id, conversation_id, question, answer, created_at, voice_agent_id from agent.gaps
+     where team_id = $1 and status = 'open' and ($3::bigint is null or conversation_id = $3) order by id desc limit $2`,
+    [teamId, MAX_GAPS_LISTED, conversationId ?? null],
   );
   return result.rows.map(row => ({
     id: Number(row.id),
@@ -147,6 +149,7 @@ export async function listGaps(db: Db, teamId: number): Promise<Gap[]> {
     question: row.question,
     answer: row.answer,
     createdAt: row.created_at.toISOString(),
+    voiceAgentId: row.voice_agent_id === null ? null : Number(row.voice_agent_id),
   }));
 }
 

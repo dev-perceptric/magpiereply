@@ -48,7 +48,8 @@ function connectorToolName(connector: { id: number; name: string }): string {
   return `${TOOL_PREFIX}${slug || 'custom'}_${connector.id}`;
 }
 
-async function toolsFor(deps: AppsDeps, teamId: number): Promise<LookupTool[]> {
+// Every lookup the team turned on. Voice agents name these in their instructions; chat gets them with a pass.
+export async function lookupTools(deps: AppsDeps, teamId: number): Promise<LookupTool[]> {
   const hubspot = await hubspotFor(deps, teamId);
   const connectors = await enabledConnectors(deps, teamId);
   return [
@@ -83,7 +84,7 @@ export function readPass(deps: AppsDeps, pass: string): { teamId: number; email:
 // What the brain may look up in this turn. Nothing for a customer who hasn't proved who they are.
 export async function lookupsForTurn(deps: AppsDeps, teamId: number, customer: { email?: string | null; verified: boolean }): Promise<TurnLookups | undefined> {
   if (!customer.verified || !customer.email) return undefined;
-  const tools = await toolsFor(deps, teamId);
+  const tools = await lookupTools(deps, teamId);
   if (tools.length === 0) return undefined;
   // INTERNAL_URL is this service's address on the servers' private network; the public one works too.
   const url = new URL('/lookups/run', deps.env.INTERNAL_URL || deps.publicUrl).toString();
@@ -116,7 +117,7 @@ export async function hubspotRecord(deps: AppsDeps, teamId: number, lookup: Hubs
 // Runs one lookup by the name the model used. The email is the pass's; nothing the model says can change it.
 export async function runLookup(deps: AppsDeps, pass: { teamId: number; email: string }, tool: string): Promise<LookupAnswer> {
   // Checked again here, so a lookup turned off during the turn stays off.
-  const known = (await toolsFor(deps, pass.teamId)).some(offered => offered.name === tool);
+  const known = (await lookupTools(deps, pass.teamId)).some(offered => offered.name === tool);
   if (!known) return { error: 'not_allowed', say: "That lookup isn't available." };
   const key = tool.slice(`${TOOL_PREFIX}hubspot_`.length);
   try {

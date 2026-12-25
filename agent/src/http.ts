@@ -12,6 +12,8 @@ import type { TurnJob } from './queue.js';
 import { createPanelRoutes, type PanelDeps } from './panel.js';
 import { createInternalRoutes, type InternalDeps } from './internal.js';
 import { mcpServerRoutes } from './mcp-server.js';
+import type { VoiceDeps } from './voice/publisher.js';
+import { voicePublicRoutes } from './voice/public.js';
 
 // What the app sends for a new message (only the fields we use).
 interface MessageEvent {
@@ -40,6 +42,8 @@ export interface HttpDeps {
   apps?: Omit<AppsDeps, 'db' | 'encryptionKey'> & { publicAppUrl: string };
   // The MCP server a team's own AI apps connect to; publicAppUrl is where its review links point.
   mcp?: { publicAppUrl: string };
+  // What Cartesia calls during and after a phone call.
+  voice?: VoiceDeps;
 }
 
 // A new customer message we should answer. Everything else is acknowledged and ignored.
@@ -126,6 +130,8 @@ export function createHttpApp(deps: HttpDeps): Hono {
     const queued = await deps.enqueueTurn({ teamId: team.id, conversationId, inboxId: event.inbox!.id! });
     return c.json({ status: queued ? 'queued' : 'already queued' });
   });
+
+  if (deps.voice) app.route('/voice', voicePublicRoutes(deps.voice));
 
   if (deps.apps) {
     const appsDeps = { db: deps.db, encryptionKey: deps.encryptionKey, ...deps.apps };

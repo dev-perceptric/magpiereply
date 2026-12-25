@@ -11,6 +11,8 @@ import { runReplay } from './jobs/replay.js';
 import { failStuckSets } from './jobs/stuck-sets.js';
 import { syncKnowledge } from './jobs/sync-knowledge.js';
 import { handleTurn } from './jobs/turn.js';
+import { putCallInInbox } from './jobs/voice-call.js';
+import { purgeCalls } from './voice/store.js';
 import { sourcesDueForRead } from './sources.js';
 import { purgeChangeSets } from './drafting/store.js';
 import { purgeTurns } from './turns.js';
@@ -34,6 +36,8 @@ import {
   SYNC_QUEUE,
   SYNC_SCHEDULE,
   TURN_QUEUE,
+  VOICE_CALL_QUEUE,
+  type VoiceCallJob,
   type DraftJob,
   type ReadJob,
   type QuestionsJob,
@@ -61,6 +65,11 @@ await boss.work<TurnJob>(TURN_QUEUE, { localConcurrency: 4 }, async jobs => {
       },
       job,
     );
+  }
+});
+await boss.work<VoiceCallJob>(VOICE_CALL_QUEUE, { localConcurrency: 2 }, async jobs => {
+  for (const job of jobs) {
+    await putCallInInbox({ db, encryptionKey: config.ENCRYPTION_KEY, appClientFor: token => createAppClient(config.APP_URL, token) }, job.data.callId);
   }
 });
 if (brain) {
@@ -128,6 +137,8 @@ if (config.READER_URL && config.READER_API_KEY) {
 await boss.work(PURGE_TURNS_QUEUE, async () => {
   const removed = await purgeTurns(db);
   if (removed > 0) console.log(`[worker] purged ${removed} old turn records`);
+  const calls = await purgeCalls(db);
+  if (calls > 0) console.log(`[worker] purged ${calls} old call records`);
   const sets = await purgeChangeSets(db);
   if (sets > 0) console.log(`[worker] purged ${sets} old AI change sets`);
 });

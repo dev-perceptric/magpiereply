@@ -37,6 +37,13 @@ export const DRAFT_QUEUE = 'ai_draft';
 // Build my agent: reads the team's content, then four staged brain calls. No retry: a failed set shows as failed.
 export const BUILD_QUEUE = 'build_agent';
 
+// A finished phone call on its way to the inbox. Tried for about an hour, in case the app is restarting.
+export const VOICE_CALL_QUEUE = 'voice_call';
+
+export interface VoiceCallJob {
+  callId: number;
+}
+
 export interface DraftJob {
   setId: number;
 }
@@ -97,6 +104,7 @@ export async function startQueue(databaseUrl: string): Promise<PgBoss> {
   await boss.createQueue(QUESTIONS_QUEUE, { policy: 'standard', retryLimit: 0, expireInSeconds: 1800 });
   await boss.createQueue(DRAFT_QUEUE, { policy: 'standard', retryLimit: 0, expireInSeconds: DRAFT_EXPIRE_SECONDS });
   await boss.createQueue(BUILD_QUEUE, { policy: 'standard', retryLimit: 0, expireInSeconds: BUILD_EXPIRE_SECONDS });
+  await boss.createQueue(VOICE_CALL_QUEUE, { policy: 'stately', retryLimit: 7, retryDelay: 15, retryBackoff: true, expireInSeconds: 120 });
   await boss.createQueue(STUCK_SETS_QUEUE, { policy: 'singleton', retryLimit: 1, expireInSeconds: 60 });
   return boss;
 }
@@ -133,4 +141,8 @@ export async function enqueueDraft(boss: PgBoss, job: DraftJob): Promise<void> {
 
 export async function enqueueBuild(boss: PgBoss, job: DraftJob): Promise<void> {
   await boss.send(BUILD_QUEUE, job);
+}
+
+export async function enqueueVoiceCall(boss: PgBoss, job: VoiceCallJob): Promise<void> {
+  await boss.send(VOICE_CALL_QUEUE, job, { singletonKey: String(job.callId) });
 }

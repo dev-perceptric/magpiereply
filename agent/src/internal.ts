@@ -28,6 +28,8 @@ import { MAX_CHOICES, SignInLostError, type ImportChooser } from './imports/type
 import { normalizeZendeskUrl } from './imports/zendesk.js';
 import type { ReaderClient } from './reader.js';
 import { listPortals, snippetBodies } from './content.js';
+import type { VoiceDeps } from './voice/publisher.js';
+import { voiceRoutes } from './voice/routes.js';
 import { contentRoutes, portalJson, questionRoutes, sourceJson, trainRoutes } from './train/routes.js';
 import { overviewFor } from './overview.js';
 import { sessionRoutes } from './sessions.js';
@@ -82,6 +84,8 @@ export interface InternalDeps {
   appClientFor?: (botToken: string) => AppClient;
   // Page and space pickers for imports; tests swap them. Defaults to IMPORT_CHOOSERS.
   choosers?: Partial<Record<ImportKind, ImportChooser>>;
+  // Phone calls; without it, the voice pages say voice isn't set up.
+  voice?: VoiceDeps;
 }
 
 // What a file can be: the formats Docling reads, plus plain text and Markdown.
@@ -603,6 +607,7 @@ export function createInternalRoutes(deps: InternalDeps): Hono {
 
   if (deps.apps) internal.route('/accounts/:accountId', connectorRoutes(appsDeps()));
   internal.route('/', shopifyPrivacyRoutes(deps));
+  internal.route('/accounts/:accountId/voice', voiceRoutes(deps.db, deps.voice));
   internal.route('/accounts/:accountId/train', trainRoutes(deps));
   internal.route('/accounts/:accountId/sessions', sessionRoutes(deps));
   internal.route('/accounts/:accountId/ai', draftingRoutes(deps));
