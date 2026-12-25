@@ -9,7 +9,7 @@ class Api::V1::Accounts::AiAgents::VerificationEmailsController < Api::V1::Accou
     email = params.require(:email).to_s.strip
     code = params.require(:code).to_s
     return head :unprocessable_entity unless email.match?(EMAIL) && code.match?(CODE)
-    return render json: { error: I18n.t('magpie.verification_email.not_set_up') }, status: :unprocessable_entity unless email_set_up?
+    return render json: { error: I18n.t('magpie.verification_email.not_set_up') }, status: :unprocessable_entity unless MagpieMailer.email_set_up?
 
     MagpieMailer.with(account: Current.account).verification_code(email, code).deliver_later
     head :accepted
@@ -21,9 +21,5 @@ class Api::V1::Accounts::AiAgents::VerificationEmailsController < Api::V1::Accou
     return if Magpie::AiAgent.bot_of?(Current.account, Current.user)
 
     render json: { error: 'Only the Magpie AI bot can send verification codes' }, status: :unauthorized
-  end
-
-  def email_set_up?
-    ENV.fetch('SMTP_ADDRESS', nil).present? || Rails.env.development?
   end
 end

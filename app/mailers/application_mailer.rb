@@ -4,6 +4,7 @@ class ApplicationMailer < ActionMailer::Base
   default from: ENV.fetch('MAILER_SENDER_EMAIL', 'MagpieReply <hello@magpiereply.com>')
   before_action { ensure_current_account(params.try(:[], :account)) }
   around_action :switch_locale
+  after_action :deliver_through_claritia, if: -> { ClaritiaDelivery.enabled? }
   layout 'mailer/base'
   # Fetch template from Database if available
   # Order: Account Specific > Installation Specific > Fallback to file
@@ -18,11 +19,24 @@ class ApplicationMailer < ActionMailer::Base
 
   rescue_from(*ExceptionList::SMTP_EXCEPTIONS, with: :handle_smtp_exceptions)
 
-  def smtp_config_set_or_development?
+  # Whether the app can send its own emails, through Claritia or SMTP.
+  def self.email_set_up?
+    ClaritiaDelivery.enabled? || smtp_set_up?
+  end
+
+  def self.smtp_set_up?
     ENV.fetch('SMTP_ADDRESS', nil).present? || Rails.env.development?
   end
 
+  def smtp_config_set_or_development?
+    self.class.email_set_up?
+  end
+
   private
+
+  def deliver_through_claritia
+    message.delivery_method(ClaritiaDelivery)
+  end
 
   def handle_smtp_exceptions(message)
     Rails.logger.warn 'Failed to send Email'

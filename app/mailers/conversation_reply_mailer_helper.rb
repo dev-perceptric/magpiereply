@@ -29,6 +29,11 @@ module ConversationReplyMailerHelper
     mail(@options)
   end
 
+  # Replies to customers never go through Claritia (see ConversationReplyMailer), so only SMTP counts here.
+  def smtp_config_set_or_development?
+    self.class.smtp_set_up?
+  end
+
   private
 
   def oauth_smtp_settings

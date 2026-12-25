@@ -119,8 +119,8 @@ Hostinger prices are the renewal prices on a 2-year term, from Hostinger's own b
 | Server | ~$3 (a fifth of the shared $14.99 KVM 2) | $49.99 (KVM 8 for the app and database) |
 | Postgres, Redis, file storage, Gatus | $0 (containers on the server) | $0 |
 | Off-site backups: R2 or B2 keep the first 10 GB free; the database is about 1.3 MB today (check) | ~$0 | ~$1 |
-| Email sending (Resend Pro at Beta, larger plan at Growth, check) | $20 | $90 |
+| The app's own emails (Claritia, `docs/magpiereply.md`, Email) | ~$4 | ~$40 |
 | Claude tokens | $0 | $0 |
-| **Monthly total** | **~$23** | **~$141** |
+| **Monthly total** | **~$7** | **~$91** |
 
 The AI agent adds its own servers and tokens (see `docs/ai-agent-plan.md`).

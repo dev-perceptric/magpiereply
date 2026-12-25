@@ -9,6 +9,10 @@ class ConversationReplyMailer < ApplicationMailer
   default from: ENV.fetch('MAILER_SENDER_EMAIL', 'MagpieReply <hello@magpiereply.com>')
   layout :choose_layout
 
+  # Replies to a team's customers stay on SMTP: they carry the team's own address and the headers that keep a thread
+  # together, and their bounces shouldn't hold up sign-in emails.
+  skip_after_action :deliver_through_claritia
+
   def reply_with_summary(conversation, last_queued_id)
     return unless smtp_config_set_or_development?
 

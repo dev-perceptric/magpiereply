@@ -20,6 +20,7 @@
       "ACTIONS": "Actions",
       "VERIFIED": "Verified",
       "VERIFICATION_PENDING": "Verification pending",
+      "EMAIL_NOT_DELIVERED": "Invite didn't arrive",
       "AVAILABLE_CUSTOM_ROLE": "Available custom role permissions",
       "EMPTY_DESCRIPTION": "Invite the people who answer customers, so they can reply from here."
     },

@@ -130,6 +130,18 @@
   description: 'Per-plan daily email sending limits as JSON'
   value:
   type: code
+- name: CLARITIA_API_KEY
+  display_title: 'Claritia API Key'
+  value:
+  description: "Sends the app's own emails (invites, password resets, notifications) through Claritia. docker/emails.sh fills it in. Leave it blank to use SMTP."
+  locked: false
+  type: secret
+- name: CLARITIA_WEBHOOK_SECRET
+  display_title: 'Claritia Webhook Secret'
+  value:
+  description: 'Checks that news about emails that did not arrive comes from Claritia, at /webhooks/claritia'
+  locked: false
+  type: secret
 # ------- End of Email Related Config ------- #
 
 # ------- Facebook Channel Related Config ------- #

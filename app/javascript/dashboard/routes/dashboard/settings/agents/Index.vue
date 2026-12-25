@@ -272,9 +272,12 @@ usePageCommands(() => [
                   {{ $t('AGENT_MGMT.LIST.VERIFIED') }}
                 </span>
                 <span
-                  v-if="!agent.confirmed"
-                  class="text-body-main text-n-slate-11"
+                  v-else-if="agent.custom_attributes?.email_problem"
+                  class="text-body-main text-n-ruby-11"
                 >
+                  {{ $t('AGENT_MGMT.LIST.EMAIL_NOT_DELIVERED') }}
+                </span>
+                <span v-else class="text-body-main text-n-slate-11">
                   {{ $t('AGENT_MGMT.LIST.VERIFICATION_PENDING') }}
                 </span>
               </div>
