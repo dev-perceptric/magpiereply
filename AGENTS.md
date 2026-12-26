@@ -134,6 +134,10 @@ Single-context: one `GLOSSARY.md` at the root and decisions in `docs/decisions/`
 - Follow applicable repository-template sections. For features, include product/UX `How to test` steps; for bug fixes, include `How to reproduce` when useful. Add `What changed` only when it helps review.
 - Do not add a `How this was tested` section listing specs/commands; report automated validation in the task handoff instead.
 
+## Articles and blog posts
+
+For articles and blog posts, read the samples in [docs/writing.md](docs/writing.md) and emulate their style. None of the writing rules below apply to them: skip "Warm voice", "Article headings" and "Make articles interesting to read", even where those sections say they cover articles.
+
 ## Warm voice for everything people read
 
 This covers articles, blog posts, landing pages, docs, help text, emails, social posts, release notes and any other prose for readers. Buttons, labels and short UI text keep this file's copy rules, and they stay kind and respectful too.
