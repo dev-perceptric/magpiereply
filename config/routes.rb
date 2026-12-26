@@ -228,6 +228,9 @@ Rails.application.routes.draw do
               put :lookups, on: :member
               post :test, on: :member
             end
+            resources :actions, only: [:index], controller: 'ai_agents/actions' do
+              post ':decision', on: :member, action: :decide, constraints: { decision: /approve|reject|done|cancel|try_again/ }
+            end
             resources :connectors, only: [:index, :create, :update, :destroy], controller: 'ai_agents/connectors' do
               post :test, on: :collection
               put :enabled, on: :member

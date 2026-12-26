@@ -337,6 +337,22 @@ class AiAgentAPI extends ApiClient {
     });
   }
 
+  // The refunds Magpie proposed in a conversation.
+  actions(conversationId) {
+    return axios.get(`${this.url}/actions`, {
+      params: { conversation_id: conversationId },
+    });
+  }
+
+  // decision: approve, reject, done, cancel or try_again.
+  decideAction(id, decision, { conversationId, fingerprint, customerMessage }) {
+    return axios.post(`${this.url}/actions/${id}/${decision}`, {
+      conversation_id: conversationId,
+      fingerprint,
+      customer_message: customerMessage,
+    });
+  }
+
   mcpKeys() {
     return axios.get(`${this.url}/mcp_keys`);
   }

@@ -25,6 +25,10 @@ export const STUCK_SETS_SCHEDULE = '*/5 * * * *';
 export const DRAFT_EXPIRE_SECONDS = 300;
 export const BUILD_EXPIRE_SECONDS = 1800;
 
+// Refunds: reminders, checks in Stripe, and messages about them.
+export const ACTIONS_QUEUE = 'sweep_actions';
+export const ACTIONS_SCHEDULE = '* * * * *';
+
 export const PURGE_TURNS_QUEUE = 'purge-turns';
 export const PURGE_TURNS_SCHEDULE = '47 3 * * *';
 
@@ -135,6 +139,8 @@ export async function startQueue(databaseUrl: string): Promise<PgBoss> {
   await boss.createQueue(RECHECK_QUEUE, { policy: 'stately', retryLimit: 1, retryDelay: 60, expireInSeconds: ANSWERS_EXPIRE_SECONDS });
   await boss.createQueue(VOICE_REFRESH_QUEUE, { policy: 'stately', retryLimit: 3, retryDelay: 30, retryBackoff: true, expireInSeconds: 300 });
   await boss.createQueue(VOICE_CALL_QUEUE, { policy: 'stately', retryLimit: 7, retryDelay: 15, retryBackoff: true, expireInSeconds: 120 });
+  // The next minute picks up whatever a failed run left. A hundred slow Stripe reads take a few minutes.
+  await boss.createQueue(ACTIONS_QUEUE, { policy: 'singleton', retryLimit: 0, expireInSeconds: 900 });
   await boss.createQueue(STUCK_SETS_QUEUE, { policy: 'singleton', retryLimit: 1, expireInSeconds: 60 });
   return boss;
 }

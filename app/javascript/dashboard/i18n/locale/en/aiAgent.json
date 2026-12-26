@@ -1878,6 +1878,32 @@
       "DRAFT": "Draft",
       "EMPTY": "No messages yet"
     },
+    "REFUNDS": {
+      "STATUS": {
+        "AWAITING_CUSTOMER": "Refund {amount}: waiting for the customer's yes",
+        "AWAITING_APPROVAL": "Refund {amount}: needs approval",
+        "BY_HAND": "{name} approved the {amount} refund. Make it in Stripe next.",
+        "SETTLING": "Refund {amount}: with the bank",
+        "SUCCEEDED": "{amount} refunded",
+        "ALREADY_DONE": "{amount} was already refunded",
+        "DECLINED": "The customer doesn't want the {amount} refund",
+        "REJECTED": "{name} rejected the {amount} refund",
+        "EXPIRED": "Refund {amount}: expired",
+        "BLOCKED": "Refund {amount}: stopped",
+        "FAILED": "Refund {amount}: didn't go through"
+      },
+      "ORIGINAL": "First payment",
+      "DUPLICATE": "Duplicate to refund",
+      "PAYMENT": "{amount} · {time} · {description}",
+      "MESSAGE": "Message to the customer once it's refunded",
+      "APPROVE": "Approve {amount}",
+      "REJECT": "Reject",
+      "OPEN_STRIPE": "Refund in Stripe",
+      "DONE": "I've refunded it",
+      "CANCEL": "Take back approval",
+      "TRY_AGAIN": "Try again",
+      "ERROR": "That didn't go through. Try again."
+    },
     "TRAINING": {
       "TITLE": "AI training",
       "HINT": "The AI couldn't answer this. Save the answer and it can reply to the next customer who asks.",

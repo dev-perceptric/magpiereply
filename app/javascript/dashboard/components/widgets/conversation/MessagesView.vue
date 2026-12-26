@@ -24,6 +24,7 @@ import { CONTACT_CONVERSATION_NAVIGATION } from 'dashboard/composables/useContac
 
 // components
 import ReplyBox from './ReplyBox.vue';
+import MagpieActions from 'dashboard/routes/dashboard/aiAgent/components/MagpieActions.vue';
 import TrainingCard from 'dashboard/routes/dashboard/aiAgent/components/TrainingCard.vue';
 import MessageList from 'next/message/MessageList.vue';
 import ContactConversationLink from './ContactConversationLink.vue';
@@ -79,6 +80,7 @@ export default {
   components: {
     MessageList,
     ReplyBox,
+    MagpieActions,
     TrainingCard,
     Banner,
     ContactConversationLink,
@@ -295,6 +297,9 @@ export default {
           sender?.toLowerCase() === 'user'
         );
       }).length;
+    },
+    lastMessageId() {
+      return this.currentChat.messages.at(-1)?.id;
     },
     replyWindowBannerMessage() {
       if (this.isAWhatsAppChannel) {
@@ -668,6 +673,11 @@ export default {
           />
         </div>
       </div>
+      <MagpieActions
+        v-if="!isReplyFolded"
+        :conversation-id="currentChat.id"
+        :last-message-id="lastMessageId"
+      />
       <TrainingCard
         v-if="isAdmin && !isReplyFolded"
         :conversation-id="currentChat.id"

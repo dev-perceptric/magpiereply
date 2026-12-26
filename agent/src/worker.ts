@@ -3,6 +3,7 @@ import { createAppClient } from './chatwoot.js';
 import { createBrainClient } from './brain.js';
 import { createDb, migrate } from './db.js';
 import { createReaderClient } from './reader.js';
+import { sweepActions } from './jobs/action-sweep.js';
 import { readSource } from './jobs/read-source.js';
 import { failStuckRuns, recheckAnswers, runAnswers } from './jobs/answers.js';
 import { runDraft } from './jobs/draft.js';
@@ -18,6 +19,8 @@ import { sourcesDueForRead } from './sources.js';
 import { purgeChangeSets } from './drafting/store.js';
 import { purgeTurns } from './turns.js';
 import {
+  ACTIONS_QUEUE,
+  ACTIONS_SCHEDULE,
   ANSWERS_QUEUE,
   DRAFT_QUEUE,
   enqueueRead,
@@ -81,6 +84,15 @@ await boss.work<VoiceCallJob>(VOICE_CALL_QUEUE, { localConcurrency: 2 }, async j
     await putCallInInbox({ db, encryptionKey: config.ENCRYPTION_KEY, appClientFor: token => createAppClient(config.APP_URL, token) }, job.data.callId);
   }
 });
+await boss.work(ACTIONS_QUEUE, async () => {
+  await sweepActions({
+    db,
+    encryptionKey: config.ENCRYPTION_KEY,
+    appClientFor: token => createAppClient(config.APP_URL, token),
+    apps: { publicUrl: config.PUBLIC_URL, env: process.env },
+  });
+});
+await boss.schedule(ACTIONS_QUEUE, ACTIONS_SCHEDULE);
 if (brain) {
   const appClientFor = (token: string) => createAppClient(config.APP_URL, token);
   const syncDeps = {

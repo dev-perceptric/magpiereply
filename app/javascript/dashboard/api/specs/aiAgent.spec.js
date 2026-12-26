@@ -193,6 +193,23 @@ describe('#AiAgentAPI', () => {
       ]);
     });
 
+    it('lists refunds and sends decisions', () => {
+      aiAgentAPI.actions(55);
+      aiAgentAPI.decideAction(7, 'approve', {
+        conversationId: 55,
+        fingerprint: 'abc',
+        customerMessage: 'On its way.',
+      });
+      expect(axiosMock.get).toHaveBeenCalledWith(`${base}/actions`, {
+        params: { conversation_id: 55 },
+      });
+      expect(axiosMock.post).toHaveBeenCalledWith(`${base}/actions/7/approve`, {
+        conversation_id: 55,
+        fingerprint: 'abc',
+        customer_message: 'On its way.',
+      });
+    });
+
     it('makes and revokes keys', () => {
       aiAgentAPI.createMcpKey('Claude Code');
       aiAgentAPI.revokeMcpKey(4);

@@ -1,3 +1,4 @@
+import { actionCardRoutes } from './actions/card-routes.js';
 import type { AppClient } from './chatwoot.js';
 import { autoSetupRoutes } from './auto-setup/routes.js';
 import { timingSafeEqual } from 'node:crypto';
@@ -611,6 +612,7 @@ export function createInternalRoutes(deps: InternalDeps): Hono {
   });
 
   if (deps.apps) internal.route('/accounts/:accountId', connectorRoutes(appsDeps()));
+  if (deps.apps) internal.route('/accounts/:accountId', actionCardRoutes(appsDeps()));
   internal.route('/', shopifyPrivacyRoutes(deps));
   internal.route('/accounts/:accountId/voice', voiceRoutes(deps.db, deps.voice));
   internal.route('/accounts/:accountId/answers', answerRoutes(deps));
