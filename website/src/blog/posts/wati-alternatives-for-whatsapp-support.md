@@ -63,7 +63,7 @@ That last change matters for AI. A bot that says "Hi!", "Sure, let me check" and
 
 **Best for:** small support teams where WhatsApp is one of several places customers write
 
-We'd use this one when the job is answering. Customers on WhatsApp, email, Instagram and your website end up in one list, and each conversation belongs to a person. Magpie, the AI agent, writes the answer from your help articles, website and files.
+MagpieReply is a shared inbox for WhatsApp, email and chat, with an AI agent built in. It's our product. We'd use this one when the job is answering. Customers on WhatsApp, email, Instagram and your website end up in one list, and each conversation belongs to a person. Magpie, the AI agent, writes the answer from your help articles, website and files.
 
 Speed is tempting on WhatsApp, and that's where wrong answers slip out. So a second model reads each reply first and looks for proof in your pages. No proof, and a person gets the chat with a note that says what the customer wants. You can keep WhatsApp in Draft mode, where someone taps send, while website chat already runs on its own.
 
@@ -90,7 +90,7 @@ The inbox also shows you when the 24-hour window is up. What it doesn't have is 
 
 **Best for:** WhatsApp-heavy teams of 5 to 15 people
 
-Put the two side by side for a team of 8. WATI Pro comes to $252. respond.io's Growth plan includes 10 users for $159, with AI Agents, broadcasts and workflows. If headcount is why you're leaving, that's most of your answer.
+respond.io is a customer messaging platform for WhatsApp and other chat apps. Put the two side by side for a team of 8. WATI Pro comes to $252. respond.io's Growth plan includes 10 users for $159, with AI Agents, broadcasts and workflows. If headcount is why you're leaving, that's most of your answer.
 
 It also covers more ground, with email, VoIP calls, Telegram, LINE and Viber. It counts the people you talk to each month in place of triggers, starting at 1,000, and extra ones cost $12 per 100.
 
@@ -117,7 +117,7 @@ A support-only team will find a lot of sales features in the way, but nobody mak
 
 **Best for:** WATI users who like WATI and need a few more seats
 
-SleekFlow will feel familiar. It has WhatsApp catalogs, Shopify carts, broadcasts and AI agents. The difference is in the seats: Pro has 10 for $109.
+SleekFlow is a WhatsApp sales and messaging platform. It'll feel familiar. It has WhatsApp catalogs, Shopify carts, broadcasts and AI agents. The difference is in the seats: Pro has 10 for $109.
 
 For support there's a detail worth knowing. Basic AI replies from your knowledge base are unlimited from Pro. You only spend credits on the more advanced ones, at 15 to 30 each, so if your questions are simple, the AI could cost you nothing extra.
 
@@ -144,7 +144,7 @@ Your first WhatsApp number is hosted free, and each one after that is $15 a mont
 
 **Best for:** startups that added WhatsApp because customers asked for it
 
-Some companies live on WhatsApp. Others have a website chat and a support address, and one day a customer asks for a WhatsApp number. Crisp is for the second kind. It's a full support inbox where WhatsApp is one more channel.
+Crisp is a live chat and shared inbox tool. Some companies live on WhatsApp. Others have a website chat and a support address, and one day a customer asks for a WhatsApp number. Crisp is for the second kind. WhatsApp is one more channel in a full support inbox.
 
 Essentials costs $95 for 10 seats and doesn't limit conversations. There are no triggers to run out of. The AI comes with $25 of credits, which Crisp says is enough for about 450 automated conversations.
 
@@ -169,7 +169,7 @@ Essentials costs $95 for 10 seats and doesn't limit conversations. There are no 
 
 **Best for:** teams that get 80% email and 20% WhatsApp
 
-If your WhatsApp number brings in ten chats a day and your inbox brings in fifty emails, choose the better email tool. Help Scout treats WhatsApp as another way in, next to Instagram, Messenger, SMS and chat.
+Help Scout is a shared inbox and help center for email support. If your WhatsApp number brings in ten chats a day and your inbox brings in fifty emails, choose the better email tool. Help Scout treats WhatsApp as another way in, next to Instagram, Messenger, SMS and chat.
 
 The AI charges $0.75 for each conversation it solves, and you can cap it. There's also a free plan with 5 users, and its limit of 25 contacts a month will tell you quickly if you like working in it.
 
@@ -197,7 +197,7 @@ If WhatsApp is most of your day, this one will feel like email with a WhatsApp p
 
 **Best for:** teams that want WhatsApp messages and calls, on their own server if they like
 
-Customers now ring businesses on WhatsApp too, and Chatwoot can take those calls as well as the messages. You can run it on your own server, or pay $19 per agent for the hosted version with every channel.
+Chatwoot is an open source support platform with WhatsApp messages and calls. That matters because customers now ring businesses on WhatsApp too. You can run it on your own server, or pay $19 per agent for the hosted version with every channel.
 
 For 8 people that's $152 a month, a good $100 less than WATI Pro with three extra users. The AI, Captain, uses credits, with 300 included on Startups.
 
@@ -224,7 +224,7 @@ MagpieReply is built on the open source version of Chatwoot, so you'll notice a 
 
 **Best for:** Shopify stores whose WhatsApp is full of "where's my order?"
 
-WATI has Shopify tools for selling: catalogs and cart reminders. Gorgias has Shopify tools for what comes after. When someone asks about a parcel, your teammate sees the order right there and can cancel it without leaving the chat.
+Gorgias is a help desk for online stores. WATI has Shopify tools for selling: catalogs and cart reminders. Gorgias has Shopify tools for what comes after. When someone asks about a parcel, your teammate sees the order right there and can cancel it without leaving the chat.
 
 It charges by ticket, and from Basic you can add as many teammates as you need, up to 500. WhatsApp questions tend to come in little bursts, so keep an eye on how many tickets one chatty customer creates during the trial.
 
@@ -249,7 +249,7 @@ It charges by ticket, and from Basic you can add as many teammates as you need, 
 
 **Best for:** European teams that want WhatsApp, voice and email under one roof
 
-Trengo is an official WhatsApp Business partner based in Europe, and it's popular with the sort of business where guests write before they arrive: hotels, attractions, travel companies.
+Trengo is a customer messaging platform and an official WhatsApp Business partner. It's based in Europe, and it's popular with the sort of business where guests write before they arrive: hotels, attractions, travel companies.
 
 It's last here because of how AI is priced for WhatsApp. On the first plan you can only try the AI Agent in a test area. On the higher ones, a WhatsApp conversation it handles costs €0.25 extra on yearly billing. At 1,000 a month, that's €250 on top of the plan.
 

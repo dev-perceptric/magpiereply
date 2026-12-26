@@ -55,7 +55,7 @@ Reasons to stay: support is there around the clock, unlimited contacts on Starte
 
 **Best for:** small teams that get the same questions in four different apps
 
-If your problem is answering, this is what we'd pick, and yes, we made it. WhatsApp, Instagram, Messenger, Telegram, LINE, TikTok, X, SMS, email and website chat all land in one list. Magpie, the AI agent, answers from your website and files, and the reply goes back to the app the person used.
+MagpieReply is a shared inbox for messaging apps, email and website chat, with an AI agent built in. If your problem is answering, this is what we'd pick, and yes, we made it. WhatsApp, Instagram, Messenger, Telegram, LINE, TikTok, X, SMS, email and website chat all land in one list. Magpie, the AI agent, answers from your website and files, and the reply goes back to the app the person used.
 
 You pay for 300 conversations that Magpie replies to, with 3 seats, for $49. People your team answers by hand are free, however many there are. There's no contact counting at all.
 
@@ -82,7 +82,7 @@ Here's what it won't do. It has no WhatsApp broadcasts: campaigns work on websit
 
 **Best for:** consumer brands that like respond.io but not the bill
 
-SleekFlow and respond.io went to the same school. Both do WhatsApp, Instagram, TikTok, email and calls, both sell to brands that close deals in chat, and both count active contacts.
+SleekFlow is a messaging and sales platform for chat apps. It went to the same school as respond.io. Both do WhatsApp, Instagram, TikTok, email and calls, both sell to brands that close deals in chat, and both count active contacts.
 
 On price, SleekFlow is friendlier. Pro is $109 a month with 10 seats and AI, against $159 for respond.io's Growth. It includes 500 active contacts, though, not 1,000. Once you have to add a few blocks of 100 at $20 each, the gap closes fast: at 800 contacts you're at $169.
 
@@ -109,7 +109,7 @@ One rule is in your favor. People who only receive a broadcast don't count as ac
 
 **Best for:** shops that send WhatsApp offers every week
 
-Wati started with WhatsApp and it shows. Growth costs $64 a month and lets you send up to 15,000 broadcast messages, with one AI agent and 3 users. For a small shop that announces a new collection and then answers the replies, that's a good package.
+Wati is a WhatsApp Business platform. It started with WhatsApp and it shows. Growth costs $64 a month and lets you send up to 15,000 broadcast messages, with one AI agent and 3 users. For a small shop that announces a new collection and then answers the replies, that's a good package.
 
 You can't add a fourth person on Growth, however. The next plan is $135 for 5 users. Automations are counted as well, with 1,000 triggers a month on Growth, and when those are used up, you're back to typing.
 
@@ -134,7 +134,7 @@ You can't add a fourth person on Growth, however. The next plan is $135 for 5 us
 
 **Best for:** small teams that want to stop counting things
 
-Contacts, seats, triggers, credits: messaging tools love a meter. Crisp has the fewest. Essentials is $95 a month with 10 seats and unlimited conversations over WhatsApp, Instagram, Messenger, Telegram, email and your website.
+Crisp is a shared inbox and live chat tool with a flat price. Contacts, seats, triggers, credits: messaging tools love a meter. Crisp has the fewest. Essentials is $95 a month with 10 seats and unlimited conversations over WhatsApp, Instagram, Messenger, Telegram, email and your website.
 
 There are two limits to know. AI runs on credits, about 450 conversations' worth on Essentials, and customer profiles are capped at 5,000 on Mini and 50,000 on Essentials. A small team will take a while to get there.
 
@@ -161,7 +161,7 @@ It's better at support than at selling. You won't find respond.io's lead stages 
 
 **Best for:** European hotels, shops and travel companies
 
-Trengo covers much the same channels as respond.io, bills in euros and includes users in the price. Base is €119 a month with 3 users.
+Trengo is a customer messaging platform that covers much the same channels as respond.io, bills in euros and includes users in the price. Base is €119 a month with 3 users.
 
 Read the small print on Base twice, because it matters here. The AI Agent is "playground only", which means you can test it and not much else. WhatsApp broadcasts are another €59. For live AI you're looking at Boost, at €299, which is hard to call a small-team price.
 
@@ -188,7 +188,7 @@ If you don't need AI yet and want a well-made shared inbox from a European compa
 
 **Best for:** one or two people running an online shop
 
-Tidio begins with website chat and adds Instagram, Messenger, WhatsApp and email. If most of your conversations start on your store, that's the right way around.
+Tidio is a live chat tool that begins with your website and adds Instagram, Messenger, WhatsApp and email. If most of your conversations start on your store, that's the right way around.
 
 Up to 10 people can use it on the smaller paid plans, and its AI, Lyro, is included. You're buying conversations, 50 a month on Starter, and that's where a social media account can hurt you. One popular post can use them all by lunch.
 
@@ -213,7 +213,7 @@ Up to 10 people can use it on the smaller paid plans, and its AI, Lyro, is inclu
 
 **Best for:** teams of two that also answer the phone
 
-At $29 per agent, the Team plan has WhatsApp, Instagram, Facebook, Viber, Telegram, email, chat and a call center. Two people pay $58, and the page lists no charge per contact or conversation.
+LiveAgent is a help desk with messaging apps and a call center. At $29 per agent, the Team plan has WhatsApp, Instagram, Facebook, Viber, Telegram, email, chat and a call center. Two people pay $58, and the page lists no charge per contact or conversation.
 
 AI is billed by whichever provider you connect, at roughly $0.11 for a typical chat by LiveAgent's estimate. It's more of a classic help desk than a messaging app, so it feels heavier than respond.io, with tickets and departments and a long settings menu.
 
@@ -238,7 +238,7 @@ AI is billed by whichever provider you connect, at roughly $0.11 for a typical c
 
 **Best for:** small teams with a developer around
 
-Chatwoot is open source, so you can run it yourself and connect WhatsApp, Instagram and the rest to your own server. If you'd rather have it hosted, $19 per agent a month includes every channel and 300 AI credits.
+Chatwoot is an open source messaging inbox, so you can run it yourself and connect WhatsApp, Instagram and the rest to your own server. If you'd rather have it hosted, $19 per agent a month includes every channel and 300 AI credits.
 
 For three people that's $57 a month with unlimited conversations. It covers messages and WhatsApp calls well, and like most help desks it has much less for sales than respond.io does.
 

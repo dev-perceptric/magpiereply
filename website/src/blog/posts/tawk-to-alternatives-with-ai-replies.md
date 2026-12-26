@@ -56,7 +56,7 @@ And if none of that bothers you, stay. The free version is still the best free l
 
 **Best for:** small teams that would let AI answer, if they could be sure it wasn't guessing
 
-If you've been the only person answering your chat for two years, handing it to a bot feels a bit like handing over your car keys. That's the feeling we had in mind when we built this one.
+MagpieReply is a live chat and shared inbox tool with an AI agent, and we make it. If you've been the only person answering your chat for two years, handing it to a bot feels a bit like handing over your car keys. That's the feeling we had in mind when we built this one.
 
 Magpie, the AI agent, reads your website, help articles and files. It starts in Draft mode: it writes the reply, shows you which page it used, and you press send. A second model compares the draft with your pages, and when something isn't there, it leaves the chat for you with a note. When Magpie has shown it answers the way you do, you can let it send on its own, one channel at a time.
 
@@ -83,7 +83,7 @@ You also get the inbox around it, with email, WhatsApp, Instagram and Messenger 
 
 **Best for:** teams that like tawk.to's "add everyone, we don't mind" attitude
 
-What you'll miss most when you leave tawk.to is not counting people. Crisp comes closest. You pay for the workspace, so on Essentials ten teammates share one $95 bill, and conversations are unlimited.
+Crisp is a live chat and shared inbox tool. What you'll miss most when you leave tawk.to is not counting people. Crisp comes closest. You pay for the workspace, so on Essentials ten teammates share one $95 bill, and conversations are unlimited.
 
 The AI runs on a monthly allowance in dollars. Crisp puts the $5 on Mini at around 90 automated conversations, and the $25 on Essentials at around 450. If you want AI for a real amount of chat, Essentials is the plan to look at, and it's also where WhatsApp and Instagram come in.
 
@@ -112,7 +112,7 @@ There's a free plan with 2 seats, but it has no AI credits. For free chat alone,
 
 **Best for:** small online stores where a chat often turns into a sale
 
-Tidio's AI is called Lyro, and you can find out if you like it for nothing: the free plan includes 50 Lyro conversations. You only get those 50 once, so don't burn them on "hello, test test". Write down your real questions first.
+Tidio is a live chat tool with an AI agent called Lyro, and you can find out if you like it for nothing: the free plan includes 50 Lyro conversations. You only get those 50 once, so don't burn them on "hello, test test". Write down your real questions first.
 
 For a Shopify store, the Growth plan is where it gets interesting, because Lyro can then work with your store directly. Up to 10 people can log in on Starter and Growth.
 
@@ -139,7 +139,7 @@ Watch the conversation limit. On tawk.to you never think about volume. Here, 50 
 
 **Best for:** the owner who'd like some AI, and would rather not have a "software budget"
 
-Smartsupp is the gentlest jump from free. Solo is $17 a month for one person with unlimited conversations, and the AI agent is an add-on from $19. So for about $36 you have chat, email, Messenger, Instagram, WhatsApp and an AI that answers by itself. That's only $7 more than AI Assist.
+Smartsupp is a live chat tool for small online stores, and the gentlest jump from free. Solo is $17 a month for one person with unlimited conversations, and the AI agent is an add-on from $19. So for about $36 you have chat, email, Messenger, Instagram, WhatsApp and an AI that answers by itself. That's only $7 more than AI Assist.
 
 There's also a smaller kind of AI in every plan, one that helps you write replies. Free gives you 15 of those a month and Plus gives you 250. It's a good way to get comfortable before you let anything answer alone.
 
@@ -168,7 +168,7 @@ It's built around stores: the site talks about turning chats into sales, and it 
 
 **Best for:** teams with someone technical who'd like to own the whole thing
 
-You can download Chatwoot and run it on your own server. For some businesses that settles it, because customer messages stay on a server they control. (MagpieReply is built on Chatwoot's open source core, so we clearly think it's good.)
+Chatwoot is an open source live chat and support platform. You can download it and run it on your own server. For some businesses that settles it, because customer messages stay on a server they control. (MagpieReply is built on Chatwoot's open source core, so we clearly think it's good.)
 
 If you'd rather not look after a server, the hosted version starts at $19 per agent for every channel. Its AI is called Captain. It answers customers, drafts replies for your team and suggests FAQs. Startups includes 300 AI credits, and more cost $20 per 1,000.
 
@@ -196,7 +196,7 @@ The free hosted plan is stricter than tawk.to: 2 agents, live chat only, and 30 
 
 **Best for:** people who read "from $29" and ask what's behind the "from"
 
-LiveAgent doesn't sell you AI at all. You plug in your own account from OpenAI, Anthropic or Google, and that company bills you for what you use. By LiveAgent's own numbers, a typical chat comes to about $0.11.
+LiveAgent is a help desk with live chat, and it doesn't sell you AI at all. You plug in your own account from OpenAI, Anthropic or Google, and that company bills you for what you use. By LiveAgent's own numbers, a typical chat comes to about $0.11.
 
 It takes a bit of setup, and you'll have one more account to keep an eye on. In return there's no markup, and nobody can change the price of a "resolution" on you next spring.
 
@@ -224,7 +224,7 @@ Behind the chat is a full help desk with email, and calls and social media from 
 
 **Best for:** teams whose chat keeps turning into email anyway
 
-You know the pattern: a visitor asks something at noon, you see it at two, they're gone, and you end up writing an email. Help Scout treats chat and email as one conversation from the start, so that handover is less clumsy.
+Help Scout is a shared inbox with live chat and a help center. You know the pattern: a visitor asks something at noon, you see it at two, they're gone, and you end up writing an email. Help Scout treats chat and email as one conversation from the start, so that handover is less clumsy.
 
 Its AI charges $0.75 when it solves a conversation, and nothing when the customer asks for more help. You can set a monthly limit, and when it's reached the AI turns itself off. If you're coming from a tool that costs nothing, that's a comforting switch to have.
 
@@ -252,7 +252,7 @@ New accounts get three months of AI answers free. The free plan covers 5 users b
 
 **Best for:** people who want to build the bot, and enjoy it
 
-Most tools here are an inbox with AI added. Chatbase is the reverse: it's a place to build an AI agent, with an inbox available once you're on the $120 plan. You choose the model, feed it your content and decide what it's allowed to do.
+Chatbase is a no-code AI agent builder. Most tools here are an inbox with AI added. Chatbase is the reverse: the agent comes first, with an inbox available once you're on the $120 plan. You choose the model, feed it your content and decide what it's allowed to do.
 
 If you like tinkering, it's good fun, and Hobby at $32 is a cheap way in. You pay in message credits, and a stronger model uses more of them per reply, so 700 credits could last you a month or a week.
 

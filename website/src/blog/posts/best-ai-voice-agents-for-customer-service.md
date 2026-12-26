@@ -12,7 +12,7 @@ You've probably stood in your kitchen at some point, saying "agent" into a phone
 
 People still call, though. They call when they're locked out, when money has gone missing, and when they've already tried the chat. AI voice agents are supposed to replace the menu with something that listens: you say what's wrong in your own words, and it either fixes it or gets you to someone who can.
 
-We compared 10 of them for teams that run a customer service line. If you're a small business that just wants the phone answered, you'll be happier with our [AI receptionists list](/blog/best-ai-receptionists-for-small-businesses/), which is cheaper and simpler. We worked from public pages in December 2026 and didn't put the agents on live calls. More than half of the vendors don't publish a price, and we say so each time. MagpieReply, last on the list, is ours, and its voice agent is still in early access.
+We compared 10 of them for teams that run a customer service line. If you're a small business that just wants the phone answered, you'll be happier with our [AI receptionists list](/blog/best-ai-receptionists-for-small-businesses/), which is cheaper and simpler. We worked from public pages in December 2026 and didn't put the agents on live calls. More than half of the vendors don't publish a price, and we say so each time. MagpieReply is ours. It's first for small teams that want calls, chats and emails together, and its voice agent is still in early access. If you run a contact center, start at number 2.
 
 ## What Is an AI Voice Agent for Customer Service?
 
@@ -42,6 +42,7 @@ Voice is less forgiving than chat, and it's worth saying so. In chat, a slow rep
 
 | If you... | Start with |
 |---|---|
+| Want calls next to chats and emails, and can wait a little | MagpieReply |
 | Already have a help desk and want voice added to it | Fin |
 | Have developers and want the lowest cost per call | Retell AI |
 | Run a contact center on Five9, RingCentral or 8x8 | Synthflow |
@@ -51,15 +52,39 @@ Voice is less forgiving than chat, and it's worth saying so. In chat, a slow rep
 | Need the phone system and the AI from one company | Ada |
 | Want to design and own the conversation yourself | Voiceflow |
 | Have a small team and want to try voice for about $120 | Chatbase |
-| Want calls next to chats and emails, and can wait a little | MagpieReply |
 
-### 1. Fin
+### 1. MagpieReply
+
+![MagpieReply's homepage](magpiereply "MagpieReply's homepage, December 2026.")
+
+**Best for:** small teams that want calls, chats and emails in one list
+
+MagpieReply is a shared inbox with an AI voice agent, and it's our own product. We put it first for small teams, because of what happens after the call. Each one becomes a conversation in your inbox, summarized and written out, next to that customer's emails and chats. If the caller left a message, it stays open until someone deals with it. A question the agent couldn't answer shows up there too, and once your team writes the answer, it's used on the next call.
+
+It answers questions, takes messages, transfers callers to the right person and hangs up on robocalls. For account questions, it emails a 6-digit code that the caller reads back. One more thing to know about: the fact check that runs on our chat and email replies isn't something we claim for calls.
+
+The voice agent is in early access. You have to ask us for it, we can't quote you a public price, and it's a newcomer next to the names below. If you run a contact center, pick one of those. [Ask for early access here](/voice/).
+
+**Pros:**
+- Calls show up in the same inbox as everything else
+- About 40 languages, up to 6 per agent
+- Checks who's calling before it opens an account
+
+**Cons:**
+- Early access, and turned on by request
+- No price yet
+- Can't book, refund or change records
+
+**Pricing:**
+- Not set yet
+
+### 2. Fin
 
 ![Fin's homepage](fin "Fin's homepage, December 2026.")
 
 **Best for:** support teams that want phone, chat and email answered by the same agent
 
-Fin already answers chats and emails for a lot of support teams, and Fin Voice gives it a phone line. The advantage is that you train it once. The return policy it uses in chat is the one it says out loud, and you don't end up with two bots that disagree.
+Fin is an AI customer service agent from Intercom that also answers the phone. It already handles chats and emails for a lot of support teams, and Fin Voice gives it a phone line. The advantage is that you train it once. The return policy it uses in chat is the one it says out loud, and you don't end up with two bots that disagree.
 
 It works with Intercom or with another help desk, such as Zendesk, Salesforce or Freshdesk. A voice outcome costs $1.99, about double the text price. A 10-minute call costs the same as a one-minute one, which is a relief for anyone who's been billed by the minute.
 
@@ -80,13 +105,13 @@ You can talk to a demo on Fin's website right now. Do it before you read any fur
 - Text channels: $0.99 per outcome
 - $49/month minimum with another help desk
 
-### 2. Retell AI
+### 3. Retell AI
 
 ![Retell AI's homepage](retell "Retell AI's homepage, December 2026.")
 
 **Best for:** teams with a developer and a lot of call volume
 
-Retell charges for the parts: so much a minute for the voice engine, for the AI model, for the voice, for the phone line. It sounds fiddly. It also means you can see precisely what you're paying for, and that the total is low. Its own example is 2,000 minutes for $210, using your own phone service.
+Retell AI is a platform for building AI phone agents. Retell charges for the parts: so much a minute for the voice engine, for the AI model, for the voice, for the phone line. It sounds fiddly. It also means you can see precisely what you're paying for, and that the total is low. Its own example is 2,000 minutes for $210, using your own phone service.
 
 There's a builder that doesn't need code, and simulated test calls so you can break things in private. CRM connections include Salesforce, HubSpot and Dynamics. You can start with $10 in credits, without a subscription.
 
@@ -107,13 +132,13 @@ What you don't get is a help desk or a team that builds it for you. Someone on y
 - Phone number: $2/month, or $5 toll-free
 - 20 calls at once included, then $8 a month for each extra line
 
-### 3. Synthflow
+### 4. Synthflow
 
 ![Synthflow's homepage](synthflow "Synthflow's homepage, December 2026.")
 
 **Best for:** contact centers that aren't going to replace their phone system
 
-If your agents work in Five9 or RingCentral all day, a voice agent that needs its own phone setup is a non-starter. Synthflow goes inside what you have. It connects to Zoom, Five9, RingCentral, 8x8, Twilio, Vonage and others, and it updates your CRM while the caller is still talking.
+Synthflow is an AI voice agent platform for contact centers. If your agents work in Five9 or RingCentral all day, a voice agent that needs its own phone setup is a non-starter. Synthflow goes inside what you have. It connects to Zoom, Five9, RingCentral, 8x8, Twilio, Vonage and others, and it updates your CRM while the caller is still talking.
 
 This is an enterprise purchase now. There's one custom yearly agreement, no trial, and every project starts with a call to define the scope. Batteries Plus uses it in more than 700 stores and, by Synthflow's account, went from kickoff to a pilot in five weeks.
 
@@ -132,11 +157,11 @@ If you find an article that quotes a monthly Synthflow plan, it's out of date. T
 **Pricing:**
 - Custom yearly agreement
 
-### 4. Agentforce
+### 5. Agentforce
 
 **Best for:** service teams whose whole world is Salesforce
 
-When someone calls about a reservation, the hard part is knowing which reservation. If yours are in Salesforce, Agentforce Voice can find the customer by email, answer the question and make the change, without a new connection to build.
+Agentforce is an AI agent platform from Salesforce, and it has a voice version. When someone calls about a reservation, the hard part is knowing which reservation. If yours are in Salesforce, Agentforce Voice can find the customer by email, answer the question and make the change, without a new connection to build.
 
 You choose between two ways to pay. With Flex Credits, a voice action costs about $0.15, and Salesforce's own example uses four in a call. With conversations, it's a flat $2. You can't use both in the same org, so work out a typical call before you pick one.
 
@@ -157,13 +182,13 @@ It'll also need someone who knows Salesforce, as things in Salesforce usually do
 - Conversations: $2 each
 - Salesforce Foundations: $0
 
-### 5. Decagon
+### 6. Decagon
 
 ![Decagon's homepage](decagon "Decagon's homepage, December 2026.")
 
 **Best for:** very large consumer companies
 
-Decagon's homepage quotes people from American Airlines and Chime, which gives you a feeling for the size of the thing. Its latest voice agent, Voice 3, shares memory with chat and email, so a customer who wrote yesterday doesn't have to start over today.
+Decagon is an AI customer service platform for large companies. Its homepage quotes people from American Airlines and Chime, which gives you a feeling for the size of the thing. Its latest voice agent, Voice 3, shares memory with chat and email, so a customer who wrote yesterday doesn't have to start over today.
 
 The workflows are written in plain language, and the people who know the process can change them without waiting for an engineer. You can also run tests and experiments before a change goes live.
 
@@ -182,13 +207,13 @@ There's no price and no sign-up on the site. If you're a team of 15, you'll like
 **Pricing:**
 - Contact sales
 
-### 6. Sierra
+### 7. Sierra
 
 ![Sierra's homepage](sierra "Sierra's homepage, December 2026.")
 
 **Best for:** big brands that want the vendor to share the risk
 
-Sierra charges by outcome. That could be a resolved call or a customer who decided not to cancel, and [in most cases it charges nothing](https://sierra.ai/jp/blog/outcome-based-pricing-for-ai-agents) when the issue isn't resolved. You agree on what counts before you begin.
+Sierra is an AI customer service platform for big consumer companies. It charges by outcome. That could be a resolved call or a customer who decided not to cancel, and [in most cases it charges nothing](https://sierra.ai/jp/blog/outcome-based-pricing-for-ai-agents) when the issue isn't resolved. You agree on what counts before you begin.
 
 It's a good model when the outcome is easy to see. It takes more thought when it isn't. If someone calls about a delay, gets an honest answer, and calls again tomorrow, was that resolved? Have that discussion in the contract stage.
 
@@ -207,11 +232,11 @@ Sierra covers phone, chat, WhatsApp and email, in more than 60 regional versions
 **Pricing:**
 - Contact sales
 
-### 7. Ada
+### 8. Ada
 
 **Best for:** companies that would like to buy phone and AI together
 
-Ada started in chat and now covers voice, email, WhatsApp and SMS, with the same playbooks on each. The big news is that [Dialpad and Ada said in November 2026](https://www.dialpad.com/press/dialpad-and-ada/) that they're combining. Dialpad makes business phone systems, so before long you may be able to get both from one place.
+Ada is an AI customer service platform that started in chat and now covers voice, email, WhatsApp and SMS, with the same playbooks on each. The big news is that [Dialpad and Ada said in November 2026](https://www.dialpad.com/press/dialpad-and-ada/) that they're combining. Dialpad makes business phone systems, so before long you may be able to get both from one place.
 
 Mergers bring questions, too. Current customers keep their contracts and prices, according to the announcement. If you're new, ask who'll support you a year from now, and what the product will be called.
 
@@ -230,13 +255,13 @@ Most Ada customers pay for each conversation the agent has. That's easy to plan,
 **Pricing:**
 - Contact sales
 
-### 8. Voiceflow
+### 9. Voiceflow
 
 ![Voiceflow's homepage](voiceflow "Voiceflow's homepage, December 2026.")
 
 **Best for:** product teams that want to design the conversation in detail
 
-Some companies care a lot about how the call goes: the order of the questions, the wording, what happens after the second "sorry, I didn't catch that". Voiceflow is a design studio for that. You can combine free-form AI with fixed steps, so the small talk is flexible and the identity check never changes.
+Voiceflow is a platform for designing chat and voice agents. Some companies care a lot about how the call goes: the order of the questions, the wording, what happens after the second "sorry, I didn't catch that". Voiceflow gives them that control. You can combine free-form AI with fixed steps, so the small talk is flexible and the identity check never changes.
 
 It hands off to Zendesk, Salesforce, Intercom, Genesys and more, and you can simulate conversations before launch. It has no public price for businesses, so expect a demo first.
 
@@ -253,13 +278,13 @@ It hands off to Zendesk, Salesforce, Intercom, Genesys and more, and you can sim
 **Pricing:**
 - Contact sales. Agencies pay by usage and have a free trial
 
-### 9. Chatbase
+### 10. Chatbase
 
 ![Chatbase's homepage](chatbase "Chatbase's homepage, December 2026.")
 
 **Best for:** smaller teams that want to try voice this month
 
-Most of this list starts with a sales call. Chatbase starts with a credit card. Voice comes with the Basic plan, at $120 a month on yearly billing, and the agent on the phone can be the one you've trained for your website.
+Chatbase is a no-code AI agent builder with a voice option. A lot of this list starts with a sales call. Chatbase starts with a credit card. Voice comes with the Basic plan, at $120 a month on yearly billing, and the agent on the phone can be the one you've trained for your website.
 
 It isn't made for contact centers. You won't find deep phone system connections or workforce tools. But if your line gets 15 calls a day and most are about the same four things, you can find out in a week whether your customers accept an AI voice. That's valuable even if you go with someone else afterwards.
 
@@ -278,31 +303,6 @@ It isn't made for contact centers. You won't find deep phone system connections 
 - Business: $400/month, 15,000 credits
 - 7-day trial
 
-### 10. MagpieReply
-
-![MagpieReply's homepage](magpiereply "MagpieReply's homepage, December 2026.")
-
-**Best for:** small teams that want calls, chats and emails in one list
-
-Our voice agent is in early access. You have to ask us for it, we can't quote you a public price, and it's a newcomer next to the names above. If you run a contact center, pick one of those.
-
-What it's good at is keeping the call from disappearing. Each one becomes a conversation in your shared inbox, summarized and written out, next to that customer's emails and chats. If the caller left a message, it stays open until someone deals with it. A question the agent couldn't answer shows up there too, and once your team writes the answer, it's used on the next call.
-
-It answers questions, takes messages, transfers callers to the right person and hangs up on robocalls. For account questions, it emails a 6-digit code that the caller reads back. One more difference to know about: the fact check that runs on our chat and email replies isn't something we claim for calls. [Ask for early access here](/voice/).
-
-**Pros:**
-- Calls show up in the same inbox as everything else
-- About 40 languages, up to 6 per agent
-- Checks who's calling before it opens an account
-
-**Cons:**
-- Early access, and turned on by request
-- No price yet
-- Can't book, refund or change records
-
-**Pricing:**
-- Not set yet
-
 ## What 2,000 Calls a Month Cost
 
 Let's go back to the queue from earlier: 2,000 calls, four minutes each, and the AI fully handles half of them. That's 8,000 minutes and 1,000 solved calls. Only a few vendors publish enough to do the math.
@@ -320,6 +320,7 @@ Look at what moves each number. Longer calls raise Retell's bill and leave Fin's
 
 | Tool | How voice is charged | Public price | Other channels | Try it first |
 |---|---|---|---|---|
+| MagpieReply | Not set | No | Chat, email, WhatsApp, social | Early access |
 | Fin | Per outcome | Yes | Chat, email, Slack, social | Online demo, 14-day trial |
 | Retell AI | Per minute | Yes | SMS, chat | $10 in credits |
 | Synthflow | Yearly agreement | No | Web chat, SMS and WhatsApp in the US | No trial |
@@ -329,7 +330,6 @@ Look at what moves each number. Longer calls raise Retell's bill and leave Fin's
 | Ada | Mostly per conversation | No | Chat, email, WhatsApp, SMS | Demo |
 | Voiceflow | Usage | No | Chat, apps, WhatsApp, SMS, email | Free trial for agencies |
 | Chatbase | Credits | Yes | Website, email, messaging | 7-day trial |
-| MagpieReply | Not set | No | Chat, email, WhatsApp, social | Early access |
 
 ## How to Choose a Voice Agent
 

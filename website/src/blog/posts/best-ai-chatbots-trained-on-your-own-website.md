@@ -69,7 +69,7 @@ So for a normal small-business site, you'll be fine nearly anywhere. For a shop 
 
 **Comes back:** every day
 
-You add your address, and Magpie reads the site. From then on it reads it again daily. Change a price on Tuesday and Wednesday's visitors hear the new one, with nobody pressing a button. Files are welcome as well, so the PDF with your group rates counts.
+MagpieReply is an AI customer service agent with a shared inbox, and it's ours. You add your address, and Magpie reads the site. From then on it reads it again daily. Change a price on Tuesday and Wednesday's visitors hear the new one, with nobody pressing a button. Files are welcome as well, so the PDF with your group rates counts.
 
 Then there's the part that made us put it first. Before a reply is sent, a second model compares it with the pages it came from. If the bot says the gym has a sauna and no page mentions a sauna, the visitor doesn't get that answer. A person does, along with a note. Your team can always see which page an answer was based on, which makes fixing things quick.
 
@@ -102,7 +102,7 @@ If you want to know what it does with your pages, start with [how Magpie learns]
 
 **Comes back:** by itself from the second plan up
 
-SiteGPT has had this one job from the start, and it's in the name. It'll take your website, files, YouTube videos, Notion and Google Drive, and it answers in more than 95 languages.
+SiteGPT is a website chatbot builder. It has had this one job from the start, and it's in the name. It'll take your website, files, YouTube videos, Notion and Google Drive, and it answers in more than 95 languages.
 
 The page allowance is generous. The refresh isn't, at least at the bottom. On the $59 Starter plan, updating the bot is up to you. Automatic refresh begins on Growth at $129. If you change your site twice a year, that's fine. If you run weekly offers, count the higher plan as your real price.
 
@@ -133,7 +133,7 @@ Also check which kind of message you're using. The advanced ones cost ten times 
 
 **Comes back:** ask about this for your plan
 
-Many people's first website chatbot is a Chatbase bot, because it's quick and you can pick the brain. OpenAI, Anthropic, Gemini: try the same question on each and see which one reads your pages best.
+Chatbase is a no-code AI chatbot builder. Many people's first website chatbot is a Chatbase bot, because it's quick and you can pick the brain. OpenAI, Anthropic, Gemini: try the same question on each and see which one reads your pages best.
 
 Its strength is what comes after the website. The bot can take actions, answer on WhatsApp or Slack, and connect to a help desk. Those things begin on the $120 plan. On the $32 plan you've got a website bot with 700 credits, and some models use up more credits per reply than others.
 
@@ -164,7 +164,7 @@ Unused credits don't roll over, so don't buy big for a busy season that's five m
 
 **Comes back:** ask about this for your plan
 
-If you have a main site, a help site and a separate store for the US, My AskAI's way of counting suits you. It covers three websites on the Pro plan.
+My AskAI is an AI support agent that works inside your help desk. If you have a main site, a help site and a separate store for the US, My AskAI's way of counting suits you. It covers three websites on the Pro plan.
 
 It also reads something most bots here don't: your old support tickets. That's where the unofficial knowledge lives, like the trick with the reset button that nobody ever put on the website. It works inside Zendesk, Intercom, Freshdesk, Gorgias and a few more, so it's meant for teams that already have one of those.
 
@@ -192,7 +192,7 @@ It also reads something most bots here don't: your old support tickets. That's w
 
 **Comes back:** ask about this if your prices move often
 
-Tidio's bot, Lyro, answers shoppers from the content you give it, and it steps aside when it's not sure. On Growth it can also use Shopify actions. That covers what a website reader never can, because "is my order on its way?" isn't written on any page.
+Tidio is a live chat tool with an AI chatbot, Lyro, that answers shoppers from the content you give it and steps aside when it's not sure. On Growth it can also use Shopify actions. That covers what a website reader never can, because "is my order on its way?" isn't written on any page.
 
 You're buying conversations here, not pages, and yours count along with the bot's. A shop that gets 50 a month pays $33. One that gets 400 pays a good deal more.
 
@@ -221,7 +221,7 @@ You're buying conversations here, not pages, and yours count along with the bot'
 
 **Comes back:** ask during the trial
 
-This is the odd one out, and I think some readers will be glad it's here. Rosie is mainly an AI that answers your phone. It learns about your business from your website and your Google profile, and then takes calls in English and Spanish. Website chat is included free on every plan.
+Rosie is an AI phone answering service. It's the odd one out here, and I think some readers will be glad it's on the list. It learns about your business from your website and your Google profile, and then takes calls in English and Spanish. Website chat is included free on every plan.
 
 So for a roofer or a hair salon, one short website can now answer the phone *and* the chat. If you mostly get chats and hardly any calls, the others make more sense.
 
@@ -250,7 +250,7 @@ So for a roofer or a hair salon, one short website can now answer the phone *and
 
 **Comes back:** it's your knowledge base, so it's as current as you keep it
 
-Strictly speaking, tawk.to is a bit of a cheat on this list. Its AI Assist answers from a knowledge base and FAQs, so plan on copying your key pages over. For a site with eight pages, that's half an hour's work.
+tawk.to is a free live chat tool with an AI add-on. Strictly speaking, tawk.to is a bit of a cheat on this list. Its AI Assist answers from a knowledge base and FAQs, so plan on copying your key pages over. For a site with eight pages, that's half an hour's work.
 
 In return you get free live chat with no seat limit to worry about, and free AI while your chat volume is low. It's a fair way to find out if your visitors would use a chatbot at all, before you pay anyone.
 

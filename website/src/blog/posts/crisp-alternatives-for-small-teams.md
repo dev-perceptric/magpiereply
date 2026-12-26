@@ -87,7 +87,7 @@ LiveAgent, Freshdesk, Help Scout and Smartsupp are at yearly billing. Crisp and 
 
 **Best for:** three people who want WhatsApp, email and AI without buying ten seats
 
-We make this one. What it has in common with Crisp is the idea of one price with people included. Where it differs is the size of the first step: Starter is $49 for 3 seats, and every channel is already on it, WhatsApp and Instagram too.
+MagpieReply is a shared inbox with live chat and an AI agent, and we make it. What it has in common with Crisp is the idea of one price with people included. Where it differs is the size of the first step: Starter is $49 for 3 seats, and every channel is already on it, WhatsApp and Instagram too.
 
 The AI agent, Magpie, answers from your website, help articles and files. For the espresso shop, "how do I descale it?" would come straight from the manual you uploaded, with the source listed. A second model checks chat and email replies before they're sent. If the manual doesn't cover that machine, a person gets the chat, with a note.
 
@@ -116,7 +116,7 @@ There's no ticket portal for customers. In our [shared inbox](/inbox/), a conver
 
 **Best for:** anyone who opened the $295 plan and laughed
 
-tawk.to puts chat, tickets, a knowledge base and a small CRM in a free product. The two things you'd pay for are the AI chatbot and hiding the logo, at $29 a month each. Buy both and you're at $58, still below Crisp Essentials.
+tawk.to is a free customer chat tool with tickets, a knowledge base and a small CRM. The two things you'd pay for are the AI chatbot and hiding the logo, at $29 a month each. Buy both and you're at $58, still below Crisp Essentials.
 
 So why wouldn't everyone do this? The logo bothers some people. The AI is a chatbot fed by your FAQ, and the site doesn't print its limits, so you can't plan a busy month in advance. You'll find that out by using it, which at least costs nothing.
 
@@ -141,7 +141,7 @@ So why wouldn't everyone do this? The logo bothers some people. The AI is a chat
 
 **Best for:** small teams with cases that take days
 
-If you're on Crisp and only miss tickets, this is the cleanest swap. LiveAgent is a ticket system first. A repair that starts as a chat on Monday and continues by email on Thursday stays one case with one history.
+LiveAgent is a help desk with tickets, live chat and calls. If you're on Crisp and only miss tickets, this is the cleanest swap. It's a ticket system first. A repair that starts as a chat on Monday and continues by email on Thursday stays one case with one history.
 
 Three people on Team pay $87, and that includes social channels, calls and reports. AI goes through your own OpenAI, Anthropic or Google account, which is maybe $22 a month for the espresso shop.
 
@@ -168,7 +168,7 @@ It does a lot more than Crisp's chat box, call center included. Turn on what you
 
 **Best for:** teams that are really an email team with a chat box
 
-Look at your Crisp inbox. If most of it is email, you've been using a chat tool as a mail client. Help Scout is the reverse: email at the center, with chat, WhatsApp and Instagram around it.
+Help Scout is a shared inbox and help center built around email. Look at your Crisp inbox. If most of it is email, you've been using a chat tool as a mail client. Help Scout is the reverse: email at the center, with chat, WhatsApp and Instagram around it.
 
 It's a gentle product. Your help articles show up in the chat window before a visitor writes, and the AI agent charges $0.75 only when it solves something. For three people it isn't the cheapest here, and it asks the least of you.
 
@@ -194,7 +194,7 @@ It's a gentle product. Your help articles show up in the chat window before a vi
 
 **Best for:** teams that want to know where their data sleeps
 
-Crisp hosts your data in the EU. Chatwoot goes one further and lets you host it yourself, in your own office if you're that kind of person. It's open source and has the pieces you know: widget, inbox, help center and an AI agent.
+Chatwoot is an open source support platform you can host yourself. Crisp hosts your data in the EU. Chatwoot goes one further and lets you keep it on your own server, in your own office if you're that kind of person. It has the pieces you know: widget, inbox, help center and an AI agent.
 
 On its cloud, two people can use it free for live chat, up to 500 conversations a month. The paid plans start at $19 an agent with all channels. Three people would pay $57 and get 300 AI credits, though we couldn't find what a credit buys.
 
@@ -222,7 +222,7 @@ MagpieReply is built on Chatwoot's open source core, so the two inboxes are rela
 
 **Best for:** teams where most cases arrive by email and need a number
 
-Some customers like a case number. Repair shops, landlords and B2B suppliers get asked for one all the time. Freshdesk has tickets, a portal where customers can follow them and a knowledge base for $19 an agent.
+Freshdesk is a help desk with a customer portal. Some customers like a case number. Repair shops, landlords and B2B suppliers get asked for one all the time. Freshdesk gives them one, plus a place to follow the case and a knowledge base, for $19 an agent.
 
 It's a different animal from Crisp. The pages we read talk about email and the portal, and don't say much about chat, so if your widget is busy, ask about that first. The AI agent gives you 500 sessions once and then costs $49 per 100, which adds up faster than it sounds.
 
@@ -247,7 +247,7 @@ It's a different animal from Crisp. The pages we read talk about email and the p
 
 **Best for:** small web shops that want Crisp's basics for less
 
-Smartsupp also doesn't charge per seat, so if that's what you like about Crisp, you can keep it. Plus is $25 a month for three people, with live chat, email, Messenger, Instagram and WhatsApp. On Crisp you'd pay $95 for those channels.
+Smartsupp is a live chat tool for small online stores. It doesn't charge per seat either, so if that's what you like about Crisp, you can keep it. Plus is $25 a month for three people, with live chat, email, Messenger, Instagram and WhatsApp. On Crisp you'd pay $95 for those channels.
 
 The AI agent costs extra, from $19. That makes $44, and it's still less than Crisp Mini. What you don't get is a ticket system, and growing past five people gets expensive.
 

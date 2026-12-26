@@ -12,7 +12,7 @@ You don't really find out what your customer service software is like in March. 
 
 So that's how we compared the 9 tools on this list. Each one gets the usual look at features and price, and then the same stress test: tickets go from 800 to 2,000 a month and you add two helpers. Some bills don't move at all. One of them doubles.
 
-This list is about the desk your team works at, where email, chat and social messages meet the order. If you're looking for AI to clear the order tickets by itself, that's [a separate list](/blog/best-ai-agents-for-ecommerce/). Prices are from December 2026 and come from the vendors' own pages, except where we say otherwise. We make MagpieReply, and it comes last here because it doesn't connect to store orders yet.
+This list is about the desk your team works at, where email, chat and social messages meet the order. If you're looking for AI to clear the order tickets by itself, that's [a separate list](/blog/best-ai-agents-for-ecommerce/). Prices are from December 2026 and come from the vendors' own pages, except where we say otherwise. We make MagpieReply. It's first for stores that get more questions before the order than after it, and it doesn't connect to store orders yet.
 
 ## What Is Ecommerce Customer Service Software?
 
@@ -44,6 +44,7 @@ That last point should affect how you read a pricing page. Per-ticket plans get 
 
 | If your store... | Start with |
 |---|---|
+| Gets more product questions than order questions | MagpieReply |
 | Is on Shopify and growing | Gorgias |
 | Wants order actions at a lower price | Re:amaze |
 | Has several brands, countries and languages | Zendesk |
@@ -52,15 +53,41 @@ That last point should affect how you read a pricing page. Per-ticket plans get 
 | Sells in Europe, mostly over WhatsApp and Instagram | Trengo |
 | Runs customer service from Gmail or Outlook | Hiver |
 | Has a big team and pays for volume, not seats | Kustomer |
-| Gets more product questions than order questions | MagpieReply |
 
-### 1. Gorgias
+### 1. MagpieReply
+
+![MagpieReply's homepage](magpiereply "MagpieReply's homepage, December 2026.")
+
+**Best for:** stores where people ask before they buy
+
+MagpieReply is a shared inbox with an AI agent, and it's our own product. It's first for stores with considered purchases: furniture, bikes, skincare. There, the long conversations happen before the order, and the questions are about size, material and delivery. Magpie, the AI agent, answers those from your product pages and policies, checks each reply against them, and hands over to your team when it can't. Email, chat, WhatsApp and Instagram share one inbox, with a help center and surveys included.
+
+It's also light on the budget. Six people in December would be $94, plus $0.10 for each AI conversation over 300.
+
+There's one big gap. MagpieReply doesn't show Shopify or WooCommerce orders next to a message. Shopify lookups are on the way, there's no WooCommerce connection, and for now your team would check orders in another tab. If most of your messages are about orders, start with Gorgias or Re:amaze. The [online stores page](/online-stores/) has the current list of what's ready and what's coming.
+
+**Pros:**
+- AI answers that are checked against your store's own pages
+- Inbox, help center and surveys on the first plan
+- Extra seats are $15 a month
+
+**Cons:**
+- No order details, for any store platform
+- No returns or refund features
+- Early access
+
+**Pricing:**
+- Starter: $49/month, 3 seats, 300 AI conversations
+- Growth: $149/month, 10 seats, 1,000 AI conversations
+- Magpie is free during early access
+
+### 2. Gorgias
 
 ![Gorgias's homepage](gorgias "Gorgias's homepage, December 2026.")
 
 **Best for:** Shopify stores that see customer service as part of selling
 
-Gorgias comes up first in most conversations about ecommerce support, and the reason is easy to see. Nearly everything in it assumes you sell things. Orders sit inside the ticket, you can cancel one or apply a discount without leaving, and email, chat, Instagram, Facebook and WhatsApp all come in together.
+Gorgias is an ecommerce help desk. It comes up first in most conversations about support for online stores, and the reason is easy to see. Nearly everything in it assumes you sell things. Orders sit inside the ticket, you can cancel one or apply a discount without leaving, and email, chat, Instagram, Facebook and WhatsApp all come in together.
 
 You pay for tickets. Basic and up allow 500 users, so your whole warehouse could have a login. For December helpers, that's ideal. For December tickets, it's less so. On Basic, tickets over 300 cost $40 per 100.
 
@@ -82,13 +109,13 @@ A tip: past about 1,450 tickets in a month, the $550 Pro plan costs less than Ba
 - Pro: $550/month, 2,000 tickets
 - Advanced: $1,430/month, 5,000 tickets
 
-### 2. Re:amaze
+### 3. Re:amaze
 
 ![Re:amaze's homepage](reamaze "Re:amaze's homepage, December 2026.")
 
 **Best for:** smaller stores that want to handle orders from the inbox
 
-Re:amaze does a lot of what makes Gorgias good. Your team can refund, cancel or draft a Shopify order inside a conversation, and it covers email, chat, Instagram, Facebook, SMS and calls.
+Re:amaze is a help desk and live chat tool for online stores. It does a lot of what makes Gorgias good. Your team can refund, cancel or draft a Shopify order inside a conversation, and it covers email, chat, Instagram, Facebook, SMS and calls.
 
 It charges by person instead of by ticket. With four people that's $196 a month on Pro, whether you get 800 tickets or 3,000. If your store is busy but your team is small, you'll see why that's attractive.
 
@@ -111,13 +138,13 @@ Pick the plan with care, though. SMS, calls and the live view of who's in your s
 - AI: $0.85 per extra resolution
 - 10% off when billed yearly, 14-day trial
 
-### 3. Zendesk
+### 4. Zendesk
 
 ![Zendesk's homepage](zendesk "Zendesk's homepage, December 2026.")
 
 **Best for:** retailers with several brands or countries
 
-At some size, "which help desk understands Shopify best?" stops being the main question. You have a warehouse partner, a returns company, a phone team in another country and a help center in six languages. Zendesk is where a lot of those stories end up, because it can handle all of it at once.
+Zendesk is a customer service platform for large and complicated support teams. At some size, "which help desk understands Shopify best?" stops being the main question. You have a warehouse partner, a returns company, a phone team in another country and a help center in six languages. Zendesk is where a lot of those stories end up, because it can handle all of it at once.
 
 Suite Team gives you email, chat, social and phone. For routing by skill, SLAs and surveys, you'll want Suite Professional at $115. There are more than 1,000 apps and integrations, so look up your store platform there before you begin.
 
@@ -138,13 +165,13 @@ You'll need an owner for it. I don't mean a developer, just somebody whose job i
 - Suite Professional: $115/month
 - Suite Enterprise: contact sales
 
-### 4. Crisp
+### 5. Crisp
 
 ![Crisp's homepage](crisp "Crisp's homepage, December 2026.")
 
 **Best for:** stores whose team size changes with the season
 
-Here's the stress test in one line: Crisp costs $95 in November and $95 in December. Essentials covers ten people and unlimited conversations.
+Crisp is a live chat and shared inbox tool with a flat price. Here's the stress test in one line: Crisp costs $95 in November and $95 in December. Essentials covers ten people and unlimited conversations.
 
 It connects to Shopify, WooCommerce, PrestaShop and Adobe's store platform, and shows order data next to the chat. For a WooCommerce store that's good news, since a lot of ecommerce support tools act as if only Shopify exists. Email, WhatsApp, Instagram and website chat are all there on Essentials.
 
@@ -165,13 +192,13 @@ It isn't a deep ecommerce tool. We didn't see refunds or cancellations from insi
 - Essentials: $95/month, 10 seats
 - Plus: $295/month, 20+ seats
 
-### 5. Richpanel
+### 6. Richpanel
 
 ![Richpanel's homepage](richpanel "Richpanel's homepage, December 2026.")
 
 **Best for:** stores that would like fewer tickets in the first place
 
-Richpanel's idea is that most shoppers don't want to talk to you. They want to see where the parcel is and start a return. So it gives them a self-service portal for both, and only the leftovers reach your team.
+Richpanel is a help desk for online stores with a self-service portal. Richpanel's idea is that most shoppers don't want to talk to you. They want to see where the parcel is and start a return. The portal lets them do both, and only the leftovers reach your team.
 
 If you've ever gone through a hundred "where's my order?" tickets and noticed they were all the same, you'll like that. It also hides spam and answers comments on social media, as a paid add-on, and for a fashion brand that can be a job by itself.
 
@@ -191,13 +218,13 @@ I can't give you a firm price. The pricing page we read had several sets of numb
 - Pro: around $59/month per person, billed yearly
 - Self-service portal: from $99/month
 
-### 6. Trengo
+### 7. Trengo
 
 ![Trengo's homepage](trengo "Trengo's homepage, December 2026.")
 
 **Best for:** European stores whose customers message more than they email
 
-Plenty of European shoppers would sooner send a WhatsApp than an email, and Trengo is built around that. It's a European-owned company with prices in euros, and it brings WhatsApp, Instagram, email, chat and phone together, with Shopify and WooCommerce connections.
+Trengo is a customer messaging platform from Europe. Plenty of shoppers there would sooner send a WhatsApp than an email, and Trengo is built around that. Prices are in euros, and it brings WhatsApp, Instagram, email, chat and phone together, with Shopify and WooCommerce connections.
 
 The Boost plan covers 10 users and 6,000 conversations a year. That it's counted by year is helpful for a store, since a quiet February makes room for a wild December. Our example store would still go over, with 10,800 conversations across the year. The extra ones are €15 per 100, or about €60 a month spread out.
 
@@ -216,13 +243,13 @@ The Boost plan covers 10 users and 6,000 conversations a year. That it's counted
 - Boost: €299/month, 10 users, 6,000 conversations a year
 - Pro: €499/month, 20 users, 18,000 conversations a year
 
-### 7. Hiver
+### 8. Hiver
 
 ![Hiver's homepage](hiver "Hiver's homepage, December 2026.")
 
 **Best for:** stores that live in email and want to stay there
 
-Some shops don't want a control room. They have info@ in Gmail, three people answering, and it more or less works. Hiver adds what's missing, such as ownership, notes and SLAs, and there's a version that lives inside Gmail itself.
+Hiver is a shared inbox and help desk that works with Gmail. Some shops don't want a control room. They have info@ in Gmail, three people answering, and it more or less works. Hiver adds what's missing, such as ownership, notes and SLAs, and one version lives inside Gmail itself.
 
 The standalone version, Hiver Omni, also takes chat, WhatsApp, SMS and calls. On the Pro plan, Shopify and WooCommerce details appear next to the email.
 
@@ -244,11 +271,11 @@ Mind how it sells seats: 2, then 5, then in steps of 5. A team of six pays for t
 - Elite: $85/month
 - AI: $0.80 per resolution
 
-### 8. Kustomer
+### 9. Kustomer
 
 **Best for:** larger brands with a big team and a predictable number of conversations
 
-Think of a brand with 40 people who touch customer messages, from the store managers to the warehouse. Paying for 40 seats hurts, especially when half of them log in twice a week. Kustomer has a plan with one price per conversation and no charge for seats, quoted from your yearly volume.
+Kustomer is a customer service platform for bigger brands. Think of a brand with 40 people who touch customer messages, from the store managers to the warehouse. Paying for 40 seats hurts, especially when half of them log in twice a week. Kustomer has a plan with one price per conversation and no charge for seats, quoted from your yearly volume.
 
 It comes with AI agents for shoppers and for your own team, and covers email, chat, SMS, Messenger and WhatsApp. Look at one definition before you sign. A conversation counts as "engaged" as soon as the AI takes any part in it, even if a person finishes the job.
 
@@ -267,46 +294,19 @@ The rate isn't public, so our stress test can't include it.
 **Pricing:**
 - Quote, based on yearly conversations
 
-### 9. MagpieReply
-
-![MagpieReply's homepage](magpiereply "MagpieReply's homepage, December 2026.")
-
-**Best for:** stores where people ask before they buy
-
-This is ours, and it's missing the thing this article is about. MagpieReply doesn't show Shopify or WooCommerce orders next to a message. Shopify lookups are on the way, there's no WooCommerce connection, and for now your team would check orders in another tab.
-
-So who'd pick it? A store with considered purchases: furniture, bikes, skincare. There, the long conversations happen before the order, and the questions are about size, material and delivery. Magpie, the AI agent, answers those from your product pages and policies, checks each reply against them, and hands over to your team when it can't. Email, chat, WhatsApp and Instagram share one inbox, with a help center and surveys included.
-
-It's also light on the budget. Six people in December would be $94, plus $0.10 for each AI conversation over 300. The [online stores page](/online-stores/) has the current list of what's ready and what's coming.
-
-**Pros:**
-- AI answers that are checked against your store's own pages
-- Inbox, help center and surveys on the first plan
-- Extra seats are $15 a month
-
-**Cons:**
-- No order details, for any store platform
-- No returns or refund features
-- Early access
-
-**Pricing:**
-- Starter: $49/month, 3 seats, 300 AI conversations
-- Growth: $149/month, 10 seats, 1,000 AI conversations
-- Magpie is free during early access
-
 ## The December Test
 
 The example store has four people and 800 tickets in a normal month. In December it gets 2,000 tickets and adds two helpers.
 
 | Tool | Normal month | December | What moved |
 |---|---|---|---|
+| MagpieReply Starter | $64 + AI over 300 | $94 + AI over 300 | Two seats |
 | Gorgias | $290 (Basic + 500 extra tickets) | $550 (Pro) | Tickets |
 | Re:amaze Pro | $196 | $294 | Two seats |
 | Zendesk Suite Team | $220 | $330 | Two seats |
 | Crisp Essentials | $95 | $95 | Nothing |
 | Trengo Boost | €299, plus about €60 in extra conversations | The same, averaged over the year | Nothing |
 | Hiver Pro | $275 (5 seats) | $550 (10 seats) | Seat block |
-| MagpieReply Starter | $64 + AI over 300 | $94 + AI over 300 | Two seats |
 | Richpanel, Kustomer | Ask for a quote | Ask for a quote | |
 
 We left AI costs out, except where a plan includes some. Seat prices are the yearly-billed ones. If you add people for a single month, some vendors will charge their higher monthly rate or hold you to the year, so ask about temporary seats before October.
@@ -315,6 +315,7 @@ We left AI costs out, except where a plan includes some. Seat prices are the yea
 
 | Tool | Store platforms | Order actions in the inbox | Starts at | Free option |
 |---|---|---|---|---|
+| MagpieReply | None yet | No | $49/month | Free in early access |
 | Gorgias | Shopify, WooCommerce, Magento (Pro) | Yes | $40/month | Free trial |
 | Re:amaze | Shopify, ask about others | Yes | $29/person | 14-day trial |
 | Zendesk | Through apps | Depends on the app | $55/agent with chat | 14-day trial |
@@ -323,7 +324,6 @@ We left AI costs out, except where a plan includes some. Seat prices are the yea
 | Trengo | Shopify, WooCommerce | Ask in the demo | €119/month | Free trial |
 | Hiver | Shopify, WooCommerce (Pro) | Shows details | $25/person | 7-day trial |
 | Kustomer | Ask for your platform | Ask in the demo | Quote | Not listed |
-| MagpieReply | None yet | No | $49/month | Free in early access |
 
 ## How to Choose
 

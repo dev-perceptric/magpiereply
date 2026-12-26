@@ -59,7 +59,7 @@ I'd wait if your product changes so fast that the docs are always wrong. An AI a
 
 **Best for:** small SaaS teams that want one careful agent with an inbox around it
 
-Take the invoice for $184. With Stripe connected, Magpie opens the charges of the person who's asking, and only that person, and explains what it finds. The email it searches with comes from your login or a code sent to them. The AI doesn't type it. For the stuck sync, it searches Linear for a matching issue and says whether a fix is planned. If there isn't one, your team gets the report. There are step-by-step examples of both on [our B2B software page](/b2b-software/).
+MagpieReply is an AI support agent with a shared inbox, made by us with software companies in mind. Take the invoice for $184. With Stripe connected, Magpie opens the charges of the person who's asking, and only that person, and explains what it finds. The email it searches with comes from your login or a code sent to them. The AI doesn't type it. For the stuck sync, it searches Linear for a matching issue and says whether a fix is planned. If there isn't one, your team gets the report. There are step-by-step examples of both on [our B2B software page](/b2b-software/).
 
 Then a second model reads the reply next to the docs and lookups it's based on. A claim without a source sends the conversation to a person. For a SaaS company this is mostly about plans and limits, because "yes, that's included in Pro" is an expensive sentence to get wrong.
 
@@ -90,7 +90,7 @@ Both lookups are in early access, are part of the Growth plan, and only read. Ma
 
 **Best for:** SaaS companies that want requests completed without a person
 
-Fin is the one to beat on account changes. You write a Procedure ("if they ask to switch to yearly, check the plan, show the difference, make the change, confirm") and it runs it. It comes from Intercom, and it also works on top of Zendesk, Salesforce, HubSpot and Freshdesk.
+Fin is an AI customer service agent, and it's the one to beat on account changes. You write a Procedure ("if they ask to switch to yearly, check the plan, show the difference, make the change, confirm") and it runs it. It comes from Intercom, and it also works on top of Zendesk, Salesforce, HubSpot and Freshdesk.
 
 Fin publishes an average resolution rate of 76% across its customers. That's its own number, by its own definition, and "didn't ask for more help" counts as resolved. Users who give up also don't ask for more help. So during the trial, read the conversations it marks as solved and count for yourself.
 
@@ -120,7 +120,7 @@ Testing tools and spending limits are included, which you'll want at $0.99 an ou
 
 **Best for:** teams with a help desk they like and a small budget
 
-My AskAI does the plain job: it sits in Zendesk, Intercom, Freshdesk, Gorgias or HubSpot and answers what it can. If your docs are thin, it can learn from past tickets, and it also picks things up from the replies your team writes after it hands over. For a young SaaS whose real documentation is in the founder's sent folder, that's a big deal.
+My AskAI is an AI support agent that does the plain job: it sits in Zendesk, Intercom, Freshdesk, Gorgias or HubSpot and answers what it can. If your docs are thin, it can learn from past tickets, and it also picks things up from the replies your team writes after it hands over. For a young SaaS whose real documentation is in the founder's sent folder, that's a big deal.
 
 Pro is $199 a month for around 1,000 tickets. An extra ticket is about 12 cents. Next to Fin that looks like a typo, but it isn't.
 
@@ -150,7 +150,7 @@ Two things to watch. The first email reply uses double the credits, so if you're
 
 **Best for:** companies where half the support questions come from colleagues
 
-In a growing SaaS, the support channel in Slack is often busier than the inbox. Sales asks if a feature exists. Success asks whether a limit can be raised. eesel works in Slack and Teams as well as in your help desk, so the same agent can answer your colleagues and your customers.
+eesel AI is an AI agent that works in your help desk and your team chat. In a growing SaaS, the support channel in Slack is often busier than the inbox. Sales asks if a feature exists. Success asks whether a limit can be raised. eesel works in Slack and Teams as well as in your help desk, so the same agent can answer your colleagues and your customers.
 
 A ticket is one credit however long it runs. That suits technical support, where a single issue can take fourteen messages. You can put it in draft mode first and let it send later.
 
@@ -180,7 +180,7 @@ EU hosting is only on the Enterprise add-on, so at least $1,299 a month in total
 
 **Best for:** SaaS teams already on Zendesk
 
-If your tickets, macros and help center are in Zendesk, begin with what's already there. AI agents are part of every plan. A few resolutions a month are included for each human agent, so you can see how it does on your own content without signing anything.
+Zendesk AI agents is a set of AI agents built into Zendesk's help desk. If your tickets, macros and help center are in Zendesk, begin with what's already there. AI agents are part of every plan. A few resolutions a month are included for each human agent, so you can see how it does on your own content without signing anything.
 
 It speaks more than 80 languages and can act in connected systems. The price is the hard part. Past the included amount, you pay $2 per automated resolution, or $1.50 if you commit.
 
@@ -208,7 +208,7 @@ Zendesk also bought Forethought in 2026 and still sells its AI agents to teams o
 
 **Best for:** technical teams that want to choose the model
 
-Some people want an AI agent. Others want to know which model it runs on and what happens if they swap it. Chatbase is for the second group. You choose between OpenAI, Anthropic, Google and others, connect your content, and put the agent on your site.
+Chatbase is a no-code AI agent builder. Some people want an AI agent. Others want to know which model it runs on and what happens if they swap it. Chatbase is for the second group. You choose between OpenAI, Anthropic, Google and others, connect your content, and put the agent on your site.
 
 From Basic ($120 a month on yearly billing) there's a help desk inbox and no fee per teammate. It also connects to Zendesk, Intercom and Freshdesk at that level.
 
@@ -237,7 +237,7 @@ It charges in message credits, and a stronger model uses more of them. We couldn
 
 **Best for:** product and engineering teams that see support as part of the product
 
-Voiceflow gives you the parts. You design how the agent talks, when it follows fixed steps and when it's free to answer, and which systems it calls. You can simulate conversations before each release, the way you'd test any other feature. When it needs a person, it hands over to Zendesk, Intercom, Salesforce and others.
+Voiceflow is a platform for building your own chat and voice agents. It gives you the parts. You design how the agent talks, when it follows fixed steps and when it's free to answer, and which systems it calls. You can simulate conversations before each release, the way you'd test any other feature. When it needs a person, it hands over to Zendesk, Intercom, Salesforce and others.
 
 It's a project, with an owner and a backlog. If you have that owner, you'll end up with something that fits your product better than anything you can buy. If you're hoping to be done by Friday, pick another name.
 
@@ -266,7 +266,7 @@ There's no public price for businesses. You'll need to ask.
 
 **Best for:** large software and fintech companies
 
-You'd look at Decagon if you have a support operation with its own budget line. Its customers include Chime and SimplePractice. Teams write the agent's workflows in plain language, test changes as experiments, and run the same agent on chat, email and phone.
+Decagon is an AI customer service platform for large companies. You'd look at Decagon if you have a support operation with its own budget line. Its customers include Chime and SimplePractice. Teams write the agent's workflows in plain language, test changes as experiments, and run the same agent on chat, email and phone.
 
 There's no price on the site and no sign-up button, only a demo request. That tells you what kind of purchase it is. It's here so the list is honest about where the top end is.
 

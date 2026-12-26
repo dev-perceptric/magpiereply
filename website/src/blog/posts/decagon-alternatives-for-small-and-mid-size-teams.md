@@ -68,7 +68,7 @@ You'll notice Fin is in every row. It's the nearest thing to Decagon that a smal
 
 **Best for:** teams of 2 to 10 that need the inbox as well as the agent
 
-Decagon assumes you already have a support operation and want to add AI to it. Most small teams have a Gmail account and a chat widget. So we built both halves: a shared inbox for email, chat, WhatsApp and social messages, and an AI agent called Magpie that works inside it.
+MagpieReply is an AI customer service agent with its own shared inbox, built by us for small teams. Decagon assumes you already have a support operation and want to add AI to it. Most small teams have a Gmail account and a chat widget. So we built both halves: a shared inbox for email, chat, WhatsApp and social messages, and an AI agent called Magpie that works inside it.
 
 The part that's closest to Decagon is procedures. You write the steps the way you'd explain them to a new colleague (ask for the order number, look up the charge, pass it to Billing), and Magpie follows them. They're in early access on the Growth plan. Magpie can read from Stripe and Linear while it does this, and it can't change anything there.
 
@@ -94,7 +94,7 @@ The part we care about most is the check before sending. A second model compares
 
 **Best for:** mid-size teams that want nearly everything Decagon offers, with a price tag on it
 
-Fin does multi-step procedures, voice, chat, email, testing and reporting. It runs inside Intercom, or on top of Zendesk, Salesforce, HubSpot and Freshdesk. Fin says you can be live in under an hour, which is a different planet from an enterprise rollout.
+Fin is an AI customer service agent from Intercom, and the closest to Decagon in what it can do. It does multi-step procedures, voice, chat, email, testing and reporting. It runs inside Intercom, or on top of Zendesk, Salesforce, HubSpot and Freshdesk. Fin says you can be live in under an hour, which is a different planet from an enterprise rollout.
 
 The price is on the page: $0.99 for each outcome, $1.99 when it happens on the phone. That's very fair at 200 a month ($198). At 3,000 a month it's $2,970, and by then you might want to hear Decagon's number after all.
 
@@ -120,7 +120,7 @@ If your company raised less than $10M and has 15 or fewer people, apply to the s
 
 **Best for:** teams of 5 to 30 that want AI in their help desk by next week
 
-My AskAI skips the "platform" idea. It plugs into Zendesk, Intercom, Freshdesk, Gorgias or HubSpot, reads your content and old tickets, and starts answering.
+My AskAI is an AI support agent, and it skips the "platform" idea. It plugs into Zendesk, Intercom, Freshdesk, Gorgias or HubSpot, reads your content and old tickets, and starts answering.
 
 It's the easiest one to get past a budget meeting. $199 a month covers about 1,000 tickets, and there's a 30-day trial. It also picks up new answers by watching how your team replies after a handover, so it should need less looking after.
 
@@ -147,7 +147,7 @@ You won't get Decagon-style control over long processes, and image or tool use c
 
 **Best for:** companies that want one AI for customers and colleagues
 
-With eesel, the agent that answers a customer in your help desk can also answer a new hire in Slack. For a 40-person company where support, sales and ops all ask each other the same things, that may be worth more than the ticket answers.
+eesel AI is an AI agent for customers and colleagues. The one that answers a customer in your help desk can also answer a new hire in Slack. For a 40-person company where support, sales and ops all ask each other the same things, that may be worth more than the ticket answers.
 
 You can set it to draft only, watch it for a few weeks, and then let it send. Every ticket costs one credit no matter how long it runs, and seats are unlimited.
 
@@ -174,7 +174,7 @@ If you need EU hosting or HIPAA, that's the Enterprise add-on, and the total com
 
 **Best for:** service-minded teams of up to about 50 that live in email
 
-Help Scout would never call itself an AI concierge. It's a shared inbox with a help center, and an AI agent you can switch on when you're ready.
+Help Scout is a shared inbox with a help center, and an AI agent you can switch on when you're ready. It would never call itself an AI concierge.
 
 For a small team, that order makes sense. You get your email organized first, then let the AI take the easy ones at $0.75 each. Set the cap at, say, $75 and you'll never pay for more than 100 answers in a month.
 
@@ -202,7 +202,7 @@ It isn't the pick for phone support or complicated processes. Voice comes from a
 
 **Best for:** small product teams that want voice, chat and email without a sales call
 
-Chatbase covers more ground than its price suggests. From the Basic plan you get website chat, email, phone, WhatsApp and a help desk, plus actions in other systems, for $120 a month. You choose the AI model behind it.
+Chatbase is a no-code AI agent builder that covers more ground than its price suggests. From the Basic plan you get website chat, email, phone, WhatsApp and a help desk, plus actions in other systems, for $120 a month. You choose the AI model behind it.
 
 That makes it a kind of do-it-yourself Decagon. The "yourself" matters: you're the one writing instructions, testing and watching the credits. Every answer costs some, stronger models cost more, and an answer that triggers an action can use several.
 
@@ -227,7 +227,7 @@ That makes it a kind of do-it-yourself Decagon. The "yourself" matters: you're t
 
 **Best for:** builders who want to start at $0
 
-Botpress has a visual builder, its own help desk and a free plan with 100 conversations a month. If you're curious what it takes to build an agent, this is a cheap education.
+Botpress is an AI agent builder. It has a visual editor, its own help desk and a free plan with 100 conversations a month. If you're curious what it takes to build an agent, this is a cheap education.
 
 The paid plans are a bigger step. Plus is $150 a month for 250 conversations, and they count whether AI or a person handles them. Team, at $750, brings 1,500 conversations and the routing that a support team needs.
 
@@ -254,7 +254,7 @@ Know this before you put it on a busy site: paid plans add an extra pack of conv
 
 **Best for:** mid-size stores with over a thousand AI-solvable tickets a month
 
-If you were looking at Decagon for a shop, look at Yuma first. It knows returns, address changes and subscriptions, and it works in Shopify, WooCommerce and Magento while sitting inside Gorgias, Zendesk or Front.
+Yuma AI is an AI support agent for ecommerce. If you were looking at Decagon for a shop, look at Yuma first. It knows returns, address changes and subscriptions, and it works in Shopify, WooCommerce and Magento while sitting inside Gorgias, Zendesk or Front.
 
 You pay when a ticket is solved with no human help. The first month is free, which is a generous test for a tool like this.
 
@@ -280,7 +280,7 @@ It's the least "small team" option here. The entry plan is $14,400 a year with a
 
 **Best for:** mid-size companies with a product team that wants to own the agent
 
-Voiceflow is where you go when the agent is a product of its own. Designers and engineers build it together, mixing strict workflows with looser "playbooks", and run simulated conversations before each release. It covers phone and chat, and hands over to Salesforce, Zendesk, Intercom and others.
+Voiceflow is a platform for designing AI agents, and it's where you go when the agent is a product of its own. Designers and engineers build it together, mixing strict workflows with looser "playbooks", and run simulated conversations before each release. It covers phone and chat, and hands over to Salesforce, Zendesk, Intercom and others.
 
 It's last because it shares Decagon's main problem for this audience: we didn't find a current price on the site. There is a free trial, listed under its agency plan.
 

@@ -60,7 +60,7 @@ If your team is happy where it is, read [our automation list](/blog/best-custome
 
 **Best for:** small teams that are nervous about letting AI talk to customers
 
-If you're nervous, good. It means you've thought about it. We built MagpieReply for that feeling. [Magpie, the AI agent](/ai-agent/), writes a reply from your website, help articles and files. A second model then goes through the reply and looks for each claim in those sources. "Delivery takes 3 days" with no page to back it up doesn't get sent.
+MagpieReply is an AI help desk for small teams, and it's our own product. If you're nervous, good. It means you've thought about it. We built MagpieReply for that feeling. [Magpie, the AI agent](/ai-agent/), writes a reply from your website, help articles and files. A second model then goes through the reply and looks for each claim in those sources. "Delivery takes 3 days" with no page to back it up doesn't get sent.
 
 There's also a slow way in. You begin in Draft, where your team presses send. Automatic sending stays locked until your team has sent at least 10 of those drafts, and Magpie has answered the same questions again with at least 90% right.
 
@@ -90,7 +90,7 @@ It handles questions and stops there. Magpie can look up a charge in Stripe (ear
 
 **Best for:** companies where AI should finish the job, and there's a budget for it
 
-Intercom took its AI so seriously that it renamed the company after it. Fin is the agent, and it goes past answering. It can follow a procedure across your systems, for example check an order, apply your rule for late deliveries and send a replacement.
+Intercom is a help desk and live chat platform. Intercom took its AI so seriously that it renamed the company after it. Fin is the agent, and it goes past answering. It can follow a procedure across your systems, for example check an order, apply your rule for late deliveries and send a replacement.
 
 The pieces around it are strong as well: testing tools, spending alerts and reports on which content helps. If I had to name the most capable AI on this page, it would be this one.
 
@@ -121,7 +121,7 @@ For our team of five on Advanced, seats are $425 and 600 outcomes are $594. That
 
 **Best for:** teams that want AI without giving up a personal tone
 
-Some companies are known for their support. The replies are signed by Joanna, and customers write back to thank her. If that's you, AI feels like a risk, and Help Scout is a gentle way to try it. You decide how much the AI may take on each month, and the rest goes to Joanna.
+Help Scout is a help desk that looks and works like a shared inbox. Some companies are known for their support. The replies are signed by Joanna, and customers write back to thank her. If that's you, AI feels like a risk, and Help Scout is a gentle way to try it. You decide how much the AI may take on each month, and the rest goes to Joanna.
 
 You pay $0.75 when the AI resolves something. If the customer says they still need help, it doesn't count. You set a monthly cap, and the AI turns itself off when it gets there.
 
@@ -151,7 +151,7 @@ The first three months of AI are free and unlimited for new accounts. That's lon
 
 **Best for:** small teams that want a price they can predict
 
-A bill that changes every month is annoying when you're the one explaining it to your co-founder. Crisp comes close to fixing it. The plan is flat and includes a sum of AI credit, which Crisp translates into conversations for you: around 450 a month on Essentials, around 1,350 on Plus.
+Crisp is a live chat and shared inbox tool with AI included in the price. A bill that changes every month is annoying when you're the one explaining it to your co-founder. Crisp comes close to fixing it. The plan is flat and includes a sum of AI credit, which Crisp translates into conversations for you: around 450 a month on Essentials, around 1,350 on Plus.
 
 Our team of five would run out on Essentials, since 600 is more than 450. You'd buy extra credits (we couldn't find that price) or move to Plus at $295. Even then it's one of the lower totals on this page.
 
@@ -180,7 +180,7 @@ The agents are built without code, and there's a copilot, translation and summar
 
 **Best for:** lean teams willing to rebuild their support around AI
 
-Most help desks added AI to something built years ago. Helply went the other way. It took an older product, Groove, and rebuilt it with AI at every step: one agent for customers, one beside your team, and AI in the search, the reports and the help center.
+Helply is an AI help desk, known as Groove until June 2026. Most help desks added AI to something built years ago. Helply went the other way. It took an older product, Groove, and rebuilt it with AI at every step: one agent for customers, one beside your team, and AI in the search, the reports and the help center.
 
 You can feel the ambition in the feature table, and in the price. A team of five needs the $499 plan. Its 15,000 credits may or may not cover 600 AI conversations. The page says simple tasks use fewer credits and bigger ones use more, and leaves it at that.
 
@@ -210,7 +210,7 @@ If you're coming from Zendesk, Intercom or Help Scout, there's an importer.
 
 **Best for:** large teams, or small ones about to become large
 
-With Zendesk, the AI agent is one part of a very big machine. It speaks 80 languages, works on email, chat and social, and whatever it can't solve enters the same queues and rules as every other ticket. In a team of fifty, that's worth a lot.
+Zendesk is a customer service platform for larger teams. With Zendesk, the AI agent is one part of a very big machine. It speaks 80 languages, works on email, chat and social, and whatever it can't solve enters the same queues and rules as every other ticket. In a team of fifty, that's worth a lot.
 
 In a team of five it's hard to defend. Suite Team seats cost $275. Then 600 resolutions, minus the 25 that come with five agents, cost $863 at the committed rate, or $1,150 without a commitment. It's one of the most expensive totals on this page.
 
@@ -237,7 +237,7 @@ In a team of five it's hard to defend. Suite Team seats cost $275. Then 600 reso
 
 **Best for:** teams that want a normal help desk first and AI second
 
-If you're not sure how much AI you want, Freshdesk lets you start with none and add it a piece at a time. The help desk works fine without it, and the first 500 AI sessions are free. That's a real test with real customers.
+Freshdesk is a help desk with tickets, a customer portal and optional AI. If you're not sure how much AI you want, Freshdesk lets you start with none and add it a piece at a time. The help desk works fine without it, and the first 500 AI sessions are free. That's a real test with real customers.
 
 After that you buy sessions in packs of 100 for $49. A session is counted when the AI talks to someone, whether or not it helps. So for 600 solved conversations, you'll use more than 600 sessions. If the AI solves two in three, you'd need 900, which is $441.
 
@@ -265,7 +265,7 @@ After that you buy sessions in packs of 100 for $49. A session is counted when t
 
 **Best for:** online stores
 
-For a store, "AI that answers questions" is only half useful, because the question is usually "where's mine?" Gorgias connects the AI to the order. It can tell the customer what's happening, recommend something else, and cancel an order when your rules allow it.
+Gorgias is a help desk for online stores. For a store, "AI that answers questions" is only half useful, because the question is usually "where's mine?" Gorgias connects the AI to the order. It can tell the customer what's happening, recommend something else, and cancel an order when your rules allow it.
 
 It's priced by ticket, so all your people can use it. AI interactions come in bundles, and the included numbers are small: 30 on Basic, 190 on Pro, 530 on Advanced. Our 600 is above all three, so ask Gorgias to build you a quote with that number in it. If you don't sell anything online, skip this one.
 
@@ -292,7 +292,7 @@ It's priced by ticket, so all your people can use it. AI interactions come in bu
 
 **Best for:** teams that want an AI help desk they can host and change
 
-Chatwoot is the open source option. Its AI, Captain, answers customers, drafts replies, summarizes and suggests new FAQ entries from real conversations. You can run Chatwoot on your own server or use the hosted version from $19 an agent.
+Chatwoot is an open source help desk. Its AI, Captain, answers customers, drafts replies, summarizes and suggests new FAQ entries from real conversations. You can run Chatwoot on your own server or use the hosted version from $19 an agent.
 
 We built MagpieReply on its open source core, then went our own way on the AI, so weigh our opinion accordingly. I'd say this: if having your own server is a requirement, this is the tool on the page that offers it.
 

@@ -12,7 +12,7 @@ We've all met the bad one. You type a normal sentence, it says "I didn't quite g
 
 Today's AI chatbots don't do that anymore. They understand the sentence. What still goes wrong is the match: a company buys a bot that's great at reading help articles, and then finds out that most of its customers were asking about their own order, which isn't in any article.
 
-So this list is arranged around the questions, and we'll start with a small exercise that takes about 20 minutes. Then come 9 chatbots, with what each handles well and what it costs. We've gone through each company's website and prices (December 2026). MagpieReply belongs to us and sits last here, because it covers one kind of question much better than another.
+So this list is arranged around the questions, and we'll start with a small exercise that takes about 20 minutes. Then come 9 chatbots, with what each handles well and what it costs. We've gone through each company's website and prices (December 2026). MagpieReply belongs to us. It's first because the most common pile is usually questions your website already answers, and that's the kind it handles best.
 
 ## Sort 50 Chats Before You Pick a Chatbot
 
@@ -53,6 +53,7 @@ One warning from the other side of the chat window: a bot that can't pass you to
 
 | If most of your chats are... | Start with |
 |---|---|
+| "Read it" questions where a wrong answer is costly | MagpieReply |
 | Mixed, and you have a software company's budget | Intercom |
 | About orders in a Shopify store | Tidio |
 | All kinds, and you want to build the bot yourself | Chatbase |
@@ -61,15 +62,40 @@ One warning from the other side of the chat window: a bot that can't pass you to
 | On WhatsApp, from people who want to buy or book | respond.io |
 | Answered on your website already | SiteGPT |
 | Few, and you'd like to pay nothing | tawk.to |
-| "Read it" questions where a wrong answer is costly | MagpieReply |
 
-### 1. Intercom
+### 1. MagpieReply
+
+![MagpieReply's homepage](magpiereply "MagpieReply's homepage, December 2026.")
+
+**Best for:** "read it" questions where a wrong answer would hurt
+
+MagpieReply is an AI chatbot and shared inbox in one, and it's ours. The bot is called Magpie. It writes an answer from your website, articles and files, and a second model then checks every claim in it against those pages. When something isn't in there, a person gets the chat with a note.
+
+If your first pile is the biggest, that's why we'd like you to look here first. The check matters more for some businesses than others. Getting the shipping time wrong by a day is a shrug. Getting the visa document list wrong is somebody's holiday.
+
+If your middle pile is the biggest, go with Tidio or Intercom. Magpie can't cancel an order or book a slot, and Shopify order lookups aren't here yet. It does come with a shared inbox next to [the chat widget](/channels/website-chat/), so the "talk it through" pile has somewhere to go. The whole thing is in early access.
+
+**Pros:**
+- Checks each reply before it goes out
+- Shows your team where the answer came from
+- [Website chat](/channels/website-chat/), email and messaging apps on every plan
+
+**Cons:**
+- Can't act on orders or bookings
+- Early access, short list of integrations
+- Reads up to 50 pages of a website
+
+**Pricing:**
+- Starter: $49/month, 3 seats, 300 AI conversations
+- Growth: $149/month, 10 seats, 1,000 AI conversations
+
+### 2. Intercom
 
 ![Intercom's homepage](intercom "Intercom's homepage, December 2026.")
 
 **Best for:** all three piles, if the budget stretches
 
-Intercom's chat window comes with Fin, its AI agent, and Fin can work through a multi-step task in your other systems as well as answer from articles. When it's time for a person, the conversation is already in the same inbox, with the same customer record. Nobody has to copy anything across.
+Intercom is a customer support platform with live chat, a shared inbox and tickets. Intercom's chat window comes with Fin, its AI agent, and Fin can work through a multi-step task in your other systems as well as answer from articles. When it's time for a person, the conversation is already in the same inbox, with the same customer record. Nobody has to copy anything across.
 
 What you pay depends on how well it does. Each outcome costs $0.99. If Fin settles 300 chats in a month, that's $297 before seats. For a software company where one saved customer is worth hundreds, that's easy to defend. For a business selling $15 phone cases, the bot could earn more than the phone case does.
 
@@ -89,13 +115,13 @@ What you pay depends on how well it does. Each outcome costs $0.99. If Fin settl
 - Expert: $132/month
 - Fin: $0.99 per outcome
 
-### 2. Tidio
+### 3. Tidio
 
 ![Tidio's homepage](tidio "Tidio's homepage, December 2026.")
 
 **Best for:** "look it up" questions, when the thing to look up is a Shopify order
 
-Tidio calls its chatbot Lyro. It answers from your content, and on the Growth plan it can use native Shopify actions, so it's one of the few bots at this price that can do something with an order.
+Tidio is a live chat tool with an AI chatbot called Lyro. It answers from your content, and on the Growth plan it can use native Shopify actions, so it's one of the few bots at this price that can do something with an order.
 
 It also knows its limits. Lyro hands the chat to your team when it isn't sure. Bot chats and human chats share one monthly limit, though, so a week when your team types a lot of replies eats into Lyro's allowance too.
 
@@ -116,13 +142,13 @@ Extras are sold separately. Flows, the automation part, is $24 a month and a hel
 - Starter: $33/month, 50 conversations
 - Growth: from $63/month, 100 conversations
 
-### 3. Chatbase
+### 4. Chatbase
 
 ![Chatbase's homepage](chatbase "Chatbase's homepage, December 2026.")
 
 **Best for:** "read it" and some "look it up", if you like building things
 
-Chatbase lets you make your own bot without code. You add content, choose the AI model behind it (OpenAI, Anthropic, Gemini and more), decide what it's allowed to do, and put it on your site, WhatsApp, Messenger, Instagram or Slack.
+Chatbase is a no-code chatbot and AI agent builder. You add content, choose the AI model behind it (OpenAI, Anthropic, Gemini and more), decide what it's allowed to do, and put it on your site, WhatsApp, Messenger, Instagram or Slack.
 
 Choosing the model sounds like a detail. It isn't, because it changes the price. Each reply uses message credits, and a stronger model uses more. Chatbase's pricing page didn't show us how many, so run the trial with your real questions and look at what it used.
 
@@ -143,13 +169,13 @@ If you're serious about support, skip the Hobby plan. The help desk inbox starts
 - Basic: $120/month, 4,000 credits
 - Business: $400/month, 15,000 credits
 
-### 4. Botpress
+### 5. Botpress
 
 ![Botpress's homepage](botpress "Botpress's homepage, December 2026.")
 
 **Best for:** support teams that want rules around the bot
 
-Botpress sits between a chatbot and a developer platform. You get a builder, plus its own help desk where your team picks up. The bot passes on a summary when it hands over, so the first human message can be about the problem.
+Botpress is an AI agent platform that sits between a chatbot and a developer tool. You get a builder, plus its own help desk where your team picks up. The bot passes on a summary when it hands over, so the first human message can be about the problem.
 
 It charges by conversation, and a conversation counts whether the bot or a person dealt with it. That's fair enough. What I'd watch is the top-up: at 95% of your quota, paid plans add another pack automatically, and you can't switch that off.
 
@@ -170,13 +196,13 @@ The free plan is a decent sandbox, with 100 conversations and three seats.
 - Plus: $150/month, 250 conversations
 - Team: $750/month, 1,500 conversations
 
-### 5. Crisp
+### 6. Crisp
 
 ![Crisp's homepage](crisp "Crisp's homepage, December 2026.")
 
 **Best for:** "read it" questions that arrive from everywhere
 
-Some teams don't have a chatbot problem so much as a tabs problem: Instagram in one, WhatsApp in another, email in a third. Crisp brings those into one inbox and puts AI on top, with a knowledge base for it to learn from.
+Crisp is a live chat and shared inbox tool with AI on top. Some teams don't have a chatbot problem so much as a tabs problem: Instagram in one, WhatsApp in another, email in a third. Crisp brings those together, with a knowledge base for the AI to learn from.
 
 You pay for the workspace, not for each person. Essentials is $95 with ten seats, and its AI credit covers around 450 automated conversations by Crisp's estimate. For a small team with a lot of channels, that's one of the better deals here.
 
@@ -196,13 +222,13 @@ You pay for the workspace, not for each person. Essentials is $95 with ten seats
 - Essentials: $95/month, about 450
 - Plus: $295/month, about 1,350
 
-### 6. respond.io
+### 7. respond.io
 
 ![respond.io's homepage](respondio "respond.io's homepage, December 2026.")
 
 **Best for:** "look it up" and "book it" over messaging apps
 
-If your customers never open your website's chat because they already have you on WhatsApp, look at respond.io. Think clinics, language schools, car dealers. Its AI agents answer, ask qualifying questions, book, and update the customer's record.
+respond.io is a messaging platform for businesses that talk to customers in chat apps. If your customers never open your website's chat because they already have you on WhatsApp, look at respond.io. Think clinics, language schools, car dealers. Its AI agents answer, ask qualifying questions, book, and update the customer's record.
 
 AI agents start on Growth, so the $79 plan is really a team inbox without a bot. You're charged by monthly active contacts on the higher plans, and Meta's WhatsApp fees come on top of that.
 
@@ -221,13 +247,13 @@ AI agents start on Growth, so the $79 plan is really a team inbox without a bot.
 - Growth: $159/month, from 1,000 contacts
 - Advanced: $279/month
 
-### 7. SiteGPT
+### 8. SiteGPT
 
 ![SiteGPT's homepage](sitegpt "SiteGPT's homepage, December 2026.")
 
 **Best for:** "read it", and only that
 
-SiteGPT does one thing. It reads your website, plus files, YouTube, Notion or Google Drive if you want, and turns it into a chatbot. There's no big platform around it to learn.
+SiteGPT is a website chatbot builder, and it does one thing. It reads your website, plus files, YouTube, Notion or Google Drive if you want, and turns it into a chatbot. There's no big platform around it to learn.
 
 Go in knowing two details. An "Advanced" message uses ten times the allowance of a standard one, so 4,000 messages can turn into 400. And there are no refunds, including on yearly plans, so pay monthly until you're sure.
 
@@ -246,13 +272,13 @@ Go in knowing two details. An "Advanced" message uses ten times the allowance of
 - Growth: $129/month, 10,000 messages
 - Scale: $429/month, 40,000 messages
 
-### 8. tawk.to
+### 9. tawk.to
 
 ![tawk.to's homepage](tawk "tawk.to's homepage, December 2026.")
 
 **Best for:** a few "read it" questions a day, for free
 
-tawk.to is mostly known as free live chat, and the free part is still the point. It also has a chatbot, AI Assist, that answers from your knowledge base and FAQs. Sites with little traffic can use it at no cost.
+tawk.to is a free live chat tool, and the free part is still the point. It also has a chatbot, AI Assist, that answers from your knowledge base and FAQs. Sites with little traffic can use it at no cost.
 
 Past that, AI starts at $29 a month. The pages don't say where "little" ends, so keep an eye on it. If you've never had any chat on your website and you're not sure anyone will use it, this is how I'd find out.
 
@@ -270,36 +296,11 @@ Past that, AI starts at $29 a month. The pages don't say where "little" ends, so
 - Chat: free
 - AI Assist: from $29/month beyond low volume
 
-### 9. MagpieReply
-
-![MagpieReply's homepage](magpiereply "MagpieReply's homepage, December 2026.")
-
-**Best for:** "read it" questions where a wrong answer would hurt
-
-Our own bot is called Magpie, and it's narrower than most on this list. It can't cancel an order or book a slot, and Shopify order lookups aren't here yet. If your middle pile is the biggest, go with Tidio or Intercom.
-
-If your first pile is the biggest, here's why we'd still like you to look. Magpie writes an answer from your website, articles and files, and a second model then checks every claim in it against those pages. When something isn't in there, a person gets the chat with a note. That matters more for some businesses than others. Getting the shipping time wrong by a day is a shrug. Getting the visa document list wrong is somebody's holiday.
-
-It also comes with a shared inbox, so the "talk it through" pile has somewhere to go. The whole thing is in early access.
-
-**Pros:**
-- Checks each reply before it goes out
-- Shows your team where the answer came from
-- [Website chat](/channels/website-chat/), email and messaging apps on every plan
-
-**Cons:**
-- Can't act on orders or bookings
-- Early access, short list of integrations
-- Reads up to 50 pages of a website
-
-**Pricing:**
-- Starter: $49/month, 3 seats, 300 AI conversations
-- Growth: $149/month, 10 seats, 1,000 AI conversations
-
 ## AI Chatbots for Customer Support Comparison
 
 | Tool | Read it | Look it up | Starts at | How AI is charged |
 |---|---|---|---|---|
+| MagpieReply | Yes, checked | Stripe and Linear, on Growth | $49/month | 300 included, then $0.10 |
 | Intercom | Yes | Yes | $19/seat/month | $0.99 per outcome |
 | Tidio | Yes | Shopify, on Growth | $33/month | Shared conversation limit |
 | Chatbase | Yes | Yes, with actions | $32/month | Message credits |
@@ -308,7 +309,6 @@ It also comes with a shared inbox, so the "talk it through" pile has somewhere t
 | respond.io | Yes | Bookings and records | $159/month with AI | AI credits |
 | SiteGPT | Yes | No | $59/month | Messages |
 | tawk.to | Yes | No | $0 | From $29/month |
-| MagpieReply | Yes, checked | Stripe and Linear, on Growth | $49/month | 300 included, then $0.10 |
 
 ## Conclusion
 

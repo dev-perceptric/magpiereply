@@ -55,7 +55,7 @@ Mostly because of the math. A furniture store earns its margin when it sells the
 
 **Best for:** small software teams where the people answering support also build the product
 
-We make this one, and software companies are one of the two groups we built it for. You put the chat widget in your app, connect your support email, and publish a help center on your own domain. A signed identity check tells the widget who's logged in, so you're not asking a paying customer for her email address.
+MagpieReply is a customer support tool with a shared inbox, a help center and an AI agent. We make it, and software companies are one of the two groups we built it for. You put the chat widget in your app, connect your support email, and publish a help center on your own domain. A signed identity check tells the widget who's logged in, so you're not asking a paying customer for her email address.
 
 Our AI agent, Magpie, answers from your docs and pricing page. With Linear connected (early access, on Growth), it can look for a matching issue when somebody reports a bug, and say whether a fix is planned. It keeps the issue link and your engineers' comments private. With Stripe connected, it can explain a charge. Both are read-only. There's more detail on [our page for software companies](/b2b-software/).
 
@@ -85,7 +85,7 @@ Now the gaps. Jira and GitHub aren't connected yet. We don't do product tours or
 
 **Best for:** founders before and just after launch
 
-Before you have a support process, you need to know what people trip over. The cheapest way to find out is a chat bubble in the app with your own face on it. Crisp gives you that for free, with 2 seats.
+Crisp is a live chat and shared inbox tool with a free plan. Before you have a support process, you need to know what people trip over. The cheapest way to find out is a chat bubble in the app with your own face on it. Crisp gives you that for free, with 2 seats.
 
 When you're ready for a shared email inbox, Mini is $45 a month. Essentials, at $95, adds the knowledge base and 10 seats, and that's probably where a five-person SaaS ends up. Conversations are unlimited, which means your free users can write as often as they like and your bill doesn't move.
 
@@ -113,7 +113,7 @@ What it asks for later is a big jump. Tickets and most of the integrations are o
 
 **Best for:** developer-led companies that want to own the stack
 
-If your first question about any tool is "can I self-host it?", here's your answer. Chatwoot is open source with 41,000 stars on GitHub. You can run it on your own server, read the code, and build on the API.
+Chatwoot is an open source customer support platform. If your first question about any tool is "can I self-host it?", here's your answer. It has 41,000 stars on GitHub. You can run it on your own server, read the code, and build on the API.
 
 It has chat, email, a help center in several languages and an AI agent called Captain. MagpieReply is built on its open source core, so we're not neutral, but we'd be silly to pretend it isn't good.
 
@@ -141,7 +141,7 @@ The price of self-hosting is your time. Somebody has to do the upgrades, and in 
 
 **Best for:** SaaS teams whose users write proper emails
 
-Some products get chat messages. Others (accounting, HR, anything a bookkeeper uses) get long, polite emails with three questions and a screenshot. For the second kind, Help Scout is a comfortable place to work.
+Help Scout is a shared inbox and help center for support by email. Some products get chat messages. Others (accounting, HR, anything a bookkeeper uses) get long, polite emails with three questions and a screenshot. For the second kind, Help Scout is a comfortable place to work.
 
 The help center is good value for a small company, and the chat window shows articles before it bothers you. For bugs, the Jira connection matters, and that starts on Plus at $45 a user. So a SaaS team of five should budget $225 a month, and not the $125 that Standard would cost.
 
@@ -170,7 +170,7 @@ AI answers are $0.75 each with a cap you choose. New accounts get the first thre
 
 **Best for:** funded startups that want support, onboarding and AI from one company
 
-A lot of SaaS companies start here, and it isn't hard to see why. The Messenger lives inside your product, Fin is one of the most capable AI agents around, and there are tours, surveys and in-app posts to go with it.
+Intercom is a customer support platform built around in-app chat. A lot of SaaS companies start here, and it isn't hard to see why. The Messenger lives inside your product, Fin is one of the most capable AI agents around, and there are tours, surveys and in-app posts to go with it.
 
 If you've raised less than $10M and have 15 people or fewer, the startup program takes 93% off and gives you a year of Fin for free. Take it if you qualify. Just write down the date it ends and work out the full price today. Five Advanced seats are $425 a month. If Fin then handles 800 conversations, that's another $792. Together it's over $1,200, and it arrives all at once.
 
@@ -199,7 +199,7 @@ One more thing for your notes: Intercom took the name of its AI agent, Fin, for 
 
 **Best for:** lean teams whose users hang out in Slack or Discord
 
-You may know this one as Groove. It became Helply in June 2026 and was rebuilt around AI, with one agent that talks to customers and one that works beside your team.
+Helply is an AI help desk you may know as Groove. It changed its name in June 2026 and was rebuilt around AI, with one agent that talks to customers and one that works beside your team.
 
 If you sell to developers, look at the channels: Slack, Discord and Microsoft Teams, next to email and chat. Those start on Plus. It also connects to Linear, Jira and GitHub on every plan, which is rare at this end of the market. Pricing is by plan and not by seat, though each plan has a fixed number of people. Plus is $199 for 2 users. A team of five is $499.
 
@@ -227,7 +227,7 @@ That's a serious price for a young company. It makes sense if the AI takes a big
 
 **Best for:** SaaS companies with a sales team that lives in HubSpot
 
-Once you have account managers, support and sales start asking each other the same question: "is this customer OK?" Service Hub puts tickets on the same record as the deal, and it has customer health scores, so the person doing renewals can see that an account filed nine tickets this month.
+HubSpot Service Hub is a customer support tool built on HubSpot's CRM. Once you have account managers, support and sales start asking each other the same question: "is this customer OK?" Service Hub puts tickets on the same record as the deal, and it has customer health scores, so the person doing renewals can see that an account filed nine tickets this month.
 
 You need Professional for the help desk, the knowledge base and the AI agent. That's from $100 a seat, with an onboarding fee. The AI agent costs [$0.50 per resolved conversation](https://www.hubspot.com/company-news/hubspots-customer-agent-and-prospecting-agent-now-you-pay-when-the-task-is-complete), and chats it hands to a person aren't billed as resolved.
 
@@ -255,7 +255,7 @@ Without HubSpot on the sales side, I'd skip it.
 
 **Best for:** SaaS companies with a real support department
 
-At some point you have twenty agents, three languages, a phone line for the top plan and a supervisor for each shift. That's when Zendesk stops looking like too much.
+Zendesk is a customer service platform for large teams. At some point you have twenty agents, three languages, a phone line for the top plan and a supervisor for each shift. That's when Zendesk stops looking like too much.
 
 It has the biggest app marketplace here, help centers in 40+ languages on Professional, and up to 100 light agents, so your engineers can read and comment on tickets without a full seat. For a software company, that last one is worth more than it sounds.
 

@@ -55,7 +55,7 @@ And why people stay: you can choose between OpenAI, Anthropic, Gemini and other 
 
 **Best for:** support teams that care more about right answers than about which model wrote them
 
-In Chatbase you choose the model. In MagpieReply you don't: Magpie runs on Claude, and we spend our effort on what happens after the model has written something.
+MagpieReply is an AI customer service agent with a shared inbox, and it's our product. In Chatbase you choose the model. In MagpieReply you don't: Magpie runs on Claude, and we spend our effort on what happens after the model has written something.
 
 Each chat or email reply gets split into claims, and a second model looks for every one in your help articles, website and files. "Free returns within 60 days" when your page says 30? It's held, and a person gets the chat with a note about what couldn't be confirmed. You'll see the sources under every reply either way.
 
@@ -82,7 +82,7 @@ You also skip the step where the bot and the inbox are two different purchases. 
 
 **Best for:** people who like Chatbase and just want clearer limits
 
-SiteGPT is the closest relative on this list. You train a chatbot on your website, files, Notion pages or even YouTube videos, and put it on your site.
+SiteGPT is a website chatbot builder and the closest relative on this list. You train a chatbot on your website, files, Notion pages or even YouTube videos, and put it on your site.
 
 The counting is easier to follow. Starter gives you 4,000 standard messages. If you want the stronger AI, an advanced message counts as 10, so the same plan gives you 400. At least you know that before you start.
 
@@ -109,7 +109,7 @@ From the Growth plan there are phone apps where you can jump into a chat live. I
 
 **Best for:** software companies whose customers ask for things to be done
 
-If you picked Chatbase for its actions, Fin takes the same idea further. It follows written procedures, works in other systems, and has a proper test suite to try changes before they go live.
+Fin is an AI customer service agent from Intercom. If you picked Chatbase for its actions, Fin takes the same idea further. It follows written procedures, works in other systems, and has a proper test suite to try changes before they go live.
 
 You only pay when it delivers, at $0.99 an outcome. With Chatbase, a bot that talks for ten messages and solves nothing still used your credits. With Fin, a chat that goes to your team because it couldn't help isn't charged.
 
@@ -135,7 +135,7 @@ You can put it on your current help desk for a minimum of $49 a month, or use it
 
 **Best for:** startups that want the whole support setup for under $100
 
-Crisp has been a chat tool first and an AI tool second, and for support that's a good order. For $95 a month you get 10 seats, email, WhatsApp, Instagram, a knowledge base and AI agents you can set up without code.
+Crisp is a live chat and shared inbox tool with AI agents. It's been a chat tool first and an AI tool second, and for support that's a good order. For $95 a month you get 10 seats, email, WhatsApp, Instagram, a knowledge base and AI agents you can set up without code.
 
 It uses credits too, but it does the translating for you: $25 of AI credit on Essentials is about 450 automated conversations. Chat with a person is unlimited, so running out of AI doesn't mean running out of support.
 
@@ -160,7 +160,7 @@ It uses credits too, but it does the translating for you: $25 of AI credit on Es
 
 **Best for:** small shops where the "support" question is often "should I buy this?"
 
-Chatbase works for any business. Tidio has picked a side: online stores. Lyro, its AI, answers from your content, and the ready-made automations cover things like abandoned carts.
+Tidio is a live chat and AI chatbot tool for small online stores. Chatbase works for any business. Tidio has picked a side. Lyro, its AI, answers from your content, and the ready-made automations cover things like abandoned carts.
 
 Your team and the AI share one inbox and one conversation limit. That's simple to understand and quick to run into, since Starter allows 50 a month.
 
@@ -187,7 +187,7 @@ You can put 50 AI conversations through it for free before you decide, which is 
 
 **Best for:** builders who find Chatbase too simple
 
-Some people leave Chatbase because it does too little for support. Others leave because they want to build something bigger. For them there's Botpress, with a visual builder, unlimited agents on paid plans, and its own help desk.
+Botpress is an AI agent builder with a visual editor. Some people leave Chatbase because it does too little for support. Others leave because they want to build something bigger. Botpress is for them, with unlimited agents on paid plans and its own help desk.
 
 It starts free, with 100 conversations a month and 3 seats. After that it's $150, and conversations that your team handles without AI count too.
 
@@ -214,7 +214,7 @@ Set a reminder to check your usage. Paid plans buy the next pack of conversation
 
 **Best for:** teams on Zendesk, Freshdesk or Front that only need the brain
 
-Chatbase connects to help desks, and eesel lives in them. It reads the ticket, drafts or sends a reply, and hands over, without your agents opening another tab.
+eesel AI is an AI agent that works inside your help desk. Chatbase connects to help desks, and eesel lives in them. It reads the ticket, drafts or sends a reply, and hands over, without your agents opening another tab.
 
 Everything counts as one: one ticket, one credit. At $299 for 500 it costs more than Chatbase's Basic plan, and you're paying for certainty as much as for answers.
 

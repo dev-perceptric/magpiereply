@@ -57,7 +57,7 @@ There's a price for checking, and it's fair to mention it. More replies get held
 
 **Where the check happens:** before sending, on every chat and email reply
 
-When [Magpie](/ai-agent/), our AI agent, has written a reply, a second model takes it apart. It reads each claim and looks for it in the passages Magpie used. Everything found? The reply can go. One claim missing? In Draft mode your teammate sees exactly which one. In Auto mode the reply isn't sent at all, and a person gets the conversation with a note.
+MagpieReply is an AI customer service agent with a shared inbox, and it's our own product. When [Magpie](/ai-agent/), our AI agent, has written a reply, a second model takes it apart. It reads each claim and looks for it in the passages Magpie used. Everything found? The reply can go. One claim missing? In Draft mode your teammate sees exactly which one. In Auto mode the reply isn't sent at all, and a person gets the conversation with a note.
 
 Take the phone support example. The hours are on your contact page, so that part passes. "Included in Basic" isn't written anywhere, so it's flagged by name. Your team doesn't have to reread the whole reply to find the problem. We say it adds about half a second.
 
@@ -90,7 +90,7 @@ The [fact check page](/features/fact-check/) shows what your team sees when a cl
 
 **Where the check happens:** before sending, on every reply, by Yuma's description
 
-Yuma works on top of help desks such as Gorgias, Zendesk and Kustomer, and handles order questions in Shopify, WooCommerce and Magento. It's here because accuracy is what it sells on. According to its homepage, every reply passes 15 to 20 safety checks before it's sent, and questions outside its handbook go to a person. Yuma also says G2 ranked it first for accuracy and policy compliance among ten AI agents in November 2026.
+Yuma AI is an AI support agent for ecommerce brands. Yuma works on top of help desks such as Gorgias, Zendesk and Kustomer, and handles order questions in Shopify, WooCommerce and Magento. It's here because accuracy is what it sells on. According to its homepage, every reply passes 15 to 20 safety checks before it's sent, and questions outside its handbook go to a person. Yuma also says G2 ranked it first for accuracy and policy compliance among ten AI agents in November 2026.
 
 The page doesn't list what those 15 to 20 checks are, so ask. Take one of your own refund cases to the demo and have them show you which checks it goes through. An agent that can take action in your store needs a stricter check than one that only talks.
 
@@ -120,7 +120,7 @@ The pricing keeps it honest in one way: you pay only when Yuma solves something 
 
 **Where the check happens:** before writing, because it can only use your articles
 
-KnowledgeOwl is knowledge base software with a chatbot on top, and the chatbot is strict. It answers from your content and nothing else, shows its sources to the reader, and says so when it doesn't know. Credit unions, utilities and healthcare teams use it, and those are places where "roughly right" isn't good enough.
+KnowledgeOwl is a knowledge base tool with a chatbot on top, and the chatbot is strict. It answers from your content and nothing else, shows its sources to the reader, and says so when it doesn't know. Credit unions, utilities and healthcare teams use it, and those are places where "roughly right" isn't good enough.
 
 I like that the reader sees the source. If you're unsure about an answer, you can click and read the article yourself.
 
@@ -149,7 +149,7 @@ It's a different animal from the others here. It doesn't run your inbox or handl
 
 **Where the check happens:** before launch, with a full test suite
 
-Think about what happens when you change your refund window from 30 days to 45. You update one article. Did the agent pick it up? Is there an old article it still believes? With Fin you can run your test questions again before the change reaches anyone.
+Fin is an AI customer service agent from Intercom, and its test suite is what earns it a place here. Think about what happens when you change your refund window from 30 days to 45. You update one article. Did the agent pick it up? Is there an old article it still believes? With Fin you can run your test questions again before the change reaches anyone.
 
 Fin gives you that suite on top of an agent that can answer and act, in Intercom or on your current help desk. By its own numbers it resolves 76% of conversations on average. Resolved isn't quite the same as correct, though. An outcome can also count when a customer just doesn't ask for more help, and people go quiet for two reasons.
 
@@ -176,7 +176,7 @@ Fin gives you that suite on top of an agent that can answer and act, in Intercom
 
 **Where the check happens:** before sending, by your own people
 
-The oldest check there is: a person reads it first. eesel can draft replies inside your current help desk and leave the sending to your team. When you've seen enough good ones, you let it send some by itself.
+eesel AI is an AI agent for the help desk you already use, and it can work in draft mode. The oldest check there is: a person reads it first. eesel can draft replies inside your current help desk and leave the sending to your team. When you've seen enough good ones, you let it send some by itself.
 
 It works because your team knows things no source document says. They know that this customer has complained twice and that the "2 to 3 days" on the shipping page is optimistic. The weak spot is attention. Someone approving 90 drafts before lunch isn't reading them the way they read the first nine.
 
@@ -203,7 +203,7 @@ It works because your team knows things no source document says. They know that 
 
 **Where the check happens:** before writing, and it hands over when it's unsure
 
-Lyro, Tidio's AI agent, answers from your own content and passes the chat to your team when it doesn't feel sure. For a small shop, that's often enough. Most questions are about sizes and shipping, and a wrong answer means one awkward email.
+Tidio is a live chat and AI chatbot tool for small shops. Lyro, Tidio's AI agent, answers from your own content and passes the chat to your team when it doesn't feel sure. For a small shop, that's often enough. Most questions are about sizes and shipping, and a wrong answer means one awkward email.
 
 The gap is that "unsure" is the agent's own opinion. A model can be wrong and sure at the same time, which is the whole reason this article exists. So test it with a few questions your pages *nearly* answer and see if it notices.
 
@@ -230,7 +230,7 @@ The gap is that "unsure" is the agent's own opinion. A model can be wrong and su
 
 **Where the check happens:** before launch, with simulated conversations
 
-With Voiceflow you design the agent yourself, mixing free conversation with fixed steps. The fixed steps are a kind of safety too. If the part about canceling a contract always follows the same script, there's no room for creativity where you don't want any.
+Voiceflow is a platform for designing chat and voice agents. With Voiceflow you design the agent yourself, mixing free conversation with fixed steps. The fixed steps are a kind of safety too. If the part about canceling a contract always follows the same script, there's no room for creativity where you don't want any.
 
 Before you publish a change, you can run simulated conversations and see how the agent copes. It's the option for teams with someone technical who'll own this. If nobody has that in their job description, the agent will be out of date by spring.
 

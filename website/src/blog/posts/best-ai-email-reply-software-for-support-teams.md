@@ -60,7 +60,7 @@ The risk is approving on autopilot. After fifty good drafts, you stop reading th
 
 **Best for:** teams that want to check a draft in seconds
 
-You connect the support address you already have, by signing in with Google or Microsoft, over IMAP, or by forwarding. Then each new email gets a draft from Magpie, waiting next to the message with Send, Edit and Discard.
+MagpieReply is a shared inbox with an AI agent, Magpie, that drafts replies from your own content. We make it. You connect the support address you already have, by signing in with Google or Microsoft, over IMAP, or by forwarding. Then each new email gets a draft from Magpie, waiting next to the message with Send, Edit and Discard.
 
 Under the draft, your team sees the pages it used. Before that, a second model has checked each claim against them. With Tamsin's email, Magpie would answer the exchange question from your policy page and look for bulk pricing in your files. If nobody ever wrote down a price for 20, it wouldn't make one up. A person gets told what's missing.
 
@@ -90,7 +90,7 @@ You can see the email side in more detail on our [email page](/channels/email/).
 
 **Best for:** teams where an answer needs two people
 
-Some emails can't be answered by one person. A freight company has to ask operations. A travel agency has to ask the hotel. Front was made for that: you comment on the email, tag a colleague, and write the reply together in a shared draft. Colleagues who only comment don't need a license.
+Front is a shared inbox for teams that answer customers together. Some emails can't be answered by one person. A freight company has to ask operations. A travel agency has to ask the hotel. Front was made for that: you comment on the email, tag a colleague, and write the reply together in a shared draft. Colleagues who only comment don't need a license.
 
 Built-in AI handles summaries, translation and drafting, up to 200 of each per person a day. That should cover even your fastest typist. The stronger assistant, Copilot, costs $20 per seat a month unless you're on Enterprise.
 
@@ -118,7 +118,7 @@ One detail on the entry plan: Starter lets you connect one type of channel. For 
 
 **Best for:** teams that care how the email reads
 
-Help Scout is an easy step up from a Gmail or Outlook inbox, with a help center next to it. It's aimed at teams who take service personally. AI Drafts come with the Plus plan, at $45 per user. On the Standard plan you get the inbox without them, so check which plan you're trying.
+Help Scout is a shared inbox and help center, and an easy step up from Gmail or Outlook. It's aimed at teams who take service personally. AI Drafts come with the Plus plan, at $45 per user. On the Standard plan you get the inbox without them, so check which plan you're trying.
 
 If you go to Plus for the drafts, you also get five inboxes and connections to Salesforce, Jira and HubSpot. When you're ready for AI to answer customers alone, that's a separate agent at $0.75 per resolution.
 
@@ -144,7 +144,7 @@ If you go to Plus for the drafts, you also get five inboxes and connections to S
 
 **Best for:** small companies where support is one of many email jobs
 
-In a lot of small companies, the person answering support@ is also answering suppliers, the accountant and the landlord. Missive handles all of that. It's an email app for teams, with private chat inside each thread, and any email can become a task.
+Missive is a team email app. In a lot of small companies, the person answering support@ is also answering suppliers, the accountant and the landlord. Missive handles all of that, with private chat inside each thread, and any email can become a task.
 
 Its AI assistant gathers context before it writes. It can also pull from tools like Stripe or your CRM through MCP, a standard way to plug apps into AI. For someone technical, that's fun. For everyone else, it's a setup job.
 
@@ -171,7 +171,7 @@ The pricing page didn't make clear which plans include the assistant or what it 
 
 **Best for:** teams that want drafts now and an AI agent later
 
-Hiver keeps the two jobs apart, and I find that easier to think about. Assist Agent helps your people, at $20 per user. Frontline Agent talks to customers, at $0.80 when it resolves something. You can start with the first and add the second when you've seen enough good drafts.
+Hiver is a shared inbox and help desk with two AI agents. It keeps the two jobs apart, and I find that easier to think about. Assist Agent helps your people, at $20 per user. Frontline Agent talks to customers, at $0.80 when it resolves something. You can start with the first and add the second when you've seen enough good drafts.
 
 It works with Gmail, Outlook and other providers. There are two products under one name, though: Hiver Omni, with the prices below, and Hiver in Gmail, which we haven't priced. If your team refuses to leave Gmail, ask about that one.
 
@@ -199,7 +199,7 @@ Seats go from two to five and then up in fives. A team of six pays for ten.
 
 **Best for:** teams locked into a help desk they don't want to change
 
-Changing help desks because of AI is like moving house because of the kettle. If Zendesk, Freshdesk, Intercom or Front already does the job, eesel sits inside it and writes the drafts there.
+eesel AI is an AI agent that works inside the help desk you already have. Changing help desks because of AI is like moving house because of the kettle. If Zendesk, Freshdesk, Intercom or Front already does the job, eesel writes the drafts there.
 
 You're charged by the ticket. One email thread is one credit, however many replies it takes, and seats are unlimited. So a big team with a steady volume does well, and a two-person team with 80 emails a month does badly: $299 is the lowest plan.
 
@@ -224,7 +224,7 @@ You're charged by the ticket. One email thread is one credit, however many repli
 
 **Best for:** teams with rules about response times
 
-If you've promised customers an answer in four hours and someone reports on it, you need SLAs, routing and reports more than you need clever drafts. Freshdesk does that side well, and Freddy AI Copilot brings the drafting help to your agents.
+Freshdesk is a help desk for teams that need tickets and deadlines. If you've promised customers an answer in four hours and someone reports on it, you need SLAs, routing and reports more than you need clever drafts. Freshdesk does that side well, and Freddy AI Copilot brings the drafting help to your agents.
 
 You need the Pro plan before you can buy Copilot, then it's $29 per agent. That makes $84 a person. The saving grace is that you can buy it for some people and not others, so give it to the three who answer the most email.
 
@@ -250,7 +250,7 @@ You need the Pro plan before you can buy Copilot, then it's $29 per agent. That 
 
 **Best for:** small software teams that want AI in the middle of everything
 
-If you remember Groove, this is what it became in June 2026. Helply comes with two agents on every plan. Assist works next to your team and Frontline answers customers, and both use the same pool of credits.
+Helply is an AI help desk. If you remember Groove, this is what it became in June 2026. Helply comes with two agents on every plan. Assist works next to your team and Frontline answers customers, and both use the same pool of credits.
 
 The plans are priced by workspace, with few users in each: one person at $99, two at $199, five at $499. We couldn't find how many credits one reply uses, and that's the number that decides if it's good value. Take the 14-day trial and watch the counter.
 

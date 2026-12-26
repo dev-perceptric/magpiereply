@@ -59,7 +59,7 @@ There's a cost, too. Your team has to stop answering from their own inbox, and f
 
 **Best for:** small teams whose customers write by email, chat and WhatsApp
 
-MagpieReply is ours. You connect your support address with a Google or Microsoft sign-in (or any mail server), add your website chat and social accounts, and it all shows up in [one shared inbox](/inbox/). Conversations get an owner, a priority and a status, and you can hand new ones out in turn so the fastest person doesn't end up with everything.
+MagpieReply is a shared inbox with an optional AI agent, and it's ours. You connect your support address with a Google or Microsoft sign-in (or any mail server), add your website chat and social accounts, and it all shows up in [one shared inbox](/inbox/). Conversations get an owner, a priority and a status, and you can hand new ones out in turn so the fastest person doesn't end up with everything.
 
 The extra part is Magpie, the AI agent. In Draft mode it writes a reply from your website and help articles and leaves it next to the conversation. You send it, edit it or bin it. If you'd rather not use AI at all, leave it off. The inbox works the same, and conversations your team handles alone don't count toward any limit.
 
@@ -88,7 +88,7 @@ What you won't find is a long app directory. We're in early access, there's no C
 
 **Best for:** small teams that run the whole company from email
 
-If your customer emails are half the job and supplier emails are the other half, look here first. Missive treats email as the place where work happens. You can chat with a colleague inside the thread, write a reply together before it goes out, and turn any email into a task.
+Missive is a team email app with chat built in. If your customer emails are half the job and supplier emails are the other half, look here first. Missive treats email as the place where work happens. You can chat with a colleague inside the thread, write a reply together before it goes out, and turn any email into a task.
 
 It feels closer to a team email app than a support desk, and for a lot of businesses (agencies, property managers, a small freight company) that's the right shape. You won't be forcing every message to become a ticket with a number.
 
@@ -116,7 +116,7 @@ Check the plan limits before you count on the $14 price. Starter stops at 5 user
 
 **Best for:** operations and account teams where one email needs three people
 
-Picture a delayed shipment. The customer emails, account management has to answer, but operations knows where the truck is and finance has to approve the credit. Front is built for that email. People from different teams comment on it, share a draft, and the customer gets one reply.
+Front is a shared inbox for teams that work on customer emails together. Picture a delayed shipment. The customer emails, account management has to answer, but operations knows where the truck is and finance has to approve the credit. Front is built for that email. People from different teams comment on it, share a draft, and the customer gets one reply.
 
 Colleagues who only need to comment can join as guests without a paid seat, which saves real money in a company where support needs a quick word from everyone else.
 
@@ -145,7 +145,7 @@ The Starter plan has a catch that's easy to miss: it covers one type of channel.
 
 **Best for:** support teams leaving Gmail for the first time
 
-Some people open a help desk, see forty buttons, and go back to Gmail. Help Scout is what I'd show them. It's aimed at teams coming from Gmail or Outlook, and the shared inbox is the center of it, with the help desk parts built around that.
+Help Scout is a shared inbox and help desk for support teams. Some people open a help desk, see forty buttons, and go back to Gmail. Help Scout is what I'd show them. It's aimed at teams coming from Gmail or Outlook, and the shared inbox is the center of it, with the help desk parts built around that.
 
 You also get a help center and website chat. The free plan covers 5 users, though only 25 contacts a month, so use it to get a feel for the thing. Standard is $25 a user and includes two inboxes, for example support@ and billing@. A third costs $10 a month.
 
@@ -174,7 +174,7 @@ One detail for later: AI drafts for your team start on Plus at $45. The AI that 
 
 **Best for:** Google Workspace teams that don't want a new app
 
-Hiver sells two things, and it's worth knowing which one you're looking at. Hiver in Gmail adds shared inbox features to Gmail itself. Hiver Omni is a separate app with email, chat, voice, WhatsApp and Slack.
+Hiver is a shared inbox tool for teams that use Gmail or Outlook. It sells two things, and it's worth knowing which one you're looking at. Hiver in Gmail adds shared inbox features to Gmail itself. Hiver Omni is a separate app with email, chat, voice, WhatsApp and Slack.
 
 The Gmail version is the reason most teams find Hiver, because nobody has to learn anything. We could only confirm prices for Omni, so check the Gmail pricing on their site before you compare.
 
@@ -202,7 +202,7 @@ Omni's Growth plan allows 2 shared inboxes and up to 10 users. You buy seats in 
 
 **Best for:** teams that keep adding people
 
-With most of this list, every new colleague is another line on the invoice. That makes people do silly things, like sharing one login again. Crisp charges for the workspace. Mini is $45 a month with 4 seats, and Essentials is $95 with 10.
+Crisp is a shared inbox and live chat tool with a price per workspace. With most of this list, every new colleague is another line on the invoice. That makes people do silly things, like sharing one login again. Crisp charges for the workspace. Mini is $45 a month with 4 seats, and Essentials is $95 with 10.
 
 Mini gives you the shared email inbox and website chat. For WhatsApp and Instagram in the same list, you'll need Essentials. Conversations are unlimited on both.
 
@@ -231,7 +231,7 @@ If email is all you have, Crisp may feel chat-first. It started as a chat widget
 
 **Best for:** technical teams that want the data on their own server
 
-Chatwoot is open source, and you can host it yourself. For a clinic or a public body with strict rules about where messages are stored, that can settle the whole discussion in one meeting.
+Chatwoot is an open source shared inbox, and you can host it yourself. For a clinic or a public body with strict rules about where messages are stored, that can settle the whole discussion in one meeting.
 
 (Full disclosure: MagpieReply is built on Chatwoot's open source core, so we know it well and we like it.)
 
@@ -259,7 +259,7 @@ If you don't have somebody who enjoys updating servers, take the hosted version.
 
 **Best for:** teams that share an address and a phone number
 
-Garages, clinics, rental companies: if people email you and then call to ask whether you got the email, it helps to see both in one place. LiveAgent puts email, forms, chat and calls into one inbox, and it never deletes your ticket history.
+LiveAgent is a help desk with a shared inbox and a call center. Garages, clinics, rental companies: if people email you and then call to ask whether you got the email, it helps to see both in one place. LiveAgent puts email, forms, chat and calls into one inbox, and it never deletes your ticket history.
 
 It does a lot more than Help Scout or Missive, and that means more to set up. Most small teams will use a third of it. Starter is $15 an agent for email and chat. Calls and social media begin on Team, and you bring your own phone provider.
 

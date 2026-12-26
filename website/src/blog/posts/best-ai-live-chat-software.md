@@ -57,7 +57,7 @@ It goes wrong in one predictable way: the customer asks for a person, and the bo
 
 **Best for:** teams that want AI in the chat but don't want to find out about its mistakes from customers
 
-MagpieReply is ours. Its AI agent is called Magpie, and you set how much freedom it gets for each channel: Off, Draft or Auto. In Draft, Magpie writes the reply and a person on your team sends it. In Auto, it answers by itself.
+MagpieReply is a live chat and shared inbox tool with an AI agent, and it's ours. The agent is called Magpie, and you set how much freedom it gets for each channel: Off, Draft or Auto. In Draft, Magpie writes the reply and a person on your team sends it. In Auto, it answers by itself.
 
 You can't switch on Auto on day one, and that's on purpose. Your team sends replies from Magpie's drafts for a while, then Magpie answers at least 10 of those questions again and has to score 90% or better. Even after that, a second model checks every reply against your sources. When a claim isn't backed up, the chat moves to your team with a note on what the customer wants and what's been tried.
 
@@ -85,7 +85,7 @@ It's a young product, still in early access. The list of integrations is short, 
 
 **Best for:** software companies that want AI to finish the job
 
-Intercom's AI agent, Fin, can follow a multi-step process: check the account, make the change, confirm it with the customer. The company says it resolves 76% of conversations on average. That's their own number, measured their own way, but even with a discount it's a strong agent.
+Intercom is a customer support platform built around its chat window, the Messenger. Intercom's AI agent, Fin, can follow a multi-step process: check the account, make the change, confirm it with the customer. The company says it resolves 76% of conversations on average. That's their own number, measured their own way, but even with a discount it's a strong agent.
 
 The handover is smooth as well, because AI and people work from the same inbox and the same customer record. Copilot, the assistant for your team, gives each person 10 free conversations a month and then costs $29.
 
@@ -113,7 +113,7 @@ Now the bill. You pay $0.99 for each outcome, and a chat that Fin passes to your
 
 **Best for:** small stores that treat chat as a sales channel
 
-Tidio's AI is called Lyro. It answers from your content and hands over when it isn't sure, and it covers chat, email, Messenger, Instagram and WhatsApp.
+Tidio is a live chat tool with an AI agent called Lyro. It answers from your content and hands over when it isn't sure, and it covers chat, email, Messenger, Instagram and WhatsApp.
 
 Lyro shares its monthly limit with your team, which is worth reading twice. On a lot of tools, chats handled by people are free. On Tidio, 100 conversations means 100 in total, whoever answers them. A quiet store won't notice. A store with 300 AI chats needs a higher step of the Growth plan, and you'll see that price when you move the slider on their page.
 
@@ -140,7 +140,7 @@ The free plan includes 50 Lyro conversations, once. That's enough for a decent t
 
 **Best for:** teams with more people than budget
 
-At $95 a month for 10 seats, Crisp costs less than $10 a person. The AI budget is inside that price: $25 of credits, which Crisp says is good for around 450 automated conversations.
+Crisp is a live chat and shared inbox tool with one price for the whole team. At $95 a month for 10 seats, Crisp costs less than $10 a person. The AI budget is inside that price: $25 of credits, which Crisp says is good for around 450 automated conversations.
 
 You build the AI agent without code, and it can work on the website, WhatsApp, Instagram and email. Your team gets AI help too, with translation and summaries. For a support team that answers in four languages, the translation alone may be the reason to pick it.
 
@@ -167,7 +167,7 @@ Where I'd be careful is the plan table. Crisp's homepage connects its full AI su
 
 **Best for:** people who'd rather pay the AI company themselves
 
-LiveAgent doesn't sell AI. You plug in your own account from OpenAI, Anthropic or Google, choose the model, and pay the provider for what you use. LiveAgent's own median is about $0.11 a chat, and it says 300 chats a month usually cost between $33 and $81.
+LiveAgent is a help desk with live chat and a call center. It doesn't sell AI. You plug in your own account from OpenAI, Anthropic or Google, choose the model, and pay the provider for what you use. LiveAgent's own median is about $0.11 a chat, and it says 300 chats a month usually cost between $33 and $81.
 
 I'd pick this for a team with one technical person. You get real control, and when AI prices drop, yours drop too. You also get a second bill to watch and a model setting nobody else will manage for you.
 
@@ -194,7 +194,7 @@ Starter has email and chat with one AI agent. If you want calls or social messag
 
 **Best for:** careful teams that want a hard limit on AI spending
 
-You can tell Help Scout "no more than $100 on AI this month". When it reaches the limit, the AI switches off and your team carries on. I wish every tool here worked that way.
+Help Scout is a shared inbox with live chat and a help center. You can tell Help Scout "no more than $100 on AI this month". When it reaches the limit, the AI switches off and your team carries on. I wish every tool here worked that way.
 
 It charges $0.75 when the AI resolves a chat, and nothing when the customer asks for more help. New accounts get unlimited AI resolutions for three months. That's long enough to learn how many you'd be paying for, which is the number you need to compare anything on this page.
 
@@ -222,7 +222,7 @@ On chat alone it's simpler than Intercom or Tidio. People choose it because chat
 
 **Best for:** sales teams that want AI and people on the same scoreboard
 
-Here's a small surprise from our math. For two people and 200 AI resolutions, the $79 Growth plan is cheaper than the $19 Essential plan. Essential includes 10 AI resolutions, so you'd need four extra packs at $49.50 each, and you'd end up at $236. Growth comes to $158 with all 200 included.
+LiveChat is a live chat tool for sales and support teams, and new customers get the version called Text. Here's a small surprise from our math. For two people and 200 AI resolutions, the $79 Growth plan is cheaper than the $19 Essential plan. Essential includes 10 AI resolutions, so you'd need four extra packs at $49.50 each, and you'd end up at $236. Growth comes to $158 with all 200 included.
 
 The sales side is the reason to look here. You can watch visitors live, follow what's in their cart, and see which sales came from AI and which from people. New accounts are on Text, its successor, so make sure the reviews you read are recent.
 
@@ -247,7 +247,7 @@ The sales side is the reason to look here. You can watch visitors live, follow w
 
 **Best for:** very small online shops that count every dollar
 
-Smartsupp starts at $17 a month and doesn't charge per seat. On paid plans, your team can chat as much as it likes under a fair usage policy, and you can use it on as many websites as you own.
+Smartsupp is a live chat tool for small online stores. It starts at $17 a month and doesn't charge per seat. On paid plans, your team can chat as much as it likes under a fair usage policy, and you can use it on as many websites as you own.
 
 The AI that answers by itself is an add-on, from $19 on top of any plan. The page doesn't say how many chats that covers, so get the number in writing before you compare it with anything here. "AI Reply Assistant" is something else: it helps your own people write, and each plan has a monthly allowance.
 
@@ -273,7 +273,7 @@ The AI that answers by itself is an add-on, from $19 on top of any plan. The pag
 
 **Best for:** companies where chat is one channel out of eight
 
-Zendesk is a lot of software to buy for a chat window. But if you already have phone support, thousands of email tickets and a help center in several languages, it makes sense to add chat where all of that lives.
+Zendesk is a full customer service platform, which is a lot of software to buy for a chat window. But if you already have phone support, thousands of email tickets and a help center in several languages, it makes sense to add chat where all of that lives.
 
 Its AI agents come with every plan, and each person on Suite Team brings 5 included resolutions a month. After those, a resolution costs $1.50 if you commit to a volume or $2 if you don't. That's the most expensive AI on this list, and it's why Zendesk sits at the bottom of a page about small teams.
 

@@ -12,7 +12,7 @@ Somebody at your company has probably asked why you don't have an AI agent yet. 
 
 The trouble is that "AI agent" covers very different products. One is a $49 tool that reads your help center. Another comes with a sales team and a contract. Their homepages promise much the same thing.
 
-So before you compare features, answer one question: are you keeping the help desk you have? If yes, half of this list drops away, because those tools want to replace it. We've grouped the 9 agents that way. We read each company's website and pricing page in December 2026, and one of the nine, MagpieReply, is ours. It's at the end, and we'll explain why when we get there.
+So before you compare features, answer one question: are you keeping the help desk you have? If yes, half of this list drops away, because those tools want to replace it. So after our own tool, the list is grouped that way. We read each company's website and pricing page in December 2026. MagpieReply is ours, and it comes first for one kind of team: a small one that wants every answer checked before it's sent. We'll also tell you what it can't do.
 
 ## What Is an AI Agent for Customer Service?
 
@@ -41,6 +41,7 @@ There's a limit worth knowing before you sign anything. An agent can only be as 
 
 | Your situation | Start with |
 |---|---|
+| A small team starting from an ordinary inbox | MagpieReply |
 | Keeping your help desk, want the best-known agent | Fin |
 | Already on Zendesk | Zendesk AI agents |
 | Keeping your help desk, want a fixed monthly price | eesel AI |
@@ -49,15 +50,41 @@ There's a limit worth knowing before you sign anything. An agent can only be as 
 | A Shopify store | Gorgias |
 | Your whole company runs on Salesforce | Agentforce |
 | A large company with voice, chat and email | Decagon |
-| A small team starting from an ordinary inbox | MagpieReply |
 
-### 1. Fin
+### 1. MagpieReply
+
+![MagpieReply's homepage](magpiereply "MagpieReply's homepage, December 2026.")
+
+**Best for:** small teams that mostly need correct answers, and a person for the rest
+
+MagpieReply is an AI customer service agent with a shared inbox built in. It's our own product, and it's first because we made it for small teams that can't afford a wrong answer. [Magpie](/ai-agent/), the agent, reads your website, help articles and files and writes a reply. Then a second model checks that reply against the sources. If a claim isn't backed up, a person gets the conversation with a note on what's missing.
+
+You don't need a help desk underneath, because the inbox comes with it: website chat, email, WhatsApp, Instagram and more. It's all in early access, and we don't have customer results to show you yet. What we have is Draft mode, where Magpie writes and you press send, so you can judge it on your own conversations.
+
+Here's what it can't do. Magpie won't cancel an order, send a refund or change a record in another app. On the Growth plan it can look things up in Stripe and Linear, for the customer who's writing and nobody else. If most of your tickets need something *done*, start with Fin or Gorgias below.
+
+**Pros:**
+- Every reply is checked against your content
+- Inbox and AI agent in one price
+- 10 cents per extra AI conversation, solved or not
+- Free during early access
+
+**Cons:**
+- Can't take actions in other apps
+- Early access, with few integrations
+- No published customer results
+
+**Pricing:**
+- Starter: $49/month, 3 seats, 300 AI conversations
+- Growth: $149/month, 10 seats, 1,000 AI conversations
+
+### 2. Fin
 
 ![Fin's homepage](fin "Fin's homepage, December 2026.")
 
 **Best for:** teams that want a proven agent, whatever help desk they're on
 
-Fin started inside Intercom and it's now sold on its own too. You can run it on Salesforce, Zendesk, HubSpot, Freshdesk and others, which makes it the easiest one here to shortlist: whatever you have, it probably fits.
+Fin is an AI customer service agent made by Intercom. It started inside Intercom's own help desk, and it's now sold separately too. You can run it on Salesforce, Zendesk, HubSpot, Freshdesk and others, which makes it the easiest one here to shortlist: whatever you have, it probably fits.
 
 It does both halves of the job. It answers questions, and it can follow Procedures, which are multi-step tasks carried out in your other systems. It covers voice, chat, email, Slack and social. There's a full test suite, plus spending limits and alerts. Fin puts its average resolution rate at 76% across more than 12,000 customers. That's their number, with their definition of "resolved", so take it as a reason to run a trial.
 
@@ -79,13 +106,13 @@ And the definition is what you're paying for. An outcome costs $0.99, and it cou
 - With Intercom: $0.99 per outcome, plus seats from $19/month billed yearly
 - Voice: $1.99 per outcome
 
-### 2. Zendesk AI agents
+### 3. Zendesk AI agents
 
 ![Zendesk's AI page](zendesk-ai "Zendesk's AI page, December 2026.")
 
 **Best for:** teams that live in Zendesk and don't plan to leave
 
-If your team already works in Zendesk, start here, even if you end up buying something else. The AI agents come with every Suite and Support plan, and each plan includes a few automated resolutions per agent every month. You can try it on real tickets without a new contract.
+Zendesk AI agents is a set of AI agents built into Zendesk's help desk. If your team already works in Zendesk, start here, even if you end up buying something else. The AI agents come with every Suite and Support plan, and each plan includes a few automated resolutions per agent every month. You can try it on real tickets without a new contract.
 
 Zendesk is also the broadest platform on this list. It has 80+ languages for the AI agents, more than 1,000 apps, phone, messaging and a help center. It also sells Forethought, a separate set of AI agents that can run on other help desks.
 
@@ -108,13 +135,13 @@ The costs stack up in layers, though. You pay for seats, then for resolutions be
 - Suite Professional: $115/month
 - AI: $1.50 per automated resolution if you commit, $2.00 if you don't
 
-### 3. eesel AI
+### 4. eesel AI
 
 ![eesel AI's homepage](eesel "eesel AI's homepage, December 2026.")
 
 **Best for:** teams that like their help desk and want a price that finance can plan around
 
-eesel plugs into the tools you already use, including Zendesk, Freshdesk, Intercom, Front and Salesforce Service Cloud. You don't move anything. You connect it, and it either drafts replies for your team or sends them.
+eesel AI is an AI agent that works inside the help desk you already have, including Zendesk, Freshdesk, Intercom, Front and Salesforce Service Cloud. You don't move anything. You connect it, and it either drafts replies for your team or sends them.
 
 What makes it stand out is the unit it charges in. One ticket is one credit, however long the conversation runs. A customer who writes back eleven times about the same parcel costs the same as one who says thanks and leaves.
 
@@ -137,13 +164,13 @@ It isn't cheap to start. The smallest plan is $299 a month for 500 tickets, abou
 - 5,000 tickets: $1,749/month
 - Extra tickets: $0.80 each
 
-### 4. My AskAI
+### 5. My AskAI
 
 ![My AskAI's homepage](myaskai "My AskAI's homepage, December 2026.")
 
 **Best for:** teams with a help desk, a lot of tickets and a small budget
 
-This one is easy to miss, and it shouldn't be. My AskAI works inside Zendesk, Intercom, Freshdesk, Freshchat, Gorgias or HubSpot, and the Pro plan covers about 1,000 tickets for $199 a month. Extra tickets are around 12 cents.
+My AskAI is an AI support agent for teams that want to keep their help desk. It's easy to miss, and it shouldn't be. My AskAI works inside Zendesk, Intercom, Freshdesk, Freshchat, Gorgias or HubSpot, and the Pro plan covers about 1,000 tickets for $199 a month. Extra tickets are around 12 cents.
 
 It also has an answer for the team with no help center. It can train on your past tickets, and after it escalates something it learns from what your colleague wrote back.
 
@@ -165,13 +192,13 @@ You do pay for extras. Removing their branding is $49 a month on Pro, and so is 
 - Scale: $499/month, about 2,000 tickets
 - Enterprise: from $999/month
 
-### 5. Freshdesk (Freddy AI Agent)
+### 6. Freshdesk (Freddy AI Agent)
 
 ![Freshdesk's homepage](freshdesk "Freshdesk's homepage, December 2026.")
 
 **Best for:** teams that want a normal ticketing system with an AI agent already inside
 
-Freshdesk is the least dramatic choice on this list, and for a lot of teams that's a compliment. You get tickets, a customer portal and a knowledge base, and the Freddy AI Agent is available on every plan, including the $19 one.
+Freshdesk is a help desk with its own AI agent, called Freddy. It's the least dramatic choice on this list, and for a lot of teams that's a compliment. You get tickets, a customer portal and a knowledge base, and the Freddy AI Agent is available on every plan, including the $19 one.
 
 The first 500 AI sessions are free, so you can run a real pilot without spending on AI. They're free once, not every month, and that's easy to miss on the pricing page. After that you buy sessions in packs of 100 for $49.
 
@@ -194,13 +221,13 @@ A session counts because the customer talked to the AI, whether or not it helped
 - Enterprise: $89/month
 - AI sessions: $49 per 100, after the first 500
 
-### 6. Gorgias
+### 7. Gorgias
 
 ![Gorgias's homepage](gorgias "Gorgias's homepage, December 2026.")
 
 **Best for:** Shopify brands where most tickets are about an order
 
-A store's tickets are mostly orders: change the address, cancel it, where is it. Gorgias is a help desk built around that, and its AI Agent can take actions such as cancelling an order. It'll also recommend products, which is handy when a "does this run small?" question is really a sale waiting to happen.
+Gorgias is a help desk for online stores. A store's tickets are mostly orders (change the address, cancel it, where is it), and its AI Agent can take actions such as cancelling one. It'll also recommend products, which is handy when a "does this run small?" question is really a sale waiting to happen.
 
 It charges by ticket and never by seat, so your weekend helpers don't raise the bill. Each plan comes with a bundle of automated interactions. The bundles start small, at 30 a month, and AI actions aren't on the Starter plan at all.
 
@@ -221,11 +248,11 @@ If you don't sell physical products online, skip this one.
 - Basic: $90/month, 300 tickets, 30 automated interactions
 - Pro: $550/month, 2,000 tickets, 190 automated interactions
 
-### 7. Agentforce
+### 8. Agentforce
 
 **Best for:** companies where Salesforce is already the center of everything
 
-Agentforce makes sense when your customer records, cases and field visits are already in Salesforce. The agent works with that data where it sits, and you're spared a long integration project.
+Agentforce is an AI agent platform from Salesforce. It makes sense when your customer records, cases and field visits are already in Salesforce. The agent works with that data where it sits, and you're spared a long integration project.
 
 You can pay $2 per conversation, or buy Flex Credits, where each action costs about 10 cents. Salesforce gives an example of 20 "where's my order" requests a day for $120 a month. You have to choose one model for your org, because the two can't be mixed.
 
@@ -246,13 +273,13 @@ If you're not a Salesforce company, this is a very large front door to walk thro
 - Conversations: $2 each
 - Flex Credits: $500 per 100,000 (20 credits per action)
 
-### 8. Decagon
+### 9. Decagon
 
 ![Decagon's homepage](decagon "Decagon's homepage, December 2026.")
 
 **Best for:** large companies with serious call and chat volume
 
-Decagon calls its product an AI concierge and quotes customers such as American Airlines and Chime. That tells you the size of company it's thinking of.
+Decagon is an AI customer service platform for large companies. It calls its product an AI concierge and quotes customers such as American Airlines and Chime. That tells you the size of company it's thinking of.
 
 The idea it's known for is the Agent Operating Procedure: you write a workflow in plain language, and the agent follows it across voice, chat and email. Your support ops lead can change it without waiting for an engineering sprint, by Decagon's own description. You can also test changes before they go live.
 
@@ -271,39 +298,13 @@ There's no public price and no way to sign up on your own. If you have a procure
 **Pricing:**
 - Contact sales
 
-### 9. MagpieReply
-
-![MagpieReply's homepage](magpiereply "MagpieReply's homepage, December 2026.")
-
-**Best for:** small teams that mostly need correct answers, and a person for the rest
-
-This is our product. It's last because on a list of agents that *do* things, ours does less. Magpie can't cancel an order, send a refund or change a record in another app. If those are your top tickets, pick from the tools above.
-
-What it does is answer. [Magpie](/ai-agent/) reads your website, help articles and files, writes a reply, and then a second model checks that reply against the sources. If a claim isn't backed up, a person gets the conversation with a note on what's missing. On the Growth plan it can also look things up in Stripe and Linear, for the customer who's writing and nobody else.
-
-You don't need a help desk underneath, because the shared inbox comes with it: website chat, email, WhatsApp, Instagram and more. It's all in early access, and we don't have customer results to show you yet. What we have is Draft mode, where Magpie writes and you press send, so you can judge it on your own conversations.
-
-**Pros:**
-- Every reply is checked against your content
-- Inbox and AI agent in one price
-- 10 cents per extra AI conversation, solved or not
-- Free during early access
-
-**Cons:**
-- Can't take actions in other apps
-- Early access, with few integrations
-- No published customer results
-
-**Pricing:**
-- Starter: $49/month, 3 seats, 300 AI conversations
-- Growth: $149/month, 10 seats, 1,000 AI conversations
-
 ## AI Agents for Customer Service Comparison
 
 Prices are hard to compare because everyone counts something different. So here's one example for all of them: 1,000 conversations a month reach the AI, and it solves half. The figures are our own math from public prices, for the AI part only. Seats come on top where a tool charges for them.
 
 | Tool | Keeps your help desk? | You're charged for | AI cost for 1,000 conversations |
 |---|---|---|---|
+| MagpieReply | It is the inbox | AI conversations | $149, with 10 seats |
 | Fin | Yes | Outcomes, $0.99 | About $495 |
 | Zendesk AI agents | You're on Zendesk | Automated resolutions, $1.50 | Up to $750 |
 | eesel AI | Yes | Tickets, flat plans | $499 |
@@ -312,9 +313,8 @@ Prices are hard to compare because everyone counts something different. So here'
 | Gorgias | It is the help desk | Tickets and automated interactions | Depends on the bundle |
 | Agentforce | You're on Salesforce | Conversations, $2 | $2,000 |
 | Decagon | Ask them | Not public | Ask for a quote |
-| MagpieReply | It is the inbox | AI conversations | $149, with 10 seats |
 
-If the AI solved 80% instead of half, the first two rows would go up and the others wouldn't move. That's the difference between [per-resolution and per-conversation pricing](/blog/how-to-compare-per-resolution-and-per-conversation-pricing/), and it's worth ten minutes of your time before a sales call.
+If the AI solved 80% instead of half, the Fin and Zendesk rows would go up and the others wouldn't move. That's the difference between [per-resolution and per-conversation pricing](/blog/how-to-compare-per-resolution-and-per-conversation-pricing/), and it's worth ten minutes of your time before a sales call.
 
 ## How to Choose an AI Agent for Customer Service
 
@@ -329,7 +329,7 @@ After that, pick two and give them the same 20 questions. Include three that hav
 ## FAQ
 
 ### What is the best AI agent for customer service?
-Fin is the safest first trial for a team with an existing help desk, because it works with most of them and can both answer and act. For a store on Shopify it's Gorgias. For a small team starting from scratch, look at a tool where the inbox and the agent come together.
+Fin is the safest first trial for a team with an existing help desk, because it works with most of them and can both answer and act. For a store on Shopify it's Gorgias. For a small team starting from an ordinary inbox, try MagpieReply, as long as your customers mostly need answers.
 
 ### How much does an AI agent for customer service cost?
 From about 10 cents to $2 per conversation on the tools above, plus the monthly plan or seats. Check what triggers the charge: a reply, a session or a resolution.

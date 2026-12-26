@@ -90,7 +90,7 @@ Two things to take from the table. Zendesk isn't the cheap way out of Intercom. 
 
 **Best for:** small teams whose Fin bill is bigger than their seat bill
 
-We built this, so read it with that in mind. It's a shared inbox for website chat, email, WhatsApp, Instagram and more, with an AI agent called Magpie that answers from your website, help articles and files.
+MagpieReply is a shared inbox for website chat, email, WhatsApp, Instagram and more, with an AI agent called Magpie that answers from your website, help articles and files. We built it, so read this with that in mind.
 
 The pricing is why it's on an Intercom list. Growth is $149 a month with 10 seats and 1,000 AI conversations. A conversation counts once, however long it runs, and the ones your team handles alone don't count at all. The other difference is that a second model checks each chat and email reply against your sources. If a claim isn't in there, the reply doesn't go out and a person takes over with a note.
 
@@ -119,7 +119,7 @@ Fin is ahead of us in a few places. It can finish a task in another system, and 
 
 **Best for:** teams that found Intercom a bit much
 
-Open Intercom and there's a lot going on. Help Scout goes the other way. It looks like an email inbox with a few good ideas added, so nobody needs training to answer a customer in it.
+Help Scout is a shared inbox and help center for support teams. Open Intercom and there's a lot going on. Help Scout goes the other way. It looks like an email inbox with a few good ideas added, so nobody needs training to answer a customer in it.
 
 It has its own AI agent, Scout, at $0.75 a resolution. On 400 resolutions that saves you $96 a month against Fin, which is nice but won't change your life. What might is the spending cap. You set a monthly limit, and when you reach it, the AI switches off.
 
@@ -149,7 +149,7 @@ If you're used to Intercom's in-app side, look closely at the trial. Help Scout'
 
 **Best for:** teams that will be eight people soon
 
-On Intercom Essential, going from four people to eight doubles your seats. On Crisp it changes nothing, because Essentials covers 10 seats for $95 a month and conversations are unlimited.
+Crisp is a live chat and shared inbox tool with a flat price. On Intercom Essential, going from four people to eight doubles your seats. On Crisp it changes nothing, because Essentials covers 10 seats for $95 a month and conversations are unlimited.
 
 The setup will look familiar, too: a chat widget first, with email, WhatsApp and a knowledge base around it.
 
@@ -178,7 +178,7 @@ Our yoga example is where it gets tight. Essentials comes with $25 of AI credits
 
 **Best for:** teams with a developer who doesn't mind owning a server
 
-If the Salesforce news is what made you search for this, open source has a certain appeal. You can run Chatwoot on your own server, and nobody can sell that copy from under you.
+Chatwoot is an open source customer support platform. If the Salesforce news is what made you search for this, open source has a certain appeal. You can run Chatwoot on your own server, and nobody can sell that copy from under you.
 
 You can also skip the server and use its cloud, from $19 an agent. Every paid cloud plan has all the channels and an AI agent called Captain. (Full disclosure: MagpieReply is built on Chatwoot's open source core, so we clearly think it's a solid base.)
 
@@ -206,7 +206,7 @@ Captain runs on credits, 300 on the Startups plan, and more are $20 per 1,000. T
 
 **Best for:** teams that take calls too, and want to pay AI at cost
 
-Where Intercom puts a price on every AI answer, LiveAgent steps out of the way. You connect your own OpenAI, Anthropic or Google account and pay them. By its own count a typical chat costs around $0.11.
+LiveAgent is a help desk with live chat and a call center. Where Intercom puts a price on every AI answer, LiveAgent steps out of the way. You connect your own OpenAI, Anthropic or Google account and pay them. By its own count a typical chat costs around $0.11.
 
 In our example that turns $396 into about $66. The catch is that you're now the person who set up the AI account, watches the usage and picks the model. One curious teammate is enough, but you do need one.
 
@@ -233,7 +233,7 @@ The product is wide: tickets, chat, a call center, Facebook, Instagram and Whats
 
 **Best for:** teams that don't want to lose their Intercom history
 
-Helply used to be Groove, and it lists Intercom among the tools it imports from. If the thought of leaving three years of conversations behind is what keeps you where you are, that helps. (Ours brings over Intercom conversations as well, so history alone won't decide it.)
+Helply is an AI help desk that used to be Groove, and it lists Intercom among the tools it imports from. If the thought of leaving three years of conversations behind is what keeps you where you are, that helps. (Ours brings over Intercom conversations as well, so history alone won't decide it.)
 
 It comes with two AI agents on every plan. One answers customers and one sits next to your team. The price is per month and includes a set number of users, so four people land on Team at $499. That's more than Intercom in our example, so only go this way if the import and the two agents are worth more to you than the savings.
 
@@ -259,7 +259,7 @@ It comes with two AI agents on every plan. One answers customers and one sits ne
 
 **Best for:** B2B teams whose customers would rather write in Slack
 
-Some teams outgrow the chat bubble because their customers never click it. They're in a shared Slack channel, asking for help between two other conversations. Pylon turns those channels into support requests, next to email and chat.
+Pylon is a customer support platform for B2B companies. Some teams outgrow the chat bubble because their customers never click it. They're in a shared Slack channel, asking for help between two other conversations. Pylon turns those channels into support requests, next to email and chat.
 
 It's $89 a seat on a yearly contract, there's a minimum number of seats, and AI is extra. The yoga studio software from our example has no use for it. A company with 60 business customers and 60 Slack channels does.
 
@@ -284,7 +284,7 @@ It's $89 a seat on a yearly contract, there's a minimum number of seats, and AI 
 
 **Best for:** teams that expect to be 30 people in two years
 
-Zendesk is on this list because you'll look at it anyway. It's the biggest name here, and for a small team leaving Intercom over price, it's usually the wrong direction: $1.50 for each AI resolution against Fin's $0.99.
+Zendesk is a customer service platform for large teams. It's on this list because you'll look at it anyway. It's the biggest name here, and for a small team leaving Intercom over price, it's usually the wrong direction: $1.50 for each AI resolution against Fin's $0.99.
 
 There are good reasons to pick it. Phone, SLAs, a help center in 40+ languages and more than 1,000 apps are all there when you grow into them. If a small business is what you run and want to keep running, read our [Zendesk alternatives](/blog/zendesk-alternatives-for-small-businesses/) first.
 

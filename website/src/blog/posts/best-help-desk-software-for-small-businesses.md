@@ -59,7 +59,7 @@ Our pool company has all four in June, and none of them in January. That's worth
 
 **Best for:** small teams that keep typing the same answers
 
-This is our product, and small teams are who we made it for. The $49 plan has 3 seats, [one inbox for all your channels](/inbox/), a help center on your own domain, rules, macros and reports. You don't have to work out which of those you'll be missing, because the bigger plan mostly adds AI volume and lookups.
+MagpieReply is a help desk with an AI agent, and small teams are who we made it for. The $49 plan has 3 seats, [one inbox for all your channels](/inbox/), a help center on your own domain, rules, macros and reports. You don't have to work out which of those you'll be missing, because the bigger plan mostly adds AI volume and lookups.
 
 Take the pool company in June. "Is it safe to swim after the chlorine treatment?" comes in five times a day. Magpie, our AI agent, finds the answer in your website or help articles and writes the reply. You can have it wait for your approval, which is where everyone starts, or let it send once it's proved itself on replies your team has already sent. If it can't find the answer in your content, it passes the customer to you with a short note.
 
@@ -88,7 +88,7 @@ It can't book the technician, though. Magpie answers and hands over. It doesn't 
 
 **Best for:** owners who've already watched a tool fail because nobody opened it
 
-The best help desk is the one your least technical colleague uses without being asked. By that measure Help Scout is a strong pick. It's made with teams leaving Gmail or Outlook in mind, and the shared inbox is the heart of it, so there shouldn't be much to explain.
+Help Scout is a help desk that feels like a shared inbox. The best help desk is the one your least technical colleague uses without being asked. By that measure Help Scout is a strong pick. It's made with teams leaving Gmail or Outlook in mind, and the shared inbox is the heart of it, so there shouldn't be much to explain.
 
 A help center (it's called Docs) and website chat are part of it, along with SMS, WhatsApp and Instagram. There's a 15-day trial without a card.
 
@@ -117,7 +117,7 @@ Our pool company would pay $100 a month on Standard, billed yearly. The AI answe
 
 **Best for:** businesses that want the most features for the least money
 
-Zoho has a free plan for 3 users that doesn't run out, and it covers email tickets. For a new business that's honestly enough. If you already do your invoices or your CRM in Zoho, the choice is easy, because the apps know each other.
+Zoho Desk is a help desk from Zoho, the company behind a long list of business apps. It has a free plan for 3 users that doesn't run out, and it covers email tickets. For a new business that's honestly enough. If you already do your invoices or your CRM in Zoho, the choice is easy, because the apps know each other.
 
 The paid plans are cheap for what's in them. Standard adds a help center, live chat and WhatsApp. Zoho's own page showed us prices in rupees, so we can't quote the dollar price from there. Standard is reported at around $14 a user a month on yearly billing. Check it with your own country selected.
 
@@ -146,7 +146,7 @@ The trade-off is that there's a lot of it. Zoho Desk is one of dozens of Zoho ap
 
 **Best for:** small teams that want a "normal" help desk and a path upward
 
-Freshdesk is what many people picture when they hear "help desk": tickets, a customer portal, a knowledge base, reports. Growth has those for $19 an agent, so $76 for our four.
+Freshdesk is a help desk, and it's what many people picture when they hear the word: tickets, a customer portal, a knowledge base, reports. Growth has those for $19 an agent, so $76 for our four.
 
 Look closely at the AI, because the free part doesn't come back. You get 500 AI sessions once, for the whole account. After that it's $49 for 100. Say 150 customers a month talk to the AI in high season: you'd buy two packs, so $98 on top, and what you don't use expires.
 
@@ -175,7 +175,7 @@ There are day passes for people who only help now and then, from $2 a day on Gro
 
 **Best for:** businesses where customers pick up the phone
 
-A pool that's turned green on a Saturday isn't an email. People call. LiveAgent has the call center built in with the tickets, so a missed call sits in the same list as everything else.
+LiveAgent is a help desk with a call center built in. A pool that's turned green on a Saturday isn't an email. People call. LiveAgent keeps calls with the tickets, so a missed one sits in the same list as everything else.
 
 You'll want the Team plan for that, at $29 an agent ($116 for four). LiveAgent takes nothing extra for AI: you link your own OpenAI, Google or Anthropic account and pay them. The company's own estimate is about $0.11 a chat.
 
@@ -203,7 +203,7 @@ I'll also give it credit for a page that says who shouldn't buy it. You don't se
 
 **Best for:** businesses with more time than money
 
-Here you pay nothing, and you still get tickets, a knowledge base, a small CRM and website chat, with no charge per person. The company earns its money on other things, such as hired chat agents and removing its logo.
+tawk.to is a free live chat and help desk tool. You pay nothing, and you still get tickets, a knowledge base, a small CRM and website chat, with no charge per person. The company earns its money on other things, such as hired chat agents and removing its logo.
 
 It's a chat tool first. Email requests can come in as tickets, but if email is 90% of your work, Zoho's free plan suits you better.
 
@@ -230,7 +230,7 @@ Treat the $29 charges as the real decision. That's what it costs to remove the b
 
 **Best for:** companies that already run on HubSpot
 
-If your quotes and contacts are in HubSpot, having support in there too means whoever answers can see that this customer has a $6,000 renovation quote open. That's useful, and hard to copy with two separate tools.
+HubSpot Service Hub is a help desk built on HubSpot's CRM. If your quotes and contacts are in HubSpot, having support in there too means whoever answers can see that this customer has a $6,000 renovation quote open. That's useful, and hard to copy with two separate tools.
 
 But know where the help desk starts. Starter, at $20 a seat, has the basics. The help desk workspace, the knowledge base and the AI agent all need Professional, from $100 a seat. For our pool company, that's $400 a month, plus a one-time onboarding fee.
 
@@ -258,7 +258,7 @@ So for most small businesses: HubSpot for sales, yes. HubSpot as a help desk, on
 
 **Best for:** small businesses that won't be small for long
 
-Zendesk can do everything on this page, which is why it's last. Four people don't need everything.
+Zendesk is a customer service platform for large teams. It can do everything on this page, which is why it's last. Four people don't need everything.
 
 If you're opening three more branches this year, it does make sense to start where you'll end up. Support Team is $19 an agent for email tickets. Suite Team is $55 and brings chat, social, phone and a knowledge base, so $220 for four people. AI resolutions cost between $1.50 and $2 once you've used the few that are included.
 

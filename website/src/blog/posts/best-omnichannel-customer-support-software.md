@@ -57,7 +57,7 @@ There's one cost you should know before you compare plans. WhatsApp itself charg
 
 **Best for:** small teams that are on more channels than they have people
 
-Ours, so I'll stick to what you can verify. Website chat, email, WhatsApp, Instagram, Messenger, Telegram, LINE, TikTok, X and SMS all come with the $49 plan and land in [the same inbox](/inbox/). An API channel covers anything else. There's no "social" tier to upgrade to.
+MagpieReply is an omnichannel inbox with an AI agent. It's ours, so I'll stick to what you can verify. Website chat, email, WhatsApp, Instagram, Messenger, Telegram, LINE, TikTok, X and SMS all come with the $49 plan and land in [the same inbox](/inbox/). An API channel covers anything else. There's no "social" tier to upgrade to.
 
 You choose what the AI does on each channel. You could let Magpie answer website chat by itself, have it draft emails for you to approve, and keep it off Instagram altogether. When it hands a conversation over, the note says what the customer wants and what's been tried, so Friday's WhatsApp doesn't start from zero.
 
@@ -86,7 +86,7 @@ Phone is the gap. Our [voice agent](/voice/) is in early access and gets turned 
 
 **Best for:** businesses that sell in chat apps
 
-If you run a clinic, a language school or a car dealership, a lot of your sales probably happen in somebody's WhatsApp. respond.io is built for that. It has the longest list of chat apps here, including Viber, WeChat and TikTok, and it can also take calls from WhatsApp and Messenger.
+respond.io is a customer messaging platform built around chat apps. If you run a clinic, a language school or a car dealership, a lot of your sales probably happen in somebody's WhatsApp. respond.io has the longest list of chat apps here, including Viber, WeChat and TikTok, and it can also take calls from WhatsApp and Messenger.
 
 It thinks in leads more than in tickets. You'll see stages, broadcasts and workflows, and the AI agents can qualify a person and update their record.
 
@@ -114,7 +114,7 @@ Read the plan table carefully. Starter comes with 5 users and unlimited contacts
 
 **Best for:** small companies that want one invoice and no counting
 
-On Crisp's Essentials plan, ten people share one inbox with website chat, email, WhatsApp, Instagram, Telegram and more, and it costs $95 a month whether you have 200 conversations or 2,000. After reading eight pricing pages full of contacts, credits and seats, that was a relief.
+Crisp is a live chat and shared inbox tool with a flat price. On the Essentials plan, ten people share one inbox with website chat, email, WhatsApp, Instagram, Telegram and more, and it costs $95 a month whether you have 200 conversations or 2,000. After reading eight pricing pages full of contacts, credits and seats, that was a relief.
 
 You also get a knowledge base and reports. The AI has its own monthly credit, about 450 automated conversations on Essentials by Crisp's estimate.
 
@@ -143,7 +143,7 @@ The $45 plan is easy to misread. Mini has chat and email only, so for omnichanne
 
 **Best for:** European teams in travel, hospitality and retail
 
-Trengo is a European company, it prices in euros, and it's an official WhatsApp partner. If you run three hotels and half your guests write on WhatsApp, you're the customer it has in mind. WhatsApp, email, chat, Instagram, TikTok and SMS share one inbox.
+Trengo is a customer messaging platform from Europe. It prices in euros, and it's an official WhatsApp partner. If you run three hotels and half your guests write on WhatsApp, you're the customer it has in mind. WhatsApp, email, chat, Instagram, TikTok and SMS share one inbox.
 
 What takes some getting used to is how it counts. You buy conversations per year (1,200 on Base), and one conversation covers 7 days. A guest who writes in March about a booking and in April about parking is two. Base works out at 100 a month, which a busy front desk can burn through in a week.
 
@@ -171,7 +171,7 @@ On Base, the AI agent is for trying out only. To use it with guests you need Boo
 
 **Best for:** teams of 15 or more that need phone, chat and tickets under one roof
 
-Zendesk covers the most ground on this list. Email, chat, WhatsApp, social, SMS and a proper phone system all feed the same tickets. If you have shifts, skills and a supervisor, you'll be glad of the structure.
+Zendesk is a customer service platform, and it covers the most ground on this list. Email, chat, WhatsApp, social, SMS and a proper phone system all feed the same tickets. If you have shifts, skills and a supervisor, you'll be glad of the structure.
 
 You pay for it per person. Suite Team is $55 an agent and that's where chat, social and phone begin. The $19 plan you see first is email only. Phone numbers, minutes and some social messages are charged on top.
 
@@ -200,7 +200,7 @@ For five people it's heavy. Somebody will have to own the settings, and in a sma
 
 **Best for:** small teams where the phone still rings
 
-Not every customer wants to type. LiveAgent has a call center next to email, chat, WhatsApp, Instagram, Telegram and X, and for $29 an agent that's hard to beat. You connect your own phone provider and AI account and pay those companies directly.
+LiveAgent is a help desk with a call center built in. Not every customer wants to type. LiveAgent puts calls next to email, chat, WhatsApp, Instagram, Telegram and X, and for $29 an agent that's hard to beat. You connect your own phone provider and AI account and pay those companies directly.
 
 The low Starter price is for email and chat only. Set your budget from Team.
 
@@ -227,7 +227,7 @@ I'd put somebody patient in charge of the setup. It's a full help desk with a lo
 
 **Best for:** companies where the answer sits in another department
 
-A freight customer asks on WhatsApp where a container is. The person who answers has to ask two colleagues first. In Front they do that in the thread itself, and the customer gets one clear answer.
+Front is a shared inbox for teams that solve customer problems together. A freight customer asks on WhatsApp where a container is. The person who answers has to ask two colleagues first. In Front they do that in the thread itself, and the customer gets one clear answer.
 
 It's strong on teamwork and slower on channels. Starter is limited to a single channel type, so an omnichannel setup starts at $65 a seat. Native WhatsApp also adds a 20% fee on top of Meta's prices, and that adds up if WhatsApp is your main channel.
 
@@ -253,7 +253,7 @@ It's strong on teamwork and slower on channels. Starter is limited to a single c
 
 **Best for:** consumer brands that do campaigns on WhatsApp
 
-SleekFlow sits between marketing and support. You send a broadcast, people reply, and the replies land in the same inbox as Instagram, TikTok and email. Those who only receive the broadcast don't count as active contacts, which matters more than it sounds. Send an offer to 3,000 people, and only the ones who answer use up your limit.
+SleekFlow is a messaging platform that sits between marketing and support. You send a broadcast, people reply, and the replies land in the same inbox as Instagram, TikTok and email. Those who only receive the broadcast don't count as active contacts, which matters more than it sounds. Send an offer to 3,000 people, and only the ones who answer use up your limit.
 
 Pro at $109 is the plan to look at. It has unlimited basic AI replies from your knowledge base, and broadcasts. Essential, at $49, has neither.
 
@@ -278,7 +278,7 @@ Pro at $109 is the plan to look at. It has unlimited basic AI replies from your 
 
 **Best for:** Shopify stores where most messages are about an order
 
-It's last because it's only for stores. If you have one, move it up. In Gorgias the order sits beside the message, on every channel, and your team can cancel it or give a discount from the same screen.
+Gorgias is a help desk for online stores. It's last because it's only for them. If you have a store, move it up. In Gorgias the order sits beside the message, on every channel, and your team can cancel it or give a discount from the same screen.
 
 You pay per ticket and never per person, so a store can add four seasonal helpers in November for nothing. The other side of that: a busy November also means more tickets, and those do cost money.
 

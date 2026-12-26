@@ -94,9 +94,9 @@ Help Scout, LiveChat and Smartsupp are at yearly billing. The rest use the month
 
 **Best for:** service businesses that get the same twenty questions every week
 
-A driving school doesn't need product recommendations. It needs something that can say how much ten lessons cost, whether you can learn in an automatic, and what happens if you cancel the day before. All of that is on the website already, and nobody reads it.
+MagpieReply is a live chat and shared inbox tool with an AI agent that answers from your website. A driving school doesn't need product recommendations. It needs something that can say how much ten lessons cost, whether you can learn in an automatic, and what happens if you cancel the day before. All of that is on the website already, and nobody reads it.
 
-That's what we made MagpieReply for. You give Magpie your website address, it reads your pages, and it answers in your [website chat](/channels/website-chat/), as well as on email, WhatsApp and Instagram. Before a chat or email reply goes out, a second model checks it against your pages. If somebody asks about a test date and the site doesn't mention it, a person takes over.
+That's what we made MagpieReply for, and it's our own product. You give Magpie your website address, it reads your pages, and it answers in your [website chat](/channels/website-chat/), as well as on email, WhatsApp and Instagram. Before a chat or email reply goes out, a second model checks it against your pages. If somebody asks about a test date and the site doesn't mention it, a person takes over.
 
 On Starter you get 300 AI conversations and 3 seats for $49. What you type yourself is free and doesn't use up the limit, which is the biggest difference from Tidio. What Magpie can't do is book the lesson. It'll answer the question, take the details and pass them to you.
 
@@ -123,7 +123,7 @@ On Starter you get 300 AI conversations and 3 seats for $49. What you type yours
 
 **Best for:** owners who answer from their phone and don't need AI
 
-If you mostly used Tidio as a chat box, you've been paying for something you can have for free. tawk.to has the widget, an inbox, tickets, a knowledge base and apps for iPhone and Android, with no fee per person.
+tawk.to is a free live chat tool. If you mostly used Tidio as a chat box, you've been paying for something you can have for free. tawk.to has the widget, an inbox, tickets, a knowledge base and apps for iPhone and Android, with no fee per person.
 
 Taking off its logo is $29 a month, a bit more than Tidio's $20. An AI chatbot is another $29 once you're past low volume. So with everything on, you'd pay $58. It's still under Tidio's $87, and there's no cap of 50.
 
@@ -148,7 +148,7 @@ Taking off its logo is $29 a month, a bit more than Tidio's $20. An AI chatbot i
 
 **Best for:** businesses that get a lot of chats and have more than three people
 
-On Tidio you count conversations. On Crisp you can stop counting, because they're unlimited on every plan. You pay for the workspace: $45 with 4 seats or $95 with 10.
+Crisp is a live chat and shared inbox tool with a price per workspace. On Tidio you count conversations. On Crisp you can stop counting, because they're unlimited on every plan. You pay for the workspace: $45 with 4 seats or $95 with 10.
 
 What you do count is AI. The $45 plan covers around 90 automated conversations and the $95 plan around 450. WhatsApp and Instagram also begin at $95, so for most people leaving Tidio, that's the real price.
 
@@ -176,7 +176,7 @@ It makes sense for the driving school if the instructors answer too. For three p
 
 **Best for:** people who like Tidio and keep hitting the limit
 
-Smartsupp aims at the same small shops as Tidio, with the same kind of features: chat, automations, a shopping assistant and an AI agent. The difference is in the limits. Paid plans have unlimited conversations, under a fair use policy.
+Smartsupp is a live chat tool for the same small shops as Tidio, with the same kind of features: chat, automations, a shopping assistant and an AI agent. The difference is in the limits. Paid plans have unlimited conversations, under a fair use policy.
 
 Plus is $25 a month for three people and includes the automations Tidio charges $24 extra for. The AI agent is an add-on from $19. Ask what that $19 covers, because the page doesn't say.
 
@@ -202,7 +202,7 @@ Plus is $25 a month for three people and includes the automations Tidio charges 
 
 **Best for:** businesses with someone at the desk all day
 
-Imagine the driving school has a receptionist who's good at sales. LiveChat shows her who's on the prices page right now, and she can write first: "Looking for lessons in the evening?" For that job it's better than Tidio.
+LiveChat is a live chat tool for sales and support teams. Imagine the driving school has a receptionist who's good at sales. LiveChat shows her who's on the prices page right now, and she can write first: "Looking for lessons in the evening?" For that job it's better than Tidio.
 
 New customers get the newer version, called Text. Essential is $19 a user and tracks 50 visitors at once. As an AI tool it's hard to recommend at this size. You get 10 resolutions a month, and every 50 more cost $49.50, which is how our example ended up at $255.
 
@@ -227,7 +227,7 @@ New customers get the newer version, called Text. Essential is $19 a user and tr
 
 **Best for:** small businesses with a technical friend
 
-Chatwoot's free cloud plan gives two people 500 live chat conversations a month. That's ten times what Tidio gives you for free, with no trial clock. The history goes back 30 days, and it's only chat.
+Chatwoot is an open source live chat and support platform. Its free cloud plan gives two people 500 live chat conversations a month. That's ten times what Tidio gives you for free, with no trial clock. The history goes back 30 days, and it's only chat.
 
 For AI, WhatsApp or email you'd go to Startups at $19 an agent. Or your technical friend can put the open source version on a server. It's also what our own inbox is built on, so we know the base is good, and we also know that somebody has to update the server.
 
@@ -253,7 +253,7 @@ For AI, WhatsApp or email you'd go to Startups at $19 an agent. Or your technica
 
 **Best for:** businesses that get longer questions by email
 
-Some businesses don't need faster chat. A wedding photographer gets six long emails a week, and each one deserves a proper answer. Help Scout is made for that, with a chat window for the short questions.
+Help Scout is a shared inbox for support by email. Some businesses don't need faster chat. A wedding photographer gets six long emails a week, and each one deserves a proper answer. Help Scout is made for that, with a chat window for the short questions.
 
 At 300 conversations with AI it costs more than most of this list, because you pay per person and $0.75 per solved question. At 40 it's cheap. New accounts get three months of AI for free, so you'd have time to see what your number is.
 
@@ -279,7 +279,7 @@ At 300 conversations with AI it costs more than most of this list, because you p
 
 **Best for:** Shopify stores that only need chat on the store
 
-If you came to Tidio for a Shopify chat box, check what Shopify gives you now. [Shopify Inbox](https://apps.shopify.com/inbox) is free and includes an AI agent. According to [Shopify's help pages](https://help.shopify.com/en/manual/inbox/assigning-your-ai-staff-member), it answers product questions, adds items to the cart and checks orders for signed-in customers.
+Shopify Inbox is a free chat app for Shopify stores. If you came to Tidio for a Shopify chat box, check what Shopify gives you now. [An AI agent is included](https://apps.shopify.com/inbox). According to [Shopify's help pages](https://help.shopify.com/en/manual/inbox/assigning-your-ai-staff-member), it answers product questions, adds items to the cart and checks orders for signed-in customers.
 
 Tidio is still ahead if you want email, Instagram and WhatsApp in the same inbox, or flows that catch people before they leave. But you can try this one tonight, and it costs nothing to be wrong.
 

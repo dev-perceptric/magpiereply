@@ -12,7 +12,7 @@ You know what you want to say. The parcel is stuck, you've chased it twice, and 
 
 That's what a reply generator helps with. It isn't there to replace you. It gets you from the facts in your head to a decent message in a few seconds, and you change the bits that don't sound right.
 
-We've compared 8 tools that do this inside the inbox where customer messages arrive. If you write to ten customers a week, you probably don't need any of them, and there are free prompts further down that'll do fine. All the prices are from December 2026, taken from the vendors' pages. MagpieReply, our own tool, is on the list in last place. It writes whole replies from your help content, and it can't yet polish a sentence you typed yourself.
+We've compared 8 tools that do this inside the inbox where customer messages arrive. If you write to ten customers a week, you probably don't need any of them, and there are free prompts further down that'll do fine. All the prices are from December 2026, taken from the vendors' pages. MagpieReply is our own tool, and it's first because it writes the whole reply from your help content before you open the message. It can't yet polish a sentence you typed yourself.
 
 ## What Is an AI Reply Generator?
 
@@ -45,6 +45,7 @@ It's better. It also promised a replacement or a refund, which nobody mentioned.
 
 | If you... | Start with |
 |---|---|
+| Want the whole answer written from your website | MagpieReply |
 | Run a small shop and want to spend almost nothing | Smartsupp |
 | Write replies together with colleagues | Front |
 | Want drafts in an open source inbox | Chatwoot |
@@ -52,15 +53,43 @@ It's better. It also promised a replacement or a refund, which nobody mentioned.
 | Answer from a shared email app | Missive |
 | Have your own AI account | LiveAgent |
 | Work in a large Zendesk team | Zendesk Copilot |
-| Want the whole answer written from your website | MagpieReply |
 
-### 1. Smartsupp
+### 1. MagpieReply
+
+![MagpieReply's homepage](magpiereply "MagpieReply's homepage, December 2026.")
+
+**Best for:** teams that would like the first draft to be there before they open the message
+
+MagpieReply is a shared inbox with an AI agent that writes the reply before you open the message. It's our own tool. With most reply generators, you start and AI helps. Here it's the other way round. A message arrives by email, chat, WhatsApp or Instagram, and Magpie, the agent, writes a full reply from your website, help articles and files. When you open it, the draft is waiting, with the pages it used listed for you.
+
+A second model has also checked each claim against those pages. Remember the surprise refund in the example above? If your policy doesn't say that, the draft would point at the sentence.
+
+You can't paste in your own rough text and ask for a friendlier version. A copilot for staff is planned but not here yet, and the product is in early access. If "fix mine" is the job you want done, choose Front, Smartsupp or LiveAgent.
+
+See [how Magpie writes a reply](/ai-agent/).
+
+**Pros:**
+- The draft is ready when you arrive
+- Points out claims your pages don't support
+- Three seats and every channel for $49
+
+**Cons:**
+- No rewriting or tone tools for your own text
+- Only as good as your website and articles
+- Early access
+
+**Pricing:**
+- Starter: $49/month, 3 seats, 300 AI conversations
+- Growth: $149/month, 10 seats, 1,000 AI conversations
+- Free during early access
+
+### 2. Smartsupp
 
 ![Smartsupp's homepage](smartsupp "Smartsupp's homepage, December 2026.")
 
 **Best for:** shop owners who answer chats between other jobs
 
-Smartsupp has an AI Reply Assistant on every plan, the free one too. You get 15 assists a month for nothing, which is enough to find out if you like working this way.
+Smartsupp is a live chat tool for online stores, and it has an AI Reply Assistant on every plan, the free one too. You get 15 assists a month for nothing, which is enough to find out if you like working this way.
 
 Paid plans raise it to 50, 250 or 500 a month, and conversations are unlimited. The $25 plan is the sweet spot, with three people and 250 assists. Use it for the messages that need care. "Yes, we're open" doesn't need a robot.
 
@@ -80,13 +109,13 @@ Paid plans raise it to 50, 250 or 500 a month, and conversations are unlimited. 
 - Plus: $25/month, 3 people, 250 assists
 - Expert: $83/month, 5 people, 500 assists
 
-### 2. Front
+### 3. Front
 
 ![Front's homepage](front "Front's homepage, December 2026.")
 
 **Best for:** teams where a reply gets read by two people before it goes
 
-Some messages shouldn't be written alone. The angry key account. The one where you have to say no to a refund. In Front you can write a draft together, leave comments next to it, and use AI to tidy it up before anyone sends it.
+Front is a shared inbox for teams, with AI writing help inside. Some messages shouldn't be written alone. The angry key account. The one where you have to say no to a refund. In Front you can write a draft together, leave comments next to it, and use AI to tidy it up before anyone sends it.
 
 Drafting, summaries and translation are built in, up to 200 of each per person per day. I'd be impressed if you ever hit that. If you want an assistant that suggests what to do next, Copilot is another $20 a seat.
 
@@ -105,13 +134,13 @@ Drafting, summaries and translation are built in, up to 200 of each per person p
 - Professional: $65/month
 - Enterprise: $105/month
 
-### 3. Chatwoot
+### 4. Chatwoot
 
 ![Chatwoot's homepage](chatwoot "Chatwoot's homepage, December 2026.")
 
 **Best for:** small teams that want all their channels and reply help for one low price
 
-Chatwoot's AI, Captain, drafts replies for your team, summarizes conversations and can answer customers itself if you let it. On the $19 plan you get email, WhatsApp, Instagram, Messenger and website chat, with 300 credits for Captain.
+Chatwoot is an open source customer support platform. Its AI, Captain, drafts replies for your team, summarizes conversations and can answer customers itself if you let it. On the $19 plan you get email, WhatsApp, Instagram, Messenger and website chat, with 300 credits for Captain.
 
 It's open source too, so you can run it on your own server. For full honesty: MagpieReply is built on Chatwoot's open source core, so you could say we're related. If you mainly want a good inbox with some writing help, and you don't need your replies checked against your website, their product may suit you better than ours.
 
@@ -131,13 +160,13 @@ It's open source too, so you can run it on your own server. For full honesty: Ma
 - Business: $39/month, 500 credits
 - Extra credits: $20 per 1,000
 
-### 4. Intercom
+### 5. Intercom
 
 ![Intercom's homepage](intercom "Intercom's homepage, December 2026.")
 
 **Best for:** people who need a hand with ten tricky replies a month
 
-Intercom's Copilot sits beside the conversation and helps your team answer. Everyone gets 10 conversations a month with it for free. If you only call for help with the hard ones, you may never pay for it.
+Intercom is a customer support platform with an AI helper for agents. That helper, Copilot, sits beside the conversation and helps your team answer. Everyone gets 10 conversations a month with it for free. If you only call for help with the hard ones, you may never pay for it.
 
 After that it's $29 a month per person on yearly billing, or $35 month to month. Add the seat, and you're at $48 or more for one person. That's fine for a support professional who lives in it all day. For somebody who answers customers on Tuesdays, it isn't.
 
@@ -156,13 +185,13 @@ After that it's $29 a month per person on yearly billing, or $35 month to month.
 - Advanced: $85/month
 - Copilot: $29/month, after 10 free conversations
 
-### 5. Missive
+### 6. Missive
 
 ![Missive's homepage](missive "Missive's homepage, December 2026.")
 
 **Best for:** people who write to customers, suppliers and everyone else from one place
 
-Customer messages are only part of your day, and a separate support tool feels like too much. Missive is a team email app with an AI assistant inside. It gathers context before it writes, and it can fetch facts from other tools, such as a payment from Stripe, if someone sets up the connection.
+Missive is a team email app with an AI assistant inside. It suits you if customer messages are only part of your day, and a separate support tool feels like too much. The assistant gathers context before it writes, and it can fetch facts from other tools, such as a payment from Stripe, if someone sets up the connection.
 
 Context is what makes a reply generator useful. "Your refund went out on the 3rd" beats "your refund will be processed shortly", and only one of those can be written by a tool that knows the date.
 
@@ -183,13 +212,13 @@ Ask which plan includes the assistant and what it costs. The pricing page left u
 - Productive: $24/month
 - Business: $36/month
 
-### 6. LiveAgent
+### 7. LiveAgent
 
 ![LiveAgent's homepage](liveagent "LiveAgent's homepage, December 2026.")
 
 **Best for:** heavy writers who'd rather pay for what they use
 
-LiveAgent does drafted replies, summaries and translation, and it doesn't charge for any of it. You connect your own account with OpenAI, Anthropic or Google, and pay them for what you use.
+LiveAgent is a help desk that includes drafted replies, summaries and translation, and doesn't charge for any of it. You connect your own account with OpenAI, Anthropic or Google, and pay them for what you use.
 
 For writing help, that tends to be cheap, since a reply is a small thing for an AI to produce. LiveAgent puts a whole typical chat handled by AI at around 11 cents. The downside is a bit of setup that involves the words "API key". If those words make you close the tab, pick something else.
 
@@ -209,13 +238,13 @@ For writing help, that tends to be cheap, since a reply is a small thing for an 
 - Business: $49/month
 - AI: paid to your own provider
 
-### 7. Zendesk Copilot
+### 8. Zendesk Copilot
 
 ![Zendesk's AI page](zendesk-ai "Zendesk's AI page, December 2026.")
 
 **Best for:** support departments that already have Zendesk Professional
 
-In a big team, a reply generator does something extra: it makes forty people sound like one company. Zendesk's Copilot assists agents while they work on a ticket, in the tool they already have open all day.
+Zendesk Copilot is an AI assistant for support agents who work in Zendesk. In a big team, a reply generator does something extra: it makes forty people sound like one company. Copilot assists them while they work on a ticket, in the tool they already have open all day.
 
 The price only makes sense in that setting. Copilot is $50 per person a month, and you need Suite Professional at $115 first. For ten people that's $1,650 a month. If you're already paying the $115, try it with your three busiest agents and time them before and after.
 
@@ -233,39 +262,11 @@ The price only makes sense in that setting. Copilot is $50 per person a month, a
 - Suite Professional: $115/month
 - Copilot: $50/month on top
 
-### 8. MagpieReply
-
-![MagpieReply's homepage](magpiereply "MagpieReply's homepage, December 2026.")
-
-**Best for:** teams that would like the first draft to be there before they open the message
-
-With the tools above, you usually start and AI helps. With MagpieReply it's the other way round. A message arrives by email, chat, WhatsApp or Instagram, and Magpie writes a full reply from your website, help articles and files. When you open it, the draft is waiting, with the pages it used listed for you.
-
-A second model has also checked each claim against those pages. Remember the surprise refund in the example above? If your policy doesn't say that, the draft would point at the sentence.
-
-It's last because of what's missing. You can't paste in your own rough text and ask for a friendlier version. A copilot for staff is planned but not here yet. The product is in early access. If "fix mine" is the job you want done, choose Front, Smartsupp or LiveAgent.
-
-**Pros:**
-- The draft is ready when you arrive
-- Points out claims your pages don't support
-- Three seats and every channel for $49
-
-**Cons:**
-- No rewriting or tone tools for your own text
-- Only as good as your website and articles
-- Early access
-
-**Pricing:**
-- Starter: $49/month, 3 seats, 300 AI conversations
-- Growth: $149/month, 10 seats, 1,000 AI conversations
-- Free during early access
-
-See [how Magpie writes a reply](/ai-agent/).
-
 ## AI Reply Generators Comparison
 
 | Tool | Writes a draft | Translates | Limit on AI help | Starts at |
 |---|---|---|---|---|
+| MagpieReply | Yes, before you open it | See below | 300 AI conversations | $49/month, 3 seats |
 | Smartsupp | Yes | Not listed | 15 to 500 assists a month | Free |
 | Front | Yes | Yes | 200 of each per person, per day | $25/seat/month |
 | Chatwoot | Yes | Not listed | 300 credits on the first paid plan | $19/agent/month |
@@ -273,7 +274,6 @@ See [how Magpie writes a reply](/ai-agent/).
 | Missive | Yes | Not listed | Not clear | $14/user/month |
 | LiveAgent | Yes | Yes | No charge from LiveAgent, you pay the AI provider | $15/agent/month |
 | Zendesk Copilot | It assists your agents | Ask | $50 per agent add-on | $165/agent/month in total |
-| MagpieReply | Yes, before you open it | See below | 300 AI conversations | $49/month, 3 seats |
 
 MagpieReply's inbox can translate an incoming message with Google Translate, so your team can read it.
 

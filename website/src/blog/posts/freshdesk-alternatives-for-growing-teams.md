@@ -12,7 +12,7 @@ Freshdesk at five agents is a bargain. You pay $19 each, the ticketing is solid,
 
 Then the team grows, and two things happen in the same quarter. Somebody asks for a second SLA policy, because the big customers were promised four hours, and that's on Pro at $55 an agent. And the 500 free AI sessions you got at the start run out. They don't come back. From then on it's $49 per 100.
 
-Neither is unreasonable. Together they turn a $190 bill into something over $1,000, and that's when people type "freshdesk alternatives" into Google. So we priced 8 of them at two sizes, 10 agents and 15, because the bill you'll have next year matters more than the one you have now. Everything comes from the vendors' own pages, read in December 2026. MagpieReply is ours, and you'll find it at the end of the list with the reason why.
+Neither is unreasonable. Together they turn a $190 bill into something over $1,000, and that's when people type "freshdesk alternatives" into Google. So we priced 8 of them at two sizes, 10 agents and 15, because the bill you'll have next year matters more than the one you have now. Everything comes from the vendors' own pages, read in December 2026. MagpieReply is ours, and it's first because it came out lowest at both sizes once AI is included.
 
 ## What Is a Freshdesk Alternative?
 
@@ -36,7 +36,7 @@ If you answer mostly email, have simple response targets and don't plan to let A
 
 It's also a good home if your team size goes up and down. Day passes cost $2 on Growth, so a warehouse manager who helps out twice a month costs $4 and not $19.
 
-And if the AI bill is your only complaint, look at number 7 below. You can keep Freshdesk and change just the AI.
+And if the AI bill is your only complaint, look at number 8 below. You can keep Freshdesk and change just the AI.
 
 ## Freshdesk Pricing as You Grow
 
@@ -67,6 +67,7 @@ I'd read the table in one direction only: from left to right. A tool that looks 
 
 | If you want... | Start with |
 |---|---|
+| AI on most conversations, simple needs elsewhere | MagpieReply |
 | SLAs, calls and social for under $30 an agent | LiveAgent |
 | The next size up, with room to spare | Zendesk |
 | The smallest price per seat | Zoho Desk |
@@ -74,15 +75,42 @@ I'd read the table in one direction only: from left to right. A tool that looks 
 | Chat inside your product | Intercom |
 | Several teams working on one request | Front |
 | To keep Freshdesk and change only the AI | My AskAI |
-| AI on most conversations, simple needs elsewhere | MagpieReply |
 
-### 1. LiveAgent
+### 1. MagpieReply
+
+![MagpieReply's homepage](magpiereply "MagpieReply's homepage, December 2026.")
+
+**Best for:** growing teams where AI volume grows faster than headcount
+
+MagpieReply is a [shared inbox](/inbox/) and help desk with an AI agent, and we make it. It's first because of the price at both sizes in the table above. You get rules, saved replies, a help center and reports by agent and team. Magpie, the AI agent, answers from your own content, and a second model checks each chat and email reply before it goes out.
+
+If your list says "stop paying more every time a customer asks where the invoice is", this is the one to try. Growth includes 1,000 AI conversations, and the next one costs $0.10. That's how the 15-person column ends up at $274: the plan, five extra seats at $15, and 500 extra conversations.
+
+A team leaving Freshdesk often wants SLA policies, a customer portal and a deep reporting suite too, and that isn't what we do best today. If those are on your list, pick LiveAgent or Zendesk.
+
+**Pros:**
+- Extra AI conversations cost $0.10
+- 10 seats in the $149 plan
+- Magpie has to pass a test on replies your team already sent before it can answer alone
+
+**Cons:**
+- Early access, with few integrations
+- Lighter on SLAs and ticket forms than a classic help desk
+- Copilot for agents isn't out yet
+
+**Pricing:**
+- Starter: $49/month, 3 seats, 300 AI conversations
+- Growth: $149/month, 10 seats, 1,000 AI conversations
+- Extra seat: $15/month
+- Magpie is free during early access
+
+### 2. LiveAgent
 
 ![LiveAgent's homepage](liveagent "LiveAgent's homepage, December 2026.")
 
 **Best for:** teams that need Freshdesk Pro features and can't stomach Freshdesk Pro prices
 
-The reason to look here is one line on the pricing page. SLAs, reports, calls and social media are all on Team, at $29 an agent. On Freshdesk you'd be at $55 for several SLA policies, and AI would still be extra.
+LiveAgent is a help desk with live chat and a call center. The reason to look here is one line on the pricing page. SLAs, reports, calls and social media are all on Team, at $29 an agent. On Freshdesk you'd be at $55 for several SLA policies, and AI would still be extra.
 
 LiveAgent leaves AI to you. You plug in your own OpenAI, Anthropic or Google key, and pay that company. For the electricians' school that's roughly $110 a month where Freshdesk charges $490.
 
@@ -104,13 +132,13 @@ Your admin has to be comfortable with that setup, and with bringing your own pho
 - Team: $29/month, up to 30 agents
 - Business: $49/month
 
-### 2. Zendesk
+### 3. Zendesk
 
 ![Zendesk's homepage](zendesk "Zendesk's homepage, December 2026.")
 
 **Best for:** teams that know they'll be 50 people and only want to move once
 
-You don't go to Zendesk to save money. In our table it costs twice what Freshdesk Growth does. You go there because the ceiling is very high: skills routing, 1,000+ apps, a help center in 40+ languages and up to 100 light agents on Professional.
+Zendesk is a customer service platform for large teams. You don't go to Zendesk to save money. In our table it costs twice what Freshdesk Growth does. You go there because the ceiling is very high: skills routing, 1,000+ apps, a help center in 40+ languages and up to 100 light agents on Professional.
 
 One thing it does better than Freshdesk on AI: you pay per resolution, so a conversation your team had to finish isn't billed as solved. The rate is $1.50 if you commit, and each agent brings 5 a month on Suite Team.
 
@@ -132,13 +160,13 @@ Watch where SLAs sit. They're on Professional at $115, so if SLAs are what pushe
 - Suite Professional: $115/month
 - AI: $1.50 per resolution committed, $2.00 pay as you go
 
-### 3. Zoho Desk
+### 4. Zoho Desk
 
 ![Zoho Desk's homepage](zohodesk "Zoho Desk's homepage, December 2026.")
 
 **Best for:** teams adding a lot of people on a small budget
 
-When you're hiring five agents a year, a few dollars per seat adds up. Zoho Desk is usually the lowest of the well-known names. Zoho puts [Standard at $14 and Enterprise at $40](https://www.zoho.com/news/zoho-launches-blended-conversations-for-zoho-desk.html) a user, billed yearly. Its pricing page showed us rupees, so check the price for your country.
+Zoho Desk is a help desk from Zoho. When you're hiring five agents a year, a few dollars per seat adds up. This one is usually the lowest of the well-known names. Zoho puts [Standard at $14 and Enterprise at $40](https://www.zoho.com/news/zoho-launches-blended-conversations-for-zoho-desk.html) a user, billed yearly. Its pricing page showed us rupees, so check the price for your country.
 
 WhatsApp, chat and a knowledge base come with Standard. Round robin assignment, several departments and phone need Professional, and skill-based routing needs Enterprise, which still costs less than Freshdesk Pro.
 
@@ -157,13 +185,13 @@ WhatsApp, chat and a knowledge base come with Standard. Round robin assignment, 
 - Standard: around $14/month
 - Enterprise: around $40/month
 
-### 4. Help Scout
+### 5. Help Scout
 
 ![Help Scout's homepage](helpscout "Help Scout's homepage, December 2026.")
 
 **Best for:** teams whose customers notice when they're treated like a ticket number
 
-Growing teams often add process because the tool offers it. Help Scout offers less, on purpose, and a lot of teams turn out not to miss it.
+Help Scout is a shared inbox and help center. Growing teams often add process because the tool offers it. Help Scout offers less, on purpose, and a lot of teams turn out not to miss it.
 
 Contacts are unlimited on paid plans, and the AI agent costs $0.75 per resolution with a cap you choose. If a customer asks for more help, you aren't charged. Compare that with a Freshdesk session.
 
@@ -185,13 +213,13 @@ It gets tighter as you scale. Standard is for up to 25 users, Plus up to 50, and
 - Pro: $75/month, 10 users minimum
 - AI: $0.75 per resolution
 
-### 5. Intercom
+### 6. Intercom
 
 ![Intercom's homepage](intercom "Intercom's homepage, December 2026.")
 
 **Best for:** software companies that outgrew email support
 
-If your customers are logged in when they need help, a ticket form is a strange place to send them. Intercom puts the conversation inside your product, and its agent, Fin, can carry out steps in other systems.
+Intercom is a customer support platform with chat inside your product. If your customers are logged in when they need help, a ticket form is a strange place to send them. Intercom puts the conversation where they already are, and its agent, Fin, can carry out steps in other systems.
 
 Seats are cheap at first ($19 for new customers) and round robin comes at $85. SLAs are on Expert at $132. So the list of things you left Freshdesk for costs more here. Come for the chat and for Fin.
 
@@ -212,13 +240,13 @@ You can also have Fin without moving. It runs on top of Freshdesk at $0.99 per o
 - Advanced: $85/month
 - Expert: $132/month
 
-### 6. Front
+### 7. Front
 
 ![Front's homepage](front "Front's homepage, December 2026.")
 
 **Best for:** companies where a support answer needs three departments
 
-A ticket system assumes one agent can finish the job. In some companies the answer needs operations, then finance, then somebody who knows the customer. Front is good at that: people comment on the message, share a draft and send one reply. Colleagues can join as guests without a paid seat.
+Front is a shared inbox for teams that answer customers together. A ticket system assumes one agent can finish the job. In some companies the answer needs operations, then finance, then somebody who knows the customer. Front is good at that: people comment on the message, share a draft and send one reply. Colleagues can join as guests without a paid seat.
 
 Its AI agent, Autopilot, starts at $0.39 per conversation. All seats have to be on the same plan, and for more than one type of channel that plan is Professional at $65.
 
@@ -237,13 +265,13 @@ Its AI agent, Autopilot, starts at $0.39 per conversation. All seats have to be 
 - Professional: $65/month, up to 50 seats
 - Enterprise: $105/month
 
-### 7. My AskAI
+### 8. My AskAI
 
 ![My AskAI's homepage](myaskai "My AskAI's homepage, December 2026.")
 
 **Best for:** teams that like Freshdesk and dislike the price of Freddy
 
-This one isn't a help desk. It's an AI agent that works inside the help desk you have, and Freshdesk is one of the six it supports.
+My AskAI is an AI agent that works inside the help desk you have, and Freshdesk is one of the six it supports.
 
 So nothing moves. Your tickets, views and reports stay where they are, and the AI that replies is a different one. Pro is $199 a month for about 1,000 tickets, then about $0.12 for each extra. In our example that takes the total from $680 to around $389. One detail to budget for: the first reply to an email uses twice the credits of a chat reply, so a team that's all email gets fewer tickets out of a plan.
 
@@ -262,38 +290,11 @@ So nothing moves. Your tickets, views and reports stay where they are, and the A
 - Scale: $499/month, about 2,000 tickets
 - Enterprise: from $999/month
 
-### 8. MagpieReply
-
-![MagpieReply's homepage](magpiereply "MagpieReply's homepage, December 2026.")
-
-**Best for:** growing teams where AI volume grows faster than headcount
-
-We make this, and by price it should be first. It's last because a team leaving Freshdesk usually wants SLA policies, a customer portal and a deep reporting suite, and that isn't what we do best today. If those are on your list, pick LiveAgent or Zendesk.
-
-If your list says "stop paying more every time a customer asks where the invoice is", then have a look. MagpieReply is a [shared inbox](/inbox/) with rules, saved replies, a help center and reports by agent and team. Magpie, the AI agent, answers from your own content, and a second model checks each chat and email reply before it goes out. Growth includes 1,000 AI conversations, and the next one costs $0.10.
-
-That's how the 15-person column ends up at $274: the plan, five extra seats at $15, and 500 extra conversations.
-
-**Pros:**
-- Extra AI conversations cost $0.10
-- 10 seats in the $149 plan
-- Magpie has to pass a test on replies your team already sent before it can answer alone
-
-**Cons:**
-- Early access, with few integrations
-- Lighter on SLAs and ticket forms than a classic help desk
-- Copilot for agents isn't out yet
-
-**Pricing:**
-- Starter: $49/month, 3 seats, 300 AI conversations
-- Growth: $149/month, 10 seats, 1,000 AI conversations
-- Extra seat: $15/month
-- Magpie is free during early access
-
 ## Freshdesk Alternatives Comparison
 
 | Tool | Best for | Starts at | How AI is charged | Free option |
 |---|---|---|---|---|
+| MagpieReply | High AI volume | $49/month, 3 seats | Included, then $0.10 a conversation | Free in early access |
 | LiveAgent | SLAs on a budget | $15/agent/month | Your own AI account | 30-day trial |
 | Zendesk | Large teams later | $19/agent/month | $1.50 or $2.00 per resolution | 14-day trial |
 | Zoho Desk | Low seat price | around $14/user/month | Varies by plan | Free for 3 users |
@@ -301,7 +302,6 @@ That's how the 15-person column ends up at $274: the plan, five extra seats at $
 | Intercom | In-app chat | $19/seat/month | $0.99 per outcome | 14-day trial |
 | Front | Cross-team requests | $25/seat/month | From $0.39 per conversation | 14-day trial |
 | My AskAI | Keeping Freshdesk | $199/month | About $0.12 per extra ticket | 30-day trial |
-| MagpieReply | High AI volume | $49/month, 3 seats | Included, then $0.10 a conversation | Free in early access |
 
 ## Conclusion
 

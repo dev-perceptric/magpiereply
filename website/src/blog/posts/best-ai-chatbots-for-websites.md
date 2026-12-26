@@ -12,7 +12,7 @@ Most websites already contain the answer. It's on page four of the FAQ, or in a 
 
 An AI chatbot is basically a better search box for that visitor. You point it at your pages, paste a line of code into the site, and it answers in full sentences. The good ones also know when to say "I'm not sure, let me get someone".
 
-We compared 8 of them in December 2026 from their websites and pricing pages, without hands-on testing. This list is for people who want a bot on the site first and will think about help desks later. If you already have a support team that will share the chat window, our [AI live chat list](/blog/best-ai-live-chat-software/) fits better. One tool below, MagpieReply, is made by us.
+We compared 8 of them in December 2026 from their websites and pricing pages, without hands-on testing. This list is for people who want a bot on the site first and will think about help desks later. If you already have a support team that will share the chat window, our [AI live chat list](/blog/best-ai-live-chat-software/) fits better. MagpieReply is made by us, and it's first because it checks each answer before your visitor sees it.
 
 ## What Is an AI Chatbot for Websites?
 
@@ -41,21 +41,48 @@ One thing it can't do is know something you never wrote down. If your site says 
 
 | Your website is... | Start with |
 |---|---|
+| Somewhere a wrong answer would be a real problem | MagpieReply |
 | A business site, and you want full control of the bot | Chatbase |
 | Big on content: docs, courses, guides | SiteGPT |
-| Somewhere a wrong answer would be a real problem | MagpieReply |
 | Small, with a small budget | tawk.to |
 | An app, and you have a developer | Botpress |
 | Already connected to Zendesk or Freshdesk | Fin or My AskAI |
 | One of many you build for clients | Voiceflow |
 
-### 1. Chatbase
+### 1. MagpieReply
+
+![MagpieReply's homepage](magpiereply "MagpieReply's homepage, December 2026.")
+
+**Best for:** businesses where the bot had better be right
+
+MagpieReply is an AI website chatbot with a shared inbox and a help center, and we make it. It's for businesses like a dental clinic, an insurance broker, or anyone who quotes prices. A chatbot that's right nine times out of ten sounds good until you read the tenth answer.
+
+That's the problem we built Magpie, the bot, for. It reads your website (up to 50 pages, re-read every day), your help articles and your files. Before a reply goes out, a second model looks for every claim in those sources. If one is missing, the visitor gets a person. Each reply also shows your team which pages it used, so when something's off you know which page to fix.
+
+It isn't the biggest toolbox on this list. It runs on Claude, so there's no list of AI models to pick from, 50 pages is less than SiteGPT will read, and it can't take actions such as booking a visit. Chats that need a person land in the inbox that comes with it. You can start in Draft mode, and [the widget](/channels/website-chat/) works on any site where you can add a script.
+
+**Pros:**
+- Replies are checked against your content before they're sent
+- Your site is re-read daily, so changes come through
+- Inbox, help center and 3 seats in the first plan
+
+**Cons:**
+- 50-page limit for website reading
+- Doesn't take bookings or orders
+- Early access, and a short list of integrations
+
+**Pricing:**
+- Starter: $49/month, 300 AI conversations
+- Growth: $149/month, 1,000 AI conversations
+- Free during early access
+
+### 2. Chatbase
 
 ![Chatbase's homepage](chatbase "Chatbase's homepage, December 2026.")
 
 **Best for:** people who want to build exactly the bot they have in mind
 
-Chatbase is what a lot of people picture when they think of "a chatbot trained on my website". You add your pages, pick an AI model, write the instructions and paste the widget into your site. No code, unless you want some.
+Chatbase is a no-code AI chatbot builder. It's what a lot of people picture when they think of "a chatbot trained on my website". You add your pages, pick an AI model, write the instructions and paste the widget into your site. No code, unless you want some.
 
 It grows with you as well. The same agent can work on WhatsApp, Instagram, email and the phone, and it can take actions in other tools. You could start with a bot that answers questions about your courses in January and have it creating support tickets by March.
 
@@ -77,13 +104,13 @@ Two limits are worth knowing before you fall for it. Training content is capped 
 - Business: $400/month, 15,000 credits
 - 7-day trial
 
-### 2. SiteGPT
+### 3. SiteGPT
 
 ![SiteGPT's homepage](sitegpt "SiteGPT's homepage, December 2026.")
 
 **Best for:** websites with a lot of pages
 
-SiteGPT reads websites, files, YouTube videos, Notion and Google Drive. If your knowledge is spread over a blog, some recordings and a shared folder, that saves you a weekend of copying.
+SiteGPT is a website chatbot builder that reads websites, files, YouTube videos, Notion and Google Drive. If your knowledge is spread over a blog, some recordings and a shared folder, that saves you a weekend of copying.
 
 Pricing is by message, which I find easier to plan than credits. Starter gives you 4,000 standard messages a month. There's one asterisk, though: "Advanced" messages, on the stronger AI, use up ten times as much. On those, Starter covers 400.
 
@@ -104,40 +131,13 @@ Also check how it counts pages. A "page" is 2,500 characters of content, so one 
 - Growth: $79 / $129 a month, 2 chatbots, 10,000 messages
 - Scale: $259 / $429 a month, 3 chatbots, 40,000 messages
 
-### 3. MagpieReply
-
-![MagpieReply's homepage](magpiereply "MagpieReply's homepage, December 2026.")
-
-**Best for:** businesses where the bot had better be right
-
-Think of a dental clinic, an insurance broker, or anyone who quotes prices. A chatbot that's right nine times out of ten sounds good until you read the tenth answer.
-
-That's the problem we built Magpie for. It reads your website (up to 50 pages, re-read every day), your help articles and your files. Before a reply goes out, a second model looks for every claim in those sources. If one is missing, the visitor gets a person. Each reply also shows your team which pages it used, so when something's off you know which page to fix.
-
-It isn't the biggest toolbox on this list. It runs on Claude, so there's no list of AI models to pick from, 50 pages is less than SiteGPT will read, and it can't take actions such as booking a visit. It does come with a shared inbox and a help center, so chats that need a person have somewhere to go. You can start in Draft mode, and [the widget](/channels/website-chat/) works on any site where you can add a script.
-
-**Pros:**
-- Replies are checked against your content before they're sent
-- Your site is re-read daily, so changes come through
-- Inbox, help center and 3 seats in the first plan
-
-**Cons:**
-- 50-page limit for website reading
-- Doesn't take bookings or orders
-- Early access, and a short list of integrations
-
-**Pricing:**
-- Starter: $49/month, 300 AI conversations
-- Growth: $149/month, 1,000 AI conversations
-- Free during early access
-
 ### 4. tawk.to
 
 ![tawk.to's homepage](tawk "tawk.to's homepage, December 2026.")
 
 **Best for:** small sites that want a chat window now and AI later
 
-tawk.to gives you free live chat, and its AI Assist can sit on top. The bot answers from a knowledge base and FAQs that you write inside tawk.to. For sites with little chat volume, AI Assist is free too. After that it starts at $29 a month.
+tawk.to is a free live chat tool, and its AI Assist can sit on top. The bot answers from a knowledge base and FAQs that you write inside tawk.to. For sites with little chat volume, AI Assist is free too. After that it starts at $29 a month.
 
 If your website is one page and a phone number, this is enough. You write 15 questions and answers one evening, and the bot has something to say.
 
@@ -163,7 +163,7 @@ The site doesn't publish how many messages the free or paid AI covers. Keep an e
 
 **Best for:** product teams with a developer who'd enjoy this
 
-Botpress is a builder. You design what the agent does, connect it to your systems, and set the rules for when a person takes over. It's the kind of tool where the first version takes a day and the version you're proud of takes a month.
+Botpress is an AI agent builder. You design what the agent does, connect it to your systems, and set the rules for when a person takes over. It's the kind of tool where the first version takes a day and the version you're proud of takes a month.
 
 The free plan is real: 100 conversations a month, 3 seats, 3 agents, no time limit. That's perfect for a side project or a proof of concept.
 
@@ -190,7 +190,7 @@ Then there's the step up to $150 a month for 250 conversations. Read the overage
 
 **Best for:** companies that like their help desk and only want the AI
 
-Fin is Intercom's agent, and you can use it without moving to Intercom. It works on top of Zendesk, Salesforce, HubSpot, Freshdesk and others, so chats it can't solve land where your team already works.
+Fin is an AI customer service agent from Intercom, and you can use it without moving to Intercom. It works on top of Zendesk, Salesforce, HubSpot, Freshdesk and others, so chats it can't solve land where your team already works.
 
 You pay $0.99 when it gets an outcome, with a $49 monthly minimum that covers the first 50. On a site with 100 solved chats a month, that's $99. On one with 2,000, it's $1,980, and somebody in finance will ask you about it.
 
@@ -216,7 +216,7 @@ It does more than answer. Fin can follow a procedure in another system, like cha
 
 **Best for:** the same idea as Fin, for less money
 
-My AskAI also sits inside a help desk you already have: Zendesk, Intercom, Freshdesk, Freshchat, Gorgias or HubSpot. It charges by usage, at around $0.10 to $0.12 for each extra ticket.
+My AskAI is an AI support agent that sits inside a help desk you already have: Zendesk, Intercom, Freshdesk, Freshchat, Gorgias or HubSpot. It charges by usage, at around $0.10 to $0.12 for each extra ticket.
 
 So where Fin makes sense at 50 to 200 solved chats, My AskAI starts to win above that. The $199 plan covers about 1,000 tickets, and you'd pay close to $1,000 for that many Fin outcomes. The comparison isn't perfect, because My AskAI bills you whether or not the ticket gets solved.
 
@@ -243,7 +243,7 @@ It can learn from past tickets if you don't have a help center, which rescues a 
 
 **Best for:** agencies and larger product teams
 
-Voiceflow is where you go to design chat and voice agents for other people. It has white-label options, client handoff tools, simulated conversations for testing, and a choice of AI models. Its copilot, Atlas, helps you build and improve the agents.
+Voiceflow is a platform for designing chat and voice agents, often for other people. It has white-label options, client handoff tools, simulated conversations for testing, and a choice of AI models. Its copilot, Atlas, helps you build and improve the agents.
 
 There's no price on the page. Agencies pay by usage and can start with a free trial, and businesses are asked to book a demo. If you want one bot for one website, that's more ceremony than you need. If you build bots for twelve clients, put it at the top of your list.
 
@@ -265,9 +265,9 @@ There's no price on the page. Agencies pay by usage and can start with a free tr
 
 | Tool | Learns from | Starts at | What you pay for | Free option |
 |---|---|---|---|---|
+| MagpieReply | Website (50 pages), help articles, files | $49/month | Conversations | Free in early access |
 | Chatbase | Website and files, up to 40 MB | $32/month | Message credits | 7-day trial |
 | SiteGPT | Website, files, YouTube, Notion, Drive | $39/month | Messages | 7-day trial, card needed |
-| MagpieReply | Website (50 pages), help articles, files | $49/month | Conversations | Free in early access |
 | tawk.to | Knowledge base and FAQs you write | $0 | AI beyond low volume | Free plan |
 | Botpress | What you connect in the builder | $0 | Conversations | Free plan |
 | Fin | Your content and help desk | $49/month minimum | Outcomes | 14-day trial |
@@ -286,7 +286,7 @@ Then take the same ten questions into your trial, and add two that have no answe
 
 ## Conclusion
 
-For most business websites I'd try Chatbase and SiteGPT first, on the same day, with the same questions. If a wrong price or policy would cost you a customer, add MagpieReply to that trial. If money is tight, tawk.to will do until it isn't.
+If a wrong price or policy would cost you a customer, start with MagpieReply. Then try Chatbase and SiteGPT on the same day, with the same questions, and compare. If money is tight, tawk.to will do until it isn't.
 
 And read the chat log every Friday for a month. The bot will get better, but your website will get better faster.
 

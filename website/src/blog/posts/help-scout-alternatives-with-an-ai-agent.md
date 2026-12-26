@@ -79,7 +79,7 @@ The last column is the one to read slowly. "Resolved" sounds safest, since you o
 
 **Best for:** careful teams that would like to read the AI's replies before customers do
 
-If you chose Help Scout because you care how replies sound, the idea of a bot answering in your name may bother you a bit. It bothered us, so MagpieReply starts in Draft mode. Magpie, the AI agent, writes the reply and shows which articles it used. Your team reads it, fixes it if needed and presses send.
+MagpieReply is a shared inbox with an AI agent, and it's our own product. If you chose Help Scout because you care how replies sound, the idea of a bot answering in your name may bother you a bit. It bothered us, so MagpieReply starts in Draft mode. Magpie, the AI agent, writes the reply and shows which articles it used. Your team reads it, fixes it if needed and presses send.
 
 You can keep it that way forever. If you want Magpie to send by itself, your team first sends at least 10 of those drafts. Magpie then answers the same questions again, and it needs 90% or better before Auto unlocks. After that, a second model still checks every chat and email reply against your sources, and hands over anything it can't back up.
 
@@ -107,7 +107,7 @@ What you'd give up: Help Scout has had years to polish its [shared inbox](/inbox
 
 **Best for:** software companies that want the AI to do the thing, and not explain how to do it
 
-A theater manager writes "please move my subscription to yearly". Magpie can explain how, or pass it on. Intercom's Fin can be given a Procedure, which is a set of steps it carries out in your other systems.
+Intercom is a customer support platform with an AI agent called Fin. A theater manager writes "please move my subscription to yearly". Magpie can explain how, or pass it on. Fin can be given a Procedure, which is a set of steps it carries out in your other systems.
 
 That's the reason to pay for it. Fin is $0.99 per outcome, so it costs a third more than Scout for a plain answer. By its own figures it resolves 76% on average, close to the 73% Help Scout reports for Scout. We wouldn't choose between them on those two numbers, since each company counts in its own way.
 
@@ -135,7 +135,7 @@ If you only want Fin, it also runs on top of some other help desks. Ask if yours
 
 **Best for:** teams that moved to Help Scout from Gmail and slightly regret it
 
-Hiver comes in two versions. One lives inside Gmail and the other, Omni, is a separate app with chat, WhatsApp, Slack and voice. The prices here are for Omni.
+Hiver is a shared inbox and help desk for teams on Gmail or Outlook. It comes in two versions. One lives inside Gmail and the other, Omni, is a separate app with chat, WhatsApp, Slack and voice. The prices here are for Omni.
 
 Its Frontline Agent costs $0.80 per resolution, 5 cents more than Scout, and $0.25 when it completes a task and then hands over. So on price alone there's no reason to go. The reason is the $500 of AI credit on Growth, support around the clock from the first plan, and a team that gets to keep the email it knows.
 
@@ -161,7 +161,7 @@ Its Frontline Agent costs $0.80 per resolution, 5 cents more than Scout, and $0.
 
 **Best for:** teams that want AI, chat and email on one flat invoice
 
-Crisp's agent is called Hugo, and you set it up without code. It lives in the same workspace as your chat widget, email, WhatsApp and knowledge base, for one price that doesn't change when you hire.
+Crisp is a live chat and shared inbox tool with an AI agent called Hugo, and you set it up without code. Hugo lives in the same workspace as your chat widget, email, WhatsApp and knowledge base, for one price that doesn't change when you hire.
 
 The AI runs on a monthly credit. Essentials includes $25, which Crisp puts at around 450 automated conversations. The theater company has 700, so it would either buy more or step up to Plus, where the $75 credit covers around 1,350. Plus is $295, and even that is less than Help Scout in our table.
 
@@ -189,7 +189,7 @@ Before you decide, look at where chat sits in the product. On Crisp's own pages 
 
 **Best for:** teams where the AI should do the first part and three colleagues do the rest
 
-Front is where people go when email support is really coordination. Its AI agent, Autopilot, starts at $0.39 per conversation, and you can plug in an outside AI agent if you prefer one.
+Front is a shared inbox, and it's where people go when email support is really coordination. Its AI agent, Autopilot, starts at $0.39 per conversation, and you can plug in an outside AI agent if you prefer one.
 
 For the theater company that's the lowest AI rate of the per-use tools. The seats take the saving back: $65 each on Professional, which you'll need for more than one type of channel. If you're email only, Starter at $25 works, and then the total is about $398.
 
@@ -217,7 +217,7 @@ You have to talk to sales to get Autopilot. Ask them what counts as a conversati
 
 **Best for:** teams that care more about the AI than the inbox
 
-The others are inboxes that learned AI. Chatbase went the other way. It started with the agent, and added a help desk for the conversations the agent can't finish.
+Chatbase is a no-code AI agent builder. The others are inboxes that learned AI. Chatbase went the other way. It started with the agent, and added a help desk for the conversations the agent can't finish.
 
 You can pick the model behind it (OpenAI, Anthropic, Gemini and others) and decide how much each answer costs you, more or less. More or less, because pricing is in message credits, a stronger model uses more of them, and an answer that runs an action can use several. Basic is $120 a month with 4,000 credits and no limit on team members.
 
@@ -244,7 +244,7 @@ If your people spend all day in the inbox, make them try it for a full day first
 
 **Best for:** teams that outgrew Help Scout in every direction at once
 
-When it's more than the AI, when you also need phone, routing by skill and reports for five departments, Zendesk covers it. Its AI agents work in 80+ languages and on every plan.
+Zendesk is a customer service platform for large teams. When it's more than the AI, when you also need phone, routing by skill and reports for five departments, Zendesk covers it. Its AI agents work in 80+ languages and on every plan.
 
 They're also the most expensive here, at $1.50 per resolution if you commit. Our five theater people would pay $275 for seats and $712.50 for AI, so nearly double Help Scout. That can be the right decision. It just isn't a cheaper one.
 

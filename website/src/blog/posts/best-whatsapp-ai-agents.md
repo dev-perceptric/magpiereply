@@ -12,7 +12,7 @@ Two things happened to WhatsApp bots in 2026. In January, Meta [banned general-p
 
 So the question has changed a bit. Last year you'd ask which agent gives the best answers. Now you'd also like it to give them in two messages, because a bot that splits every reply into five little bubbles is spending your money.
 
-Here are 8 AI agents that work on WhatsApp, along with Meta's own. We compared what the vendors publish as of December 2026 and didn't run the agents ourselves. MagpieReply is ours. If your main problem is several people sharing one number, start with [WhatsApp shared inbox tools](/blog/best-whatsapp-shared-inbox-tools/), because that's a different list.
+Here are 8 AI agents that work on WhatsApp, along with Meta's own. We compared what the vendors publish as of December 2026 and didn't run the agents ourselves. MagpieReply is ours, and it's first because it checks each reply before it's sent. If your main problem is several people sharing one number, start with [WhatsApp shared inbox tools](/blog/best-whatsapp-shared-inbox-tools/), because that's a different list.
 
 ## What Is a WhatsApp AI Agent?
 
@@ -53,22 +53,50 @@ Conversations that start from a click-to-WhatsApp ad can open a free window as w
 
 | If the agent should... | Start with |
 |---|---|
+| Stick to facts you've published | MagpieReply |
 | Answer simple questions all day without a meter running | SleekFlow |
 | Qualify leads and book appointments | respond.io |
-| Stick to facts you've published | MagpieReply |
 | Work alongside big WhatsApp campaigns | Wati |
 | Do the same job on your website and phone line | Chatbase |
 | Answer Instagram and TikTok DMs too | ManyChat |
 | Extend a website bot you already like | SiteGPT |
 | Be designed from scratch by your developer | Botpress |
 
-### 1. SleekFlow
+### 1. MagpieReply
+
+![MagpieReply's homepage](magpiereply "MagpieReply's homepage, December 2026.")
+
+**Best for:** teams that would rather send no answer than a wrong one
+
+MagpieReply is an AI customer service agent for WhatsApp and your other channels, with a shared inbox. It's ours, and it's first because on WhatsApp a wrong answer has a long life. It sits in the customer's phone with your company name on top, ready for a screenshot.
+
+Magpie, our agent, answers from your website, help articles and files. After it writes a reply, a second model checks it against those sources, and the chat goes to a person if something doesn't match. Each channel has its own setting, so you can let Magpie answer by itself on your website while WhatsApp stays in Draft mode, with a person pressing send.
+
+It's a narrow tool next to SleekFlow and respond.io. It doesn't book, sell from a catalog or send WhatsApp broadcasts. It can follow steps you write for a common request, a feature that's in early access like Magpie itself. We don't add anything to Meta's message fees. More on the [messaging channels page](/channels/messaging/).
+
+**Pros:**
+- Checks facts before a customer sees them
+- Off, Draft or Auto for WhatsApp on its own
+- Simple price per conversation, however many messages it takes
+
+**Cons:**
+- No bookings, payments or catalogs
+- No broadcasts on WhatsApp
+- Young product, still in early access
+
+**Pricing:**
+- Starter: $49/month, 3 seats, 300 AI conversations
+- Growth: $149/month, 10 seats, 1,000 AI conversations
+- Extra AI conversations: $0.10 each
+- Free during early access
+
+### 2. SleekFlow
 
 ![SleekFlow's homepage](sleekflow "SleekFlow's homepage, December 2026.")
 
 **Best for:** consumer brands with a lot of simple questions
 
-SleekFlow splits AI replies into two kinds, and that split is good for you. Basic replies, the ones answered from your knowledge base, are unlimited from the Pro plan. You could get "are you open on Sunday" 900 times and it wouldn't change the bill.
+SleekFlow is a messaging and sales platform for WhatsApp and other chat apps. It splits AI replies into two kinds, and that split is good for you. Basic replies, the ones answered from your knowledge base, are unlimited from the Pro plan. You could get "are you open on Sunday" 900 times and it wouldn't change the bill.
 
 Advanced replies are the ones where the agent does something, and they use 15 to 30 credits each. Pro includes 3,000 credits, so roughly 100 to 200 of those a month. More credits are cheap, at $20 for 5,000.
 
@@ -89,13 +117,13 @@ The number to watch is contacts. Pro starts at 500 active contacts, and people w
 - Premium: $279/month, 10 seats, 1,000 contacts, 15,000 credits
 - 5,000 extra credits: $20
 
-### 2. respond.io
+### 3. respond.io
 
 ![respond.io's homepage](respondio "respond.io's homepage, December 2026.")
 
 **Best for:** businesses where each chat could be worth hundreds of dollars
 
-If you sell cars, courses or cosmetic treatments, an answer is only the start. You want to know the budget, the preferred date and the phone number, and you want it in your system.
+respond.io is a customer messaging platform with AI agents for lead handling. If you sell cars, courses or cosmetic treatments, an answer is only the start. You want to know the budget, the preferred date and the phone number, and you want it in your system.
 
 respond.io's AI Agents do that kind of work. They qualify the lead, book the appointment, update the record and pass the chat to the right salesperson. On the Advanced plan, there are voice AI agents too.
 
@@ -116,41 +144,13 @@ AI comes with Growth, at $159 a month with 10,000 credits. The page doesn't say 
 - Advanced: $279/month, from 20,000 credits
 - 1,000 extra credits: $15
 
-### 3. MagpieReply
-
-![MagpieReply's homepage](magpiereply "MagpieReply's homepage, December 2026.")
-
-**Best for:** teams that would rather send no answer than a wrong one
-
-On WhatsApp, a wrong answer has a long life. It sits in the customer's phone with your company name on top, ready for a screenshot.
-
-Magpie, our agent, answers from your website, help articles and files. After it writes a reply, a second model checks it against those sources, and the chat goes to a person if something doesn't match. Each channel has its own setting, so you can let Magpie answer by itself on your website while WhatsApp stays in Draft mode, with a person pressing send.
-
-It's a narrow tool next to the two above. It doesn't book, sell from a catalog or send WhatsApp broadcasts. It can follow steps you write for a common request, a feature that's in early access like Magpie itself. We don't add anything to Meta's message fees. More on the [messaging channels page](/channels/messaging/).
-
-**Pros:**
-- Checks facts before a customer sees them
-- Off, Draft or Auto for WhatsApp on its own
-- Simple price per conversation, however many messages it takes
-
-**Cons:**
-- No bookings, payments or catalogs
-- No broadcasts on WhatsApp
-- Young product, still in early access
-
-**Pricing:**
-- Starter: $49/month, 3 seats, 300 AI conversations
-- Growth: $149/month, 10 seats, 1,000 AI conversations
-- Extra AI conversations: $0.10 each
-- Free during early access
-
 ### 4. Wati
 
 ![Wati's homepage](wati "Wati's homepage, December 2026.")
 
 **Best for:** stores that run campaigns and need someone to answer the replies
 
-You send a promotion to 8,000 people on Thursday. By Thursday evening, 300 of them have written back, mostly to ask about sizes. That's the situation Wati's AI, Astra, is good for, because the campaign and the agent live in the same tool.
+Wati is a WhatsApp marketing and support platform. You send a promotion to 8,000 people on Thursday. By Thursday evening, 300 of them have written back, mostly to ask about sizes. That's the situation Wati's AI, Astra, is good for, because the campaign and the agent live in the same tool.
 
 You describe the agent in plain words. The first plan includes one, along with 2,000 AI credits and 15,000 broadcasts a month. It covers more than 30 languages and has Shopify tools for abandoned carts, as a small add-on.
 
@@ -177,7 +177,7 @@ There are quite a few meters to keep an eye on: AI credits, automation triggers,
 
 **Best for:** companies that want one agent everywhere
 
-Some customers find you on Google and use the chat on your site. Others have your number and write on WhatsApp. With Chatbase you train one agent and connect it to both, plus Instagram, email and the phone.
+Chatbase is a no-code AI agent builder that works on WhatsApp. Some customers find you on Google and use the chat on your site. Others have your number and write on WhatsApp. With Chatbase you train one agent and connect it to both, plus Instagram, email and the phone.
 
 It isn't a WhatsApp tool, so you won't find campaigns or catalogs. You'll find a flexible agent that can take actions, a choice of AI models and support for 110+ languages. If you already use Zendesk or Intercom for the human part, it connects to those from the Basic plan.
 
@@ -200,7 +200,7 @@ It isn't a WhatsApp tool, so you won't find campaigns or catalogs. You'll find a
 
 **Best for:** creators and small brands that get more DMs than emails
 
-ManyChat grew up on Instagram and Messenger. If most of your messages come from someone tapping a story, and WhatsApp is where the serious ones end up, it covers that whole path. TikTok and Telegram are supported as well.
+ManyChat is a chat marketing tool. It grew up on Instagram and Messenger. If most of your messages come from someone tapping a story, and WhatsApp is where the serious ones end up, it covers that whole path. TikTok and Telegram are supported as well.
 
 It's cheap for the volume. Pro is listed at around $39 a month for 2,500 active contacts, with AI built in, and a contact counts once a month however long you chat. ManyChat has been changing its plans country by country since March 2026, so check what you're shown.
 
@@ -227,7 +227,7 @@ It thinks in flows and triggers. That's great for "comment GUIDE and I'll send y
 
 **Best for:** website owners who want their bot on WhatsApp as well
 
-Already read our [website chatbot list](/blog/best-ai-chatbots-for-websites/)? SiteGPT is on it because it learns from web pages, videos and documents. WhatsApp is a paid add-on: $39 a month per number on yearly billing, or $59 monthly.
+SiteGPT is a website chatbot builder with a WhatsApp add-on. It's also on our [website chatbot list](/blog/best-ai-chatbots-for-websites/), because it learns from web pages, videos and documents. WhatsApp costs $39 a month per number on yearly billing, or $59 monthly.
 
 With Starter, that makes $78 a month for a bot on your site and on WhatsApp, with 4,000 standard messages between them. It's a tidy deal if you answer questions and nothing else. Just remember that the stronger "Advanced" messages use ten times the quota.
 
@@ -252,7 +252,7 @@ With Starter, that makes $78 a month for a bot on your site and on WhatsApp, wit
 
 **Best for:** developers with an unusual idea
 
-An agent that checks a delivery slot in your own database, asks for a photo and then opens a repair job? You could build that with Botpress. It works on WhatsApp and most other channels, and the free plan gives you 100 conversations a month to play with.
+Botpress is an AI agent builder for people who want to design every step. An agent that checks a delivery slot in your own database, asks for a photo and then opens a repair job? You could build that with Botpress. It works on WhatsApp and most other channels, and the free plan gives you 100 conversations a month to play with.
 
 For a plain question-and-answer agent it's an expensive choice. Plus costs $150 for 250 conversations, and packs of 100 more cost $65 each and are added whether you want them or not. Our 500-conversation example comes to $345.
 
@@ -283,9 +283,9 @@ Prices below are for 500 AI conversations a month with four messages each, befor
 
 | Tool | Monthly cost for our example | Can it act in the chat? | WhatsApp broadcasts | Free option |
 |---|---|---|---|---|
+| MagpieReply | $69 (Starter plus 200 extra) | No, passes to a person | No | Free in early access |
 | SleekFlow | $109 on Pro, if that's 500 contacts or fewer | Yes, uses credits | Yes | 7 days |
 | respond.io | From $159, plus credits if you go over | Yes, books and updates records | Yes | 7 days |
-| MagpieReply | $69 (Starter plus 200 extra) | No, passes to a person | No | Free in early access |
 | Wati | From $64, depends on credits | Yes | Yes | 7 days |
 | Chatbase | From $120, depends on the model | Yes | No | 7 days |
 | ManyChat | About $39 | Yes, through flows | Check your plan | Free plan |

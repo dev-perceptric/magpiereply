@@ -58,7 +58,7 @@ There's one rule that no tool can get around. If the article is wrong, the AI is
 
 **Best for:** small support teams that want customers to get the answer wherever they ask
 
-Our own tool, so here's the split. In MagpieReply you write articles in a [help center](/help-center/), or point it at your website and files. Magpie, the AI agent, then answers customers from that on website chat, email, WhatsApp, Instagram and more. Every reply lists the articles it used.
+MagpieReply is an AI customer service tool with a help center and a shared inbox. It's our own, so here's the split. You write articles in a [help center](/help-center/), or point it at your website and files. In MagpieReply you write articles in a [help center](/help-center/), or point it at your website and files. Magpie, the AI agent, then answers customers from that on website chat, email, WhatsApp, Instagram and more. Every reply lists the articles it used.
 
 What we've put the most work into is the wrong answer. Before a chat or email reply goes out, a second model compares each claim in it with your content. Say your article covers returns within 30 days and a customer asks about a gift. If the draft says "gifts can be returned within 60 days", that claim has no source, so a person gets the conversation instead.
 
@@ -89,7 +89,7 @@ What it won't do is write the articles. Suggested articles and a list of unanswe
 
 **Best for:** companies with hundreds of articles and more than one writer
 
-If you want all three jobs in one product, this is the most complete one here. Its AI is called Eddy. It turns a prompt, a video or an audio file into an article with screenshots. It writes the FAQ at the bottom, suggests glossary terms, and points out duplicates, which are a bigger problem than people think. Two articles about the same setting, one of them from 2023, will confuse a reader and a chatbot equally.
+Document360 is a knowledge base platform for documentation teams. If you want all three jobs in one product, this is the most complete one here. Its AI is called Eddy. It turns a prompt, a video or an audio file into an article with screenshots. It writes the FAQ at the bottom, suggests glossary terms, and points out duplicates, which are a bigger problem than people think. Two articles about the same setting, one of them from 2023, will confuse a reader and a chatbot equally.
 
 It also has an MCP server. In plain words: people can ask ChatGPT, Claude or Copilot a question and get an answer from your docs.
 
@@ -117,7 +117,7 @@ The catch is that you can't see the price. The AI package is one of six things t
 
 **Best for:** organizations where a made-up answer is a serious problem
 
-A member calls a credit union to ask about a hold on a check. The person on the phone searches the knowledge base while the member waits. A guess is no good here. KnowledgeOwl's chatbot answers only from your articles, shows where the answer came from, and says so when it doesn't know.
+KnowledgeOwl is a knowledge base tool with an AI chatbot. A member calls a credit union to ask about a hold on a check. The person on the phone searches the knowledge base while the member waits. A guess is no good here. KnowledgeOwl's chatbot answers only from your articles, shows where the answer came from, and says so when it doesn't know.
 
 That last part is worth more than any clever answer. When somebody's money is on hold, "I don't know, ask Karen" is a good reply.
 
@@ -148,7 +148,7 @@ Each plan has a monthly number of AI credits, from 100 on Basic to 10,000 on Ent
 
 **Best for:** support teams with years of tickets and few articles
 
-Your best articles may already exist, spread over four years of replies. Helpjuice can take a solved ticket and turn it into an article. Somebody still has to remove the customer's name and the part where your colleague apologized for the delay, but it beats a blank page.
+Helpjuice is a knowledge base platform with AI writing tools. Your best articles may already exist, spread over four years of replies. Helpjuice can take a solved ticket and turn it into an article. Somebody still has to remove the customer's name and the part where your colleague apologized for the delay, but it beats a blank page.
 
 It also has an AI writer, AI search, a tutorial builder and a chatbot called Swifty that you can put on your site. No charge per answer is shown, so a popular chatbot won't blow up the bill.
 
@@ -178,7 +178,7 @@ All of that starts on the $449 plan. The $249 plan has AI translation, and none 
 
 **Best for:** teams that don't want another place to keep articles
 
-You may not need a new knowledge base. You may need something that reads the ones you have. eesel connects to the apps where your knowledge already sits and answers in Slack, Microsoft Teams, your help desk or a chat bubble.
+eesel AI is an AI agent that answers from knowledge you've already written. You may not need a new knowledge base. You may need something that reads the ones you have. eesel connects to the apps where your knowledge already sits and answers in Slack, Microsoft Teams, your help desk or a chat bubble.
 
 It's an AI layer, so there's no article site to publish. You keep writing wherever you write now. For a company of 60 people where the same three questions land in the #ask-hr channel each week, that's a neat way out.
 
@@ -207,7 +207,7 @@ You buy credits, and one credit is one ticket or chat. We couldn't confirm how m
 
 **Best for:** small sites whose knowledge lives in pages, PDFs, Notion and YouTube
 
-The founder's best explanation of the product is a 40-minute YouTube video. The pricing rules are in a Google Doc, and the setup guide is a PDF from a supplier. SiteGPT can train a chatbot on all of it: websites, files, YouTube, Notion and Google Drive.
+SiteGPT is a chatbot builder that learns from your content. The founder's best explanation of the product is a 40-minute YouTube video. The pricing rules are in a Google Doc, and the setup guide is a PDF from a supplier. SiteGPT can train a chatbot on all of it: websites, files, YouTube, Notion and Google Drive.
 
 You put the chatbot on your site and that's more or less it. Starter is $59 a month, or $39 a month if you pay for a year. A "page" in its limits means 2,500 characters of content, so a long article counts as several.
 
@@ -236,7 +236,7 @@ Two warnings. The trial asks for a card, and there are no refunds, yearly plans 
 
 **Best for:** API and developer documentation
 
-A developer reading your docs has a precise question: "what does error 429 mean on the upload endpoint?" GitBook's Assistant answers it on the docs page, from the docs. It also keeps translated versions up to date by itself.
+GitBook is a documentation platform for developer docs. A developer reading your docs has a precise question: "what does error 429 mean on the upload endpoint?" GitBook's Assistant answers it on the docs page, from the docs. It also keeps translated versions up to date by itself.
 
 Both run on credits per site. A question uses 20, and the Premium plan comes with 5,000 a month, so 250 questions. A popular open source project could use that up in a day.
 
@@ -266,7 +266,7 @@ Premium is $125 a month for one site, plus $12 for each user. The free plan has 
 
 **Best for:** support teams that want the AI to finish the conversation as well
 
-In Intercom, the knowledge base feeds three readers: the customer on the help center, Fin when it answers, and Copilot when it helps your own agents write. You can see how each piece of content does with all three. That's a useful loop, because you find out that the refund article gets read a lot and helps nobody.
+Intercom is a customer support platform with a knowledge base inside it. In Intercom, the knowledge base feeds three readers: the customer on the help center, Fin when it answers, and Copilot when it helps your own agents write. You can see how each piece of content does with all three. That's a useful loop, because you find out that the refund article gets read a lot and helps nobody.
 
 It costs what a full support platform costs. A seat is $19 at the current new-customer price. Fin is $0.99 for every outcome. Copilot gives each agent 10 free conversations a month, and unlimited use is $29 per agent.
 

@@ -12,7 +12,7 @@ If you have a Shopify store, you may already own an AI chatbot. Shopify Inbox is
 
 That makes this list a little unusual, because the first recommendation is to go and switch that on. For a store with a dozen chats a week, it may be all you need. The other 7 tools are for when you run into its limits, and we'll be specific about what those are.
 
-We wrote this with a small store in mind: one to three people, up to a few hundred chats a month. If you have a support team and thousands of order tickets, read [AI agents for ecommerce](/blog/best-ai-agents-for-ecommerce/) instead. Our research was done in December 2026 on each company's website, help pages and app listing, and we didn't install the apps in a store. MagpieReply is our own tool, and it's in last place because it can't look up Shopify orders yet.
+We wrote this with a small store in mind: one to three people, up to a few hundred chats a month. If you have a support team and thousands of order tickets, read [AI agents for ecommerce](/blog/best-ai-agents-for-ecommerce/) instead. Our research was done in December 2026 on each company's website, help pages and app listing, and we didn't install the apps in a store. MagpieReply is our own tool. It's first for product and policy questions, and it can't look up Shopify orders yet.
 
 ## What Is an AI Chatbot for Shopify?
 
@@ -43,6 +43,7 @@ You can skip it, too. If you sell three products and get two emails a day, a goo
 
 | If you want... | Start with |
 |---|---|
+| Careful answers about products and policies | MagpieReply |
 | Something free that you can switch on today | Shopify Inbox |
 | Product recommendations and cart recovery | Tidio |
 | To see visitors and their carts live | LiveChat (Text) |
@@ -50,15 +51,41 @@ You can skip it, too. If you sell three products and get two emails a day, a goo
 | A bot you can train your own way | Chatbase |
 | A help desk you'll grow into | Gorgias |
 | The smallest possible bill for a paid tool | Smartsupp |
-| Careful answers about products and policies | MagpieReply |
 
-### 1. Shopify Inbox
+### 1. MagpieReply
+
+![MagpieReply's homepage](magpiereply "MagpieReply's homepage, December 2026.")
+
+**Best for:** stores that get detailed questions before the order
+
+MagpieReply is an AI chatbot and shared inbox that answers shoppers from your own pages. It's our tool, and it's at its best before the sale. It reads your store pages every day, so when you change the returns policy on Monday, it answers with the new one on Tuesday. A second model checks each reply against your pages before it's sent. "Is it waterproof?" is a question I wouldn't want a bot to guess at. A wrong yes comes back as a wet, angry return.
+
+After the sale, there's a gap. When a shopper asks "where is order 4790?", Magpie can't check. The Shopify connection is being built. Until it's ready, those chats go to you, and with a small store that may be half of them. If that's you, put Shopify Inbox or Tidio on the store first.
+
+You add it with a snippet rather than an app. It also puts your email, WhatsApp and Instagram messages in one inbox. If order questions are rare for you, have a look at [how it works for online stores](/online-stores/).
+
+**Pros:**
+- Product and policy answers are checked before sending
+- 300 AI conversations on the first plan
+- Email and social messages in the same inbox
+
+**Cons:**
+- Can't look up Shopify orders yet
+- Reads up to 50 pages, so a big catalog won't fit
+- Early access
+
+**Pricing:**
+- Starter: $49/month, 3 seats, 300 AI conversations
+- Growth: $149/month, 10 seats, 1,000 AI conversations
+- Free during early access
+
+### 2. Shopify Inbox
 
 ![Shopify Inbox in the Shopify App Store](shopifyinbox "Shopify Inbox in the Shopify App Store, December 2026.")
 
 **Best for:** any Shopify store that doesn't have chat yet
 
-Shopify Inbox is made by Shopify, so there's nothing to connect. Its AI agent answers questions about products, prices and policies, adds items to the cart, and checks an order once the customer has signed in. You can see the shopper's cart, the products they looked at and their past orders. You choose if the agent takes every chat or only the ones that come in when you're away.
+Shopify Inbox is a free chat app made by Shopify, so there's nothing to connect. Its AI agent answers questions about products, prices and policies, adds items to the cart, and checks an order once the customer has signed in. You can see the shopper's cart, the products they looked at and their past orders. You choose if the agent takes every chat or only the ones that come in when you're away.
 
 So what's missing? Two things came up when we read [Shopify's setup guide](https://help.shopify.com/en/manual/inbox/assigning-your-ai-staff-member). The agent needs the new customer accounts, so older stores may have to switch first. And when it can't help outside your hours, the customer gets your email address and that's the end of the chat.
 
@@ -77,13 +104,13 @@ Some merchants also complained that asking visitors to sign in put people off. S
 **Pricing:**
 - Free with your Shopify plan
 
-### 2. Tidio
+### 3. Tidio
 
 ![Tidio's homepage](tidio "Tidio's homepage, December 2026.")
 
 **Best for:** stores that want chat to bring in sales
 
-Once you want more than Inbox gives you, Tidio is the natural next step. Lyro, its AI, pulls your catalog in real time and recommends products that are in it. "Flows" are small automations, like a message when someone is about to leave with a full cart. You see order history in the chat, and it brings in Instagram, Messenger, WhatsApp and email.
+Tidio is a live chat and AI chatbot tool for online stores. Once you want more than Inbox gives you, Tidio is the natural next step. Lyro, its AI, pulls your catalog in real time and recommends products that are in it. "Flows" are small automations, like a message when someone is about to leave with a full cart. You see order history in the chat, and it brings in Instagram, Messenger, WhatsApp and email.
 
 It's rated 4.8 in the Shopify App Store, according to its own site.
 
@@ -104,13 +131,13 @@ The catch is counting. Every conversation counts toward the limit, yours as well
 - Starter: $33/month, 50 conversations
 - Growth: from $63/month, 100 conversations
 
-### 3. LiveChat (Text)
+### 4. LiveChat (Text)
 
 ![LiveChat's homepage](livechat "LiveChat's homepage, December 2026.")
 
 **Best for:** owners who like to talk to customers themselves
 
-With this one you can watch the store as if you were standing in it. You see who's browsing, what's in the cart and what they ordered last time, and you can say hello before they ask. The AI Agent covers for you when you're busy. It recommends products, and it can check order status once you connect Shopify.
+LiveChat is a live chat tool for sales and support, now called Text for new customers. With this one you can watch the store as if you were standing in it. You see who's browsing, what's in the cart and what they ordered last time, and you can say hello before they ask. The AI Agent covers for you when you're busy. It recommends products, and it can check order status once you connect Shopify.
 
 New accounts get Text, the new version of LiveChat. For a single owner, the $19 Essential plan can work if you add one pack of 50 AI resolutions for $49.50. That's $68.50 for 60 AI-solved chats a month, with a report on how much those chats sold.
 
@@ -129,13 +156,13 @@ New accounts get Text, the new version of LiveChat. For a single owner, the $19 
 - Growth: $79/month, 200 AI resolutions
 - 50 extra AI resolutions: $49.50
 
-### 4. Re:amaze
+### 5. Re:amaze
 
 ![Re:amaze's homepage](reamaze "Re:amaze's homepage, December 2026.")
 
 **Best for:** stores that fix orders in the middle of a chat
 
-A customer writes "I ordered the wrong color, can you change it?" In Re:amaze, you can cancel or refund that Shopify order and create a new draft order from the same conversation. If a lot of your chats end with you opening Shopify in another tab, that will save you real time.
+Re:amaze is a help desk and chat tool for online stores. A customer writes "I ordered the wrong color, can you change it?" In Re:amaze, you can cancel or refund that Shopify order and create a new draft order from the same conversation. If a lot of your chats end with you opening Shopify in another tab, that will save you real time.
 
 It covers email, chat, Instagram, Facebook and SMS. The AI Agent works on chat, email and SMS, and it only counts a resolution when it handled the whole thing alone.
 
@@ -158,13 +185,13 @@ The AI Agent is on every plan, and Basic comes with 5 AI resolutions a month per
 - AI: $0.85 per extra resolution
 - 10% off when billed yearly, 14-day trial
 
-### 5. Chatbase
+### 6. Chatbase
 
 ![Chatbase's homepage](chatbase "Chatbase's homepage, December 2026.")
 
 **Best for:** stores with products that need explaining
 
-Pool chemicals, camera lenses, supplements, car parts. If shoppers need advice before they can buy, a generic store bot will let you down. In Chatbase you can load your guides and comparison charts, tell the agent how to ask about the customer's situation, and choose a stronger AI model for the hard questions.
+Chatbase is a no-code AI agent builder. Pool chemicals, camera lenses, supplements, car parts. If shoppers need advice before they can buy, a generic store bot will let you down. In Chatbase you can load your guides and comparison charts, tell the agent how to ask about the customer's situation, and choose a stronger AI model for the hard questions.
 
 Shopify, WhatsApp, Instagram and Messenger connections are included on every plan, even the $32 one. The help desk isn't, so on Hobby you'd need somewhere else for the chats that go to a person.
 
@@ -185,13 +212,13 @@ How far 700 credits go depends on the model you pick. Try the cheap model first.
 - Basic: $120/month, 4,000 credits
 - Business: $400/month, 15,000 credits
 
-### 6. Gorgias
+### 7. Gorgias
 
 ![Gorgias's homepage](gorgias "Gorgias's homepage, December 2026.")
 
 **Best for:** stores that will have a support team next year
 
-Gorgias is a help desk, and the chatbot is one part of it. For a store with 40 tickets a month, the $40 Starter plan gives you a taste: 50 tickets, 3 users and 30 AI interactions, with Shopify orders beside every message.
+Gorgias is an ecommerce help desk, and the chatbot is one part of it. For a store with 40 tickets a month, the $40 Starter plan gives you a taste: 50 tickets, 3 users and 30 AI interactions, with Shopify orders beside every message.
 
 On Starter, the AI can answer but it can't take actions, and each ticket over 50 costs $0.40. At 150 tickets you'd pay $80, and at 300 the $90 Basic plan is a better buy. It's worth knowing, because growing stores tend to stay on Starter for too long.
 
@@ -210,13 +237,13 @@ On Starter, the AI can answer but it can't take actions, and each ticket over 50
 - Basic: $90/month, 300 tickets
 - Pro: $550/month, 2,000 tickets
 
-### 7. Smartsupp
+### 8. Smartsupp
 
 ![Smartsupp's homepage](smartsupp "Smartsupp's homepage, December 2026.")
 
 **Best for:** stores that mostly need live chat, with a little AI
 
-Smartsupp says it has more than 100,000 customers, and I'd guess the $17 starting price has a lot to do with it. You get chat, email, Messenger, Instagram and WhatsApp in one place, and as many conversations as you like within fair use.
+Smartsupp is a live chat and chatbot tool for small online stores. The company says it has more than 100,000 customers, and I'd guess the $17 starting price has a lot to do with it. You get chat, email, Messenger, Instagram and WhatsApp in one place, and as many conversations as you like within fair use.
 
 Its shopping assistant, Mira AI, recommends products and answers questions. The AI agent is an add-on from $19, and the page leaves out how many chats that covers. Send them a message and ask. How quickly they answer is a useful test of a chat company.
 
@@ -236,39 +263,13 @@ Its shopping assistant, Mira AI, recommends products and answers questions. The 
 - Plus: $25/month, 3 operators
 - AI agent: from $19/month
 
-### 8. MagpieReply
-
-![MagpieReply's homepage](magpiereply "MagpieReply's homepage, December 2026.")
-
-**Best for:** stores that get detailed questions before the order
-
-Ours is last, and here's the reason. When a shopper asks "where is order 4790?", Magpie can't check. The Shopify connection is being built. Until it's ready, those chats go to you, and with a small store that may be half of them.
-
-It's better before the sale than after it. It reads your store pages every day, so when you change the returns policy on Monday, it answers with the new one on Tuesday. A second model checks each reply against your pages before it's sent. "Is it waterproof?" is a question I wouldn't want a bot to guess at. A wrong yes comes back as a wet, angry return.
-
-You add it with a snippet rather than an app. It also puts your email, WhatsApp and Instagram messages in one inbox. If order questions are rare for you, have a look at [how it works for online stores](/online-stores/).
-
-**Pros:**
-- Product and policy answers are checked before sending
-- 300 AI conversations on the first plan
-- Email and social messages in the same inbox
-
-**Cons:**
-- Can't look up Shopify orders yet
-- Reads up to 50 pages, so a big catalog won't fit
-- Early access
-
-**Pricing:**
-- Starter: $49/month, 3 seats, 300 AI conversations
-- Growth: $149/month, 10 seats, 1,000 AI conversations
-- Free during early access
-
 ## Shopify Chatbot Comparison
 
 For the price column we used one owner, 150 chats a month, and 60 of them solved by AI.
 
 | Tool | Sees Shopify orders | Recommends products | About what you'd pay | Free option |
 |---|---|---|---|---|
+| MagpieReply | No, coming | Answers from your pages | $49 | Free in early access |
 | Shopify Inbox | Yes, when the customer signs in | Answers questions and adds to cart | $0 | Free |
 | Tidio | Yes | Yes | More than $63, before add-ons | Free plan |
 | LiveChat (Text) | Yes, once connected | Yes | $68.50 | 14-day trial |
@@ -276,7 +277,6 @@ For the price column we used one owner, 150 chats a month, and 60 of them solved
 | Chatbase | Has a Shopify connection, test this in the trial | Yes, if you set it up | $32 to $120 | 7-day trial |
 | Gorgias | Yes | Yes | $80, plus AI over 30 | Free trial |
 | Smartsupp | Check during the trial | Yes | From $36 | Free plan |
-| MagpieReply | No, coming | Answers from your pages | $49 | Free in early access |
 
 ## How to Choose a Chatbot for Your Shopify Store
 

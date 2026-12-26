@@ -58,7 +58,7 @@ The catch is expectations. A chat bubble says "someone's here", so an unanswered
 
 **Best for:** small teams that want AI to take the first reply without crossing their fingers
 
-This one's ours, so here's the plain version. MagpieReply puts website chat, email, WhatsApp, Instagram, Messenger and a few more channels in one inbox. An AI agent called Magpie answers from your website, help articles and files.
+MagpieReply is a live chat and shared inbox tool with an AI agent, and it's ours. It puts website chat, email, WhatsApp, Instagram, Messenger and a few more channels in one inbox. An AI agent called Magpie answers from your website, help articles and files.
 
 What makes it different is what happens between writing and sending. A second model checks each reply against your sources, and if a claim isn't backed up, the chat goes to a person with a note. You start in Draft mode, where Magpie writes and you press send. For a team of two or three, that's a comfortable way to find out if you trust it.
 
@@ -87,7 +87,7 @@ Where it stops: it's in early access and the list of integrations is short. Magp
 
 **Best for:** free live chat, with no seat limit to worry about
 
-It's reasonable to be suspicious of free software. tawk.to is upfront about how it makes money: it rents out human chat agents at $1 an hour, sells an AI chatbot, and charges $29 a month to remove its logo from your widget. If you want none of that, you pay nothing.
+tawk.to is a free live chat tool. It's reasonable to be suspicious of free software. tawk.to is upfront about how it makes money: it rents out human chat agents at $1 an hour, sells an AI chatbot, and charges $29 a month to remove its logo from your widget. If you want none of that, you pay nothing.
 
 You get the chat widget, an inbox, tickets, a knowledge base and mobile apps, and one login can run several websites. For a business where the owner answers from a phone, that's plenty.
 
@@ -115,7 +115,7 @@ The AI is where free ends. AI Assist has a free version for sites with little ch
 
 **Best for:** small Shopify stores that want chat to sell
 
-Tidio feels like it was made by people who've run a store. The templates are about abandoned carts and discount codes, and Lyro, its AI agent, can work with Shopify orders once you're on Growth.
+Tidio is a live chat and AI chatbot tool for small online stores. It feels like it was made by people who've run a store. The templates are about abandoned carts and discount codes, and Lyro, its AI agent, can work with Shopify orders once you're on Growth.
 
 You pay by conversation, and you can have up to 10 seats on Starter and Growth. That's kind to a store with four part-timers. It's less kind to a busy one, because Starter covers 50 conversations a month. That's fewer than two a day, and AI and human chats count toward the same limit.
 
@@ -144,7 +144,7 @@ So check your numbers first. If you get 300 chats a month, the $33 on the pricin
 
 **Best for:** teams that hate per-seat pricing
 
-Hire a fifth person on most chat tools and your bill goes up. On Crisp, Essentials costs $95 a month for the whole workspace with 10 seats, and conversations are unlimited.
+Crisp is a live chat and shared inbox tool with a flat price. Hire a fifth person on most chat tools and your bill goes up. On Crisp, Essentials costs $95 a month for the whole workspace with 10 seats, and conversations are unlimited.
 
 It also covers a lot for that money: website chat, email, WhatsApp, Instagram, Telegram and more, plus a knowledge base. The company hosts in the EU, which matters if your customers ask about that.
 
@@ -173,7 +173,7 @@ AI is the one part that isn't flat. Each plan comes with a monthly credit in dol
 
 **Best for:** teams where email comes first and chat is second
 
-If most of your customers email you and a few would rather chat, Help Scout makes sense. Chats land in the same calm inbox as everything else, and the chat window suggests help articles before it bothers a person.
+Help Scout is a shared inbox with live chat added. If most of your customers email you and a few would rather chat, Help Scout makes sense. Chats land in the same calm inbox as everything else, and the chat window suggests help articles before it bothers a person.
 
 There's a free plan now, with 5 users. Look at the small print, though: it covers 25 contacts a month and 10 help articles, so think of it as a long trial.
 
@@ -203,7 +203,7 @@ Its AI costs $0.75 per resolution, with a monthly cap you set yourself. New acco
 
 **Best for:** sales-led websites that want to start the conversation
 
-LiveChat shows you who's on the site, which page they're reading and what's in the cart, so you can say hello first. If you've ever worked in a shop, you'll get it right away.
+LiveChat is a live chat tool for people who like to start the conversation. It shows you who's on the site, which page they're reading and what's in the cart, so you can say hello first. If you've ever worked in a shop, you'll get it right away.
 
 There's a change to know about. New signups now get Text, the product that replaces LiveChat. Existing customers keep their old plan and price, so an older review may describe something you can't buy.
 
@@ -231,7 +231,7 @@ The Essential plan looks cheap at $19 a user. It includes 10 AI resolutions a mo
 
 **Best for:** small teams that also take calls and want one help desk
 
-Most tools here are a chat product with other things attached. LiveAgent is a full help desk where chat is one tab, next to email, social media and a call center.
+LiveAgent is a full help desk where chat is one tab, next to email, social media and a call center. Most other tools here are a chat product with other things attached.
 
 Its AI pricing is unusual, and I like it. LiveAgent charges nothing for AI. You connect your own OpenAI, Anthropic or Google account and pay them directly, which LiveAgent puts at around $0.11 for a typical chat. The trade-off is that you have to set up that account and keep an eye on it.
 
@@ -260,7 +260,7 @@ There's a lot in here, so give yourself a weekend. The 30-day trial covers every
 
 **Best for:** software companies that expect to grow into it
 
-Intercom's Messenger is the chat window a lot of others copied. It's polished, the AI agent (Fin) is strong, and by Fin's own count it resolves 76% of conversations on average.
+Intercom is a customer support platform, and its Messenger is the chat window a lot of others copied. It's polished, the AI agent (Fin) is strong, and by Fin's own count it resolves 76% of conversations on average.
 
 The bill is the thing to think through. The first seat is $19 a month right now for new customers, down from $29. Then every outcome Fin delivers costs $0.99. Say Fin handles 400 conversations a month: that's $396 on top of your seats. For a software company with good margins, fine. For a candle shop, probably not.
 

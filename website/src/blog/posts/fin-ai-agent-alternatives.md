@@ -66,7 +66,7 @@ One thing to check before you leave: startups that raised under $10M and have 15
 
 **Best for:** small teams that want a number they can put in a spreadsheet and forget
 
-With us you pay for a plan. Growth is $149 a month and includes 10 seats and 1,000 conversations where Magpie, our AI agent, replies. Go over, and each extra one is $0.10. If Magpie gets better at its job, your bill doesn't move.
+MagpieReply is an AI customer service agent with a shared inbox, and it's ours. With us you pay for a plan. Growth is $149 a month and includes 10 seats and 1,000 conversations where Magpie, our AI agent, replies. Go over, and each extra one is $0.10. If Magpie gets better at its job, your bill doesn't move.
 
 The second difference is how it treats its own answers. Every chat and email reply goes through a check by another model, which looks for each claim in your help articles, website and files. Anything it can't find stops the reply, and a person picks up the chat with a note.
 
@@ -93,7 +93,7 @@ Fin is ahead in a few places. It can complete tasks in other systems, while Magp
 
 **Best for:** teams that like their help desk and only want to swap the AI
 
-This is probably the most direct replacement. If you use Fin on top of Zendesk, Freshdesk, Gorgias or HubSpot, My AskAI does the same: it sits inside, answers what it can, and leaves the rest. It even works inside Intercom.
+My AskAI is an AI support agent that works inside your help desk. It's probably the most direct replacement for Fin. If you use Fin on top of Zendesk, Freshdesk, Gorgias or HubSpot, My AskAI does the same: it sits inside, answers what it can, and leaves the rest. It even works inside Intercom.
 
 Pro costs $199 a month for about 1,000 tickets. It learns from what your team replies after it passes a ticket over, which is a nice touch, and it can train on old tickets if your help center is thin.
 
@@ -122,7 +122,7 @@ They publish a test against Fin and Zendesk AI. It's worth a read, but My AskAI 
 
 **Best for:** teams that would use AI in Slack as much as in the help desk
 
-eesel also works on top of the help desk you have, Intercom included. What sets it apart is that the same agents can answer your own team in Slack or Microsoft Teams, so the new hire who asks "what's our policy on X?" gets the same answer as the customer.
+eesel AI is an AI agent for customer support and internal questions. It also works on top of the help desk you have, Intercom included. What sets it apart is that the same agents can answer your own team in Slack or Microsoft Teams, so the new hire who asks "what's our policy on X?" gets the same answer as the customer.
 
 One ticket or chat is one credit, however long it runs. That's easier to explain to finance than outcomes. A thousand of them cost $499 a month, and extra ones are $0.80, up to a limit you set.
 
@@ -150,7 +150,7 @@ Its own support is the part to think about. By default, an AI answers you first 
 
 **Best for:** Fin's pricing idea with a friendlier number
 
-Help Scout's agent, Scout, charges $0.75 for a resolution. As with Fin, you don't pay if the customer asks for more help, and it's one charge per conversation at most. By Help Scout's figure it resolves 73% on average, so not far from Fin's own claim.
+Help Scout is a shared inbox and help center with an AI agent. The agent, Scout, costs $0.75 for a resolution. As with Fin, you don't pay if the customer asks for more help, and it's one charge per conversation at most. By Help Scout's figure it resolves 73% on average, so not far from Fin's own claim.
 
 What I'd look at is the cap. You set a monthly amount, and when it's gone the AI stops until next month. No emails to finance.
 
@@ -178,7 +178,7 @@ You do have to use Help Scout as your inbox. It's a tidy one, better suited to t
 
 **Best for:** account teams with messy requests that go through three people
 
-A freight company gets an email: the container's late, the customer wants a new date, and somebody has to ask the carrier. No AI agent closes that alone. Front is built for that sort of work, with shared drafts, comments and rules.
+Front is a shared inbox for teams that need several people to answer one customer. A freight company gets an email: the container's late, the customer wants a new date, and somebody has to ask the carrier. No AI agent closes that alone. Front is built for that sort of work, with shared drafts, comments and rules.
 
 Its AI, Autopilot, starts at $0.39 per conversation. It's charged whether or not the problem gets solved, so compare it with your resolution rate in mind. If it solves half, you're really paying about $0.78 per solved one.
 
@@ -206,7 +206,7 @@ It's sold through sales, and the page doesn't explain exactly what counts as a c
 
 **Best for:** larger teams that want one supplier for all of it
 
-If you want a company that's run help desks for big teams for years, Zendesk is the obvious name. The AI agents come with every plan, they speak 80+ languages, and you get skills routing, phone and quality checks around them.
+Zendesk is a customer service platform with AI agents on every plan. If you want a company that's run help desks for big teams for years, Zendesk is the obvious name. The AI agents speak 80+ languages, and you get skills routing, phone and quality checks around them.
 
 You won't save on the AI itself, though. An automated resolution is $1.50 if you commit and $2.00 if you don't, with 5 to 10 included per agent. That's roughly 50% to 100% more than Fin.
 
@@ -233,7 +233,7 @@ Zendesk also bought Forethought, and sells it as an AI agent that runs on other 
 
 **Best for:** teams with long email conversations
 
-Freshdesk charges per session, and for email a session is a 72-hour window. So a customer who writes back four times in two days is one session. If your threads tend to drag on, that's a friendly way to count.
+Freshdesk is a help desk with an AI agent called Freddy. Freddy is billed per session, and for email a session is a 72-hour window. So a customer who writes back four times in two days is one session. If your threads tend to drag on, that's a friendly way to count.
 
 New accounts get 500 sessions free, once. After that they come in packs of 100 for $49, so $0.49 each. A session counts when the AI is contacted, even if it doesn't solve anything.
 
@@ -261,7 +261,7 @@ The rest is a solid, familiar help desk that starts at $19 per agent.
 
 **Best for:** technical teams that want to tune the thing themselves
 
-Fin makes most of the choices for you. Chatbase hands you the settings: which model answers, what it reads, which actions it can take. It connects to Intercom, Zendesk, Freshdesk and Gorgias from the $120 plan, which also has its own help desk.
+Chatbase is a no-code AI agent builder. Fin makes most of the choices for you. Chatbase hands you the settings: which model answers, what it reads, which actions it can take. It connects to Intercom, Zendesk, Freshdesk and Gorgias from the $120 plan, which also has its own help desk.
 
 You pay in message credits, and the cost of a reply depends on the model. That gives you room to save, and room to get it wrong. We couldn't work out a cost per conversation from the pricing page, so use the trial to measure yours.
 
@@ -286,7 +286,7 @@ You pay in message credits, and the cost of a reply depends on the model. That g
 
 **Best for:** big companies that were comparing it with Fin anyway
 
-If you're a bank or an airline, Decagon is likely on the same shortlist. One agent covers voice, chat and email, and your support managers write its workflows in plain language. American Airlines and Chime are among the customers it quotes.
+Decagon is an AI customer service platform for large companies. If you're a bank or an airline, Decagon is likely on the same shortlist. One agent covers voice, chat and email, and your support managers write its workflows in plain language. American Airlines and Chime are among the customers it quotes.
 
 It's last because it's no use to most people reading this. There's no public price and no way to sign up without a demo. If your team is under 20 people, we wrote [a separate list of Decagon alternatives](/blog/decagon-alternatives-for-small-and-mid-size-teams/).
 

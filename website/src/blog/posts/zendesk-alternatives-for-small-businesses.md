@@ -88,7 +88,7 @@ Look at the third row again. If you don't need AI to answer customers, Zendesk's
 
 **Best for:** small businesses where AI would answer most messages, and a wrong answer would hurt
 
-This is the tool we make. In place of tickets and triggers, you get one list of conversations from chat, email, WhatsApp, Instagram and other channels, and an AI agent named Magpie that takes the first reply.
+MagpieReply is a shared inbox and help desk with an AI agent, and it's the tool we make. In place of tickets and triggers, you get one list of conversations from chat, email, WhatsApp, Instagram and other channels, and an AI agent named Magpie that takes the first reply.
 
 Magpie reads your website and help articles, and each answer lists where it came from. Before a chat or email goes out, a second model compares it with those sources. Say a customer asks if the X200 cover fits their tub, and the page doesn't say. Magpie doesn't guess. It passes the chat to your team with a note about what's missing.
 
@@ -117,7 +117,7 @@ For five people, Growth at $149 covers everybody and 1,000 AI conversations. The
 
 **Best for:** businesses that want customers to feel like they're emailing a person
 
-Zendesk calls a customer's question a ticket, and sometimes the customer can tell. Help Scout is built to look like ordinary email from the outside, and your team works in something close to an ordinary inbox.
+Help Scout is a shared inbox and help desk that looks like email. Zendesk calls a customer's question a ticket, and sometimes the customer can tell. With Help Scout they see an ordinary email, and your team works in something close to an ordinary inbox.
 
 You get live chat, SMS, WhatsApp, Instagram and a help center with it. Its AI agent is $0.75 per resolution, half of Zendesk's committed price, and you can put a ceiling on the monthly spend.
 
@@ -145,7 +145,7 @@ The free plan sounds generous with 5 users. It stops at 25 contacts a month, tho
 
 **Best for:** teams that like how Zendesk works, and only dislike paying for it
 
-Tickets, statuses, a customer portal, reports: if Zendesk trained your habits, Freshdesk will feel like a rental car. Everything is where you expect it, more or less.
+Freshdesk is a help desk with tickets and a customer portal. Tickets, statuses, a customer portal, reports: if Zendesk trained your habits, Freshdesk will feel like a rental car. Everything is where you expect it, more or less.
 
 Growth is $19 an agent and includes the AI agent, with 500 free sessions to begin with. Those 500 are a one-time gift. After that it's $49 per 100, and a session counts because the AI talked to someone, whether or not it helped. We go through that in [Freshdesk alternatives](/blog/freshdesk-alternatives-for-growing-teams/).
 
@@ -171,7 +171,7 @@ Growth is $19 an agent and includes the AI agent, with 500 free sessions to begi
 
 **Best for:** businesses counting every dollar per seat, or already on Zoho
 
-Zoho makes software for nearly everything, and the price of its help desk is hard to argue with. There's a free plan for 3 people with email tickets. From Standard up you also get live chat, WhatsApp and a knowledge base.
+Zoho Desk is a help desk with a free plan. Zoho makes software for nearly everything, and the price of its help desk is hard to argue with. There's a free plan for 3 people with email tickets. From Standard up you also get live chat, WhatsApp and a knowledge base.
 
 Zoho's pricing page showed us rupees, so treat these dollar figures as a guide. Elsewhere on its site Zoho lists [Express at $7](https://www.zoho.com/desk/express/) and [Standard at $14](https://www.zoho.com/news/zoho-launches-blended-conversations-for-zoho-desk.html) a user, billed yearly. Five people on Standard would be about $70 a month.
 
@@ -198,7 +198,7 @@ What you pay with is time. Phone support and automatic assignment wait on Profes
 
 **Best for:** small teams that answer a phone all day
 
-If you left Suite Team open in a tab because of the phone, look at LiveAgent. The Team plan is $29 an agent and brings calls, chat, email and social into one queue. You bring your own phone provider.
+LiveAgent is a help desk with a call center built in. If you left Suite Team open in a tab because of the phone, look at LiveAgent. The Team plan is $29 an agent and brings calls, chat, email and social into one queue. You bring your own phone provider.
 
 It doesn't charge for AI. You connect your own account with OpenAI, Anthropic or Google, so the hot tub shop pays roughly $50 for 450 conversations, using LiveAgent's estimate of $0.11 a chat.
 
@@ -225,7 +225,7 @@ There's also a line on its site I respect: it tells you who shouldn't buy it.
 
 **Best for:** teams that never wanted a help desk to begin with
 
-Plenty of small businesses ended up on Zendesk because info@ got messy. If that was the whole problem, you may not need a help desk. You need an inbox that five people can share.
+Missive is a team email app. Plenty of small businesses ended up on Zendesk because info@ got messy. If that was the whole problem, you may not need a help desk. You need an inbox that five people can share.
 
 That's Missive. You can chat with a colleague inside an email thread ("is this under warranty?"), write a reply together and turn an email into a task. The customer sees one normal email.
 
@@ -252,7 +252,7 @@ It won't answer customers for you. There's an AI assistant that helps you write,
 
 **Best for:** a team that lives in Gmail and wants to stay
 
-Some teams tried Zendesk and kept answering from Gmail anyway. Hiver sells a version that works inside Gmail, and a standalone one called Omni with chat, WhatsApp and voice.
+Hiver is a shared inbox tool that works with Gmail and Outlook. Some teams tried Zendesk and kept answering from Gmail anyway. Hiver sells them a version that works inside Gmail, and a standalone one called Omni with chat, WhatsApp and voice.
 
 Omni starts at $25 a user. There's an AI agent at $0.80 per resolution, and Growth comes with $500 in AI credits. We couldn't tell if that credit comes back every month, so ask.
 
@@ -280,7 +280,7 @@ Seats are sold in steps: 2, then 5, then five at a time. Hire a sixth person and
 
 **Best for:** businesses that sell first and support second
 
-When a customer writes in, it helps to see that they got a quote last week. If your contacts are in HubSpot already, its Service Hub gives you that without any connecting.
+HubSpot is a CRM with a customer support tool called Service Hub. When a customer writes in, it helps to see that they got a quote last week. If your contacts are in HubSpot already, Service Hub gives you that without any connecting.
 
 The free plan has basic tools and Starter is normally $20 a seat. The part that competes with Zendesk, with the help desk workspace, knowledge base and AI agent, begins on Professional at $100 a seat. For five people that's $500, plus an onboarding fee. So HubSpot is either the cheapest move on this list or one of the priciest, with very little in between.
 
@@ -305,7 +305,7 @@ The free plan has basic tools and Starter is normally $20 a seat. The part that 
 
 **Best for:** businesses that want chat and tickets for nothing
 
-Going from $275 a month to zero sounds like a trick. tawk.to makes its money from hired chat agents, an AI add-on and a fee for hiding its logo, so the chat, tickets and knowledge base are free, with no charge per person.
+tawk.to is a free live chat and ticketing tool. Going from $275 a month to zero sounds like a trick. tawk.to makes its money from hired chat agents, an AI add-on and a fee for hiding its logo, so the chat, tickets and knowledge base are free, with no charge per person.
 
 It's simpler than everything above. If you have complicated reporting in Zendesk today, you'll miss it. If you never opened the reports, you won't.
 

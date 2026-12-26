@@ -54,9 +54,9 @@ You may also not need it. If you get ten messages a week, answer them yourself a
 
 **Best for:** owners who are curious about AI and nervous about it
 
-Most owners we'd expect to read this have the same worry, and it's a fair one: what if it tells a customer something wrong with my name on it?
+MagpieReply is an AI customer support tool for small teams, with a shared inbox and an AI agent in one. It's our own product. Most owners we'd expect to read this have the same worry, and it's a fair one: what if it tells a customer something wrong with my name on it?
 
-MagpieReply is our answer to that. Its AI agent, [Magpie](/ai-agent/), starts in Draft mode. It writes the reply, shows your team which page it came from, and waits for you to press send. A second model has already compared the reply with your website and help articles, so if it says "kids under 6 go free" and no page says that, the draft tells you. Once it has matched your own past answers closely enough in a test, you can let it send on its own.
+That worry is why our AI agent, [Magpie](/ai-agent/), starts in Draft mode. It writes the reply, shows your team which page it came from, and waits for you to press send. A second model has already compared the reply with your website and help articles, so if it says "kids under 6 go free" and no page says that, the draft tells you. Once it has matched your own past answers closely enough in a test, you can let it send on its own.
 
 For the pottery studio, the Starter plan covers all of it: three seats, every channel, 300 AI conversations. It's a young product, though, still in early access. It can't take a booking or a payment, and the list of apps it connects to is short. A studio that wants customers to book a class inside the chat needs a booking tool next to it.
 
@@ -83,7 +83,7 @@ For the pottery studio, the Starter plan covers all of it: three seats, every ch
 
 **Best for:** small teams where people come and go
 
-Seasonal staff, a cousin who helps in December, a partner who only checks in on Sundays. Per-seat software punishes all of that. Crisp charges for the workspace, and the $95 plan has room for ten people.
+Crisp is a customer messaging tool with live chat and a shared inbox. Seasonal staff, a cousin who helps in December, a partner who only checks in on Sundays. Per-seat software punishes all of that. Crisp charges for the workspace, and the $95 plan has room for ten people.
 
 You also get a lot for the money at that level: chat, email, WhatsApp, Instagram, a knowledge base and analytics. Below it, the $45 plan has four seats and a shared email inbox, but no WhatsApp or Instagram.
 
@@ -113,7 +113,7 @@ AI runs on a monthly credit. Crisp says the smaller plan's credit covers around 
 
 **Best for:** businesses that run on email and want it to stay friendly
 
-Help Scout is made for people who care about service and are outgrowing Gmail or Outlook. It's still an inbox, so it won't feel foreign. The difference is that three people can share it without sharing a password.
+Help Scout is a shared inbox and help center for people who care about service and are outgrowing Gmail or Outlook. It's still an inbox, so it won't feel foreign. The difference is that three people can share it without sharing a password.
 
 The AI agent, Scout, costs $0.75 when it resolves a conversation, and nothing when the customer asks for more help. You can set a monthly cap, and the AI switches off when it gets there. For a small business, that cap is the best thing on the pricing page.
 
@@ -143,7 +143,7 @@ New accounts get three months of AI resolutions free. That's a generous trial, a
 
 **Best for:** small businesses that still get a lot of phone calls
 
-Plenty of customers would rather ring you. LiveAgent treats that as normal, with email, chat, social messages and a call center in the same inbox. You bring your own phone provider.
+LiveAgent is a help desk with a built-in call center. Plenty of customers would rather ring you. LiveAgent treats that as normal, with email, chat, social messages and a call center in the same inbox. You bring your own phone provider.
 
 The AI is priced in a way I haven't seen elsewhere on this list. LiveAgent doesn't charge for it. You plug in your own OpenAI, Anthropic or Google account and pay them, and LiveAgent says a typical chat costs around 11 cents. Setting up that account takes a bit of patience and a credit card in a second place.
 
@@ -172,7 +172,7 @@ Watch the plans. The $15 one has email and chat only. Calls and social media sta
 
 **Best for:** technical owners who like to own their software
 
-Chatwoot is open source, so you can run it on your own server and keep the data where you choose. If that sentence made you happy, you're the customer. There's also a hosted version for everyone else.
+Chatwoot is an open source customer support platform, so you can run it on your own server and keep the data where you choose. If that sentence made you happy, you're the customer. There's also a hosted version for everyone else.
 
 You should know that MagpieReply is built on Chatwoot's open source core. We think highly of it, for obvious reasons. Their own AI is called Captain. It answers customers, drafts replies and suggests FAQs from what people ask, and the $19 plan comes with 300 credits.
 
@@ -201,7 +201,7 @@ The free plan is real but narrow: two agents, live chat only, and conversations 
 
 **Best for:** small online shops
 
-If the pottery studio also sold mugs online, this would move up. Tidio's AI agent, Lyro, connects to Shopify on the Growth plan and answers from your own content. When it isn't sure, it hands over.
+Tidio is a live chat and AI chatbot tool for small online shops. If the pottery studio also sold mugs online, this would move up. Tidio's AI agent, Lyro, connects to Shopify on the Growth plan and answers from your own content. When it isn't sure, it hands over.
 
 The pricing is by conversation, up to ten seats. What catches people out is that human and AI conversations share one limit. Our studio has 200 conversations in total, and the $63 starting price covers 100. You can pay for more on the same plan, so check the price for your own number before you fall in love with the starting one.
 
@@ -228,7 +228,7 @@ The pricing is by conversation, up to ten seats. What catches people out is that
 
 **Best for:** businesses that will be bigger next year
 
-Freshdesk is a proper ticketing system. That's a bit much for a pottery studio and just right for a company with 12 people, a warranty process and a returns shelf.
+Freshdesk is a help desk with a proper ticketing system. That's a bit much for a pottery studio and just right for a company with 12 people, a warranty process and a returns shelf.
 
 What makes it worth a look now is the free start on AI. Every plan can use the Freddy AI Agent, and your first 500 sessions are free. At 100 a month, the studio wouldn't pay for AI until month six. After that it's $49 per 100 sessions.
 
@@ -255,7 +255,7 @@ What makes it worth a look now is the free start on AI. Every plan can use the F
 
 **Best for:** shops on a tight budget that mostly chat
 
-Smartsupp is built for small online stores, and its prices show it. The Plus plan is $25 a month for three people, with unlimited conversations and unlimited websites. It connects to Shopify, WordPress and Wix.
+Smartsupp is a live chat tool for small online stores, and its prices show it. The Plus plan is $25 a month for three people, with unlimited conversations and unlimited websites. It connects to Shopify, WordPress and Wix.
 
 There are two kinds of AI here, and they're easy to mix up. The AI Reply Assistant helps *you* write, and every plan includes some. The AI agent that answers on its own is an add-on from $19. We couldn't see how much that $19 covers, so ask before you count on it.
 

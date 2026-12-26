@@ -12,7 +12,7 @@ In November your store takes four times its usual orders. It also gets four time
 
 The numbers are easy to miss when you sign up in June. Basic is $90 a month with 300 tickets. Every 100 more costs $40. And the next plan up isn't $150 or $200. It's $550, with 2,000 tickets, which is a strange size when you have 900.
 
-A lot of stores live in that gap. If yours does, this list is for you. We compared 8 Gorgias alternatives in December 2026 from what each vendor publishes, and put most of our attention on one question: can it see the order? One of the 8 is MagpieReply, our own tool. It can't see Shopify orders yet, so it's last.
+A lot of stores live in that gap. If yours does, this list is for you. We compared 8 Gorgias alternatives in December 2026 from what each vendor publishes, and put most of our attention on one question: can it see the order? One of the 8 is MagpieReply, our own tool. It can't see Shopify orders yet, so it's first for one kind of store only: the kind that gets most of its questions before the sale. If yours are about orders, start at number 2.
 
 ## What Is a Gorgias Alternative?
 
@@ -73,6 +73,7 @@ That last row looks great until you read the last column. We'll get to it.
 
 | If you want... | Start with |
 |---|---|
+| AI for questions before the order | MagpieReply |
 | Order actions, paid per person | Re:amaze |
 | Chat that sells on a small Shopify store | Tidio |
 | Free chat with an AI agent, on Shopify | Shopify Inbox |
@@ -80,15 +81,41 @@ That last row looks great until you read the last column. We'll get to it.
 | To keep Gorgias and add stronger AI | Yuma |
 | WhatsApp first, in Europe | Trengo |
 | Live chat for the price of lunch | Smartsupp |
-| AI for questions before the order | MagpieReply |
 
-### 1. Re:amaze
+### 1. MagpieReply
+
+![MagpieReply's homepage](magpiereply "MagpieReply's homepage, December 2026.")
+
+**Best for:** stores that get more questions about products than about packages
+
+MagpieReply is a shared inbox with an AI agent, and it's our own tool. It's first for stores that get more questions about products than about packages. Does this tent fit in carry-on? Is the blue one waterproof? Can I return it if I've used it once? The answer is on your product page or in your policy. Magpie, the AI agent, replies from there, on chat, email, WhatsApp and Instagram. A second model checks the chat and email replies against your pages first, so nobody gets promised a waterproof tent that isn't.
+
+Open your inbox and count before you decide, because Magpie can't look up a Shopify order. We're building it, and until it's here, "where's my order?" goes to a person with a note. If that's half of your inbox, start with Re:amaze.
+
+If you use Stripe, Magpie can also explain a double charge. Refunds stay with your team. There's more on [the page for online stores](/online-stores/), and the [inbox](/inbox/) works with the AI switched off, too.
+
+**Pros:**
+- No ticket limit for conversations your team handles
+- Extra AI conversations cost $0.10, in November as well
+- Checked against your own product and policy pages
+
+**Cons:**
+- No Shopify or WooCommerce connection today
+- Can't refund, cancel or change an order
+- Early access
+
+**Pricing:**
+- Starter: $49/month, 3 seats, 300 AI conversations
+- Growth: $149/month, 10 seats, 1,000 AI conversations
+- Magpie is free during early access
+
+### 2. Re:amaze
 
 ![Re:amaze's homepage](reamaze "Re:amaze's homepage, December 2026.")
 
 **Best for:** stores that want to work on orders inside the conversation, and pay by person
 
-This is the most direct swap. Your team can create draft orders, refund and cancel Shopify orders [without leaving the message](https://www.reamaze.com/integrations/shopify), and it covers email, chat, Messenger, Instagram, SMS and phone.
+Re:amaze is a help desk for online stores. It's the most direct swap for Gorgias. Your team can create draft orders, refund and cancel Shopify orders [without leaving the message](https://www.reamaze.com/integrations/shopify), and it covers email, chat, Messenger, Instagram, SMS and phone.
 
 The price works the other way round from Gorgias. You pay per team member, so November costs the same as June, apart from the AI. For a small team with a lot of tickets that's what you want.
 
@@ -111,13 +138,13 @@ We'd look at Pro first. It adds SMS, phone and a live view of who's in your stor
 - AI: $0.85 per extra resolution
 - 10% off when billed yearly, 14-day trial
 
-### 2. Tidio
+### 3. Tidio
 
 ![Tidio's homepage](tidio "Tidio's homepage, December 2026.")
 
 **Best for:** small Shopify stores where chat brings in the sales
 
-Gorgias starts from the ticket and Tidio starts from the visitor. It's a chat tool first, with templates for abandoned carts and discounts, plus an AI agent called Lyro that can recommend products.
+Tidio is a live chat and AI chatbot tool for small stores. Gorgias starts from the ticket and Tidio starts from the visitor. It comes with templates for abandoned carts and discounts, plus an AI agent called Lyro that can recommend products.
 
 Native Shopify actions start on Growth, from $63 a month. Up to 10 people can use it at no extra cost, which helps if your team is a shifting group of friends and part-timers.
 
@@ -139,13 +166,13 @@ The unit is a conversation, and there aren't many. Growth starts at 100 a month,
 - Growth: from $63/month, 100 conversations
 - Plus: from $300/month
 
-### 3. Shopify Inbox
+### 4. Shopify Inbox
 
 ![Shopify Inbox in the Shopify App Store](shopifyinbox "Shopify Inbox in the Shopify App Store, December 2026.")
 
 **Best for:** Shopify stores that get more chats than emails
 
-You may already have this. Shopify Inbox is Shopify's own chat app, it's [free](https://apps.shopify.com/inbox), and it now has an AI agent. It answers product and policy questions, puts items in the cart, and [checks an order](https://help.shopify.com/en/manual/inbox/assigning-your-ai-staff-member) once the customer signs in.
+Shopify Inbox is a chat app from Shopify, so you may already have it. It's [free](https://apps.shopify.com/inbox), and it now has an AI agent. It answers product and policy questions, puts items in the cart, and [checks an order](https://help.shopify.com/en/manual/inbox/assigning-your-ai-staff-member) once the customer signs in.
 
 For a store under about 100 messages a month, turn this on before you pay anybody. It won't replace a help desk. Email is still in your mailbox, and when the AI passes a chat on outside your hours, the customer gets your email address and not a person.
 
@@ -162,13 +189,13 @@ For a store under about 100 messages a month, turn this on before you pay anybod
 **Pricing:**
 - Free on Basic, Grow, Advanced and Plus
 
-### 4. Richpanel
+### 5. Richpanel
 
 ![Richpanel's homepage](richpanel "Richpanel's homepage, December 2026.")
 
 **Best for:** stores drowning in "where's my order?"
 
-Richpanel's idea is that the cheapest ticket is the one nobody writes. Customers open a portal, look up their order and start a return by themselves. Your team only sees what's left.
+Richpanel is an ecommerce help desk with a self-service portal. Richpanel's idea is that the cheapest ticket is the one nobody writes. Customers open a portal, look up their order and start a return by themselves. Your team only sees what's left.
 
 It comes with a help desk, WhatsApp, SMS and phone, and AI that drafts and sends replies. It also offers help moving from Gorgias, Zendesk, Help Scout and Kustomer.
 
@@ -187,13 +214,13 @@ We can't give you a price we'd stand behind. The site showed several different o
 **Pricing:**
 - Ask for a quote
 
-### 5. Yuma
+### 6. Yuma
 
 ![Yuma's homepage](yuma "Yuma's homepage, December 2026.")
 
 **Best for:** bigger stores that like Gorgias and want more tickets closed by AI
 
-Not every problem with Gorgias needs you to leave. Yuma sits on top of it (or Zendesk, or Re:amaze) and works through the tickets, with actions in Shopify, WooCommerce and Magento.
+Yuma is an AI support agent for ecommerce that works inside your help desk. Not every problem with Gorgias needs you to leave. Yuma sits on top of it (or Zendesk, or Re:amaze) and works through the tickets, with actions in Shopify, WooCommerce and Magento.
 
 You pay when it closes something with no human involved. The smallest yearly plan is $14,400 for 12,000 resolutions, so about $1.20 each. That's 1,000 a month, which tells you the size of store it's for. Our camping shop would use a fifth of it.
 
@@ -212,13 +239,13 @@ You pay when it closes something with no human involved. The smallest yearly pla
 - Growth: $40,000/year, about 48,000
 - Scale: $90,000/year, about 120,000
 
-### 6. Trengo
+### 7. Trengo
 
 ![Trengo's homepage](trengo "Trengo's homepage, December 2026.")
 
 **Best for:** European stores whose customers use WhatsApp for everything
 
-In a lot of Europe, a customer won't email you about a parcel. They'll send a voice note. Trengo is an official WhatsApp Business partner, connects to Shopify and WooCommerce, and puts WhatsApp, Instagram, email, chat and calls in one inbox.
+Trengo is a customer messaging platform for WhatsApp, social and email. In a lot of Europe, a customer won't email you about a parcel. They'll send a voice note. Trengo is an official WhatsApp Business partner, connects to Shopify and WooCommerce, and puts WhatsApp, Instagram, email, chat and calls in one inbox.
 
 It has a detail that seasonal stores should like: conversations are counted per year. Boost gives you 6,000 for €299 a month. The camping shop has ten normal months of 400 and two busy ones of 1,700, or 7,400 in total. The 1,400 extra come to about €210 for the year, at €15 per 100. There's no November shock.
 
@@ -239,13 +266,13 @@ On the cheapest plan the AI agent is only there to play with, so count on Boost.
 - Boost: €299/month, 10 users, 6,000 conversations/year
 - Pro: €499/month, 20 users, 18,000 conversations/year
 
-### 7. Smartsupp
+### 8. Smartsupp
 
 ![Smartsupp's homepage](smartsupp "Smartsupp's homepage, December 2026.")
 
 **Best for:** young stores that need a chat box and an email inbox
 
-If you opened a Gorgias trial because someone in a Facebook group told you to, and you get four questions a day, start smaller. Smartsupp's Plus plan is $25 a month for three people, with unlimited conversations under fair use. It has live chat, email, Instagram, Messenger and WhatsApp.
+Smartsupp is a live chat tool for small online stores. If you opened a Gorgias trial because someone in a Facebook group told you to, and you get four questions a day, start smaller. Smartsupp's Plus plan is $25 a month for three people, with unlimited conversations under fair use. It has live chat, email, Instagram, Messenger and WhatsApp.
 
 An AI agent that replies by itself is an add-on from $19. The pages we read don't mention refunds or order changes from the inbox, so treat it as a chat tool with a store connection.
 
@@ -266,37 +293,11 @@ An AI agent that replies by itself is an add-on from $19. The pages we read don'
 - Expert: $83/month, 5 people
 - AI agent: from $19/month
 
-### 8. MagpieReply
-
-![MagpieReply's homepage](magpiereply "MagpieReply's homepage, December 2026.")
-
-**Best for:** stores that get more questions about products than about packages
-
-Our own tool, with its biggest gap up front: Magpie can't look up a Shopify order. We're building it, and until it's here, "where's my order?" goes to a person with a note. If that's half of your inbox, pick something above.
-
-But open your inbox and count, because some stores are surprised. Does this tent fit in carry-on? Is the blue one waterproof? Can I return it if I've used it once? Those come before the sale and right after it, and the answer is on your product page or in your policy. Magpie replies from there, on chat, email, WhatsApp and Instagram. A second model checks the chat and email replies against your pages first, so nobody gets promised a waterproof tent that isn't.
-
-If you use Stripe, Magpie can also explain a double charge. Refunds stay with your team. There's more on [the page for online stores](/online-stores/), and the [inbox](/inbox/) works with the AI switched off, too.
-
-**Pros:**
-- No ticket limit for conversations your team handles
-- Extra AI conversations cost $0.10, in November as well
-- Checked against your own product and policy pages
-
-**Cons:**
-- No Shopify or WooCommerce connection today
-- Can't refund, cancel or change an order
-- Early access
-
-**Pricing:**
-- Starter: $49/month, 3 seats, 300 AI conversations
-- Growth: $149/month, 10 seats, 1,000 AI conversations
-- Magpie is free during early access
-
 ## Gorgias Alternatives Comparison
 
 | Tool | Best for | Starts at | You pay for | Order actions |
 |---|---|---|---|---|
+| MagpieReply | Product questions | $49/month | AI conversations | Not yet |
 | Re:amaze | Closest swap | $29/person/month | People and AI resolutions | Yes, Shopify |
 | Tidio | Chat that sells | $33/month | Conversations | From Growth |
 | Shopify Inbox | Free chat | $0 | Nothing extra | Order lookup |
@@ -304,7 +305,6 @@ If you use Stripe, Magpie can also explain a double charge. Refunds stay with yo
 | Yuma | AI on top of Gorgias | $14,400/year | AI resolutions | Yes |
 | Trengo | WhatsApp in Europe | €119/month | Yearly conversations | Check during the trial |
 | Smartsupp | Small budgets | $17/month | Plan, plus AI add-on | None mentioned |
-| MagpieReply | Product questions | $49/month | AI conversations | Not yet |
 
 ## How to Choose a Gorgias Alternative
 

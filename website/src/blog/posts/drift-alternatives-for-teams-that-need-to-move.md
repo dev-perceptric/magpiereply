@@ -12,7 +12,7 @@ Drift is closing. Salesloft's [sunset FAQ](https://help.salesloft.com/s/article/
 
 A lot of articles still say there's no end date. There is one now, and it's close.
 
-So this list is a bit more practical than usual. First the dates, then 8 alternatives sorted by what you were using Drift for. Prices were checked in December 2026. MagpieReply is our product, and it comes last here because it only does part of what Drift did.
+So this list is a bit more practical than usual. First the dates, then 8 alternatives sorted by what you were using Drift for. Prices were checked in December 2026. MagpieReply is our product. It's first for teams whose Drift chats were mostly questions, and it doesn't book meetings. If meetings are why you had Drift, start at number 2.
 
 ## Drift Shutdown Dates
 
@@ -50,21 +50,48 @@ Salesloft is sending customers to a company called 1mind. That's a referral, so 
 
 | If you used Drift to... | Start with |
 |---|---|
+| Answer product questions and pass leads on | MagpieReply |
 | Book meetings on a Salesforce-heavy team | Qualified |
 | Take the route Salesloft suggests | 1mind |
 | Chat with leads you already keep in HubSpot | HubSpot |
 | Do sales and support in one place | Intercom |
 | Start chats with people browsing the site | LiveChat (Text) |
 | Answer visitors on a small budget | Crisp or tawk.to |
-| Answer product questions and pass leads on | MagpieReply |
 
-### 1. Qualified
+### 1. MagpieReply
+
+![MagpieReply's homepage](magpiereply "MagpieReply's homepage, December 2026.")
+
+**Best for:** small teams that want visitors' questions answered correctly, and leads passed on
+
+MagpieReply is an AI chat tool with a shared inbox, and it's our own product. If most of your Drift chats were questions ("does it work with Okta?", "is there a plan for 5 people?"), this is what Magpie, its AI agent, is for. It answers from your website and docs, asks the questions you'd ask a new lead, and hands the conversation to a rep with a note on what the person wants. A second model checks every reply against your sources first, which matters when the topic is pricing.
+
+It covers email, WhatsApp and social messages in the same inbox, too. We're in early access, so the integration list is short and HubSpot is still on the way.
+
+It doesn't book meetings. If that was the reason you had Drift, go with Qualified or HubSpot.
+
+**Pros:**
+- Checks replies against your own pages before sending
+- Hands leads over with a written note
+- Clear price, with 3 seats included
+
+**Cons:**
+- Doesn't book meetings
+- No CRM connection yet
+- Early access
+
+**Pricing:**
+- Starter: $49/month, 3 seats, 300 AI conversations
+- Growth: $149/month, 10 seats, 1,000 AI conversations
+- Free during early access
+
+### 2. Qualified
 
 ![Qualified's homepage](qualified "Qualified's homepage, December 2026.")
 
 **Best for:** B2B teams on Salesforce that lived in Drift's meeting booking
 
-If you had Drift set up the way Drift wanted, with target accounts, routing rules and a pipeline report on Monday, Qualified is the closest match. Its AI agent is called Piper. She (that's how they market it) greets visitors by text, voice or video, asks the qualifying questions, books the meeting and follows up by email.
+Qualified is an AI sales agent platform for B2B websites. If you had Drift set up the way Drift wanted, with target accounts, routing rules and a pipeline report on Monday, this is the closest match. The agent is called Piper. She (that's how they market it) greets visitors by text, voice or video, asks the qualifying questions, books the meeting and follows up by email.
 
 It connects to Salesforce and more than 20 other sales and marketing tools on every plan. The footer of the site now carries a Salesforce copyright, so if you're trying to spend less with Salesforce, take note.
 
@@ -83,13 +110,13 @@ There's no public price. The smallest plan is sized for 250,000 web sessions a m
 **Pricing:**
 - Premier, Enterprise and Ultimate: contact sales
 
-### 2. 1mind
+### 3. 1mind
 
 ![1mind's homepage](1mind "1mind's homepage, December 2026.")
 
 **Best for:** teams that want the path Salesloft has set up
 
-1mind is who Salesloft points Drift customers to. Its AI agents are called Superhumans, and they go further than chat: they talk by voice, video or text, answer pricing questions, run a product demo and book the meeting. They connect to Salesforce, HubSpot and your calendars.
+1mind is an AI sales agent platform, and it's who Salesloft points Drift customers to. Its AI agents are called Superhumans, and they go further than chat: they talk by voice, video or text, answer pricing questions, run a product demo and book the meeting. They connect to Salesforce, HubSpot and your calendars.
 
 It's a much bigger step than swapping a widget. You're putting an AI salesperson on your homepage, which could be exactly what you want, or far more than you asked for.
 
@@ -108,13 +135,13 @@ We couldn't find a public price or a published offer for Drift customers. Since 
 **Pricing:**
 - Contact sales
 
-### 3. HubSpot
+### 4. HubSpot
 
 ![HubSpot Service Hub's page](hubspot "HubSpot Service Hub's page, December 2026.")
 
 **Best for:** teams whose contacts already live in HubSpot
 
-Here's a simple test: when a lead comes in from chat, where do you want it to end up? If the answer is HubSpot, use HubSpot's own chat and skip the integration.
+HubSpot is a CRM with live chat and an AI agent included. Here's a simple test: when a lead comes in from chat, where do you want it to end up? If the answer is HubSpot, use HubSpot's own chat and skip the integration.
 
 Live chat works on the free plan. The AI Customer Agent, which answers questions by itself over chat and email, starts on Service Hub Professional. That's a jump, at $100 a seat a month plus an onboarding fee.
 
@@ -136,13 +163,13 @@ HubSpot says it charges $0.50 when the agent resolves a conversation, and nothin
 - Professional: from $100/month
 - AI Customer Agent: $0.50 per resolved conversation
 
-### 4. Intercom
+### 5. Intercom
 
 ![Intercom's homepage](intercom "Intercom's homepage, December 2026.")
 
 **Best for:** software companies where sales and support share one chat window
 
-On a lot of websites, the "sales" chat is half support anyway. People click the bubble because it's there, and then ask how to reset a password. Drift was never great at that half. Intercom is.
+Intercom is a customer support platform with chat, tickets and an AI agent. On a lot of websites, the "sales" chat is half support anyway. People click the bubble because it's there, and then ask how to reset a password. Drift was never great at that half. Intercom is.
 
 You get the Messenger, a shared inbox, tickets and an AI agent called Fin, for $0.99 per outcome. The first seat costs $19 a month at the moment for new customers.
 
@@ -164,13 +191,13 @@ For sales work you'll want the workflow builder, and that starts at $85 a seat. 
 - Expert: $132/month
 - Fin AI: $0.99 per outcome
 
-### 5. LiveChat (Text)
+### 6. LiveChat (Text)
 
 ![LiveChat's homepage](livechat "LiveChat's homepage, December 2026.")
 
 **Best for:** reps who liked jumping into chats themselves
 
-Some teams never used Drift's bots much. A rep would see somebody on the pricing page and say hi. LiveChat does that well: you can see who's on the site, what they're looking at, and start the conversation.
+LiveChat is a live chat tool for sales and support reps. Some teams never used Drift's bots much. A rep would see somebody on the pricing page and say hi. LiveChat is good for that: you can see who's on the site, what they're looking at, and start the conversation.
 
 If you sign up today, you'll get the new version, called Text. It adds an AI agent that answers and recommends products. The $19 plan includes 10 AI resolutions a month, which you'll use up on the first morning, so read it as a plan for people who type their own replies.
 
@@ -189,13 +216,13 @@ If you sign up today, you'll get the new version, called Text. It adds an AI age
 - Growth: $79/month, 200 AI resolutions
 - Enterprise: custom
 
-### 6. Crisp
+### 7. Crisp
 
 ![Crisp's homepage](crisp "Crisp's homepage, December 2026.")
 
 **Best for:** startups that want chat, email and AI for one flat price
 
-Crisp charges per workspace. On Essentials, ten people can use it for $95 a month in total. If your Drift invoice made you wince, that number will feel strange at first.
+Crisp is a live chat and shared inbox tool. It charges per workspace. On Essentials, ten people can use it for $95 a month in total. If your Drift invoice made you wince, that number will feel strange at first.
 
 It has live chat, an inbox for email and social messages, a small CRM and AI agents you can set up without code. What you give up is the account-based side. Its pages don't mention spotting a target company and calling in the right rep, which was Drift's party trick.
 
@@ -215,13 +242,13 @@ It has live chat, an inbox for email and social messages, a small CRM and AI age
 - Essentials: $95/month, 10 seats
 - Plus: $295/month
 
-### 7. tawk.to
+### 8. tawk.to
 
 ![tawk.to's homepage](tawk "tawk.to's homepage, December 2026.")
 
 **Best for:** anyone who needs a chat box back by February 1
 
-Sometimes you only need the bubble to work. tawk.to is free, has no seat limit, and you can have it on your site today while you decide on something bigger.
+tawk.to is a free live chat tool. Sometimes you only need the bubble to work. tawk.to has no seat limit, and you can have it on your site today while you decide on something bigger.
 
 There's nothing wrong with using it as a bridge. Put it up, keep talking to visitors, and take February to run proper trials. If it turns out that chat was all you needed, you've just saved yourself a contract.
 
@@ -240,37 +267,11 @@ There's nothing wrong with using it as a bridge. Put it up, keep talking to visi
 - AI Assist: from $29/month
 - Remove branding: $29/month
 
-### 8. MagpieReply
-
-![MagpieReply's homepage](magpiereply "MagpieReply's homepage, December 2026.")
-
-**Best for:** small teams that want visitors' questions answered correctly, and leads passed on
-
-This is ours, and it's last because it doesn't book meetings. If that was the reason you had Drift, go with Qualified or HubSpot.
-
-But if most of your Drift chats were questions ("does it work with Okta?", "is there a plan for 5 people?"), this is what Magpie is for. It answers from your website and docs, asks the questions you'd ask a new lead, and hands the conversation to a rep with a note on what the person wants. A second model checks every reply against your sources first, which matters when the topic is pricing.
-
-It covers email, WhatsApp and social messages in the same inbox, too. We're in early access, so the integration list is short and HubSpot is still on the way.
-
-**Pros:**
-- Checks replies against your own pages before sending
-- Hands leads over with a written note
-- Clear price, with 3 seats included
-
-**Cons:**
-- Doesn't book meetings
-- No CRM connection yet
-- Early access
-
-**Pricing:**
-- Starter: $49/month, 3 seats, 300 AI conversations
-- Growth: $149/month, 10 seats, 1,000 AI conversations
-- Free during early access
-
 ## Drift Alternatives Comparison
 
 | Tool | Best for | Starts at | Books meetings | Public price |
 |---|---|---|---|---|
+| MagpieReply | Checked answers, lead handover | $49/month | No | Yes |
 | Qualified | Salesforce-heavy B2B teams | Contact sales | Yes | No |
 | 1mind | Salesloft's suggested route | Contact sales | Yes | No |
 | HubSpot | Teams on HubSpot | $0 | Yes, with HubSpot's scheduler | Yes |
@@ -278,7 +279,6 @@ It covers email, WhatsApp and social messages in the same inbox, too. We're in e
 | LiveChat (Text) | Reps who chat live | $19/user/month | Check during the trial | Yes |
 | Crisp | Flat pricing | $0, or $45/month | Not listed | Yes |
 | tawk.to | A free stopgap | $0 | Not listed | Yes |
-| MagpieReply | Checked answers, lead handover | $49/month | No | Yes |
 
 ## How to Move Off Drift in January
 

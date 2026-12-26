@@ -12,7 +12,7 @@ Imagine you rent out camper vans. It's 11 pm, a couple is parked somewhere in th
 
 A help center is for the second version. And most of what makes it work has little to do with software: somebody has to write the four lines about the gas valve.
 
-Still, the tool decides whether people find the page, whether it carries your name, and whether you'll bother to update it. Prices run from nothing to more than $200 a month, so it pays to know what the extra money is for. We compared 9 options from what was on their websites in December 2026. Ours, MagpieReply, is one of them, and it's at the end because a help center is only one part of it.
+Still, the tool decides whether people find the page, whether it carries your name, and whether you'll bother to update it. Prices run from nothing to more than $200 a month, so it pays to know what the extra money is for. We compared 9 options from what was on their websites in December 2026. Ours, MagpieReply, is one of them. It's first because its AI agent answers customers from every article you publish.
 
 ## What Is Help Center Software?
 
@@ -42,6 +42,7 @@ The common mistake is buying the software first. If you have eight articles, any
 
 | If you want... | Start with |
 |---|---|
+| The help center to feed an AI agent | MagpieReply |
 | A help center with an inbox attached | Help Scout |
 | Software manuals with reviews and versions | Document360 |
 | Somebody to help you set it up | KnowledgeOwl |
@@ -50,15 +51,42 @@ The common mistake is buying the software first. If you have eight articles, any
 | Docs for developers | GitBook |
 | A help center next to your in-app chat | Intercom |
 | Something online this afternoon for next to nothing | Notion |
-| The help center to feed an AI agent | MagpieReply |
 
-### 1. Help Scout
+### 1. MagpieReply
+
+![MagpieReply's homepage](magpiereply "MagpieReply's homepage, December 2026.")
+
+**Best for:** small teams whose help center has a second reader, the AI
+
+MagpieReply is a help center, a shared inbox and an AI agent in one product, and it's ours. The [help center](/help-center/) comes at no extra cost: your own domain, logo and colors, categories, drafts, a version of each article in every language you need, and more than one help site if you have more than one brand.
+
+The reason it's first is what happens after you press publish. Within about 15 minutes, Magpie, the AI agent, can answer customers from the new article on chat, email or WhatsApp, and it names the article it used. If the couple in the mountains would rather send a WhatsApp than search, they still get the gas valve.
+
+Dedicated tools go further on the library itself. We don't have approval steps, article versions or API docs, and suggested articles are still on the way. And if you have no wish for an inbox or an AI agent, you'd be paying for things you won't open.
+
+**Pros:**
+- Included on every plan, with your own domain
+- Several languages and several help sites
+- New articles reach the AI agent in minutes
+- Popular articles show in the chat widget
+
+**Cons:**
+- No review workflow or versioning
+- No suggestions for missing articles yet
+- Early access
+
+**Pricing:**
+- Starter: $49/month, 3 seats, 300 AI conversations
+- Growth: $149/month, 10 seats, 1,000 AI conversations
+- Magpie is free during early access
+
+### 2. Help Scout
 
 ![Help Scout's homepage](helpscout "Help Scout's homepage, December 2026.")
 
 **Best for:** small companies that want a help center and a support inbox together
 
-For the camper van company, I'd start here. The help center (Help Scout calls it Docs) comes with the inbox, so when someone doesn't find the answer, they can write to you from the same page, by contact form or chat. There's also a help widget for your website that suggests different articles depending on the page somebody is on, so the booking page can show booking questions.
+Help Scout is a shared inbox with a help center included. For a small company that wants people to find the article themselves, this is a good place to start. The help center (Help Scout calls it Docs) comes with the inbox, so when someone doesn't find the answer, they can write to you from the same page, by contact form or chat. There's also a help widget for your website that suggests different articles depending on the page somebody is on, so the booking page can show booking questions.
 
 One user on Standard is $25 a month and that includes two help sites. Compare that with the dedicated tools further down, which start at $100. You give up things like approval steps and article versions, and with thirty articles you won't miss them.
 
@@ -80,13 +108,13 @@ There's a free plan, with one help site and 10 articles. Ten is enough to find o
 - Plus: $45/month
 - Extra help site: $20/month
 
-### 2. Document360
+### 3. Document360
 
 ![Document360's homepage](document360 "Document360's homepage, December 2026.")
 
 **Best for:** product companies with a real documentation job
 
-When documentation is somebody's profession, the needs change. A writer drafts, a product manager checks, legal wants a word, and three versions of the product are live at once. Document360 has approval workflows, version history and API docs that readers can try out on the page. It covers public and private sites.
+Document360 is a knowledge base platform for documentation teams. When documentation is somebody's profession, the needs change. A writer drafts, a product manager checks, legal wants a word, and three versions of the product are live at once. Document360 has approval workflows, version history and API docs that readers can try out on the page. It covers public and private sites.
 
 Several useful parts are add-ons, among them the AI chatbot and the step-by-step guide maker. And there's no public price. The quote depends on how many people, languages, workspaces and security extras you need, so write those numbers down before the call. It'll save you a second one.
 
@@ -104,13 +132,13 @@ Several useful parts are add-ons, among them the AI chatbot and the step-by-step
 **Pricing:**
 - Quote only
 
-### 3. KnowledgeOwl
+### 4. KnowledgeOwl
 
 ![KnowledgeOwl's homepage](knowledgeowl "KnowledgeOwl's homepage, December 2026.")
 
 **Best for:** teams that would like a human to help them get started
 
-Most help center projects die at the moving stage, with 140 Word files in a folder called "new new". KnowledgeOwl moves your content for free and builds a custom theme for you, also for free. The company says real people do this, and refunds have no time limit. That says something about how they work.
+KnowledgeOwl is a knowledge base tool from a company that helps you move in. Most help center projects die at the moving stage, with 140 Word files in a folder called "new new". KnowledgeOwl moves your content for free and builds a custom theme for you, also for free. The company says real people do this, and refunds have no time limit. That says something about how they work.
 
 Readers are unlimited on every plan, even those who have to log in. What you pay for is authors. Basic is $100 a month with one author, and each extra one is $25. Two of you writing would be $125.
 
@@ -133,13 +161,13 @@ It's popular with credit unions, utilities and healthcare, so expect it to feel 
 - Business: $500
 - Enterprise: $1,250
 
-### 4. Helpjuice
+### 5. Helpjuice
 
 ![Helpjuice's homepage](helpjuice "Helpjuice's homepage, December 2026.")
 
 **Best for:** bigger teams that care how the help site looks
 
-Helpjuice has been doing one thing since 2011. Its team will design the knowledge base to match your brand, and every plan includes unlimited articles, translation by AI and help with moving.
+Helpjuice is a knowledge base platform, and that's all it has done since 2011. Its team will design the knowledge base to match your brand, and every plan includes unlimited articles, translation by AI and help with moving.
 
 It starts at $249 a month with 30 users. Be careful with that word: a user is anyone who logs in, readers included. For a public help center that doesn't matter, because visitors don't log in. For a private one with 80 dealers, it does.
 
@@ -160,13 +188,13 @@ You're paying for a polished library. If all you need is a tidy page with forty 
 - AI-Knowledge Base: $449, 100 users
 - Unlimited: $799
 
-### 5. Zendesk
+### 6. Zendesk
 
 ![Zendesk's homepage](zendesk "Zendesk's homepage, December 2026.")
 
 **Best for:** companies with several brands or many languages
 
-If you sell the same product in fourteen countries, translation decides everything. On Suite Professional, Zendesk's help center comes in more than 40 languages. You can limit articles to certain groups and run separate help sites for separate brands.
+Zendesk is a customer service platform with a help center inside. If you sell the same product in fourteen countries, translation decides everything. On Suite Professional, Zendesk's help center comes in more than 40 languages. You can limit articles to certain groups and run separate help sites for separate brands.
 
 The help center is part of the Suite, which begins at $55 an agent. You'd never buy it for the help center alone. If you're on Zendesk for tickets anyway, you already have it, and adding a second tool on top would be a waste.
 
@@ -184,13 +212,13 @@ The help center is part of the Suite, which begins at $55 an agent. You'd never 
 - Suite Team: $55/month
 - Suite Professional: $115/month
 
-### 6. GitBook
+### 7. GitBook
 
 ![GitBook's homepage](gitbook "GitBook's homepage, December 2026.")
 
 **Best for:** software companies writing for developers
 
-Developers read differently. They want code samples, a sidebar, and a page they can link to in a pull request. GitBook is made for that kind of docs. Its free plan even lets you use your own domain, which is rare.
+GitBook is a documentation platform for developers. Those readers want code samples, a sidebar, and a page they can link to in a pull request. The free plan even lets you use your own domain, which is rare.
 
 Paid plans add an AI assistant for readers. You pay per site and per extra user. Premium is $125 a month for one site, and each extra person is $12 on top.
 
@@ -212,13 +240,13 @@ For camper vans? No. It would work, but it'd look like you were documenting an A
 - Ultimate: $250/month per site, plus $12 per user
 - Billed yearly, 14-day trial
 
-### 7. Intercom
+### 8. Intercom
 
 ![Intercom's homepage](intercom "Intercom's homepage, December 2026.")
 
 **Best for:** apps where people ask for help inside the product
 
-Nobody wants to leave the app to read about the app. Intercom's chat window sits inside your product, and Fin, its AI agent, answers there from the same articles you publish on your help center. When that's not enough, the person is already in a chat with you.
+Intercom is a customer support platform with a help center and in-app chat. Nobody wants to leave the app to read about the app. Intercom's chat window sits inside your product, and Fin, its AI agent, answers there from the same articles you publish on your help center. When that's not enough, the person is already in a chat with you.
 
 A public help center is part of Essential, at $19 a month for one seat at the current new-customer price. That's cheap for a help center. The bill comes from the AI: $0.99 for each answer that counts as an outcome. Private and multilingual help centers need Advanced at $85.
 
@@ -237,13 +265,13 @@ A public help center is part of Essential, at $19 a month for one seat at the cu
 - Advanced: $85/month
 - Fin AI: $0.99 per outcome
 
-### 8. Notion
+### 9. Notion
 
 ![Notion's homepage](notion "Notion's homepage, December 2026.")
 
 **Best for:** very small teams that already write in Notion
 
-You can write your ten answers in Notion, press publish, and send people the link. The free plan does this on a notion.site address. A custom domain is reported at $8 a month on yearly billing, on top of a paid plan.
+Notion is a workspace for notes and documents that can publish pages to the web. You can write your ten answers in Notion, press publish, and send people the link. The free plan does this on a notion.site address. A custom domain is reported at $8 a month on yearly billing, on top of a paid plan.
 
 It's a page on the internet and not much more. We didn't find a way for readers to rate an article or send you a ticket from it, so put your email address at the bottom. For a first version, that's fine. Many companies stay on it far longer than they planned.
 
@@ -262,38 +290,11 @@ It's a page on the internet and not much more. We didn't find a way for readers 
 - Plus: $10 per seat/month, billed yearly
 - Custom domain: extra, reported at $8/month
 
-### 9. MagpieReply
-
-![MagpieReply's homepage](magpiereply "MagpieReply's homepage, December 2026.")
-
-**Best for:** small teams whose help center has a second reader, the AI
-
-MagpieReply is an inbox and an AI agent first. The [help center](/help-center/) comes with it at no extra cost: your own domain, logo and colors, categories, drafts, a version of each article in every language you need, and more than one help site if you have more than one brand.
-
-The reason to choose it is what happens after you press publish. Within about 15 minutes, Magpie can answer customers from the new article on chat, email or WhatsApp, and it names the article it used. If the couple in the mountains would rather send a WhatsApp than search, they still get the gas valve.
-
-It's last because dedicated tools go further on the library itself. We don't have approval steps, article versions or API docs, and suggested articles are still on the way. And if you have no wish for an inbox or an AI agent, you'd be paying for things you won't open.
-
-**Pros:**
-- Included on every plan, with your own domain
-- Several languages and several help sites
-- New articles reach the AI agent in minutes
-- Popular articles show in the chat widget
-
-**Cons:**
-- No review workflow or versioning
-- No suggestions for missing articles yet
-- Early access
-
-**Pricing:**
-- Starter: $49/month, 3 seats, 300 AI conversations
-- Growth: $149/month, 10 seats, 1,000 AI conversations
-- Magpie is free during early access
-
 ## Help Center Software Comparison
 
 | Tool | Best for | Starts at | Own domain | Languages | Support inbox included |
 |---|---|---|---|---|---|
+| MagpieReply | Help center plus AI agent | $49/month, 3 seats | Yes | As many as you write | Yes |
 | Help Scout | Small companies | $0, or $25/user/month | Check your plan | Check your plan | Yes |
 | Document360 | Documentation teams | Quote | Yes | Yes, priced in the quote | No |
 | KnowledgeOwl | Hands-on help | $100/month, 1 author | Yes | Check with them | No |
@@ -302,7 +303,6 @@ It's last because dedicated tools go further on the library itself. We don't hav
 | GitBook | Developer docs | $0 | Yes, even on free | Automatic translation, paid | No |
 | Intercom | In-app help | $19/seat/month | Check your plan | From Advanced | Yes |
 | Notion | First version | $0 | Paid extra | By hand | No |
-| MagpieReply | Help center plus AI agent | $49/month, 3 seats | Yes | As many as you write | Yes |
 
 ## How to Choose Help Center Software
 

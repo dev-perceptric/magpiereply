@@ -67,7 +67,7 @@ Mood: fine, but in a hurry
 
 **What your team gets:** the whole conversation plus a note with what the customer wants, what's been tried and what's left
 
-A small team feels a bad handoff right away, because there's nobody else to absorb it. So [Magpie](/ai-agent/), our AI agent, lets go early. It passes a chat on when the customer asks for a person, when they're upset, when it's about a refund, or when your content doesn't have the answer. In Auto mode there's also a limit: after two answers, a customer who still needs help goes to your team. No bot loops.
+MagpieReply is a shared inbox with an AI agent built in, and it's our own product. A small team feels a bad handoff right away, because there's nobody else to absorb it. So [Magpie](/ai-agent/), our AI agent, lets go early. It passes a chat on when the customer asks for a person, when they're upset, when it's about a refund, or when your content doesn't have the answer. In Auto mode there's also a limit: after two answers, a customer who still needs help goes to your team. No bot loops.
 
 It lands in the same [shared inbox](/inbox/) your team already works in, assigned to a team you choose, such as Billing. The customer is told that a teammate will reply. There's one more reason a handoff can happen: a second model checks each reply, and if a claim isn't in your sources, the reply is held and the chat goes to a person with a note saying so.
 
@@ -97,7 +97,7 @@ It's in early access. If you need routing by skill, language and time zone acros
 
 **What your team gets:** the same conversation and the same customer record that Fin was using
 
-With Fin inside Intercom, there's hardly a handoff to see. The AI and your team work in one inbox, so your colleague scrolls up and it's all there: the plan they're on, what Fin said, what the customer didn't like about it.
+Intercom is a customer support platform, and Fin is its AI agent. With Fin inside Intercom, there's hardly a handoff to see. The AI and your team work in one inbox, so your colleague scrolls up and it's all there: the plan they're on, what Fin said, what the customer didn't like about it.
 
 Read the billing rule closely, though. You pay $0.99 per outcome, and a normal "I need a person" chat isn't an outcome. But if Fin works through a Procedure and that Procedure ends with a handoff, it can be billed. That's logical, since work was done. It just shouldn't come as news in month two.
 
@@ -127,7 +127,7 @@ If you run Fin on another help desk, ask to see the handoff there. It'll look di
 
 **What your team gets:** the conversation, in the same inbox as their email
 
-Help Scout's rule is the friendliest on this list. Its AI agent, Scout, costs $0.75 when it resolves a conversation. If the customer asks for more help, there's no charge. You never pay for a handoff.
+Help Scout is a shared inbox and help center with an AI agent called Scout. Help Scout's rule is the friendliest on this list. Scout costs $0.75 when it resolves a conversation. If the customer asks for more help, there's no charge. You never pay for a handoff.
 
 That lines up everyone's interests nicely. The tool earns money when the customer is really done, so there's less reason to worry about a cheerful bot closing things too early. You can cap the monthly spend too. Do think about what happens at the cap, because the AI switches off and everything becomes a handoff. If that's on the 24th, your team should know about it on the 20th.
 
@@ -155,7 +155,7 @@ That lines up everyone's interests nicely. The tool earns money when the custome
 
 **What your team gets:** a summary, in Botpress's own help desk
 
-Botpress is a builder, so the handoff is something you design. That's a chore if you want it to just work, and a relief if your rules are complicated. Its agents pass on a summary, and Botpress Desk gives your people a place to pick it up.
+Botpress is an AI agent builder, so the handoff is something you design. That's a chore if you want it to just work, and a relief if your rules are complicated. Its agents pass on a summary, and Botpress Desk gives your people a place to pick it up.
 
 A conversation costs the same whether the bot or a person deals with it, so there's no penalty for letting go early and no saving either. I find that healthy. The number that needs watching is the total: at 95% of your quota you're moved into a paid extra pack, with no way to turn that off.
 
@@ -182,7 +182,7 @@ A conversation costs the same whether the bot or a person deals with it, so ther
 
 **What your team gets:** the ticket, in the help desk they already use
 
-Most tools treat a handoff as the end of the AI's work. My AskAI treats it as a lesson. After it escalates, it reads what your colleague answered and learns from that, so the same question might not reach your team twice.
+My AskAI is an AI support agent that sits inside your help desk. Most tools treat a handoff as the end of the AI's work. My AskAI treats it as a lesson. After it escalates, it reads what your colleague answered and learns from that, so the same question might not reach your team twice.
 
 It's a lovely idea with one condition: your team's answers have to be good ones. If someone makes an exception for a loyal customer, you don't want that turning into policy. Check now and then what it has picked up.
 
@@ -210,7 +210,7 @@ You're charged for AI replies, so a chat that gets two replies and then a handof
 
 **What your team gets:** a conversation where the first task is already done
 
-Hiver puts a price on the handoff itself, and I like the honesty. Frontline Agent costs $0.80 when it resolves something. When it completes a Skill and *then* hands over, it's $0.25.
+Hiver is a shared inbox and help desk with an AI agent for customers. Hiver puts a price on the handoff itself, and I like the honesty. Frontline Agent costs $0.80 when it resolves something. When it completes a Skill and *then* hands over, it's $0.25.
 
 So picture a warranty claim. The agent collects the serial number, checks the purchase date, and passes a tidy case to your technician. You've paid a quarter for that. If it saves four minutes of "could you send me the serial number?", it's money well spent.
 
@@ -240,7 +240,7 @@ Seats come in blocks: two, five, then multiples of five.
 
 **What your team gets:** a transfer into the system they already have
 
-Some teams can't swap their contact center, and shouldn't. Voiceflow is a place to build the agent, for phone and chat, and it hands off to Salesforce, Zendesk, Intercom, Gorgias, Kustomer, Freshdesk and Genesys.
+Voiceflow is a platform for building chat and voice agents. Some teams can't swap their contact center, and shouldn't. Voiceflow lets you build the agent, for phone and chat, and hands off to Salesforce, Zendesk, Intercom, Gorgias, Kustomer, Freshdesk and Genesys.
 
 Because you build both sides, you decide what goes across. That's freedom and homework in equal amounts. Test the handoff with a real person sitting in the real queue, since that's where these projects tend to come loose.
 
@@ -265,7 +265,7 @@ Because you build both sides, you decide what goes across. That's freedom and ho
 
 **What your team gets:** the live chat, on their phone
 
-If you're the person behind the bot and you're also standing in a queue at the post office, SiteGPT's phone apps are handy. From the Growth plan you can step into a live chat from an iPhone or Android phone.
+SiteGPT is a website chatbot builder with phone apps for live chat. If you're the person behind the bot and you're also standing in a queue at the post office, those apps are handy. From the Growth plan you can step into a live chat from an iPhone or Android phone.
 
 It's a website chatbot, so don't expect a help desk around it. If you want AI to send conversations into Zendesk, that starts on the $429 plan.
 
@@ -292,7 +292,7 @@ It's a website chatbot, so don't expect a help desk around it. If you want AI to
 
 **What your team gets:** a call that a human already took
 
-All the tools above assume you have a person free. Smith.ai brings its own. Its AI receptionist answers the phone, and when a caller needs a human, one of Smith.ai's live agents in North America can take the call. Handing an AI call to a live agent costs $3 extra.
+Smith.ai is a phone answering service with AI and human agents. All the tools above assume you have a person free. Smith.ai brings its own. Its AI receptionist answers the phone, and when a caller needs a human, one of Smith.ai's live agents in North America can take the call. Handing an AI call to a live agent costs $3 extra.
 
 It's for phone, with texts and email as follow-up, so it won't help with your chat widget. But for a law office or a plumber, the choice is often between a $3 handoff and a missed call. Its AI also never claims to be human when a caller asks.
 

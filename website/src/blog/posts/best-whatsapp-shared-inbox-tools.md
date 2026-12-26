@@ -12,7 +12,7 @@ Somewhere in your business there's a phone with a cracked screen, and half your 
 
 WhatsApp was built for one person and one phone. A shared inbox keeps the number and opens it up to the team, so everyone answers from their own screen and each chat has one owner.
 
-We compared 9 of these tools from their pricing pages in December 2026. We haven't used them side by side, so treat this as homework done for you and keep the free trials for the final call. One of them, MagpieReply, is our product. For each tool we also worked out the price for a team of five, because "from $49" doesn't mean much until you count the seats.
+We compared 9 of these tools from their pricing pages in December 2026. We haven't used them side by side, so treat this as homework done for you and keep the free trials for the final call. MagpieReply is our product, and it's first because it helps you write the answers as well as share the chats. For each tool we also worked out the price for a team of five, because "from $49" doesn't mean much until you count the seats.
 
 ## What Is a WhatsApp Shared Inbox?
 
@@ -53,8 +53,8 @@ You pay this on top of any tool below. Some add their own fee to it, and we'll p
 
 | If your team... | Start with |
 |---|---|
-| Sells over chat and needs reports on it | respond.io |
 | Wants AI to draft the replies, with a person sending them | MagpieReply |
+| Sells over chat and needs reports on it | respond.io |
 | Sends product catalogs and payment links | SleekFlow |
 | Does everything on WhatsApp, marketing included | Wati |
 | Has ten people and one budget line | Crisp |
@@ -63,41 +63,13 @@ You pay this on top of any tool below. Some add their own fee to it, and we'll p
 | Also runs a phone line | LiveAgent |
 | Handles long, complicated requests with other departments | Front |
 
-### 1. respond.io
-
-![respond.io's homepage](respondio "respond.io's homepage, December 2026.")
-
-**Best for:** sales and support teams that live in messaging apps all day
-
-respond.io was made for chat first, and it shows in the small things. You can bring in WhatsApp messages and WhatsApp calls, plus Instagram, TikTok, Telegram, LINE and more, and the team inbox, mobile app and reports are on every plan.
-
-The Starter plan is a good fit for this list. It covers 5 users and unlimited contacts for $79 a month if you pay yearly. If you just want your people answering one number together, you can stop reading there.
-
-Growth, at $159, adds AI Agents, workflows and broadcasts, and that's also where the pricing changes. You start paying by monthly active contacts. So don't move up until you know how many different people write to you in a month.
-
-**Pros:**
-- 5 users included on Starter, with unlimited contacts
-- Takes WhatsApp calls as well as messages
-- Mobile app and reports on every plan
-
-**Cons:**
-- AI Agents and broadcasts need Growth
-- Growth is billed by active contacts
-- Trial lasts 7 days, so plan it before you start the clock
-
-**Pricing (billed yearly):**
-- Starter: $79/month, 5 users
-- Growth: $159/month, 10 users, from 1,000 contacts
-- Advanced: $279/month, 10 users
-- Five people: $79/month
-
-### 2. MagpieReply
+### 1. MagpieReply
 
 ![MagpieReply's homepage](magpiereply "MagpieReply's homepage, December 2026.")
 
 **Best for:** small teams that want help writing the answers
 
-Sharing the inbox solves who answers. It doesn't make the answering any faster, and that's where our AI agent, Magpie, comes in. A customer writes on WhatsApp, Magpie drafts a reply from your website and help articles, and whoever owns the chat checks it and presses send. When you trust it, you can let it answer by itself on that channel.
+MagpieReply is a shared inbox for WhatsApp, email and social messages with an AI agent built in, and it's our product. Sharing the inbox solves who answers. It doesn't make the answering any faster, and that's where Magpie, the agent, comes in. A customer writes on WhatsApp, Magpie drafts a reply from your website and help articles, and whoever owns the chat checks it and presses send. When you trust it, you can let it answer by itself on that channel.
 
 The rest is a normal shared inbox: assignment, automatic if you like, private notes, saved replies, labels, and one history per customer across WhatsApp, email and social messages. It also shows when WhatsApp's 24-hour reply window is about to close, which saves you from a very specific kind of frustration.
 
@@ -119,13 +91,41 @@ Look elsewhere if you want WhatsApp marketing. You can send approved templates o
 - Extra seat: $15/month
 - Five people: $79/month (Starter plus two seats)
 
+### 2. respond.io
+
+![respond.io's homepage](respondio "respond.io's homepage, December 2026.")
+
+**Best for:** sales and support teams that live in messaging apps all day
+
+respond.io is a shared inbox for chat apps. It was made for chat first, and it shows in the small things. You can bring in WhatsApp messages and WhatsApp calls, plus Instagram, TikTok, Telegram, LINE and more, and the team inbox, mobile app and reports are on every plan.
+
+The Starter plan is a good fit for this list. It covers 5 users and unlimited contacts for $79 a month if you pay yearly. If you just want your people answering one number together, you can stop reading there.
+
+Growth, at $159, adds AI Agents, workflows and broadcasts, and that's also where the pricing changes. You start paying by monthly active contacts. So don't move up until you know how many different people write to you in a month.
+
+**Pros:**
+- 5 users included on Starter, with unlimited contacts
+- Takes WhatsApp calls as well as messages
+- Mobile app and reports on every plan
+
+**Cons:**
+- AI Agents and broadcasts need Growth
+- Growth is billed by active contacts
+- Trial lasts 7 days, so plan it before you start the clock
+
+**Pricing (billed yearly):**
+- Starter: $79/month, 5 users
+- Growth: $159/month, 10 users, from 1,000 contacts
+- Advanced: $279/month, 10 users
+- Five people: $79/month
+
 ### 3. SleekFlow
 
 ![SleekFlow's homepage](sleekflow "SleekFlow's homepage, December 2026.")
 
 **Best for:** brands that use WhatsApp as a shop counter
 
-With SleekFlow, the chat can end in a sale. Your team can send a product from a WhatsApp catalog or a payment link in the middle of a conversation, and it connects to Shopify carts.
+SleekFlow is a WhatsApp inbox and social selling platform. With SleekFlow, the chat can end in a sale. Your team can send a product from a WhatsApp catalog or a payment link in the middle of a conversation, and it connects to Shopify carts.
 
 Essential is the shared inbox plan: 3 seats, 500 active contacts a month and 5 channels for $49. Two more seats bring it to $79. Your first WhatsApp number is hosted free, and extra ones are $15 a month.
 
@@ -153,7 +153,7 @@ Three things to check. Prices differ by country, Essential is still being rolled
 
 **Best for:** WhatsApp-first businesses that send broadcasts every week
 
-Wati has been about WhatsApp from the start. You get the shared inbox, up to 15,000 broadcasts a month on the first plan, abandoned cart messages for Shopify, and tracking for click-to-chat ads.
+Wati is a WhatsApp Business platform, and it's been about WhatsApp from the start. You get the shared inbox, up to 15,000 broadcasts a month on the first plan, abandoned cart messages for Shopify, and tracking for click-to-chat ads.
 
 For a team of five, skip the $64 plan. Growth has 3 users and you can't add more, so you'd go straight to Pro at $135. After that, each extra user is $39. This is a tool where people get expensive and messages stay cheap, which is fine if three of you run a big list, and less fine if you're a support team of nine.
 
@@ -181,7 +181,7 @@ If you're moving a number that's already on WhatsApp, read Wati's note about it 
 
 **Best for:** bigger teams that want to stop counting seats
 
-On Essentials, WhatsApp joins your email, Instagram, Telegram and website chat in one inbox, and ten people share it for $95. Conversations are unlimited. If you have eight people who each answer a few chats a day, most tools here would charge you for all eight. Crisp charges you once.
+Crisp is a shared inbox and live chat tool with a flat price. On Essentials, WhatsApp joins your email, Instagram, Telegram and website chat in one inbox, and ten people share it for $95. Conversations are unlimited. If you have eight people who each answer a few chats a day, most tools here would charge you for all eight. Crisp charges you once.
 
 What you give up is depth on WhatsApp itself. Crisp is an all-round support tool, and the things a WhatsApp specialist offers, such as catalogs or ad tracking, aren't what it's about.
 
@@ -206,7 +206,7 @@ What you give up is depth on WhatsApp itself. Crisp is an all-round support tool
 
 **Best for:** teams that want their customer messages on their own server
 
-Chatwoot is open source. You can use their cloud, or download it and run it yourself. If your company has strict rules about where customer data lives, that alone may settle it.
+Chatwoot is an open source shared inbox. You can use their cloud, or download it and run it yourself. If your company has strict rules about where customer data lives, that alone may settle it.
 
 I should tell you that MagpieReply is built on Chatwoot's open source core, so you'll notice a family resemblance. If you have someone who can look after a server and you mostly want the inbox, Chatwoot by itself is a good choice.
 
@@ -234,7 +234,7 @@ On the cloud version, WhatsApp needs the Startups plan. It covers messages and W
 
 **Best for:** European companies with a steady, moderate number of chats
 
-Trengo is European-owned, an official WhatsApp Business partner, and prices in euros. It's aimed at online stores, hotels, travel and leisure, where a lot of guests would rather text than call.
+Trengo is a customer messaging platform and an official WhatsApp Business partner. It's European-owned, with prices in euros. It's aimed at online stores, hotels, travel and leisure, where a lot of guests would rather text than call.
 
 Look at the conversation allowance before the price. Base includes 1,200 conversations a year. That's 100 a month, and a conversation covers seven days, so the same customer writing again the week after counts twice. Extra ones are €15 per 100 on yearly billing.
 
@@ -262,7 +262,7 @@ Broadcasts are a €59 monthly add-on, and chats handled by its AI on WhatsApp c
 
 **Best for:** service teams that take calls too
 
-Plenty of WhatsApp tools treat phone calls as somebody else's problem. LiveAgent has a call center next to its tickets, so "I messaged you yesterday" and "I'm calling about my message" end up in the same place.
+LiveAgent is a help desk with WhatsApp and a call center. Plenty of WhatsApp tools treat phone calls as somebody else's problem. LiveAgent keeps calls next to its tickets, so "I messaged you yesterday" and "I'm calling about my message" end up in the same place.
 
 WhatsApp comes with the Team plan and connects through Twilio or 360dialog, which means one more account to set up. You can add up to 5 WhatsApp numbers. It's a big help desk, so if WhatsApp is 90% of what you do, you'd be paying for a lot of rooms you never enter.
 
@@ -287,7 +287,7 @@ WhatsApp comes with the Team plan and connects through Twilio or 360dialog, whic
 
 **Best for:** teams where one message involves four colleagues
 
-A freight company gets a WhatsApp message about a stuck container. Someone in operations has to check, someone in accounts has to approve, and the customer should get one clear answer. That's Front's kind of day. People comment beside the message, share a draft, and guests can comment without a license.
+Front is a shared inbox for teams that need several people on one message. A freight company gets a WhatsApp message about a stuck container. Someone in operations has to check, someone in accounts has to approve, and the customer should get one clear answer. That's Front's kind of day. People comment beside the message, share a draft, and guests can comment without a license.
 
 For plain WhatsApp support it's the most expensive route on this page. You need the Professional plan, WhatsApp is an add-on, and Front charges Meta's message costs plus 20%.
 
@@ -310,8 +310,8 @@ For plain WhatsApp support it's the most expensive route on this page. You need 
 
 | Tool | Five people cost | WhatsApp broadcasts | AI replies | Free trial |
 |---|---|---|---|---|
-| respond.io | $79/month | From Growth | From Growth | 7 days |
 | MagpieReply | $79/month | No | Every plan | Free in early access |
+| respond.io | $79/month | From Growth | From Growth | 7 days |
 | SleekFlow | $79/month | From Pro | From Pro | 7 days |
 | Wati | $135/month | Every plan | Every plan, with credits | 7 days |
 | Crisp | $95/month | Ask them | Monthly credits | 14 days |

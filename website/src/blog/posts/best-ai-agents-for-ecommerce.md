@@ -12,7 +12,7 @@ checked: 2026-12-26
 
 That's the line that runs through this whole category. Some AI agents can tell a shopper about your policy. Others can open the order, see that it's stuck, send a new one and update the address while they're at it. The second kind costs more, takes longer to set up, and is what most brands with real volume are looking for.
 
-So we compared 7 agents by one question: what can it do to an order? The details are from vendor websites and pricing pages, read in December 2026, and nobody here ran a store on them. MagpieReply, the last one, is ours. It can't look up orders yet, and we'd rather tell you now than after you've installed it.
+So we compared 7 agents by one question: what can it do to an order? The details are from vendor websites and pricing pages, read in December 2026, and nobody here ran a store on them. MagpieReply is ours, and it's first for stores where the questions come before the order. It can't look up orders yet, and we'd rather tell you now than after you've installed it.
 
 ## What Is an AI Agent for Ecommerce?
 
@@ -41,21 +41,49 @@ It's fair to be nervous about giving software access to refunds. Good tools let 
 
 | Your store... | Start with |
 |---|---|
+| Mostly gets questions about products and policies | MagpieReply |
 | Runs on Shopify and needs a help desk too | Gorgias |
 | Has a help desk you want to keep | Fin |
 | Gets 1,000 or more solvable order tickets a month | Yuma AI |
 | Sells subscriptions, with a strong brand voice | Siena |
 | Is small and wants chat that sells | Tidio |
 | Uses a common help desk and watches the budget | My AskAI |
-| Mostly gets questions about products and policies | MagpieReply |
 
-### 1. Gorgias
+### 1. MagpieReply
+
+![MagpieReply's homepage](magpiereply "MagpieReply's homepage, December 2026.")
+
+**Best for:** stores where most questions come before the order
+
+MagpieReply is an AI customer service agent with a shared inbox, and it's our own product. It's made for the questions that come before the order: "does this run small?", "do you ship to Canada?", "can I return it if I've tried it on?" Magpie, the agent, answers from your product pages, policies and help articles on chat, email, WhatsApp and Instagram, and a second model checks each reply against them.
+
+Now go through your last 50 messages. If most of them say "where is it?", start with Gorgias or Fin. Shopify order lookups are something we're building, and they're not available today. There's no WooCommerce connection either, and Magpie can't change or refund an order. When someone asks about a parcel, it passes them to your team with a note. It can explain a customer's own Stripe charges, read only, which is in early access.
+
+We keep the [online stores page](/online-stores/) up to date, so you can see when order lookups arrive.
+
+**Pros:**
+- Product and policy answers checked against your own pages
+- Shared inbox for your team included
+- Low price for the volume
+
+**Cons:**
+- No order lookups yet, for any store platform
+- No refunds, returns or cancellations
+- Early access
+
+**Pricing:**
+- Starter: $49/month, 3 seats, 300 AI conversations
+- Growth: $149/month, 10 seats, 1,000 AI conversations
+- Extra AI conversations: $0.10 each
+- Free during early access
+
+### 2. Gorgias
 
 ![Gorgias's homepage](gorgias "Gorgias's homepage, December 2026.")
 
 **Best for:** Shopify brands that want the help desk and the agent from one company
 
-Gorgias is a help desk built around the order. Open a ticket and the shopper's purchases are right there, so you can cancel an order or apply a discount without opening Shopify. Its AI Agent works in the same place, so it can handle returns and order tracking, cancel an order and recommend a product.
+Gorgias is an ecommerce help desk built around the order. Open a ticket and the shopper's purchases are right there, so you can cancel an order or apply a discount without opening Shopify. Its AI Agent works in the same place, so it can handle returns and order tracking, cancel an order and recommend a product.
 
 I've put it first because setup is the hard part of this category, and here there's less of it. You aren't joining an AI to a help desk to a store. It's already joined.
 
@@ -77,13 +105,13 @@ The price has two halves, the help desk and the AI. They come bundled, and the b
 - Pro: $550/month, 2,000 tickets, 190 AI interactions
 - Advanced: $1,430/month, 5,000 tickets, 530 AI interactions
 
-### 2. Fin
+### 3. Fin
 
 ![Fin's homepage](fin "Fin's homepage, December 2026.")
 
 **Best for:** brands on Zendesk, Salesforce or Freshdesk that don't want to switch
 
-Changing help desks in the middle of a busy year is nobody's idea of fun. Fin works on top of the one you have. It can read order status from Shopify, process a refund, and follow a procedure you've written, step by step.
+Fin is an AI customer service agent from Intercom that also runs on other help desks. Changing help desks in the middle of a busy year is nobody's idea of fun. Fin works on top of the one you have. It can read order status from Shopify, process a refund, and follow a procedure you've written, step by step.
 
 You pay $0.99 when it gets an outcome. An outcome includes a procedure that ends in a handover, so look at how yours are built, or you'll pay for tickets your team still had to finish. There's a cap you can set, which I'd do on the first day.
 
@@ -104,13 +132,13 @@ Fin isn't made only for stores. You'll spend more time teaching it what an excha
 - $49/month minimum with another help desk, 50 outcomes included
 - 14-day trial
 
-### 3. Yuma AI
+### 4. Yuma AI
 
 ![Yuma's homepage](yuma "Yuma's homepage, December 2026.")
 
 **Best for:** brands with a lot of order tickets and a help desk they like
 
-Yuma's main job is to close order tickets from start to finish. It works inside Gorgias, Zendesk, Kustomer and several others, takes action in Shopify, WooCommerce and Magento, and comes with automations for returns, refunds, cancellations and address changes. You can cap refund amounts and coupon values.
+Yuma AI is an AI support agent made for ecommerce. Yuma's main job is to close order tickets from start to finish. It works inside Gorgias, Zendesk, Kustomer and several others, takes action in Shopify, WooCommerce and Magento, and comes with automations for returns, refunds, cancellations and address changes. You can cap refund amounts and coupon values.
 
 It only charges when no human touched the ticket. I think that's the fairest definition of "resolved" on this page.
 
@@ -131,13 +159,13 @@ It also asks for the biggest commitment. The smallest plan is $14,400 a year, pa
 - Growth: $40,000/year, about 48,000 resolutions
 - Scale: $90,000/year, about 120,000 resolutions
 
-### 4. Siena
+### 5. Siena
 
 ![Siena's homepage](siena "Siena's homepage, December 2026.")
 
 **Best for:** consumer brands where the voice is part of the product
 
-If your brand signs off emails with a pun, a bot that writes "I apologize for the inconvenience" will feel wrong. Siena lets you build AI personas around your voice, and it quotes brands like Spanx and HexClad as customers.
+Siena is an AI customer service agent for consumer brands. If your brand signs off emails with a pun, a bot that writes "I apologize for the inconvenience" will feel wrong. Siena lets you build AI personas around your voice, and it quotes brands like Spanx and HexClad as customers.
 
 It has the skills as well. It can handle a return, refund, address change or replacement in one flow, and it can pause, skip or swap a subscription. For a coffee or supplement brand, that last one matters, because someone who says "I still have three bags at home" wants a break, and a pause keeps them as a customer.
 
@@ -156,13 +184,13 @@ You won't find a price. Siena charges a platform fee across all your tickets, in
 **Pricing:**
 - Contact sales
 
-### 5. Tidio
+### 6. Tidio
 
 ![Tidio's homepage](tidio "Tidio's homepage, December 2026.")
 
 **Best for:** small stores that want to start this week
 
-Everything above is for companies with a support team. Tidio is for the store where support is you, on your phone, between packing orders.
+Tidio is a live chat tool with an AI agent called Lyro. Most of the tools above are for companies with a support team. This one is for the store where support is you, on your phone, between packing orders.
 
 Its agent, Lyro, answers questions, recommends products from your catalog and gives order updates. The native Shopify actions come with the Growth plan. It can't run a complicated return the way Yuma does, and at 60 tickets a week you don't need it to.
 
@@ -183,13 +211,13 @@ Lyro and your own chats share the monthly limit: 50 on Starter, 100 on the first
 - Growth: from $63/month, 100 conversations
 - Plus: from $300/month
 
-### 6. My AskAI
+### 7. My AskAI
 
 ![My AskAI's homepage](myaskai "My AskAI's homepage, December 2026.")
 
 **Best for:** stores that want an AI layer without an enterprise contract
 
-My AskAI plugs into Gorgias, Zendesk, Intercom, Freshdesk, Freshchat or HubSpot, and answers tickets there. It can show a shopper their recent Shopify orders on the Pro plan, and you can connect your own data through an API.
+My AskAI is an AI support agent that plugs into Gorgias, Zendesk, Intercom, Freshdesk, Freshchat or HubSpot, and answers tickets there. It can show a shopper their recent Shopify orders on the Pro plan, and you can connect your own data through an API.
 
 It's by far the cheapest way here to put AI on a large pile of tickets. $199 covers about 1,000 a month, and extra ones are around $0.12.
 
@@ -210,47 +238,19 @@ The trade-off is depth. It's strongest at answering, with some lookups. If you w
 - Scale: $499/month, about 2,000 tickets
 - Extra tickets: about $0.10 to $0.12
 
-### 7. MagpieReply
-
-![MagpieReply's homepage](magpiereply "MagpieReply's homepage, December 2026.")
-
-**Best for:** stores where most questions come before the order
-
-Go through your last 50 messages. If most of them say "where is it?", skip this one for now. Shopify order lookups are something we're building, and they're not available today. There's no WooCommerce connection either, and Magpie can't change or refund an order.
-
-If most say "does this run small?", "do you ship to Canada?" or "can I return it if I've tried it on?", then it's a good match. Magpie answers from your product pages, policies and help articles on chat, email, WhatsApp and Instagram, and a second model checks each reply against them. It can also explain a customer's own Stripe charges, read only, which is in early access. When someone asks about a parcel, it passes them to your team with a note.
-
-We keep the [online stores page](/online-stores/) up to date, so you can see when order lookups arrive.
-
-**Pros:**
-- Product and policy answers checked against your own pages
-- Shared inbox for your team included
-- Low price for the volume
-
-**Cons:**
-- No order lookups yet, for any store platform
-- No refunds, returns or cancellations
-- Early access
-
-**Pricing:**
-- Starter: $49/month, 3 seats, 300 AI conversations
-- Growth: $149/month, 10 seats, 1,000 AI conversations
-- Extra AI conversations: $0.10 each
-- Free during early access
-
 ## What These Agents Can Do With an Order
 
 This is the table I'd bring to every demo.
 
 | Agent | Track it | Cancel or change it | Refund it | Works with |
 |---|---|---|---|---|
+| MagpieReply | No, coming | No | No | Your website and help content |
 | Gorgias | Yes | Yes, from Basic | Handles returns, ask about refund limits | Shopify, WooCommerce; Magento from Pro |
 | Fin | Yes | Yes, with a procedure | Yes | Your help desk, plus systems you connect |
 | Yuma AI | Yes | Yes | Yes, with a cap | Shopify, WooCommerce, Magento |
 | Siena | Yes | Yes | Yes | Your help desk, ask which ones |
 | Tidio | Yes | Some Shopify actions, on Growth | Ask during the trial | Shopify |
 | My AskAI | Recent orders, on Pro | Ask for a demo | Ask for a demo | Shopify, or your own API |
-| MagpieReply | No, coming | No | No | Your website and help content |
 
 ## What 600 Solved Tickets a Month Cost
 

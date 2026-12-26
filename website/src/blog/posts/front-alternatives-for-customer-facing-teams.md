@@ -14,7 +14,7 @@ Then a big customer says, "Can we just WhatsApp you?"
 
 Starter allows one type of channel. WhatsApp needs Professional, at $65 a seat, and Front doesn't let you mix plans, so all eight people move up. The bill goes from $200 to $520, or $3,840 more a year, because of one customer with a phone.
 
-If something like that brought you here, you're in the right place. We looked for tools that do what Front does well, which is letting several people handle one customer together, and checked what each costs for those eight people. The prices come from the vendors' pages, read in December 2026. MagpieReply is ours and sits at number 8, because it covers only part of what Front does.
+If something like that brought you here, you're in the right place. We looked for tools that do what Front does well, which is letting several people handle one customer together, and checked what each costs for those eight people. The prices come from the vendors' pages, read in December 2026. MagpieReply is ours. It's first because it answers the repeat questions for you, at the lowest price in our table, and it covers only part of what Front does.
 
 ## What Is a Front Alternative?
 
@@ -66,6 +66,7 @@ If you don't want AI talking to your customers, ignore the last column. Plenty o
 
 | If you want... | Start with |
 |---|---|
+| AI to take the first reply, checked | MagpieReply |
 | The closest thing to Front, for less | Missive |
 | To work together inside Gmail | Hiver |
 | Support, and only support | Help Scout |
@@ -73,15 +74,42 @@ If you don't want AI talking to your customers, ignore the last column. Plenty o
 | Every message next to the deal | HubSpot |
 | Customers who write from inside your app | Intercom |
 | Your Front history imported | Helply |
-| AI to take the first reply, checked | MagpieReply |
 
-### 1. Missive
+### 1. MagpieReply
+
+![MagpieReply's homepage](magpiereply "MagpieReply's homepage, December 2026.")
+
+**Best for:** teams that spend the day answering the same questions from different customers
+
+MagpieReply is a shared inbox with an AI agent, and it's our product. It's first because it helps with the pile in front of you. "What time do you close for pickups?" "Do you ship to Alaska?" "Can you resend the form?" Magpie, the AI agent, answers those from your website, files and help articles, on email, WhatsApp, chat and more. A second model checks each chat and email reply before it's sent. When a request needs a human, that person gets a note with what the customer wants and what's been tried.
+
+All channels are on both plans, and Growth has 10 seats for $149. So for the freight broker, WhatsApp wouldn't have changed the bill.
+
+It isn't a full swap for Front, though. It's an inbox for the addresses and numbers your customers write to. Your personal mailbox and calendar stay where they are, and we don't have Front's long list of integrations. For something closer to Front, try Missive. Take a look at the [shared inbox](/inbox/) and decide if it covers enough of your day.
+
+**Pros:**
+- Every channel on every plan
+- 10 seats and 1,000 AI conversations for $149
+- Private notes and assignment, like you're used to
+
+**Cons:**
+- No personal mailbox or calendar
+- Early access
+- No CRM connection yet (HubSpot is on the way)
+
+**Pricing:**
+- Starter: $49/month, 3 seats, 300 AI conversations
+- Growth: $149/month, 10 seats, 1,000 AI conversations
+- Extra seat: $15/month
+- Magpie is free during early access
+
+### 2. Missive
 
 ![Missive's homepage](missive "Missive's homepage, December 2026.")
 
 **Best for:** teams that love Front and resent the invoice
 
-If I had eight people on Front and a problem with the price, this is the first trial I'd start. Missive has the thing that makes Front feel like Front: you talk to your colleagues inside the email itself, write the reply together, and nobody forwards anything with "see below, thoughts?".
+Missive is a team email app with chat inside every thread. If I had eight people on Front and a problem with the price, this is the closest match I'd try. Missive has the thing that makes Front feel like Front: you talk to your colleagues inside the email itself, write the reply together, and nobody forwards anything with "see below, thoughts?".
 
 Productive costs $24 a user and has the rules, integrations and SMS and social accounts that a team like our freight broker needs. For eight people that's $192, and it goes up to 50 users before you'd have to change plans. The exact list of social networks isn't on the pages we read, so check that yours is there.
 
@@ -103,13 +131,13 @@ What it doesn't have is an agent that answers customers. Its AI helps you write,
 - Productive: $24/month, up to 50 users
 - Business: $36/month
 
-### 2. Hiver
+### 3. Hiver
 
 ![Hiver's homepage](hiver "Hiver's homepage, December 2026.")
 
 **Best for:** teams that would open Gmail in the morning even if you paid them not to
 
-Every new tool has the same enemy, which is the tab people already have open. Hiver has a version that works inside Gmail, so your team shares inboxes without learning a new app. A second version, Omni, stands alone and adds chat, WhatsApp, Slack and voice.
+Hiver is a shared inbox tool for teams on Gmail or Outlook. Every new tool has the same enemy, which is the tab people already have open. Hiver has a version that works inside Gmail, so your team shares inboxes without learning a new app. A second version, Omni, stands alone and adds chat, WhatsApp, Slack and voice.
 
 We only have prices for Omni. It starts at $25 a user with an AI agent at $0.80 per resolution. You can't buy eight seats, though. They come as 2, 5, then in fives, so our broker would pay for ten.
 
@@ -129,13 +157,13 @@ We only have prices for Omni. It starts at $25 a user with an AI agent at $0.80 
 - Elite: $85/month
 - AI: $0.80 per resolution
 
-### 3. Help Scout
+### 4. Help Scout
 
 ![Help Scout's homepage](helpscout "Help Scout's homepage, December 2026.")
 
 **Best for:** teams where "customer-facing" really means support
 
-Front tries to be every team's inbox. Help Scout only wants to be support's, and it's easier to use because of it.
+Help Scout is a shared inbox and help desk for customer support. Front tries to be every team's inbox. Help Scout only wants to be support's, and it's easier to use because of it.
 
 It costs $25 a user on Standard, and WhatsApp, Instagram, chat and SMS are channels it supports, so you'd avoid the jump that started this whole article. The AI agent is $0.75 per resolution with a monthly cap.
 
@@ -157,13 +185,13 @@ It won't replace Front for an account manager. There's no place for their own ma
 - Plus: $45/month
 - Pro: $75/month, 10 users minimum
 
-### 4. Pylon
+### 5. Pylon
 
 ![Pylon's homepage](pylon "Pylon's homepage, December 2026.")
 
 **Best for:** B2B teams with a Slack channel per customer
 
-Front can connect Slack. For Pylon, Slack is the point. A customer writes in your shared channel, Pylon opens an issue, and your team answers from one queue that also has email, chat and WhatsApp.
+Pylon is a B2B support platform built around Slack. Front can connect Slack. For Pylon, it's the whole point. A customer writes in your shared channel, Pylon opens an issue, and your team answers from one queue that also has email, chat and WhatsApp.
 
 It costs more than Front, at $89 a seat. You go this way when "which customer is this, how much do they pay us, and are they annoyed?" is the question you ask ten times a day. Account Intelligence, an add-on for $10 a month per customer account, is aimed at exactly that, with a minimum of 50 accounts.
 
@@ -182,13 +210,13 @@ It costs more than Front, at $89 a seat. You go this way when "which customer is
 - Advanced: $139/month
 - Enterprise: custom
 
-### 5. HubSpot
+### 6. HubSpot
 
 ![HubSpot Service Hub's page](hubspot "HubSpot Service Hub's page, December 2026.")
 
 **Best for:** sales and account teams that already keep their contacts there
 
-Ask your account managers where they look before replying to a customer. If the answer is HubSpot, the reply might as well happen in HubSpot.
+HubSpot is a CRM with a customer support tool, Service Hub. Ask your account managers where they look before replying to a customer. If the answer is HubSpot, the reply might as well happen in HubSpot.
 
 Email and live chat work from the lower plans. The help desk workspace, knowledge base and AI agent are on Service Hub Professional, from $100 a seat. That's $800 for eight people before the onboarding fee, so this only makes sense if you also use the sales side.
 
@@ -207,13 +235,13 @@ Email and live chat work from the lower plans. The help desk workspace, knowledg
 - Starter: $20/month, often discounted for new customers
 - Professional: from $100/month
 
-### 6. Intercom
+### 7. Intercom
 
 ![Intercom's homepage](intercom "Intercom's homepage, December 2026.")
 
 **Best for:** software companies where customers write from inside the product
 
-Front begins with email and Intercom begins with a chat window in your app. If most of your messages come from people who are logged in and stuck, Intercom's the more natural home.
+Intercom is a customer support platform built around live chat. Front begins with email and Intercom begins with a chat window in your app. If most of your messages come from people who are logged in and stuck, Intercom's the more natural home.
 
 At $19 a seat for new customers, eight people cost $152, which is less than Front Starter. Then Fin, its AI agent, adds $0.99 for every outcome, and the cheap seats stop mattering. Our [Intercom alternatives](/blog/intercom-alternatives-for-small-support-teams/) article has the longer version of that story.
 
@@ -233,13 +261,13 @@ At $19 a seat for new customers, eight people cost $152, which is less than Fron
 - Expert: $132/month
 - Fin: $0.99 per outcome
 
-### 7. Helply
+### 8. Helply
 
 ![Helply's homepage](helply "Helply's homepage, December 2026.")
 
 **Best for:** teams that would leave Front if only the old conversations could come along
 
-In account work, history is half the job. Someone asks about "the same setup as last spring", and you need to find last spring. Helply, which was called Groove until June 2026, imports from Front.
+Helply is an AI help desk with a shared inbox. In account work, history is half the job. Someone asks about "the same setup as last spring", and you need to find last spring. Helply, which was called Groove until June 2026, imports from Front.
 
 Its price covers a set number of users. Team is $499 for five, and extra people are $79 each, so eight comes to $736. Two AI agents are part of every plan, one for customers and one for your team, and both draw on the same credits.
 
@@ -259,38 +287,11 @@ Its price covers a set number of users. Team is $499 for five, and extra people 
 - Team: $499/month, 5 users
 - Pro: $999/month, 10 users
 
-### 8. MagpieReply
-
-![MagpieReply's homepage](magpiereply "MagpieReply's homepage, December 2026.")
-
-**Best for:** teams that spend the day answering the same questions from different customers
-
-This is our product, and it isn't a full swap for Front. It's an inbox for the addresses and numbers your customers write to. Your personal mailbox and calendar stay where they are, and we don't have Front's long list of integrations.
-
-Where it helps is the pile in front of you. "What time do you close for pickups?" "Do you ship to Alaska?" "Can you resend the form?" Magpie, the AI agent, answers those from your website, files and help articles, on email, WhatsApp, chat and more. A second model checks each chat and email reply before it's sent. When a request needs a human, that person gets a note with what the customer wants and what's been tried.
-
-All channels are on both plans, and Growth has 10 seats for $149. So for the freight broker, WhatsApp wouldn't have changed the bill. Take a look at the [shared inbox](/inbox/) and decide if it covers enough of your day.
-
-**Pros:**
-- Every channel on every plan
-- 10 seats and 1,000 AI conversations for $149
-- Private notes and assignment, like you're used to
-
-**Cons:**
-- No personal mailbox or calendar
-- Early access
-- No CRM connection yet (HubSpot is on the way)
-
-**Pricing:**
-- Starter: $49/month, 3 seats, 300 AI conversations
-- Growth: $149/month, 10 seats, 1,000 AI conversations
-- Extra seat: $15/month
-- Magpie is free during early access
-
 ## Front Alternatives Comparison
 
 | Tool | Best for | Starts at | How AI is charged | Free option |
 |---|---|---|---|---|
+| MagpieReply | Repeat questions | $49/month, 3 seats | Included, then $0.10 a conversation | Free in early access |
 | Missive | Team email | $14/user/month | Writing help only | 30-day trial |
 | Hiver | Gmail teams | $25/user/month | $0.80 per resolution | 7-day trial |
 | Help Scout | Support teams | $25/user/month | $0.75 per resolution | Free plan |
@@ -298,7 +299,6 @@ All channels are on both plans, and Growth has 10 seats for $149. So for the fre
 | HubSpot | HubSpot users | $20/seat/month | Needs Professional | Free plan |
 | Intercom | In-app chat | $19/seat/month | $0.99 per outcome | 14-day trial |
 | Helply | Importing Front history | $99/month, 1 user | Credits | 14-day trial |
-| MagpieReply | Repeat questions | $49/month, 3 seats | Included, then $0.10 a conversation | Free in early access |
 
 ## How to Choose a Front Alternative
 

@@ -73,7 +73,7 @@ Look at the last row from left to right. At 200 chats, Fin costs less than three
 
 **What kind of flat:** an allowance, then $0.10 per conversation, with a hard stop if you want one
 
-Our plans work like a phone contract. Starter is $49 with three seats and 300 AI conversations. Growth is $149 with ten seats and 1,000. A conversation counts once, when Magpie sends at least one reply, and it doesn't matter if it took one message or fifteen. It also doesn't matter if Magpie solved it. Chats your team handles alone are free.
+MagpieReply is a shared inbox with an AI agent built in, and it's our product. Our plans work like a phone contract. Starter is $49 with three seats and 300 AI conversations. Growth is $149 with ten seats and 1,000. A conversation counts once, when Magpie sends at least one reply, and it doesn't matter if it took one message or fifteen. It also doesn't matter if Magpie solved it. Chats your team handles alone are free.
 
 For our five-person team:
 
@@ -112,7 +112,7 @@ Everything's on the [pricing page](/pricing/), including what counts as a conver
 
 **What kind of flat:** one price per workspace, with a monthly AI credit
 
-The software side of Crisp is about as flat as it gets. Conversations are unlimited and seats come in the plan: ten on Essentials, more than twenty on Plus. You could add three people for the summer and pay nothing extra.
+Crisp is a customer messaging tool with live chat, a shared inbox and AI. The software side of Crisp is about as flat as it gets. Conversations are unlimited and seats come in the plan: ten on Essentials, more than twenty on Plus. You could add three people for the summer and pay nothing extra.
 
 AI is the part with a meter. Essentials includes $25 of AI credit, around 450 automated conversations by Crisp's own estimate. Plus includes $75, around 1,350. So:
 
@@ -144,7 +144,7 @@ AI is the part with a meter. Essentials includes $25 of AI credit, around 450 au
 
 **What kind of flat:** an allowance, then about $0.12 per ticket
 
-At 1,000 tickets a month, My AskAI is hard to beat for an add-on. The Pro plan covers about that many for $199, with five seats. At 3,000, you'd pay for 2,000 extra at around 12 cents, so about $439. That beats moving to the Scale plan, which comes to about $599 at the same volume.
+My AskAI is an AI support agent you add to your existing help desk. At 1,000 tickets a month, My AskAI is hard to beat for an add-on. The Pro plan covers about that many for $199, with five seats. At 3,000, you'd pay for 2,000 extra at around 12 cents, so about $439. That beats moving to the Scale plan, which comes to about $599 at the same volume.
 
 You're paying for a help desk as well, so add that before comparing. And the word "about" is doing some work here. The meter counts AI replies, not tickets, so a chatty customer uses more. A first reply to an email uses twice as much as a chat reply.
 
@@ -170,7 +170,7 @@ You're paying for a help desk as well, so add that before comparing. And the wor
 
 **What kind of flat:** fixed price per person, AI at cost
 
-LiveAgent charges for the help desk and nothing for AI. You connect your own OpenAI, Anthropic, Google or FlowHunt account, and the bill for the AI comes from them. LiveAgent says a typical chat works out at about 11 cents, based on its own support team.
+LiveAgent is a help desk with live chat and a call center. It charges for the help desk and nothing for AI. You connect your own OpenAI, Anthropic, Google or FlowHunt account, and the bill for the AI comes from them. LiveAgent says a typical chat works out at about 11 cents, based on its own support team.
 
 On the Team plan at $29, five people cost $145. Add the AI:
 
@@ -203,7 +203,7 @@ Those 11 cents are a middle value, and yours could be different. Long chats and 
 
 **What kind of flat:** a bundle of tickets, and a cap you set on the rest
 
-eesel has the cleanest unit on this list. One ticket is one credit, whether it takes one reply or thirty. There are no seats to count. If your tickets run long, as they do in software or insurance, that's worth real money.
+eesel AI is an AI agent for the help desk you already use. eesel has the cleanest unit on this list. One ticket is one credit, whether it takes one reply or thirty. There are no seats to count. If your tickets run long, as they do in software or insurance, that's worth real money.
 
 You pay for the comfort. It's $299 for up to 500 tickets, $499 for 1,000 and $1,149 for 3,000, on top of your help desk. Going over costs $0.80 a ticket, more than twice the bundle price at the higher tiers. So if you expect 2,900, buy 3,000.
 
@@ -233,7 +233,7 @@ The cap is good. It starts at $200, and you can change it.
 
 **What kind of flat:** fixed plans, with the AI agent as an add-on
 
-If five people do most of the answering themselves, Smartsupp is cheap and steady. Expert is $83 a month for five operators, with unlimited conversations. The AI Reply Assistant, which helps them write, has a monthly allowance on each plan.
+Smartsupp is a live chat tool for small online stores. If five people do most of the answering themselves, Smartsupp is cheap and steady. Expert is $83 a month for five operators, with unlimited conversations. The AI Reply Assistant, which helps them write, has a monthly allowance on each plan.
 
 The AI agent that answers by itself starts at $19 more. We couldn't find how many conversations that includes, which is why most of its row in the table says "ask". Get that number in writing and it could turn out to be the bargain of the list.
 
@@ -261,7 +261,7 @@ The AI agent that answers by itself starts at $19 more. We couldn't find how man
 
 **What kind of flat:** a plan with a pool of credits
 
-Helply, which used to be Groove, sells plans by the workspace. For five people that's Team, at $499 a month with 15,000 credits. The credits run both of its AI agents, the one that answers customers and the one that helps your staff.
+Helply is an AI help desk that used to be called Groove. It sells plans by the workspace. For five people that's Team, at $499 a month with 15,000 credits. The credits run both of its AI agents, the one that answers customers and the one that helps your staff.
 
 That would be easy to budget if we knew what a reply costs in credits. The pages we read didn't say. Use the 14-day trial to run 100 real conversations and see how far the counter moves. Then you can do our table yourself in a minute.
 

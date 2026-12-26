@@ -12,7 +12,7 @@ A dog groomer can't answer the phone. She's got both hands on a wet spaniel. The
 
 If your work happens with your hands, in a treatment room or on top of a ladder, that's your phone too. Voicemail doesn't help much, because plenty of people hang up at the beep and try the next number. A full-time receptionist fixes it, for the price of a full-time receptionist.
 
-AI receptionists sit in between. They pick up at any hour, answer the usual questions, take a message or book the appointment, and cost most small businesses between $25 and $200 a month. We compared 7 of them in December 2026 using their websites and price lists. We didn't place test calls, but every tool here except two has a free way for you to do that, and we'll suggest what to say. MagpieReply is ours. Our voice agent is in early access and has no public price yet, so it's at the end.
+AI receptionists sit in between. They pick up at any hour, answer the usual questions, take a message or book the appointment, and cost most small businesses between $25 and $200 a month. We compared 7 of them in December 2026 using their websites and price lists. We didn't place test calls, but every tool here except two has a free way for you to do that, and we'll suggest what to say. MagpieReply is ours, and it's first because it keeps calls, chats and emails in one place. Its voice agent is in early access and has no public price yet, so if you need something this week, start at number 2.
 
 ## What Is an AI Receptionist?
 
@@ -52,21 +52,48 @@ To find yours, open your phone's call log, count last month's incoming calls and
 
 | If you... | Start with |
 |---|---|
+| Want calls in the same inbox as chats and emails | MagpieReply |
 | Want bookings and transfers without a big plan | Upfirst |
 | Get lots of quick calls, and want chat on your site | Rosie |
 | Have callers who talk for ages | Goodcall |
 | Want a real person available as backup | Smith.ai |
 | Need a cheap line for a trickle of calls | Dialzara |
 | Want help with your email and calendar as well | Lindy |
-| Want calls in the same inbox as chats and emails | MagpieReply |
 
-### 1. Upfirst
+### 1. MagpieReply
+
+![MagpieReply's homepage](magpiereply "MagpieReply's homepage, December 2026.")
+
+**Best for:** businesses that already answer chats and emails with us
+
+MagpieReply is a shared inbox for customer messages with an AI voice agent that answers your phone. It's our own product, and it's first for one reason: the call doesn't end up in a separate app. When the caller hangs up, it lands next to your WhatsApp messages and emails, with a short summary on top and the full transcript and recording if you want them.
+
+On a call, it answers questions from the information you give it, takes messages and reads phone numbers back to check them, and transfers calls to the people you list, for the reasons you describe. It speaks about 40 languages, up to 6 for each agent.
+
+You can't sign up for it with a credit card yet. The voice agent is in early access, so you write to us, we turn it on for your account, and the price isn't decided. It doesn't book appointments either, and that's a real gap for a groomer or a dentist. If you need your phone covered next Monday, choose Upfirst or Rosie.
+
+You can get a US number from us or connect a Twilio number. If you'd like to try it, tell us what your callers ask on the [voice page](/voice/).
+
+**Pros:**
+- Calls, chats and emails in one inbox
+- About 40 languages
+- Can email a code to check who's calling before it opens their account
+
+**Cons:**
+- Early access, so you have to ask for it
+- No public price
+- Can't book appointments
+
+**Pricing:**
+- Not set yet. We'll go through it with you before your agent takes real calls
+
+### 2. Upfirst
 
 ![Upfirst's homepage](upfirst "Upfirst's homepage, December 2026.")
 
 **Best for:** most small businesses that book appointments
 
-Upfirst made one decision I really like: almost every feature is on every plan. Booking into Google Calendar, Outlook, Calendly, Acuity, Square or Clio, transfers that tell you who's calling before you accept, 30+ languages, call recordings. Pay $24.95 and you get those. Rosie saves calendar booking and transfers for its $149 plan, and Dialzara for its $99 one.
+Upfirst is an AI receptionist for small businesses. It made one decision I really like: almost every feature is on every plan. Booking into Google Calendar, Outlook, Calendly, Acuity, Square or Clio, transfers that tell you who's calling before you accept, 30+ languages, call recordings. Pay $24.95 and you get those. Rosie saves calendar booking and transfers for its $149 plan, and Dialzara for its $99 one.
 
 You pay per call, and it doesn't count spam, silent calls or anything under 15 seconds. The caller who needs six minutes to explain what happened to the boiler costs the same as the one who asks if you're open.
 
@@ -87,13 +114,13 @@ You can even set it up by chatting with ChatGPT or Claude, if you'd rather expla
 - Premium: $59.95 / $48 a month, 90 calls, then $1 each
 - Pro: $159.95 / $128 a month, 300 calls, then $0.75 each
 
-### 2. Rosie
+### 3. Rosie
 
 ![Rosie's homepage](rosie "Rosie's homepage, December 2026.")
 
 **Best for:** local services that get many short calls
 
-Rosie learns about you from your Google profile and website, so the setup is mostly checking what it found. $49 gets you 250 minutes, and on short calls that goes a long way: at two minutes each, it's 125 calls. A chat for your website comes free with every plan, which is a nice extra for a salon or a cleaning company.
+Rosie is an AI phone answering service. It learns about you from your Google profile and website, so the setup is mostly checking what it found. $49 gets you 250 minutes, and on short calls that goes a long way: at two minutes each, it's 125 calls. A chat for your website comes free with every plan, which is a nice extra for a salon or a cleaning company.
 
 Before you pay, look at what the $49 plan leaves out. It takes messages and can text a caller your booking link, but it won't put the appointment in your calendar or transfer a call. Those begin on Scale, at $149. For a groomer who only needs messages and a link, Professional is enough. For an electrician with emergencies, it isn't.
 
@@ -113,13 +140,13 @@ Before you pay, look at what the $49 plan leaves out. It takes messages and can 
 - Growth: $299/month, 2,000 minutes
 - 7-day trial
 
-### 3. Goodcall
+### 4. Goodcall
 
 ![Goodcall's homepage](goodcall "Goodcall's homepage, December 2026.")
 
 **Best for:** businesses with regulars, and callers who like to talk
 
-Goodcall counts people. Someone who rings on Monday to book, on Wednesday to change it and on Friday to ask about parking is one customer that month, and the length of the calls doesn't matter. For a dance school or a repair shop, where the same parents and the same worried car owner ring over and over, that's a kind way to charge.
+Goodcall is an AI phone agent that charges by the number of people who call. Someone who rings on Monday to book, on Wednesday to change it and on Friday to ask about parking is one customer that month, and the length of the calls doesn't matter. For a dance school or a repair shop, where the same parents and the same worried car owner ring over and over, that's a kind way to charge.
 
 Setup happens by talking to "Gabi", who asks about your business and builds the agent. You can test it for free and pay only when you connect a number.
 
@@ -140,13 +167,13 @@ It costs more to start, at $79. In return you never have to look at a minute cou
 - Growth: $129/month, 500 callers
 - Scale: $299/month, 2,000 callers
 
-### 4. Smith.ai
+### 5. Smith.ai
 
 ![Smith.ai's homepage](smithai "Smith.ai's homepage, December 2026.")
 
 **Best for:** businesses where one call can be worth thousands
 
-A personal injury lawyer doesn't want a robot to handle the call that pays for the year. Smith.ai understands that. It has AI, it has trained receptionists in North America, and it has a hybrid plan where the AI answers and hands over when a person is needed, for $3 extra a call.
+Smith.ai is a phone answering service with AI and human receptionists. A personal injury lawyer doesn't want a robot to handle the call that pays for the year. Smith.ai understands that. It has AI, it has trained receptionists in North America, and it has a hybrid plan where the AI answers and hands over when a person is needed, for $3 extra a call.
 
 For the AI plan, count on about $1 to $2 a call, starting at $50 a month. Live agents come to $6 to $10 a call. You can begin with AI and move the important calls to people later, without changing company.
 
@@ -167,13 +194,13 @@ If a caller asks whether they're talking to a person, the AI tells the truth. I'
 - Hybrid: from $150/month
 - Human-first: from $300/month, 30 calls
 
-### 5. Dialzara
+### 6. Dialzara
 
 ![Dialzara's homepage](dialzara "Dialzara's homepage, December 2026.")
 
 **Best for:** very small businesses that get a call or two a day
 
-At $29 a month, Dialzara is one of the lowest ways in. You get 60 minutes, an AI that answers in one of 10 languages, a number, and summaries and recordings. For a freelance photographer or a holiday cottage, that could be all you need for years.
+Dialzara is an AI receptionist with a low starting price. It's $29 a month, one of the lowest ways in. You get 60 minutes, an AI that answers in one of 10 languages, a number, and summaries and recordings. For a freelance photographer or a holiday cottage, that could be all you need for years.
 
 The Lite plan has no calendar sync, no transfers that introduce the caller, and no after-hours rules. Pro has those for $99 and 220 minutes. There's a big gap between the two, and if you land in the middle, compare it with Upfirst at $59.95 first.
 
@@ -192,15 +219,15 @@ The Lite plan has no calendar sync, no transfers that introduce the caller, and 
 - Pro: $99/month, 220 minutes, then $0.45 each
 - Plus: $199/month, 500 minutes, then $0.40 each
 
-### 6. Lindy
+### 7. Lindy
 
 ![Lindy's homepage](lindy "Lindy's homepage, December 2026.")
 
 **Best for:** owners who are drowning in admin, not only calls
 
-Lindy is a different sort of tool. It's an AI assistant for your whole workday, and answering the phone is one of the jobs you can give it. It can pick up, offer the caller a time, book it on your calendar and send you a recap. Then it can also sort your inbox and chase the invoice.
+Lindy is an AI assistant for your whole workday, and answering the phone is one of the jobs you can give it. It can pick up, offer the caller a time, book it on your calendar and send you a recap. Then it can also sort your inbox and chase the invoice.
 
-Phone calls are new on Lindy, and it wasn't built as a phone company. If missed calls are your only problem, the five above are better at it. If calls are one of nine problems, it's an interesting idea.
+Phone calls are new on Lindy, and it wasn't built as a phone company. If missed calls are your only problem, the phone tools above are better at it. If calls are one of nine problems, it's an interesting idea.
 
 You pay in credits, and the site doesn't say how many a call uses. The trial gives you $50 of them for a week, so make some calls and watch the balance.
 
@@ -217,31 +244,6 @@ You pay in credits, and the site doesn't say how many a call uses. The trial giv
 **Pricing:**
 - Team: from $49.99/month per person, 5,000 credits
 - 1,000 extra credits: $10
-
-### 7. MagpieReply
-
-![MagpieReply's homepage](magpiereply "MagpieReply's homepage, December 2026.")
-
-**Best for:** businesses that already answer chats and emails with us
-
-Our voice agent is real, but you can't sign up for it with a credit card. It's in early access, so you write to us, we turn it on for your account, and the price isn't decided yet. If you need your phone covered next Monday, choose something above.
-
-On a call, it answers questions from the information you give it, takes messages and reads phone numbers back to check them, and transfers calls to the people you list, for the reasons you describe. It speaks about 40 languages, up to 6 for each agent. When the caller hangs up, the call lands next to your WhatsApp messages and emails, with a short summary on top and the full transcript and recording if you want them.
-
-It doesn't book appointments, and that's a real gap for a groomer or a dentist. You can get a US number from us or connect a Twilio number. If you'd like to try it, tell us what your callers ask on the [voice page](/voice/).
-
-**Pros:**
-- Calls, chats and emails in one inbox
-- About 40 languages
-- Can email a code to check who's calling before it opens their account
-
-**Cons:**
-- Early access, so you have to ask for it
-- No public price
-- Can't book appointments
-
-**Pricing:**
-- Not set yet. We'll go through it with you before your agent takes real calls
 
 ## What 80 Calls a Month Cost
 
@@ -263,13 +265,13 @@ Prices are for monthly billing. Look at the two columns next to each other. Rosi
 
 | Tool | What it counts | Starts at | Transfers calls | Languages | Free trial |
 |---|---|---|---|---|---|
+| MagpieReply | Not set | Not set | Yes | About 40 | Early access |
 | Upfirst | Calls | $24.95/month | Every plan | 30+ | 14 days or 100 calls |
 | Rosie | Minutes | $49/month | From $149 | English, Spanish | 7 days |
 | Goodcall | Different callers | $79/month | Yes | Ask them | Free to build and test |
 | Smith.ai | Calls | $50/month | Yes, also to live agents | English, Spanish | Money-back guarantee |
 | Dialzara | Minutes | $29/month | Introduced transfers from Pro | 10 | 7 days |
 | Lindy | Credits | $49.99/month | Ask them | Ask them | $50 in credits |
-| MagpieReply | Not set | Not set | Yes | About 40 | Early access |
 
 ## How to Test an AI Receptionist Before You Trust It
 

@@ -12,7 +12,7 @@ Picture a company that sells warehouse software. It has 60 customers, and each o
 
 In an ordinary help desk, that's three tickets from three strangers. In B2B it's one account worth $15,000, renewing in March, having a bad week. If nobody connects the three, you'll hear about it in the renewal call.
 
-That's the test we used for this list: does the tool think in companies, or only in tickets? We compared 8 of them using what their own sites and pricing pages said in December 2026. We make one of them, MagpieReply. It's in last place here, and we'll explain why.
+That's the test we used for this list: does the tool think in companies, or only in tickets? We compared 8 of them using what their own sites and pricing pages said in December 2026. We make one of them, MagpieReply. It's first for teams that mostly get product questions by chat and email. If your customers are in shared Slack channels, start at number 2.
 
 ## What Is B2B Customer Support Software?
 
@@ -40,6 +40,7 @@ If your customers are thousands of small businesses on self-serve plans, you're 
 
 | If you... | Start with |
 |---|---|
+| Get mostly product questions by chat and email | MagpieReply |
 | Have dozens of shared Slack channels | Pylon |
 | Want the same idea for a small technical team | Plain |
 | Run accounts by email, with several departments | Front |
@@ -47,15 +48,42 @@ If your customers are thousands of small businesses on self-serve plans, you're 
 | Want a portal and Slack with AI included | Helply |
 | Do renewals and sales in HubSpot | HubSpot Service Hub |
 | Support large companies in many regions | Zendesk |
-| Get mostly product questions by chat and email | MagpieReply |
 
-### 1. Pylon
+### 1. MagpieReply
+
+![MagpieReply's homepage](magpiereply "MagpieReply's homepage, December 2026.")
+
+**Best for:** B2B teams whose customers mostly ask product questions by chat or email
+
+MagpieReply is a customer support inbox with an AI agent and a page for every company you serve. It's our own product. The page has the company's people, their conversations and fields such as plan, renewal date and account manager. Rules can use those fields, so an Enterprise account goes to a named team.
+
+It's first because of the questions that don't need an account manager. "Do you support Okta?" "Is that export bug known?" The AI agent answers those from your docs and can check Linear and Stripe, with every reply checked before it's sent. Our [B2B software page](/b2b-software/) shows how that looks.
+
+It doesn't work in Slack channels you share with customers. Our Slack connection is for your own team: a new conversation opens a thread in your channel and you can answer from there. If shared channels are your main support line, choose Pylon, Plain or Hiver. There are no contract SLAs either, and HubSpot is still on the way.
+
+**Pros:**
+- Company pages with custom fields and history
+- Checked AI answers from your docs
+- $79 a month for five people
+- Known bugs from Linear, charges from Stripe (early access, on Growth)
+
+**Cons:**
+- No shared Slack or Teams channels with customers
+- No SLAs, no portal
+- No CRM connection yet
+
+**Pricing:**
+- Starter: $49/month, 3 seats, 300 AI conversations
+- Growth: $149/month, 10 seats, 1,000 AI conversations
+- Magpie is free during early access
+
+### 2. Pylon
 
 ![Pylon's homepage](pylon "Pylon's homepage, December 2026.")
 
 **Best for:** B2B support teams that live in shared channels
 
-Pylon was made for the warehouse company above. A message in a customer's Slack channel becomes a request with an owner, next to that customer's emails, chats and Teams messages, all under one account.
+Pylon is a B2B customer support platform, made for the warehouse company above. A message in a customer's Slack channel becomes a request with an owner, next to that customer's emails, chats and Teams messages, all under one account.
 
 Around that it has what account teams ask for: knowledge base, SLAs, broadcasts to customer channels and NPS surveys are on every plan. People who only need to look and leave a note get a free viewer seat. There's no charge per ticket, so nobody has to feel bad about logging a two-line question.
 
@@ -78,13 +106,13 @@ Prices need some reading. Professional is $89 a seat on a yearly contract, witho
 - Enterprise: custom
 - Account Intelligence: $10 per account/month, 50 accounts minimum
 
-### 2. Plain
+### 3. Plain
 
 ![Plain's homepage](plain "Plain's homepage, December 2026.")
 
 **Best for:** small, technical teams with customers in Slack
 
-Plain goes after the same problem as Pylon with a smaller team in mind. It covers Slack, email and chat inside your product, and larger plans add Microsoft Teams. It was built for software companies, and you can connect your own AI agent next to theirs, with both drawing on the same credits.
+Plain is a B2B support tool for software companies. It goes after the same problem as Pylon with a smaller team in mind. It covers Slack, email and chat inside your product, and larger plans add Microsoft Teams. You can connect your own AI agent next to theirs, with both drawing on the same credits.
 
 The plans have firm edges. Foundation is for up to 5 seats and 25 Slack channels and doesn't include SLAs. Horizon does, starts at 3 seats, and ends at 10. After that you talk to sales.
 
@@ -105,13 +133,13 @@ The AI runs on credits. A customer question it resolves costs 100 credits, and 1
 - Horizon: $99/month, 3 to 10 seats
 - Frontier: custom
 
-### 3. Front
+### 4. Front
 
 ![Front's homepage](front "Front's homepage, December 2026.")
 
 **Best for:** logistics, travel and finance companies that serve accounts by email
 
-Plenty of B2B companies have never opened a shared Slack channel. Their customers send emails with fourteen people in CC, and the answer needs operations, billing and an account manager. That's the kind of email Front handles best.
+Front is a shared inbox for teams that manage customers by email. Plenty of B2B companies have never opened a shared Slack channel. Their customers send emails with fourteen people in CC, and the answer needs operations, billing and an account manager. That's the kind of email Front handles best.
 
 People comment inside the thread, share a draft and send one reply that all of them agree with. The finance director's reply to that old invoice lands in front of the right person, because rules can send it there. It connects to Slack channels as well, and to a CRM through its integrations.
 
@@ -133,13 +161,13 @@ For more than one type of channel you'll need Professional, at $65 a seat. Budge
 - Enterprise: $105/month
 - Autopilot AI: from $0.39 per conversation
 
-### 4. Hiver
+### 5. Hiver
 
 ![Hiver's homepage](hiver "Hiver's homepage, December 2026.")
 
 **Best for:** teams that want Slack support without paying $89 a seat
 
-Hiver Omni lets you answer customer conversations from public and private Slack channels next to your email. SLAs, satisfaction surveys and CRM connections are on the same plan, Pro, at $55 a person.
+Hiver is a shared inbox and help desk for teams on Gmail or Outlook. Hiver Omni lets you answer customer conversations from public and private Slack channels next to your email. SLAs, satisfaction surveys and CRM connections are on the same plan, Pro, at $55 a person.
 
 It's also used by finance, IT and operations teams, so in a B2B company more than one department can work in it. Elite adds what Hiver calls Customer Intelligence, single sign-on and HIPAA support.
 
@@ -164,13 +192,13 @@ If you've raised less than $10M and have 15 people or fewer, there's a 95% start
 - Elite: $85/month
 - AI: $0.80 per resolution, $0.25 per handoff
 
-### 5. Helply
+### 6. Helply
 
 ![Helply's homepage](helply "Helply's homepage, December 2026.")
 
 **Best for:** lean teams that want AI, a portal and Slack in one price
 
-Helply (Groove, until last June) turns customer Slack channels into tickets from its Plus plan. From Team you also get a customer portal on your own domain, routing and SLAs. There's a feature that flags accounts showing signs of leaving, on every plan but the smallest.
+Helply is an AI help desk, known as Groove until last June. It turns customer Slack channels into tickets from its Plus plan. From Team you also get a customer portal on your own domain, routing and SLAs. There's a feature that flags accounts showing signs of leaving, on every plan but the smallest.
 
 For five people, Team is $499 a month. That's close to what five Pylon seats cost, but with AI credits and the portal inside the price. Whether 15,000 credits is a lot depends on how you use them, and we couldn't find a credit price per reply, so measure it during the trial.
 
@@ -191,17 +219,17 @@ For five people, Team is $499 a month. That's close to what five Pylon seats cos
 - Pro: $999, 10 users
 - Growth: $1,999, 25 users
 
-### 6. HubSpot Service Hub
+### 7. HubSpot Service Hub
 
 ![HubSpot Service Hub's page](hubspot "HubSpot Service Hub's page, December 2026.")
 
 **Best for:** companies whose account managers already work in HubSpot
 
-Go back to the account that renews in March. In HubSpot the renewal is a deal, and the tickets hang on the same company record. The account manager opens it before the call and sees that this has been a bad week. No integration, no spreadsheet.
+HubSpot Service Hub is a customer support tool built on HubSpot's CRM. Go back to the account that renews in March. In HubSpot the renewal is a deal, and the tickets hang on the same company record. The account manager opens it before the call and sees that this has been a bad week. No integration, no spreadsheet.
 
 There are customer health scores and a customer portal as well. You'd want Professional, from $100 a seat plus onboarding, since the lower plans don't have the help desk workspace.
 
-What the pages don't mention is a shared Slack channel with customers. If that's where your customers are, look at the first four.
+What the pages don't mention is a shared Slack channel with customers. If that's where your customers are, look at Pylon, Plain, Front or Hiver.
 
 **Pros:**
 - Deals, tickets and contacts on one company record
@@ -219,13 +247,13 @@ What the pages don't mention is a shared Slack channel with customers. If that's
 - Enterprise: from $150/month
 - AI agent: $0.50 per resolved conversation
 
-### 7. Zendesk
+### 8. Zendesk
 
 ![Zendesk's homepage](zendesk "Zendesk's homepage, December 2026.")
 
 **Best for:** big support teams with contracts, regions and phone lines
 
-When your customers are large companies, their procurement team will send you a questionnaire. It's easier to answer when your help desk is Zendesk, because they've seen the name before. It's not a romantic reason, but it's a real one.
+Zendesk is a customer service platform that large companies already know. When your customers are large companies, their procurement team will send you a questionnaire. It's easier to answer when your help desk is Zendesk, because they've seen the name before. It's not a romantic reason, but it's a real one.
 
 You get SLAs, routing by skill, phone, a help center in 40+ languages and up to 100 light agents on Suite Professional. Slack is one of its channels. You can group contacts by organization and add your own fields. It still works ticket by ticket, though, and a real account view usually means a CRM next to it.
 
@@ -246,40 +274,13 @@ At $115 a seat plus $50 for the agent assistant, five people cost $825 a month b
 - Suite Professional: $115/month
 - Copilot: $50 extra per agent
 
-### 8. MagpieReply
-
-![MagpieReply's homepage](magpiereply "MagpieReply's homepage, December 2026.")
-
-**Best for:** B2B teams whose customers mostly ask product questions by chat or email
-
-Here's why we put ourselves last. MagpieReply doesn't work in Slack channels you share with customers. Our Slack connection is for your own team: a new conversation opens a thread in your channel and you can answer from there. If shared channels are your main support line, choose Pylon, Plain or Hiver.
-
-There are no contract SLAs either, and HubSpot is still on the way.
-
-What it does have is a page per company, with its people, their conversations and fields such as plan, renewal date and account manager. Rules can use those fields, so an Enterprise account goes to a named team. And for the questions that don't need an account manager ("do you support Okta?", "is that export bug known?") the AI agent answers from your docs and can check Linear and Stripe, with every reply checked first. Our [B2B software page](/b2b-software/) shows how that looks.
-
-**Pros:**
-- Company pages with custom fields and history
-- Checked AI answers from your docs
-- $79 a month for five people
-- Known bugs from Linear, charges from Stripe (early access, on Growth)
-
-**Cons:**
-- No shared Slack or Teams channels with customers
-- No SLAs, no portal
-- No CRM connection yet
-
-**Pricing:**
-- Starter: $49/month, 3 seats, 300 AI conversations
-- Growth: $149/month, 10 seats, 1,000 AI conversations
-- Magpie is free during early access
-
 ## B2B Customer Support Software Comparison
 
 The cost column is five people on the plan a B2B team would most likely need, before AI.
 
 | Tool | Shared Slack channels | Microsoft Teams | SLAs | Customer portal | 5 people per month |
 |---|---|---|---|---|---|
+| MagpieReply Starter + 2 seats | No | No | No | No | $79 |
 | Pylon Professional | Yes | On Advanced | Yes | On Advanced | $445 |
 | Plain Horizon | Yes | Yes | Yes | Not listed | $495 |
 | Front Professional | Yes | Not listed | Check with sales | Not listed | $325 |
@@ -287,7 +288,6 @@ The cost column is five people on the plan a B2B team would most likely need, be
 | Helply Team | Yes | Yes | Yes | Yes | $499 |
 | HubSpot Professional | Not listed | Not listed | Check your plan | Yes | $500 |
 | Zendesk Suite Professional | Slack is a channel | Not listed | Yes | Help center | $575 |
-| MagpieReply Starter + 2 seats | No | No | No | No | $79 |
 
 "Not listed" means we didn't see it on the pages we read. Most of these are yearly prices. Ours is monthly.
 
