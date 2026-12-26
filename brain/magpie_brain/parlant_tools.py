@@ -107,6 +107,16 @@ async def propose_refund(context: p.ToolContext, charge_id: str) -> p.ToolResult
 
 
 @p.tool
+async def confirm_refund(
+    context: p.ToolContext,
+    answer: Annotated[str, p.ToolParameterOptions(description="yes when they clearly want the refund, no when they don't or changed their mind.")],
+) -> p.ToolResult:
+    """Record the customer's yes or no about a refund they were asked about. If their answer isn't clear, ask again
+    instead."""
+    return await _run(context, "confirm_refund", {"answer": answer})
+
+
+@p.tool
 async def shopify_orders(context: p.ToolContext) -> p.ToolResult:
     """The signed-in customer's 10 most recent orders from the store: status, total, items and tracking. Takes no
     input."""
@@ -254,6 +264,7 @@ async def lookup_list(turn: TurnContext) -> str:
 PLAIN_TOOLS: dict[str, p.ToolEntry] = {
     "list_recent_charges": list_recent_charges,
     "propose_refund": propose_refund,
+    "confirm_refund": confirm_refund,
     "shopify_orders": shopify_orders,
     "send_verification_code": send_verification_code,
     "transfer_to_human": transfer_to_human,
@@ -273,6 +284,7 @@ CHECKED_TOOLS: dict[str, p.ToolEntry] = {
 ALWAYS_ATTACHED = [
     "list_recent_charges",
     "propose_refund",
+    "confirm_refund",
     "shopify_orders",
     "send_verification_code",
     "transfer_to_human",

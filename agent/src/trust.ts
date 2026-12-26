@@ -2,7 +2,7 @@ import type { Db } from './db.js';
 
 // Phase 2: the switches, limits and numbers that decide when Magpie may answer on its own, and show how it did.
 
-export type FlagName = 'auto_paused' | 'all_paused';
+export type FlagName = 'auto_paused' | 'all_paused' | 'actions_paused';
 
 // Auto mode unlocks for a team after a replay test of at least this many past replies, with at least this share
 // passing, in the last 30 days.
@@ -14,6 +14,11 @@ export const MAX_AUTO_REPLIES = 2;
 export async function getFlag(db: Db, name: FlagName): Promise<boolean> {
   const result = await db.query<{ value: boolean }>('select value from agent.flags where name = $1', [name]);
   return result.rows[0]?.value ?? false;
+}
+
+// Refunds stop with everything else, or on their own.
+export async function actionsPaused(db: Db): Promise<boolean> {
+  return (await getFlag(db, 'all_paused')) || (await getFlag(db, 'actions_paused'));
 }
 
 export async function setFlag(db: Db, name: FlagName, value: boolean): Promise<void> {

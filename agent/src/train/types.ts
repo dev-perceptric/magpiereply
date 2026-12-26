@@ -18,6 +18,7 @@ export type SectionName = (typeof SECTIONS)[number];
 export const TOOL_NAMES = [
   'list_recent_charges',
   'propose_refund',
+  'confirm_refund',
   'shopify_orders',
   'send_verification_code',
   'transfer_to_human',

@@ -5,6 +5,7 @@ import { findTeamByHookHash, isInboxEnabled, saveEvent } from './repo.js';
 import { answerGap } from './content.js';
 import { markPersonReplied, markReopened, markResolved } from './trust.js';
 import { finishComposioConnect, finishConnect, mcpUrlFor, PROVIDERS, type AppsDeps, type ConnectOutcome, type Provider } from './apps.js';
+import { actionToolRoutes } from './actions/routes.js';
 import { lookupRunRoutes } from './lookups/routes.js';
 import { finishShopifyConnect } from './shopify-auth.js';
 import { listTools } from './mcp.js';
@@ -166,6 +167,7 @@ export function createHttpApp(deps: HttpDeps): Hono {
     });
 
     app.route('/lookups', lookupRunRoutes(appsDeps));
+    app.route('/actions', actionToolRoutes(appsDeps));
   }
 
   if (deps.internal) {

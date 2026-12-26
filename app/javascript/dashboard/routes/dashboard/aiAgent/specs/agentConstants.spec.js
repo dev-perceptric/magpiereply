@@ -53,6 +53,7 @@ describe('Agent and Tools constants', () => {
     expect(TOOLS.map(tool => tool.name)).toEqual([
       'list_recent_charges',
       'propose_refund',
+      'confirm_refund',
       'shopify_orders',
       'send_verification_code',
       'transfer_to_human',

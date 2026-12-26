@@ -28,6 +28,7 @@ import { TURN_RETRY_LIMIT, type TurnJob } from '../queue.js';
 import { addRunCost, countAutoReply, getFlag, MAX_AUTO_REPLIES, monthSpend } from '../trust.js';
 import { connectionsForTurn, type AppsDeps } from '../apps.js';
 import { recordUses, type UseKind } from '../uses.js';
+import { actionsForTurn, finishReply } from '../actions/turn.js';
 import { lookupsForTurn, TOOL_PREFIX } from '../lookups/index.js';
 import { NEEDS_HUMAN, TOOL_NAMES } from '../train/types.js';
 import { checkCode, MAX_CODES_PER_CONVERSATION, sendCode, verificationState } from '../verify.js';
@@ -279,6 +280,10 @@ async function answerWithBrain(
     return;
   }
   const lookups = deps.apps ? await lookupsForTurn({ db: deps.db, encryptionKey: deps.encryptionKey, ...deps.apps }, team.id, customer) : undefined;
+  const appsDeps = deps.apps ? { db: deps.db, encryptionKey: deps.encryptionKey, ...deps.apps } : undefined;
+  const refunds = { teamId: team.id, conversationId, runId, customer, messages, lastMessageId, appTeams: prepared.teams };
+  const hasStripe = connections.some(connection => connection.provider === 'stripe');
+  const actions = appsDeps && hasStripe ? await actionsForTurn(appsDeps, refunds) : undefined;
   const brainStart = Date.now();
   const result = await brain.runTurn({
     train,
@@ -287,12 +292,18 @@ async function answerWithBrain(
     history: historyOf(messages),
     connections,
     lookups,
+    actions,
     can_verify_email: Boolean(deps.verificationEmails) && verify.codesSent < MAX_CODES_PER_CONVERSATION,
     verification,
     channel,
     budget: capUsd === null ? null : { spent_usd: spentUsd.toFixed(5), cap_usd: capUsd.toFixed(2) },
   });
   soFar.engine = result.engine;
+  if (appsDeps && actions && !result.handoff && result.stopped !== 'budget') {
+    const finished = await finishReply(appsDeps, refunds, result.reply);
+    result.reply = finished.reply;
+    result.handoff = finished.handoff;
+  }
   await recordUsesSafely(deps.db, team.id, conversationId, usesOf(result));
   const tokensIn = (result.tokens.input_tokens ?? 0) + (result.tokens.cached_input_tokens ?? 0);
   const tokensOut = result.tokens.output_tokens ?? 0;

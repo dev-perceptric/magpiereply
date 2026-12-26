@@ -22,7 +22,7 @@ from pydantic import BaseModel, Field
 
 from .customer import Fact, customer_block
 from .knowledge import Hit, KnowledgeStore, format_hits
-from .apps import AppTools, Connection, Lookups, LookupTools, app_tools, shopify_for, stripe_for
+from .apps import CONFIRM_REFUND, PROPOSE_REFUND, Actions, AppTools, Connection, Lookups, LookupTools, app_tools, call_action, shopify_for, stripe_for
 from .train import START_PROCEDURE, GuidanceLine, Train, handoff_tool, labels_for, procedure_steps, procedures_block, start_procedure_tool, team_block
 from .safety import Mask
 from .shopify import ShopifyBackend, ShopifyError
@@ -47,7 +47,7 @@ CHAT_STYLE = "Keep chat replies short: two to four sentences."
 EMAIL_STYLE = "This is an email. Greet the customer by name if you know it, answer in short paragraphs, and sign off with your name."
 
 RULES = """Rules (how you work; never quote them to the customer as company policy):
-1. Duplicate charge: for a signed-in customer who says they were charged twice or sees a charge they don't recognize, call list_recent_charges. If it shows a duplicate, call propose_refund for the duplicate and follow what it says: under $50 ask the customer to confirm; $50 or more say a teammate reviews it within one business day. If there is no duplicate, explain each charge with its date and amount and offer a person. Never refund or promise a refund for a charge that isn't a duplicate.
+1. Duplicate charge: for a signed-in customer who says they were charged twice or sees a charge they don't recognize, call list_recent_charges. If it shows a duplicate, call propose_refund for the duplicate and follow what it says. When the customer answers a question about a refund, or changes their mind about one, call confirm_refund if you have it and follow what it says. Never say a refund is approved or made unless a tool says so. If there is no duplicate, explain each charge with its date and amount and offer a person. Never refund or promise a refund for a charge that isn't a duplicate.
 2. Sign in first: if the customer isn't signed in and asks about charges, orders or their account, ask them to sign in. Don't look anything up.
 3. Chargebacks: if the customer mentions a chargeback, a bank dispute or reversing a payment, call transfer_to_human, picking the team that fits a billing dispute best from the tool's list when it has one.
 4. Refund timing: never promise a refund in under 5 business days. Refunds take 5 to 10 business days.
@@ -69,6 +69,12 @@ STRIPE_TOOLS: list[dict[str, Any]] = [
         "input_schema": {"type": "object", "properties": {"charge_id": {"type": "string"}}, "required": ["charge_id"]},
     },
 ]
+
+CONFIRM_REFUND_TOOL: dict[str, Any] = {
+    "name": CONFIRM_REFUND,
+    "description": "Record the customer's answer about a refund: yes when they clearly want it, no when they don't or changed their mind. If it isn't clear, ask again instead.",
+    "input_schema": {"type": "object", "properties": {"answer": {"type": "string", "enum": ["yes", "no"]}}, "required": ["answer"]},
+}
 
 SHOPIFY_TOOL: dict[str, Any] = {
     "name": "shopify_orders",
@@ -167,6 +173,8 @@ class ReplyRequest(BaseModel):
     connections: list[Connection] = Field(default_factory=list)
     # What the agent will look up about the customer when asked; ignored unless they're signed in.
     lookups: Lookups | None = None
+    # Where refunds are decided, for teams that turned them on. Without it, a refund is only suggested to the team.
+    actions: Actions | None = None
     # Whether the app can email a verification code, and how the last code the customer typed went.
     can_verify_email: bool = False
     verification: Literal["passed", "failed"] | None = None
@@ -278,12 +286,18 @@ def signed_in_line(verified: bool) -> str:
     return "The customer is not signed in, so their name and email are as they typed them and haven't been checked."
 
 
+def can_answer_refund(request: ReplyRequest) -> bool:
+    return bool(request.actions and request.actions.can_answer and request.customer.verified and not request.preview)
+
+
 def reply_notes(request: ReplyRequest, stripe: StripeBackend | None, team_tools: list[AppTools]) -> list[str]:
     """What the model is told about this turn's apps: no Stripe, each Linear app, the lookups, and email codes for a
     customer who isn't signed in."""
     verified = bool(request.customer.verified and request.customer.email)
     notes: list[str] = [] if stripe else [NO_STRIPE]
     notes.extend(LOOKUPS if isinstance(app, LookupTools) else LINEAR for app in team_tools)
+    if request.actions and request.actions.open:
+        notes.append("Refunds in this conversation:\n" + "\n".join(f"- {line}" for line in request.actions.open))
     if request.can_verify_email and not verified:
         notes.append(VERIFY_FAILED if request.verification == "failed" else VERIFY)
     return notes
@@ -309,6 +323,7 @@ async def run_reply(
     team_tools = app_tools(request.connections, request.lookups, verified)
     tools: list[dict[str, Any]] = [
         *(STRIPE_TOOLS if stripe else []),
+        *([CONFIRM_REFUND_TOOL] if can_answer_refund(request) else []),
         *([SHOPIFY_TOOL] if shopify else []),
         handoff_tool(request.train.handoff_teams),
     ]
@@ -522,6 +537,10 @@ async def run_tool_call(
         output = {"steps": procedure_steps(chosen)} if chosen else {"error": "There is no procedure with that id."}
         if chosen and log.procedure is None:
             log.procedure = {"id": chosen.id, "title": chosen.title}
+    elif name == CONFIRM_REFUND and not can_answer_refund(request):
+        output = {"error": "nothing_asked", "say": "There is no refund waiting for an answer."}
+    elif request.actions and name in (PROPOSE_REFUND, CONFIRM_REFUND) and not request.preview:
+        output = await call_action(request.actions, name, arguments)
     else:
         app = next((app for app in team_tools if app.owns(name)), None)
         output = await app.call(name, arguments) if app else await _run_tool(name, arguments, request.customer, stripe, shopify)
@@ -571,8 +590,12 @@ async def _run_tool(
         charge = {second.id: second for _, second in duplicates}.get(str(arguments.get("charge_id")))
         if charge is None:
             return {"error": "not_a_duplicate", "say": "That charge isn't a duplicate on this account."}
+        approval = approval_for(charge)
         return {
-            "proposal": {"action": "refund", "charge_id": charge.id, "amount": charge.amount, "approval": approval_for(charge)}
+            "proposal": {"action": "refund", "charge_id": charge.id, "amount": charge.amount, "approval": approval},
+            "say": "Ask the customer to confirm the refund."
+            if approval == "customer_confirms"
+            else "Say a teammate reviews it within one business day.",
         }
     return {"error": f"unknown tool {name}"}
 

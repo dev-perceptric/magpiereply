@@ -1,6 +1,6 @@
-import { createHmac, timingSafeEqual } from 'node:crypto';
 import { configured, markFailed, type AppsDeps } from '../apps.js';
 import { ComposioError, isActive } from '../composio.js';
+import { openPass, signPass } from '../pass.js';
 import { ConnectorError, enabledConnectors, runConnector } from './custom.js';
 import { enabledHubspotLookups, HUBSPOT_TOOLS, isHubspotLookup, runHubspotLookup, type HubspotLookup } from './hubspot.js';
 
@@ -10,8 +10,6 @@ import { enabledHubspotLookups, HUBSPOT_TOOLS, isHubspotLookup, runHubspotLookup
 
 export const TOOL_PREFIX = 'lookup__';
 const MAX_RESULT_CHARS = 4000;
-// Longer than any turn takes.
-const PASS_MINUTES = 10;
 const FAILED = { error: 'lookup_failed', say: "Say you can't see that right now and offer a person." };
 
 export interface LookupTool {
@@ -62,23 +60,10 @@ export async function lookupTools(deps: AppsDeps, teamId: number): Promise<Looku
   ];
 }
 
-function sign(deps: AppsDeps, payload: string): Buffer {
-  const key = createHmac('sha256', Buffer.from(deps.encryptionKey, 'base64')).update('lookup-pass').digest();
-  return createHmac('sha256', key).update(payload).digest();
-}
-
-function passFor(deps: AppsDeps, teamId: number, email: string): string {
-  const payload = Buffer.from(JSON.stringify({ teamId, email, until: Date.now() + PASS_MINUTES * 60_000 })).toString('base64url');
-  return `${payload}.${sign(deps, payload).toString('base64url')}`;
-}
+const PASS_LABEL = 'lookup-pass';
 
 export function readPass(deps: AppsDeps, pass: string): { teamId: number; email: string } | null {
-  const [payload = '', signature = ''] = pass.split('.');
-  const given = Buffer.from(signature, 'base64url');
-  const expected = sign(deps, payload);
-  if (given.length !== expected.length || !timingSafeEqual(given, expected)) return null;
-  const { teamId, email, until } = JSON.parse(Buffer.from(payload, 'base64url').toString()) as { teamId: number; email: string; until: number };
-  return Date.now() < until ? { teamId, email } : null;
+  return openPass(deps.encryptionKey, PASS_LABEL, pass);
 }
 
 // What the brain may look up in this turn. Nothing for a customer who hasn't proved who they are.
@@ -88,7 +73,7 @@ export async function lookupsForTurn(deps: AppsDeps, teamId: number, customer: {
   if (tools.length === 0) return undefined;
   // INTERNAL_URL is this service's address on the servers' private network; the public one works too.
   const url = new URL('/lookups/run', deps.env.INTERNAL_URL || deps.publicUrl).toString();
-  return { url, token: passFor(deps, teamId, customer.email), tools };
+  return { url, token: signPass(deps.encryptionKey, PASS_LABEL, { teamId, email: customer.email }), tools };
 }
 
 export type LookupAnswer = { result: string } | { error: string; say: string };

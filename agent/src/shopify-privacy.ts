@@ -70,6 +70,11 @@ async function blankConversations(client: Queryable, teamId: number, ids: number
      where ${here}`,
     scope,
   );
+  // The payment, amount, status and who decided stay, as the record of the money.
+  const actions = `select id from agent.actions where ${here}`;
+  await client.query(`update agent.action_messages set content = '', next_try_at = null where action_id in (${actions})`, scope);
+  await client.query(`update agent.action_events set detail = '{}' where action_id in (${actions})`, scope);
+  await client.query(`update agent.actions set customer_email = null, details = '{}', customer_message = '' where ${here}`, scope);
   await client.query(`delete from agent.gaps where ${here}`, scope);
   await client.query(
     `delete from agent.eval_cases where conversation_id = any($2::bigint[]) and eval_run_id in (select id from agent.eval_runs where team_id = $1)`,

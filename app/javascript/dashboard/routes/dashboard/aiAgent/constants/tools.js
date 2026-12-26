@@ -16,6 +16,13 @@ export const TOOLS = [
     stepTool: 'stripe',
   },
   {
+    name: 'confirm_refund',
+    icon: 'i-lucide-circle-check',
+    source: 'app',
+    app: 'stripe',
+    stepTool: 'stripe',
+  },
+  {
     name: 'shopify_orders',
     icon: 'i-lucide-shopping-bag',
     source: 'app',

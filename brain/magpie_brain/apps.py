@@ -153,6 +153,41 @@ class LookupTools:
         return answer if response.status_code == 200 and isinstance(answer, dict) else failed
 
 
+PROPOSE_REFUND = "propose_refund"
+CONFIRM_REFUND = "confirm_refund"
+# The agent reads Stripe before it decides, and tries once more when that fails.
+ACTION_TIMEOUT_SECONDS = 30
+
+
+class Actions(BaseModel):
+    """Where refunds are decided: the agent's address, a pass for this customer and turn, and what's already open."""
+
+    url: str
+    token: str
+    # A question about a refund reached the customer, or they can still call one off.
+    can_answer: bool = False
+    # Where the customer's refunds in this conversation stand, in the agent's words.
+    open: list[str] = Field(default_factory=list, max_length=20)
+
+
+async def call_action(
+    actions: Actions, name: str, arguments: dict[str, Any], transport: httpx.AsyncBaseTransport | None = None
+) -> dict[str, Any]:
+    """Runs propose_refund or confirm_refund at the agent, which decides and says what to tell the customer."""
+    failed = {"error": "action_failed", "say": "Say you can't do that right now and offer a person."}
+    if name == PROPOSE_REFUND:
+        path, body = "propose", {"charge_id": str(arguments.get("charge_id") or "")}
+    else:
+        path, body = "answer", {"answer": str(arguments.get("answer") or "").lower()}
+    try:
+        async with httpx.AsyncClient(timeout=ACTION_TIMEOUT_SECONDS, transport=transport) as client:
+            response = await client.post(f"{actions.url}/{path}", headers={"authorization": f"Bearer {actions.token}"}, json=body)
+        answer = response.json()
+    except (httpx.HTTPError, ValueError):
+        return failed
+    return answer if response.status_code == 200 and isinstance(answer, dict) else failed
+
+
 # What a turn's extra tools can be: the team's own data, or lookups about the customer.
 AppTools = ReadOnlyTools | LookupTools
 

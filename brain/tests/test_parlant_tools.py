@@ -527,7 +527,7 @@ async def test_attach_tools_adds_one_always_on_observation(scripted_host):
         assert len({association.rule_id for association in linked}) == 1
         return sorted(association.tool_id.tool_name for association in linked)
 
-    base = ["call_linear", "call_lookup", "list_recent_charges", "propose_refund_checked", "send_verification_code", "shopify_orders", "transfer_to_human"]
+    base = ["call_linear", "call_lookup", "confirm_refund", "list_recent_charges", "propose_refund_checked", "send_verification_code", "shopify_orders", "transfer_to_human"]
     assert await tools_of(plain.agent_id) == base
     assert await tools_of(with_procedures.agent_id) == sorted([*base, "start_procedure"])
 
