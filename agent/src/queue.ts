@@ -34,8 +34,15 @@ export const QUESTIONS_QUEUE = 'question_test';
 // Ask AI and Draft with AI: one brain call each, run off the web request. No retry: a failed set shows as failed.
 export const DRAFT_QUEUE = 'ai_draft';
 
-// Build my agent: reads the team's content, then four staged brain calls. No retry: a failed set shows as failed.
-export const BUILD_QUEUE = 'build_agent';
+// One-button setup: waits for the content, then finds answers and drafts the agent. No retry: a failed one shows as failed.
+export const SETUP_QUEUE = 'set_up_agent';
+export const SETUP_EXPIRE_SECONDS = 1800;
+// How often it looks whether the content has been read.
+const SETUP_WAIT_SECONDS = 5;
+
+export interface SetupJob {
+  setupId: number;
+}
 
 // What customers ask most and what the content says. Two calls to the brain at most, 4 minutes each. No retry: a failed run
 // shows as failed.
@@ -123,7 +130,7 @@ export async function startQueue(databaseUrl: string): Promise<PgBoss> {
   await boss.createQueue(REPLAY_QUEUE, { policy: 'standard', retryLimit: 0, expireInSeconds: 1800 });
   await boss.createQueue(QUESTIONS_QUEUE, { policy: 'standard', retryLimit: 0, expireInSeconds: 1800 });
   await boss.createQueue(DRAFT_QUEUE, { policy: 'standard', retryLimit: 0, expireInSeconds: DRAFT_EXPIRE_SECONDS });
-  await boss.createQueue(BUILD_QUEUE, { policy: 'standard', retryLimit: 0, expireInSeconds: BUILD_EXPIRE_SECONDS });
+  await boss.createQueue(SETUP_QUEUE, { policy: 'standard', retryLimit: 0, expireInSeconds: SETUP_EXPIRE_SECONDS });
   await boss.createQueue(ANSWERS_QUEUE, { policy: 'standard', retryLimit: 0, expireInSeconds: ANSWERS_EXPIRE_SECONDS });
   await boss.createQueue(RECHECK_QUEUE, { policy: 'stately', retryLimit: 1, retryDelay: 60, expireInSeconds: ANSWERS_EXPIRE_SECONDS });
   await boss.createQueue(VOICE_REFRESH_QUEUE, { policy: 'stately', retryLimit: 3, retryDelay: 30, retryBackoff: true, expireInSeconds: 300 });
@@ -162,8 +169,8 @@ export async function enqueueDraft(boss: PgBoss, job: DraftJob): Promise<void> {
   await boss.send(DRAFT_QUEUE, job);
 }
 
-export async function enqueueBuild(boss: PgBoss, job: DraftJob): Promise<void> {
-  await boss.send(BUILD_QUEUE, job);
+export async function enqueueSetup(boss: PgBoss, job: SetupJob, { isWaiting = false } = {}): Promise<void> {
+  await boss.send(SETUP_QUEUE, job, isWaiting ? { startAfter: SETUP_WAIT_SECONDS } : {});
 }
 
 export async function enqueueAnswers(boss: PgBoss, job: AnswersJob): Promise<void> {

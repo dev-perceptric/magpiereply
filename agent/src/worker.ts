@@ -5,10 +5,10 @@ import { createDb, migrate } from './db.js';
 import { createReaderClient } from './reader.js';
 import { readSource } from './jobs/read-source.js';
 import { failStuckRuns, recheckAnswers, runAnswers } from './jobs/answers.js';
-import { runBuild } from './jobs/build.js';
 import { runDraft } from './jobs/draft.js';
 import { runQuestions } from './jobs/questions.js';
 import { runReplay } from './jobs/replay.js';
+import { failStuckSetups, runSetup } from './jobs/setup.js';
 import { failStuckSets } from './jobs/stuck-sets.js';
 import { syncKnowledge } from './jobs/sync-knowledge.js';
 import { handleTurn } from './jobs/turn.js';
@@ -19,10 +19,10 @@ import { purgeChangeSets } from './drafting/store.js';
 import { purgeTurns } from './turns.js';
 import {
   ANSWERS_QUEUE,
-  BUILD_QUEUE,
   DRAFT_QUEUE,
   enqueueRead,
   enqueueRecheck,
+  enqueueSetup,
   enqueueSync,
   enqueueVoiceRefresh,
   IMPORT_READ_QUEUE,
@@ -31,6 +31,7 @@ import {
   STUCK_SETS_QUEUE,
   STUCK_SETS_SCHEDULE,
   READ_QUEUE,
+  SETUP_QUEUE,
   RECHECK_QUEUE,
   READ_RETRY_LIMIT,
   REFRESH_QUEUE,
@@ -46,6 +47,7 @@ import {
   type TeamJob,
   type VoiceCallJob,
   type DraftJob,
+  type SetupJob,
   type ReadJob,
   type QuestionsJob,
   type ReplayJob,
@@ -115,9 +117,10 @@ if (brain) {
   await boss.work<DraftJob>(DRAFT_QUEUE, { localConcurrency: 4 }, async jobs => {
     for (const job of jobs) await runDraft({ db, brain }, job.data.setId);
   });
-  // A build takes minutes, so two at a time is plenty.
-  await boss.work<DraftJob>(BUILD_QUEUE, { localConcurrency: 2 }, async jobs => {
-    for (const job of jobs) await runBuild(syncDeps, job.data.setId);
+  // A setup takes minutes, so two at a time is plenty.
+  const setupDeps = { ...syncDeps, wait: (setupId: number) => enqueueSetup(boss, { setupId }, { isWaiting: true }) };
+  await boss.work<SetupJob>(SETUP_QUEUE, { localConcurrency: 2 }, async jobs => {
+    for (const job of jobs) await runSetup(setupDeps, job.data.setupId);
   });
   await boss.work<AnswersJob>(ANSWERS_QUEUE, { localConcurrency: 2 }, async jobs => {
     for (const job of jobs) await runAnswers(syncDeps, job.data.runId);
@@ -162,6 +165,8 @@ await boss.work(STUCK_SETS_QUEUE, async () => {
   if (stuck > 0) console.log(`[worker] ended ${stuck} AI change sets whose job never came back`);
   const runs = await failStuckRuns(db);
   if (runs > 0) console.log(`[worker] ended ${runs} answer searches whose job never came back`);
+  const setups = await failStuckSetups(db);
+  if (setups > 0) console.log(`[worker] ended ${setups} setups whose job never came back`);
 });
 await boss.schedule(STUCK_SETS_QUEUE, STUCK_SETS_SCHEDULE);
 await boss.send(STUCK_SETS_QUEUE, {}); // once now, since a restart is what leaves them behind

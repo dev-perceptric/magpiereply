@@ -29,6 +29,10 @@ Cartesia runs the calls: it hears the caller, runs the language model and speaks
    - `VOICE_ACCOUNTS`: `all`, or account ids such as `1,42`. It's empty by default, so nobody has voice until you choose who.
 3. For Account access, also turn on `VERIFICATION_EMAILS` (`docs/phase-3.md`).
 
+## Starting from the chat agent
+
+Agent setup can start a voice agent with the chat agent's business summary, policies, procedures and glossary already filled in (`docs/agent-setup.md`). It's a copy, so the two are changed separately after that.
+
 ## Shared answers
 
 A voice agent also uses what the team settled on the Answers page, so nobody has to type the same policy twice. You can switch that off on the agent's Content page. `docs/answers.md` explains how those answers are found and kept up to date.

@@ -6,10 +6,10 @@ import { listPortals } from '../content.js';
 import { getAccountState } from '../repo.js';
 import { listSources } from '../sources.js';
 import { turnForAsk } from '../turns.js';
-import { dropChange, dropSet, keepChange, keepSet } from './apply.js';
+import { dropChange, dropSet, keepChange, keepSet, undoSet } from './apply.js';
 import { aiUsage, limitMessage, reserveAiRequest, type AiKind } from './limits.js';
 import { createMcpKey, listMcpKeys, revokeMcpKey } from './mcp-keys.js';
-import { createSet, finishSet, getSet, isBuilding, listSets, SET_FULL } from './store.js';
+import { createSet, finishSet, getSet, listSets, SET_FULL } from './store.js';
 import { AI_SECTIONS, MAX_REQUEST } from './types.js';
 
 // Ask AI, Draft with AI, and Keep and Drop for the changes they propose. Every AI request starts a job and answers
@@ -28,9 +28,6 @@ const MAX_KEY_NAME = 60;
 export const MAX_CONVERSATIONS = 150;
 const MAX_MESSAGES = 20;
 const MAX_MESSAGE = 2000;
-const BUILD_RUNNING = "Magpie is still building. It'll be ready in a few minutes.";
-const BUILD_READING = "Magpie is still reading your content. Build once it's ready.";
-const BUILD_EMPTY = 'Add a website, a file or a help center first, or let Magpie read past conversations.';
 const KEYS_FULL = 'You can have 5 keys. Revoke one to make another.';
 // Rails passes these on to the person as they are.
 const TURN_GONE = "That turn isn't there anymore.";
@@ -39,7 +36,7 @@ const KEY_GONE = 'That key was already revoked.';
 const NOT_READY = 'Magpie is not set up on this server.';
 
 const Id = z.coerce.number().int().positive();
-const by = z.string().trim().max(MAX_BY).nullable().optional();
+export const by = z.string().trim().max(MAX_BY).nullable().optional();
 const Section = z.enum(AI_SECTIONS);
 
 const AskBody = z.object({
@@ -58,7 +55,6 @@ const DraftBody = z.object({
   conversations: z.array(PastConversationBody).max(MAX_CONVERSATIONS).default([]),
   by,
 });
-const BuildBody = z.object({ conversations: z.array(PastConversationBody).max(MAX_CONVERSATIONS).default([]), by });
 const KeepBody = z.object({ section: Section, value: z.unknown().optional(), by });
 const ByBody = z.object({ by });
 const KeyBody = z.object({ name: z.string().trim().min(1).max(MAX_KEY_NAME), by });
@@ -82,7 +78,7 @@ export function draftingRoutes(deps: InternalDeps): Hono {
   async function start(
     c: Context,
     teamId: number,
-    kind: Exclude<AiKind, 'answers'>,
+    kind: 'ask' | 'draft',
     set: { section?: z.infer<typeof Section> | null; request: string; turnId?: number | null; by: string | null; input?: unknown },
   ): Promise<Response> {
     const reserved = await reserveAiRequest(deps.db, teamId, kind);
@@ -94,10 +90,10 @@ export function draftingRoutes(deps: InternalDeps): Hono {
     if (typeof setId === 'string') {
       // Nothing ran, so the place goes back.
       await deps.db.query('delete from agent.usage where id = $1', [reserved]);
-      return c.json({ error: setId === 'full' ? SET_FULL : BUILD_RUNNING }, HTTP_CONFLICT);
+      return c.json({ error: SET_FULL }, HTTP_CONFLICT);
     }
     try {
-      await (kind === 'build' ? deps.enqueueBuild! : deps.enqueueDraft!)(setId);
+      await deps.enqueueDraft!(setId);
     } catch (error) {
       await deps.db.query('delete from agent.usage where id = $1', [reserved]);
       await finishSet(deps.db, setId, { status: 'failed', error: NOT_READY });
@@ -158,21 +154,6 @@ export function draftingRoutes(deps: InternalDeps): Hono {
     });
   });
 
-  ai.post('/builds', async c => {
-    const teamId = await teamFor(c);
-    if (typeof teamId !== 'number') return teamId;
-    const body = BuildBody.safeParse(await c.req.json().catch(() => null));
-    if (!body.success) return c.json({ error: 'invalid request', issues: body.error.issues }, HTTP_UNPROCESSABLE);
-    if (!deps.enqueueBuild) return c.json({ error: NOT_READY }, HTTP_UNAVAILABLE);
-    if (await isBuilding(deps.db, teamId)) return c.json({ error: BUILD_RUNNING }, HTTP_CONFLICT);
-    const sources = await listSources(deps.db, teamId);
-    if (sources.some(source => source.status === 'reading')) return c.json({ error: BUILD_READING }, HTTP_CONFLICT);
-    const readable = sources.some(source => source.status === 'ready' && source.useForMagpie);
-    const helpCenter = (await listPortals(deps.db, teamId)).some(portal => portal.useForMagpie && portal.articles > 0);
-    if (!readable && !helpCenter && body.data.conversations.length === 0) return c.json({ error: BUILD_EMPTY }, HTTP_UNPROCESSABLE);
-    return start(c, teamId, 'build', { request: '', by: body.data.by ?? null, input: { conversations: body.data.conversations } });
-  });
-
   // The set a change belongs to, for this team only.
   async function changeSet(teamId: number, changeId: number): Promise<{ setId: number; status: string } | null> {
     const found = await deps.db.query<{ set_id: string; status: string }>(
@@ -230,6 +211,18 @@ export function draftingRoutes(deps: InternalDeps): Hono {
     if (!(await getSet(deps.db, teamId, setId.data))) return c.json({ error: DRAFT_GONE }, HTTP_NOT_FOUND);
     const dropped = await dropSet(deps.db, teamId, setId.data, body.data.by ?? null);
     return c.json({ ...(await shown(teamId, setId.data)), dropped });
+  });
+
+  // Takes a kept set back out of the draft.
+  ai.post('/sets/:setId/undo', async c => {
+    const teamId = await teamFor(c);
+    if (typeof teamId !== 'number') return teamId;
+    const setId = Id.safeParse(c.req.param('setId'));
+    const body = ByBody.safeParse(await c.req.json().catch(() => ({})));
+    if (!setId.success || !body.success) return c.json({ error: 'invalid request' }, HTTP_UNPROCESSABLE);
+    if (!(await getSet(deps.db, teamId, setId.data))) return c.json({ error: DRAFT_GONE }, HTTP_NOT_FOUND);
+    const { failed } = await undoSet(deps.db, teamId, setId.data, body.data.by ?? null);
+    return failed.length > 0 ? c.json({ error: failed[0]!.error }, HTTP_CONFLICT) : c.json(await shown(teamId, setId.data));
   });
 
   // Keys for the MCP server (src/mcp-server.ts). The secret is shown once, when the key is made.

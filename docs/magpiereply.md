@@ -140,17 +140,19 @@ The AI agent adds its own cost when it ships: about $2,071 a month at Beta and $
 
 Sessions and Spend save one record of every AI turn, so you can see what happened and what it cost. Records are kept 180 days, then a daily job deletes them. That adds about $1 a month at Beta and about $8 a month at Growth, all of it extra Postgres storage at about $0.25 a GB (check). Turns are about 4 KB each, which comes to about 3 GB at Beta and 30 GB at Growth once 180 days have built up. Claude token spend stays the same, because this adds no model calls. The plan is `docs/superpowers/plans/2026-12-20-ai-agent-sessions.md`.
 
-AI drafting (Build my agent, Draft with AI, Ask AI and Fix this) writes Train changes for you to review. It reads the team's content, plus past conversations if someone turns that on, and nothing goes live until a person publishes. Ask AI and Draft with AI run in the background while the page waits, so they don't need a new server. If every team used its full monthly allowance (3 builds and 100 requests), it would add this much:
+AI drafting (Agent setup, Draft with AI, Ask AI and Fix this) writes Train changes. A setup puts new ones in the draft itself, and the rest wait for you to review. It reads the team's content, plus past conversations if someone turns that on, and nothing goes live until a person publishes. Ask AI and Draft with AI run in the background while the page waits, so they don't need a new server. If every team used its full monthly allowance (3 setups and 100 requests), it would add this much:
 
 | Item | Beta (50 teams) | Growth (500 teams) |
 |---|---|---|
-| Claude tokens, builds (about $0.70 each, check) | ~$105 | ~$1,050 |
+| Claude tokens, drafting in a setup (about $0.70 each, check) | ~$105 | ~$1,050 |
 | Claude tokens, Ask AI and Draft with AI (at most about $0.01 a request, check) | ~$50 | ~$500 |
 | Voyage embeddings (one short search per Ask AI request, check) | under $1 | under $1 |
 | Server and Postgres storage | $0 more | $0 more |
 | **Added at full use** | **~$155** | **~$1,550** |
 
-Most teams will usually cost less than this, because they tend to build in their first month and then make small changes. Each request also counts toward the team's own monthly spending limit, and Spend shows it as "Drafting with AI". AI apps connected with a key cost us nothing in tokens, since the person's own app does the thinking. The plan is `docs/superpowers/plans/2026-12-20-ai-agent-builder.md`.
+Most teams will usually cost less than this, because they tend to set up in their first month and then make small changes. Each request also counts toward the team's own monthly spending limit, and Spend shows it as "Drafting with AI". AI apps connected with a key cost us nothing in tokens, since the person's own app does the thinking. The plan is `docs/superpowers/plans/2026-12-20-ai-agent-builder.md`.
+
+A setup also runs one answer search, so it comes to about $1.11 in all: about $56 a month at Beta and $555 at Growth if every team sets up once a month (check). `docs/agent-setup.md` explains how it works.
 
 Answers adds about $21 a month at Beta and $205 at Growth if every team searches once a month, and at most about $140 and $1,400 if every team uses all five searches (check). The working is in `docs/answers.md`.
 

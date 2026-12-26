@@ -69,7 +69,7 @@ describe('AI drafting limits', () => {
 
   it('words the refusals', () => {
     expect(limitMessage('limit', 'ask', '2027-01-01')).toBe("You've used this month's 100 AI requests. They come back on 2027-01-01.");
-    expect(limitMessage('limit', 'build', '2027-01-01')).toBe("You've used this month's 3 builds. They come back on 2027-01-01.");
+    expect(limitMessage('limit', 'build', '2027-01-01')).toBe("You've used this month's 3 setups. They come back on 2027-01-01.");
     expect(limitMessage('cap', 'draft', '2027-01-01')).toBe("Magpie reached this month's spending limit. Raise it on the Spend page to keep drafting.");
   });
 });

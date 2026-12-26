@@ -5,15 +5,16 @@ import { addQuestion, QUESTIONS_FULL } from '../questions.js';
 import { STALE_MESSAGE } from '../train/routes.js';
 import { ITEM_SCHEMAS, parseSection, SCHEMAS } from '../train/schemas.js';
 import { getSection, saveSection } from '../train/sections.js';
-import type { Procedure, SectionName } from '../train/types.js';
+import { DEFAULTS, type Procedure, type SectionName } from '../train/types.js';
 import { type LinkedItem, settleItem, settleLinks } from './links.js';
 import { hasToolStep, testSchema } from './store.js';
-import { AI_AGENT_FIELDS, type AiSection, type ChangeOp, type ItemSection } from './types.js';
+import { AI_AGENT_FIELDS, type AiSection, type ChangeConflict, type ChangeOp, type ItemSection } from './types.js';
 
 // Keep, edit and drop: how a person moves an AI change into the Train draft, or throws it away.
 // Keep goes through parseSection and saveSection, the same path as an edit made by hand. Nothing here publishes.
 
 export const CHANGED_SINCE = 'This changed after the draft was made. Drop it, or ask again.';
+export const EDITED_SINCE = 'This was edited since, so it stays. Change it on its page.';
 export const ALREADY_HANDLED = 'This draft was already handled.';
 export const EDIT_MISMATCH = "This edit doesn't match the draft.";
 export const NOT_FOUND = 'not found';
@@ -46,6 +47,7 @@ interface ChangeRow {
   value: unknown;
   before: unknown;
   status: 'pending' | 'kept' | 'dropped';
+  conflicts: ChangeConflict[];
 }
 
 // Where each list section keeps its items. Escalation changes act only on its guidance lines.
@@ -78,8 +80,8 @@ export function sameValue(a: unknown, b: unknown): boolean {
   return JSON.stringify(canonical(a)) === JSON.stringify(canonical(b));
 }
 
-const CHANGE_COLUMNS = 'id, section, op, item_id, value, before, status';
-const toPending = (row: ChangeRow): Pending => ({ ...row, id: Number(row.id) });
+const CHANGE_COLUMNS = 'id, section, op, item_id, value, before, status, conflicts';
+const toPending = ({ id, section, op, item_id, value, before }: ChangeRow): Pending => ({ id: Number(id), section, op, item_id, value, before });
 
 // Checks the person's edit the way the store checked the model's value. The id never changes.
 function editedValue(change: Pending, edit: unknown): unknown {
@@ -238,33 +240,89 @@ async function addQuestions(client: PoolClient, teamId: number, changes: Pending
   }, Promise.resolve<SectionOutcome>({ kept: [], failed: [] }));
 }
 
-// Keeps every pending change in a set. One save per section; a change that fails is reported and the rest still go in.
-export async function keepSet(
-  db: Db,
-  teamId: number,
-  setId: number,
-  by: string | null,
-): Promise<{ kept: number; failed: { id: number; error: string }[] }> {
+type SetOutcome = { kept: number; failed: { id: number; error: string }[] };
+
+// One save per section; a change that fails is reported and the rest still go in.
+async function applyAll(client: PoolClient, teamId: number, changes: Pending[]): Promise<{ done: number[]; failed: SetOutcome['failed'] }> {
+  const bySection = changes.reduce(
+    (groups, change) => groups.set(change.section, [...(groups.get(change.section) ?? []), change]),
+    new Map<AiSection, Pending[]>(),
+  );
+  // One section after another on the same client, so each reads the draft the last one saved.
+  const outcome = await [...bySection].reduce(async (previous, [section, own]) => {
+    const done = await previous;
+    const result = section === 'tests' ? await addQuestions(client, teamId, own) : await applyToSection(client, teamId, section, own);
+    return { kept: [...done.kept, ...result.kept], failed: [...done.failed, ...result.failed] };
+  }, Promise.resolve<SectionOutcome>({ kept: [], failed: [] }));
+  return { done: outcome.kept, failed: outcome.failed.map(({ id, failure }) => ({ id, error: failure.error })) };
+}
+
+async function keepRows(db: Db, teamId: number, setId: number, by: string | null, shouldKeep: (row: ChangeRow) => boolean): Promise<SetOutcome> {
   return inTransaction(db, async client => {
     const found = await client.query<ChangeRow>(
       `select ${CHANGE_COLUMNS} from agent.changes where team_id = $1 and set_id = $2 and status = 'pending' order by position for update`,
       [teamId, setId],
     );
-    const bySection = found.rows.reduce(
-      (groups, row) => groups.set(row.section, [...(groups.get(row.section) ?? []), toPending(row)]),
-      new Map<AiSection, Pending[]>(),
-    );
-    // One section after another on the same client, so each reads the draft the last one saved.
-    const outcome = await [...bySection].reduce(async (previous, [section, changes]) => {
-      const done = await previous;
-      const result = section === 'tests' ? await addQuestions(client, teamId, changes) : await applyToSection(client, teamId, section, changes);
-      return { kept: [...done.kept, ...result.kept], failed: [...done.failed, ...result.failed] };
-    }, Promise.resolve<SectionOutcome>({ kept: [], failed: [] }));
-    const { kept } = outcome;
-    const failed = outcome.failed.map(({ id, failure }) => ({ id, error: failure.error }));
-    await markKept(client, teamId, kept, by);
-    return { kept: kept.length, failed };
+    const { done, failed } = await applyAll(client, teamId, found.rows.filter(shouldKeep).map(toPending));
+    await markKept(client, teamId, done, by);
+    return { kept: done.length, failed };
   });
+}
+
+// Keeps every pending change in a set.
+export const keepSet = (db: Db, teamId: number, setId: number, by: string | null) => keepRows(db, teamId, setId, by, () => true);
+
+// True when a change only fills in something blank. What a person wrote, and anything that may clash with it, waits for them.
+function isNew({ section, op, before, conflicts }: ChangeRow): boolean {
+  if (conflicts.length > 0) return false;
+  if (op === 'add') return true;
+  if (op !== 'update' || !isObject(before) || (section !== 'basics' && section !== 'agent')) return false;
+  const start: Record<string, unknown> = DEFAULTS[section];
+  return Object.entries(before).every(([field, value]) => sameValue(value, start[field]));
+}
+
+// What a setup puts in place on its own.
+export const keepNewIn = (db: Db, teamId: number, setId: number, by: string | null) => keepRows(db, teamId, setId, by, isNew);
+
+// The change that takes a kept one back.
+function reversed(change: Pending): Pending {
+  if (change.op === 'add') return { ...change, op: 'remove', value: null, before: change.value };
+  if (change.op === 'remove') return { ...change, op: 'add', value: change.before, before: null };
+  return { ...change, value: change.before, before: change.value };
+}
+
+class UndoRefused extends Error {
+  constructor(readonly failed: SetOutcome['failed']) {
+    super('undo refused');
+  }
+}
+
+// Takes a kept set back out of the draft, newest change first. All or nothing: when something was edited since, it says so.
+export async function undoSet(db: Db, teamId: number, setId: number, by: string | null): Promise<{ failed: SetOutcome['failed'] }> {
+  const undo = async (client: PoolClient) => {
+    const found = await client.query<ChangeRow>(
+      `select ${CHANGE_COLUMNS} from agent.changes where team_id = $1 and set_id = $2 and status = 'kept' order by position desc for update`,
+      [teamId, setId],
+    );
+    const kept = found.rows.map(toPending);
+    for (const { value } of kept.filter(change => change.section === 'tests')) {
+      const { question, expected } = value as { question: string; expected: string };
+      await client.query('delete from agent.test_questions where team_id = $1 and question = $2 and expected = $3', [teamId, question, expected]);
+    }
+    const { failed } = await applyAll(client, teamId, kept.filter(change => change.section !== 'tests').map(reversed));
+    if (failed.length > 0) throw new UndoRefused(failed);
+    await client.query(
+      "update agent.changes set status = 'dropped', decided_by = $3, decided_at = now() where team_id = $1 and set_id = $2 and status = 'kept'",
+      [teamId, setId, by],
+    );
+    return { failed: [] };
+  };
+  try {
+    return await inTransaction(db, undo);
+  } catch (error) {
+    if (error instanceof UndoRefused) return { failed: error.failed.map(({ id }) => ({ id, error: EDITED_SINCE })) };
+    throw error;
+  }
 }
 
 // Drops every pending change in a set. Answers how many it dropped.

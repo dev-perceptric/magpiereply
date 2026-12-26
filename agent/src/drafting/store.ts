@@ -25,7 +25,6 @@ import {
   type ItemSection,
   type Origin,
   type ProposedChange,
-  type SetStage,
 } from './types.js';
 
 // Change sets: what AI proposes, stored apart from the Train draft until a person keeps or drops each change.
@@ -324,7 +323,7 @@ export async function createSet(
   });
 }
 
-export async function isBuilding(db: Pick<Db, 'query'>, teamId: number): Promise<boolean> {
+async function isBuilding(db: Pick<Db, 'query'>, teamId: number): Promise<boolean> {
   const running = await db.query(
     "select 1 from agent.change_sets where team_id = $1 and origin = 'build' and status = 'working' limit 1",
     [teamId],
@@ -385,10 +384,6 @@ export async function finishSet(
      where id = $1`,
     [setId, outcome.status, outcome.error ?? null, outcome.dropped ?? null, outcome.missed ?? []],
   );
-}
-
-export async function setStage(db: Db, setId: number, stage: SetStage): Promise<void> {
-  await db.query('update agent.change_sets set stage = $2 where id = $1', [setId, stage]);
 }
 
 interface SetRow {

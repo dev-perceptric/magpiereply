@@ -13,7 +13,6 @@ import {
   STOPS_APPLYING,
   USES_IT,
   saveProposals,
-  setStage,
 } from '../src/drafting/store.js';
 import { MAX_CHANGES_PER_SET, PENDING_LIMIT, type ChangeSource, type ProposedChange } from '../src/drafting/types.js';
 import { BUILD_FAILED } from '../src/jobs/build.js';
@@ -278,8 +277,6 @@ describe('change sets', () => {
   it('records the dropped count on the set', async () => {
     const setId = (await createSet(db, teamId, { origin: 'draft', section: 'guidance', request: 'More on shipping', by: 'Ada', input: [{ id: 1 }] })) as number;
     expect((await getSet(db, teamId, setId))!.set).toMatchObject({ status: 'working', stage: null, dropped: 0, section: 'guidance', request: 'More on shipping' });
-    await setStage(db, setId, 'drafting');
-    expect((await getSet(db, teamId, setId))!.set.stage).toBe('drafting');
     const { dropped } = await saveProposals(db, teamId, setId, 'draft', [change({}), change({ op: 'remove', item_id: 'p1' })]);
     await finishSet(db, setId, { status: 'ready', dropped });
     const { set } = (await getSet(db, teamId, setId))!;

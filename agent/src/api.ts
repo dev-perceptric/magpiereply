@@ -7,7 +7,7 @@ import { createHttpApp } from './http.js';
 import { createCartesiaClient } from './voice/cartesia.js';
 import { refreshAnswers, type VoiceDeps } from './voice/publisher.js';
 import { createVoiceLibrary } from './voice/voices.js';
-import { enqueueAnswers, enqueueBuild, enqueueDraft, enqueueQuestions, enqueueRead, enqueueReplay, enqueueSync, enqueueTurn, enqueueVoiceCall, enqueueVoiceRefresh, startQueue, VOICE_REFRESH_QUEUE, type TeamJob } from './queue.js';
+import { enqueueAnswers, enqueueDraft, enqueueQuestions, enqueueRead, enqueueReplay, enqueueSetup, enqueueSync, enqueueTurn, enqueueVoiceCall, enqueueVoiceRefresh, startQueue, VOICE_REFRESH_QUEUE, type TeamJob } from './queue.js';
 
 const config = loadConfig();
 const db = createDb(config.DATABASE_URL);
@@ -54,7 +54,7 @@ const app = createHttpApp({
         ...(brain
           ? {
               enqueueDraft: (setId: number) => enqueueDraft(boss, { setId }),
-              enqueueBuild: (setId: number) => enqueueBuild(boss, { setId }),
+              enqueueSetup: (setupId: number) => enqueueSetup(boss, { setupId }),
               enqueueAnswers: (runId: number) => enqueueAnswers(boss, { runId }),
             }
           : {}),

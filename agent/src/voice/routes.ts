@@ -3,6 +3,7 @@ import { Hono, type Context } from 'hono';
 import { z } from 'zod';
 import { closeGap } from '../content.js';
 import type { Db } from '../db.js';
+import { aiTrainFor } from '../drafting/store.js';
 import { lookupTools } from '../lookups/index.js';
 import { getAccountState } from '../repo.js';
 import { openCall } from './calls.js';
@@ -10,6 +11,7 @@ import { CartesiaError } from './cartesia.js';
 import { EMOTIONS, LANGUAGES, LIMITS, MAX, MAX_LANGUAGES, MODELS, REGIONS } from './options.js';
 import { audioKey } from './public.js';
 import { deleteAgent, openTestCall, publishAgent, teachAgent, type VoiceDeps } from './publisher.js';
+import { fromChat } from './from-chat.js';
 import { JOBS, newDraft, VoiceDraft, type Job } from './settings.js';
 import {
   addNumber,
@@ -42,6 +44,8 @@ const NewAgent = z.object({
   name: z.string().trim().min(1, 'Add a name.').max(MAX.name),
   job: z.enum(Object.keys(JOBS) as [Job, ...Job[]]),
   timezone: z.string().max(60).optional(),
+  // Starts from the chat agent's policies and procedures instead of a blank page.
+  from_chat: z.boolean().default(false),
 });
 const SaveBody = z.object({ draft: z.unknown(), updated_at: z.iso.datetime({ offset: true }) });
 const EndTest = z.object({ seconds: z.number().min(0) });
@@ -164,7 +168,8 @@ export function voiceRoutes(db: Db, voice: VoiceDeps | undefined): Hono {
     if (!body.success) return c.json({ error: firstProblem(body.error) }, 422);
     if ((await listAgents(db, team.teamId)).length >= MAX_AGENTS) return c.json({ error: `You can have ${MAX_AGENTS} voice agents. Delete one to add another.` }, 409);
     const business = (await db.query<{ name: string }>('select name from agent.teams where id = $1', [team.teamId])).rows[0]!.name;
-    const draft = VoiceDraft.safeParse(newDraft({ ...body.data, business }));
+    const blank = newDraft({ ...body.data, business });
+    const draft = VoiceDraft.safeParse(body.data.from_chat ? fromChat(blank, await aiTrainFor(db, team.teamId)) : blank);
     if (!draft.success) return c.json({ error: firstProblem(draft.error) }, 422);
     const agent = await createAgent(db, team.teamId, draft.data);
     return c.json({ agent: agentJson(agent, NO_USAGE, []) }, 201);

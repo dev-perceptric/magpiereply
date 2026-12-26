@@ -11,7 +11,8 @@ export const ANSWERS_FAILED = "Magpie couldn't finish looking for answers. Try a
 
 // Finds what customers ask most and what the content says to each. Questions a person skipped get a second look,
 // because the website may answer them by now.
-export async function runAnswers(deps: SyncDeps, runId: number): Promise<void> {
+// `isSynced` is for a setup, which sends the brain the newest content once, for this and the drafts.
+export async function runAnswers(deps: SyncDeps, runId: number, { isSynced = false } = {}): Promise<void> {
   const { db, brain } = deps;
   const found = await db.query<{ team_id: string; usage_id: string | null; input: { conversations?: PastConversation[] } | null }>(
     "select team_id, usage_id, input from agent.answer_runs where id = $1 and status = 'working'",
@@ -21,9 +22,11 @@ export async function runAnswers(deps: SyncDeps, runId: number): Promise<void> {
   if (!run) return;
   const teamId = Number(run.team_id);
   try {
-    const team = await teamForSync(db, teamId);
-    if (!team) throw new Error(`team ${teamId} is gone`);
-    await syncTeam(deps, team);
+    if (!isSynced) {
+      const team = await teamForSync(db, teamId);
+      if (!team) throw new Error(`team ${teamId} is gone`);
+      await syncTeam(deps, team);
+    }
     const answered = (await listAnswers(db, teamId)).filter(answer => answer.kind === 'answered').map(answer => answer.question);
     const skipped = await skippedQuestions(db, teamId);
     const result = await brain.answers({

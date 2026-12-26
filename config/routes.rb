@@ -249,6 +249,7 @@ Rails.application.routes.draw do
               get :usage, on: :collection
               post :keep, on: :member
               post :drop, on: :member
+              post :undo, on: :member
             end
             resources :changes, only: [], controller: 'ai_agents/changes' do
               post :keep, on: :member
@@ -256,7 +257,7 @@ Rails.application.routes.draw do
             end
             resource :ask, only: [:create], controller: 'ai_agents/asks'
             resources :ai_drafts, only: [:create], controller: 'ai_agents/ai_drafts'
-            resources :builds, only: [:create], controller: 'ai_agents/builds'
+            resource :auto_setup, only: [:show, :create], controller: 'ai_agents/auto_setups'
             resources :mcp_keys, only: [:index, :create, :destroy], controller: 'ai_agents/mcp_keys'
             resources :voice_calls, only: [:create], controller: 'ai_agents/voice_calls'
             resource :voice, only: [:show], controller: 'ai_agents/voice/overviews' do

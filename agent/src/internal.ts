@@ -1,4 +1,5 @@
 import type { AppClient } from './chatwoot.js';
+import { autoSetupRoutes } from './auto-setup/routes.js';
 import { timingSafeEqual } from 'node:crypto';
 import { Hono } from 'hono';
 import { z } from 'zod';
@@ -74,9 +75,9 @@ export interface InternalDeps {
   enqueueSync: (teamId: number) => Promise<void>;
   enqueueReplay: (evalRunId: number) => Promise<void>;
   enqueueQuestions: (evalRunId: number) => Promise<void>;
-  // Ask AI and Draft with AI (and builds) run as jobs; without it, those routes answer 503.
+  // Ask AI, Draft with AI, setups and answer searches run as jobs; without these, their routes answer 503.
   enqueueDraft?: (setId: number) => Promise<void>;
-  enqueueBuild?: (setId: number) => Promise<void>;
+  enqueueSetup?: (setupId: number) => Promise<void>;
   enqueueAnswers?: (runId: number) => Promise<void>;
   // Tells the team's phone agents to pick up new answers. Missing on a server without voice.
   refreshVoice?: (teamId: number) => Promise<void>;
@@ -613,6 +614,7 @@ export function createInternalRoutes(deps: InternalDeps): Hono {
   internal.route('/', shopifyPrivacyRoutes(deps));
   internal.route('/accounts/:accountId/voice', voiceRoutes(deps.db, deps.voice));
   internal.route('/accounts/:accountId/answers', answerRoutes(deps));
+  internal.route('/accounts/:accountId/auto_setup', autoSetupRoutes(deps));
   internal.route('/accounts/:accountId/train', trainRoutes(deps));
   internal.route('/accounts/:accountId/sessions', sessionRoutes(deps));
   internal.route('/accounts/:accountId/ai', draftingRoutes(deps));

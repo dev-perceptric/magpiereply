@@ -7,7 +7,7 @@ class Api::V1::Accounts::AiAgents::Voice::AgentsController < Api::V1::Accounts::
   def create
     # The agent works for the account's Magpie bot, which a business that only wants calls may not have yet.
     Magpie::AiAgent.new(account: Current.account, user: Current.user).ensure_connected
-    render json: voice_client.create_agent(Current.account.id, params.permit(:name, :job, :timezone).to_h), status: :created
+    render json: voice_client.create_agent(Current.account.id, params.permit(:name, :job, :timezone, :from_chat).to_h), status: :created
   end
 
   # The agent service checks every field of the draft, so it goes there as it came.

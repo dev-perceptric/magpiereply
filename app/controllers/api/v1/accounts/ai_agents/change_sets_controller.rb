@@ -20,4 +20,9 @@ class Api::V1::Accounts::AiAgents::ChangeSetsController < Api::V1::Accounts::AiA
   def drop
     render json: drafting_client.drop_set(Current.account.id, params[:id], by: Current.user.available_name)
   end
+
+  # Takes a kept set back out of the draft.
+  def undo
+    render json: drafting_client.undo_set(Current.account.id, params[:id], by: Current.user.available_name)
+  end
 end

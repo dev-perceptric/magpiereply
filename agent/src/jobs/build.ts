@@ -1,15 +1,14 @@
+import type { BrainClient } from '../brain.js';
 import type { Db } from '../db.js';
 import { saveAiCost } from '../drafting/limits.js';
-import { aiTrainFor, finishSet, saveProposals, setStage } from '../drafting/store.js';
+import { aiTrainFor, finishSet, saveProposals } from '../drafting/store.js';
 import { AI_SECTIONS, type PastConversation } from '../drafting/types.js';
-import { teamForSync } from '../repo.js';
-import { syncTeam, type SyncDeps } from './sync-knowledge.js';
 
-// Build my agent: reads the team's content so the brain has the newest, then drafts the whole setup in four stages.
+// Drafts the agent from the team's content, in four stages. A setup (setup.ts) runs it once the brain has the newest content.
 
-export const BUILD_FAILED = "Magpie couldn't finish building. Try again, or draft one page at a time.";
+export const BUILD_FAILED = "Magpie couldn't finish drafting your agent. Try again in a few minutes.";
 
-export type BuildDeps = SyncDeps & { db: Db };
+export type BuildDeps = { db: Db; brain: BrainClient };
 
 interface SetRow {
   team_id: string;
@@ -29,11 +28,6 @@ export async function runBuild(deps: BuildDeps, setId: number): Promise<void> {
   if (!set || set.status !== 'working') return;
   const teamId = Number(set.team_id);
   try {
-    await setStage(db, setId, 'reading');
-    const team = await teamForSync(db, teamId);
-    if (!team) throw new Error(`team ${teamId} is gone`);
-    await syncTeam(deps, team);
-    await setStage(db, setId, 'drafting');
     const train = await aiTrainFor(db, teamId);
     const result = await brain.build({ team_id: String(teamId), train, conversations: set.input?.conversations ?? [] });
     // The real cost goes on the reserved row before anything else can fail.

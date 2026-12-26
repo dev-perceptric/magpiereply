@@ -12,7 +12,7 @@ export type AiKind = 'ask' | 'draft' | 'build' | 'answers';
 const LIMITS: Record<AiKind, { kinds: AiKind[]; perMonth: number; name: string }> = {
   ask: { kinds: ['ask', 'draft'], perMonth: AI_REQUESTS_PER_MONTH, name: 'AI requests' },
   draft: { kinds: ['ask', 'draft'], perMonth: AI_REQUESTS_PER_MONTH, name: 'AI requests' },
-  build: { kinds: ['build'], perMonth: BUILDS_PER_MONTH, name: 'builds' },
+  build: { kinds: ['build'], perMonth: BUILDS_PER_MONTH, name: 'setups' },
   answers: { kinds: ['answers'], perMonth: ANSWER_SEARCHES_PER_MONTH, name: 'answer searches' },
 };
 export type Refusal = 'limit' | 'cap';

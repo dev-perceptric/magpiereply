@@ -114,27 +114,22 @@ RSpec.describe 'AI Agent drafting', type: :request do
       end
       expect(a_request(:any, /agent-api/)).not_to have_been_made
     end
-
-    it 'builds from conversations only when asked' do
-      build = agent_answers(:post, '/builds', status: 202, body: working).with(body: { conversations: past, by: 'Priya Shah' })
-      call(:post, '/builds', { include_conversations: true })
-
-      expect(build).to have_been_requested.once
-      expect(reader).to have_received(:recent).with(limit: 150)
-      expect(response).to have_http_status(:accepted)
-    end
-
-    it 'passes a refused build on with its sentence' do
-      agent_answers(:post, '/builds', status: 409, body: { error: 'Magpie is still building.' })
-      call(:post, '/builds', { include_conversations: false })
-
-      expect(response).to have_http_status(:conflict)
-      expect(response.parsed_body['error']).to eq('Magpie is still building.')
-    end
   end
 
   describe 'Keep and Drop' do
     let(:shown) { { set: { id: 12 }, changes: [{ id: 3, status: 'kept' }] } }
+
+    it 'takes a kept set back out, or passes on why it stays' do
+      undo = agent_answers(:post, '/sets/12/undo', body: shown).with(body: { by: 'Priya Shah' })
+      call(:post, '/change_sets/12/undo')
+      expect(undo).to have_been_requested.once
+      expect(response).to have_http_status(:ok)
+
+      agent_answers(:post, '/sets/12/undo', status: 409, body: { error: 'This was edited since.' })
+      call(:post, '/change_sets/12/undo')
+      expect(response).to have_http_status(:conflict)
+      expect(response.parsed_body['error']).to eq('This was edited since.')
+    end
 
     it 'keeps a change as drafted' do
       keep = agent_answers(:post, '/changes/3/keep', body: shown).with(body: { section: 'procedures', by: 'Priya Shah' })

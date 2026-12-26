@@ -135,12 +135,11 @@ describe('POST /ask', () => {
 });
 
 describe('with no brain configured', () => {
-  it('answers 503 to ask, draft and builds and reserves nothing', async () => {
+  it('answers 503 to ask and draft and reserves nothing', async () => {
     const bare = internalApp(db);
     const send = (path: string, body: unknown) => bare.request(`${BASE}${path}`, internalCall('POST', body));
     expect((await send('/ask', { request: 'Hi', page: null, turn_id: null, by: 'Ada' })).status).toBe(UNAVAILABLE);
     expect((await send('/draft', { section: 'guidance', instructions: '', conversations: [], by: 'Ada' })).status).toBe(UNAVAILABLE);
-    expect((await send('/builds', { conversations: [], by: 'Ada' })).status).toBe(UNAVAILABLE);
     expect((await db.query('select 1 from agent.usage where team_id = $1', [teamId])).rowCount).toBe(0);
     expect((await db.query('select 1 from agent.change_sets where team_id = $1', [teamId])).rowCount).toBe(0);
   });

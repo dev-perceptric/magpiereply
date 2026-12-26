@@ -1,5 +1,5 @@
 # The agent service's AI drafting: change sets a person keeps or drops, the requests that make them, and MCP keys.
-# Ask, Draft and Build only start a job, so every call answers within the default timeout. A 404 carries the agent's
+# Ask, Draft and a setup only start a job, so every call answers within the default timeout. A 404 carries the agent's
 # own sentence, so the person reads which thing is gone.
 class Magpie::DraftingClient < Magpie::AgentClient
   # The agent refuses a longer name.
@@ -25,6 +25,10 @@ class Magpie::DraftingClient < Magpie::AgentClient
     request(:post, "#{base(account_id)}/sets/#{id.to_i}/drop", { by: cut(by) }, keep_not_found: true)
   end
 
+  def undo_set(account_id, id, by:)
+    request(:post, "#{base(account_id)}/sets/#{id.to_i}/undo", { by: cut(by) }, keep_not_found: true)
+  end
+
   # value is the person's edited version; without it the change is kept as drafted.
   def keep_change(account_id, id, section:, by:, value: nil)
     request(:post, "#{base(account_id)}/changes/#{id.to_i}/keep", { section: section, value: value, by: cut(by) }.compact, keep_not_found: true)
@@ -44,8 +48,13 @@ class Magpie::DraftingClient < Magpie::AgentClient
             { section: section, instructions: instructions, conversations: conversations, by: cut(by) })
   end
 
-  def build(account_id, conversations:, by:)
-    request(:post, "#{base(account_id)}/builds", { conversations: conversations, by: cut(by) })
+  # How far the one-button setup is, and what the agent looks like so far.
+  def auto_setup(account_id)
+    request(:get, "/internal/accounts/#{account_id}/auto_setup")
+  end
+
+  def start_setup(account_id, conversations:, by:)
+    request(:post, "/internal/accounts/#{account_id}/auto_setup", { conversations: conversations, by: cut(by) })
   end
 
   def mcp_keys(account_id)
