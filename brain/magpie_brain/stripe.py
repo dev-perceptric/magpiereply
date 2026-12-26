@@ -11,6 +11,7 @@ import json
 import re
 from dataclasses import dataclass
 from datetime import datetime, timezone
+from decimal import Decimal
 from pathlib import Path
 from typing import Any, Protocol, Sequence
 
@@ -19,6 +20,18 @@ from fastmcp.client.transports import StreamableHttpTransport
 
 DUPLICATE_WINDOW_SECONDS = 24 * 60 * 60
 STAFF_APPROVAL_FROM_CENTS = 5000
+
+# Stripe amounts are in a currency's smallest unit: whole yen, cents, or thousandths of a dinar. Every other currency
+# has two decimals. ISK and UGX have no cents either, but Stripe still counts them in hundredths. Keep this in step
+# with agent/src/actions/money.ts.
+ZERO_DECIMAL = frozenset("bif clp djf gnf jpy kmf krw mga pyg rwf vnd vuv xaf xof xpf".split())
+THREE_DECIMAL = frozenset("bhd jod kwd omr tnd".split())
+
+
+def format_amount(minor: int, currency: str) -> str:
+    code = currency.lower()
+    decimals = 0 if code in ZERO_DECIMAL else 3 if code in THREE_DECIMAL else 2
+    return f"{Decimal(minor).scaleb(-decimals):.{decimals}f} {code.upper()}"
 
 
 @dataclass(frozen=True)
@@ -29,14 +42,23 @@ class Charge:
     created: int  # unix seconds
     description: str
     refunded: bool = False
+    # Part of the charge was given back, or the customer's bank is disputing it: a person handles these.
+    partly_refunded: bool = False
+    disputed: bool = False
+
+    @property
+    def amount(self) -> str:
+        return format_amount(self.amount_cents, self.currency)
 
     def as_dict(self) -> dict[str, Any]:
         return {
             "id": self.id,
-            "amount": f"{self.amount_cents / 100:.2f} {self.currency.upper()}",
+            "amount": self.amount,
             "date": datetime.fromtimestamp(self.created, tz=timezone.utc).strftime("%Y-%m-%d %H:%M UTC"),
             "description": self.description,
             "refunded": self.refunded,
+            **({"partly_refunded": True} if self.partly_refunded else {}),
+            **({"disputed": True} if self.disputed else {}),
         }
 
 
@@ -45,15 +67,16 @@ class StripeBackend(Protocol):
 
 
 def find_duplicates(charges: Sequence[Charge]) -> list[tuple[Charge, Charge]]:
-    """Pairs of charges with the same amount and description within 24 hours. The later one is the duplicate."""
-    ordered = sorted((charge for charge in charges if not charge.refunded), key=lambda charge: charge.created)
+    """Pairs of charges with the same amount, currency and description within 24 hours. The later one is the duplicate."""
+    open_charges = [charge for charge in charges if not (charge.refunded or charge.partly_refunded or charge.disputed)]
+    ordered = sorted(open_charges, key=lambda charge: charge.created)
     pairs: list[tuple[Charge, Charge]] = []
     used: set[str] = set()
     for index, first in enumerate(ordered):
         for second in ordered[index + 1 :]:
             if second.id in used or first.id in used:
                 continue
-            same = first.amount_cents == second.amount_cents and first.description == second.description
+            same = (first.amount_cents, first.currency, first.description) == (second.amount_cents, second.currency, second.description)
             if same and second.created - first.created <= DUPLICATE_WINDOW_SECONDS:
                 pairs.append((first, second))
                 used.add(second.id)
@@ -114,6 +137,37 @@ def _same_customer(customer: dict[str, Any], email: str) -> bool:
     return shown == REDACTED or shown.lower() == email.lower()
 
 
+async def _account_arguments(client: Any, tools: Sequence[Any]) -> dict[str, Any]:
+    """Stripe's MCP server wants the account and live or test mode with every read when its tool says so."""
+    read_tool = next((tool for tool in tools if tool.name == "stripe_api_read"), None)
+    if "stripe_context" not in ((read_tool.input_schema if read_tool else None) or {}).get("required", []):
+        return {}
+    listed = _result_json(await client.call_tool("list_available_accounts_or_orgs", {})) or {}
+    accounts = listed.get("accounts") or []
+    live = [account for account in accounts if account.get("livemode")]
+    usable = live or accounts
+    if len(usable) != 1:
+        raise LookupError(f"The Stripe sign-in opens {len(usable)} accounts, so Magpie can't tell which one to read.")
+    return {"stripe_context": usable[0]["stripe_context"], "livemode": bool(usable[0].get("livemode"))}
+
+
+def _charge_from(intent: dict[str, Any]) -> Charge:
+    """A PaymentIntent doesn't say whether it was refunded; its latest charge does."""
+    latest = intent.get("latest_charge")
+    charge = latest if isinstance(latest, dict) else intent
+    refunded = bool(charge.get("refunded"))
+    return Charge(
+        id=intent["id"],
+        amount_cents=int(intent.get("amount_received") or intent["amount"]),
+        currency=intent.get("currency", "usd"),
+        created=int(intent["created"]),
+        description=intent.get("description") or "",
+        refunded=refunded,
+        partly_refunded=not refunded and bool(charge.get("amount_refunded")),
+        disputed=bool(charge.get("disputed")),
+    )
+
+
 class GatewayStripe:
     def __init__(self, url: str, token: str):
         self._url = url
@@ -122,12 +176,16 @@ class GatewayStripe:
     async def charges_for(self, email: str) -> list[Charge]:
         transport = StreamableHttpTransport(self._url, headers={"authorization": f"Bearer {self._token}"})
         async with Client(transport) as client:
-            names = [tool.name for tool in await client.list_tools()]
+            tools = await client.list_tools()
+            names = [tool.name for tool in tools]
+            account = await _account_arguments(client, tools)
 
             async def read(operation: str, legacy_tool: str, parameters: dict[str, Any]) -> list[dict[str, Any]]:
                 # Stripe's own MCP server has one generic read tool; older servers and gateways have one tool per list.
                 if "stripe_api_read" in names:
-                    call = await client.call_tool("stripe_api_read", {"stripe_api_operation_id": operation, "parameters": parameters})
+                    call = await client.call_tool(
+                        "stripe_api_read", {"stripe_api_operation_id": operation, "parameters": parameters, **account}
+                    )
                 else:
                     call = await client.call_tool(_tool_named(names, legacy_tool), parameters)
                 return _rows(_result_json(call))
@@ -137,17 +195,8 @@ class GatewayStripe:
             for customer in customers:
                 if not _same_customer(customer, email):
                     continue  # never trust a loose match on someone else's account
-                for intent in await read("GetPaymentIntents", "list_payment_intents", {"customer": customer["id"], "limit": 20}):
-                    if intent.get("status") != "succeeded":
-                        continue
-                    charges.append(
-                        Charge(
-                            id=intent["id"],
-                            amount_cents=int(intent.get("amount_received") or intent["amount"]),
-                            currency=intent.get("currency", "usd"),
-                            created=int(intent["created"]),
-                            description=intent.get("description") or "",
-                            refunded=bool(intent.get("amount_refunded")),
-                        )
-                    )
+                query = {"customer": customer["id"], "limit": 20, "expand": ["data.latest_charge"]}
+                for intent in await read("GetPaymentIntents", "list_payment_intents", query):
+                    if intent.get("status") == "succeeded":
+                        charges.append(_charge_from(intent))
             return charges

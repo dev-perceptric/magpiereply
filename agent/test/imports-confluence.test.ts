@@ -40,6 +40,7 @@ function setup(call: (name: string, args: Record<string, unknown>) => unknown, s
   const open = async (url: string, token: string) => {
     opens.push({ url, token });
     return {
+      listTools: async () => [],
       call: async (name: string, args: Record<string, unknown>) => {
         clock.ms += clock.perCall;
         calls.push({ url, token, name, args });

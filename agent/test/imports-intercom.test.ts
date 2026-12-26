@@ -25,6 +25,7 @@ function setup(call: (name: string, args: Record<string, unknown>) => unknown) {
   const reade = createIntercom(async (url: string, token: string) => {
     opens.push(url);
     return {
+      listTools: async () => [],
       call: async (name: string, args: Record<string, unknown>) => {
         calls.push({ url, token, name, args });
         return call(name, args);

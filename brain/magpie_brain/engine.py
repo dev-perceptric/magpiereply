@@ -17,6 +17,7 @@ from decimal import Decimal
 from typing import Any, Literal
 
 import anthropic
+from fastmcp.exceptions import ToolError
 from pydantic import BaseModel, Field
 
 from .customer import Fact, customer_block
@@ -553,13 +554,16 @@ async def _run_tool(
         return {"error": "not_connected", "say": "Say a teammate will check, and hand off to the team that fits a payment question best."}
     if not (customer.verified and customer.email):
         return {"error": "not_verified", "say": "Ask the customer to sign in first."}
-    charges = await stripe.charges_for(customer.email)
+    try:
+        charges = await stripe.charges_for(customer.email)
+    except (LookupError, ToolError) as error:
+        return {"error": "stripe_failed", "detail": str(error)[:300], "say": "Say you can't see their charges right now and offer a person."}
     duplicates = find_duplicates(charges)
     if name == "list_recent_charges":
         return {
             "charges": [charge.as_dict() for charge in sorted(charges, key=lambda charge: charge.created)],
             "duplicates": [
-                {"original": first.id, "duplicate": second.id, "amount": second.as_dict()["amount"], "approval": approval_for(second)}
+                {"original": first.id, "duplicate": second.id, "amount": second.amount, "approval": approval_for(second)}
                 for first, second in duplicates
             ],
         }
@@ -568,7 +572,7 @@ async def _run_tool(
         if charge is None:
             return {"error": "not_a_duplicate", "say": "That charge isn't a duplicate on this account."}
         return {
-            "proposal": {"action": "refund", "charge_id": charge.id, "amount": charge.as_dict()["amount"], "approval": approval_for(charge)}
+            "proposal": {"action": "refund", "charge_id": charge.id, "amount": charge.amount, "approval": approval_for(charge)}
         }
     return {"error": f"unknown tool {name}"}
 

@@ -1,8 +1,10 @@
+from dataclasses import replace
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 
-from magpie_brain.stripe import Charge, FixtureStripe, _tool_named, approval_for, find_duplicates
+from magpie_brain.stripe import Charge, FixtureStripe, GatewayStripe, _tool_named, approval_for, find_duplicates, format_amount
 
 FIXTURE = Path(__file__).resolve().parent.parent / "trial" / "stripe_fixture.json"
 
@@ -69,3 +71,90 @@ def test_a_hidden_email_from_the_filtered_search_counts_and_a_different_one_does
     assert _same_customer({"email": "Maya.Chen@example.com"}, "maya.chen@example.com")
     assert not _same_customer({"email": "someone@else.com"}, "maya.chen@example.com")
     assert not _same_customer({}, "maya.chen@example.com")
+
+
+def test_amounts_follow_the_currency():
+    assert format_amount(3400, "usd") == "34.00 USD"
+    assert format_amount(5000, "jpy") == "5000 JPY"
+    assert format_amount(12345, "kwd") == "12.345 KWD"
+    # Stripe still counts these two in hundredths, though they have no cents.
+    assert format_amount(500, "isk") == "5.00 ISK"
+
+
+def test_the_same_number_in_another_currency_is_not_a_duplicate():
+    pounds = replace(charge("b", 3400, 60), currency="gbp")
+    assert find_duplicates([charge("a", 3400, 0), pounds]) == []
+
+
+def test_disputed_and_partly_refunded_charges_are_left_to_people():
+    assert find_duplicates([charge("a", 3400, 0), replace(charge("b", 3400, 60), disputed=True)]) == []
+    assert find_duplicates([charge("a", 3400, 0), replace(charge("b", 3400, 60), partly_refunded=True)]) == []
+
+
+class FakeStripeServer:
+    """Stands in for fastmcp's Client on Stripe's MCP server, with a read tool that wants the account."""
+
+    def __init__(self, accounts, intents, required=("stripe_api_operation_id", "stripe_context", "livemode")):
+        self.accounts, self.intents, self.required, self.reads = accounts, intents, list(required), []
+
+    def __call__(self, transport):
+        return self
+
+    async def __aenter__(self):
+        return self
+
+    async def __aexit__(self, *error):
+        return None
+
+    async def list_tools(self):
+        return [
+            SimpleNamespace(name="stripe_api_read", input_schema={"required": self.required}),
+            SimpleNamespace(name="list_available_accounts_or_orgs", input_schema={}),
+        ]
+
+    async def call_tool(self, name, arguments):
+        if name == "list_available_accounts_or_orgs":
+            answer = {"accounts": self.accounts}
+        else:
+            self.reads.append(arguments)
+            wanted = arguments["stripe_api_operation_id"]
+            answer = {"data": [{"id": "cus_1", "email": "[REDACTED]"}] if wanted == "GetCustomers" else self.intents}
+        return SimpleNamespace(structured_content=answer, content=[])
+
+
+def intent(intent_id, created, **latest_charge):
+    return {"id": intent_id, "status": "succeeded", "amount": 3400, "currency": "usd", "created": created,
+            "description": "Order 1", "latest_charge": {"refunded": False, "amount_refunded": 0, "disputed": False, **latest_charge}}
+
+
+LIVE = {"stripe_context": "acct_live", "livemode": True}
+TEST = {"stripe_context": "acct_test", "livemode": False}
+
+
+async def test_refunds_and_disputes_are_read_from_the_latest_charge(monkeypatch):
+    server = FakeStripeServer([LIVE, TEST], [
+        intent("pi_1", 0),
+        intent("pi_2", 60, refunded=True, amount_refunded=3400),
+        intent("pi_3", 120, amount_refunded=1000),
+        intent("pi_4", 180, disputed=True),
+    ])
+    monkeypatch.setattr("magpie_brain.stripe.Client", server)
+    charges = await GatewayStripe("https://mcp.example.com", "key").charges_for("maya@example.com")
+    assert [(c.refunded, c.partly_refunded, c.disputed) for c in charges] == [
+        (False, False, False), (True, False, False), (False, True, False), (False, False, True)]
+    assert find_duplicates(charges) == []
+    assert server.reads[1]["parameters"]["expand"] == ["data.latest_charge"]
+    assert all((read["stripe_context"], read["livemode"]) == ("acct_live", True) for read in server.reads)
+
+
+async def test_an_older_server_gets_no_account(monkeypatch):
+    server = FakeStripeServer([], [intent("pi_1", 0)], required=("stripe_api_operation_id",))
+    monkeypatch.setattr("magpie_brain.stripe.Client", server)
+    assert len(await GatewayStripe("https://mcp.example.com", "key").charges_for("maya@example.com")) == 1
+    assert "stripe_context" not in server.reads[0]
+
+
+async def test_a_sign_in_with_two_live_accounts_is_refused(monkeypatch):
+    monkeypatch.setattr("magpie_brain.stripe.Client", FakeStripeServer([LIVE, {**LIVE, "stripe_context": "acct_2"}], []))
+    with pytest.raises(LookupError, match="2 accounts"):
+        await GatewayStripe("https://mcp.example.com", "key").charges_for("maya@example.com")

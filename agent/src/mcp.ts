@@ -8,11 +8,12 @@ export interface McpTool {
   name: string;
   description?: string;
   annotations?: { readOnlyHint?: boolean };
+  inputSchema?: { required?: string[] };
 }
 
 export class McpError extends Error {}
 
-async function rpc(url: string, token: string, body: unknown, sessionId: string | null, fetchFn: typeof fetch) {
+async function rpc(url: string, token: string, body: unknown, sessionId: string | null, fetchFn: typeof fetch, timeoutMs = TIMEOUT_MS) {
   const response = await fetchFn(url, {
     method: 'POST',
     headers: {
@@ -23,7 +24,7 @@ async function rpc(url: string, token: string, body: unknown, sessionId: string 
       ...(sessionId ? { 'mcp-session-id': sessionId } : {}),
     },
     body: JSON.stringify(body),
-    signal: AbortSignal.timeout(TIMEOUT_MS),
+    signal: AbortSignal.timeout(timeoutMs),
   });
   if (response.status === 401 || response.status === 403) throw new McpError('The app refused the sign-in.');
   if (!response.ok && response.status !== 202) throw new McpError(`The app answered ${response.status}.`);
@@ -41,42 +42,50 @@ async function rpc(url: string, token: string, body: unknown, sessionId: string 
 }
 
 // Starts a session: initialize, then the initialized notice. Returns the session id, if the server gave one.
-async function initialize(url: string, token: string, fetchFn: typeof fetch): Promise<string | null> {
+async function initialize(url: string, token: string, fetchFn: typeof fetch, timeoutMs?: number): Promise<string | null> {
   const init = await rpc(
     url,
     token,
     { jsonrpc: '2.0', id: 1, method: 'initialize', params: { protocolVersion: PROTOCOL_VERSION, capabilities: {}, clientInfo: { name: 'MagpieReply', version: '1' } } },
     null,
     fetchFn,
+    timeoutMs,
   );
   if (init.message?.error) throw new McpError(init.message.error.message ?? 'The app refused to start.');
-  await rpc(url, token, { jsonrpc: '2.0', method: 'notifications/initialized' }, init.sessionId, fetchFn);
+  await rpc(url, token, { jsonrpc: '2.0', method: 'notifications/initialized' }, init.sessionId, fetchFn, timeoutMs);
   return init.sessionId;
 }
 
 export async function listTools(url: string, token: string, fetchFn: typeof fetch = fetch): Promise<McpTool[]> {
-  const sessionId = await initialize(url, token, fetchFn);
-  const listed = await rpc(url, token, { jsonrpc: '2.0', id: 2, method: 'tools/list', params: {} }, sessionId, fetchFn);
-  if (listed.message?.error) throw new McpError(listed.message.error.message ?? "The app wouldn't list its tools.");
-  return (listed.message?.result?.tools ?? []) as McpTool[];
+  const session = await openSession(url, token, fetchFn);
+  return session.listTools();
 }
 
 export interface McpSession {
+  listTools(): Promise<McpTool[]>;
   // Calls one tool and returns its structured content, or its content blocks when it gives none.
   call(name: string, args: Record<string, unknown>): Promise<unknown>;
 }
 
 // Starts one session and reuses it for every call, so a long import doesn't start a new session per page.
-export async function openSession(url: string, token: string, fetchFn: typeof fetch = fetch): Promise<McpSession> {
-  const sessionId = await initialize(url, token, fetchFn);
+export async function openSession(url: string, token: string, fetchFn: typeof fetch = fetch, timeoutMs?: number): Promise<McpSession> {
+  const sessionId = await initialize(url, token, fetchFn, timeoutMs);
   let nextId = 2;
+  const send = async (method: string, params: unknown) => {
+    const id = nextId;
+    nextId += 1;
+    return (await rpc(url, token, { jsonrpc: '2.0', id, method, params }, sessionId, fetchFn, timeoutMs)).message;
+  };
   return {
+    async listTools() {
+      const listed = await send('tools/list', {});
+      if (listed?.error) throw new McpError(listed.error.message ?? "The app wouldn't list its tools.");
+      return (listed?.result?.tools ?? []) as McpTool[];
+    },
     async call(name, args) {
-      const id = nextId;
-      nextId += 1;
-      const called = await rpc(url, token, { jsonrpc: '2.0', id, method: 'tools/call', params: { name, arguments: args } }, sessionId, fetchFn);
-      if (called.message?.error) throw new McpError(called.message.error.message ?? `The app refused ${name}.`);
-      const result = called.message?.result;
+      const called = await send('tools/call', { name, arguments: args });
+      if (called?.error) throw new McpError(called.error.message ?? `The app refused ${name}.`);
+      const result = called?.result;
       if (result?.isError) throw new McpError(`${name} failed: ${JSON.stringify(result.content)}`);
       return result?.structuredContent ?? result?.content;
     },
