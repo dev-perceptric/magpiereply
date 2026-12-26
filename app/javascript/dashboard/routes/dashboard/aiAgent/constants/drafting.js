@@ -43,7 +43,7 @@ export const SOURCE_ICONS = {
   request: 'i-lucide-sparkles',
 };
 
-// What made a change set: Build my agent, Draft with AI, Ask AI or a connected AI app.
+// What made a change set: Agent setup, Draft with AI, Ask AI or a connected AI app.
 export const ORIGIN_ICONS = {
   build: 'i-lucide-hammer',
   draft: 'i-lucide-wand-sparkles',
@@ -51,7 +51,7 @@ export const ORIGIN_ICONS = {
   mcp: 'i-lucide-plug-zap',
 };
 
-export const BUILD_POLL_MS = 5000;
+export const SETUP_POLL_MS = 5000;
 export const ANSWERS_POLL_MS = 5000;
 export const DRAFT_POLL_MS = 2000;
 export const DRAFT_POLL_LIMIT_MS = 180_000;

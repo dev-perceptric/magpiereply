@@ -7,9 +7,9 @@ import { useMapGetter } from 'dashboard/composables/store';
 import Button from 'dashboard/components-next/button/Button.vue';
 import Label from 'dashboard/components-next/label/Label.vue';
 import AgentPageHeader from '../components/AgentPageHeader.vue';
-import BuildMyAgent from '../components/BuildMyAgent.vue';
 import DraftsToReview from '../components/DraftsToReview.vue';
-import SetupWizardCard from '../components/SetupWizardCard.vue';
+import SectionTitle from '../components/SectionTitle.vue';
+import SetUpAgent from '../components/SetUpAgent.vue';
 import { groupsFor } from '../constants/channelGroups';
 import { SETUP_STEP_ICONS, setupStepsFrom } from '../constants/setupSteps';
 
@@ -46,16 +46,21 @@ const ACTIONS = {
 const firstUndone = computed(() => steps.value.find(step => !step.done)?.key);
 const isAllDone = computed(() => !firstUndone.value);
 
+// What the setup is doing. It fills in most of the list, so after it only what's left for a person shows.
+const phase = ref('start');
+const LEFT_AFTER_SETUP = ['preview', 'widget'];
+const shownSteps = computed(() => {
+  if (phase.value === 'start') return steps.value;
+  if (phase.value !== 'ready') return [];
+  return steps.value.filter(
+    step => !step.done && LEFT_AFTER_SETUP.includes(step.key)
+  );
+});
+
 const stepKey = step => step.key.toUpperCase();
 
-// The sets of AI drafts, for the ones still to review and a build that's still running.
+// The sets of AI drafts still to review.
 const changeSets = ref([]);
-const runningBuild = computed(
-  () =>
-    changeSets.value.find(
-      set => set.origin === 'build' && set.status === 'working'
-    ) ?? null
-);
 const setsToReview = computed(() =>
   changeSets.value.filter(set => set.counts.pending > 0)
 );
@@ -80,20 +85,17 @@ const loadSteps = async () => {
   }
 };
 
-onMounted(() => {
+const refresh = () => {
   loadSteps();
   loadChangeSets();
-});
+};
+onMounted(refresh);
 </script>
 
 <template>
   <div class="flex flex-col gap-8 max-w-3xl">
     <AgentPageHeader :title="t('AI_AGENT.GET_STARTED_PAGE.TITLE')" />
-    <SetupWizardCard :is-done="isAllDone" />
-    <BuildMyAgent v-if="agent?.connected" :running="runningBuild" />
-    <p v-else class="m-0 text-body-main text-n-slate-11 text-pretty">
-      {{ t('AI_AGENT.BUILD.CONNECT_FIRST') }}
-    </p>
+    <SetUpAgent @ended="refresh" @phase="phase = $event" />
     <DraftsToReview v-if="setsToReview.length" :sets="setsToReview" />
     <div v-if="isAllDone" class="flex flex-wrap items-center gap-3">
       <Label :label="t('AI_AGENT.GET_STARTED_PAGE.ALL_SET')" color="teal">
@@ -109,78 +111,96 @@ onMounted(() => {
         {{ t('AI_AGENT.GET_STARTED_PAGE.SEE_OVERVIEW') }}
       </router-link>
     </div>
-    <ul
-      class="reset-base list-none flex flex-col gap-3"
-      data-test="setup-steps"
-    >
-      <li
-        v-for="step in steps"
-        :key="step.key"
-        class="flex items-center gap-4 p-4 rounded-xl outline outline-1 outline-n-weak bg-n-solid-1"
+    <section v-if="shownSteps.length" class="flex flex-col gap-3">
+      <SectionTitle
+        icon="i-lucide-list-todo"
+        :title="
+          phase === 'ready'
+            ? t('AI_AGENT.GET_STARTED_PAGE.NEXT_STEPS')
+            : t('AI_AGENT.GET_STARTED_PAGE.MANUAL')
+        "
       >
-        <span
-          class="flex items-center justify-center size-9 rounded-full shrink-0 bg-n-alpha-2"
-        >
-          <span
-            :class="SETUP_STEP_ICONS[step.key]"
-            class="size-5 text-n-slate-11"
-            aria-hidden="true"
-          />
-        </span>
-        <div class="flex flex-col flex-1 min-w-0 gap-0.5">
-          <p
-            class="flex items-center gap-2 m-0 text-body-main font-medium text-n-slate-12 text-pretty"
-          >
-            <span
-              :class="
-                step.done
-                  ? 'i-lucide-circle-check text-n-teal-9'
-                  : 'i-lucide-circle text-n-slate-8'
-              "
-              class="size-4 shrink-0"
-              aria-hidden="true"
-            />
-            {{ t(`AI_AGENT.SETUP_CARD.STEPS.${stepKey(step)}`) }}
-            <span class="sr-only">
-              {{
-                step.done
-                  ? t('AI_AGENT.GET_STARTED_PAGE.DONE')
-                  : t('AI_AGENT.GET_STARTED_PAGE.TO_DO')
-              }}
-            </span>
-          </p>
-          <p class="m-0 text-body-main text-n-slate-11 text-pretty">
-            {{ t(`AI_AGENT.GET_STARTED_PAGE.HELP.${stepKey(step)}`) }}
-          </p>
-        </div>
         <Button
-          v-if="step.done"
-          :label="t('AI_AGENT.GET_STARTED_PAGE.OPEN')"
-          :icon="
-            step.key === 'preview'
-              ? 'i-lucide-message-square-text'
-              : 'i-lucide-external-link'
-          "
+          v-if="phase === 'start'"
+          class="ms-auto"
+          size="sm"
           variant="ghost"
           color="slate"
-          size="sm"
-          @click="ACTIONS[step.key]()"
+          icon="i-lucide-footprints"
+          :label="t('AI_AGENT.GET_STARTED_PAGE.WIZARD')"
+          @click="router.push({ name: 'ai_agent_setup' })"
         />
-        <Button
-          v-else
-          :label="t('AI_AGENT.GET_STARTED_PAGE.DO_IT')"
-          :icon="
-            step.key === 'preview'
-              ? 'i-lucide-message-square-text'
-              : 'i-lucide-arrow-right'
-          "
-          :trailing-icon="step.key !== 'preview'"
-          :variant="step.key === firstUndone ? 'solid' : 'faded'"
-          :color="step.key === firstUndone ? 'teal' : 'slate'"
-          size="sm"
-          @click="ACTIONS[step.key]()"
-        />
-      </li>
-    </ul>
+      </SectionTitle>
+      <ul
+        class="reset-base list-none flex flex-col gap-3"
+        data-test="setup-steps"
+      >
+        <li
+          v-for="step in shownSteps"
+          :key="step.key"
+          class="flex items-center gap-4 p-4 rounded-xl outline outline-1 outline-n-weak bg-n-solid-1"
+        >
+          <span
+            class="flex items-center justify-center size-9 rounded-full shrink-0 bg-n-alpha-2"
+          >
+            <span
+              :class="SETUP_STEP_ICONS[step.key]"
+              class="size-5 text-n-slate-11"
+              aria-hidden="true"
+            />
+          </span>
+          <div class="flex flex-col flex-1 min-w-0 gap-0.5">
+            <p
+              class="flex items-center gap-2 m-0 text-body-main font-medium text-n-slate-12 text-pretty"
+            >
+              <span
+                :class="
+                  step.done
+                    ? 'i-lucide-circle-check text-n-teal-9'
+                    : 'i-lucide-circle text-n-slate-8'
+                "
+                class="size-4 shrink-0"
+                aria-hidden="true"
+              />
+              {{ t(`AI_AGENT.SETUP_CARD.STEPS.${stepKey(step)}`) }}
+              <span class="sr-only">
+                {{
+                  step.done
+                    ? t('AI_AGENT.GET_STARTED_PAGE.DONE')
+                    : t('AI_AGENT.GET_STARTED_PAGE.TO_DO')
+                }}
+              </span>
+            </p>
+          </div>
+          <Button
+            v-if="step.done"
+            :label="t('AI_AGENT.GET_STARTED_PAGE.OPEN')"
+            :icon="
+              step.key === 'preview'
+                ? 'i-lucide-message-square-text'
+                : 'i-lucide-external-link'
+            "
+            variant="ghost"
+            color="slate"
+            size="sm"
+            @click="ACTIONS[step.key]()"
+          />
+          <Button
+            v-else
+            :label="t('AI_AGENT.GET_STARTED_PAGE.DO_IT')"
+            :icon="
+              step.key === 'preview'
+                ? 'i-lucide-message-square-text'
+                : 'i-lucide-arrow-right'
+            "
+            :trailing-icon="step.key !== 'preview'"
+            variant="faded"
+            :color="step.key === firstUndone ? 'teal' : 'slate'"
+            size="sm"
+            @click="ACTIONS[step.key]()"
+          />
+        </li>
+      </ul>
+    </section>
   </div>
 </template>

@@ -4,9 +4,8 @@ import { createMemoryHistory, createRouter } from 'vue-router';
 import { createStore } from 'vuex';
 import { withFullI18n } from 'test-i18n';
 import aiAgentAPI from 'dashboard/api/aiAgent';
-import BuildMyAgent from '../components/BuildMyAgent.vue';
+import SetUpAgent from '../components/SetUpAgent.vue';
 import GetStarted from '../pages/GetStarted.vue';
-import { saveSetupProgress } from '../helpers/setupProgress';
 import { changeSet } from './changes';
 
 withFullI18n();
@@ -68,7 +67,7 @@ const mountPage = async (
   const wrapper = mount(GetStarted, {
     global: {
       plugins: [router, store],
-      stubs: { BuildMyAgent: true, HairlineFigure: true },
+      stubs: { SetUpAgent: true },
       provide: { aiAgent: { openPreview, agent: ref({ connected }) } },
     },
   });
@@ -86,40 +85,14 @@ describe('GetStarted page', () => {
     await router.push('/');
   });
 
-  describe('the setup wizard card', () => {
-    const card = wrapper => wrapper.find('[data-test="setup-wizard"]');
-    beforeEach(() => localStorage.clear());
-
-    it('invites a new team in and opens the wizard', async () => {
-      const wrapper = await mountPage(reply());
-      expect(card(wrapper).text()).toContain(
-        'Set up your AI agent in six small steps'
-      );
-      await card(wrapper).find('button').trigger('click');
-      await flushPromises();
-      expect(router.currentRoute.value.name).toBe('ai_agent_setup');
-    });
-
-    it('offers to carry on after stopping halfway', async () => {
-      saveSetupProgress(undefined, { step: 'try' });
-      const wrapper = await mountPage(reply(['channel_on']));
-      expect(card(wrapper).find('button').text()).toBe('Carry on with setup');
-    });
-
-    it('counts the chat as added once a visitor has loaded it', async () => {
-      const { data } = reply(['channel_on', 'content', 'tone', 'preview']);
-      const wrapper = await mountPage({ data: { ...data, widget_seen: [7] } });
-      expect(card(wrapper).text()).toContain('Magpie is ready for customers');
-    });
-
-    it('steps back once everything is done', async () => {
-      const wrapper = await mountPage(
-        reply(['channel_on', 'content', 'tone', 'preview'], true)
-      );
-      expect(card(wrapper).text()).toContain('Magpie is ready for customers');
-      expect(card(wrapper).text()).toContain('Change your answers any time');
-      expect(card(wrapper).find('button').text()).toBe('Go through it again');
-    });
+  it('opens the step-by-step guide', async () => {
+    const wrapper = await mountPage(reply());
+    await wrapper
+      .findAll('button')
+      .find(button => button.text() === 'Step-by-step guide')
+      .trigger('click');
+    await flushPromises();
+    expect(router.currentRoute.value.name).toBe('ai_agent_setup');
   });
 
   it('shows five steps with done ones checked', async () => {
@@ -151,17 +124,20 @@ describe('GetStarted page', () => {
     });
   });
 
-  it("the first undone step's button is solid and the rest are faded", async () => {
+  it('leaves the one solid button to the setup, and tints the first undone step', async () => {
     const wrapper = await mountPage(reply(['channel_on']));
     const buttons = rows(wrapper).map(row => row.find('button'));
-    expect(buttons[0].text()).toBe('Open');
-    expect(buttons[0].classes().join(' ')).not.toContain('bg-n-teal-9');
-    expect(buttons[1].text()).toBe('Do it');
-    expect(buttons[1].classes().join(' ')).toContain('bg-n-teal-9');
-    [2, 3, 4].forEach(index => {
-      expect(buttons[index].text()).toBe('Do it');
-      expect(buttons[index].classes().join(' ')).not.toContain('bg-n-teal-9');
-    });
+    expect(buttons.map(button => button.text())).toEqual([
+      'Open',
+      'Do it',
+      'Do it',
+      'Do it',
+      'Do it',
+    ]);
+    const tinted = buttons.map(button =>
+      button.classes().join(' ').includes('n-teal')
+    );
+    expect(tinted).toEqual([false, true, false, false, false]);
   });
 
   it('Try Magpie calls openPreview', async () => {
@@ -227,28 +203,39 @@ describe('GetStarted page', () => {
     expect(wrapper.text()).not.toContain('All set');
   });
 
-  it('shows the connect line before Magpie is connected', async () => {
+  it('offers the setup before Magpie is connected', async () => {
     const wrapper = await mountPage(reply(), undefined, { connected: false });
-    expect(wrapper.text()).toContain(
-      'Connect Magpie first, then it can build your agent from your content.'
-    );
-    expect(wrapper.findComponent(BuildMyAgent).exists()).toBe(false);
+    expect(wrapper.findComponent(SetUpAgent).exists()).toBe(true);
     expect(aiAgentAPI.changeSets).not.toHaveBeenCalled();
   });
 
-  it('hands a build that is still running to the card', async () => {
-    const counts = { pending: 0, kept: 0, dropped: 0 };
-    const running = changeSet({ id: 9, status: 'working', counts });
-    const wrapper = await mountPage(reply(), undefined, {
-      sets: [
-        changeSet({ id: 10, status: 'working', origin: 'ask', counts }),
-        running,
-      ],
+  it('makes room for the setup, then shows only what is left to do', async () => {
+    const wrapper = await mountPage(reply(['content', 'tone']));
+    const phase = async value => {
+      await wrapper.findComponent(SetUpAgent).vm.$emit('phase', value);
+      await flushPromises();
+    };
+    await phase('working');
+    expect(rows(wrapper)).toHaveLength(0);
+    await phase('ready');
+    expect(wrapper.text()).toContain('Next steps');
+    expect(rows(wrapper).map(row => row.text())).toEqual([
+      expect.stringContaining('Try Magpie in Preview'),
+      expect.stringContaining('Install the chat widget'),
+    ]);
+  });
+
+  it('looks again once a setup ends', async () => {
+    const wrapper = await mountPage(reply());
+    aiAgentAPI.changeSets.mockResolvedValue({
+      data: {
+        sets: [changeSet({ counts: { pending: 2, kept: 9, dropped: 0 } })],
+      },
     });
-    expect(wrapper.findComponent(BuildMyAgent).props('running')).toEqual(
-      running
-    );
-    expect(drafts(wrapper)).toHaveLength(0);
+    await wrapper.findComponent(SetUpAgent).vm.$emit('ended');
+    await flushPromises();
+    expect(drafts(wrapper)).toHaveLength(1);
+    expect(drafts(wrapper)[0].text()).toContain('Agent setup');
   });
 
   it('lists change sets with pending drafts', async () => {
@@ -270,7 +257,7 @@ describe('GetStarted page', () => {
     expect(ask.text()).toContain('Ask AI');
     expect(ask.text()).toContain('Shorten refunds');
     expect(ask.text()).toContain('1 draft');
-    expect(build.text()).toContain('Build my agent');
+    expect(build.text()).toContain('Agent setup');
     expect(build.text()).toContain('12 drafts');
     expect(ask.find('a').attributes('href')).toBe('/review/4');
   });
@@ -280,7 +267,7 @@ describe('GetStarted page', () => {
       sets: new Error('offline'),
     });
     expect(wrapper.text()).not.toContain('Drafts to review');
-    expect(wrapper.findComponent(BuildMyAgent).exists()).toBe(true);
+    expect(wrapper.findComponent(SetUpAgent).exists()).toBe(true);
     expect(rows(wrapper)).toHaveLength(5);
   });
 });

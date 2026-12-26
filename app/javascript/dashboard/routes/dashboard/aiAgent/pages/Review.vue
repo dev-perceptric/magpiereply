@@ -8,7 +8,7 @@ import ChangeReview from '../components/ChangeReview.vue';
 import MissedPages from '../components/MissedPages.vue';
 import { useChangeSet } from '../composables/useChangeSet';
 import {
-  BUILD_POLL_MS,
+  SETUP_POLL_MS,
   DRAFT_POLL_MS,
   ORIGIN_ICONS,
 } from '../constants/drafting';
@@ -39,7 +39,7 @@ watch(
     review.stopPolling();
     await review.load();
     if (working.value) {
-      review.poll(set.value.origin === 'build' ? BUILD_POLL_MS : DRAFT_POLL_MS);
+      review.poll(set.value.origin === 'build' ? SETUP_POLL_MS : DRAFT_POLL_MS);
     }
   },
   { immediate: true }

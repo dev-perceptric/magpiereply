@@ -178,7 +178,7 @@ describe('#AiAgentAPI', () => {
         instructions: 'Product names',
         includeConversations: true,
       });
-      aiAgentAPI.startBuild({ includeConversations: false });
+      aiAgentAPI.startSetup({ includeConversations: false });
       expect(axiosMock.post.mock.calls).toEqual([
         [`${base}/ask`, { request: 'Shorter', page: 'guidance', turn_id: 9 }],
         [
@@ -189,7 +189,7 @@ describe('#AiAgentAPI', () => {
             include_conversations: true,
           },
         ],
-        [`${base}/builds`, { include_conversations: false }],
+        [`${base}/auto_setup`, { include_conversations: false }],
       ]);
     });
 

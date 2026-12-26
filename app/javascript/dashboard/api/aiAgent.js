@@ -299,6 +299,11 @@ class AiAgentAPI extends ApiClient {
     return axios.post(`${this.url}/change_sets/${id}/drop`);
   }
 
+  // Takes a kept set back out of the draft.
+  undoChangeSet(id) {
+    return axios.post(`${this.url}/change_sets/${id}/undo`);
+  }
+
   // The value is the person's edited version; leave it out to keep the draft as it is.
   keepChange(id, { section, value }) {
     return axios.post(`${this.url}/changes/${id}/keep`, { section, value });
@@ -308,7 +313,7 @@ class AiAgentAPI extends ApiClient {
     return axios.post(`${this.url}/changes/${id}/drop`);
   }
 
-  // Ask, draft and build answer right away with a set Magpie is still working on.
+  // Ask and draft answer right away with a set Magpie is still working on.
   askAi({ request, page = null, turnId = null }) {
     return axios.post(`${this.url}/ask`, { request, page, turn_id: turnId });
   }
@@ -321,8 +326,13 @@ class AiAgentAPI extends ApiClient {
     });
   }
 
-  startBuild({ includeConversations }) {
-    return axios.post(`${this.url}/builds`, {
+  // How far the one-button setup is, and the agent so far: { setup, answers, agent }.
+  autoSetup() {
+    return axios.get(`${this.url}/auto_setup`);
+  }
+
+  startSetup({ includeConversations }) {
+    return axios.post(`${this.url}/auto_setup`, {
       include_conversations: includeConversations,
     });
   }

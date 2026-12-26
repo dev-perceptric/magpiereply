@@ -1171,15 +1171,11 @@
       "TO_DO": "Not done yet",
       "ALL_SET": "All set",
       "SEE_OVERVIEW": "See how Magpie is doing",
-      "HELP": {
-        "CHANNEL_ON": "Start with Draft: a person checks each reply before it goes out.",
-        "CONTENT": "Websites, files and snippets Magpie answers from.",
-        "TONE": "Pick a name, a tone and how long answers should be. Publish to finish.",
-        "PREVIEW": "Ask a few questions your customers ask.",
-        "WIDGET": "Add one line of code to your site so customers can chat."
-      },
       "DRAFTS": "Drafts to review",
-      "DRAFT_COUNT": "{count} draft | {count} drafts"
+      "DRAFT_COUNT": "{count} draft | {count} drafts",
+      "MANUAL": "Manual setup",
+      "NEXT_STEPS": "Next steps",
+      "WIZARD": "Step-by-step guide"
     },
     "SETUP_CARD": {
       "TITLE": "Continue setup",
@@ -1605,7 +1601,7 @@
     "REVIEW": {
       "TITLE": "Review drafts",
       "ORIGINS": {
-        "BUILD": "Build my agent",
+        "BUILD": "Agent setup",
         "DRAFT": "Draft with AI",
         "ASK": "Ask AI",
         "MCP": "Connected AI app"
@@ -1648,29 +1644,6 @@
       "EDIT_TITLE": "Edit draft",
       "SAVE": "Save and keep",
       "CANCEL": "Cancel"
-    },
-    "BUILD": {
-      "TITLE": "Build my agent",
-      "CONNECT_FIRST": "Connect Magpie first, then it can build your agent from your content.",
-      "WEBSITE": "Website",
-      "WEBSITE_ADDRESS": "Website address",
-      "ADD": "Add",
-      "FILES": "Files",
-      "UPLOAD": "Upload files",
-      "HELP_CENTER": "Help center",
-      "SHOPIFY": "Shopify",
-      "CONNECT": {
-        "ZENDESK": "Connect Zendesk",
-        "INTERCOM": "Connect Intercom",
-        "SHOPIFY": "Connect Shopify"
-      },
-      "LEFT": "{n} build left this month | {n} builds left this month",
-      "STAGES": {
-        "READING": "Reading your content",
-        "DRAFTING": "Drafting"
-      },
-      "REVIEW": "Review {count} draft | Review {count} drafts",
-      "TRY_AGAIN": "Try again"
     },
     "DRAFT_WITH_AI": {
       "TITLE": "Draft with AI",
@@ -1870,15 +1843,6 @@
         "UNPUBLISHED": "You had other changes waiting, so we left publishing to you. Your new name and tone go live when you publish.",
         "FINISH": "Back to Get started",
         "ADD_CHANNEL": "Add another channel"
-      },
-      "CARD": {
-        "TITLE": "Set up your AI agent in six small steps",
-        "TITLE_DONE": "Magpie is ready for customers",
-        "HELP": "Tell Magpie where your website is, hear how it sounds, then put it to work. You can stop and come back.",
-        "HELP_DONE": "Change your answers any time, so replies keep up with your business.",
-        "START": "Set up Magpie",
-        "RESUME": "Carry on with setup",
-        "AGAIN": "Go through it again"
       }
     },
     "AGENTS": {
@@ -2168,6 +2132,54 @@
           "SILENT": "No speech"
         }
       }
+    },
+    "SET_UP": {
+      "TITLE": "Agent setup",
+      "ACTION": "Set up my agent",
+      "AGAIN": "New setup",
+      "TRY_AGAIN": "Try again",
+      "CONNECT_FIRST": "Connect Magpie first, then it can set up your agent from your content.",
+      "WEBSITE": "Website",
+      "WEBSITE_ADDRESS": "Website address",
+      "ADD": "Add",
+      "FILES": "Files",
+      "UPLOAD": "Upload files",
+      "HELP_CENTER": "Help center",
+      "SHOPIFY": "Shopify",
+      "CONNECT": {
+        "ZENDESK": "Connect Zendesk",
+        "INTERCOM": "Connect Intercom",
+        "SHOPIFY": "Connect Shopify"
+      },
+      "LEFT": "{n} setup left this month | {n} setups left this month",
+      "WORKING": "Agent setup in progress",
+      "WORKING_HINT": "A few minutes. You can leave this page.",
+      "STAGES": {
+        "READING": "Reading your content",
+        "ANSWERS": "Finding answers",
+        "AGENT": "Setting up your agent"
+      },
+      "READY": "Agent summary",
+      "BUSINESS": "Business",
+      "STYLE": "Name and tone",
+      "STYLE_VALUE": "{name} · {tone}",
+      "CHANNEL": "Channel",
+      "CHANNEL_VALUE": "{inbox} · {mode}",
+      "NO_CHANNEL": "No channel yet",
+      "PHONE": "Phone agent",
+      "CREATE_PHONE": "Create phone agent",
+      "PHONE_HINT": "Starts with these policies, procedures and answers.",
+      "CHANGE": "Changes",
+      "CHANGE_PLACEHOLDER": "Friendlier tone, shorter replies",
+      "APPLY": "Apply",
+      "APPLYING": "Making the change",
+      "CHANGED": "{count} change made | {count} changes made",
+      "UNDO": "Undo",
+      "UNDONE": "Change undone",
+      "PREVIEW": "Preview",
+      "GO_LIVE": "Go live",
+      "LIVE": "Live",
+      "GO_LIVE_HINT": "Publishes this agent and turns the channel on. In Draft, a person sends every reply."
     }
   }
 }

@@ -1,117 +1,40 @@
 <script setup>
-import { computed, inject, onBeforeUnmount, onMounted, ref } from 'vue';
+import { onMounted, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useRouter } from 'vue-router';
-import { useAlert } from 'dashboard/composables';
-import aiAgentAPI from 'dashboard/api/aiAgent';
 import Button from 'dashboard/components-next/button/Button.vue';
 import Spinner from 'dashboard/components-next/spinner/Spinner.vue';
 import AgentPageHeader from '../components/AgentPageHeader.vue';
-import AnswerForm from '../components/AnswerForm.vue';
 import AnswerRows from '../components/AnswerRows.vue';
 import ConversationsSwitch from '../components/ConversationsSwitch.vue';
+import OpenQuestions from '../components/OpenQuestions.vue';
 import SectionBranch from '../components/SectionBranch.vue';
 import SectionTitle from '../components/SectionTitle.vue';
-import { ANSWERS_POLL_MS } from '../constants/drafting';
+import { useAnswers } from '../composables/useAnswers';
 
 // What customers ask most, what Magpie can answer, and the few questions only the team can settle.
 const { t } = useI18n();
 const router = useRouter();
-const { reloadNeeds } = inject('aiAgent');
-
-const run = ref(null);
-const answers = ref([]);
-const isLoading = ref(true);
-const error = ref('');
-const reasonFrom = caught =>
-  caught?.response?.data?.error || t('AI_AGENT.ANSWERS.ERROR');
-
-const isSearching = computed(() => run.value?.status === 'working');
-const problem = computed(
-  () => error.value || (run.value?.status === 'failed' ? run.value.error : '')
-);
-
-const ofKind = (...kinds) =>
-  answers.value.filter(answer => kinds.includes(answer.kind));
-const known = computed(() => ofKind('found', 'answered'));
-const live = computed(() => ofKind('live'));
-const asking = computed(() => answers.value.filter(answer => answer.ask));
-const missing = computed(() =>
-  ofKind('conflict', 'missing', 'skipped').filter(answer => !answer.ask)
-);
-// Live lookups depend on connectors, so they'd make this number look better than it is.
-const total = computed(() => answers.value.length - live.value.length);
-const share = computed(() =>
-  total.value ? Math.round((known.value.length / total.value) * 100) : 0
-);
-
-let timer = null;
-let isGone = false;
-const show = ({ data }) => {
-  run.value = data.run;
-  answers.value = data.answers;
-};
-const load = async () => {
-  clearTimeout(timer);
-  const wasSearching = isSearching.value;
-  try {
-    show(await aiAgentAPI.answers());
-    error.value = '';
-  } catch (caught) {
-    error.value = reasonFrom(caught);
-  } finally {
-    isLoading.value = false;
-  }
-  if (wasSearching && !isSearching.value) reloadNeeds();
-  if (isSearching.value && !isGone) timer = setTimeout(load, ANSWERS_POLL_MS);
-};
-
+const {
+  run,
+  isLoading,
+  isSearching,
+  isStarting,
+  isSaving,
+  problem,
+  known,
+  live,
+  asking,
+  missing,
+  total,
+  share,
+  load,
+  search,
+  save,
+  skip,
+} = useAnswers();
 const includeConversations = ref(false);
-const isStarting = ref(false);
-const search = async () => {
-  isStarting.value = true;
-  error.value = '';
-  try {
-    show(
-      await aiAgentAPI.searchAnswers({
-        includeConversations: includeConversations.value,
-      })
-    );
-    if (!isGone) timer = setTimeout(load, ANSWERS_POLL_MS);
-  } catch (caught) {
-    error.value = reasonFrom(caught);
-  } finally {
-    isStarting.value = false;
-  }
-};
-
-const isSaving = ref(false);
-const settle = async request => {
-  isSaving.value = true;
-  try {
-    show(await request());
-    reloadNeeds();
-    return true;
-  } catch (caught) {
-    useAlert(reasonFrom(caught));
-    return false;
-  } finally {
-    isSaving.value = false;
-  }
-};
-const save = async (answer, text, done) => {
-  if (await settle(() => aiAgentAPI.answerQuestion(answer.id, text))) {
-    useAlert(t('AI_AGENT.ANSWERS.SAVED'));
-    done?.();
-  }
-};
-const skip = answer => settle(() => aiAgentAPI.skipQuestion(answer.id));
-
 onMounted(load);
-onBeforeUnmount(() => {
-  isGone = true;
-  clearTimeout(timer);
-});
 </script>
 
 <template>
@@ -137,7 +60,7 @@ onBeforeUnmount(() => {
             :disabled="isSearching"
             :is-loading="isStarting"
             data-test="find-answers"
-            @click="search"
+            @click="search(includeConversations)"
           />
         </div>
         <p
@@ -189,64 +112,13 @@ onBeforeUnmount(() => {
         />
       </section>
 
-      <section v-if="asking.length" class="flex flex-col gap-3">
-        <SectionTitle
-          icon="i-lucide-message-circle-question"
-          :title="t('AI_AGENT.ANSWERS.OPEN')"
-        >
-          <span
-            class="ms-auto text-label-small tabular-nums text-n-slate-11"
-            data-test="left"
-          >
-            {{ t('AI_AGENT.ANSWERS.LEFT', { count: asking.length }) }}
-          </span>
-        </SectionTitle>
-        <div
-          :key="asking[0].id"
-          class="flex flex-col gap-4 p-4 rounded-xl bg-n-solid-1 outline outline-1 outline-n-weak animate-fade-in"
-          data-test="ask"
-        >
-          <div class="flex flex-col gap-1">
-            <span
-              class="flex flex-wrap items-center gap-x-3 gap-y-1 text-label-small text-n-slate-11"
-            >
-              {{ asking[0].topic }}
-              <span v-if="asking[0].asked" class="flex items-center gap-1">
-                <span class="i-lucide-users size-3.5" aria-hidden="true" />
-                {{
-                  t(
-                    'AI_AGENT.ANSWERS.ASKED',
-                    { count: asking[0].asked },
-                    asking[0].asked
-                  )
-                }}
-              </span>
-            </span>
-            <h3
-              class="m-0 text-heading-2 text-n-slate-12 text-pretty break-words"
-            >
-              {{ asking[0].question }}
-            </h3>
-          </div>
-          <AnswerForm
-            :answer="asking[0]"
-            :is-saving="isSaving"
-            @save="save(asking[0], $event)"
-          >
-            <template #actions>
-              <Button
-                type="button"
-                variant="ghost"
-                color="slate"
-                size="sm"
-                :label="t('AI_AGENT.ANSWERS.SKIP')"
-                :disabled="isSaving"
-                @click="skip(asking[0])"
-              />
-            </template>
-          </AnswerForm>
-        </div>
-      </section>
+      <OpenQuestions
+        v-if="asking.length"
+        :questions="asking"
+        :is-saving="isSaving"
+        @save="save"
+        @skip="skip"
+      />
 
       <section v-if="missing.length" class="flex flex-col gap-2">
         <SectionTitle

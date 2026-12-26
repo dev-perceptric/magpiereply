@@ -467,7 +467,7 @@ describe('AI Agent routes', () => {
       await flushPromises();
       expect(wrapper.findComponent(AskAiDialog).exists()).toBe(false);
       expect(useAlert).toHaveBeenCalledWith(
-        'Connect Magpie first, then it can build your agent from your content.'
+        'Connect Magpie first, then it can set up your agent from your content.'
       );
       wrapper.unmount();
     });

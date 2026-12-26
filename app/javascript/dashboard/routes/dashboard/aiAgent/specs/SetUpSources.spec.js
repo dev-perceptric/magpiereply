@@ -4,9 +4,8 @@ import { createMemoryHistory, createRouter } from 'vue-router';
 import { withFullI18n } from 'test-i18n';
 import Dialog from 'dashboard/components-next/dialog/Dialog.vue';
 import aiAgentAPI from 'dashboard/api/aiAgent';
-import BuildMyAgent from '../components/BuildMyAgent.vue';
+import SetUpSources from '../components/SetUpSources.vue';
 import ImportDialog from '../components/ImportDialog.vue';
-import { change, changeSet } from './changes';
 
 withFullI18n();
 
@@ -19,9 +18,6 @@ vi.mock('dashboard/api/aiAgent', () => ({
     addFile: vi.fn(),
     removeSource: vi.fn(),
     setPortalUse: vi.fn(),
-    aiUsage: vi.fn(),
-    startBuild: vi.fn(),
-    changeSet: vi.fn(),
   },
 }));
 
@@ -60,7 +56,7 @@ const mountCard = async (props = {}) => {
     ],
   });
   await router.push('/');
-  wrapper = mount(BuildMyAgent, {
+  wrapper = mount(SetUpSources, {
     props,
     global: {
       plugins: [router],
@@ -75,22 +71,13 @@ const mountCard = async (props = {}) => {
   return wrapper;
 };
 const button = label => wrapper.findAll('button').find(b => b.text() === label);
-const row = key => wrapper.find(`[data-test="build-${key}"]`);
+const row = key => wrapper.find(`[data-test="source-${key}"]`);
 
-describe('BuildMyAgent', () => {
+describe('SetUpSources', () => {
   beforeEach(() => {
     vi.resetAllMocks();
     vi.useFakeTimers();
     sourcesAre([website()]);
-    aiAgentAPI.aiUsage.mockResolvedValue({
-      data: {
-        requests_used: 0,
-        requests_limit: 200,
-        builds_used: 1,
-        builds_limit: 5,
-        resets_on: '2027-01-01',
-      },
-    });
   });
   afterEach(() => {
     wrapper?.unmount();
@@ -228,151 +215,42 @@ describe('BuildMyAgent', () => {
     expect(aiAgentAPI.sources).toHaveBeenCalledTimes(2);
   });
 
-  it('build waits while content is reading', async () => {
-    sourcesAre([website({ status: 'reading' })]);
+  it('saves the address still in the box, typed the short way', async () => {
     await mountCard();
-    expect(button('Build my agent').element.disabled).toBe(true);
-    sourcesAre([website()]);
-    await vi.advanceTimersByTimeAsync(5000);
-    expect(button('Build my agent').element.disabled).toBe(false);
+    expect(await wrapper.vm.saveTyped(null)).toBe(true);
+    aiAgentAPI.addWebsite.mockResolvedValue({ data: {} });
+    await row('website').find('input').setValue('yourshop.com');
+    expect(await wrapper.vm.saveTyped(null)).toBe(true);
+    expect(aiAgentAPI.addWebsite).toHaveBeenCalledWith('https://yourshop.com');
+    aiAgentAPI.addWebsite.mockRejectedValue(new Error('offline'));
+    await row('website').find('input').setValue('yourshop.com');
+    expect(await wrapper.vm.saveTyped(null)).toBe(false);
   });
 
-  it('sends the conversations choice, off until someone picks it', async () => {
-    aiAgentAPI.startBuild.mockRejectedValue(new Error('offline'));
-    await mountCard();
-    await button('Build my agent').trigger('click');
-    await flushPromises();
-    await wrapper.find('[data-test="read-conversations"]').trigger('click');
-    await button('Build my agent').trigger('click');
-    await flushPromises();
-    expect(aiAgentAPI.startBuild.mock.calls).toEqual([
-      [{ includeConversations: false }],
-      [{ includeConversations: true }],
-    ]);
-  });
-
-  it('says how many builds are left', async () => {
-    await mountCard();
-    expect(wrapper.text()).toContain('4 builds left this month');
-  });
-
-  it('polls until ready and links to the review', async () => {
-    const working = changeSet({ status: 'working', stage: 'reading' });
-    aiAgentAPI.startBuild.mockResolvedValue({ data: { set: working } });
-    aiAgentAPI.changeSet
-      .mockResolvedValueOnce({
-        data: { set: { ...working, stage: 'drafting' }, changes: [] },
-      })
-      .mockResolvedValue({
-        data: { set: changeSet(), changes: [change(), change({ id: 2 })] },
-      });
-    await mountCard();
-    await button('Build my agent').trigger('click');
-    await flushPromises();
-    const current = () => wrapper.find('[aria-current="step"]').text();
-    expect(current()).toContain('Reading your content');
-    expect(button('Build my agent')).toBeUndefined();
-    await vi.advanceTimersByTimeAsync(5000);
-    expect(current()).toContain('Drafting');
-    await vi.advanceTimersByTimeAsync(5000);
-    await button('Review 2 drafts').trigger('click');
-    await flushPromises();
-    expect(router.currentRoute.value.fullPath).toBe('/review/7');
-    await vi.advanceTimersByTimeAsync(20000);
-    expect(aiAgentAPI.changeSet).toHaveBeenCalledTimes(2);
-  });
-
-  it('says so when a build found nothing to add', async () => {
-    aiAgentAPI.startBuild.mockResolvedValue({
-      data: { set: changeSet({ status: 'working' }) },
-    });
-    aiAgentAPI.changeSet.mockResolvedValue({
-      data: { set: changeSet(), changes: [] },
-    });
-    await mountCard();
-    await button('Build my agent').trigger('click');
-    await flushPromises();
-    await vi.advanceTimersByTimeAsync(5000);
-    expect(wrapper.text()).toContain("Magpie didn't find anything to change.");
-    expect(button('Build my agent')).toBeDefined();
-  });
-
-  it('says which pages a build could not finish, beside its drafts', async () => {
-    aiAgentAPI.changeSet.mockResolvedValue({
-      data: {
-        set: changeSet({ missed_sections: ['glossary'] }),
-        changes: [change()],
-      },
-    });
-    await mountCard({ running: changeSet({ status: 'working' }) });
-    await vi.advanceTimersByTimeAsync(5000);
-    const missed = wrapper.find('[data-test="missed"]');
-    expect(missed.find('a').text()).toBe('Glossary');
-    expect(button('Review 1 draft')).toBeDefined();
-  });
-
-  it('does not say it found nothing when part of the build failed', async () => {
-    aiAgentAPI.changeSet.mockResolvedValue({
-      data: { set: changeSet({ missed_sections: ['glossary'] }), changes: [] },
-    });
-    await mountCard({ running: changeSet({ status: 'working' }) });
-    await vi.advanceTimersByTimeAsync(5000);
-    expect(wrapper.find('[data-test="missed"]').exists()).toBe(true);
-    expect(wrapper.text()).not.toContain("didn't find anything");
-  });
-
-  it('picks up a build that was already running', async () => {
-    aiAgentAPI.changeSet.mockResolvedValue({
-      data: { set: changeSet(), changes: [change()] },
-    });
-    await mountCard({ running: changeSet({ status: 'working' }) });
-    expect(wrapper.find('[aria-current="step"]').exists()).toBe(true);
-    await vi.advanceTimersByTimeAsync(5000);
-    expect(button('Review 1 draft')).toBeDefined();
-  });
-
-  it('shows why a build failed and tries again', async () => {
-    aiAgentAPI.changeSet.mockResolvedValue({
-      data: {
-        set: changeSet({
-          status: 'failed',
-          error: "Magpie couldn't finish building.",
-        }),
-        changes: [],
-      },
-    });
-    await mountCard({ running: changeSet({ status: 'working' }) });
-    await vi.advanceTimersByTimeAsync(5000);
-    expect(wrapper.find('[role="alert"]').text()).toBe(
-      "Magpie couldn't finish building."
+  it('asks a new account for its website only', async () => {
+    await mountCard({ isConnected: false });
+    expect(aiAgentAPI.sources).not.toHaveBeenCalled();
+    expect(row('files').exists()).toBe(false);
+    const save = vi
+      .fn()
+      .mockResolvedValue({ isSaved: false, isBadAddress: true });
+    await row('website').find('input').setValue('my shop');
+    expect(await wrapper.vm.saveTyped(save)).toBe(false);
+    expect(alert).toHaveBeenCalledWith(
+      "That doesn't look like a website address yet. Try something like yourshop.com."
     );
-    aiAgentAPI.startBuild.mockResolvedValue({
-      data: { set: changeSet({ id: 8, status: 'working' }) },
-    });
-    await button('Try again').trigger('click');
-    await flushPromises();
-    expect(aiAgentAPI.startBuild).toHaveBeenCalledTimes(1);
-    expect(wrapper.find('[role="alert"]').exists()).toBe(false);
-  });
-
-  it('shows the build limit sentence on 429', async () => {
-    const sentence =
-      "You've used this month's 5 builds. They come back on January 1.";
-    aiAgentAPI.startBuild.mockRejectedValue({
-      response: { status: 429, data: { error: sentence } },
-    });
-    await mountCard();
-    await button('Build my agent').trigger('click');
-    await flushPromises();
-    expect(wrapper.find('[role="alert"]').text()).toBe(sentence);
+    save.mockResolvedValue({ isSaved: true });
+    expect(await wrapper.vm.saveTyped(save)).toBe(true);
+    expect(save).toHaveBeenCalledWith('my shop');
+    await wrapper.setProps({ isConnected: true });
+    expect(aiAgentAPI.sources).toHaveBeenCalledTimes(1);
   });
 
   it('stops asking once the page is left', async () => {
     sourcesAre([website({ status: 'reading' })]);
-    await mountCard({ running: changeSet({ status: 'working' }) });
+    await mountCard();
     wrapper.unmount();
     await vi.advanceTimersByTimeAsync(20000);
     expect(aiAgentAPI.sources).toHaveBeenCalledTimes(1);
-    expect(aiAgentAPI.changeSet).not.toHaveBeenCalled();
   });
 });

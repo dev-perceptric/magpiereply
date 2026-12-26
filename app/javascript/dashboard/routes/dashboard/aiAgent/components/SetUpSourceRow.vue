@@ -3,7 +3,7 @@ import { useI18n } from 'vue-i18n';
 import Button from 'dashboard/components-next/button/Button.vue';
 import { sourceStatusText } from '../helpers/sourceStatus';
 
-// One kind of content on Build my agent: what's there with its status, and in the slot a way to add more.
+// One kind of content in the setup: what's there with its status, and in the slot a way to add more.
 defineProps({
   icon: { type: String, required: true },
   title: { type: String, required: true },

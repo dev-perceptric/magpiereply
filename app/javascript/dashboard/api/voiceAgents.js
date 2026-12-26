@@ -21,8 +21,14 @@ class VoiceAgentsAPI extends ApiClient {
     return axios.get(`${this.url}/agents/${id}`);
   }
 
-  createAgent({ name, job, timezone }) {
-    return axios.post(`${this.url}/agents`, { name, job, timezone });
+  // fromChat starts it with the chat agent's policies and procedures.
+  createAgent({ name, job, timezone, fromChat = false }) {
+    return axios.post(`${this.url}/agents`, {
+      name,
+      job,
+      timezone,
+      from_chat: fromChat,
+    });
   }
 
   // updatedAt is the draft's as it was loaded, so a save never overwrites someone else's.

@@ -112,7 +112,7 @@ const loadAgent = async () => {
 const asking = ref(null);
 const openAskAi = ({ request = '', turn = null } = {}) => {
   if (!agent.value?.connected) {
-    useAlert(t('AI_AGENT.BUILD.CONNECT_FIRST'));
+    useAlert(t('AI_AGENT.SET_UP.CONNECT_FIRST'));
     return;
   }
   asking.value = { request, turn };
@@ -125,21 +125,6 @@ const onBeforePublish = flush => {
   beforePublish.add(flush);
   return () => beforePublish.delete(flush);
 };
-
-provide('aiAgent', {
-  agent,
-  reload: loadAgent,
-  reloadNeeds: loadNeeds,
-  published,
-  unpublished,
-  trainChanged,
-  onBeforePublish,
-  openPreview,
-  openAskAi,
-  openPublish: () => publishBar.value?.open(),
-  saveState,
-  sidebar: { isCollapsed, toggleSidebar },
-});
 
 const countOf = kinds =>
   needs.value.filter(need => kinds.includes(need.kind)).length;
@@ -179,11 +164,12 @@ const channelStatus = computed(() =>
   )
 );
 
+// Answers whether it went live.
 const publish = async note => {
   isPublishing.value = true;
   try {
     const saved = await Promise.all([...beforePublish].map(flush => flush()));
-    if (saved.includes(false)) return;
+    if (saved.includes(false)) return false;
     await aiAgentAPI.publishTrain(note);
     published.value += 1;
     useAlert(t('AI_AGENT.PUBLISH.PUBLISHED'));
@@ -193,12 +179,31 @@ const publish = async note => {
       justPublished.value = false;
     }, PUBLISHED_NOTICE_MS);
     await loadNeeds();
+    return true;
   } catch (error) {
     useAlert(error?.response?.data?.error || t('AI_AGENT.PUBLISH.ERROR'));
+    return false;
   } finally {
     isPublishing.value = false;
   }
 };
+
+provide('aiAgent', {
+  agent,
+  reload: loadAgent,
+  reloadNeeds: loadNeeds,
+  published,
+  unpublished,
+  trainChanged,
+  onBeforePublish,
+  openPreview,
+  openAskAi,
+  hasPublished,
+  publish,
+  openPublish: () => publishBar.value?.open(),
+  saveState,
+  sidebar: { isCollapsed, toggleSidebar },
+});
 
 // Until a channel is on, every page but Get started and Deploy points there.
 const SETUP_PAGES = ['ai_agent_get_started', 'ai_agent_deploy'];
