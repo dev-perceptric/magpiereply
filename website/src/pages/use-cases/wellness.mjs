@@ -1,7 +1,7 @@
-import { duo, pair, split, stage } from '../../sections.mjs';
+import { pair, split, stage } from '../../sections.mjs';
 import * as V from '../../visuals.mjs';
 import { beforeTheyBuy, scene, twoUp, useCasePage } from './_shared.mjs';
-import { chatWidget, contactCard, handoffCard, inboxScene, narrow, pageCard, phoneChat, threadWindow } from './_visuals.mjs';
+import { chatWidget, contactCard, handoffCard, inboxScene, pageCard, threadWindow } from './_visuals.mjs';
 
 const STUDIO = { name: 'Saltmoor Studio', handle: 'saltmoorstudio', color: '#2b8a3e' };
 
@@ -41,35 +41,33 @@ const freeze = inboxScene({
 
 export default useCasePage({
   path: '/industries/wellness/',
-  title: 'For health and wellness',
-  description: 'Magpie answers membership, booking and billing questions for gyms, studios and wellness brands, answers only from your content, and hands anything personal to your team.',
+  title: 'AI agent for health and wellness',
+  description: 'An AI agent for gyms, studios and wellness brands. Magpie answers questions about classes, memberships and prices, and passes personal questions to your team.',
   crumb: 'Health and wellness',
   heroCopy: {
-    title: 'Calm, quick answers <em>for your members.</em>',
-    lead: 'Magpie answers membership, booking and billing questions for gyms, studios and wellness brands, and hands anything personal to your team.',
-    note: ['Instagram, WhatsApp and chat', 'Only from your content', 'Personal questions to people'],
-    visual: stage({
-      tone: 'sky',
-      pad: 24,
-      content: duo(
-        phoneChat({
-          kind: 'instagram',
-          width: 240,
-          ...STUDIO,
-          messages: [
-            ['me', 'Hi! Can I move my 6 pm spin class tomorrow to Thursday?'],
-            ['them', "Yes. You can move a class for free up to 2 hours before it starts, in the app under Bookings. Thursday's spin classes are at 7 am and 6 pm."],
-            ['me', 'Moved it, thanks! 🙌'],
-          ],
-        }),
-        narrow(V.factCheck({ claims: [['Move for free up to 2 hours before', true], ['Thursday spin at 7 am and 6 pm', true]] })),
-      ),
-    }),
+    title: 'An AI agent for gym, studio <em>and wellness members</em>',
+    lead: "Magpie answers questions about classes, memberships, opening hours and prices on Instagram, WhatsApp, chat and email. It answers from your own website and policies, and passes health questions and personal requests to your team.",
   },
+  tone: 'sky',
+  brand: { title: STUDIO.name, color: STUDIO.color },
+  chats: [
+    { tab: 'New here', icon: 'star', name: 'Lea', ch: 'chat', q: "I've never done yoga. Where do I start?", source: ['globe', 'New here page'], a: "Slow Flow is a good first class, on Tuesday or Saturday. It's free the first time, and you can borrow a mat.", result: 'Checked against your website' },
+    { tab: 'A member', icon: 'heart', name: 'Maya', ch: 'instagram', q: 'Can I move my 6 pm spin class tomorrow to Thursday?', source: ['book', 'Changing a class'], a: 'Yes. You can move a class for free up to 2 hours before it starts, in the app under Bookings.', result: 'Checked against your help center' },
+    { tab: 'Needs a person', icon: 'hand', name: 'Ava', ch: 'email', q: 'I hurt my knee last week. Is it safe to keep doing spin?', source: ['heart', 'Health question'], a: "I can't give health advice, so I'm passing this to our coaches. They'll reply here.", result: 'Sent to the coaches with a summary', person: true },
+  ],
+  jobsTitle: 'What Magpie does <em>for gyms and studios</em>',
+  jobs: [
+    { icon: 'star', title: 'Helps new people get started', text: 'Explains trials, prices, classes and what to bring from your website, so people know what to expect.', asks: ['Which class is for beginners?', 'How much is a trial?'] },
+    { icon: 'heart', title: 'Answers members', text: 'Explains freezes, guest passes, class changes and opening hours from your policies, even when the front desk is closed.', asks: ['Can I freeze my membership?', 'Are you open on Sunday?'] },
+    { icon: 'hand', title: 'Passes personal questions to your team', text: 'Injuries, complaints and refunds go to a person, with a short summary of the chat.', asks: ['I hurt my knee.', "I'd like to cancel."] },
+  ],
+  answers: [['Which class is for beginners?', 'globe', 'Your website'], ['Can I freeze my membership?', 'book', 'Help center'], ['Can I bring a friend?', 'book', 'Help center'], ['Are you open on Sunday?', 'globe', 'Opening hours page'], ['Why was I charged twice?', 'stripe', 'Stripe', 'beta']],
+  team: [['heart', 'Health and injury questions', "Magpie doesn't give health advice."], ['clock', 'Booking or moving a class', 'Magpie explains how and shares your booking page.'], ['dollar', 'Refunds and cancellations', 'Your team decides, with the details in front of them.'], ['user', 'Personal requests', 'Your team can reply in the same chat.']],
+  follow: { name: 'Maya Ross', ch: 'instagram', q: 'Can I move my 6 pm spin class tomorrow to Thursday?', sources: [{ icon: 'book', name: 'Changing a class', sub: 'Help center', tag: 'Article' }, { icon: 'globe', name: 'Class schedule', sub: 'saltmoorstudio.com', tag: 'Page' }], claims: ['Moving a class is free', 'Up to 2 hours before it starts', 'Done in the app under Bookings'], a: 'Yes. You can move a class for free up to 2 hours before it starts, in the app under Bookings.', team: 'the front desk', summary: "Maya can't find Bookings in the app and would like someone to move the class for her." },
   body: [
     beforeTheyBuy({
-      title: 'Welcome people <em>before their first class</em>',
-      lead: "Starting something new can feel a bit scary. A friendly answer about what to bring or which class to pick makes it easier to say yes.",
+      title: 'Answer new people <em>before their first class</em>',
+      lead: "New people often want to know what to bring and which class to pick. Magpie answers from your website, so they know what to expect before they come.",
       ticks: [
         '<b>Trials, passes and memberships,</b> with your own prices',
         '<b>Which class</b> suits a beginner',
@@ -83,7 +81,7 @@ export default useCasePage({
       }),
     }),
     split({
-      title: 'Freezes, class packs <em>and cancellations</em>',
+      title: 'Explain freezes, passes and changes <em>from your policies</em>',
       lead: 'Magpie answers from your policies and studio pages, so members get the right answer even when the front desk is closed.',
       ticks: [
         '<b>Freezes, upgrades</b> and cancellations',
@@ -102,7 +100,7 @@ export default useCasePage({
     split({
       flip: true,
       state: 'beta',
-      title: 'Membership charges, <em>explained</em>',
+      title: 'Explain membership charges <em>with Stripe connected</em>',
       lead: "Connect Stripe and Magpie explains a member's own charges and spots double payments. Refunds stay with your team.",
       ticks: [
         '<b>Charges explained</b> with their date and amount',
@@ -118,16 +116,16 @@ export default useCasePage({
       }),
     }),
     scene({
-      title: 'Members looked after, <em>even when the desk is closed</em>',
+      title: 'Answer members <em>when the front desk is closed</em>',
       screen: freeze,
       items: [
         ['A member asks', 'Late at night or early in the morning.'],
         ['From your schedule page', 'With the page it used.'],
-        ['People for the personal', 'With a note for your team.'],
+        ['Your team gets personal questions', 'With a note for your team.'],
       ],
     }),
     twoUp({
-      title: 'Where members write, and <em>people for the personal</em>',
+      title: 'Reply where members write, <em>and pass on personal questions</em>',
       cards: [
         {
           title: 'Where members already message you',
@@ -153,12 +151,11 @@ export default useCasePage({
       ],
     }),
   ],
-  relatedKeys: ['stores', 'b2b', 'fintech'],
   faqTitle: 'Questions from <em>wellness teams</em>',
   faqItems: [
     ['Does Magpie give health advice?', 'No. Magpie only answers from the content you give it, and personal or health questions go to your team.'],
     ['Can Magpie book classes?', 'Not yet. It answers schedule questions and links to your booking page from your help content.'],
     ['Does it work on Instagram?', 'Yes. Connect Instagram as an inbox and turn Magpie on, in Draft or Auto.'],
   ],
-  close: { title: 'Calm answers <em>for every member</em>', photo: 'phone' },
+  close: { title: 'Try Magpie <em>with your own members\' questions</em>', lead: 'Add your website and policies, ask Magpie what members ask, and check its answers before members see them.' },
 });

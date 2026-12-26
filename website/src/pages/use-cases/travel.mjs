@@ -1,7 +1,7 @@
-import { duo, pair, photoBand, split, stage } from '../../sections.mjs';
+import { pair, split, stage } from '../../sections.mjs';
 import * as V from '../../visuals.mjs';
-import { beforeTheyBuy, comingNext, scene, useCasePage } from './_shared.mjs';
-import { channelsCard, chatWidget, contactCard, handoffCard, inboxCard, inboxScene, languagesCard, narrow, pageCard, phoneChat, threadWindow } from './_visuals.mjs';
+import { beforeTheyBuy, scene, useCasePage } from './_shared.mjs';
+import { chatWidget, contactCard, handoffCard, inboxScene, pageCard, threadWindow } from './_visuals.mjs';
 
 const HOTEL = { name: 'Alder Bay Hotel', color: '#0b7285' };
 
@@ -13,17 +13,6 @@ const ROWS = [
   { name: 'Sofia Weber', color: '#1971c2', ch: 'email', time: '0:52', text: 'Missed connection in Frankfurt, arriving a day late', pills: [V.STATUS.handed] },
   { name: 'Kenji Sato', color: '#2b8a3e', ch: 'chat', time: '0:30', text: 'Can I cancel my room for free?', pills: [V.STATUS.solved] },
 ];
-
-const lateCheckIn = phoneChat({
-  kind: 'whatsapp',
-  width: 240,
-  ...HOTEL,
-  messages: [
-    ['me', 'Hi! Our flight lands at 1:40. Can we still check in tonight?', '2:03'],
-    ['them', 'Welcome, Hana! Our front desk is open 24 hours, so you can check in whenever you arrive.', '2:03'],
-    ['me', 'Perfect, see you soon 🙏', '2:05'],
-  ],
-});
 
 const lateCheckOut = inboxScene({
   rows: ROWS,
@@ -52,23 +41,33 @@ const lateCheckOut = inboxScene({
 
 export default useCasePage({
   path: '/industries/travel/',
-  title: 'For travel and hospitality',
-  description: 'Magpie answers booking, change and baggage questions from your policies at any hour, on WhatsApp, chat and email, and hands urgent trips to your team.',
+  title: 'AI agent for travel and hospitality',
+  description: 'An AI agent for hotels and travel companies. Magpie answers questions about bookings, cancellations and arrival from your own policies, and passes changes to your team.',
   crumb: 'Travel and hospitality',
   heroCopy: {
-    title: 'Answers for travelers, <em>in every time zone.</em>',
-    lead: 'Magpie answers booking, change and baggage questions from your own policies at any hour, on the channels travelers use, and hands urgent trips to your team.',
-    note: ['Any hour', 'WhatsApp, chat and email', 'A person for urgent trips'],
-    visual: stage({
-      tone: 'blue',
-      pad: 24,
-      content: duo(lateCheckIn, narrow(V.sources([{ icon: 'book', name: 'Check-in and arrival', sub: 'Help center', tag: 'Article' }]))),
-    }),
+    title: 'An AI agent for hotels and travel companies\' <em>guest questions</em>',
+    lead: 'Magpie answers questions about rooms, bookings, cancellations, baggage and arrival times on WhatsApp, chat and email, day and night. It answers from your own website and policies, and passes booking changes and urgent trips to your team.',
   },
+  tone: 'blue',
+  brand: { title: HOTEL.name, color: HOTEL.color },
+  chats: [
+    { tab: 'Before booking', icon: 'building', name: 'Nina', ch: 'chat', q: 'Can we bring our dog?', source: ['globe', 'Pets page'], a: 'Yes, dogs are welcome in our garden rooms for $20 a night. You can add one when you book.', result: 'Checked against your website' },
+    { tab: 'Before arrival', icon: 'plane', name: 'Hana', ch: 'whatsapp', q: 'Our flight lands at 1:40. Can we still check in tonight?', source: ['book', 'Check-in and arrival'], a: 'Yes. Our front desk is open 24 hours, so you can check in whenever you arrive.', result: 'Checked against your help center' },
+    { tab: 'Needs a person', icon: 'hand', name: 'Jonas', ch: 'whatsapp', q: "I missed the last shuttle and I'm stuck at the airport.", source: ['clock', 'Urgent trip'], a: "I'm sorry, Jonas. I've asked our night team to help, and they'll reply here.", result: 'Sent to the night team as urgent', person: true },
+  ],
+  jobsTitle: 'What Magpie does <em>for hotels and travel companies</em>',
+  jobs: [
+    { icon: 'tag', title: 'Answers questions before a booking', text: 'Explains rooms, extras, parking and pets from your website, so people can decide and book with you directly.', asks: ['Is breakfast included?', 'Can we bring our dog?'] },
+    { icon: 'plane', title: 'Helps guests before they arrive', text: 'Explains check-in times, baggage and cancellation rules from your policies, at any hour and on the app the guest uses.', asks: ['Can we check in at 2 a.m.?', 'Can I cancel for free?'] },
+    { icon: 'hand', title: 'Passes changes and emergencies to staff', text: 'Your team gets booking changes, missed connections and lost bags with a short summary of what happened.', asks: ['Please move us to Friday.', 'I missed the last shuttle.'] },
+  ],
+  answers: [['Is breakfast included?', 'globe', 'Rooms page'], ['Can we bring our dog?', 'globe', 'Pets page'], ['Can I cancel for free?', 'book', 'Help center'], ['When can we check in?', 'book', 'Help center'], ['How many bags can I bring?', 'file', 'Baggage policy']],
+  team: [['swap', 'Booking changes', "Magpie explains the rules, and your team makes the change."], ['clock', 'Urgent trips', 'Missed connections and lost bags are marked as urgent.'], ['users', 'Groups and events', 'Your team gets the dates, the group size and the request.'], ['heart', 'Upset guests', 'They reach a person who has already seen the chat.']],
+  follow: { name: 'Hana Mori', ch: 'whatsapp', q: 'Our flight lands at 1:40. Can we still check in tonight?', sources: [{ icon: 'book', name: 'Check-in and arrival', sub: 'Help center', tag: 'Article' }, { icon: 'globe', name: 'Getting here', sub: 'alderbayhotel.com', tag: 'Page' }], claims: ['The front desk is open 24 hours', 'Guests can check in at any time'], a: 'Yes. Our front desk is open 24 hours, so you can check in whenever you arrive.', team: 'the front desk', summary: 'Hana lands at 1:40 with two children and would like a cot in the room.' },
   body: [
     beforeTheyBuy({
-      title: 'The question <em>right before they book</em>',
-      lead: 'Is there parking? Can the dog come? A quick answer keeps people on your site, where they can book with you directly.',
+      title: 'Answer questions <em>before people book</em>',
+      lead: 'People often ask about parking, pets or breakfast before they choose a hotel. Magpie answers from your website while they\'re still there, so they can book with you directly.',
       ticks: [
         '<b>Rooms, extras and breakfast,</b> from your website',
         '<b>Pets, parking and families,</b> from your policies',
@@ -82,7 +81,7 @@ export default useCasePage({
       }),
     }),
     split({
-      title: 'Changes, cancellations and baggage, <em>from your own rules</em>',
+      title: 'Explain cancellations and baggage <em>from your own rules</em>',
       lead: 'Magpie reads your help center, website and policy files, and answers with the article it used.',
       ticks: [
         '<b>Change and cancellation rules</b>',
@@ -98,35 +97,17 @@ export default useCasePage({
         ),
       }),
     }),
-    split({
-      flip: true,
-      title: 'Where travelers <em>already write</em>',
-      lead: 'Travelers message from airports and hotel lobbies. Every channel lands in one inbox, and replies go back on the same app.',
-      ticks: [
-        '<b>WhatsApp and SMS</b>',
-        '<b>Instagram and Messenger</b>',
-        '<b>Website chat and email</b>',
-        '<b>One inbox</b> for your whole team',
-      ],
-      link: ['See channels', '/channels/'],
-      visual: stage({
-        content: pair(
-          inboxCard({ title: 'All conversations', rows: [ROWS[0], ROWS[3], ROWS[4], ROWS[5]], active: 1 }),
-          channelsCard(['whatsapp', 'instagram', 'chat', 'email']),
-        ),
-      }),
-    }),
     scene({
-      title: 'Calm answers at 3 a.m., and <em>a person when it counts</em>',
+      title: 'Reply to guests <em>during the night</em>',
       screen: lateCheckOut,
       items: [
         ['A guest asks late at night', 'Magpie answers at once, in any time zone.'],
         ['From your own policy', 'With the article it used.'],
-        ['Your team, when it matters', 'Urgent trips go straight to a person.'],
+        ['Your team gets the urgent ones', 'Urgent trips go straight to a person.'],
       ],
     }),
     split({
-      title: 'A person, fast, <em>when a trip goes wrong</em>',
+      title: 'Send urgent trips <em>to a person</em>',
       lead: 'Missed connections and lost bags go straight to your team with a short note, so nobody asks the traveler twice.',
       ticks: [
         '<b>Upset or urgent travelers</b> handed off',
@@ -152,21 +133,12 @@ export default useCasePage({
         ),
       }),
     }),
-    photoBand({
-      photo: 'phone',
-      alt: 'Two friends at a cafe table looking at a phone together',
-      title: 'A help center in <em>every language</em> you serve',
-      lead: 'Publish a version of each article in every language, each on its own address. Magpie reads every published version, and popular articles show in the chat widget.',
-      screen: languagesCard([['English', 'help.alderbayhotel.com/en', 'Default'], ['Français', 'help.alderbayhotel.com/fr', 'Published'], ['Italiano', 'help.alderbayhotel.com/it', 'Published'], ['Deutsch', 'help.alderbayhotel.com/de', 'Published']], { quote: false }),
-    }),
-    comingNext(['Booking changes with approval', 'Phone calls']),
   ],
-  relatedKeys: ['stores', 'b2b', 'fintech'],
   faqTitle: 'Questions from <em>travel teams</em>',
   faqItems: [
     ['Can Magpie change a booking?', 'Not yet. Today Magpie answers from your policies and hands booking changes to your team with a note. Actions with approval are coming.'],
     ['Does it work on WhatsApp?', 'Yes. Connect WhatsApp as an inbox and turn Magpie on, in Draft or Auto.'],
     ['What about the middle of the night?', 'In Auto mode, Magpie answers at any hour. Urgent trips still go to whoever is on call.'],
   ],
-  close: { title: 'Answers for every traveler, <em>any hour</em>', photo: 'phone' },
+  close: { title: 'Try Magpie <em>with your own guests\' questions</em>', lead: 'Add your website and policies, ask Magpie what guests ask at the front desk, and check its answers before guests see them.' },
 });

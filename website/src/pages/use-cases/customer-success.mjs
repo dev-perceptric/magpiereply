@@ -1,7 +1,7 @@
 import { features, pair, split, stage } from '../../sections.mjs';
 import * as V from '../../visuals.mjs';
 import { scene, useCasePage } from './_shared.mjs';
-import { chatWidget, contactCard, handoffCard, inboxScene, knowledgeCard, ruleCard } from './_visuals.mjs';
+import { contactCard, handoffCard, inboxScene, knowledgeCard, ruleCard } from './_visuals.mjs';
 
 const LEDGERLY = { title: 'Ledgerly', color: '#0b8168' };
 
@@ -39,23 +39,31 @@ const inbox = inboxScene({
 export default useCasePage({
   path: '/use-cases/customer-success/',
   title: 'AI agent for customer success',
-  description: 'Magpie walks new customers through setup with the steps from your own help articles, and sends renewals and cancellations to the person who looks after the account.',
+  description: 'An AI agent for customer success teams. Magpie answers setup and how-to questions from your own guides, and sends renewals and cancellations to your team.',
   crumb: 'Customer success',
   heroCopy: {
-    title: 'Get new customers <em>past the first hard part.</em>',
-    lead: "People often give up on a new product at one small step nobody helped them with. Magpie answers right there, with the steps from your own articles, so your team can focus on the accounts that need a person.",
-    note: ['Steps from your own docs', 'Inside your product', 'Renewals go to people'],
-    visual: stage({
-      tone: 'lilac',
-      content: pair(
-        chatWidget({ ...LEDGERLY, messages: [['c', 'How do I add a teammate?'], ['m', "Open Settings, choose Team, then press Invite. They'll get an email with a link to join.", 'Magpie · Fact check passed']] }),
-        V.sources([{ icon: 'book', name: 'Invite people to your team', sub: 'Help center', tag: 'Article' }]),
-      ),
-    }),
+    title: 'An AI agent that <em>helps new customers get started</em>',
+    lead: "Magpie answers setup and how-to questions inside your product, with the steps from your own guides. It sends renewals, cancellations and important accounts to the person on your team who looks after them.",
   },
+  tone: 'lilac',
+  brand: LEDGERLY,
+  chats: [
+    { tab: 'Setup', icon: 'wrench', name: 'Elena', ch: 'chat', q: 'How do I add a teammate?', source: ['book', 'Invite people to your team'], a: "Open Settings, choose Team, then press Invite. They'll get an email with a link to join.", result: 'Checked against your guides' },
+    { tab: 'How-to', icon: 'book', name: 'Aisha', ch: 'chat', q: "Where do I import last year's invoices?", source: ['book', 'Import invoices'], a: 'Under Invoices, press Import and add a CSV file. The template on that page shows the columns you need.', result: 'Checked against your guides' },
+    { tab: 'Renewal', icon: 'hand', name: 'Tomas', ch: 'email', q: 'We renew in March. Can we talk about seats?', source: ['star', 'Renewals go to a person'], a: "Of course. I'm passing this to your account manager, and they'll reply here.", result: 'Sent to Customer success', person: true },
+  ],
+  jobsTitle: 'What Magpie does <em>for customer success teams</em>',
+  jobs: [
+    { icon: 'wrench', title: 'Helps new customers set up', text: 'Gives the steps from your guides, inside your product, when a new customer gets stuck.', asks: ['How do I add a teammate?', 'How do I import my data?'] },
+    { icon: 'book', title: 'Answers how-to questions', text: 'Explains features from your docs at any hour, so your team has more time for the accounts that need them.', asks: ['Where do I export a report?', 'Can guests see invoices?'] },
+    { icon: 'star', title: 'Sends key accounts to a person', text: 'You choose which customers and topics always go to your team, such as renewals and cancellations.', asks: ['Can we talk about seats?', 'We want to cancel.'] },
+  ],
+  answers: [['How do I add a teammate?', 'book', 'Help center'], ['How do I import my data?', 'globe', 'Docs site'], ['What does a guest see?', 'book', 'Help center'], ['Where do I start?', 'file', 'Onboarding guide'], ['Is this bug being fixed?', 'linear', 'Linear', 'beta']],
+  team: [['swap', 'Renewals and plan changes', "Magpie can't change a plan, so your team takes these."], ['user', 'Customers who want to leave', 'They get a real conversation with a person.'], ['star', 'Accounts you choose', 'For example, everyone on your Enterprise plan.'], ['search', "Questions your guides don't cover", 'You also see which guide is missing.']],
+  follow: { name: 'Elena Rossi', ch: 'chat', q: 'How do I add a teammate?', sources: [{ icon: 'book', name: 'Invite people to your team', sub: 'Help center', tag: 'Article' }, { icon: 'file', name: 'Onboarding guide.pdf', sub: 'File', tag: 'File' }], claims: ['Invite is under Settings, Team', 'The teammate gets an email with a link'], a: "Open Settings, choose Team, then press Invite. They'll get an email with a link to join.", team: 'Customer success', summary: 'Elena wants to add 12 people at once and asks for help with setup.' },
   body: [
     split({
-      title: 'Setup help <em>at the moment they\'re stuck</em>',
+      title: 'Answer setup questions <em>inside your product</em>',
       lead: "Put the chat inside your product, and new customers can ask without leaving the page. Magpie turns your guides into short steps they can follow right away.",
       ticks: [
         '<b>First steps,</b> like inviting people and importing data',
@@ -66,8 +74,8 @@ export default useCasePage({
     }),
     split({
       flip: true,
-      title: 'Important accounts <em>go to the right person</em>',
-      lead: "A renewal or a cancellation deserves a real conversation. Tell Magpie which accounts and topics to leave alone, and it hands them over straight away.",
+      title: 'Send important accounts <em>to the right person</em>',
+      lead: "Some conversations should always go to a person, such as renewals and cancellations. You choose the accounts and topics, and Magpie passes those chats on straight away.",
       ticks: [
         '<b>By customer,</b> like everyone on the Enterprise plan',
         '<b>By topic,</b> like renewals, seats and leaving',
@@ -82,7 +90,7 @@ export default useCasePage({
     }),
     scene({
       tone: 'lilac',
-      title: 'See the person <em>behind the question</em>',
+      title: "See each customer's plan and history <em>beside the chat</em>",
       lead: "Plan, company and past conversations sit beside every chat. So when your team joins, they know if it's someone's first week or their third year.",
       screen: inbox,
       items: [
@@ -93,8 +101,8 @@ export default useCasePage({
     }),
     split({
       state: 'beta',
-      title: 'Straight answers about <em>known problems</em>',
-      lead: "Connect Linear, and Magpie can tell a customer if a bug is already known or fixed. That's a much nicer answer than \"we'll look into it\".",
+      title: 'Tell customers about known bugs <em>with Linear connected</em>',
+      lead: "Connect Linear, and Magpie can tell a customer if a bug is already known or fixed.",
       ticks: [
         '<b>Plain words,</b> with no ticket numbers or internal notes',
         '<b>New reports</b> go to your team with the details',
@@ -103,16 +111,7 @@ export default useCasePage({
       link: ['See integrations', '/integrations/'],
       visual: stage({ tone: 'mint', content: V.linearIssue() }),
     }),
-    features({
-      title: 'Spot trouble <em>a little earlier</em>',
-      items: [
-        { icon: 'search', title: 'Questions without an answer', text: 'See what Magpie couldn\'t find, so you know which guide to write next.' },
-        { icon: 'star', title: 'Satisfaction scores', text: 'Ask how a chat went, and read the low scores first.' },
-        { icon: 'megaphone', title: 'A nudge on the page', text: 'Offer help on the page where people tend to stop.' },
-      ],
-    }),
   ],
-  relatedKeys: ['support', 'sales', 'b2b'],
   faqTitle: 'Questions from <em>success teams</em>',
   faqItems: [
     ['Can Magpie see what a customer did in our product?', "No. It knows what you pass in, like their plan or start date, and what they've written before."],
@@ -120,5 +119,5 @@ export default useCasePage({
     ['Can some customers always get a person?', 'Yes. Add a rule for those accounts, and Magpie stays out of their chats.'],
     ['Does it work inside our app?', 'Yes. Add the chat to your web app the same way you\'d add it to your website. Customers who are signed in are recognized with a secure check.'],
   ],
-  close: { title: 'Help every new customer <em>find their feet</em>', lead: 'Add your docs and ask Magpie the question every new customer asks.' },
+  close: { title: 'Try Magpie <em>with your onboarding guides</em>', lead: 'Add your docs, ask Magpie what new customers ask, and check its answers before customers see them.' },
 });

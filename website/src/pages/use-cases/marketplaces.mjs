@@ -1,7 +1,7 @@
 import { pair, split, stage } from '../../sections.mjs';
 import * as V from '../../visuals.mjs';
 import { beforeTheyBuy, scene, twoUp, useCasePage } from './_shared.mjs';
-import { chatWidget, checksCard, handoffCard, inboxScene, pageCard, portalsCard, ruleCard, screenedCard, threadWindow } from './_visuals.mjs';
+import { chatWidget, checksCard, handoffCard, inboxScene, portalsCard, ruleCard, screenedCard, threadWindow } from './_visuals.mjs';
 
 const MARKET = { title: 'Loomstall', color: '#a61e4d' };
 
@@ -40,24 +40,32 @@ const payout = inboxScene({
 
 export default useCasePage({
   path: '/industries/marketplaces/',
-  title: 'For marketplaces',
-  description: 'Buyers and sellers ask different questions. Magpie answers each from the right help content, checks charges in Stripe, and sends payouts and disputes to your team.',
+  title: 'AI agent for marketplaces',
+  description: 'An AI agent for marketplaces. Magpie answers buyers and sellers from the right help center, and sends disputes and payout problems to your team.',
   crumb: 'Marketplaces',
   heroCopy: {
-    title: 'Support for <em>both sides</em> of your marketplace.',
-    lead: 'Buyers and sellers ask different questions. Magpie answers each from the right help content and sends payouts and disputes to your team.',
-    note: ['A help center for each side', 'Disputes go to people', 'Read only'],
-    visual: stage({
-      tone: 'mint',
-      content: pair(
-        chatWidget({ ...MARKET, title: 'Loomstall for sellers', sub: 'Seller support · Magpie answers right away', messages: [['c', "When do I get paid for last week's orders?"], ['m', 'Payouts go out every Monday for orders delivered by Friday.', 'Magpie']] }),
-        pageCard({ url: 'sellers.loomstall.com/payouts', label: 'Seller help center', title: 'When do payouts go out?', paras: ['Payouts go out <span class="ui-mark">every Monday</span> for orders delivered by Friday.'] }),
-      ),
-    }),
+    title: 'An AI agent for <em>buyer and seller support</em>',
+    lead: "Magpie answers buyers and sellers on your marketplace, each from the right help center. It explains orders, fees, payouts and protection rules, and sends disputes and account problems to your team.",
   },
+  tone: 'mint',
+  brand: MARKET,
+  chats: [
+    { tab: 'A buyer', icon: 'cart', name: 'Sam', ch: 'chat', q: 'What happens if my order never arrives?', source: ['book', 'Buyer protection'], a: "You're covered. If it hasn't arrived 14 days after the delivery date, you can ask for your money back from your orders page.", result: 'Checked against the buyer help center' },
+    { tab: 'A seller', icon: 'store', name: 'Kofi', ch: 'email', q: "When do I get paid for last week's orders?", source: ['book', 'When do payouts go out?'], a: 'Payouts go out every Monday for orders delivered by Friday.', result: 'Checked against the seller help center' },
+    { tab: 'Needs a person', icon: 'hand', name: 'Hugo', ch: 'chat', q: 'My last payout looks $40 short.', source: ['dollar', 'Payout problem'], a: "I'm passing this to our payouts team so they can check it. They'll reply here.", result: 'Sent to Payouts with a summary', person: true },
+  ],
+  jobsTitle: 'What Magpie does <em>for marketplaces</em>',
+  jobs: [
+    { icon: 'cart', title: 'Answers buyers', text: 'Explains delivery, returns and buyer protection from your buyer help center, before and after an order.', asks: ['What if it never arrives?', 'How do I contact a seller?'] },
+    { icon: 'store', title: 'Answers sellers', text: 'Explains fees, listings and payout days from your seller help center, so new sellers can get started.', asks: ['What does it cost to sell?', 'When do I get paid?'] },
+    { icon: 'shield', title: 'Sends disputes to your team', text: 'Disputes, safety reports and payout problems go to the right team, with a summary and a priority.', asks: ['The item is a fake.', 'My payout is short.'] },
+  ],
+  answers: [['What if my order never arrives?', 'book', 'Buyer help center'], ['How do I return something?', 'book', 'Buyer help center'], ['What does it cost to sell?', 'book', 'Seller help center'], ['When do payouts go out?', 'book', 'Seller help center'], ['Was I charged twice?', 'stripe', 'Stripe', 'beta']],
+  team: [['shield', 'Disputes and safety reports', 'Trust and Safety gets the chat right away.'], ['dollar', 'Problems with one payout', "Magpie can't see payouts, so your team checks these."], ['lock', "Another person's details", 'Magpie refuses these requests and flags them.'], ['heart', 'Upset buyers or sellers', 'They reach a person who has already seen the chat.']],
+  follow: { name: 'Kofi Mensah', ch: 'email', q: "When do I get paid for last week's orders?", sources: [{ icon: 'book', name: 'When do payouts go out?', sub: 'Seller help center', tag: 'Article' }], claims: ['Payouts go out every Monday', 'They cover orders delivered by Friday'], a: 'Payouts go out every Monday for orders delivered by Friday.', team: 'Payouts', summary: "Kofi expected a payout on Monday for three delivered orders and hasn't received it." },
   body: [
     beforeTheyBuy({
-      title: 'Help sellers join, <em>and buyers feel safe</em>',
+      title: 'Answer questions <em>before people buy or sell</em>',
       lead: "A new seller wants to know the fees. A first-time buyer wants to know what happens if something goes wrong. Magpie answers both before they decide.",
       ticks: [
         '<b>Seller fees</b> and how payouts work',
@@ -69,7 +77,7 @@ export default useCasePage({
       }),
     }),
     split({
-      title: 'Buyers and sellers, <em>each answered right</em>',
+      title: 'Keep buyer and seller <em>answers separate</em>',
       lead: 'Run a help center for buyers and one for sellers, each with its own brand and address. Give each side its own inbox, and Magpie answers from the right one.',
       ticks: [
         '<b>More than one help center</b>, each with its own brand',
@@ -87,7 +95,7 @@ export default useCasePage({
     split({
       flip: true,
       state: 'beta',
-      title: 'Buyer charges, <em>checked in seconds</em>',
+      title: 'Explain buyer charges <em>with Stripe connected</em>',
       lead: "Connect Stripe and Magpie explains a buyer's own charges and spots double payments. Payouts and refunds stay with your team.",
       ticks: [
         '<b>Charges explained</b> with their date and amount',
@@ -107,7 +115,7 @@ export default useCasePage({
               badges: [V.pill('Buyer')],
               messages: [
                 V.msgIn('I think I paid for order #9921 twice?', 'Sam Patel · Email'),
-                V.draft({ text: "You're right, Sam: order #9921 was charged twice, $64.00 each on Nov 3. Would you like me to refund the duplicate? A teammate approves it, then it's back on your card in 5 to 10 business days.", sources: [{ app: 'stripe', name: 'Stripe charges' }, { icon: 'book', name: 'Refund timing' }], actions: false }),
+                V.draft({ text: "You're right, Sam: order #9921 was charged twice, $64.00 each on Nov 3. I've passed this to our payments team, and they'll reply here about the refund.", sources: [{ app: 'stripe', name: 'Stripe charges' }, { icon: 'book', name: 'Refund timing' }], actions: false }),
               ],
             },
           }),
@@ -115,7 +123,7 @@ export default useCasePage({
       }),
     }),
     scene({
-      title: 'Happy buyers, <em>happy sellers</em>',
+      title: 'Answer both sides <em>from one inbox</em>',
       screen: payout,
       items: [
         ['A buyer asks', 'From the buyer help center.'],
@@ -124,7 +132,7 @@ export default useCasePage({
       ],
     }),
     twoUp({
-      title: 'Built for a place <em>where strangers trade</em>',
+      title: 'Protect private details, <em>and send disputes to people</em>',
       cards: [
         {
           title: 'Nobody talks Magpie into sharing',
@@ -140,12 +148,11 @@ export default useCasePage({
       ],
     }),
   ],
-  relatedKeys: ['stores', 'b2b', 'fintech'],
   faqTitle: 'Questions from <em>marketplace teams</em>',
   faqItems: [
     ['Can buyers and sellers get different answers?', 'Yes. Give each side its own help center and inbox, and Magpie answers from the right content.'],
     ['Can Magpie answer payout questions?', 'From your seller help center, yes. Questions about a specific payout go to your team, since Magpie reads charges and not payouts.'],
     ['Can Magpie settle a dispute?', 'No. Disputes always go to a person on your team, with a note.'],
   ],
-  close: { title: 'Support both sides <em>of your market</em>', photo: 'shoppers' },
+  close: { title: 'Try Magpie <em>with your marketplace</em>', lead: 'Add your buyer and seller help pages, ask Magpie a question from each side, and check its answers before customers see them.' },
 });

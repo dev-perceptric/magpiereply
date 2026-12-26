@@ -30,7 +30,7 @@ export default {
       layout: 'split',
       crumbs: [['Home', '/'], ['Product'], ['Platform'], ['Automations']],
       state: 'live',
-      title: 'Let rules handle <em>the busywork.</em>',
+      title: 'Sort and assign conversations <em>automatically</em>',
       lead: 'Rules sort every new conversation. Macros run several steps in one click. Saved replies drop in with a slash.',
       ctas: CTAS,
       note: ['On every plan', 'No code', 'Webhooks'],
@@ -38,7 +38,7 @@ export default {
     }),
     steps({
       id: 'rules',
-      title: 'When this happens, <em>do that</em>',
+      title: 'Set up rules <em>for new messages</em>',
       lead: 'A rule starts on an event, checks conditions and runs actions. Set it once and it runs on every matching conversation.',
       items: [
         {
@@ -62,7 +62,7 @@ export default {
     split({
       flip: true,
       id: 'macros',
-      title: 'Several steps in <em>one click</em>',
+      title: 'Run several steps <em>with a macro</em>',
       lead: 'Save a set of steps as a macro and run it on any conversation. Share it with the team or keep it for yourself.',
       ticks: [
         '<b>Add labels</b>, assign and change priority',
@@ -74,7 +74,7 @@ export default {
     }),
     split({
       id: 'saved',
-      title: 'Answers you write once, <em>with a slash</em>',
+      title: 'Save replies <em>you use often</em>',
       lead: "Type a slash in the reply box and pick a saved reply. The customer's name and other details fill in by themselves.",
       ticks: [
         '<b>Type /</b> to search saved replies',
@@ -87,7 +87,7 @@ export default {
     photoBand({
       photo: 'team',
       alt: 'Three teammates laughing while they work at laptops',
-      title: 'New chats shared out <em>in turn</em>',
+      title: 'Share new chats evenly <em>across your team</em>',
       lead: 'Turn on auto-assignment for an inbox and new conversations go to the next available teammate, so nobody gets buried. Only people who are online get new chats, each inbox has its own team, and you can reassign any time.',
       screen: F.autoAssign(),
     }),
@@ -108,7 +108,7 @@ export default {
       ],
     }),
     cta({
-      title: 'Spend less time <em>sorting</em>',
+      title: 'Set up your <em>first rule</em>',
       lead: 'Set your first rule in minutes. Rules, macros and webhooks come with the inbox on every plan.',
       ctas: [['Get started', LINKS.SIGNUP], ['Book a demo', LINKS.CONTACT, 'link']],
     }),

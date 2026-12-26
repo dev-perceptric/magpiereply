@@ -21,7 +21,7 @@ export default {
     hero({
       layout: 'split',
       crumbs: [['Home', '/'], ['Product'], ['Help center']],
-      title: 'A help center your customers and <em>Magpie</em> both read.',
+      title: 'A help center for your customers <em>that also trains Magpie</em>',
       lead: 'Write an article once. Customers find it on your help site, and Magpie uses it to answer the next person who asks.',
       ctas: CTAS,
       note: ['Your own domain', 'Any language', 'Included in every plan'],
@@ -37,7 +37,7 @@ export default {
     }),
     split({
       id: 'publish',
-      title: 'Write it once, publish it on <em>your own domain</em>',
+      title: 'Publish articles <em>on your own domain</em>',
       lead: "Write in a simple editor and sort articles into categories. Keep drafts until they're ready, then publish with one click.",
       ticks: [
         '<b>Your own address</b>, like help.yourcompany.com',
@@ -49,7 +49,7 @@ export default {
     }),
     bento({
       id: 'languages',
-      title: "Speak your customers' <em>language</em>",
+      title: 'Publish in <em>several languages</em>',
       lead: 'Add a language and publish a version of each article in it. Customers pick their language on the help site.',
       cards: [
         { span: 3, title: 'One help center, many languages', text: 'Track which articles have a version in each language, and publish them as they are ready.', visual: stage({ content: P.languages(), pad: 24 }) },
@@ -59,7 +59,7 @@ export default {
     split({
       flip: true,
       id: 'search',
-      title: 'Found where customers <em>already look</em>',
+      title: 'Show articles <em>in search results and in the chat</em>',
       lead: 'Customers can search your help site, or find articles through a search engine. Popular articles also show inside the chat widget.',
       ticks: [
         '<b>Search on every page</b> of your help site',
@@ -69,7 +69,7 @@ export default {
     }),
     split({
       id: 'magpie',
-      title: 'Every article makes <em>Magpie smarter</em>',
+      title: 'Magpie answers <em>from every article you publish</em>',
       lead: "Magpie reads your published articles every 15 minutes. Update a policy, and Magpie's answers change with it. Each reply names the articles it used.",
       ticks: [
         '<b>Only published articles</b>, never drafts',
@@ -84,7 +84,7 @@ export default {
       }),
     }),
     steps({
-      title: 'Customers help themselves, and <em>Magpie fills the gaps</em>',
+      title: 'Customers can search, <em>or ask Magpie</em>',
       items: [
         { title: 'Customers find answers', text: 'Search on your help site, or popular articles in the chat.', visual: P.widgetArticles() },
         { title: 'Magpie cites the article', text: 'The same article answers in the chat, with its source.', visual: canadaDraft, tone: 'mint' },
@@ -92,7 +92,7 @@ export default {
       ],
     }),
     section({
-      title: 'What the help center <em>learns next</em>',
+      title: "What we're <em>building next</em>",
       lead: 'These are on the way and turn on for your plan when they ship.',
       inner: soonChips(['Articles suggested from solved chats', 'Knowledge health: questions with no article']),
     }),
@@ -113,6 +113,6 @@ export default {
         ['Does the help center cost extra?', "No. It's part of every plan."],
       ],
     }),
-    cta({ title: 'Write it once. <em>Let it answer for you.</em>', lead: 'Publish your first articles today, and Magpie starts answering from them within 15 minutes.', ctas: [['Get started', LINKS.SIGNUP], ['Try the demo', LINKS.DEMO, 'link']] }),
+    cta({ title: 'Publish your <em>first article</em>', lead: 'Publish your first articles today, and Magpie starts answering from them within 15 minutes.', ctas: [['Get started', LINKS.SIGNUP], ['Try the demo', LINKS.DEMO, 'link']] }),
   ],
 };

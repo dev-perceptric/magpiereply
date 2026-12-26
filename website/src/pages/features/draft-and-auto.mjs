@@ -31,7 +31,7 @@ export default {
       layout: 'split',
       crumbs: [['Home', '/'], ['Product'], ['Magpie', '/ai-agent/'], ['Draft and Auto']],
       state: 'beta',
-      title: 'Your team sends first. <em>Magpie earns Auto.</em>',
+      title: 'Choose if your team approves replies <em>or Magpie sends them</em>',
       lead: 'In Draft mode, Magpie writes and your team sends. When a replay test shows it answers like your team, switch that inbox to Auto.',
       note: ['Draft mode first', 'Auto per inbox', 'Spending cap'],
       visual: stage({ tone: 'feathers', content: pair(canadaDraft, F.inboxModes()) }),
@@ -46,7 +46,7 @@ export default {
     }),
     split({
       id: 'draft',
-      title: 'Magpie writes, <em>your team decides</em>',
+      title: 'In Draft mode, <em>your team approves each reply</em>',
       lead: "Magpie's reply waits beside the conversation with its sources and fact check. Send it as is, edit it, or throw it away.",
       ticks: [
         '<b>Send, Edit and Discard</b> on every draft',
@@ -59,7 +59,7 @@ export default {
     split({
       flip: true,
       id: 'auto',
-      title: 'Auto, once Magpie has <em>proved itself</em>',
+      title: 'In Auto mode, <em>Magpie sends replies itself</em>',
       lead: 'A replay test answers up to 30 past conversations again and grades each one against what your team sent. Auto unlocks when it passes.',
       ticks: [
         '<b>A replay test of at least 10 replies</b> comes first',
@@ -72,7 +72,7 @@ export default {
     }),
     split({
       id: 'handoffs',
-      title: 'A person, <em>whenever it matters</em>',
+      title: 'When Magpie <em>brings in a person</em>',
       lead: "Magpie hands the chat to your team when a customer asks for a person, is upset, needs a refund or asks something your sources don't cover.",
       ticks: [
         '<b>A short note</b> so nobody asks the customer twice',
@@ -84,7 +84,7 @@ export default {
     }),
     bento({
       id: 'control',
-      title: 'Spending caps and a <em>kill switch</em>',
+      title: 'Set a spending limit, <em>or turn Magpie off</em>',
       lead: 'Set a monthly spending limit for Magpie. Turn it off for one inbox or for your whole team in one click.',
       cards: [
         { span: 3, title: 'A cap for each team', text: 'This month\'s usage always sits on the settings page. When the cap is reached, new chats go to your team.', visual: stage({ content: F.spendCap(), pad: 24 }) },
@@ -107,6 +107,6 @@ export default {
         ['Can we go back to Draft?', 'Any time, for one inbox or all of them, from Settings, AI agent.'],
       ],
     }),
-    cta({ title: 'Start in <em>Draft</em> today', ctas: [['Get started', LINKS.SIGNUP], ['Try the demo', LINKS.DEMO, 'link']] }),
+    cta({ title: 'Try Magpie <em>in Draft mode</em>', ctas: [['Get started', LINKS.SIGNUP], ['Try the demo', LINKS.DEMO, 'link']] }),
   ],
 };

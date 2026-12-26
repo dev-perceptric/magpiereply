@@ -26,7 +26,7 @@ export default {
     hero({
       layout: 'split',
       crumbs: [['Home', '/'], ['Security']],
-      title: 'An AI agent you can trust <em>with your customers.</em>',
+      title: "How Magpie protects <em>your customers' data</em>",
       lead: "Magpie checks who it's talking to, only reads from your apps and shows its work on every reply. You set the limits, and you can switch it off at any time.",
       ctas: [['Ask a security question', SECURITY_EMAIL, 'dark'], ['See the rules', '#rules', 'link']],
       note: ['Read-only apps', 'Private data masked', 'Off in one click'],
@@ -34,7 +34,7 @@ export default {
     }),
     bento({
       id: 'rules',
-      title: 'Built so a wrong step is <em>hard to take</em>',
+      title: 'What Magpie checks <em>before it replies</em>',
       lead: 'These rules are part of how Magpie works, on every plan.',
       cards: [
         { span: 3, title: 'Identity first', text: 'Magpie only looks things up for a customer it has verified: a signed identity check in chat, the sender on email, or a one-time code. Identity is filled in by code, never typed by the AI.', visual: stage({ tone: 'mint', content: V.verifyCode(), pad: 24 }) },
@@ -48,7 +48,7 @@ export default {
     split({
       flip: true,
       id: 'control',
-      title: 'See everything and <em>stop anything</em>',
+      title: 'See each step, <em>and turn Magpie off at any time</em>',
       lead: 'Magpie starts in Draft mode, and every limit is yours to set.',
       ticks: [
         '<b>Kill switches:</b> turn Magpie off for one inbox or your whole team, in one click',
@@ -61,13 +61,13 @@ export default {
       visual: stage({ tone: 'feathers', content: pair(P.agentControls(), V.trace()) }),
     }),
     section({
-      title: 'Actions, <em>with approvals</em>',
+      title: "Actions that need <em>your team's approval</em>",
       lead: 'When Magpie learns to take actions, like a refund, they will come with the same care.',
       inner: soonChips(['Money and account changes wait for a person on your team', 'Amount limits and daily caps on every action', 'Every step logged on the conversation']),
     }),
     split({
       id: 'report',
-      title: 'Found a problem? <em>Tell us first.</em>',
+      title: 'Report a <em>security problem</em>',
       lead: "Email us what you found and how to repeat it. We reply as soon as we can. Please don't share it in public until it's fixed.",
       ctas: [['Email security', SECURITY_EMAIL, 'dark']],
       visual: stage({ tone: 'feathers', content: report }),
@@ -80,6 +80,6 @@ export default {
         ['Can we delete our data?', "Yes. Delete your account in the app, or <a href=\"mailto:hello@magpiereply.com?subject=Delete%20our%20data\">email us</a> and we'll delete it for you."],
       ],
     }),
-    cta({ title: 'Questions about <em>security?</em>', lead: 'Ask us anything about how Magpie handles your customers and your data.', ctas: [['Email security', SECURITY_EMAIL, 'light'], ['Get started', LINKS.SIGNUP, 'link']] }),
+    cta({ title: 'Questions about <em>security?</em>', lead: 'Ask us anything about how Magpie handles your customers and your data.', ctas: [['Email security', SECURITY_EMAIL], ['Get started', LINKS.SIGNUP, 'link']], steps: [] }),
   ],
 };

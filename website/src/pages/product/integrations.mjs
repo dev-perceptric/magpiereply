@@ -49,7 +49,7 @@ export default {
     hero({
       layout: 'split',
       crumbs: [['Home', '/'], ['Product'], ['Integrations']],
-      title: 'Connect your tools in one click. <em>Magpie only reads.</em>',
+      title: 'Connect Stripe, Linear and other apps <em>to Magpie</em>',
       lead: "Click Connect, approve MagpieReply on the app's own sign-in page, and you're done. Magpie can then look things up for the customer it's talking to.",
       ctas: CTAS,
       note: ['One-click sign-in', 'Read-only', 'This customer only'],
@@ -71,7 +71,7 @@ export default {
     }),
     steps({
       id: 'connect',
-      title: "Sign in once. <em>That's the whole setup.</em>",
+      title: 'How to <em>connect an app</em>',
       lead: "Click Connect and the app's own sign-in page opens. Approve MagpieReply there, and you're back on your settings page with the app connected. No API keys to find, copy or paste.",
       items: [
         { title: 'Click Connect', text: 'Settings, AI agent, Apps. Each team connects its own account.', visual: P.appsSettings({ connectLinear: true }) },
@@ -81,7 +81,7 @@ export default {
     }),
     split({
       id: 'read-only',
-      title: 'Magpie looks. <em>It never changes a thing.</em>',
+      title: "Magpie can read your apps, <em>and it can't change them</em>",
       lead: "Magpie only uses tools an app marks as read-only. Lookups about a customer use their verified email, filled in by code, so Magpie can't look up anyone else.",
       ticks: [
         '<b>Tools that change data</b> are never offered to Magpie',
@@ -96,7 +96,7 @@ export default {
       flip: true,
       id: 'stripe',
       state: 'beta',
-      title: '"Was I charged twice?" <em>answered in seconds</em>',
+      title: 'Answer billing questions <em>with Stripe</em>',
       lead: "Magpie checks the customer's recent charges in your own Stripe account and spots double payments. Refunds stay with your team.",
       ticks: [
         '<b>Each charge explained</b> with its date and amount',
@@ -109,7 +109,7 @@ export default {
     split({
       id: 'linear',
       state: 'beta',
-      title: 'Tell customers when a bug <em>is fixed</em>',
+      title: 'Answer questions about bugs <em>with Linear</em>',
       lead: 'When a customer reports a problem, Magpie checks Linear for a matching issue and tells them its status in plain words.',
       ticks: [
         '<b>Whether the bug is known</b>, or already fixed',
@@ -154,6 +154,6 @@ export default {
         ['Can I disconnect an app?', 'Any time, from Settings, AI agent, Apps. Disconnecting removes the stored keys right away.'],
       ],
     }),
-    cta({ title: 'Give Magpie <em>the facts</em>', lead: 'Connect Stripe or Linear in one click, and Magpie answers billing and bug questions from your own records.', ctas: [['Get started', LINKS.SIGNUP], ['Browse apps', '#directory', 'link']] }),
+    cta({ title: 'Connect your <em>first app</em>', lead: 'Connect Stripe or Linear in one click, and Magpie answers billing and bug questions from your own records.', ctas: [['Get started', LINKS.SIGNUP], ['Browse apps', '#directory', 'link']] }),
   ],
 };

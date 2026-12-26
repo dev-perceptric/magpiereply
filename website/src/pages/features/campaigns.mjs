@@ -31,7 +31,7 @@ export default {
       layout: 'split',
       crumbs: [['Home', '/'], ['Product'], ['Platform'], ['Campaigns']],
       state: 'live',
-      title: 'Start the conversation <em>first.</em>',
+      title: 'Send messages to customers <em>before they write to you</em>',
       lead: 'Greet visitors on the pages where they need help, and send one-time SMS messages to a group of contacts.',
       ctas: CTAS,
       note: ['Website chat', 'SMS', 'On every plan'],
@@ -39,7 +39,7 @@ export default {
     }),
     split({
       id: 'website',
-      title: 'Say hello on the <em>pages that matter</em>',
+      title: 'Show a chat message <em>on the pages you choose</em>',
       lead: 'Show a message in your chat widget to visitors on a page you choose, like pricing or checkout.',
       ticks: [
         '<b>Pick the page</b> by its address',
@@ -52,7 +52,7 @@ export default {
     split({
       flip: true,
       id: 'timing',
-      title: 'At the <em>right moment</em>',
+      title: 'Choose when <em>the message appears</em>',
       lead: 'Wait a few seconds before the message shows, so it helps instead of interrupting.',
       ticks: [
         '<b>A wait time</b> you choose',
@@ -65,13 +65,13 @@ export default {
     photoBand({
       photo: 'phone',
       alt: 'A person reading a message on a phone',
-      title: 'One message to a <em>group of contacts</em>',
+      title: 'Send one message <em>to a group of contacts</em>',
       lead: 'Pick contacts by label, write the message and schedule it for later. It goes out from your SMS inbox, and each reply comes back as a conversation.',
       screen: F.smsCampaign(),
     }),
     section({
       id: 'replies',
-      title: 'Every reply <em>lands in the inbox</em>',
+      title: 'Replies arrive <em>in your inbox</em>',
       lead: 'Campaign replies arrive like any other conversation, so your team or Magpie can answer them.',
       inner: `<div class="rv">${stage({ tone: 'feathers', content: `<div style="width:100%;max-width:980px">${F.campaignReplies()}</div>`, pad: 40 })}</div>${ruled(repliesTicks.map(([title, text]) => `<h3>${title}</h3><p class="sub">${text}</p>`), 4, 'captions')}`,
     }),
@@ -92,7 +92,7 @@ export default {
       ],
     }),
     cta({
-      title: 'Reach customers <em>first</em>',
+      title: 'Set up your <em>first campaign</em>',
       lead: 'Start the conversation on website chat or SMS. Campaigns come with the inbox on every plan.',
       ctas: [['Get started', LINKS.SIGNUP], ['Book a demo', LINKS.CONTACT, 'link']],
     }),

@@ -606,24 +606,6 @@ header .btn {
 .fig .sil.hi {
   fill: var(--fig-on);
 }
-/* The closing words, in the middle of the page with feathers around them */
-.hero.closing {
-  min-height: 600px;
-}
-.closing .giant {
-  max-width: 12em;
-  font-size: clamp(38px, 4.4vw, 60px);
-}
-.closing em {
-  font-style: normal;
-}
-.closing .lead {
-  text-wrap: balance;
-}
-.closing .fig {
-  width: min(380px, 100%);
-  margin: -40px 0 -20px;
-}
 /* The switch for things that move by themselves. It only shows when something does. */
 html:not(.js) [data-motion] {
   display: none;
@@ -906,5 +888,88 @@ footer a:hover {
   }
   header .logo {
     font-size: 18px;
+  }
+}
+/* The closing panel: what to do next, and what happens after signing up */
+.end-card {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid var(--soft-line);
+  border-radius: 28px;
+  background: var(--soft);
+}
+.end-card > canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.end-copy {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 22px;
+  padding: 32px 32px 52px;
+  text-align: center;
+}
+.end-copy .giant {
+  max-width: 16em;
+  font-size: clamp(34px, 4vw, 52px);
+  text-wrap: balance;
+}
+.end-copy em {
+  font-style: normal;
+}
+.end-copy .lead {
+  max-width: 34em;
+  text-wrap: balance;
+}
+.end-copy .fig {
+  width: min(320px, 100%);
+  margin-bottom: -28px;
+}
+.end-copy .actions {
+  justify-content: center;
+}
+.end-steps {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--soft-line);
+  background: var(--surface);
+}
+.end-steps li {
+  display: flex;
+  gap: 16px;
+  padding: 28px;
+}
+.end-steps li + li {
+  border-left: 1px solid var(--soft-line);
+}
+.end-steps .tile {
+  flex: none;
+}
+.end-steps p {
+  margin-top: 6px;
+  color: var(--text-2);
+  font-size: 15px;
+  line-height: 1.5;
+}
+@media (max-width: 860px) {
+  .end-copy {
+    padding: 20px 20px 36px;
+  }
+  .end-steps {
+    grid-template-columns: 1fr;
+  }
+  .end-steps li {
+    padding: 20px;
+  }
+  .end-steps li + li {
+    border-left: 0;
+    border-top: 1px solid var(--soft-line);
   }
 }

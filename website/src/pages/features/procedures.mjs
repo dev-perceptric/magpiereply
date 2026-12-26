@@ -25,7 +25,7 @@ export default {
       layout: 'split',
       crumbs: [['Home', '/'], ['Product'], ['Magpie', '/ai-agent/'], ['Procedures']],
       state: 'beta',
-      title: 'Write the steps once. <em>Magpie follows them.</em>',
+      title: 'Give Magpie steps to follow <em>for common tasks</em>',
       lead: "Some questions need more than an answer. Tell Magpie what to ask, what to look up and who to pass it to, in the same words you'd use with a new teammate.",
       ctas: [['Get started', LINKS.SIGNUP], ['Try the demo', LINKS.DEMO, 'link']],
       note: ['Plain words', 'No code', 'Tested before it goes live'],
@@ -34,7 +34,7 @@ export default {
     features({
       id: 'steps',
       cols: 3,
-      title: 'Five kinds of step, <em>on any channel</em>',
+      title: 'The five kinds of step <em>you can use</em>',
       lead: 'You pick a kind, then write one plain sentence. Keeping it this small makes a procedure easy to read months later.',
       items: [
         { icon: 'chat', title: 'Instruction', text: 'What to ask or say, like "Ask for the order number".' },
@@ -47,7 +47,7 @@ export default {
     }),
     split({
       id: 'in-a-chat',
-      title: 'What the customer sees is <em>a normal chat</em>',
+      title: 'What a procedure looks like <em>to the customer</em>',
       lead: "Magpie picks the procedure that fits what the customer asked, then works through it one message at a time. The customer never sees a form or a menu.",
       ticks: [
         '<b>It asks one thing at a time,</b> so the chat stays easy to answer',
@@ -64,7 +64,7 @@ export default {
     }),
     bento({
       id: 'examples',
-      title: 'Good ones to <em>start with</em>',
+      title: 'Example <em>procedures</em>',
       lead: "Pick a task your team explains again and again. If you can write it on a sticky note, it'll make a good procedure.",
       cards: [
         { span: 3, tone: 'mint', title: 'A demo request', text: 'Find out what they need before sales joins, so the first call is about them.', visual: stage({ pad: 24, content: A.procedureCard({ title: 'Demo request', when: 'Someone asks for a demo or a sales call.', steps: [['say', 'Ask what they want to use it for'], ['say', 'Ask how big their team is'], ['hand', 'Tell them sales will reply here', { team: 'Sales' }]] }) }) },
@@ -74,7 +74,7 @@ export default {
     split({
       flip: true,
       id: 'safe',
-      title: 'Try it first. <em>Publish when it works.</em>',
+      title: 'Test a procedure <em>before you publish it</em>',
       lead: 'A new procedure starts as a draft. Chat with the draft yourself, then put it live once it does what you meant.',
       ticks: [
         '<b>Drafts stay private</b> until an admin publishes them',

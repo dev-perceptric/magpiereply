@@ -55,6 +55,7 @@ export function logo(name, color = BRAND[name]) {
 const ICONS = JSON.parse(readFileSync(new URL('./icons.json', import.meta.url), 'utf8'));
 
 export function icon(name, size) {
+  if (!ICONS[name]) throw new Error(`There is no icon called "${name}" in icons.json`);
   const style = size ? ` width="${size}" height="${size}"` : '';
   return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"${style}>${ICONS[name]}</svg>`;
 }

@@ -30,14 +30,14 @@ export default {
       layout: 'split',
       crumbs: [['Home', '/'], ['Product'], ['Magpie', '/ai-agent/'], ['Tests and Traces']],
       state: 'beta',
-      title: 'Test it on your past chats. <em>See every step.</em>',
+      title: 'Test Magpie on past conversations <em>before it goes live</em>',
       lead: 'Replay tests show how Magpie would have answered real conversations. Traces show what it read, looked up and checked for every reply, with the time and cost.',
       note: ['Graded on real chats', 'Every step shown', 'Cost per reply'],
       visual: stage({ tone: 'feathers', content: pair(V.replay({ same: 24, fine: 4, wrong: 2 }), F.tracesTable()) }),
     }),
     split({
       id: 'replay',
-      title: 'See how Magpie <em>would have answered</em>',
+      title: "Compare Magpie's replies <em>with your team's</em>",
       lead: 'Pick past conversations and Magpie answers them again. Each answer is graded against what your team actually sent.',
       ticks: [
         '<b>Up to 30 past conversations</b> per test',
@@ -51,7 +51,7 @@ export default {
     split({
       flip: true,
       id: 'traces',
-      title: 'Every step behind <em>every reply</em>',
+      title: 'See the steps <em>behind each reply</em>',
       lead: 'Open any reply to see each step Magpie took: what it searched, what it looked up, what it decided, the fact check, and how long each took.',
       ticks: [
         '<b>Searches</b> and the passages it kept',
@@ -63,7 +63,7 @@ export default {
     }),
     bento({
       id: 'outcomes',
-      title: 'Know how often Magpie is right, and <em>what it costs</em>',
+      title: 'See how often Magpie is right, <em>and what it costs</em>',
       lead: 'Every draft is tracked, and this month\'s AI spend sits next to your monthly cap on the settings page.',
       cards: [
         {
@@ -96,6 +96,6 @@ export default {
         ['How much does a replay test cost?', 'About the same as answering those conversations once, usually a few cents.'],
       ],
     }),
-    cta({ title: 'See it <em>for yourself</em>', ctas: [['Get started', LINKS.SIGNUP], ['Try the demo', LINKS.DEMO, 'link']] }),
+    cta({ title: 'Test Magpie <em>on your own conversations</em>', ctas: [['Get started', LINKS.SIGNUP], ['Try the demo', LINKS.DEMO, 'link']] }),
   ],
 };

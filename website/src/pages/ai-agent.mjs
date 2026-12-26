@@ -36,14 +36,14 @@ const demo = `<section class="row" id="demo"><div class="frame">
 
 export default {
   path: '/ai-agent/',
-  title: 'Magpie, the AI agent that shows its work',
+  title: 'Magpie, the AI agent for sales and support',
   description: 'Magpie answers from your help content, looks up the facts in Stripe and Linear, and fact checks every reply before anyone sees it. Draft mode first, Auto when it has earned it.',
   scripts: ['site.js', 'demo.js'],
   sections: [
     hero({
       layout: 'split',
       crumbs: [['Home', '/'], ['Product'], ['Magpie']],
-      title: 'The AI agent that <em>shows its work.</em>',
+      title: 'An AI agent that <em>answers your customers</em>',
       lead: 'Magpie answers from your help content, checks your apps for the facts and runs a fact check on every reply before anyone sees it.',
       note: ['Free trial', 'Draft mode first', 'Every source listed'],
       visual: stage({
@@ -54,7 +54,7 @@ export default {
     demo,
     split({
       id: 'knowledge',
-      title: "Answers from what you've <em>already written</em>",
+      title: 'Answers from <em>your website, help articles and files</em>',
       lead: 'Magpie reads your published help center articles, plus any websites and files you add. It keeps up as they change, so its answers match your latest policy.',
       ticks: [
         '<b>Help center articles</b>, read again every 15 minutes',
@@ -68,7 +68,7 @@ export default {
     split({
       flip: true,
       id: 'lookups',
-      title: 'Checks your apps <em>for the facts</em>',
+      title: 'Looks up charges and bugs <em>in your connected apps</em>',
       lead: 'Connect Stripe or Linear in one click. Magpie looks up charges and known bugs, only ever for the customer in the conversation.',
       ticks: [
         '<b>Stripe:</b> recent charges, and any double payments',
@@ -81,7 +81,7 @@ export default {
     }),
     split({
       id: 'fact-check',
-      title: 'Every reply is checked <em>before anyone sees it</em>',
+      title: 'Checks every reply <em>against your sources</em>',
       lead: 'A second model reads each reply against the articles and lookups it used. It also watches for customers trying to trick Magpie.',
       ticks: [
         '<b>Sources listed</b> on every reply',
@@ -95,7 +95,7 @@ export default {
     split({
       flip: true,
       id: 'modes',
-      title: 'Your team sends first. <em>Magpie earns Auto.</em>',
+      title: 'Your team approves replies <em>until you turn on Auto</em>',
       lead: "In Draft mode, Magpie's reply waits beside the conversation with Send, Edit and Discard. A replay test answers up to 30 past conversations again and grades each one against what your team sent.",
       ticks: [
         '<b>Auto unlocks</b> after a replay test of at least 10 replies, with 90% passing',
@@ -108,7 +108,7 @@ export default {
     }),
     split({
       id: 'traces',
-      title: 'See every step, and <em>what it cost</em>',
+      title: 'See how Magpie wrote each reply, <em>and what it cost</em>',
       lead: 'The Traces page shows each turn Magpie took: what it read, what it looked up, what it decided and how long it took. Usage shows this month\'s spend against your limit.',
       ticks: [
         '<b>Outcomes for every draft:</b> sent as written, edited, or discarded',
@@ -119,14 +119,14 @@ export default {
       visual: stage({ tone: 'feathers', content: pair(V.trace(), V.usage()) }),
     }),
     bento({
-      title: 'Built for the questions your customers <em>ask most</em>',
+      title: 'Common questions <em>Magpie can answer</em>',
       cards: [
         { span: 3, title: 'B2B software', text: 'Billing questions and bug reports, answered with the facts from your docs, Stripe and Linear.', href: '/b2b-software/', linkText: 'Magpie for B2B software', visual: stage({ content: V.linearIssue(), pad: 24 }) },
         { span: 3, title: 'Online stores', text: 'Shipping, returns and payment questions, around the clock, from your policies and Stripe.', href: '/online-stores/', linkText: 'Magpie for online stores', visual: stage({ tone: 'mint', content: V.handoffNote(), pad: 24 }) },
       ],
     }),
     section({
-      title: 'What Magpie learns <em>next</em>',
+      title: "What we're <em>building next</em>",
       lead: 'These are on the way and turn on for your plan when they ship.',
       inner: soonChips(['Actions with approval', 'Copilot for your team', 'Suggested articles', 'Memories', 'Phone calls', 'Shopify and HubSpot lookups']),
     }),

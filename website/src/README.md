@@ -16,6 +16,7 @@ cd website && node src/build.mjs && python3 -m http.server 8080
 | `src/visuals.mjs` | product screens in the app's own look (`V.*`) |
 | `src/pages/product/_agent-visuals.mjs` | screens for setting Magpie up: procedures, reviewed changes, app keys, test questions |
 | `src/pages/use-cases/_shared.mjs` | the skeleton every industry and use case page shares, and `beforeTheyBuy`, the section on questions people ask before they buy |
+| `src/pages/use-cases/_sections.mjs` | the sections those pages share: the example chats in the opening, `jobs`, `duties` (what Magpie answers and what the team handles), `walkthrough`, `toolkit` and `appMap` |
 | `src/pages/home.mjs` | the homepage, whose animated scenes have their own `assets/home.css` and `assets/home.js` |
 | `src/pages/_home-demos.mjs` | the four product demos in the homepage's tour |
 | `assets/base.css`, `assets/base.js` | the look and motion every page shares |
@@ -76,6 +77,9 @@ Motion is part of the look: sections rise into view once, and the lines inside a
 
 ## Rules for visuals
 
+- Say what it does in plain words. A headline names the thing or the task ("Explain charges with Stripe connected"), so a reader who only reads the headlines still knows what Magpie does. Avoid slogans.
+- Every page ends with `cta()`: a clear next step, and what happens after signing up.
+- Parts that move by themselves teach something (`data-cycle` in `assets/site.js`). They wait while someone points at them, stop once someone picks a button, and follow Pause motion.
 - Show the product. Every section with a visual uses a product screen from `V.*` on a `stage`, a line drawing, a real photo (`photoBand`) or real brand logos.
 - Put screens on a `stage`. Tones are all pale: default and `gray`, `mint`, `blue`, `lilac` and `sky`. `feathers` is mint with drawn feathers. `bento` cards take the same tones.
 - Each industry keeps one tone: online stores `mint`, B2B software `gray`, fintech `feathers`, travel `blue`, education `lilac`, marketplaces `mint`, wellness `sky`, home services `gray`, internet and phone `blue`.

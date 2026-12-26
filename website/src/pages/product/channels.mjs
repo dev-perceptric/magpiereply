@@ -44,7 +44,7 @@ export default {
     hero({
       layout: 'split',
       crumbs: [['Home', '/'], ['Product'], ['Channels']],
-      title: 'Every channel, <em>one inbox.</em>',
+      title: 'Answer chat, email and messaging apps <em>in one inbox</em>',
       lead: 'Customers write wherever they like. Every message lands in one shared inbox, and every reply goes back on the channel they used.',
       ctas: CTAS,
       note: ['11 channels', 'Magpie on any of them', 'Replies go back where they came'],
@@ -52,7 +52,7 @@ export default {
     }),
     split({
       id: 'website-chat',
-      title: 'A chat widget that looks like <em>your brand</em>',
+      title: 'Add website chat <em>in your brand colors</em>',
       lead: 'Add a short script to your site. Pick the colors, greeting and team photos, and show popular help articles before a visitor types.',
       ticks: [
         '<b>Your colors</b>, greeting and position',
@@ -65,7 +65,7 @@ export default {
     split({
       flip: true,
       id: 'email',
-      title: 'Your support address, <em>in the inbox</em>',
+      title: 'Connect <em>your support email</em>',
       lead: 'Sign in with Google or Microsoft, connect any mail server, or forward your support address.',
       ticks: [
         '<b>Google and Microsoft</b> sign-in',
@@ -77,7 +77,7 @@ export default {
     }),
     bento({
       id: 'messaging',
-      title: 'WhatsApp, Instagram, Messenger <em>and more</em>',
+      title: 'Connect WhatsApp, Instagram, <em>Messenger and more</em>',
       lead: 'Connect the apps your customers already use. Each one becomes an inbox, and replies go back on the same app.',
       cards: [
         { span: 3, title: 'WhatsApp', text: 'Answer from the shared inbox, and the customer gets the reply in WhatsApp.', visual: stage({ tone: 'mint', content: whatsappChat, pad: 24 }) },
@@ -88,14 +88,14 @@ export default {
     photoBand({
       photo: 'phone',
       alt: 'Two friends at a cafe table, smiling at a message on a phone',
-      title: 'Customers stay <em>where they are</em>',
+      title: "Replies go back <em>on the customer's channel</em>",
       lead: 'The Instagram customer gets an Instagram reply. The email customer gets an email from your own address. Nobody is asked to switch apps.',
       ctas: [['See the shared inbox', '/inbox/']],
     }),
     split({
       flip: true,
       id: 'api',
-      title: 'Anything else, <em>through the API</em>',
+      title: 'Connect other channels <em>with the API</em>',
       lead: 'Build your own channel with the API and webhooks, like an in-app chat or a form on your site.',
       ticks: [
         '<b>Create conversations and messages</b> from your code',
@@ -121,6 +121,6 @@ export default {
         ['Do you support phone calls?', 'Not yet. Voice is on the way.'],
       ],
     }),
-    cta({ title: 'Bring every channel into <em>one inbox</em>', lead: 'Connect chat, email and your messaging apps in minutes. Every reply goes back where the customer wrote.', ctas: [['Get started', LINKS.SIGNUP], ['Book a demo', LINKS.CONTACT, 'link']] }),
+    cta({ title: 'Connect your <em>first channel</em>', lead: 'Connect chat, email and your messaging apps in minutes. Every reply goes back where the customer wrote.', ctas: [['Get started', LINKS.SIGNUP], ['Book a demo', LINKS.CONTACT, 'link']] }),
   ],
 };

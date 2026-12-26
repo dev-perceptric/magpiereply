@@ -59,7 +59,7 @@ export default {
   sections: [
     hero({
       crumbs: [['Home', '/'], ['Product'], ['Shared inbox']],
-      title: 'Every customer conversation in <em>one inbox.</em>',
+      title: 'One shared inbox for <em>every customer conversation</em>',
       lead: "Chat, email, WhatsApp and social messages land in one shared list. Your team sees who owns each one, and Magpie's draft is waiting beside it.",
       ctas: CTAS,
       note: ['11 channels', 'Rules and macros', 'Magpie built in'],
@@ -68,7 +68,7 @@ export default {
     logos({ text: 'Every channel your customers use, in one list', items: CHANNEL_CHIPS }),
     split({
       id: 'channels',
-      title: 'Meet customers where they <em>already write</em>',
+      title: 'Bring your channels <em>into one list</em>',
       lead: 'Each channel is an inbox. Every reply goes back out on the channel the customer used, so they never have to switch apps.',
       ticks: [
         '<b>Website chat</b> that matches your colors and greeting',
@@ -82,7 +82,7 @@ export default {
     split({
       flip: true,
       id: 'teamwork',
-      title: 'Built for a team that <em>shares the load</em>',
+      title: 'Assign conversations <em>and work together</em>',
       lead: 'Everyone works from the same list. Clear owners and statuses mean two people never answer the same customer.',
       ticks: [
         '<b>Open, pending, snoozed and resolved</b>, with priorities',
@@ -94,7 +94,7 @@ export default {
     }),
     bento({
       id: 'automations',
-      title: 'Let rules handle <em>the sorting</em>',
+      title: 'Sort new conversations <em>with rules</em>',
       lead: 'Set a rule once and it runs every time a conversation matches. Saved replies and macros cover the rest.',
       cards: [
         { span: 4, wide: true, title: 'Rules that run on their own', text: 'Start when a conversation is created, updated or gets a message. Assign, label, set priority, send a message or call a webhook.', visual: stage({ content: V.rule(), pad: 24 }) },
@@ -105,7 +105,7 @@ export default {
     }),
     split({
       id: 'reports',
-      title: 'See how fast you reply, and <em>how it went</em>',
+      title: 'See reply times <em>and satisfaction scores</em>',
       lead: 'Live and historical reports for your whole team, plus what Magpie solved on its own.',
       ticks: [
         '<b>First reply time</b>, resolution time and volume',
@@ -125,7 +125,7 @@ export default {
       ],
     }),
     bento({
-      title: "Know who you're talking to, and <em>who owns it</em>",
+      title: "See the customer's profile <em>and who is replying</em>",
       lead: 'Every contact has a history: past conversations on any channel, custom fields like plan or region, and merged duplicates.',
       cards: [
         { span: 6, wide: true, title: 'Contacts and companies', text: 'A profile for everyone who writes in, with custom fields, merging and CSV import. Every past conversation sits on it, whatever the channel.', href: '/features/contacts/', linkText: 'See contacts', visual: stage({ content: P.contactCard(), pad: 28 }) },
@@ -135,7 +135,7 @@ export default {
       ],
     }),
     section({
-      title: 'What the inbox <em>learns next</em>',
+      title: "What we're <em>building next</em>",
       lead: 'These are on the way and turn on for your plan when they ship.',
       inner: soonChips(['Auto-sort by topic', 'Copilot in the reply box', 'Conversation summaries', 'Out-of-office replies']),
     }),
@@ -155,6 +155,6 @@ export default {
         ['How many inboxes can I have?', 'As many as you need, each with its own team, hours and away message.'],
       ],
     }),
-    cta({ title: 'Bring every channel into <em>one inbox</em>', lead: 'Connect your channels in minutes, then let Magpie take the first reply when you are ready.', ctas: [['Get started', LINKS.SIGNUP], ['Book a demo', LINKS.CONTACT, 'link']] }),
+    cta({ title: 'Try the inbox <em>with your team</em>', lead: 'Connect your channels in minutes, then let Magpie take the first reply when you are ready.', ctas: [['Get started', LINKS.SIGNUP], ['Book a demo', LINKS.CONTACT, 'link']] }),
   ],
 };

@@ -25,7 +25,7 @@ export default {
     hero({
       crumbs: [['Home', '/'], ['Product'], ['Platform'], ['Contacts']],
       state: 'live',
-      title: "Know who you're <em>talking to.</em>",
+      title: 'Customer profiles <em>beside every conversation</em>',
       lead: 'Everyone who writes in gets a profile with their past conversations. Add custom fields, group them by company, and link signed-in users safely.',
       ctas: CTAS,
       note: ['Custom fields', 'Every channel', 'CSV import'],
@@ -33,7 +33,7 @@ export default {
     }),
     split({
       id: 'profiles',
-      title: 'Every conversation, <em>in one place</em>',
+      title: 'See every past conversation <em>with a customer</em>',
       lead: "Open a contact to see every conversation they've had on every channel, plus notes from your team.",
       ticks: [
         '<b>Past conversations</b> across channels',
@@ -46,7 +46,7 @@ export default {
     split({
       flip: true,
       id: 'companies',
-      title: 'People grouped by the <em>company they work for</em>',
+      title: 'Group people <em>by company</em>',
       lead: 'See everyone from the same account together, with every conversation their team has had with you.',
       ticks: [
         '<b>A company page</b> for each account',
@@ -58,7 +58,7 @@ export default {
     }),
     split({
       id: 'known',
-      title: 'Signed-in users, <em>linked safely</em>',
+      title: 'Recognize customers <em>who are signed in</em>',
       lead: "Pass the signed-in user's name and email to the chat widget with a signed identity check, so chats link to the right contact and nobody can pretend to be them.",
       ticks: [
         "<b>A signed check</b> so the identity can't be faked",
@@ -70,7 +70,7 @@ export default {
     }),
     bento({
       id: 'lists',
-      title: 'Find, merge and <em>bring in</em> contacts',
+      title: 'Search, merge <em>and import contacts</em>',
       lead: 'Filter contacts by any field and save the filter. Merge duplicates, import from a CSV file, and export when you need to.',
       cards: [
         { span: 2, title: 'Saved filters', text: 'Filter by any field, like plan, region or label, and save the view for the team.', visual: stage({ content: F.savedFilter(), pad: 20 }) },
@@ -95,7 +95,7 @@ export default {
       ],
     }),
     cta({
-      title: 'Know every customer <em>by name</em>',
+      title: 'Bring your contacts <em>into MagpieReply</em>',
       lead: 'Every conversation, on every channel, on one profile. Contacts come with the inbox on every plan.',
       ctas: [['Get started', LINKS.SIGNUP], ['Book a demo', LINKS.CONTACT, 'link']],
     }),

@@ -14,7 +14,7 @@ export default {
       layout: 'split',
       crumbs: [['Home', '/'], ['Product'], ['Platform'], ['Reports']],
       state: 'live',
-      title: 'See how fast you reply, <em>and how it went.</em>',
+      title: 'Reports on reply times, <em>workload and satisfaction</em>',
       lead: 'Live views for right now, and reports for any date range, by agent, inbox, team and label. Plus what Magpie solved on its own.',
       ctas: CTAS,
       note: ['Live and historical', 'CSV download', 'Business hours aware'],
@@ -22,7 +22,7 @@ export default {
     }),
     split({
       id: 'live',
-      title: "What's happening <em>right now</em>",
+      title: 'See open conversations <em>right now</em>',
       lead: 'See open, unattended and unassigned conversations, and which teammates are online, busy or away.',
       ticks: [
         '<b>Open, unattended, unassigned</b> and pending',
@@ -35,7 +35,7 @@ export default {
     split({
       flip: true,
       id: 'history',
-      title: 'Reply times and <em>volume over time</em>',
+      title: 'Track reply times and volume <em>over time</em>',
       lead: 'Pick a date range and compare it with the one before. Every chart can be downloaded.',
       ticks: [
         '<b>First reply time</b> and resolution time',
@@ -47,7 +47,7 @@ export default {
     }),
     bento({
       id: 'breakdowns',
-      title: 'By agent, inbox, team <em>and label</em>',
+      title: 'Compare agents, inboxes, <em>teams and labels</em>',
       lead: 'Find out which team is overloaded, which channel is busiest and which topics bring in the most questions, with satisfaction for each of them.',
       cards: [
         { span: 2, title: 'Each agent', text: 'Volume, reply times and satisfaction for every teammate.', visual: stage({ content: F.agentBoard(), pad: 20 }) },
@@ -58,7 +58,7 @@ export default {
     split({
       id: 'magpie',
       state: 'beta',
-      title: 'What Magpie solved <em>on its own</em>',
+      title: 'See what Magpie <em>solved by itself</em>',
       lead: 'See drafts sent, edited and discarded, chats Magpie solved alone, and chats it handed off.',
       ticks: [
         '<b>Drafts</b> sent as written or edited',
@@ -86,7 +86,7 @@ export default {
       ],
     }),
     cta({
-      title: 'Know how your support <em>is doing</em>',
+      title: 'See reports <em>for your own team</em>',
       lead: "Reply times, volume and Magpie's results in one place. Reports come with the inbox on every plan.",
       ctas: [['Get started', LINKS.SIGNUP], ['Book a demo', LINKS.CONTACT, 'link']],
     }),

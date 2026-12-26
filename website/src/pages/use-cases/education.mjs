@@ -41,25 +41,33 @@ const assignment = inboxScene({
 
 export default useCasePage({
   path: '/industries/education/',
-  title: 'For education',
-  description: 'Magpie answers enrollment, billing and how-to questions for schools, online courses and edtech from your own help content, at any hour, and passes the rest to your team.',
+  title: 'AI agent for education',
+  description: 'An AI agent for schools and course providers. Magpie answers questions about courses, deadlines and fees from your own content, and passes the rest to the right office.',
   crumb: 'Education',
   heroCopy: {
-    title: 'Every student gets <em>an answer tonight.</em>',
-    lead: 'Magpie answers enrollment, billing and how-to questions from your own help content, even at 2 a.m. before a deadline, and passes the rest to your team.',
-    note: ['Any hour', 'Answers from your handbook', 'Offices get a note'],
-    visual: stage({
-      tone: 'lilac',
-      content: pair(
-        chatWidget({ ...SCHOOL, sub: 'Admissions · Magpie answers right away', messages: [['c', 'When does spring enrollment close? I still have to finish my application.'], ['m', 'March 15 at midnight. You can finish your application in your student portal.', 'Magpie · 11:48 pm']] }),
-        V.sources([{ icon: 'globe', name: 'Key dates', sub: 'westmere.college/admissions', tag: 'Page' }, { icon: 'book', name: 'How to apply', sub: 'Help center', tag: 'Article' }]),
-      ),
-    }),
+    title: 'An AI agent for <em>student and admissions questions</em>',
+    lead: "Magpie answers questions about courses, applications, deadlines and fees for schools, colleges and online courses. It answers from your own website and handbook at any hour, and passes personal cases to the right office.",
   },
+  tone: 'lilac',
+  brand: SCHOOL,
+  chats: [
+    { tab: 'Choosing a course', icon: 'cap', name: 'Lina', ch: 'chat', q: 'Can I study nursing part time?', source: ['globe', 'Nursing course page'], a: 'Yes. The part-time course takes four years, with classes on two evenings a week. It starts in September.', result: 'Checked against the course page' },
+    { tab: 'Applying', icon: 'file', name: 'Jamie', ch: 'chat', q: 'When does spring enrollment close?', source: ['globe', 'Key dates'], a: 'March 15 at midnight. You can finish your application in your student portal.', result: 'Checked against your key dates page' },
+    { tab: 'Needs a person', icon: 'hand', name: 'Luis', ch: 'email', q: 'Can I split my tuition into monthly payments?', source: ['dollar', 'Payment plans go to Billing'], a: "Our billing office sets up payment plans. I've passed this on, and they'll reply here.", result: 'Sent to Billing with a summary', person: true },
+  ],
+  jobsTitle: 'What Magpie does <em>for schools and course providers</em>',
+  jobs: [
+    { icon: 'cap', title: 'Helps people choose a course', text: 'Explains entry requirements, start dates, costs and study options from your course pages.', asks: ['Can I study part time?', 'What grades do I need?'] },
+    { icon: 'clock', title: 'Answers application and deadline questions', text: 'Gives dates, steps and required documents from your website and handbook, including evenings and weekends.', asks: ['When does enrollment close?', 'Do I need a reference letter?'] },
+    { icon: 'building', title: 'Sends personal cases to the right office', text: 'Admissions, billing and student services each get their own questions, with a summary of the chat.', asks: ['Can I start in the fall instead?', 'Can I pay monthly?'] },
+  ],
+  answers: [['Can I study part time?', 'globe', 'Course page'], ['When does enrollment close?', 'globe', 'Key dates page'], ['Do I need a reference letter?', 'book', 'Help center'], ['How do I hand in late work?', 'file', 'Student handbook'], ['What is this tuition charge?', 'stripe', 'Stripe', 'beta']],
+  team: [['cap', 'Admissions decisions', 'A person answers anything about one application.'], ['dollar', 'Payment plans and refunds', 'Billing gets the request with the student\'s details.'], ['lock', 'Grades and records', "Magpie doesn't connect to student records."], ['heart', 'Personal problems', 'Your team can take these straight away.']],
+  follow: { name: 'Jamie Park', ch: 'chat', q: 'When does spring enrollment close?', sources: [{ icon: 'globe', name: 'Key dates', sub: 'westmere.college/admissions', tag: 'Page' }, { icon: 'book', name: 'How to apply', sub: 'Help center', tag: 'Article' }], claims: ['Spring enrollment closes on March 15', 'Applications are finished in the student portal'], a: 'March 15 at midnight. You can finish your application in your student portal.', team: 'Admissions', summary: 'Jamie has one document missing and asks if it can arrive after March 15.' },
   body: [
     beforeTheyBuy({
-      title: 'Help people choose <em>the right course</em>',
-      lead: "Picking a course is a big decision, and people have a lot of small questions first. Magpie answers from your course pages, and sends the personal ones to admissions.",
+      title: 'Answer course questions <em>before people apply</em>',
+      lead: "People usually have a lot of questions before they choose a course. Magpie answers from your course pages, and sends the personal ones to admissions.",
       ticks: [
         '<b>Entry requirements,</b> start dates and costs',
         '<b>Online or on campus,</b> full or part time',
@@ -73,7 +81,7 @@ export default useCasePage({
       }),
     }),
     split({
-      title: 'Dates, steps and requirements, <em>answered on time</em>',
+      title: 'Answer questions about dates and documents <em>from your own pages</em>',
       lead: 'Magpie answers from your website, help center and handbook, so students get the right date the night before a deadline.',
       ticks: [
         '<b>Deadlines</b> and key dates',
@@ -102,7 +110,7 @@ export default useCasePage({
     split({
       flip: true,
       state: 'beta',
-      title: 'Payment questions, <em>answered with the facts</em>',
+      title: 'Explain tuition charges <em>with Stripe connected</em>',
       lead: "Connect Stripe and Magpie explains a student's own charges. Refunds and payment plans stay with your team.",
       ticks: [
         '<b>Charges explained</b> with their date and amount',
@@ -118,7 +126,7 @@ export default useCasePage({
       }),
     }),
     scene({
-      title: 'Answers when students <em>actually study</em>',
+      title: 'Answer students <em>in the evening and at weekends</em>',
       screen: assignment,
       items: [
         ['A student asks late', 'Most questions come after hours.'],
@@ -127,7 +135,7 @@ export default useCasePage({
       ],
     }),
     twoUp({
-      title: 'Your handbook, read for you, and <em>the rest to the right office</em>',
+      title: 'Read your handbook, <em>and send other questions to the right office</em>',
       cards: [
         {
           title: 'Your handbook, read for you',
@@ -143,12 +151,11 @@ export default useCasePage({
       ],
     }),
   ],
-  relatedKeys: ['stores', 'b2b', 'fintech'],
   faqTitle: 'Questions from <em>schools and course teams</em>',
   faqItems: [
     ['Can Magpie see grades or student records?', "No. Magpie reads your help content and the apps you connect, like Stripe. It doesn't connect to student records."],
     ['Can students and parents use the same chat?', "Yes. Everyone writes in the same chat or email, and your team sees who's who in their contact profile."],
     ["What if the handbook doesn't cover it?", 'Magpie hands the question to your team with a note, which also tells you what to add to the handbook.'],
   ],
-  close: { title: 'Answers for every student, <em>any hour</em>' },
+  close: { title: 'Try Magpie <em>with your student questions</em>', lead: 'Add your website and handbook, ask Magpie what students ask, and check its answers before students see them.' },
 });

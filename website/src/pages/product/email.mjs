@@ -19,7 +19,7 @@ export default {
     hero({
       layout: 'split',
       crumbs: [['Home', '/'], ['Product'], ['Channels', '/channels/'], ['Email']],
-      title: 'Open your inbox to <em>replies already written.</em>',
+      title: 'AI email replies <em>for your team to review</em>',
       lead: 'Connect the address your customers write to. Magpie reads each new email and drafts an answer from your content, so your team starts with an edit instead of a blank page.',
       ctas: [['Get started', LINKS.SIGNUP], ['Try the demo', LINKS.DEMO, 'link']],
       note: ['Google and Microsoft', 'Any mail server', 'Your own address'],
@@ -27,7 +27,7 @@ export default {
     }),
     split({
       id: 'connect',
-      title: 'Keep the address <em>you already have</em>',
+      title: 'Use your existing <em>support address</em>',
       lead: "Sign in with Google or Microsoft, connect another mail server, or forward your address to us. Customers keep writing to the same place, so there's nothing to announce.",
       ticks: [
         '<b>Google and Microsoft</b> sign-in',
@@ -40,7 +40,7 @@ export default {
     split({
       flip: true,
       id: 'share',
-      title: 'One owner for <em>each email</em>',
+      title: 'Assign each email <em>to one person</em>',
       lead: "In a shared mailbox it's easy for two people to answer the same email, or for nobody to. Here every email belongs to someone, and everyone can see who.",
       ticks: [
         '<b>Assign</b> to a person or a team',
@@ -52,7 +52,7 @@ export default {
       visual: stage({ content: pair(P.emailThread(), handoffCard({ team: 'Sales', text: 'Wants wholesale prices for two cafes, about 200 cups a day in total. Asked for a call this week.', assignee: 'Dana Kim', color: '#0b7285' })) }),
     }),
     features({
-      title: 'What Magpie does <em>with an email</em>',
+      title: 'How Magpie handles <em>an email</em>',
       lead: 'Email gives people room to ask three things at once, so Magpie takes it step by step.',
       items: [
         { icon: 'search', title: 'Finds the answers', text: 'It searches your help center, website and files for each part of the question.' },
@@ -76,6 +76,6 @@ export default {
         ['Do we have to move away from Gmail or Outlook?', 'No. Your mail stays with your provider, and MagpieReply works on top of it.'],
       ],
     }),
-    cta({ title: 'Start the day with <em>drafts, already done</em>', lead: 'Connect your support address and read the first few replies Magpie writes.' }),
+    cta({ title: 'Connect your <em>support email</em>', lead: 'Connect your support address and read the first few replies Magpie writes.' }),
   ],
 };

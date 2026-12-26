@@ -1,7 +1,7 @@
-import { duo, features, logos, pair, photoBand, split, stage, stateTag } from '../../sections.mjs';
+import { pair, split, stage, stateTag } from '../../sections.mjs';
 import * as V from '../../visuals.mjs';
-import { beforeTheyBuy, comingNext, scene, useCasePage } from './_shared.mjs';
-import { chatWidget, checksCard, contactCard, inboxScene, narrow, pageCard, phoneChat, threadWindow } from './_visuals.mjs';
+import { beforeTheyBuy, scene, useCasePage } from './_shared.mjs';
+import { chatWidget, checksCard, contactCard, inboxScene, pageCard, threadWindow } from './_visuals.mjs';
 
 // Northwind Outfitters is the online store in the homepage demo.
 const STORE = { name: 'Northwind Outfitters', handle: 'northwind.outfitters', color: '#121212' };
@@ -41,47 +41,32 @@ const returnsScene = inboxScene({
 
 export default useCasePage({
   path: '/online-stores/',
-  title: 'For online stores',
-  description: 'Magpie answers shipping, returns and payment questions from your own policies on chat, Instagram, WhatsApp and email, and hands the tricky ones to your team.',
+  title: 'AI agent for online stores',
+  description: 'An AI agent for online stores. Magpie answers questions about products, shipping, returns and payments from your own pages, and passes the rest to your team.',
   crumb: 'Online stores',
   heroCopy: {
-    title: 'Support that keeps <em>shoppers coming back.</em>',
-    lead: 'Magpie answers shipping, returns and payment questions from your own policies, at any hour, and hands the tricky ones to your team with a note.',
-    note: ['Answers from your policies', 'Double charges found in Stripe', 'A person when it matters'],
-    visual: stage({
-      tone: 'mint',
-      pad: 24,
-      content: duo(
-        phoneChat({
-          kind: 'instagram',
-          width: 240,
-          ...STORE,
-          messages: [
-            ['me', 'Can I return a jacket I wore once? Tags are still on.'],
-            ['them', 'Yes! Items with tags still on can be returned within 30 days, and returns are free. Start yours at northwind.shop/returns'],
-            ['me', 'Amazing, thank you!'],
-          ],
-        }),
-        narrow(V.sources([{ icon: 'book', name: 'Returns and exchanges', sub: 'Help center', tag: 'Article' }])),
-      ),
-    }),
+    title: 'An AI agent for your online store\'s <em>sales and support</em>',
+    lead: "Magpie answers shoppers' questions about products, shipping, returns and payments on chat, email, WhatsApp and Instagram. It answers from your own store pages and policies, and passes the chat to your team when a person is needed.",
   },
+  tone: 'mint',
+  brand: { title: STORE.name, color: STORE.color },
+  chats: [
+    { tab: 'Before buying', icon: 'tag', name: 'Ana', ch: 'chat', q: 'Does the Harbor parka run small?', source: ['globe', 'Harbor parka page'], a: 'It does, a little. Go one size up if you like to wear a sweater under it.', result: 'Checked against the product page' },
+    { tab: 'After buying', icon: 'cart', name: 'Jordan', ch: 'instagram', q: 'Can I return a jacket I wore once? Tags are still on.', source: ['book', 'Returns and exchanges'], a: 'Yes. You can return items within 30 days if the tags are still on, and returns are free.', result: 'Checked against your returns policy' },
+    { tab: 'Needs a person', icon: 'hand', name: 'Priya', ch: 'messenger', q: 'This is the third time my order is late. I want a manager.', source: ['user', 'Customer asked for a person'], a: "I'm sorry about this. I'm passing you to a teammate who can help, and they'll reply right here.", result: 'Sent to Support with a summary', person: true },
+  ],
+  jobsTitle: 'What Magpie does <em>for online stores</em>',
+  jobs: [
+    { icon: 'tag', title: 'Helps shoppers choose a product', text: 'Answers questions about size, fit, materials and delivery from your product pages, while the shopper is still looking.', asks: ['Does this jacket run small?', 'Is the bag big enough for a laptop?'] },
+    { icon: 'cart', title: 'Answers questions after an order', text: "Explains shipping times, returns and exchanges from your policies. If you connect Stripe, it can also explain the shopper's own charges.", asks: ['How do I return this?', 'Was I charged twice?'] },
+    { icon: 'hand', title: 'Passes problems to your team', text: 'When a shopper is upset, asks for a person or wants a refund, your team gets the whole chat and a short summary.', asks: ['My order is late again.', "I'd like my money back."] },
+  ],
+  answers: [['Does this jacket run small?', 'globe', 'Product page'], ['Do you ship to Canada?', 'book', 'Help center'], ['How long do I have to return it?', 'file', 'Returns policy'], ['Do you have gift wrapping?', 'globe', 'Your website'], ['Was I charged twice?', 'stripe', 'Stripe', 'beta']],
+  team: [['dollar', 'Refunds and exchanges', 'Magpie explains your policy, and your team makes the decision.'], ['clock', 'Late or lost orders', "Magpie can't track orders yet. Shopify is on the way."], ['heart', 'Upset customers', 'They reach a person who has already seen the chat.'], ['search', "Questions your content doesn't cover", 'Magpie asks your team when it has no answer.']],
+  follow: { name: 'Jordan Lee', ch: 'instagram', q: 'Can I return a jacket I wore once? Tags are still on.', sources: [{ icon: 'book', name: 'Returns and exchanges', sub: 'Help center', tag: 'Article' }, { icon: 'globe', name: 'Start a return', sub: 'northwind.shop/returns', tag: 'Page' }], claims: ['Returns within 30 days', 'Tags must still be on', 'Return shipping is free'], a: 'Yes. You can return items within 30 days if the tags are still on, and returns are free.', team: 'Support', summary: 'Jordan wants to return a jacket bought 40 days ago and asks for an exception.' },
   body: [
-    logos({
-      text: 'Answer shoppers on every channel they use, and check their payments in Stripe',
-      items: [
-        { icon: 'chat', name: 'Website chat' },
-        { logo: 'instagram', name: 'Instagram' },
-        { logo: 'messenger', name: 'Messenger' },
-        { logo: 'whatsapp', name: 'WhatsApp' },
-        { icon: 'sms', name: 'SMS' },
-        { logo: 'gmail', name: 'Email' },
-        { logo: 'stripe', name: 'Stripe' },
-        { logo: 'shopify', name: 'Shopify', soon: true },
-      ],
-    }),
     beforeTheyBuy({
-      title: 'Help shoppers <em>pick the right one</em>',
+      title: 'Answer product questions <em>while people shop</em>',
       lead: "Someone who asks about size or fit is often close to buying. Magpie answers from your product pages while they're still looking, so they don't have to leave to find out.",
       ticks: [
         '<b>Size, fit and materials,</b> from the product page',
@@ -96,7 +81,7 @@ export default useCasePage({
       }),
     }),
     split({
-      title: 'Answers from your own policy, <em>any hour of the day</em>',
+      title: 'Explain shipping and returns <em>from your own policies</em>',
       lead: 'Magpie reads your help center, store pages and policy files, and answers from them. When a policy changes, its answers change too.',
       ticks: [
         '<b>Shipping times</b>, countries and duties',
@@ -115,7 +100,7 @@ export default useCasePage({
     split({
       flip: true,
       state: 'beta',
-      title: '"Was I charged twice?" <em>answered in seconds</em>',
+      title: 'Explain charges <em>with Stripe connected</em>',
       lead: "Connect Stripe in one click. Magpie finds the shopper's own charges and spots double payments. Refunds stay with your team.",
       ticks: [
         '<b>Each charge explained</b> with its date and amount',
@@ -141,15 +126,8 @@ export default useCasePage({
         ),
       }),
     }),
-    photoBand({
-      photo: 'shoppers',
-      alt: 'Two friends laughing as they walk through a park with shopping bags',
-      title: 'Fast answers on busy days, and <em>a person when it matters</em>',
-      lead: 'Every chat gets an answer at once, even on your busiest day, from your own article and with its source. Upset shoppers go to your team with a short note.',
-      screen: V.handoffNote(),
-    }),
     scene({
-      title: 'Answer where shoppers <em>already write</em>',
+      title: 'Reply on every channel <em>from one inbox</em>',
       lead: 'Website chat, Instagram and Messenger DMs, WhatsApp and email land in one inbox. Each reply goes back on the channel the shopper used.',
       screen: returnsScene,
       cols: 4,
@@ -161,8 +139,8 @@ export default useCasePage({
       ],
     }),
     split({
-      title: "Safe with every <em>shopper's details</em>",
-      lead: 'Magpie hides private details before it reads a message, checks who a shopper is before it looks anything up, and turns down tricks.',
+      title: "Protect your shoppers' <em>private details</em>",
+      lead: 'Magpie hides private details before it reads a message, and checks who a shopper is before it looks up their charges. It also flags messages that try to trick it.',
       ticks: [
         '<b>Card numbers hidden</b> before the AI reads a message',
         '<b>A 6-digit email code</b> before Magpie looks up an account',
@@ -177,20 +155,7 @@ export default useCasePage({
         ),
       }),
     }),
-    features({
-      title: 'Everything else <em>a store team needs</em>',
-      items: [
-        { title: 'Help center for shoppers', text: 'Shipping, returns and sizing articles on your own domain, in every language you sell in.' },
-        { title: 'Saved replies and macros', text: "Type a slash to drop in a reply with the shopper's name, or run several steps in one click." },
-        { title: 'Business hours', text: 'Magpie answers at night. Your team picks up in the morning with notes waiting.' },
-        { title: 'Satisfaction surveys', text: 'Ask shoppers to rate the chat when it ends.' },
-        { title: 'Campaigns', text: 'Start a conversation first on website chat, like a welcome message on a product page.' },
-        { title: 'Reports', text: 'Reply times, busy hours and what Magpie solved on its own.' },
-      ],
-    }),
-    comingNext(['Order tracking from Shopify', 'Returns and exchanges with approval', 'Recharge subscriptions']),
   ],
-  relatedKeys: ['magpie', 'inbox', 'pricing'],
   faqTitle: 'Questions from <em>store teams</em>',
   faqItems: [
     ['Does Magpie work with Shopify?', 'Shopify is coming next. Today Magpie answers from your policies and help center, and checks payments in Stripe.'],
@@ -198,5 +163,5 @@ export default useCasePage({
     ['What happens on our busiest days?', 'Magpie answers every chat at once, so nobody waits in a queue. A monthly spending cap keeps AI costs in check.'],
     ['Can shoppers still reach a person?', 'Always. When a shopper asks for a person, or is upset, Magpie hands the chat to your team with a short note.'],
   ],
-  close: { title: 'Give shoppers answers <em>in seconds</em>', photo: 'shoppers' },
+  close: { title: 'Try Magpie <em>with your online store</em>', lead: "Add your store's website, ask Magpie the questions your shoppers ask, and check its answers before customers see them." },
 });

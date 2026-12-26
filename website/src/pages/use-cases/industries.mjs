@@ -130,17 +130,17 @@ export default {
   sections: [
     hero({
       crumbs: [['Home', '/'], ['Industries']],
-      title: 'MagpieReply for <em>your industry.</em>',
+      title: 'AI agents for sales and support, <em>by industry</em>',
       lead: "Every business gets its own kind of questions, before people buy and after. See how Magpie would answer yours.",
       visual: stage({ tone: 'feathers', content: everyInbox, pad: 48 }),
     }),
     bento({
-      title: 'What Magpie says to <em>your customers</em>',
+      title: 'Example questions <em>Magpie can answer</em>',
       lead: 'A typical question from each kind of team, answered from that team\'s own help content.',
       cards: CARDS.map(card => ({ ...card, visual: stage({ content: card.visual }) })),
     }),
     stats({
-      title: 'The same limits, <em>whatever you sell</em>',
+      title: 'Limits <em>on every plan</em>',
       items: [
         ['5 websites', 'of up to 50 pages each, plus your help center'],
         ['50 files', 'PDF, Word, Markdown and more, up to 20 MB each'],
@@ -149,6 +149,6 @@ export default {
       ],
       note: 'Magpie proposes refunds and never makes them. After two automatic replies, a customer who still needs help goes to a person.',
     }),
-    cta({ title: 'Find out what Magpie would say <em>to your customers</em>', ctas: [['Get started', LINKS.SIGNUP], ['Try the demo', LINKS.DEMO, 'link']] }),
+    cta({ title: 'Try Magpie <em>with your own questions</em>', ctas: [['Get started', LINKS.SIGNUP], ['Try the demo', LINKS.DEMO, 'link']] }),
   ],
 };

@@ -29,7 +29,7 @@ export default {
       layout: 'split',
       crumbs: [['Home', '/'], ['Product'], ['Magpie', '/ai-agent/'], ['Fact check']],
       state: 'beta',
-      title: 'Every reply is checked <em>before anyone sees it.</em>',
+      title: 'Magpie checks every reply <em>against your sources</em>',
       lead: "A second model reads each reply against the sources it used. Claims it can't find are flagged, private data is hidden, and tricks never get an automatic answer.",
       note: ['Sources listed', 'Claims checked', 'Tricks held'],
       visual: stage({
@@ -42,7 +42,7 @@ export default {
     }),
     split({
       id: 'sources',
-      title: 'Every reply shows <em>where it came from</em>',
+      title: 'See the source <em>of each reply</em>',
       lead: 'Each reply lists the articles, pages, files and app lookups it used, so your team can check it in one click.',
       ticks: [
         '<b>Articles and pages</b> listed by name',
@@ -65,7 +65,7 @@ export default {
     split({
       flip: true,
       id: 'claims',
-      title: "Claims it can't back up are <em>flagged by name</em>",
+      title: 'See which claims <em>have no source</em>',
       lead: "The fact check reads each sentence against the sources. If a claim isn't supported, it says which one, and the reply never goes out on its own.",
       ticks: [
         '<b>Each claim</b> matched to a source',
@@ -82,7 +82,7 @@ export default {
     }),
     bento({
       id: 'tricks',
-      title: 'Tricks get flagged. <em>Private data</em> stays hidden.',
+      title: 'Hide private data, <em>and flag suspicious messages</em>',
       lead: 'Every message is screened before Magpie answers it, and personal details are masked before the AI reads them.',
       cards: [
         {
@@ -128,6 +128,6 @@ export default {
         ['Are customers shown the sources?', 'Customers see the answer. Your team sees the sources beside it, and in Traces.'],
       ],
     }),
-    cta({ title: 'Answers you can <em>stand behind</em>', ctas: [['Get started', LINKS.SIGNUP], ['Try the demo', LINKS.DEMO, 'link']] }),
+    cta({ title: 'Try the fact check <em>with your own content</em>', ctas: [['Get started', LINKS.SIGNUP], ['Try the demo', LINKS.DEMO, 'link']] }),
   ],
 };

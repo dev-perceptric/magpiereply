@@ -6,21 +6,6 @@ import * as V from '../../visuals.mjs';
 // A card number as the inbox shows it after masking.
 export const maskedCard = last4 => `<span class="mask">•••• ${last4}</span>`;
 
-// The customer's own phone: the business in the header, the customer's messages on the right.
-// messages: [['me' | 'them', html, time]]
-export function phoneChat({ kind = 'whatsapp', name, handle, color = '#0b7285', status, messages, width }) {
-  const top = {
-    whatsapp: `<div class="ui-phone-top">${V.avatar(name, { color, size: 'sm' })}<div><b>${esc(name)}</b><small>${status || 'online'}</small></div></div>`,
-    instagram: `<div class="ui-phone-top ig">${V.avatar(name, { color, size: 'sm' })}<div><b>${esc(handle || name)}</b><small>${status || 'Active now'}</small></div></div>`,
-    sms: `<div class="ui-phone-top sms" style="justify-content:center;flex-direction:column;gap:2px">${V.avatar(name, { color, size: 'sm' })}<b>${esc(name)}</b></div>`,
-  }[kind];
-  const bubble = { whatsapp: '', instagram: 'ig', sms: 'sms' }[kind];
-  const bubbles = messages.map(([who, text, time]) => `<div class="ui-bub ${bubble} ${who === 'me' ? 'me' : ''}">${text}${time && kind === 'whatsapp' ? `<small>${time}</small>` : ''}</div>`).join('');
-  const input = `<div style="margin:0 8px 10px;padding:8px 12px;border-radius:999px;background:#fff;font-size:11.5px;color:#8a8f98;box-shadow:0 1px 1px rgba(0,0,0,.06)">${kind === 'instagram' ? 'Message...' : 'Message'}</div>`;
-  const bg = kind === 'whatsapp' ? '#efeae2' : '#fff';
-  return `<div class="ui ui-phone"${width ? ` style="width:${width}px"` : ''}><div class="ui-phone-in" style="background:${bg}">${top}<div class="ui-phone-msgs">${bubbles}</div>${input}</div></div>`;
-}
-
 // The website or in-app chat as the customer sees it.
 // messages: [['c', html] for the customer, ['m', html, meta] for the business]
 export function chatWidget({ title, sub = 'Magpie answers right away', color = '#0b1220', messages, width }) {
@@ -110,12 +95,6 @@ export function portalsCard(list) {
   return V.card({ title: 'Help centers', iconName: 'book', right: V.pill(`${list.length} live`, 'green', 'dot'), body });
 }
 
-// Help center languages. list: [[language, address, state]]
-export function languagesCard(list, { quote = true } = {}) {
-  const body = `<div class="ui-lines">${list.map(([language, address, state]) => `<div><span class="ico">${icon('globe')}</span><div><b>${language}</b><small>${address}</small></div><span class="r">${V.pill(state, state === 'Default' ? 'dark' : 'green')}</span></div>`).join('')}</div>${quote ? '<div class="ui-quote" style="margin-top:4px">Magpie reads every published version.</div>' : ''}`;
-  return V.card({ title: 'Help center · Languages', iconName: 'globe', body });
-}
-
 // A row of "Coming" chips, like the one on the Magpie page.
 
 // A short conversation on a card: the customer, then Magpie. messages: [['c' | 'm', html, meta]]
@@ -127,9 +106,3 @@ export function convoCard({ name, ch, right = '', messages }) {
 // A card at a fixed width, for the overlapping side of duo() in a split hero, where a phone and a
 // full 360px card are wider than the column between 960px and 1200px.
 export const narrow = (html, width = 210) => `<div style="width:${width}px">${html}</div>`;
-
-// Connected channels as a list. list: channel keys from src/visuals.mjs
-export function channelsCard(list, title = 'Channels') {
-  const body = `<div class="ui-lines">${list.map(ch => `<div><span class="ico">${V.channelMark(ch)}</span><b>${V.channelName(ch)}</b><span class="r">${V.pill('Connected', 'green', 'dot')}</span></div>`).join('')}</div>`;
-  return V.card({ title, iconName: 'plug', right: `<span class="ui-label">${list.length} connected</span>`, body });
-}

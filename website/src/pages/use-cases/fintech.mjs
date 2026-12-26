@@ -43,26 +43,34 @@ const doubleCharge = inboxScene({
 
 export default useCasePage({
   path: '/industries/fintech/',
-  title: 'For fintech',
-  description: 'Magpie answers account and payment questions from your own help content, checks who it is talking to first, hides card numbers and never moves money.',
+  title: 'AI agent for fintech',
+  description: 'An AI agent for fintech support. Magpie answers questions about fees, transfers and cards from your own content, hides card numbers and never moves money.',
   crumb: 'Fintech',
   heroCopy: {
-    title: 'Support your customers can <em>trust with money.</em>',
-    lead: "Magpie answers account and payment questions from your own help content, checks who it's talking to before it looks anything up, and hides card numbers before the AI sees them.",
+    title: 'An AI agent for <em>fintech customer support</em>',
+    lead: "Magpie answers questions about fees, transfers, cards and accounts from the help content you've approved. It checks who the customer is before it looks anything up, hides card numbers from the AI, and can't move money or change an account.",
     ctas: [['Get started', LINKS.SIGNUP], ['Read about security', '/security/', 'link']],
-    note: ['Identity checked first', 'Card numbers hidden', 'Read only'],
-    visual: stage({
-      tone: 'feathers',
-      content: pair(
-        chatWidget({ ...BRAND, sub: 'In-app chat · Magpie answers right away', messages: [['c', 'Why is my transfer still pending? I sent it at 6 last night.'], ['m', 'Transfers sent after 5 pm clear the next business day, so yours will land tomorrow morning.', 'Magpie']] }),
-        V.factCheck({ claims: [['Transfers sent after 5 pm clear the next business day', true], ['Found in "Transfer times"', true]] }),
-      ),
-    }),
   },
+  tone: 'feathers',
+  brand: BRAND,
+  chats: [
+    { tab: 'Transfers', icon: 'clock', name: 'Alex', ch: 'chat', q: 'Why is my transfer still pending? I sent it at 6 last night.', source: ['book', 'Transfer times'], a: 'Transfers sent after 5 pm clear the next business day, so yours will arrive tomorrow morning.', result: 'Checked against your help center' },
+    { tab: 'Fees', icon: 'dollar', name: 'Mei', ch: 'chat', q: 'Do you charge for transfers to another bank?', source: ['globe', 'Fees page'], a: 'Standard transfers are free and take one business day. Instant transfers cost $1.', result: 'Checked against your fees page' },
+    { tab: 'Needs a person', icon: 'hand', name: 'Leo', ch: 'email', q: "There's a payment on my card I didn't make.", source: ['shield', 'Possible fraud report'], a: "I'm getting a teammate to look at this with you now. They'll reply right here.", result: 'Sent to Disputes with a summary', person: true },
+  ],
+  jobsTitle: 'What Magpie does <em>for fintech companies</em>',
+  jobs: [
+    { icon: 'dollar', title: 'Explains fees and limits', text: 'Answers from your fees page and terms, so people know what things cost before they open an account.', asks: ['Do you charge for transfers?', 'What is the daily limit?'] },
+    { icon: 'clock', title: 'Answers account and transfer questions', text: "Explains transfer times, declined cards and account steps from your help center. It also says when it can't answer.", asks: ['Why is my transfer pending?', 'Why was my card declined?'] },
+    { icon: 'shield', title: 'Sends sensitive cases to people', text: 'Fraud reports, disputes and requests to change an account go to your team, with a record of what was said.', asks: ["I didn't make this payment.", 'Please raise my limit.'] },
+  ],
+  answers: [['Do you charge for transfers?', 'globe', 'Fees page'], ['When will my transfer arrive?', 'book', 'Help center'], ['Why was my card declined?', 'book', 'Help center'], ['What do I need to open an account?', 'file', 'Account guide'], ['What is this $12 charge?', 'stripe', 'Stripe', 'beta']],
+  team: [['shield', 'Fraud and disputes', 'A person takes these from the start.'], ['swap', 'Moving money', "Magpie can only read. It can't send, refund or cancel a payment."], ['user', 'Account changes', 'Your team changes limits, names and addresses.'], ['chart', 'Money advice', "You can set a rule that sends these chats to a person."]],
+  follow: { name: 'Alex Kim', ch: 'chat', q: 'Why is my transfer still pending? I sent it at 6 last night.', sources: [{ icon: 'book', name: 'Transfer times', sub: 'Help center', tag: 'Article' }, { icon: 'globe', name: 'Business days', sub: 'kestrelpay.com/help', tag: 'Page' }], claims: ['The cutoff is 5 pm', 'Later transfers clear the next business day'], a: 'Transfers sent after 5 pm clear the next business day, so yours will arrive tomorrow morning.', team: 'Payments', summary: "Alex's transfer was sent two business days ago and still hasn't arrived." },
   body: [
     beforeTheyBuy({
-      title: 'Fees and limits, <em>clear before they sign up</em>',
-      lead: "People are careful about where they put their money, so they ask first. Magpie answers from the terms and pages you've already approved, and nothing else.",
+      title: 'Explain fees and limits <em>before people sign up</em>',
+      lead: "People are careful about where they put their money, so they ask first. Magpie answers from the terms and pages you've already approved.",
       ticks: [
         '<b>Fees, limits and transfer times,</b> from your own pages',
         '<b>What they need</b> to open an account',
@@ -76,7 +84,7 @@ export default useCasePage({
       }),
     }),
     split({
-      title: 'Who it is, <em>before anything else</em>',
+      title: 'Check who the customer is <em>before looking anything up</em>',
       lead: "Magpie only looks something up for a customer it has verified. The identity is filled in by code, so the AI can't be talked into using someone else's.",
       ticks: [
         "<b>A signed identity check</b> in your app's chat",
@@ -93,7 +101,7 @@ export default useCasePage({
     }),
     split({
       flip: true,
-      title: 'Card numbers <em>never reach the AI</em>',
+      title: 'Hide card numbers <em>from the AI</em>',
       lead: 'Card and phone numbers are masked before Magpie reads a message. Your team still sees the original in the inbox.',
       ticks: [
         '<b>Card and phone numbers</b> hidden first',
@@ -120,16 +128,16 @@ export default useCasePage({
       }),
     }),
     scene({
-      title: 'Clear answers about money, and <em>a person when it matters</em>',
+      title: 'Hand refunds and disputes <em>to your team</em>',
       screen: doubleCharge,
       items: [
-        ['A customer asks', 'Money questions need facts, fast.'],
+        ['A customer asks', 'For example, about a charge.'],
         ['Magpie checks first', 'Their own charges, read only.'],
         ['Your team takes the refund', 'With a note, so nobody asks twice.'],
       ],
     }),
     twoUp({
-      title: 'Facts about money, and <em>a record of every step</em>',
+      title: 'Explain charges, <em>and keep a record of each reply</em>',
       cards: [
         {
           title: 'Payment questions answered with facts',
@@ -146,16 +154,12 @@ export default useCasePage({
       ],
     }),
   ],
-  relatedKeys: ['stores', 'b2b', 'travel'],
   faqTitle: 'Questions from <em>fintech teams</em>',
   faqItems: [
     ['Can Magpie move money or change an account?', 'No. Magpie only reads. Tools that change data are never offered to it, and refunds and disputes go to your team.'],
     ['How does Magpie know who the customer is?', "A signed identity check in your app's chat, the sender address on email, or a 6-digit email code. The identity is filled in by code, never typed by the AI."],
     ['Where can we read more about security?', 'On our <a href="/security/" style="text-decoration:underline">security page</a>, or write to <a href="mailto:security@magpiereply.com" style="text-decoration:underline">security@magpiereply.com</a>.'],
   ],
-  close: {
-    title: 'Answers your customers <em>can trust</em>',
-    ctas: [['Get started', LINKS.SIGNUP], ['Read about security', '/security/', 'link']],
-  },
+  close: { title: 'Try Magpie <em>with your help center</em>', lead: 'Add your help content, ask Magpie the questions your customers ask, and check its answers before customers see them.', ctas: [['Get started', LINKS.SIGNUP], ['Read about security', '/security/', 'link']] },
 });
 

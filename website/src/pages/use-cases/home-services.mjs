@@ -1,8 +1,8 @@
-import { features, pair, split, stage } from '../../sections.mjs';
+import { pair, split, stage } from '../../sections.mjs';
 import * as V from '../../visuals.mjs';
 import { procedureCard } from '../product/_agent-visuals.mjs';
 import { beforeTheyBuy, scene, useCasePage } from './_shared.mjs';
-import { chatWidget, handoffCard, inboxScene, pageCard } from './_visuals.mjs';
+import { handoffCard, inboxScene, pageCard } from './_visuals.mjs';
 
 const FERNBROOK = { title: 'Fernbrook Home Services', color: '#9a4a16' };
 
@@ -39,25 +39,33 @@ const leak = inboxScene({
 
 export default useCasePage({
   path: '/industries/home-services/',
-  title: 'For home services',
-  description: 'Magpie answers questions about areas, prices and opening hours for plumbers, electricians, cleaners and other home services, and passes jobs to your team with the details.',
+  title: 'AI agent for home services',
+  description: 'An AI agent for plumbers, electricians, cleaners and other home services. Magpie answers questions about areas, prices and hours, and collects details for new jobs.',
   crumb: 'Home services',
   heroCopy: {
-    title: 'Answer the next job <em>while you\'re on this one.</em>',
-    lead: "When your hands are full, messages wait, and people try the next name on the list. Magpie answers the simple questions right away and collects the details of the job for you.",
-    note: ['Answers while you work', 'Job details collected', 'Urgent ones go to a person'],
-    visual: stage({
-      tone: 'gray',
-      content: pair(
-        chatWidget({ ...FERNBROOK, messages: [['c', 'Do you cover Milton? I need a boiler service.'], ['m', 'Yes, we cover Milton. A boiler service is $120 and takes about an hour. Would you like our team to find you a time?', 'Magpie · Fact check passed']] }),
-        V.sources([{ icon: 'globe', name: 'Areas we cover', sub: 'fernbrookhome.example', tag: 'Page' }, { icon: 'globe', name: 'Prices', sub: 'fernbrookhome.example', tag: 'Page' }]),
-      ),
-    }),
+    title: 'An AI agent for <em>home service businesses</em>',
+    lead: "Magpie answers customers of plumbers, electricians, cleaners and other home services while you're out on a job. It explains the areas you cover, your prices and your hours, then collects the details of new jobs for your team.",
   },
+  tone: 'gray',
+  brand: FERNBROOK,
+  chats: [
+    { tab: 'Prices and areas', icon: 'tag', name: 'Lena', ch: 'whatsapp', q: 'Do you cover Milton? I need a boiler service.', source: ['globe', 'Areas and prices'], a: 'Yes, we cover Milton. A boiler service is $120 and takes about an hour.', result: 'Checked against your website' },
+    { tab: 'New job', icon: 'wrench', name: 'Marco', ch: 'chat', q: 'I bought a new kitchen tap. Can you fit it?', source: ['list', 'Following your steps for a new job'], a: "We can. What's the address, and which mornings suit you this week?", result: 'Collecting the job details for you' },
+    { tab: 'Emergency', icon: 'hand', name: 'Owen', ch: 'chat', q: 'Water is coming through the kitchen ceiling!', source: ['clock', 'Emergency'], a: "I'm getting our team now. If you can, turn off the main water valve, which is usually under the kitchen sink.", result: 'Sent to Emergencies as urgent', person: true },
+  ],
+  jobsTitle: 'What Magpie does <em>for home services</em>',
+  jobs: [
+    { icon: 'tag', title: 'Answers questions about your service', text: "Explains your areas, prices, hours and what's included from your website, while you're busy with a customer.", asks: ['Do you cover Milton?', 'How much is a boiler service?'] },
+    { icon: 'list', title: 'Collects details for new jobs', text: "Asks what the job is, where it is and when suits the customer. You get a short note, ready to confirm.", asks: ['Can you fit a new tap?', 'I need a quote for rewiring.'] },
+    { icon: 'clock', title: 'Alerts your team to emergencies', text: 'Messages about leaks, power cuts and other emergencies are marked as urgent and sent to the person on call.', asks: ['Water is coming through the ceiling!', 'We have no power.'] },
+  ],
+  answers: [['Do you cover Milton?', 'globe', 'Areas page'], ['How much is a boiler service?', 'globe', 'Prices page'], ['Are you open on Sundays?', 'globe', 'Your website'], ['What should I do before you come?', 'book', 'Help center'], ['Do you guarantee your work?', 'file', 'Terms']],
+  team: [['clock', 'Booking the visit', "Magpie collects the details, and your team confirms the time."], ['dollar', 'Quotes', 'Any job without a fixed price goes to you.'], ['bolt', 'Emergencies', 'These go straight to a person and are marked as urgent.'], ['heart', 'Complaints', 'You get the chat and can reply yourself.']],
+  follow: { name: 'Lena Fischer', ch: 'whatsapp', q: 'Do you cover Milton? I need a boiler service.', sources: [{ icon: 'globe', name: 'Areas we cover', sub: 'fernbrookhome.example', tag: 'Page' }, { icon: 'globe', name: 'Prices', sub: 'fernbrookhome.example', tag: 'Page' }], claims: ['Milton is in the service area', 'A boiler service is $120', 'It takes about an hour'], a: 'Yes, we cover Milton. A boiler service is $120 and takes about an hour.', team: 'Bookings', summary: 'Lena lives in Milton, needs a boiler service and is free on Thursday morning.' },
   body: [
     beforeTheyBuy({
-      title: 'Turn a quick question <em>into a job</em>',
-      lead: "Magpie asks what you'd ask: what's wrong, where they live and when suits them. Then it hands you a tidy note, so you can call back once and book it.",
+      title: 'Collect the details <em>of a new job</em>',
+      lead: "Magpie asks what the job is, where it is and when suits the customer. It sends you those details in a short note, so you have what you need when you call back.",
       ticks: [
         '<b>What the job is,</b> in the customer\'s own words',
         '<b>Where it is,</b> and if you cover that area',
@@ -71,7 +79,7 @@ export default useCasePage({
       }),
     }),
     split({
-      title: 'Prices, areas and hours, <em>from your own site</em>',
+      title: 'Answer questions about prices and areas <em>from your website</em>',
       lead: "Magpie only says what's on your website or in the files you give it. If you don't publish a price, it offers a quote from your team instead of guessing.",
       ticks: [
         '<b>Areas</b> you cover, and the ones you don\'t',
@@ -85,25 +93,16 @@ export default useCasePage({
     }),
     scene({
       tone: 'gray',
-      title: 'A burst pipe <em>goes straight to a person</em>',
-      lead: 'Some messages can\'t wait for a chat. Tell Magpie which words mean trouble, and it alerts the right team at once.',
+      title: 'Send emergencies <em>to a person right away</em>',
+      lead: 'You choose the words that mean an emergency, such as "leak" or "no power". When a customer uses one, Magpie marks the chat as urgent and sends it to the right team.',
       screen: leak,
       items: [
         ['Marked as urgent', 'So it sits at the top of the list.'],
-        ['One calm first step', 'From your own safety page.'],
+        ['A safe first step', 'From your own safety page.'],
         ['The right team', 'Like whoever is on call today.'],
       ],
     }),
-    features({
-      title: 'Handy for <em>a team on the road</em>',
-      items: [
-        { icon: 'phone', title: 'Works on your phone', text: 'Open the inbox in your browser between jobs and reply from there.' },
-        { icon: 'clock', title: 'Hours for each channel', text: 'Set an away message for evenings, and let Magpie answer in between.' },
-        { icon: 'star', title: 'Ask how it went', text: 'Send a short rating question when the chat ends.' },
-      ],
-    }),
   ],
-  relatedKeys: ['sales', 'support', 'telecom'],
   faqTitle: 'Questions from <em>home service teams</em>',
   faqItems: [
     ['Can Magpie book the visit?', "Not yet. It collects the details and hands them to your team to confirm. If you use a booking page, it can share the link."],
@@ -111,5 +110,5 @@ export default useCasePage({
     ['Does it answer phone calls?', 'No. It answers chat, email, WhatsApp and the other messaging apps.'],
     ['We\'re only three people. Is it worth it?', 'It can be, because small teams have nobody spare to answer messages. Magpie is free during early access, so you can try it for a week and see.'],
   ],
-  close: { title: 'Stop losing jobs <em>to slow replies</em>', lead: 'Add your website and ask Magpie what a new customer would ask.' },
+  close: { title: 'Try Magpie <em>with your own website</em>', lead: 'Add your website, ask Magpie what a new customer would ask, and check its answers before customers see them.' },
 });

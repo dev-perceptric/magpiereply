@@ -13,7 +13,7 @@ export default {
   sections: [
     hero({
       crumbs: [['Home', '/'], ['Product'], ['Product overview']],
-      title: 'Build the agent. <em>Work right beside it.</em>',
+      title: 'An AI agent and a shared inbox <em>for sales and support</em>',
       lead: "MagpieReply is two things in one: a place to train and test your AI agent, and the inbox where your team picks up when a person is needed. So nothing gets lost between the two.",
       ctas: CTAS,
       visual: stage({ tone: 'feathers', content: V.inboxWithDraft(), pad: 48 }),
@@ -21,7 +21,7 @@ export default {
     steps({
       id: 'how',
       cols: 2,
-      title: 'From your website to a <em>working agent</em>',
+      title: 'How to set up <em>your AI agent</em>',
       lead: 'You stay in charge at every step, because nothing reaches customers until you publish it.',
       items: [
         { title: 'Train', text: 'Point Magpie at your website, help center and files. It reads them and drafts its own setup, then asks you about the few things it couldn\'t find.', visual: knowledgeCard({ rows: [['globe', 'tidewellcoffee.com', '38 pages', 'Read daily'], ['book', 'Help center', '45 articles', 'Synced'], ['file', 'wholesale-terms.pdf', '12 pages', 'Ready']] }) },
@@ -33,7 +33,7 @@ export default {
     split({
       id: 'setup',
       state: 'beta',
-      title: 'Magpie can <em>set itself up</em>',
+      title: 'Magpie drafts <em>its own setup</em>',
       lead: "You don't have to write a long prompt. Magpie reads your content and drafts its own tone, answers and steps, and you review what it wrote.",
       ticks: [
         '<b>It drafts</b> the answers, rules and steps it needs',
@@ -49,7 +49,7 @@ export default {
     split({
       flip: true,
       id: 'together',
-      title: 'Your team and Magpie, <em>in the same conversation</em>',
+      title: 'Work with Magpie <em>in the same conversation</em>',
       lead: 'When Magpie hands over, the whole chat is already in front of your teammate, with a short note on what the customer needs. Nobody has to ask twice.',
       ticks: [
         '<b>Every channel</b> in one shared list',
@@ -61,7 +61,7 @@ export default {
       visual: stage({ content: pair(V.handoffNote(), V.contact()) }),
     }),
     links({
-      title: 'Everything <em>in the box</em>',
+      title: "What's included <em>in MagpieReply</em>",
       lead: 'Start with the parts you need today. The rest is there when you grow into it.',
       items: [
         { href: '/ai-agent/', icon: 'sparkle', title: 'AI agent', text: 'Magpie answers from your content and hands off when it should.' },
@@ -84,6 +84,6 @@ export default {
         ['What can Magpie change in our other apps?', "Nothing today. It reads from Stripe and Linear to answer a question, and it can't edit a record, take a payment or send a refund."],
       ],
     }),
-    cta({ title: 'See it with <em>your own content</em>', lead: 'Add your website and ask Magpie the question your customers ask most.' }),
+    cta({ title: 'Try Magpie <em>with your own content</em>', lead: 'Add your website and ask Magpie the question your customers ask most.' }),
   ],
 };

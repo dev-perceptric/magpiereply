@@ -64,13 +64,13 @@ export default {
   sections: [
     hero({
       layout: 'center',
-      title: 'Pay for the inbox once, and <em>Magpie as it works.</em>',
+      title: 'Plans for the inbox <em>and the Magpie AI agent</em>',
       lead: 'Every plan includes the full inbox for every channel, plus Magpie with a set number of AI conversations each month.',
       ctas: [],
     }),
     section({ id: 'plans', inner: `${periodSwitch}<div class="plans">${plans}</div>${fine}` }),
     split({
-      title: 'See what you have used, <em>any day</em>',
+      title: 'Check your usage <em>at any time</em>',
       lead: 'Settings, Billing shows your plan, your seats and the AI conversations Magpie has used this billing period.',
       ticks: [
         '<b>Counted once.</b> A conversation where Magpie sends at least one reply counts once, however many messages go back and forth.',
@@ -82,7 +82,7 @@ export default {
     }),
     split({
       flip: true,
-      title: 'Know what Magpie did <em>for the money</em>',
+      title: 'See what Magpie did <em>and what it cost</em>',
       lead: 'Usage shows the conversations Magpie solved alone and the ones it handed off. Open any reply in Traces to see every step, how long it took and what it cost.',
       ticks: [
         '<b>Outcomes for every draft:</b> sent as written, edited, or discarded',
@@ -141,7 +141,7 @@ export default {
       ],
     }),
     cta({
-      title: "Start with the inbox. Add Magpie <em>when you're ready.</em>",
+      title: 'Try MagpieReply <em>with your team</em>',
       lead: 'Conversations your team handles alone are free and unlimited on every plan.',
       ctas: [['Get started', LINKS.SIGNUP], ['Compare plans', '#compare', 'link']],
     }),

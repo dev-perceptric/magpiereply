@@ -18,7 +18,7 @@ export default {
       layout: 'split',
       crumbs: [['Home', '/'], ['Product'], ['Magpie', '/ai-agent/'], ['Knowledge']],
       state: 'beta',
-      title: "Answers from what you've <em>already written.</em>",
+      title: 'Train Magpie on <em>your website, articles and files</em>',
       lead: 'Point Magpie at your help center, websites and files. It reads them in minutes, keeps up as they change, and answers with the article it used.',
       note: ['Help center', 'Websites', 'Files'],
       visual: stage({
@@ -39,7 +39,7 @@ export default {
     }),
     split({
       id: 'help-center',
-      title: 'Your published articles, <em>always current</em>',
+      title: 'Reads your help articles <em>every 15 minutes</em>',
       lead: 'Magpie reads every published article in your MagpieReply help center and reads them again every 15 minutes. Drafts stay private.',
       ticks: [
         '<b>Only published articles</b>, never drafts',
@@ -52,7 +52,7 @@ export default {
     }),
     bento({
       id: 'websites',
-      title: 'Your docs site, store pages and <em>policies</em>',
+      title: 'Reads your website <em>every day</em>',
       lead: 'Add the websites and documents your team already uses. Magpie reads them and answers from them, like any article.',
       cards: [
         {
@@ -72,7 +72,7 @@ export default {
     split({
       flip: true,
       id: 'search',
-      title: 'Finds the right paragraph, <em>not just a keyword</em>',
+      title: 'Finds the paragraph <em>that answers the question</em>',
       lead: 'For every question, Magpie searches by meaning and by keyword at the same time, then keeps only the best matches before it writes.',
       ticks: [
         '<b>Understands questions</b> asked in different words',
@@ -98,6 +98,6 @@ export default {
         ['What if no article covers the question?', "Magpie doesn't guess. It hands the chat to your team with a note, which also tells you what article to write next."],
       ],
     }),
-    cta({ title: 'Give Magpie your <em>help content</em>', ctas: [['Get started', LINKS.SIGNUP], ['Try the demo', LINKS.DEMO, 'link']] }),
+    cta({ title: 'Train Magpie <em>on your content</em>', ctas: [['Get started', LINKS.SIGNUP], ['Try the demo', LINKS.DEMO, 'link']] }),
   ],
 };

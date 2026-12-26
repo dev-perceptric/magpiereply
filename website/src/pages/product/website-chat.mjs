@@ -13,7 +13,7 @@ export default {
     hero({
       layout: 'split',
       crumbs: [['Home', '/'], ['Product'], ['Channels', '/channels/'], ['Website chat']],
-      title: 'Answer visitors <em>while they\'re still on the page.</em>',
+      title: 'Website chat with <em>an AI agent that answers visitors</em>',
       lead: 'People often leave when they can\'t find an answer. Magpie sits in the corner of your site, replies from your own content and brings in your team when someone needs a person.',
       ctas: [['Get started', LINKS.SIGNUP], ['Try the demo', LINKS.DEMO, 'link']],
       note: ['One snippet', 'Your colors', 'Any hour'],
@@ -27,7 +27,7 @@ export default {
     }),
     split({
       id: 'look',
-      title: 'It looks like <em>part of your site</em>',
+      title: 'Match the chat <em>to your website</em>',
       lead: "Pick the color, write the greeting and choose which corner it sits in. Visitors see your name and your team's photos, so it feels like talking to your business.",
       ticks: [
         '<b>Your color, greeting</b> and position',
@@ -39,7 +39,7 @@ export default {
     split({
       flip: true,
       id: 'before',
-      title: 'Know who\'s writing <em>before you reply</em>',
+      title: 'Ask for a name and email <em>before the chat</em>',
       lead: 'Ask for a name and email first when you want leads you can follow up. Already have accounts on your site? Pass in the signed-in customer, and Magpie knows who it\'s helping.',
       ticks: [
         '<b>Your own questions</b> in the form, like company size',
@@ -50,7 +50,7 @@ export default {
     }),
     split({
       id: 'install',
-      title: 'Live on your site <em>in one paste</em>',
+      title: 'Add the chat <em>to your website</em>',
       lead: 'Copy one snippet into your site and the chat appears. Start Magpie in Draft, so your team reads its first replies before visitors do.',
       ticks: [
         '<b>Works on any site</b> where you can add a script',
@@ -61,7 +61,7 @@ export default {
       visual: stage({ tone: 'mint', content: pair(A.installCard(), V.draft({ text: 'Yes, Night Shift is our decaf. It\'s $18 a bag and roasted every week.', sources: [{ icon: 'globe', name: 'Night Shift Decaf' }] })) }),
     }),
     features({
-      title: 'Small things <em>visitors notice</em>',
+      title: 'Other <em>chat features</em>',
       items: [
         { icon: 'megaphone', title: 'A first hello', text: 'Start the chat yourself on the pages where people get stuck, like pricing.' },
         { icon: 'file', title: 'Photos and files', text: 'A visitor can send a picture of the problem, which often saves three messages.' },
@@ -84,6 +84,6 @@ export default {
         ['Can we use the chat without the AI agent?', 'Yes. Leave Magpie off for this channel and your team answers every chat.'],
       ],
     }),
-    cta({ title: 'Put an answer on <em>every page</em>', lead: 'Add the chat to your site and watch the first drafts come in.' }),
+    cta({ title: 'Add Magpie <em>to your website</em>', lead: 'Add the chat to your site and watch the first drafts come in.' }),
   ],
 };

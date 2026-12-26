@@ -38,24 +38,32 @@ const router = inboxScene({
 
 export default useCasePage({
   path: '/industries/telecom/',
-  title: 'For internet and phone providers',
-  description: 'Magpie helps people pick a plan, get through router problems and understand their bill from your own help content, and hands outages and moves to your team.',
+  title: 'AI agent for internet and phone providers',
+  description: 'An AI agent for internet and phone providers. Magpie helps customers compare plans, fix router problems and understand their bill, and sends outages to your team.',
   crumb: 'Internet and phone',
   heroCopy: {
-    title: 'Help people get connected, <em>and stay that way.</em>',
-    lead: "When the internet is down, nobody wants to wait in a queue. Magpie walks people through the steps in your help center, helps new customers pick a plan and hands the rest to your team.",
-    note: ['Router steps from your guides', 'Plan questions answered', 'Outages go to people'],
-    visual: stage({
-      tone: 'blue',
-      content: pair(
-        chatWidget({ ...LARKWAVE, messages: [['c', 'My router has a red light and no internet.'], ['m', 'Unplug it, wait 30 seconds and plug it back in. Does the light turn white after two minutes?', 'Magpie · Fact check passed']] }),
-        V.sources([{ icon: 'book', name: 'Router lights explained', sub: 'Help center', tag: 'Article' }]),
-      ),
-    }),
+    title: 'An AI agent for internet <em>and phone providers</em>',
+    lead: "Magpie helps customers choose a plan, fix common router problems and understand their bill. It answers from your own plans page and help guides, and sends outages, house moves and account changes to your team.",
   },
+  tone: 'blue',
+  brand: LARKWAVE,
+  chats: [
+    { tab: 'Router problem', icon: 'wifi', name: 'Kofi', ch: 'chat', q: 'My router has a red light and no internet.', source: ['book', 'Router lights explained'], a: 'Unplug it, wait 30 seconds and plug it back in. Does the light turn white after two minutes?', result: 'Checked against your router guide' },
+    { tab: 'Choosing a plan', icon: 'tag', name: 'Ines', ch: 'whatsapp', q: 'Which plan is good for three people working at home?', source: ['globe', 'Plans page'], a: "Plus should suit you. It's 300 Mbps for $45 a month, and it's made for three or four people online at once.", result: 'Checked against your plans page' },
+    { tab: 'Needs a person', icon: 'hand', name: 'Daniel', ch: 'sms', q: 'No signal since this morning in Eastfield.', source: ['clock', 'Possible outage'], a: "Thanks, Daniel. I've passed this to our network team with your area, and they'll reply here.", result: 'Sent to Network as urgent', person: true },
+  ],
+  jobsTitle: 'What Magpie does <em>for internet and phone providers</em>',
+  jobs: [
+    { icon: 'tag', title: 'Helps people choose a plan', text: 'Compares speeds, prices and contract lengths from your plans page, in plain words.', asks: ['Which plan do I need?', 'How long is the contract?'] },
+    { icon: 'wifi', title: 'Guides customers through common fixes', text: 'Takes the steps from your router and phone guides, and goes through them with the customer one at a time.', asks: ['My router has a red light.', 'How do I change my password?'] },
+    { icon: 'hand', title: 'Sends other cases to the right team', text: 'Outages, house moves and cancellations go to a person, with the address and the steps already tried.', asks: ['No signal in Eastfield.', "I'm moving house in May."] },
+  ],
+  answers: [['Which plan suits three people?', 'globe', 'Plans page'], ['What does a red light mean?', 'book', 'Help center'], ['How do I set up my router?', 'file', 'Router guide'], ['What is a part-month charge?', 'book', 'Billing guide'], ['What did I pay in December?', 'stripe', 'Stripe', 'beta']],
+  team: [['wifi', 'Outages', "Magpie can't see your network, so your team checks these."], ['swap', 'Plan changes and house moves', 'Your team makes the change after Magpie collects the details.'], ['dollar', 'Refunds and credits', 'Your team decides, with the bill question explained.'], ['user', 'Customers who want to leave', 'They get a person straight away.']],
+  follow: { name: 'Kofi Mensah', ch: 'chat', q: 'My router has a red light and no internet.', sources: [{ icon: 'book', name: 'Router lights explained', sub: 'Help center', tag: 'Article' }, { icon: 'file', name: 'Router guide.pdf', sub: 'File', tag: 'File' }], claims: ['A red light means no connection', 'Wait 30 seconds before plugging it in', 'The light turns white when it works'], a: 'Unplug it, wait 30 seconds and plug it back in. Does the light turn white after two minutes?', team: 'Technical support', summary: 'Kofi restarted the router twice and the light is still red. Cables are plugged in.' },
   body: [
     beforeTheyBuy({
-      title: 'Help new customers <em>pick a plan</em>',
+      title: 'Compare plans <em>for new customers</em>',
       lead: "Speeds and contracts are confusing when you don't buy them often. Magpie compares the plans on your site in plain words, so people feel sure before they sign up.",
       ticks: [
         '<b>Which speed</b> suits their home',
@@ -71,7 +79,7 @@ export default useCasePage({
     }),
     scene({
       tone: 'blue',
-      title: 'Router fixes, <em>one step at a time</em>',
+      title: 'Go through router fixes <em>one step at a time</em>',
       lead: 'Magpie takes the steps from your guide and goes through them with the customer. If they don\'t help, your team picks up with the steps already tried.',
       screen: router,
       items: [
@@ -81,7 +89,7 @@ export default useCasePage({
       ],
     }),
     split({
-      title: 'Outages and moves <em>need your team</em>',
+      title: 'Send outages and house moves <em>to your team</em>',
       lead: "Magpie can't see your network, so it won't guess about an outage. It collects the address and what's not working, then passes it on.",
       ticks: [
         '<b>Outages</b> marked as urgent and sent to the right team',
@@ -91,14 +99,13 @@ export default useCasePage({
       visual: stage({ tone: 'mint', content: handoffCard({ team: 'Network', text: 'No signal in Eastfield since this morning. Router restarted twice, lights are normal.', assignee: 'Tom Reyes', color: '#5f3dc4', priority: 'Urgent' }) }),
     }),
     twoUp({
-      title: 'Clear about bills, and <em>careful with accounts</em>',
+      title: 'Explain bills, <em>and check who is asking</em>',
       cards: [
         { title: 'What a bill means', text: 'Magpie explains part months, setup fees and price changes from your billing guide. If you bill through Stripe, it can look up the customer\'s own charges too.', tone: 'mint', screen: V.stripeCharges({ customer: 'mei@example.com', rows: [['Home internet, Plus', 'Dec 1', '$45.00', 'Paid', false], ['Part month, November', 'Dec 1', '$12.00', 'Paid', false]] }) },
         { title: 'Who is asking', text: 'Magpie checks who someone is before it talks about their account, and hides card numbers before it reads a message.', screen: checksCard({ title: 'Checks', right: V.pill('Passed', 'green'), rows: [['Email confirmed with a code', 'Yes', 'green'], ['Card number in the message', 'Hidden', 'blue'], ['Trying to trick Magpie', 'No', 'green']] }) },
       ],
     }),
   ],
-  relatedKeys: ['support', 'sales', 'home'],
   faqTitle: 'Questions from <em>providers</em>',
   faqItems: [
     ['Can Magpie check if there\'s an outage?', "No. It doesn't connect to your network tools. It can share your status page, and it sends reports to your team."],
@@ -106,5 +113,5 @@ export default useCasePage({
     ['Can it change someone\'s plan?', 'No. It explains the options and hands the change to your team.'],
     ['What about people who can\'t get online?', 'They can still reach you from their phone, on WhatsApp or SMS. Magpie answers there too.'],
   ],
-  close: { title: 'Shorter queues <em>on a bad day</em>', lead: 'Add your router guides and ask Magpie about a red light.' },
+  close: { title: 'Try Magpie <em>with your own guides</em>', lead: 'Add your plans page and router guides, ask Magpie what customers ask, and check its answers before customers see them.' },
 });

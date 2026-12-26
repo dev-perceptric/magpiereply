@@ -1,7 +1,7 @@
 import { features, pair, split, stage, steps } from '../../sections.mjs';
 import * as V from '../../visuals.mjs';
-import { beforeTheyBuy, comingNext, scene, useCasePage } from './_shared.mjs';
-import { chatWidget, contactCard, handoffCard, inboxScene, knowledgeCard, ruleCard, threadWindow } from './_visuals.mjs';
+import { beforeTheyBuy, scene, useCasePage } from './_shared.mjs';
+import { chatWidget, handoffCard, inboxScene, knowledgeCard, ruleCard, threadWindow } from './_visuals.mjs';
 
 // Ledgerly is the software company in the homepage demo.
 const LEDGERLY = { title: 'Ledgerly', color: '#0b8168' };
@@ -41,25 +41,33 @@ const billingScene = inboxScene({
 
 export default useCasePage({
   path: '/b2b-software/',
-  title: 'For B2B software',
-  description: 'Magpie answers how-to questions from your docs, checks Linear for known bugs and Stripe for charges, and sends the hard ones to the right team.',
+  title: 'AI agent for B2B software',
+  description: 'An AI agent for software companies. Magpie answers how-to, pricing and billing questions from your docs, checks Linear for known bugs, and passes the rest to your team.',
   crumb: 'B2B software',
   heroCopy: {
-    title: 'Support that knows your <em>bugs and your billing.</em>',
-    lead: "Magpie answers how-to questions from your docs, checks Linear for known bugs and Stripe for the account's charges, and sends the hard ones to the right team.",
-    note: ['Docs answers with sources', 'Bug status from Linear', 'Charges from Stripe'],
-    visual: stage({
-      tone: 'gray',
-      content: pair(
-        chatWidget({ ...LEDGERLY, sub: 'Website chat · Magpie answers right away', messages: [['c', 'Our CSV export has been broken since yesterday?'], ['m', "That's a known bug, and the fix ships this week. Exporting by month works until then.", 'Magpie']] }),
-        V.linearIssue(),
-      ),
-    }),
+    title: 'An AI agent for software <em>support and sales</em>',
+    lead: "Magpie answers how-to, pricing and billing questions from your docs and website. It can also check Linear for known bugs and Stripe for charges, and it sends everything else to the right person on your team.",
   },
+  tone: 'gray',
+  brand: LEDGERLY,
+  chats: [
+    { tab: 'How-to', icon: 'book', name: 'Chris', ch: 'chat', q: 'Do you support SSO with Okta?', source: ['book', 'Set up SSO'], a: 'Yes. SSO with Okta is on the Business plan. You can set it up under Settings, then Security, then SSO.', result: 'Checked against your docs' },
+    { tab: 'Known bug', icon: 'bug', name: 'Alex', ch: 'chat', q: 'Our CSV export has been broken since yesterday.', source: ['linear', 'Linear issues'], a: 'This is a known bug, and the fix is planned for this week. Exporting one month at a time works until then.', result: 'Checked against the issue in Linear' },
+    { tab: 'Needs a person', icon: 'hand', name: 'Dana', ch: 'email', q: 'We need a custom invoice for our legal team.', source: ['search', 'No answer in your docs'], a: "I'm passing this to our billing team. They'll reply to you here.", result: 'Sent to Billing with a summary', person: true },
+  ],
+  jobsTitle: 'What Magpie does <em>for software companies</em>',
+  jobs: [
+    { icon: 'tag', title: 'Answers buyers on your website', text: 'Explains plans, limits, security and integrations from your pricing page and docs, and passes demo requests to sales.', asks: ['Can our accountant log in for free?', 'Do you work with Okta?'] },
+    { icon: 'book', title: 'Helps users with your product', text: 'Turns your docs into short steps, inside your app or by email, and shows which article each answer came from.', asks: ['How do I invite my team?', 'Where do I import invoices?'] },
+    { icon: 'bug', title: 'Checks bugs and charges', text: 'With Linear connected, it tells users if a bug is known. With Stripe connected, it explains the charges on their account.', asks: ['Export stopped working.', 'Why were we billed twice?'] },
+  ],
+  answers: [['Do you support SSO?', 'book', 'Help center'], ['How do I invite my team?', 'globe', 'Docs site'], ['What does the Team plan include?', 'globe', 'Pricing page'], ['Is this export bug known?', 'linear', 'Linear', 'beta'], ['Why were we charged $49 twice?', 'stripe', 'Stripe', 'beta']],
+  team: [['dollar', 'Refunds, invoices and contracts', 'Billing gets the chat with the account details.'], ['bug', 'New bugs', "If Linear has no matching issue, your team gets the user's report."], ['users', 'Demos and larger deals', 'Sales gets what the buyer asked and what they need.'], ['search', "Questions your docs don't cover", 'You also see which article is missing.']],
+  follow: { name: 'Chris Wong', ch: 'chat', q: 'Do you support SSO with Okta?', sources: [{ icon: 'book', name: 'Set up SSO', sub: 'Help center', tag: 'Article' }, { icon: 'globe', name: 'Plans and pricing', sub: 'ledgerly.com/pricing', tag: 'Page' }], claims: ['SSO works with Okta', 'It comes with the Business plan', 'Found under Settings, Security'], a: 'Yes. SSO with Okta is on the Business plan. You can set it up under Settings, then Security, then SSO.', team: 'Sales', summary: 'Chris is on the Team plan and wants to talk about moving 40 people to Business for SSO.' },
   body: [
     beforeTheyBuy({
-      title: 'Answer the questions <em>that come before a demo</em>',
-      lead: 'Buyers read your pricing page, wonder about one thing and leave. Magpie answers it from your site, and brings in sales when they want to talk.',
+      title: 'Answer pricing and product questions <em>before a demo</em>',
+      lead: 'Magpie answers questions about plans, limits and features from your own website. When a buyer wants to talk or asks for a demo, it passes the chat to your sales team.',
       ticks: [
         '<b>Plans, limits and trials,</b> from your pricing page',
         '<b>Security and integrations,</b> from your docs',
@@ -73,7 +81,7 @@ export default useCasePage({
       }),
     }),
     split({
-      title: 'How-to answers <em>from your docs</em>',
+      title: 'Answer how-to questions <em>from your docs</em>',
       lead: 'Magpie reads your help center, docs site and files, and answers setup and how-to questions with the article it used.',
       ticks: [
         '<b>Docs sites</b> up to 50 pages, read again every day',
@@ -103,7 +111,7 @@ export default useCasePage({
     split({
       flip: true,
       state: 'beta',
-      title: 'Tell customers <em>when a bug is fixed</em>',
+      title: 'Tell users if a bug is known <em>with Linear connected</em>',
       lead: 'When a customer reports a problem, Magpie checks Linear for a matching issue and tells them its status in plain words.',
       ticks: [
         '<b>Whether the bug is known</b>, or already fixed',
@@ -130,7 +138,7 @@ export default useCasePage({
     }),
     scene({
       state: 'beta',
-      title: 'Charge questions, answered <em>from the account itself</em>',
+      title: 'Explain charges <em>with Stripe connected</em>',
       lead: "Magpie checks the signed-in customer's recent charges in your Stripe account and spots double payments. Refunds and disputes stay with your team.",
       screen: billingScene,
       cols: 4,
@@ -142,7 +150,7 @@ export default useCasePage({
       ],
     }),
     split({
-      title: 'The hard ones reach <em>the right person</em>',
+      title: 'Send each question <em>to the right team</em>',
       lead: 'Rules send billing, security and bug reports to the right team. When Magpie hands off, it leaves a note so nobody asks the customer twice.',
       ticks: [
         '<b>Rules assign</b> by keyword, inbox or custom field like plan',
@@ -158,28 +166,7 @@ export default useCasePage({
         ),
       }),
     }),
-    steps({
-      title: 'Answers for users, <em>context for your team</em>',
-      items: [
-        { title: 'A user asks', text: 'Signed-in users are known, so Magpie can look up their account.', visual: contactCard({ name: 'Dana Ruiz', color: '#2b8a3e', ch: 'email', sub: 'dana@acme.example', tag: V.pill('Identity verified', 'green'), kv: [['Company', 'Acme'], ['Plan', 'Enterprise'], ['Seats', '12']] }) },
-        { title: 'Magpie answers from the docs', text: 'With the article it used and a fact check.', visual: V.sources([{ icon: 'book', name: 'How seats are billed', sub: 'Docs', tag: 'Article' }, { app: 'stripe', name: 'Charges for Acme', sub: 'Stripe lookup', tag: 'App' }]) },
-        { title: 'Your team stays in the loop', text: 'Private notes and mentions inside the thread.', visual: V.card({ title: 'Private note', iconName: 'lock', right: V.pill('Team only'), body: `<div class="ui-card-b">${V.note('<b>@Sam</b> can you confirm the seat change on Nov 3 before we reply?', 'Keren Ito · Private note')}</div>` }) },
-      ],
-    }),
-    features({
-      title: 'Built for <em>software teams</em>',
-      items: [
-        { title: 'Known users', text: "Pass in the signed-in user's name and email with an identity check, so every chat links to the right account." },
-        { title: 'API and webhooks', text: "Send conversations and events to your own tools, or add a channel we don't support yet." },
-        { title: 'Docs in every language', text: 'A version of your help center for each language, each on its own address.' },
-        { title: 'Your support email', text: 'Sign in with Google or Microsoft, or connect any mail server.' },
-        { title: 'Reports by label', text: 'See which topics and features bring in the most questions.' },
-        { title: 'Slack threads', text: 'Each new conversation opens a thread in the Slack channel you pick. Reply there, and the user gets your answer.' },
-      ],
-    }),
-    comingNext(['Jira and GitHub lookups', 'Copilot in the reply box', 'Conversation summaries']),
   ],
-  relatedKeys: ['magpie', 'integrations', 'security'],
   faqTitle: 'Questions from <em>software teams</em>',
   faqItems: [
     ['Can customers see our internal Linear comments?', 'No. Magpie tells customers whether a bug is known or fixed, in plain words. It never shares issue links, ids, teammate names or internal comments.'],
@@ -187,5 +174,5 @@ export default useCasePage({
     ['Can enterprise accounts be handled differently?', 'Yes. Store the plan as a custom field and use a rule to send those chats to a team, or to keep Magpie in Draft mode for them.'],
     ['Does it work with Jira or GitHub?', 'Jira and GitHub are on the way. Linear works today, in early access.'],
   ],
-  close: { title: 'Let Magpie handle <em>the first reply</em>' },
+  close: { title: 'Try Magpie <em>with your own docs</em>', lead: 'Add your docs site, ask Magpie the questions your users ask, and check its answers before customers see them.' },
 });

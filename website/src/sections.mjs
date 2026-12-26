@@ -114,9 +114,17 @@ export function faq({ id = 'faq', title = 'Questions', lead = `Something else? W
   return section({ id, title, lead, inner: questionList(list) });
 }
 
-// cta({ title, lead, ctas }): the closing call to action, with one shop's light still on.
-export function cta({ title = 'Let Magpie take the first reply', lead = 'Connect your channels, point Magpie at your help center and watch the drafts come in.', ctas = [['Get started', LINKS.SIGNUP], ['Book a demo', LINKS.CONTACT, 'link']] } = {}) {
-  return `<section class="hero closing"><canvas data-f="closing" aria-hidden="true"></canvas>${figure('shops')}<h2 class="giant">${title}</h2><p class="lead">${lead}</p>${buttons(ctas)}</section>`;
+// What happens after signing up, under the closing buttons.
+const FIRST_STEPS = [
+  ['globe', 'Add your website', 'Magpie reads your pages and help articles, and drafts its own setup.'],
+  ['chat', 'Test its answers', 'Ask the questions your customers ask, and correct anything that looks wrong.'],
+  ['play', 'Turn it on', 'Start with one channel in Draft mode, where your team approves each reply.'],
+];
+
+// cta({ title, lead, ctas, steps }): the closing call to action on a mint panel. steps: [[icon, title, text]], or [] for none.
+export function cta({ title = 'Try Magpie <em>with your own content</em>', lead = "Add your website, ask Magpie a few of your customers' questions, and see how it answers.", ctas = [['Get started', LINKS.SIGNUP], ['Book a demo', LINKS.CONTACT, 'link']], steps: first = FIRST_STEPS } = {}) {
+  const list = first.map(([name, heading, text], index) => `<li>${tile(name)}<div><b>${index + 1}. ${heading}</b><p>${text}</p></div></li>`).join('');
+  return `<section class="row ending"><div class="frame"><div class="end-card"><canvas data-f="closing" aria-hidden="true"></canvas><div class="end-copy">${figure('shops')}<h2 class="giant">${title}</h2><p class="lead">${lead}</p>${buttons(ctas)}<p class="small">Magpie is free during early access.</p></div>${list ? `<ol class="end-steps">${list}</ol>` : ''}</div></div></section>`;
 }
 
 // links({ title, items: [{ href, icon, title, text, cta }] })

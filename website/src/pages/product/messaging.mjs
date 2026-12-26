@@ -31,7 +31,7 @@ export default {
     hero({
       layout: 'split',
       crumbs: [['Home', '/'], ['Product'], ['Channels', '/channels/'], ['WhatsApp and social']],
-      title: 'Every direct message, <em>answered in the same app.</em>',
+      title: 'Answer WhatsApp and social messages <em>with an AI agent</em>',
       lead: 'A quick question on WhatsApp or Instagram is often someone about to buy. Magpie replies right there from your own content, and your team sees it all in one inbox.',
       ctas: [['Get started', LINKS.SIGNUP], ['See all channels', '/channels/', 'link']],
       note: ['WhatsApp and Instagram', 'One inbox', 'Replies in the same app'],
@@ -39,7 +39,7 @@ export default {
     }),
     bento({
       id: 'apps',
-      title: 'The apps your customers <em>already open every day</em>',
+      title: 'Messaging apps <em>you can connect</em>',
       lead: "You don't need to be on all of them. Start with the one where people message you most.",
       cards: [
         { span: 3, tone: 'mint', title: 'WhatsApp', text: 'Connect your business number and answer from the shared inbox.', visual: stage({ pad: 24, content: V.phone({ kind: 'whatsapp', messages: [['me', 'Can I skip next month\'s delivery?', '8:05'], ['them', 'Yes. Go to Account, Subscriptions and pick Skip next delivery.', '8:05']] }) }) },
@@ -49,7 +49,7 @@ export default {
     }),
     split({
       id: 'one-list',
-      title: 'Five apps, <em>one list</em>',
+      title: 'See messages from every app <em>in one list</em>',
       lead: 'Your team works from one place, whichever app the customer picked. The reply goes back where the message came from.',
       ticks: [
         '<b>One history</b> for each customer, with their past messages',
@@ -77,6 +77,6 @@ export default {
         ['Does Magpie answer public comments?', 'No. It answers direct messages only, so you\'d still answer comments in the app itself.'],
       ],
     }),
-    cta({ title: 'Answer where <em>people already are</em>', lead: 'Connect the app your customers message you on most.' }),
+    cta({ title: 'Connect your <em>first messaging app</em>', lead: 'Connect the app your customers message you on most.' }),
   ],
 };

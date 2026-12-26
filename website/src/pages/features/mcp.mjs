@@ -26,7 +26,7 @@ export default {
       layout: 'split',
       crumbs: [['Home', '/'], ['Product'], ['Magpie', '/ai-agent/'], ['MCP']],
       state: 'beta',
-      title: 'Train Magpie from <em>the AI app you already use.</em>',
+      title: "Update Magpie's training <em>from another AI app</em>",
       lead: 'MCP is a standard way for AI apps to connect to other tools. Connect yours to MagpieReply, tell it what changed in your business, and it drafts the update for you.',
       ctas: [['Get started', LINKS.SIGNUP], ['Read about security', '/security/', 'link']],
       note: ['Suggests only', 'A person publishes', 'Revoke any time'],
@@ -34,7 +34,7 @@ export default {
     }),
     split({
       id: 'review',
-      title: 'It suggests. <em>You decide.</em>',
+      title: 'Your team reviews <em>each suggested change</em>',
       lead: "Every change lands on a review page with the reason beside it. Keep the good ones, edit the close ones and drop the rest.",
       ticks: [
         '<b>Up to 50 changes at once,</b> each one reviewed on its own',
@@ -49,7 +49,7 @@ export default {
     features({
       id: 'tools',
       cols: 2,
-      title: 'Four things your AI app <em>can do</em>',
+      title: 'What your AI app <em>can do</em>',
       lead: 'The list is short on purpose, so you always know what a connected app can reach.',
       items: [
         { icon: 'eye', title: 'Read the setup', text: 'The answers, tone, rules, procedures and test questions, both your draft and what is live.' },
@@ -61,7 +61,7 @@ export default {
     split({
       flip: true,
       id: 'keys',
-      title: 'One key for each app, and <em>an off switch</em>',
+      title: 'Give each app its own key, <em>and remove it at any time</em>',
       lead: "Give every app its own key with a name you'll recognize. If a laptop goes missing or a teammate leaves, revoke that key and the others keep working.",
       ticks: [
         '<b>Up to 5 active keys</b> for a team',
@@ -88,6 +88,6 @@ export default {
         ['Do we need this to use Magpie?', "Not at all. Everything here can be done in the dashboard too. It's handy if you already spend your day in an AI app."],
       ],
     }),
-    cta({ title: 'Keep Magpie up to date <em>in a sentence</em>', lead: 'Create a key, connect your AI app and tell it what changed.' }),
+    cta({ title: 'Connect <em>your AI app</em>', lead: 'Create a key, connect your AI app and tell it what changed.' }),
   ],
 };
