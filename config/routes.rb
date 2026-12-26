@@ -208,6 +208,11 @@ Rails.application.routes.draw do
             resources :gaps, only: [:index], controller: 'ai_agents/gaps' do
               post :dismiss, on: :member
             end
+            resources :answers, only: [:index], controller: 'ai_agents/answers' do
+              post :search, on: :collection
+              post :answer, on: :member
+              post :skip, on: :member
+            end
             resource :summary, only: [:show], controller: 'ai_agents/summaries'
             resources :runs, only: [:index, :show], controller: 'ai_agents/runs'
             resources :sessions, only: [:index, :show], controller: 'ai_agents/sessions'

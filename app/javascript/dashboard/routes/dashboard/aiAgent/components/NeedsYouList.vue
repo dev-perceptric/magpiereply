@@ -14,10 +14,12 @@ const ROUTES = {
   knowledge: 'ai_agent_content',
   tests: 'ai_agent_tests',
   train: 'ai_agent_guidance',
+  answers: 'ai_agent_answers',
 };
 const pageOf = need =>
   need.kind === 'app_failed' ? 'ai_agent_connectors' : ROUTES[need.link];
 const ICONS = {
+  question_open: 'i-lucide-message-circle-question text-n-amber-11',
   source_failed: 'i-lucide-file-warning text-n-ruby-11',
   app_failed: 'i-lucide-plug-zap text-n-ruby-11',
   test_failing: 'i-lucide-flask-conical-off text-n-ruby-11',

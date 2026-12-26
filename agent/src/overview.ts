@@ -1,3 +1,4 @@
+import { listAnswers } from './answers/store.js';
 import { importAppName, isProvider, PROVIDERS } from './apps.js';
 import type { Db } from './db.js';
 import { isImportKind } from './sources.js';
@@ -14,10 +15,10 @@ const COST_DECIMALS = 5;
 const CAP_DECIMALS = 2;
 
 type Need = {
-  kind: 'source_failed' | 'app_failed' | 'test_failing' | 'unpublished';
+  kind: 'source_failed' | 'app_failed' | 'test_failing' | 'unpublished' | 'question_open';
   title: string;
   detail: string;
-  link: 'knowledge' | 'tests' | 'train';
+  link: 'knowledge' | 'tests' | 'train' | 'answers';
 };
 
 // Solved by Magpie: resolved after Magpie answered, with no person replying and no handoff.
@@ -74,6 +75,9 @@ async function month(db: Db, teamId: number) {
 
 async function needs(db: Db, teamId: number): Promise<Need[]> {
   const found: Need[] = [];
+  for (const { ask, question, topic } of await listAnswers(db, teamId)) {
+    if (ask) found.push({ kind: 'question_open', title: question, detail: topic, link: 'answers' });
+  }
   const sources = await db.query<{ kind: string; name: string | null; error: string | null }>(
     "select kind, coalesce(url, file_name) as name, error from agent.knowledge_sources where team_id = $1 and status = 'failed' order by id",
     [teamId],

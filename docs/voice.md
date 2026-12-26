@@ -1,6 +1,6 @@
 # Voice agents
 
-A voice agent answers a phone number. It's separate from the chat agent: its own voice, instructions, content and procedures. The two share one inbox, one set of customers and the apps signed in to under Connectors.
+A voice agent answers a phone number. It's separate from the chat agent: its own voice, instructions, content and procedures. The two share one inbox, one set of customers, the answers on the Answers page and the apps signed in to under Connectors.
 
 Cartesia runs the calls: it hears the caller, runs the language model and speaks. The agent service holds each voice agent's settings and turns them into a Cartesia agent when someone publishes.
 
@@ -28,6 +28,10 @@ Cartesia runs the calls: it hears the caller, runs the language model and speaks
    - `CARTESIA_API_KEY`: the key. Without it, nothing about voice shows up in the dashboard.
    - `VOICE_ACCOUNTS`: `all`, or account ids such as `1,42`. It's empty by default, so nobody has voice until you choose who.
 3. For Account access, also turn on `VERIFICATION_EMAILS` (`docs/phase-3.md`).
+
+## Shared answers
+
+A voice agent also uses what the team settled on the Answers page, so nobody has to type the same policy twice. You can switch that off on the agent's Content page. `docs/answers.md` explains how those answers are found and kept up to date.
 
 ## Limits
 

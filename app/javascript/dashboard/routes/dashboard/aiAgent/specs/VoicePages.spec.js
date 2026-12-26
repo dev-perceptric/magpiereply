@@ -83,6 +83,12 @@ describe('voice pages', () => {
     ).toBeDefined();
   });
 
+  it('uses the shared answers until they are switched off', async () => {
+    const { draft } = open(VoiceContent);
+    await wrapper.find('[role="switch"]').trigger('click');
+    expect(draft.value.shared_answers).toBe(false);
+  });
+
   it('Content adds an item only once it is complete', async () => {
     const { draft } = open(VoiceContent);
     await button(wrapper, 'New: Facts and answers').trigger('click');

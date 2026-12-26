@@ -56,6 +56,7 @@
       "AGENT": "Agent",
       "TOOLS": "Tools",
       "CONTENT": "Content",
+      "ANSWERS": "Answers",
       "DATA": "Data",
       "CONNECTORS": "Connectors",
       "GUIDANCE": "Policies",
@@ -70,6 +71,7 @@
       "PERFORMANCE": "Performance",
       "BADGES": {
         "CONTENT": "{count} source needs attention | {count} sources need attention",
+        "ANSWERS": "{count} open question | {count} open questions",
         "CONNECTORS": "{count} app needs attention | {count} apps need attention",
         "TRAIN": "Not published",
         "TESTS": "{count} failing test | {count} failing tests"
@@ -352,6 +354,34 @@
         "SAVE": "Save snippet"
       },
       "ERROR": "Something went wrong. Try again."
+    },
+    "ANSWERS": {
+      "SEARCH": "Find answers",
+      "SEARCHING": "Finding answers",
+      "SEARCHING_HINT": "A few minutes. You can leave this page.",
+      "SCORE": "Answered questions",
+      "SCORE_VALUE": "{answered} of {total}",
+      "OPEN": "Open questions",
+      "LEFT": "{count} left",
+      "ASKED": "Asked by {count} customer | Asked by {count} customers",
+      "OPTIONS": "Suggested answers",
+      "TEAMMATE": "Teammate’s reply",
+      "ANSWER": "Answer",
+      "SAVE": "Save answer",
+      "SKIP": "Skip",
+      "CANCEL": "Cancel",
+      "MISSING": "Missing answers",
+      "ADD": "Add answer",
+      "ADD_TO": "Add answer: {question}",
+      "KNOWN": "Answers",
+      "KNOWN_HINT": "Chat and phone agents both use these. A changed page updates its answer.",
+      "EDIT": "Edit answer: {question}",
+      "TEAM": "Your team",
+      "LIVE": "Live lookups",
+      "LIVE_HINT": "These change by customer or by day, so agents look them up through your connectors.",
+      "SAVED": "Answer saved",
+      "ERROR": "Something went wrong. Try again.",
+      "SHOW_ALL": "Show all"
     },
     "DATA": {
       "TITLE": "Data",
@@ -1565,7 +1595,7 @@
     "DRAFTING": {
       "ERROR": "Something went wrong. Try again in a moment.",
       "FAILED": "Magpie couldn't draft that. Try again in a moment.",
-      "CONVERSATIONS": "Let Magpie read the last 90 days of conversations",
+      "CONVERSATIONS": "Past conversations, last 90 days",
       "CONVERSATIONS_HELP": "Magpie learns how your team answers. Emails, phone numbers and card numbers are hidden before it reads them.",
       "LEFT": "{n} AI request left this month | {n} AI requests left this month",
       "REMOVES": "Removes {count} item | Removes {count} items",
@@ -2019,7 +2049,11 @@
         "FACTS": "Facts and answers",
         "NAME": "Topic",
         "BODY": "Text",
-        "BODY_HINT": "What the agent can tell callers. It puts this in its own words."
+        "BODY_HINT": "What the agent can tell callers. It puts this in its own words.",
+        "SHARED": "Shared answers",
+        "SHARED_SWITCH": "Answers from the Answers page",
+        "SHARED_HINT": "The agent uses these on calls. New ones reach it on their own. What you write below comes first.",
+        "OPEN_ANSWERS": "Answers"
       },
       "PROCEDURES": {
         "STEP_BY_STEP": "Step-by-step",

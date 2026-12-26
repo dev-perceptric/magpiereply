@@ -58,3 +58,5 @@ export const MAX_MCP_KEY_NAME = 60;
 export const MAX_RELEASE_NOTE = 300;
 // A list shows its "3 of 50" count only from this share of its limit, when it matters.
 export const COUNT_FROM_SHARE = 0.8;
+// An answer has to be short enough to say out loud.
+export const MAX_ANSWER = 1000;

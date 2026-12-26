@@ -28,6 +28,12 @@ export const GROUPS = [
         section: 'content',
       },
       {
+        name: 'ai_agent_answers',
+        key: 'ANSWERS',
+        icon: PAGE_ICONS.ai_agent_answers,
+        badge: 'answers',
+      },
+      {
         name: 'ai_agent_data',
         key: 'DATA',
         icon: PAGE_ICONS.ai_agent_data,

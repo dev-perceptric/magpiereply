@@ -95,6 +95,8 @@ describe('a search', () => {
       expect.objectContaining({ question: 'Where is my order?', kind: 'live', ask: false }),
     ]);
     expect(await monthSpend(db, teamId)).toBeCloseTo(0.25);
+    const spend = await internalApp(db).request(`/internal/accounts/${ACCOUNT_ID}/spend`, internalCall('GET'));
+    expect(((await spend.json()) as any).month.drafting_usd).toBe('0.25000');
     expect((await db.query('select input from agent.answer_runs')).rows).toEqual([{ input: null }]);
     expect(refreshVoice).toHaveBeenCalledWith(teamId);
   });
@@ -104,6 +106,10 @@ describe('a search', () => {
     await search([...open, row('Refund fee?', { money: true }), found('Known?', 'Yes.', 'Yes.', { asked: 90 })]);
     const asked = (await listAnswers(db, teamId)).filter(answer => answer.ask).map(answer => answer.question);
     expect(asked).toEqual(['Refund fee?', 'Q6', 'Q5', 'Q4', 'Q3']);
+    const overview = await internalApp(db).request(`/internal/accounts/${ACCOUNT_ID}/overview`, internalCall('GET'));
+    const { needs } = (await overview.json()) as { needs: unknown[] };
+    expect(needs).toHaveLength(MAX_ASKS);
+    expect(needs[0]).toEqual({ kind: 'question_open', title: 'Refund fee?', detail: 'Topic', link: 'answers' });
   });
 
   it('keeps what a person answered or skipped, and looks again at what was skipped', async () => {

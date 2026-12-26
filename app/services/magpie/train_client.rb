@@ -78,6 +78,22 @@ class Magpie::TrainClient < Magpie::AgentClient
     request(:post, "/internal/accounts/#{account_id}/gaps/#{gap_id.to_i}/dismiss")
   end
 
+  def answers(account_id)
+    request(:get, "/internal/accounts/#{account_id}/answers")
+  end
+
+  def search_answers(account_id, conversations:)
+    request(:post, "/internal/accounts/#{account_id}/answers/runs", { conversations: conversations })
+  end
+
+  def answer_question(account_id, id, answer)
+    request(:post, "/internal/accounts/#{account_id}/answers/#{id.to_i}/answer", { answer: answer }, keep_not_found: true)
+  end
+
+  def skip_question(account_id, id)
+    request(:post, "/internal/accounts/#{account_id}/answers/#{id.to_i}/skip", keep_not_found: true)
+  end
+
   def questions(account_id)
     request(:get, "/internal/accounts/#{account_id}/questions")
   end

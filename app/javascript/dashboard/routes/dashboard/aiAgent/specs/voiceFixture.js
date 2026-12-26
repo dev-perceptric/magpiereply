@@ -21,6 +21,7 @@ export const voiceDraft = (change = {}) => ({
   instructions: '',
   procedures: [],
   content: [],
+  shared_answers: true,
   words: [],
   pronunciations: [],
   statements: [],

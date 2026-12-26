@@ -52,6 +52,7 @@ export const ORIGIN_ICONS = {
 };
 
 export const BUILD_POLL_MS = 5000;
+export const ANSWERS_POLL_MS = 5000;
 export const DRAFT_POLL_MS = 2000;
 export const DRAFT_POLL_LIMIT_MS = 180_000;
 // The most characters in an Ask AI request or in the notes for a draft.

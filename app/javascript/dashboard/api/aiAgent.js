@@ -184,6 +184,25 @@ class AiAgentAPI extends ApiClient {
   }
 
   // Every open one, or one conversation's.
+  answers() {
+    return axios.get(`${this.url}/answers`);
+  }
+
+  // Answers right away; the search itself takes a few minutes.
+  searchAnswers({ includeConversations }) {
+    return axios.post(`${this.url}/answers/search`, {
+      include_conversations: includeConversations,
+    });
+  }
+
+  answerQuestion(id, answer) {
+    return axios.post(`${this.url}/answers/${id}/answer`, { answer });
+  }
+
+  skipQuestion(id) {
+    return axios.post(`${this.url}/answers/${id}/skip`);
+  }
+
   gaps(conversationId) {
     return axios.get(`${this.url}/gaps`, {
       params: { conversation_id: conversationId },

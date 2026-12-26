@@ -60,6 +60,7 @@ en:
       name_invalid: 'Give the key a name of 1 to 60 characters.'
       turn_invalid: 'Send the turn as a number.'
       include_conversations_invalid: 'Say whether Magpie may read past conversations.'
+      answer_invalid: 'Send the answer as text.'
     voice:
       inbox_name: 'Phone calls'
       unknown_caller: 'Unknown caller'

@@ -10,6 +10,7 @@ import Content from './pages/Content.vue';
 import Connector from './pages/Connector.vue';
 import ConnectorApp from './pages/ConnectorApp.vue';
 import Connectors from './pages/Connectors.vue';
+import Answers from './pages/Answers.vue';
 import Data from './pages/Data.vue';
 import Guidance from './pages/Guidance.vue';
 import Observations from './pages/Observations.vue';
@@ -68,6 +69,7 @@ export const routes = [
         meta,
       },
       { path: 'content', name: 'ai_agent_content', component: Content, meta },
+      { path: 'answers', name: 'ai_agent_answers', component: Answers, meta },
       {
         path: 'data',
         name: 'ai_agent_data',

@@ -3,6 +3,7 @@ export const PAGE_ICONS = {
   ai_agent_get_started: 'i-lucide-circle-play',
   ai_agent_agent: 'i-lucide-bot',
   ai_agent_content: 'i-lucide-book-open',
+  ai_agent_answers: 'i-lucide-message-circle-question',
   ai_agent_data: 'i-lucide-database',
   ai_agent_connectors: 'i-lucide-plug',
   ai_agent_connector_app: 'i-lucide-plug',
