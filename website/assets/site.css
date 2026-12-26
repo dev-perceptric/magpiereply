@@ -17,7 +17,7 @@ h2 em, h3 em { font-style: normal; }
 .accent { text-decoration: underline; text-underline-offset: 3px; }
 .crumbs { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .crumbs a:hover { color: var(--ink); }
-.crumbs a + *:not(.state)::before, .crumbs span + span:not(.state)::before { content: "/"; margin-right: 8px; }
+.crumbs a + *:not(.state)::before, .crumbs span + :is(a, span):not(.state)::before { content: "/"; margin-right: 8px; }
 .facts { list-style: none; display: flex; flex-wrap: wrap; gap: 8px 22px; font-size: 14px; color: var(--text-2); }
 .facts li { display: flex; align-items: center; gap: 8px; }
 .facts li::before, .ticks li::before { content: ""; flex: none; width: 18px; height: 18px; background: var(--accent); -webkit-mask: var(--tick) center / contain no-repeat; mask: var(--tick) center / contain no-repeat; --tick: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 12.5l5 5L20 6.5'/%3E%3C/svg%3E"); }
@@ -50,7 +50,7 @@ h2 em, h3 em { font-style: normal; }
 .split .stage { min-height: 460px; }
 .stage canvas, .plan canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 .screen { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; }
-.screen > *, .pair .ui-widget, .steps .ui-widget { max-width: 100%; }
+.screen > *, .duo > *, .pair .ui-widget, .duo .ui-widget, .steps .ui-widget { max-width: 100%; }
 .pair { display: grid; gap: 16px; width: 100%; max-width: 460px; }
 .pair > :first-child { margin-right: 44px; }
 .pair > :last-child { margin-left: 44px; }
@@ -397,8 +397,8 @@ h2 em, h3 em { font-style: normal; }
 /* masked data demo */
 .ui-redact { font: 400 12.5px/1.6 var(--mono); padding: 12px 14px; }
 .ui-redact s { text-decoration: none; background: var(--ink); color: #fff; padding: 1px 5px; border-radius: 3px; }
-.ui-lines > div > svg { width: 16px; height: 16px; flex: none; }
-.ui-lines b { overflow-wrap: anywhere; }
+.ui-lines > div > svg, .ui-lines > div > span > svg { width: 16px; height: 16px; flex: none; }
+.ui-lines b, .ui-lines small { overflow-wrap: anywhere; }
 .ui h6 { font-family: var(--display); }
 
 /* code */

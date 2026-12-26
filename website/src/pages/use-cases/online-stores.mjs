@@ -1,7 +1,7 @@
 import { duo, features, logos, pair, photoBand, split, stage, stateTag } from '../../sections.mjs';
 import * as V from '../../visuals.mjs';
-import { comingNext, scene, useCasePage } from './_shared.mjs';
-import { chatWidget, checksCard, contactCard, inboxScene, narrow, phoneChat, threadWindow } from './_visuals.mjs';
+import { beforeTheyBuy, comingNext, scene, useCasePage } from './_shared.mjs';
+import { chatWidget, checksCard, contactCard, inboxScene, narrow, pageCard, phoneChat, threadWindow } from './_visuals.mjs';
 
 // Northwind Outfitters is the online store in the homepage demo.
 const STORE = { name: 'Northwind Outfitters', handle: 'northwind.outfitters', color: '#121212' };
@@ -79,6 +79,21 @@ export default useCasePage({
         { logo: 'stripe', name: 'Stripe' },
         { logo: 'shopify', name: 'Shopify', soon: true },
       ],
+    }),
+    beforeTheyBuy({
+      title: 'Help shoppers <em>pick the right one</em>',
+      lead: "Someone who asks about size or fit is often close to buying. Magpie answers from your product pages while they're still looking, so they don't have to leave to find out.",
+      ticks: [
+        '<b>Size, fit and materials,</b> from the product page',
+        '<b>Gifts and bundles</b> you offer',
+        '<b>Delivery dates and costs,</b> before they reach the checkout',
+      ],
+      visual: stage({
+        content: pair(
+          pageCard({ url: 'northwind.shop/harbor-parka', label: 'Jackets', title: 'Harbor parka', paras: ['Waterproof, with a warm lining. <span class="ui-mark">It runs small, so size up</span> if you wear a sweater under it.'] }),
+          chatWidget({ title: STORE.name, color: STORE.color, messages: [['c', 'Does the Harbor parka run small?'], ['m', 'It does, a little. Go one size up if you like to wear a sweater under it.', 'Magpie · Product page']] }),
+        ),
+      }),
     }),
     split({
       title: 'Answers from your own policy, <em>any hour of the day</em>',

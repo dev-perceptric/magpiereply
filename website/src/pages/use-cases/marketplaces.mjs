@@ -1,6 +1,6 @@
 import { pair, split, stage } from '../../sections.mjs';
 import * as V from '../../visuals.mjs';
-import { scene, twoUp, useCasePage } from './_shared.mjs';
+import { beforeTheyBuy, scene, twoUp, useCasePage } from './_shared.mjs';
 import { chatWidget, checksCard, handoffCard, inboxScene, pageCard, portalsCard, ruleCard, screenedCard, threadWindow } from './_visuals.mjs';
 
 const MARKET = { title: 'Loomstall', color: '#a61e4d' };
@@ -56,6 +56,18 @@ export default useCasePage({
     }),
   },
   body: [
+    beforeTheyBuy({
+      title: 'Help sellers join, <em>and buyers feel safe</em>',
+      lead: "A new seller wants to know the fees. A first-time buyer wants to know what happens if something goes wrong. Magpie answers both before they decide.",
+      ticks: [
+        '<b>Seller fees</b> and how payouts work',
+        '<b>Buyer protection,</b> in plain words',
+        '<b>How to open a shop,</b> step by step',
+      ],
+      visual: stage({
+        content: chatWidget({ ...MARKET, messages: [['c', "What does it cost to sell with you?"], ['m', "Listing is free. When something sells, there's an 8% fee, and it's taken from the payout.", 'Magpie · Seller help center'], ['c', 'And how do I open a shop?'], ['m', 'Press Sell at the top of the page and add a name, a photo and your bank details.', 'Magpie · Open your shop']] }),
+      }),
+    }),
     split({
       title: 'Buyers and sellers, <em>each answered right</em>',
       lead: 'Run a help center for buyers and one for sellers, each with its own brand and address. Give each side its own inbox, and Magpie answers from the right one.',

@@ -61,6 +61,8 @@ const ICONS = {
   home: 'house',
   layers: 'layers',
   sun: 'sun',
+  wrench: 'wrench',
+  wifi: 'wifi',
 };
 
 // Keep only the drawing inside each <svg>, so kit.mjs wraps it in the site's own stroke settings.

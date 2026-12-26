@@ -1,6 +1,6 @@
 import { duo, pair, split, stage } from '../../sections.mjs';
 import * as V from '../../visuals.mjs';
-import { scene, twoUp, useCasePage } from './_shared.mjs';
+import { beforeTheyBuy, scene, twoUp, useCasePage } from './_shared.mjs';
 import { chatWidget, contactCard, handoffCard, inboxScene, narrow, pageCard, phoneChat, threadWindow } from './_visuals.mjs';
 
 const STUDIO = { name: 'Saltmoor Studio', handle: 'saltmoorstudio', color: '#2b8a3e' };
@@ -67,6 +67,21 @@ export default useCasePage({
     }),
   },
   body: [
+    beforeTheyBuy({
+      title: 'Welcome people <em>before their first class</em>',
+      lead: "Starting something new can feel a bit scary. A friendly answer about what to bring or which class to pick makes it easier to say yes.",
+      ticks: [
+        '<b>Trials, passes and memberships,</b> with your own prices',
+        '<b>Which class</b> suits a beginner',
+        '<b>What to bring,</b> and where to park',
+      ],
+      visual: stage({
+        content: pair(
+          pageCard({ url: 'saltmoorstudio.com/new-here', label: 'New here', title: 'Your first class', paras: ['Start with <span class="ui-mark">Slow Flow on Tuesday or Saturday</span>. Your first class is free, and we have mats.'] }),
+          chatWidget({ title: STUDIO.name, color: STUDIO.color, messages: [['c', "I've never done yoga. Where do I start?"], ['m', 'Slow Flow is a good first class, on Tuesday or Saturday. It\'s free the first time, and you can borrow a mat.', 'Magpie · New here page']] }),
+        ),
+      }),
+    }),
     split({
       title: 'Freezes, class packs <em>and cancellations</em>',
       lead: 'Magpie answers from your policies and studio pages, so members get the right answer even when the front desk is closed.',

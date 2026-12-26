@@ -1,6 +1,6 @@
 import { duo, pair, photoBand, split, stage } from '../../sections.mjs';
 import * as V from '../../visuals.mjs';
-import { comingNext, scene, useCasePage } from './_shared.mjs';
+import { beforeTheyBuy, comingNext, scene, useCasePage } from './_shared.mjs';
 import { channelsCard, chatWidget, contactCard, handoffCard, inboxCard, inboxScene, languagesCard, narrow, pageCard, phoneChat, threadWindow } from './_visuals.mjs';
 
 const HOTEL = { name: 'Alder Bay Hotel', color: '#0b7285' };
@@ -66,6 +66,21 @@ export default useCasePage({
     }),
   },
   body: [
+    beforeTheyBuy({
+      title: 'The question <em>right before they book</em>',
+      lead: 'Is there parking? Can the dog come? A quick answer keeps people on your site, where they can book with you directly.',
+      ticks: [
+        '<b>Rooms, extras and breakfast,</b> from your website',
+        '<b>Pets, parking and families,</b> from your policies',
+        '<b>Groups and events</b> sent to your team with the dates',
+      ],
+      visual: stage({
+        content: pair(
+          chatWidget({ title: HOTEL.name, color: HOTEL.color, messages: [['c', 'Can we bring our dog?'], ['m', "Yes, dogs are welcome in our garden rooms for $20 a night. You can add one when you book.", 'Magpie · Pets page']] }),
+          handoffCard({ team: 'Events', text: 'Wedding party of 30, two nights in June. Asked about the terrace and a group rate.', assignee: 'Rosa Lind', color: '#0b7285' }),
+        ),
+      }),
+    }),
     split({
       title: 'Changes, cancellations and baggage, <em>from your own rules</em>',
       lead: 'Magpie reads your help center, website and policy files, and answers with the article it used.',

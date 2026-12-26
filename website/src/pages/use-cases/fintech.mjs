@@ -1,7 +1,7 @@
 import { LINKS } from '../../layout.mjs';
 import { pair, split, stage } from '../../sections.mjs';
 import * as V from '../../visuals.mjs';
-import { scene, twoUp, useCasePage } from './_shared.mjs';
+import { beforeTheyBuy, scene, twoUp, useCasePage } from './_shared.mjs';
 import { chatWidget, checksCard, contactCard, inboxScene, redactCard, screenedCard, threadWindow } from './_visuals.mjs';
 
 const BRAND = { title: 'Kestrel Pay', color: '#0f5132' };
@@ -60,6 +60,21 @@ export default useCasePage({
     }),
   },
   body: [
+    beforeTheyBuy({
+      title: 'Fees and limits, <em>clear before they sign up</em>',
+      lead: "People are careful about where they put their money, so they ask first. Magpie answers from the terms and pages you've already approved, and nothing else.",
+      ticks: [
+        '<b>Fees, limits and transfer times,</b> from your own pages',
+        '<b>What they need</b> to open an account',
+        '<b>Money advice</b> stays with your team, with a rule that hands those chats over',
+      ],
+      visual: stage({
+        content: pair(
+          chatWidget({ ...BRAND, messages: [['c', 'Do you charge for transfers to another bank?'], ['m', 'Standard transfers are free and take one business day. Instant ones cost $1.', 'Magpie · Fees page']] }),
+          V.factCheck({ claims: [['Standard transfers are free', true], ['Instant transfers cost $1', true]] }),
+        ),
+      }),
+    }),
     split({
       title: 'Who it is, <em>before anything else</em>',
       lead: "Magpie only looks something up for a customer it has verified. The identity is filled in by code, so the AI can't be talked into using someone else's.",

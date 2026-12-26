@@ -2,4 +2,4 @@ User-agent: *
 Allow: /
 Disallow: /app/
 
-Sitemap: https://www.magpiereply.com/sitemap.xml
+Sitemap: https://magpiereply.com/sitemap.xml

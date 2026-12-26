@@ -103,17 +103,35 @@ const CARDS = [
     linkText: 'Magpie for wellness',
     visual: convoCard({ name: 'Nina Alvarez', ch: 'instagram', messages: [['c', 'Can I freeze my membership for a month?'], ['m', 'Yes, up to two months a year. Freeze it in the app under Membership.', 'Magpie · Membership freezes']] }),
   },
+  {
+    span: 3,
+    title: 'Home services',
+    text: 'Quick answers while you work, and job details ready for you.',
+    tone: 'gray',
+    href: '/industries/home-services/',
+    linkText: 'Magpie for home services',
+    visual: convoCard({ name: 'Lena Fischer', ch: 'whatsapp', messages: [['c', 'Do you cover Milton? I need a boiler service.'], ['m', 'Yes, we cover Milton. A boiler service is $120 and takes about an hour.', 'Magpie · Prices page']] }),
+  },
+  {
+    span: 3,
+    title: 'Internet and phone',
+    text: 'Plans, router fixes and bills, one step at a time.',
+    tone: 'blue',
+    href: '/industries/telecom/',
+    linkText: 'Magpie for providers',
+    visual: convoCard({ name: 'Ines Duarte', ch: 'chat', messages: [['c', 'Which plan is good for three people working at home?'], ['m', "Plus should suit you. It's 300 Mbps for $45 a month.", 'Magpie · Plans page']] }),
+  },
 ];
 
 export default {
   path: '/industries/',
   title: 'Industries',
-  description: 'MagpieReply for online stores, B2B software, fintech, travel and hospitality, education, marketplaces and health and wellness.',
+  description: 'MagpieReply for online stores, B2B software, fintech, travel and hospitality, education, marketplaces, health and wellness, home services, and internet and phone providers.',
   sections: [
     hero({
       crumbs: [['Home', '/'], ['Industries']],
       title: 'MagpieReply for <em>your industry.</em>',
-      lead: 'The same Magpie, tuned to the questions your customers ask most.',
+      lead: "Every business gets its own kind of questions, before people buy and after. See how Magpie would answer yours.",
       visual: stage({ tone: 'feathers', content: everyInbox, pad: 48 }),
     }),
     bento({

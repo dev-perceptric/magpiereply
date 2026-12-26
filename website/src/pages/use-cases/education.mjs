@@ -1,6 +1,6 @@
 import { pair, split, stage } from '../../sections.mjs';
 import * as V from '../../visuals.mjs';
-import { scene, twoUp, useCasePage } from './_shared.mjs';
+import { beforeTheyBuy, scene, twoUp, useCasePage } from './_shared.mjs';
 import { chatWidget, handoffCard, inboxScene, knowledgeCard, pageCard, threadWindow } from './_visuals.mjs';
 
 const SCHOOL = { title: 'Westmere College', color: '#5f3dc4' };
@@ -57,6 +57,21 @@ export default useCasePage({
     }),
   },
   body: [
+    beforeTheyBuy({
+      title: 'Help people choose <em>the right course</em>',
+      lead: "Picking a course is a big decision, and people have a lot of small questions first. Magpie answers from your course pages, and sends the personal ones to admissions.",
+      ticks: [
+        '<b>Entry requirements,</b> start dates and costs',
+        '<b>Online or on campus,</b> full or part time',
+        '<b>Open days,</b> with the link to sign up',
+      ],
+      visual: stage({
+        content: pair(
+          chatWidget({ ...SCHOOL, messages: [['c', 'Can I study nursing part time?'], ['m', 'Yes. The part-time course takes four years, with classes on two evenings a week. It starts in September.', 'Magpie · Course page']] }),
+          handoffCard({ team: 'Admissions', text: 'Interested in part-time nursing. Works full time, and asks if past study can count.', assignee: 'Tom Reyes', color: '#5f3dc4' }),
+        ),
+      }),
+    }),
     split({
       title: 'Dates, steps and requirements, <em>answered on time</em>',
       lead: 'Magpie answers from your website, help center and handbook, so students get the right date the night before a deadline.',

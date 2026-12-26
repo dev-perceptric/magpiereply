@@ -74,7 +74,7 @@ export default {
       title: 'Where Intercom is <em>ahead</em> today',
       lead: "We'd rather you hear it from us.",
       items: [
-        { title: 'Procedures', text: 'Fin can follow step-by-step workflows today. MagpieReply Playbooks are coming.' },
+        { title: 'Steps that take action', text: 'Fin can finish a task inside a step-by-step workflow. MagpieReply procedures are in early access, and they look things up but leave the changes to your team.' },
         { title: 'Copilot for agents', text: 'Intercom sells Copilot as an add-on for agents. MagpieReply Copilot is coming.' },
         { title: 'A bigger app list', text: 'Fin connects to many help desks and apps. MagpieReply reads Stripe and Linear today, with more on the way.' },
       ],

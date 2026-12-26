@@ -11,9 +11,11 @@ cd website && node src/build.mjs && python3 -m http.server 8080
 | File | What it holds |
 |---|---|
 | `src/kit.mjs` | `icon(name)`, `logo(name)` (brand logos from `assets/logos/`, CC0), `tile(name)` (an icon in a small bubble), `figure(name)` (a line drawing), `mark()`, `esc()` |
-| `src/layout.mjs` | head, header with the Product menu, footer; `LINKS` (signup, login, demo, contact). The homepage uses it too |
+| `src/layout.mjs` | head, header with the Product and Solutions menus, footer; `LINKS` (signup, login, demo, contact). The homepage uses it too |
 | `src/sections.mjs` | section builders: `hero`, `logos`, `split`, `bento`, `features`, `steps`, `stats`, `photoBand`, `compare`, `faq`, `cta`, `links`, `soonChips`, `prose`, `section`, and `stage`, `pair`, `duo`, `ruled`, `buttons`, `stateTag` |
 | `src/visuals.mjs` | product screens in the app's own look (`V.*`) |
+| `src/pages/product/_agent-visuals.mjs` | screens for setting Magpie up: procedures, reviewed changes, app keys, test questions |
+| `src/pages/use-cases/_shared.mjs` | the skeleton every industry and use case page shares, and `beforeTheyBuy`, the section on questions people ask before they buy |
 | `src/pages/home.mjs` | the homepage, whose animated scenes have their own `assets/home.css` and `assets/home.js` |
 | `src/pages/_home-demos.mjs` | the four product demos in the homepage's tour |
 | `assets/base.css`, `assets/base.js` | the look and motion every page shares |
@@ -40,6 +42,10 @@ export default {
   ],
 };
 ```
+
+## Menus
+
+The Product and Solutions menus come from the lists at the top of `src/layout.mjs`, and the footer's Solutions column uses the same lists. When you add a page, put it in the right list there and in `sitemap.xml`. Keep each short line under about 34 characters, so it stays on one line.
 
 ## Look
 
@@ -72,7 +78,7 @@ Motion is part of the look: sections rise into view once, and the lines inside a
 
 - Show the product. Every section with a visual uses a product screen from `V.*` on a `stage`, a line drawing, a real photo (`photoBand`) or real brand logos.
 - Put screens on a `stage`. Tones are all pale: default and `gray`, `mint`, `blue`, `lilac` and `sky`. `feathers` is mint with drawn feathers. `bento` cards take the same tones.
-- Each industry keeps one tone: online stores `mint`, B2B software `gray`, fintech `feathers`, travel `blue`, education `lilac`, marketplaces `mint`, wellness `sky`.
+- Each industry keeps one tone: online stores `mint`, B2B software `gray`, fintech `feathers`, travel `blue`, education `lilac`, marketplaces `mint`, wellness `sky`, home services `gray`, internet and phone `blue`.
 - Two screens together: `pair(a, b)` stacks them with an offset; `duo(a, b)` puts them side by side with the second overlapping. Put the phone first in a `duo`, so the card stays readable on top of it.
 - Content in screens must be true to the product: what Magpie does today (see `docs/ai-agent-plan.md` and the phase docs), real limits (5 websites of 50 pages, 50 files up to 20 MB, Auto after a replay test of 10+ replies at 90%, refunds proposed only, $50 approval line, 2 auto replies then a person). The demo companies are Tidewell Coffee (online store) and Ledgerly (B2B software).
 - Headings may wrap one phrase in `<em>`; it turns green in the main heading and stays plain in the others.

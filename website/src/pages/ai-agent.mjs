@@ -128,7 +128,7 @@ export default {
     section({
       title: 'What Magpie learns <em>next</em>',
       lead: 'These are on the way and turn on for your plan when they ship.',
-      inner: soonChips(['Playbooks and actions', 'Copilot for your team', 'Suggested articles', 'Memories', 'Phone calls', 'Shopify and HubSpot lookups']),
+      inner: soonChips(['Actions with approval', 'Copilot for your team', 'Suggested articles', 'Memories', 'Phone calls', 'Shopify and HubSpot lookups']),
     }),
     links({
       title: 'More in <em>MagpieReply</em>',

@@ -14,13 +14,45 @@
   menuButton.addEventListener('click', () => {
     menuButton.setAttribute('aria-expanded', byId('nav').classList.toggle('open'));
   });
-  const productMenu = document.querySelector('nav details');
+  // The Product and Solutions menus open on hover with a mouse, and on a tap or a key press everywhere.
+  const menus = all('nav details');
+  const closeMenus = () => menus.forEach(menu => (menu.open = false));
+  const canHover = matchMedia('(hover: hover) and (min-width: 1001px)');
+  const CLOSE_AFTER = 160;
+  let closing;
+  menus.forEach(menu => {
+    menu.addEventListener('mouseenter', () => {
+      if (!canHover.matches) return;
+      clearTimeout(closing);
+      menus.forEach(other => (other.open = other === menu));
+    });
+    menu.addEventListener('mouseleave', () => {
+      if (canHover.matches) closing = setTimeout(closeMenus, CLOSE_AFTER);
+    });
+    // A mouse click on a menu that hover already opened keeps it open. Key presses have a detail of 0.
+    menu.querySelector('summary').addEventListener('click', event => {
+      if (canHover.matches && event.detail > 0 && menu.open)
+        event.preventDefault();
+    });
+    // On a phone, opening one menu closes the other, which can leave the new one scrolled out of view.
+    menu.addEventListener('toggle', () => {
+      if (menu.open && !canHover.matches)
+        byId('nav').scrollTop = menu.offsetTop;
+    });
+    // A link to a place on this same page leaves the page as it is, so the menu closes itself.
+    menu.addEventListener('click', event => {
+      if (event.target.closest('a')) closeMenus();
+    });
+  });
   document.addEventListener('click', event => {
-    if (!productMenu.contains(event.target)) productMenu.open = false;
+    if (!event.target.closest('nav details')) closeMenus();
   });
 
   document.addEventListener('keydown', event => {
-    if (event.key === 'Escape') productMenu.open = false;
+    if (event.key !== 'Escape') return;
+    const open = menus.find(menu => menu.open);
+    closeMenus();
+    open?.querySelector('summary').focus();
   });
 
   /* ---------- feathers: curved spines with fine barbs, drawn on canvas ---------- */

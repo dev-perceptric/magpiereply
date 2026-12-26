@@ -30,7 +30,7 @@ const apiCall = P.term(
     '<span class="p">$</span> curl -X POST $API/conversations \\',
     '  -H "api_access_token: $TOKEN" \\',
     '  -d @message.json',
-    '<span class="g">✓</span> 200 conversation 2384 created',
+    '<span class="g">✓ 200 conversation 2384 created</span>',
     '<span class="c"># replies arrive at your webhook</span>',
   ].join('\n'),
   'in-app chat — zsh',

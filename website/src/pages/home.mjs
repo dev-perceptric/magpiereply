@@ -124,9 +124,9 @@ const opening = `<section class="start"><div class="frame split"><div><h1><span 
 
 // Who the agent works for: three teams, each with a drawing and a short chat. The script lights them in turn.
 const JOBS = [
-  { name: 'Sales', figure: 'till', href: '/online-stores/', text: "Answers product, price and shipping questions while people are still deciding. When someone's ready to talk, your sales team gets the full chat.", question: 'Do you have a good decaf?', answer: "Yes, try Night Shift. It's $18 a bag." },
-  { name: 'Support', figure: 'parcel', href: '/ai-agent/', text: 'Answers order, billing and account questions on chat, email, WhatsApp and more, and hands the hard ones to your team.', question: 'Can I change my delivery day?', answer: 'Yes. Go to Account, Deliveries and pick a new day.' },
-  { name: 'Customer success', figure: 'signpost', href: '/b2b-software/', text: 'Walks new customers through setup and how-to questions, using the steps from your own help articles.', question: 'How do I add a teammate?', answer: 'Open Settings, choose Team, then press Invite.' },
+  { name: 'Sales', figure: 'till', href: '/use-cases/sales/', text: "Answers product, price and shipping questions while people are still deciding. When someone's ready to talk, your sales team gets the full chat.", question: 'Do you have a good decaf?', answer: "Yes, try Night Shift. It's $18 a bag." },
+  { name: 'Support', figure: 'parcel', href: '/use-cases/support/', text: 'Answers order, billing and account questions on chat, email, WhatsApp and more, and hands the hard ones to your team.', question: 'Can I change my delivery day?', answer: 'Yes. Go to Account, Deliveries and pick a new day.' },
+  { name: 'Customer success', figure: 'signpost', href: '/use-cases/customer-success/', text: 'Walks new customers through setup and how-to questions, using the steps from your own help articles.', question: 'How do I add a teammate?', answer: 'Open Settings, choose Team, then press Invite.' },
 ];
 const jobCard = (job, i) => `<a class="job${i ? '' : ' on'}" href="${job.href}"><div class="booth" aria-hidden="true">${figure(job.figure)}<p class="q">${job.question}</p><p class="a">${job.answer}</p></div><h3 class="link">${job.name}</h3><p class="sub">${job.text}</p></a>`;
 const agentJobs = `<section class="row" id="jobs"><div class="frame"><h2 class="duo">One Magpie for sales, support and customer success</h2><div class="jobs">${JOBS.map(jobCard).join('')}</div></div></section>`;

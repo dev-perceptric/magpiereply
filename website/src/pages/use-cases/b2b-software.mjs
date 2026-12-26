@@ -1,6 +1,6 @@
 import { features, pair, split, stage, steps } from '../../sections.mjs';
 import * as V from '../../visuals.mjs';
-import { comingNext, scene, useCasePage } from './_shared.mjs';
+import { beforeTheyBuy, comingNext, scene, useCasePage } from './_shared.mjs';
 import { chatWidget, contactCard, handoffCard, inboxScene, knowledgeCard, ruleCard, threadWindow } from './_visuals.mjs';
 
 // Ledgerly is the software company in the homepage demo.
@@ -57,6 +57,21 @@ export default useCasePage({
     }),
   },
   body: [
+    beforeTheyBuy({
+      title: 'Answer the questions <em>that come before a demo</em>',
+      lead: 'Buyers read your pricing page, wonder about one thing and leave. Magpie answers it from your site, and brings in sales when they want to talk.',
+      ticks: [
+        '<b>Plans, limits and trials,</b> from your pricing page',
+        '<b>Security and integrations,</b> from your docs',
+        '<b>Demo requests</b> sent to sales, with what they need',
+      ],
+      visual: stage({
+        content: pair(
+          chatWidget({ ...LEDGERLY, messages: [['c', 'Can our accountant log in without paying for a seat?'], ['m', "Yes. Guests are free on every plan, and they only see what you share with them.", 'Magpie · Pricing page']] }),
+          handoffCard({ team: 'Sales', text: 'Asked about guest access and invoice approvals. Team of 40, using spreadsheets today. Wants a demo.', assignee: 'Dana Kim', color: '#0b7285' }),
+        ),
+      }),
+    }),
     split({
       title: 'How-to answers <em>from your docs</em>',
       lead: 'Magpie reads your help center, docs site and files, and answers setup and how-to questions with the article it used.',
