@@ -41,7 +41,7 @@ function header(path) {
 <a class="btn" href="${SIGNUP}">Get started</a></div><div id="prog"></div></header>`;
 }
 
-const footer = `<footer><div><div class="fg" id="foot"><div><a class="logo" href="/" aria-label="MagpieReply home">${mark()}MagpieReply</a><p style="max-width:24em">The support inbox with an AI agent that checks its facts before it answers.</p></div>${footerLinks}</div><p class="legal">© 2026 MagpieReply · hello@magpiereply.com<button type="button" data-motion="text">Pause motion</button></p></div></footer>`;
+const footer = `<footer><div><div class="fg" id="foot"><div><a class="logo" href="/" aria-label="MagpieReply home">${mark()}MagpieReply</a><p style="max-width:24em">AI agents for customer-facing teams, with every reply checked before it goes out.</p></div>${footerLinks}</div><p class="legal">© 2026 MagpieReply · hello@magpiereply.com<button type="button" data-motion="text">Pause motion</button></p></div></footer>`;
 
 // The live chat bubble on every page. It talks to the "MagpieReply website" inbox in the Perceptric account.
 const CHAT_TOKEN = 'MhwBncJgzCmHVbDDqHPzWSMr';

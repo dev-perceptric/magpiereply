@@ -1585,12 +1585,18 @@ input[type='range'] {
   border-bottom: 1px solid var(--line);
 }
 .start .split {
-  grid-template-columns: 0.86fr 1fr;
-  gap: 72px;
+  grid-template-columns: 0.92fr 1fr;
+  gap: 40px;
   padding-block: 60px 52px;
 }
 .start h1 {
-  max-width: 9.5em;
+  max-width: 10.6em;
+  font-size: clamp(40px, 3.9vw, 52px);
+}
+/* Never split at the hyphen */
+.start h1 b {
+  font-weight: inherit;
+  white-space: nowrap;
 }
 .start .lead {
   margin: 24px 0 36px;
@@ -1735,6 +1741,9 @@ input[type='range'] {
   }
 }
 @media (max-width: 640px) {
+  .start h1 {
+    font-size: min(40px, 11vw);
+  }
   .show {
     padding: 0 0 150px;
     font-size: 15px;
