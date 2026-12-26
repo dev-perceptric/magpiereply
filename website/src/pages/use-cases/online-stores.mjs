@@ -1,7 +1,7 @@
-import { pair, split, stage, stateTag } from '../../sections.mjs';
+import { pair, split, stage } from '../../sections.mjs';
 import * as V from '../../visuals.mjs';
 import { beforeTheyBuy, scene, useCasePage } from './_shared.mjs';
-import { chatWidget, checksCard, contactCard, inboxScene, pageCard, threadWindow } from './_visuals.mjs';
+import { chatWidget, checksCard, contactCard, inboxScene, pageCard } from './_visuals.mjs';
 
 // Northwind Outfitters is the online store in the homepage demo.
 const STORE = { name: 'Northwind Outfitters', handle: 'northwind.outfitters', color: '#121212' };
@@ -63,7 +63,38 @@ export default useCasePage({
   ],
   answers: [['Does this jacket run small?', 'globe', 'Product page'], ['Do you ship to Canada?', 'book', 'Help center'], ['How long do I have to return it?', 'file', 'Returns policy'], ['Do you have gift wrapping?', 'globe', 'Your website'], ['Was I charged twice?', 'stripe', 'Stripe', 'beta']],
   team: [['dollar', 'Refunds and exchanges', 'Magpie explains your policy, and your team makes the decision.'], ['clock', 'Late or lost orders', "Magpie can't track orders yet. Shopify is on the way."], ['heart', 'Upset customers', 'They reach a person who has already seen the chat.'], ['search', "Questions your content doesn't cover", 'Magpie asks your team when it has no answer.']],
-  follow: { name: 'Jordan Lee', ch: 'instagram', q: 'Can I return a jacket I wore once? Tags are still on.', sources: [{ icon: 'book', name: 'Returns and exchanges', sub: 'Help center', tag: 'Article' }, { icon: 'globe', name: 'Start a return', sub: 'northwind.shop/returns', tag: 'Page' }], claims: ['Returns within 30 days', 'Tags must still be on', 'Return shipping is free'], a: 'Yes. You can return items within 30 days if the tags are still on, and returns are free.', team: 'Support', summary: 'Jordan wants to return a jacket bought 40 days ago and asks for an exception.' },
+  stories: [
+    {
+      tab: 'Charged twice',
+      customer: ['Maya Chen', 'whatsapp'],
+      q: 'Hi, I got charged twice for order #4821.',
+      verify: 'code',
+      look: ['stripe', 'book'],
+      seen: 'Stripe shows two payments of $86.00 for the same order, two minutes apart.',
+      screen: V.stripeCharges({ customer: 'maya.chen@hey.com', rows: [["Order #4821","Nov 12, 10:02","$86.00","Paid",false],["Order #4821","Nov 12, 10:04","$86.00","Duplicate",true]] }),
+      facts: ['Two payments of $86.00', 'Both for order #4821'],
+      a: "You're right, Maya. Order #4821 was paid twice, $86.00 each time. I'm asking our billing team to refund one of them.",
+      person: { name: 'Keren Ito', team: 'Billing', why: 'Refunds always need a person, and the summary already says what happened.', note: 'Order #4821 was paid twice on November 12, $86.00 each time. Maya would like one payment back.', reply: "Hi Maya, I've refunded the extra $86.00. It takes 5 to 10 business days to reach your card." },
+    },
+    {
+      tab: 'Return a jacket',
+      customer: ['Jordan Lee', 'instagram'],
+      q: 'Can I return a jacket I wore once? Tags are still on.',
+      look: ['book', 'globe'],
+      seen: 'The returns article says how long people have, and what counts as unworn.',
+      screen: pageCard({ url: "help.northwind.shop", label: "Help center", title: "Returns and exchanges", paras: ["You can return items <span class=\"ui-mark\">within 30 days, with the tags still on</span>. Return shipping is free."] }),
+      facts: ['Returns within 30 days', 'Tags must still be on', 'Return shipping is free'],
+      a: 'Yes. You can return it within 30 days because the tags are still on, and return shipping is free.',
+    },
+    {
+      tab: 'Late order',
+      customer: ['Priya Nair', 'messenger'],
+      q: 'This is the third time my order is late. I want a manager.',
+      asked: "Priya is upset and asks for a manager, so Magpie doesn't try to solve it alone.",
+      a: "I'm sorry about this, Priya. I'm passing you to a teammate who can help, and they'll reply right here.",
+      person: { name: 'Tom Reyes', team: 'Support', why: 'The summary says what went wrong, so Tom can start helping right away.', note: 'Third late order for this customer. Priya asked for a manager.', reply: "Hi Priya, I'm Tom, the support manager. I'm sorry. I'm checking your order with the carrier now." },
+    },
+  ],
   body: [
     beforeTheyBuy({
       title: 'Answer product questions <em>while people shop</em>',
@@ -94,35 +125,6 @@ export default useCasePage({
         content: pair(
           chatWidget({ title: STORE.name, color: STORE.color, sub: 'Website chat · Magpie, Auto', messages: [['c', 'Do you ship to Canada? How long does it take?'], ['m', "We do! Orders to Canada arrive in 5 to 8 business days, and duties are included at checkout, so there's nothing to pay at the door.", 'Magpie · Fact check passed']] }),
           V.sources([{ icon: 'book', name: 'Shipping to Canada', sub: 'Help center', tag: 'Article' }, { icon: 'globe', name: 'Duties and taxes', sub: 'northwind.shop/faq', tag: 'Page' }]),
-        ),
-      }),
-    }),
-    split({
-      flip: true,
-      state: 'beta',
-      title: 'Explain charges <em>with Stripe connected</em>',
-      lead: "Connect Stripe in one click. Magpie finds the shopper's own charges and spots double payments. Refunds stay with your team.",
-      ticks: [
-        '<b>Each charge explained</b> with its date and amount',
-        '<b>Double payments</b> found and flagged for your team',
-        '<b>Lookups only</b> for the shopper who proved who they are',
-        `<b>Order tracking from Shopify</b> ${stateTag('soon')}`,
-      ],
-      link: ['See integrations', '/integrations/'],
-      visual: stage({
-        content: pair(
-          V.stripeCharges({ customer: 'maya.chen@hey.com', rows: [['Order #4821', 'Nov 12, 10:02', '$86.00', 'Paid', false], ['Order #4821', 'Nov 12, 10:02', 'Hold', 'Released', true]] }),
-          threadWindow({
-            thread: {
-              name: 'Maya Chen',
-              ch: 'whatsapp',
-              badges: [V.pill('Verified', 'green', 'dot')],
-              messages: [
-                V.msgIn('Hi, I got charged twice for order #4821??', 'Maya Chen · WhatsApp'),
-                V.msgOut('Sorry for the worry, Maya. You were charged once, $86.00 on Nov 12. The second line is a card hold from a retry, and your bank drops it in 3 to 5 days.', 'Magpie · Auto mode'),
-              ],
-            },
-          }),
         ),
       }),
     }),

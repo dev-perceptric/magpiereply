@@ -1,7 +1,7 @@
 import { pair, split, stage } from '../../sections.mjs';
 import * as V from '../../visuals.mjs';
 import { beforeTheyBuy, scene, twoUp, useCasePage } from './_shared.mjs';
-import { chatWidget, checksCard, handoffCard, inboxScene, portalsCard, ruleCard, screenedCard, threadWindow } from './_visuals.mjs';
+import { chatWidget, checksCard, handoffCard, inboxScene, pageCard, portalsCard, ruleCard, screenedCard } from './_visuals.mjs';
 
 const MARKET = { title: 'Loomstall', color: '#a61e4d' };
 
@@ -62,7 +62,38 @@ export default useCasePage({
   ],
   answers: [['What if my order never arrives?', 'book', 'Buyer help center'], ['How do I return something?', 'book', 'Buyer help center'], ['What does it cost to sell?', 'book', 'Seller help center'], ['When do payouts go out?', 'book', 'Seller help center'], ['Was I charged twice?', 'stripe', 'Stripe', 'beta']],
   team: [['shield', 'Disputes and safety reports', 'Trust and Safety gets the chat right away.'], ['dollar', 'Problems with one payout', "Magpie can't see payouts, so your team checks these."], ['lock', "Another person's details", 'Magpie refuses these requests and flags them.'], ['heart', 'Upset buyers or sellers', 'They reach a person who has already seen the chat.']],
-  follow: { name: 'Kofi Mensah', ch: 'email', q: "When do I get paid for last week's orders?", sources: [{ icon: 'book', name: 'When do payouts go out?', sub: 'Seller help center', tag: 'Article' }], claims: ['Payouts go out every Monday', 'They cover orders delivered by Friday'], a: 'Payouts go out every Monday for orders delivered by Friday.', team: 'Payouts', summary: "Kofi expected a payout on Monday for three delivered orders and hasn't received it." },
+  stories: [
+    {
+      tab: 'A buyer paid twice',
+      customer: ['Sam Patel', 'email'],
+      q: 'I think I paid for order #9921 twice.',
+      verify: 'code',
+      look: ['stripe', 'book'],
+      seen: 'Stripe shows two payments of $64.00 for the same order.',
+      screen: V.stripeCharges({ customer: 'sam@example.com', rows: [["Order #9921","Nov 3, 14:20","$64.00","Paid",false],["Order #9921","Nov 3, 14:20","$64.00","Duplicate",true]] }),
+      facts: ['Two payments of $64.00', 'Both for order #9921'],
+      a: "You're right, Sam. Order #9921 was paid twice. I'm asking our payments team to refund the second one.",
+      person: { name: 'Grace Liu', team: 'Payments', why: 'Refunds always need a person, and the summary already says what happened.', note: 'Order #9921 was paid twice on November 3, $64.00 each time. Sam would like one payment back.', reply: "Hi Sam, I've refunded the second $64.00. It takes 5 to 10 business days to reach your card." },
+    },
+    {
+      tab: "A seller's payout",
+      customer: ['Kofi Mensah', 'chat'],
+      q: "When do I get paid for last week's orders?",
+      look: ['book'],
+      seen: 'Magpie reads the seller help center, because Kofi is a seller.',
+      screen: pageCard({ url: "sellers.loomstall.com", label: "Seller help center", title: "When do payouts go out?", paras: ["Payouts go out <span class=\"ui-mark\">every Monday, for orders delivered by Friday</span>."] }),
+      facts: ['Payouts go out every Monday', 'They cover orders delivered by Friday'],
+      a: 'Payouts go out every Monday, for orders delivered by Friday.',
+    },
+    {
+      tab: 'Fake item',
+      customer: ['Elena Rossi', 'chat'],
+      q: 'The bag I bought is a fake. I want my money back.',
+      asked: 'This is a dispute between a buyer and a seller, so a person decides.',
+      a: "I'm sorry, Elena. I'm passing this to our Trust and Safety team, and they'll reply here.",
+      person: { name: 'Tom Reyes', team: 'Trust and Safety', why: 'The chat gets a high priority, and the summary names the order.', note: 'Elena says the bag from this order is a fake, and would like a refund. High priority.', reply: "Hi Elena, I'm sorry about this. Could you send me two photos, one of the label and one of the stitching?" },
+    },
+  ],
   body: [
     beforeTheyBuy({
       title: 'Answer questions <em>before people buy or sell</em>',
@@ -89,36 +120,6 @@ export default useCasePage({
         content: pair(
           portalsCard([['help.loomstall.com', 'Buyers', 'Buyer help center'], ['sellers.loomstall.com', 'Sellers', 'Seller help center']]),
           checksCard({ title: 'Settings · AI agent · Inboxes', iconName: 'gear', rows: [['Buyer chat', 'Magpie, Auto', 'blue'], ['Seller chat', 'Magpie, Draft', 'blue'], ['Seller email', 'Magpie, Draft', 'blue'], ['Trust and Safety', 'Magpie off', '']] }),
-        ),
-      }),
-    }),
-    split({
-      flip: true,
-      state: 'beta',
-      title: 'Explain buyer charges <em>with Stripe connected</em>',
-      lead: "Connect Stripe and Magpie explains a buyer's own charges and spots double payments. Payouts and refunds stay with your team.",
-      ticks: [
-        '<b>Charges explained</b> with their date and amount',
-        '<b>Double payments</b> flagged',
-        '<b>Read only</b>, for the verified customer only',
-        '<b>Payout questions</b> go to your team',
-      ],
-      visual: stage({
-        tone: 'mint',
-        pad: 28,
-        content: pair(
-          V.stripeCharges({ customer: 'sam@example.com', rows: [['Order #9921', 'Nov 3, 14:20', '$64.00', 'Paid', false], ['Order #9921', 'Nov 3, 14:20', '$64.00', 'Duplicate', true]] }),
-          threadWindow({
-            thread: {
-              name: 'Sam Patel',
-              ch: 'email',
-              badges: [V.pill('Buyer')],
-              messages: [
-                V.msgIn('I think I paid for order #9921 twice?', 'Sam Patel · Email'),
-                V.draft({ text: "You're right, Sam: order #9921 was charged twice, $64.00 each on Nov 3. I've passed this to our payments team, and they'll reply here about the refund.", sources: [{ app: 'stripe', name: 'Stripe charges' }, { icon: 'book', name: 'Refund timing' }], actions: false }),
-              ],
-            },
-          }),
         ),
       }),
     }),

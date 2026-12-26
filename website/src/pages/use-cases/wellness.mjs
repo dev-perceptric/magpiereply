@@ -1,7 +1,7 @@
 import { pair, split, stage } from '../../sections.mjs';
 import * as V from '../../visuals.mjs';
 import { beforeTheyBuy, scene, twoUp, useCasePage } from './_shared.mjs';
-import { chatWidget, contactCard, handoffCard, inboxScene, pageCard, threadWindow } from './_visuals.mjs';
+import { chatWidget, contactCard, inboxScene, pageCard, threadWindow } from './_visuals.mjs';
 
 const STUDIO = { name: 'Saltmoor Studio', handle: 'saltmoorstudio', color: '#2b8a3e' };
 
@@ -63,7 +63,38 @@ export default useCasePage({
   ],
   answers: [['Which class is for beginners?', 'globe', 'Your website'], ['Can I freeze my membership?', 'book', 'Help center'], ['Can I bring a friend?', 'book', 'Help center'], ['Are you open on Sunday?', 'globe', 'Opening hours page'], ['Why was I charged twice?', 'stripe', 'Stripe', 'beta']],
   team: [['heart', 'Health and injury questions', "Magpie doesn't give health advice."], ['clock', 'Booking or moving a class', 'Magpie explains how and shares your booking page.'], ['dollar', 'Refunds and cancellations', 'Your team decides, with the details in front of them.'], ['user', 'Personal requests', 'Your team can reply in the same chat.']],
-  follow: { name: 'Maya Ross', ch: 'instagram', q: 'Can I move my 6 pm spin class tomorrow to Thursday?', sources: [{ icon: 'book', name: 'Changing a class', sub: 'Help center', tag: 'Article' }, { icon: 'globe', name: 'Class schedule', sub: 'saltmoorstudio.com', tag: 'Page' }], claims: ['Moving a class is free', 'Up to 2 hours before it starts', 'Done in the app under Bookings'], a: 'Yes. You can move a class for free up to 2 hours before it starts, in the app under Bookings.', team: 'the front desk', summary: "Maya can't find Bookings in the app and would like someone to move the class for her." },
+  stories: [
+    {
+      tab: 'Double payment',
+      customer: ['Ruth Adler', 'email'],
+      q: 'My membership was taken twice this month.',
+      verify: 'code',
+      look: ['stripe', 'book'],
+      seen: 'Stripe shows two payments of $89.00 on November 1.',
+      screen: V.stripeCharges({ customer: 'ruth@example.com', rows: [["Monthly membership","Nov 1, 06:00","$89.00","Paid",false],["Monthly membership","Nov 1, 06:00","$89.00","Duplicate",true]] }),
+      facts: ['Two payments of $89.00', 'Both on November 1'],
+      a: "You're right, Ruth. Your membership was charged twice on November 1. I'm asking the front desk to refund one of them.",
+      person: { name: 'Jess Moreau', team: 'the front desk', why: 'Refunds always need a person, and the summary already says what happened.', note: 'The November membership was charged twice, $89.00 each time. Ruth would like one payment back.', reply: "Hi Ruth, I've refunded the extra $89.00. It takes 5 to 10 business days to reach your card." },
+    },
+    {
+      tab: 'Move a class',
+      customer: ['Maya Ross', 'instagram'],
+      q: 'Can I move my 6 pm spin class tomorrow to Thursday?',
+      look: ['book', 'globe'],
+      seen: 'Your booking rules say when a class can be moved.',
+      screen: pageCard({ url: "help.saltmoorstudio.com", label: "Help center", title: "Changing a class", paras: ["You can move a class for free <span class=\"ui-mark\">up to 2 hours before it starts</span>, in the app under Bookings."] }),
+      facts: ['Moving a class is free', 'Up to 2 hours before it starts'],
+      a: 'Yes. You can move a class for free up to 2 hours before it starts, in the app under Bookings.',
+    },
+    {
+      tab: 'Knee injury',
+      customer: ['Omar Haddad', 'whatsapp'],
+      q: 'I hurt my knee last week. Is it safe to keep doing spin?',
+      asked: "This is a health question, and Magpie doesn't give health advice.",
+      a: "I can't give health advice, so I'm passing this to our coaches. They'll reply here.",
+      person: { name: 'Dana Kim', team: 'the coaches', why: 'Dana knows what the question is before opening the chat.', note: 'Omar hurt a knee last week and asks if spin classes are safe.', reply: 'Hi Omar, sorry to hear that. Please ask your doctor first. Then we can plan some easier classes together.' },
+    },
+  ],
   body: [
     beforeTheyBuy({
       title: 'Answer new people <em>before their first class</em>',
@@ -94,24 +125,6 @@ export default useCasePage({
         content: pair(
           pageCard({ url: 'help.saltmoorstudio.com/guest-passes', label: 'Membership', title: 'Can I bring a friend?', paras: ['Each member gets <span class="ui-mark">one free guest pass a month</span>. Book it in the app.'] }),
           chatWidget({ title: STUDIO.name, color: STUDIO.color, sub: 'Website chat · Magpie, Auto', messages: [['c', 'Can I bring a friend to class?'], ['m', 'Yes! Each member gets one free guest pass a month. Book it in the app.', 'Magpie · Fact check passed']] }),
-        ),
-      }),
-    }),
-    split({
-      flip: true,
-      state: 'beta',
-      title: 'Explain membership charges <em>with Stripe connected</em>',
-      lead: "Connect Stripe and Magpie explains a member's own charges and spots double payments. Refunds stay with your team.",
-      ticks: [
-        '<b>Charges explained</b> with their date and amount',
-        '<b>Double payments</b> flagged',
-        '<b>Only for the member</b> who proved who they are',
-        '<b>Refunds</b> go to your team',
-      ],
-      visual: stage({
-        content: pair(
-          V.stripeCharges({ customer: 'ruth@example.com', rows: [['Monthly membership', 'Nov 1, 06:00', '$89.00', 'Paid', false], ['Monthly membership', 'Nov 1, 06:00', '$89.00', 'Duplicate', true]] }),
-          handoffCard({ team: 'the front desk', text: 'Member was charged $89 twice on Nov 1 and would like the extra charge back. Refunds of $50 or more need a teammate.', assignee: 'Jess Moreau', color: '#2b8a3e' }),
         ),
       }),
     }),

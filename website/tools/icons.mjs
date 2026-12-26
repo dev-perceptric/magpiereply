@@ -63,6 +63,10 @@ const ICONS = {
   sun: 'sun',
   wrench: 'wrench',
   wifi: 'wifi',
+  swap: 'arrow-left-right',
+  bed: 'bed-double',
+  bag: 'shopping-bag',
+  truck: 'truck',
 };
 
 // Keep only the drawing inside each <svg>, so kit.mjs wraps it in the site's own stroke settings.

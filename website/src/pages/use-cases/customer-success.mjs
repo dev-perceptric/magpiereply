@@ -1,7 +1,7 @@
 import { features, pair, split, stage } from '../../sections.mjs';
 import * as V from '../../visuals.mjs';
 import { scene, useCasePage } from './_shared.mjs';
-import { contactCard, handoffCard, inboxScene, knowledgeCard, ruleCard } from './_visuals.mjs';
+import { contactCard, handoffCard, inboxScene, knowledgeCard, pageCard, ruleCard } from './_visuals.mjs';
 
 const LEDGERLY = { title: 'Ledgerly', color: '#0b8168' };
 
@@ -60,7 +60,36 @@ export default useCasePage({
   ],
   answers: [['How do I add a teammate?', 'book', 'Help center'], ['How do I import my data?', 'globe', 'Docs site'], ['What does a guest see?', 'book', 'Help center'], ['Where do I start?', 'file', 'Onboarding guide'], ['Is this bug being fixed?', 'linear', 'Linear', 'beta']],
   team: [['swap', 'Renewals and plan changes', "Magpie can't change a plan, so your team takes these."], ['user', 'Customers who want to leave', 'They get a real conversation with a person.'], ['star', 'Accounts you choose', 'For example, everyone on your Enterprise plan.'], ['search', "Questions your guides don't cover", 'You also see which guide is missing.']],
-  follow: { name: 'Elena Rossi', ch: 'chat', q: 'How do I add a teammate?', sources: [{ icon: 'book', name: 'Invite people to your team', sub: 'Help center', tag: 'Article' }, { icon: 'file', name: 'Onboarding guide.pdf', sub: 'File', tag: 'File' }], claims: ['Invite is under Settings, Team', 'The teammate gets an email with a link'], a: "Open Settings, choose Team, then press Invite. They'll get an email with a link to join.", team: 'Customer success', summary: 'Elena wants to add 12 people at once and asks for help with setup.' },
+  stories: [
+    {
+      tab: 'Add a teammate',
+      customer: ['Elena Rossi', 'chat'],
+      q: 'How do I add a teammate?',
+      look: ['book', 'file'],
+      seen: 'Your guide has the steps for inviting people.',
+      screen: pageCard({ url: "help.ledgerly.com", label: "Help center", title: "Invite people to your team", paras: ["Open Settings, choose Team, then <span class=\"ui-mark\">press Invite</span>. They get an email with a link to join."] }),
+      facts: ['Invite is under Settings, Team', 'The teammate gets an email with a link'],
+      a: "Open Settings, choose Team, then press Invite. They'll get an email with a link to join.",
+    },
+    {
+      tab: 'Import problem',
+      customer: ['Aisha Bello', 'chat'],
+      q: 'My import stops at 500 rows. What am I doing wrong?',
+      look: ['linear', 'book'],
+      seen: 'Your engineers already have an open issue about large imports.',
+      screen: V.linearIssue({ id: 'LED-398', title: 'Import stops at 500 rows' }),
+      facts: ['The import bug is known', 'A fix is planned for this week'],
+      a: "You're not doing anything wrong. It's a known bug, and the fix is planned for this week. Until then, try smaller files.",
+    },
+    {
+      tab: 'Renewal',
+      customer: ['Tomas Novak', 'email'],
+      q: 'We renew in March. Can we talk about seats?',
+      asked: 'You chose to send every renewal to the person who looks after the account.',
+      a: "Of course. I'm passing this to your account manager, and they'll reply here.",
+      person: { name: 'Grace Liu', team: 'Customer success', why: 'Grace sees the plan, the number of seats and the renewal date.', note: 'Renews in March, on 40 seats today. Tomas wants to talk about the number of seats.', reply: 'Hi Tomas, good to hear from you. How many people use it every week at the moment?' },
+    },
+  ],
   body: [
     split({
       title: 'Answer setup questions <em>inside your product</em>',
@@ -98,18 +127,6 @@ export default useCasePage({
         ['One history', 'Across chat, email and messages.'],
         ['Notes for the team', 'That the customer never sees.'],
       ],
-    }),
-    split({
-      state: 'beta',
-      title: 'Tell customers about known bugs <em>with Linear connected</em>',
-      lead: "Connect Linear, and Magpie can tell a customer if a bug is already known or fixed.",
-      ticks: [
-        '<b>Plain words,</b> with no ticket numbers or internal notes',
-        '<b>New reports</b> go to your team with the details',
-        '<b>A workaround,</b> when your docs have one',
-      ],
-      link: ['See integrations', '/integrations/'],
-      visual: stage({ tone: 'mint', content: V.linearIssue() }),
     }),
   ],
   faqTitle: 'Questions from <em>success teams</em>',

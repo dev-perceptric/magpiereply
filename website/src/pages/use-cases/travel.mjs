@@ -63,7 +63,36 @@ export default useCasePage({
   ],
   answers: [['Is breakfast included?', 'globe', 'Rooms page'], ['Can we bring our dog?', 'globe', 'Pets page'], ['Can I cancel for free?', 'book', 'Help center'], ['When can we check in?', 'book', 'Help center'], ['How many bags can I bring?', 'file', 'Baggage policy']],
   team: [['swap', 'Booking changes', "Magpie explains the rules, and your team makes the change."], ['clock', 'Urgent trips', 'Missed connections and lost bags are marked as urgent.'], ['users', 'Groups and events', 'Your team gets the dates, the group size and the request.'], ['heart', 'Upset guests', 'They reach a person who has already seen the chat.']],
-  follow: { name: 'Hana Mori', ch: 'whatsapp', q: 'Our flight lands at 1:40. Can we still check in tonight?', sources: [{ icon: 'book', name: 'Check-in and arrival', sub: 'Help center', tag: 'Article' }, { icon: 'globe', name: 'Getting here', sub: 'alderbayhotel.com', tag: 'Page' }], claims: ['The front desk is open 24 hours', 'Guests can check in at any time'], a: 'Yes. Our front desk is open 24 hours, so you can check in whenever you arrive.', team: 'the front desk', summary: 'Hana lands at 1:40 with two children and would like a cot in the room.' },
+  stories: [
+    {
+      tab: 'Late check-in',
+      customer: ['Hana Mori', 'whatsapp'],
+      q: 'Our flight lands at 1:40. Can we still check in tonight?',
+      look: ['book', 'globe'],
+      seen: 'The arrival article gives the opening hours of the front desk.',
+      screen: pageCard({ url: "help.alderbayhotel.com", label: "Help center", title: "Check-in and arrival", paras: ["Our <span class=\"ui-mark\">front desk is open 24 hours</span>, so you can check in whenever you arrive."] }),
+      facts: ['The front desk is open 24 hours', 'Guests can check in at any time'],
+      a: 'Yes. Our front desk is open 24 hours, so you can check in whenever you arrive.',
+    },
+    {
+      tab: 'Missed shuttle',
+      customer: ['Jonas Berg', 'whatsapp'],
+      q: "I missed the last shuttle and I'm stuck at the airport.",
+      asked: 'Jonas needs help tonight, so Magpie marks the chat as urgent.',
+      a: "I'm sorry, Jonas. I've asked our night team to help, and they'll reply here.",
+      person: { name: 'Nadia Okafor', team: 'the night team', why: 'Nadia sees where Jonas is and what is needed.', note: 'Missed the last shuttle after a late flight. Needs a ride to the hotel tonight. Marked as urgent.', reply: "Hi Jonas, it's Nadia at the front desk. A taxi will pick you up at Terminal 2 in 15 minutes." },
+    },
+    {
+      tab: 'Cancel a booking',
+      customer: ['Nina Costa', 'email'],
+      q: 'Can I cancel my booking for Friday without paying?',
+      look: ['file', 'book'],
+      seen: 'Your cancellation policy gives the exact time limit.',
+      screen: pageCard({ url: "Cancellation policy.pdf", label: "File", title: "Cancellation policy", paras: ["Cancel for free <span class=\"ui-mark\">until 48 hours before check-in</span>. After that, the first night is charged."] }),
+      facts: ['Free until 48 hours before check-in', 'After that, the first night is charged'],
+      a: 'You can cancel for free until 48 hours before check-in. After that, we charge the first night.',
+    },
+  ],
   body: [
     beforeTheyBuy({
       title: 'Answer questions <em>before people book</em>',

@@ -1,7 +1,7 @@
 // The sections every industry and use case page shares. Each page brings its own questions, sources and teams,
 // so a reader sees what Magpie does for a business like theirs. Moving parts run from data-cycle (assets/site.js).
 import { esc, icon, logo, mark, tile } from '../../kit.mjs';
-import { ruled, section, stage, stateTag } from '../../sections.mjs';
+import { ruled, section, stateTag } from '../../sections.mjs';
 import * as V from '../../visuals.mjs';
 import { procedureCard } from '../product/_agent-visuals.mjs';
 import { knowledgeCard } from './_visuals.mjs';
@@ -9,6 +9,14 @@ import { knowledgeCard } from './_visuals.mjs';
 const APP_NAMES = new Set(['stripe', 'linear', 'shopify', 'hubspot', 'slack', 'googletranslate', 'dialogflow']);
 // A source's mark: an app's logo, or a line icon for a page, article or file.
 const sourceMark = name => (APP_NAMES.has(name) ? logo(name) : icon(name));
+
+// The people next to example questions, taking turns.
+const ASKERS = ['Maya Chen', 'Sam Patel', 'Ana Souza', 'Kofi Mensah', 'Lena Fischer', 'Leo Garcia', 'Priya Nair', 'Chris Wong', 'Nina Costa', 'Jordan Lee', 'Alex Kim'];
+let asked = 0;
+const asker = () => ASKERS[asked++ % ASKERS.length];
+
+// Chats use first names. Their portraits come from the full names in src/visuals.mjs.
+const fullName = first => ({ Maya: 'Maya Chen', Priya: 'Priya Nair', Ana: 'Ana Souza', Elena: 'Elena Rossi', Nina: 'Nina Costa', Lena: 'Lena Fischer', Hana: 'Hana Mori', Mei: 'Mei Tan', Lina: 'Lina Haddad', Aisha: 'Aisha Bello', Jordan: 'Jordan Lee', Marco: 'Marco Silva', Jamie: 'Jamie Park', Sam: 'Sam Patel', Kofi: 'Kofi Mensah', Chris: 'Chris Wong', Daniel: 'Daniel Novak', Tomas: 'Tomas Novak', Leo: 'Leo Garcia', Luis: 'Luis Romero', Alex: 'Alex Kim', Owen: 'Owen Clarke', Kenji: 'Kenji Ito', Jonas: 'Jonas Berg' })[first] || first;
 
 /* ---------- the chat in the opening ---------- */
 // chats: [{ tab, icon, name, ch, q, source: [mark, name], a, result, person }]. person: true when the chat goes to the team.
@@ -20,9 +28,9 @@ export function chatDemo({ brand, chats }) {
       `<div class="ui-msg in"><span class="meta">${chat.name} · ${V.channelName(chat.ch)}</span>${chat.q}</div>`,
       `<div class="read">${sourceMark(name)}<span>${chat.person ? text : `Reading <b>${text}</b>`}</span><i></i></div>`,
       `<div class="ui-msg out"><span class="meta">Magpie</span>${chat.a}</div>`,
-      `<div class="done${chat.person ? ' person' : ''}">${icon(chat.person ? 'hand' : 'check')}<span>${chat.result}</span></div>`,
+      `<div class="done${chat.person ? ' person' : ''}">${chat.person ? V.avatar('Keren Ito') : icon('check')}<span>${chat.result}</span></div>`,
     ];
-    return `<div class="${index ? '' : 'on'}">${steps.map((step, order) => `<div class="beat" style="--b:${order}">${step}</div>`).join('')}</div>`;
+    return `<div class="${index ? '' : 'on'}">${steps.map((step, order) => `<div class="beat" style="--b:${order}">${order === 0 ? V.avatar(fullName(chat.name)) : ''}${step}${order === 2 ? V.avatar('Magpie', { bot: true }) : ''}</div>`).join('')}</div>`;
   }).join('');
   return `<div class="ui live" data-cycle="9000"><div class="live-tabs" role="group" aria-label="Example conversations">${tabs}</div><div class="live-win"><div class="live-top">${V.avatar(brand.title, { color: brand.color })}<div><b>${esc(brand.title)}</b><small>Answered by Magpie</small></div></div><div class="cycle-panels">${panels}</div></div></div>`;
 }
@@ -33,41 +41,18 @@ export const jobs = ({ title, lead, items }) =>
   section({
     title,
     lead,
-    inner: ruled(items.map(item => `${tile(item.icon)}<h3>${item.title}</h3><p class="sub">${item.text}</p><div class="asks"><small>Customers write</small>${item.asks.map(ask => `<p>${ask}</p>`).join('')}</div>`), 3, 'jobs3'),
+    inner: ruled(items.map(item => `${tile(item.icon)}<h3>${item.title}</h3><p class="sub">${item.text}</p><div class="asks"><small>Customers write</small>${item.asks.map(ask => `<div>${V.avatar(asker())}<p>${ask}</p></div>`).join('')}</div>`), 3, 'jobs3'),
   });
 
 /* ---------- who handles what ---------- */
 // answers: [[question, mark, source, state]], team: [[icon, title, reason]]
 export function duties({ title = 'What Magpie answers, <em>and what your team handles</em>', lead = 'Magpie answers when your content or a connected app has the facts. Everything else goes to a person, with a short summary of the chat.', answers, team }) {
-  const left = answers.map(([question, name, source, state]) => `<li><p>${question}</p><span class="from">${sourceMark(name)}${source}${state ? stateTag(state) : ''}</span></li>`).join('');
+  const left = answers.map(([question, name, source, state]) => `<li>${V.avatar(asker())}<p>${question}</p><span class="from">${sourceMark(name)}${source}${state ? stateTag(state) : ''}</span></li>`).join('');
   const right = team.map(([name, heading, reason]) => `<li>${tile(name)}<div><b>${heading}</b><p>${reason}</p></div></li>`).join('');
   return section({
     title,
     lead,
-    inner: `<div class="duties"><div class="mine rv"><h3>${mark()}Magpie answers</h3><div class="cols"><span>A customer asks</span><span>Magpie answers from</span></div><ul>${left}</ul></div><div class="yours rv" style="--d:120ms"><h3>${icon('users')}Your team handles</h3><ul>${right}</ul></div></div>`,
-  });
-}
-
-/* ---------- one question, step by step ---------- */
-// follow: { name, ch, q, sources: [{ icon | app, name, sub, tag }], claims: [text], a, team, summary }
-export function walkthrough({ follow, tone }) {
-  const steps = [
-    ['chat', 'A customer sends a message', 'It can come from your website, email, WhatsApp or any other channel you connect.'],
-    ['search', 'Magpie looks for the answer', 'It searches your website, help articles and files, and any app you connected.'],
-    ['shield', 'Magpie checks each fact', 'Every claim in the reply has to match one of your sources. If one doesn\'t, a person reads the reply first.'],
-    ['users', 'The reply goes out, or a person joins', 'In Auto mode Magpie sends the reply. In Draft mode your team approves it. If the customer needs a person, your team gets the chat and a summary.'],
-  ];
-  const screens = [
-    V.card({ title: follow.name, iconName: 'chat', right: V.pill(`${V.channelMark(follow.ch)}${V.channelName(follow.ch)}`), body: `<div class="ui-msgs" style="padding:18px 16px">${V.msgIn(follow.q)}</div>` }),
-    `<div class="scan">${V.sources(follow.sources)}</div>`,
-    V.factCheck({ claims: follow.claims.map(claim => [claim, true]) }),
-    `<div class="outcomes">${V.card({ title: 'Reply sent', iconName: 'check', right: V.pill('Auto mode', 'blue'), body: `<div class="ui-msgs" style="padding:14px 16px">${V.msgOut(follow.a, 'Magpie')}</div>` })}${V.card({ title: `Or passed to ${follow.team}`, iconName: 'hand', right: V.pill('Summary'), body: `<div class="ui-card-b" style="font-size:12.5px;line-height:1.5">${follow.summary}</div>` })}</div>`,
-  ];
-  const list = steps.map(([name, heading, text], index) => `<li><button type="button" aria-pressed="${index === 0}">${tile(name)}<span><b>${index + 1}. ${heading}</b><small>${text}</small></span></button></li>`).join('');
-  return section({
-    title: 'How Magpie <em>answers a question</em>',
-    lead: "Here's what happens between a customer's message and the reply.",
-    inner: `<div class="walk" data-cycle="5000"><ol>${list}</ol>${stage({ tone, content: `<div class="cycle-panels ui">${screens.map((screen, index) => `<div class="${index ? '' : 'on'}">${screen}</div>`).join('')}</div>` })}</div>`,
+    inner: `<div class="duties"><div class="mine rv"><h3>${mark()}Magpie answers</h3><div class="cols"><span>A customer asks</span><span>Magpie answers from</span></div><ul>${left}</ul></div><div class="yours rv" style="--d:120ms"><h3>${icon('users')}Your team handles<span class="fl-pile">${['Dana Kim', 'Tom Reyes', 'Grace Liu', 'Keren Ito'].map(name => V.avatar(name)).join('')}</span></h3><ul>${right}</ul></div></div>`,
   });
 }
 
@@ -94,10 +79,11 @@ export const toolkit = () =>
 
 /* ---------- how the apps connect ---------- */
 const WRITE_ON = [['chat', 'Website chat'], ['email', 'Email'], ['whatsapp', 'WhatsApp'], ['instagram', 'Instagram'], ['messenger', 'Messenger'], ['telegram', 'Telegram'], ['tiktok', 'TikTok'], ['sms', 'SMS']];
+const WRITERS = ['Ana Souza', 'Sam Patel', 'Maya Chen', 'Jordan Lee', 'Priya Nair', 'Leo Garcia', 'Nina Costa', 'Kofi Mensah'];
 const LOOK_IN = [['globe', 'Your website'], ['book', 'Your help center'], ['file', 'Your files'], ['stripe', 'Stripe', 'beta', 'Charges'], ['linear', 'Linear', 'beta', 'Known bugs'], ['shopify', 'Shopify', 'soon', 'Orders'], ['hubspot', 'HubSpot', 'soon', 'Accounts']];
 
 export function appMap({ lead = 'Customers write on the channels they already use. Magpie looks for the answer in your content and connected apps, then replies on the same channel.' } = {}) {
-  const channels = WRITE_ON.map(([ch, name]) => `<li><span class="ico">${V.channelMark(ch)}</span>${name}</li>`).join('');
+  const channels = WRITE_ON.map(([ch, name], index) => `<li>${V.avatar(WRITERS[index], { ch })}${name}</li>`).join('');
   const sources = LOOK_IN.map(([name, text, state, what]) => `<li><span class="ico">${sourceMark(name)}</span><span>${text}${what ? `<small>${what}</small>` : ''}</span>${stateTag(state)}</li>`).join('');
   return section({
     title: 'How Magpie connects <em>to your channels and apps</em>',

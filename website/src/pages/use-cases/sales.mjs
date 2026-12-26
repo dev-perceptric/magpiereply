@@ -2,7 +2,7 @@ import { features, pair, split, stage } from '../../sections.mjs';
 import * as V from '../../visuals.mjs';
 import { procedureCard } from '../product/_agent-visuals.mjs';
 import { scene, useCasePage } from './_shared.mjs';
-import { contactCard, convoCard, handoffCard, inboxScene, screenedCard } from './_visuals.mjs';
+import { contactCard, convoCard, handoffCard, inboxScene, pageCard, screenedCard } from './_visuals.mjs';
 
 const TIDEWELL = { title: 'Tidewell Coffee', color: '#8a5a2b' };
 
@@ -63,7 +63,39 @@ export default useCasePage({
   ],
   answers: [['Which one is best for a French press?', 'globe', 'Product page'], ['How much is a bag?', 'globe', 'Product page'], ['What does shipping to Canada cost?', 'book', 'Help center'], ['Can I send it as a gift?', 'globe', 'Your website'], ['What are your wholesale terms?', 'file', 'Wholesale terms']],
   team: [['dollar', 'Discounts and quotes', "Magpie only mentions offers that are in your content."], ['cart', 'Orders and bookings', "Magpie can't take an order or book a call. It can share your link."], ['users', 'Large or custom deals', 'Sales gets the lead with the details already collected.'], ['chat', 'Anyone who asks for a person', 'Your team can reply in the same chat.']],
-  follow: { name: 'Jordan Lee', ch: 'chat', q: 'Do you have a good decaf?', sources: [{ icon: 'globe', name: 'Night Shift Decaf', sub: 'Product page', tag: 'Page' }, { icon: 'file', name: 'Price list.pdf', sub: 'File', tag: 'File' }], claims: ['Night Shift is a decaf', 'It costs $18 a bag', 'It is roasted every week'], a: "Yes, try Night Shift. It's $18 a bag, and we roast it every week.", team: 'Sales', summary: 'Jordan runs an office of 60 people and asks about a monthly order of decaf.' },
+  stories: [
+    {
+      tab: 'Wholesale lead',
+      customer: ['Nina Costa', 'chat'],
+      q: 'Do you do wholesale? We have two cafes and use 200 cups a day.',
+      look: ['list', 'file'],
+      seen: 'The procedure you wrote says what to collect from a new wholesale lead.',
+      screen: procedureCard({ title: 'Wholesale', when: "Someone asks about wholesale.", steps: [["say","Ask how much they need"],["look","Read the wholesale terms"],["hand","Pass the lead on",{"team":"Sales"}]] }),
+      facts: ['Two cafes', 'About 200 cups a day'],
+      a: "We do. I'm passing this to our sales team with your details, and they'll reply right here.",
+      person: { name: 'Dana Kim', team: 'Sales', why: 'Dana already knows what Nina needs and how much.', note: 'Two cafes, about 200 cups a day. Asks about wholesale prices. High priority.', reply: "Hi Nina, that's about 25 pounds a week. I'll send you prices today. When could we talk?" },
+    },
+    {
+      tab: 'Product question',
+      customer: ['Jordan Lee', 'instagram'],
+      q: 'Do you have a good decaf?',
+      look: ['globe', 'file'],
+      seen: 'Your product page has the decaf, with its price and roast days.',
+      screen: pageCard({ url: "tidewellcoffee.com/night-shift", label: "Website", title: "Night Shift Decaf", paras: ["A smooth decaf, <span class=\"ui-mark\">$18 a bag, roasted every week</span>."] }),
+      facts: ['Night Shift is a decaf', 'It costs $18 a bag', 'It is roasted every week'],
+      a: "Yes, try Night Shift. It's $18 a bag, and we roast it every week.",
+    },
+    {
+      tab: 'Shipping cost',
+      customer: ['Sam Patel', 'email'],
+      q: 'What does shipping to Canada cost?',
+      look: ['book'],
+      seen: 'The shipping article has the price and the delivery time.',
+      screen: pageCard({ url: "help.tidewellcoffee.com", label: "Help center", title: "Shipping to Canada", paras: ["Canada Standard is <span class=\"ui-mark\">$14 and takes 5 to 10 business days</span>."] }),
+      facts: ['Canada Standard is $14', 'It takes 5 to 10 business days'],
+      a: 'Canada Standard is $14 and takes 5 to 10 business days.',
+    },
+  ],
   body: [
     split({
       title: 'Answer product questions <em>from your own pages</em>',

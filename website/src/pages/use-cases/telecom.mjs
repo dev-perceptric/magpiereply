@@ -60,7 +60,37 @@ export default useCasePage({
   ],
   answers: [['Which plan suits three people?', 'globe', 'Plans page'], ['What does a red light mean?', 'book', 'Help center'], ['How do I set up my router?', 'file', 'Router guide'], ['What is a part-month charge?', 'book', 'Billing guide'], ['What did I pay in December?', 'stripe', 'Stripe', 'beta']],
   team: [['wifi', 'Outages', "Magpie can't see your network, so your team checks these."], ['swap', 'Plan changes and house moves', 'Your team makes the change after Magpie collects the details.'], ['dollar', 'Refunds and credits', 'Your team decides, with the bill question explained.'], ['user', 'Customers who want to leave', 'They get a person straight away.']],
-  follow: { name: 'Kofi Mensah', ch: 'chat', q: 'My router has a red light and no internet.', sources: [{ icon: 'book', name: 'Router lights explained', sub: 'Help center', tag: 'Article' }, { icon: 'file', name: 'Router guide.pdf', sub: 'File', tag: 'File' }], claims: ['A red light means no connection', 'Wait 30 seconds before plugging it in', 'The light turns white when it works'], a: 'Unplug it, wait 30 seconds and plug it back in. Does the light turn white after two minutes?', team: 'Technical support', summary: 'Kofi restarted the router twice and the light is still red. Cables are plugged in.' },
+  stories: [
+    {
+      tab: 'Red router light',
+      customer: ['Kofi Mensah', 'chat'],
+      q: 'My router has a red light and no internet.',
+      look: ['book', 'file'],
+      seen: 'Your router guide says what a red light means and how to fix it.',
+      screen: pageCard({ url: "help.larkwave.com", label: "Help center", title: "Router lights explained", paras: ["Red means no connection. <span class=\"ui-mark\">Unplug it, wait 30 seconds and plug it back in.</span>"] }),
+      facts: ['A red light means no connection', 'Wait 30 seconds before plugging it in'],
+      a: 'Unplug it, wait 30 seconds and plug it back in. Does the light turn white after two minutes?',
+    },
+    {
+      tab: 'No signal',
+      customer: ['Daniel Novak', 'sms'],
+      q: 'No signal since this morning in Eastfield.',
+      asked: "Magpie can't see your network, so it doesn't guess about an outage.",
+      a: "Thanks, Daniel. I've passed this to our network team with your area, and they'll reply here.",
+      person: { name: 'Tom Reyes', team: 'the network team', why: 'The area and the start time are already in the summary.', note: 'No signal in Eastfield since this morning. Marked as urgent.', reply: "Hi Daniel, a mast in Eastfield is down, and we're fixing it now. I'll text you when it's back." },
+    },
+    {
+      tab: 'Bill question',
+      customer: ['Mei Tan', 'whatsapp'],
+      q: 'How much did I pay in December?',
+      verify: 'code',
+      look: ['stripe', 'book'],
+      seen: 'Stripe shows one payment in December.',
+      screen: V.stripeCharges({ customer: 'mei@example.com', rows: [["Home internet, Plus","Dec 1","$45.00","Paid",false],["Home internet, Plus","Nov 1","$45.00","Paid",false]] }),
+      facts: ['$45.00 on December 1', 'It is for the Plus plan'],
+      a: 'You paid $45.00 on December 1, for your Plus plan.',
+    },
+  ],
   body: [
     beforeTheyBuy({
       title: 'Compare plans <em>for new customers</em>',

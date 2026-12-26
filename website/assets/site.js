@@ -76,6 +76,119 @@
 
   all('.map').forEach(map => whileMoving(map));
 
+  // Animated journeys (src/flow.mjs). They play step by step while on screen, one story after another.
+  // Picking a story repeats that story. Picking a step stops there, and Play carries on.
+  all('[data-flows]').forEach(player => {
+    const HOLD = 2200;
+    const tabs = [...player.querySelectorAll('.fl-tabs button')];
+    const panels = [...player.querySelector('.cycle-panels').children];
+    const playButton = player.querySelector('[data-play]');
+    const icons = { true: 'M7 4v16M17 4v16', false: 'M7 4l13 8-13 8z' };
+    const stories = panels.map(panel => {
+      const flow = panel.querySelector('.flow');
+      return {
+        flow,
+        steps: flow.dataset.steps.split(' ').map(step => {
+          const [at, ms] = step.split(':');
+          return { at, ms: Number(ms) };
+        }),
+        appearing: [...flow.querySelectorAll('[data-from]')],
+        found: [...flow.querySelectorAll('[data-hit]')],
+        current: [...flow.querySelectorAll('[data-on]')],
+        buttons: [...flow.querySelectorAll('.fl-steps button')],
+      };
+    });
+    let story = 0;
+    let step = 0;
+    let timer;
+    let isOnScreen = false;
+    let isStopped = still;
+    let isPicked = false;
+
+    function draw() {
+      const { flow, steps, appearing, found, current, buttons } = stories[story];
+      flow.dataset.at = steps[step].at;
+      appearing.forEach(item => item.classList.toggle('in', step >= item.dataset.from && step <= (item.dataset.until ?? Infinity)));
+      found.forEach(item => item.classList.toggle('hit', step >= item.dataset.hit));
+      current.forEach(item => item.classList.toggle('now', item.dataset.on.split(' ').includes(String(step))));
+      buttons.forEach((button, index) => {
+        button.classList.toggle('done', index < step);
+        if (index === step) button.setAttribute('aria-current', 'step');
+        else button.removeAttribute('aria-current');
+      });
+      tabs.forEach((tab, index) => tab.setAttribute('aria-pressed', String(index === story)));
+      panels.forEach((panel, index) => panel.classList.toggle('on', index === story));
+      // On phones the tabs are one row that scrolls sideways, so keep the current one in view.
+      const row = tabs[story].parentElement;
+      row.scrollTo({ left: tabs[story].offsetLeft - (row.clientWidth - tabs[story].offsetWidth) / 2, behavior: still ? 'auto' : 'smooth' });
+    }
+    function update() {
+      clearTimeout(timer);
+      const isPlaying = isOnScreen && !isStopped;
+      player.classList.toggle('playing', isPlaying);
+      playButton.querySelector('span').textContent = isStopped ? 'Play' : 'Pause';
+      playButton.querySelector('svg').innerHTML = `<path d="${icons[!isStopped]}"/>`;
+      if (!isPlaying) return;
+      const { steps } = stories[story];
+      const isLast = step === steps.length - 1;
+      timer = setTimeout(next, steps[step].ms + (isLast ? HOLD : 0));
+    }
+    function next() {
+      if (step < stories[story].steps.length - 1) step += 1;
+      else {
+        step = 0;
+        if (!isPicked) story = (story + 1) % stories.length;
+      }
+      draw();
+      update();
+    }
+
+    // The first story goes last, so it's the one left showing.
+    for (story = stories.length - 1; story >= 0; story -= 1) {
+      step = still ? stories[story].steps.length - 1 : 0;
+      draw();
+    }
+    story = 0;
+    onMotion(paused => (playButton.hidden = paused));
+    tabs.forEach((tab, index) =>
+      tab.addEventListener('click', () => {
+        story = index;
+        step = still ? stories[index].steps.length - 1 : 0;
+        isPicked = true;
+        isStopped = still;
+        draw();
+        update();
+      })
+    );
+    stories.forEach(({ buttons }) =>
+      buttons.forEach((button, index) =>
+        button.addEventListener('click', () => {
+          step = index;
+          isPicked = true;
+          isStopped = true;
+          draw();
+          update();
+        })
+      )
+    );
+    playButton.addEventListener('click', () => {
+      isStopped = !isStopped;
+      if (isStopped) update();
+      else next();
+    });
+    whileMoving(
+      player,
+      () => {
+        isOnScreen = true;
+        update();
+      },
+      () => {
+        isOnScreen = false;
+        update();
+      }
+    );
+  });
+
   // The row of tools: the arrows move it by one card.
   all('[data-strip]').forEach(strip => {
     const row = strip.querySelector('.tools-row');

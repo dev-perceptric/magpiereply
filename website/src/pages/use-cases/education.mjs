@@ -63,7 +63,37 @@ export default useCasePage({
   ],
   answers: [['Can I study part time?', 'globe', 'Course page'], ['When does enrollment close?', 'globe', 'Key dates page'], ['Do I need a reference letter?', 'book', 'Help center'], ['How do I hand in late work?', 'file', 'Student handbook'], ['What is this tuition charge?', 'stripe', 'Stripe', 'beta']],
   team: [['cap', 'Admissions decisions', 'A person answers anything about one application.'], ['dollar', 'Payment plans and refunds', 'Billing gets the request with the student\'s details.'], ['lock', 'Grades and records', "Magpie doesn't connect to student records."], ['heart', 'Personal problems', 'Your team can take these straight away.']],
-  follow: { name: 'Jamie Park', ch: 'chat', q: 'When does spring enrollment close?', sources: [{ icon: 'globe', name: 'Key dates', sub: 'westmere.college/admissions', tag: 'Page' }, { icon: 'book', name: 'How to apply', sub: 'Help center', tag: 'Article' }], claims: ['Spring enrollment closes on March 15', 'Applications are finished in the student portal'], a: 'March 15 at midnight. You can finish your application in your student portal.', team: 'Admissions', summary: 'Jamie has one document missing and asks if it can arrive after March 15.' },
+  stories: [
+    {
+      tab: 'Unknown charge',
+      customer: ['Jamie Park', 'chat'],
+      q: "What's the $80 charge on my account?",
+      verify: 'app',
+      look: ['stripe', 'book'],
+      seen: 'Stripe shows the $80.00 payment next to the spring tuition.',
+      screen: V.stripeCharges({ customer: 'jamie@example.edu', rows: [["Course materials","Jan 10","$80.00","This one",true],["Spring tuition","Jan 10","$1,200.00","Paid",false]] }),
+      facts: ['$80.00 on January 10', 'It is for course materials'],
+      a: "That's the fee for your course materials. It was paid on January 10, on the same day as your spring tuition.",
+    },
+    {
+      tab: 'Payment plan',
+      customer: ['Luis Romero', 'email'],
+      q: 'Can I split my tuition into monthly payments?',
+      asked: 'Your handbook says the billing office sets up payment plans.',
+      a: "Our billing office sets up payment plans. I've passed this on, and they'll reply here.",
+      person: { name: 'Grace Liu', team: 'Billing', why: 'Grace has the question and the course details in one place.', note: 'Luis asks to split the spring tuition into monthly payments.', reply: 'Hi Luis, yes. We can split it into four payments. Shall I send you the form?' },
+    },
+    {
+      tab: 'Deadline',
+      customer: ['Lina Haddad', 'whatsapp'],
+      q: 'When does spring enrollment close?',
+      look: ['globe', 'book'],
+      seen: 'The date is on your admissions page.',
+      screen: pageCard({ url: "westmere.college/admissions", label: "Website", title: "Key dates", paras: ["Spring applications close on <span class=\"ui-mark\">March 15 at midnight</span>."] }),
+      facts: ['Spring enrollment closes on March 15', 'The deadline is midnight'],
+      a: 'March 15 at midnight. You can finish your application in your student portal.',
+    },
+  ],
   body: [
     beforeTheyBuy({
       title: 'Answer course questions <em>before people apply</em>',
@@ -104,24 +134,6 @@ export default useCasePage({
               ],
             },
           }),
-        ),
-      }),
-    }),
-    split({
-      flip: true,
-      state: 'beta',
-      title: 'Explain tuition charges <em>with Stripe connected</em>',
-      lead: "Connect Stripe and Magpie explains a student's own charges. Refunds and payment plans stay with your team.",
-      ticks: [
-        '<b>Charges explained</b> with their date and amount',
-        '<b>Double payments</b> found and flagged',
-        '<b>Only for the student</b> who proved who they are',
-        '<b>Payment plans</b> go to your billing team',
-      ],
-      visual: stage({
-        content: pair(
-          V.stripeCharges({ customer: 'jamie@example.edu', rows: [['Spring tuition', 'Jan 10', '$1,200.00', 'Paid', false], ['Course materials', 'Jan 10', '$80.00', 'Paid', false]] }),
-          handoffCard({ team: 'Billing', text: 'Student asks to split spring tuition into monthly payments. Payment plans are handled by Billing.', assignee: 'Grace Liu', color: '#0b7285' }),
         ),
       }),
     }),

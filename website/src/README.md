@@ -16,7 +16,8 @@ cd website && node src/build.mjs && python3 -m http.server 8080
 | `src/visuals.mjs` | product screens in the app's own look (`V.*`) |
 | `src/pages/product/_agent-visuals.mjs` | screens for setting Magpie up: procedures, reviewed changes, app keys, test questions |
 | `src/pages/use-cases/_shared.mjs` | the skeleton every industry and use case page shares, and `beforeTheyBuy`, the section on questions people ask before they buy |
-| `src/pages/use-cases/_sections.mjs` | the sections those pages share: the example chats in the opening, `jobs`, `duties` (what Magpie answers and what the team handles), `walkthrough`, `toolkit` and `appMap` |
+| `src/pages/use-cases/_sections.mjs` | the sections those pages share: the example chats in the opening, `jobs`, `duties` (what Magpie answers and what the team handles), `toolkit` and `appMap` |
+| `src/flow.mjs` | the animated journeys: `flow({ stories })` plays a question from the first message to the last reply, and `appFlows()` does it for one app at a time. Both show real app screens, and `assets/site.js` plays them |
 | `src/pages/home.mjs` | the homepage, whose animated scenes have their own `assets/home.css` and `assets/home.js` |
 | `src/pages/_home-demos.mjs` | the four product demos in the homepage's tour |
 | `assets/base.css`, `assets/base.js` | the look and motion every page shares |

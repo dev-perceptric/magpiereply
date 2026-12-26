@@ -2,7 +2,8 @@
 // answered, then the page's own sections, the tools, the apps, questions and the closing call to action.
 import { LINKS } from '../../layout.mjs';
 import { bento, cta, faq, hero, ruled, section, split, stage, stateTag } from '../../sections.mjs';
-import { appMap, chatDemo, duties, jobs, toolkit, walkthrough } from './_sections.mjs';
+import { appFlows, flow } from '../../flow.mjs';
+import { appMap, chatDemo, duties, jobs, toolkit } from './_sections.mjs';
 
 // Three short captions under a wide screen. items: [[title, text]]
 export const captions = (items, cols = 3) => ruled(items.map(([title, text]) => `<h3>${title}</h3><p class="sub">${text}</p>`), cols, 'captions');
@@ -28,7 +29,7 @@ const CTAS = [['Get started', LINKS.SIGNUP], ['Try the demo', LINKS.DEMO, 'link'
 export const beforeTheyBuy = ({ link = ['Magpie for sales', '/use-cases/sales/'], ...rest }) => split({ flip: true, link, ...rest });
 
 // The whole page. crumb is the last breadcrumb, after Use cases or Industries. body holds the sections only this page has.
-export function useCasePage({ path, title, description, crumb, heroCopy, tone, brand, chats, jobsTitle, jobs: items, answers, team, follow, body, faqTitle, faqItems, close }) {
+export function useCasePage({ path, title, description, crumb, heroCopy, tone, brand, chats, jobsTitle, jobs: items, answers, team, stories, body, faqTitle, faqItems, close }) {
   const parent = path.startsWith('/use-cases/') ? ['Use cases'] : ['Industries', '/industries/'];
   const crumbs = [['Home', '/'], parent, [crumb]];
   return {
@@ -39,10 +40,11 @@ export function useCasePage({ path, title, description, crumb, heroCopy, tone, b
       hero({ layout: 'split', crumbs, ctas: CTAS, note: PROMISES, visual: stage({ tone, pad: 28, content: chatDemo({ brand, chats }) }), ...heroCopy }),
       jobs({ title: jobsTitle, items }),
       duties({ answers, team }),
-      walkthrough({ follow, tone }),
+      flow({ stories }),
       ...body,
-      toolkit(),
       appMap(),
+      appFlows(),
+      toolkit(),
       faq({ title: faqTitle, items: faqItems }),
       cta({ ctas: CTAS, ...close }),
     ],

@@ -1,7 +1,8 @@
 import { features, pair, split, stage } from '../../sections.mjs';
 import * as V from '../../visuals.mjs';
+import { SUPPORT_STORIES } from './_stories.mjs';
 import { scene, useCasePage } from './_shared.mjs';
-import { inboxScene, threadWindow } from './_visuals.mjs';
+import { inboxScene } from './_visuals.mjs';
 
 const ROWS = [
   { name: 'Priya Nair', color: '#c2255c', ch: 'messenger', time: '1m', text: 'Third late order this month. I want a manager.', pills: [V.STATUS.handed, V.STATUS.urgent] },
@@ -52,7 +53,7 @@ export default useCasePage({
   ],
   answers: [['Where do I find my invoice?', 'book', 'Help center'], ['How do I return an unopened bag?', 'file', 'Returns policy'], ['Can I change my delivery day?', 'book', 'Help center'], ['Was I charged twice?', 'stripe', 'Stripe', 'beta'], ['Is this bug being fixed?', 'linear', 'Linear', 'beta']],
   team: [['dollar', 'Refunds', 'Your team approves them, with the charge already found.'], ['heart', 'Upset customers', 'They reach a person who has already seen the chat.'], ['lock', 'Account changes', "Magpie can read some records, and it can't change them."], ['search', "Questions your content doesn't cover", 'You also see which article is missing.']],
-  follow: { name: 'Kenji Ito', ch: 'chat', q: 'Can I change my delivery day?', sources: [{ icon: 'book', name: 'Change your delivery', sub: 'Help center', tag: 'Article' }, { icon: 'globe', name: 'Delivery days', sub: 'tidewellcoffee.com', tag: 'Page' }], claims: ['Pick a new day under Deliveries', 'Changes before noon count for the next one'], a: 'Yes. Go to Account, Deliveries and pick a new day. Changes made before noon count for the next delivery.', team: 'Support', summary: 'Kenji changed the delivery day, but the old day still shows in the account.' },
+  stories: SUPPORT_STORIES,
   body: [
     split({
       title: 'Answer common questions <em>from your help content</em>',
@@ -65,24 +66,6 @@ export default useCasePage({
       ],
       link: ['How knowledge works', '/features/knowledge/'],
       visual: stage({ tone: 'mint', content: pair(V.knowledge(), V.article()) }),
-    }),
-    split({
-      flip: true,
-      state: 'beta',
-      title: "Look up a customer's charge <em>or a known bug</em>",
-      lead: '"Was I charged twice?" isn\'t in any help article. Connect Stripe or Linear, and Magpie looks up the charge or the bug for the person asking.',
-      ticks: [
-        "<b>Only their own records,</b> once they've proved who they are",
-        '<b>Read only,</b> so nothing gets changed by accident',
-        '<b>Refunds stay with your team,</b> with the details ready',
-      ],
-      link: ['See integrations', '/integrations/'],
-      visual: stage({
-        content: pair(
-          V.stripeCharges(),
-          threadWindow({ thread: { name: 'Maya Chen', ch: 'whatsapp', badges: [V.pill('Verified', 'green', 'dot')], messages: [V.msgIn('Hi, I got charged twice for my order', 'Maya Chen · WhatsApp'), V.msgOut('Sorry about that, Maya. I see two $34.00 charges on November 9, and one looks like a repeat. Our billing team will take it from here.', 'Magpie')] } }),
-        ),
-      }),
     }),
     scene({
       title: 'Hand over to your team <em>with a summary</em>',

@@ -1,43 +1,10 @@
 import { features, pair, split, stage, steps } from '../../sections.mjs';
 import * as V from '../../visuals.mjs';
-import { beforeTheyBuy, scene, useCasePage } from './_shared.mjs';
-import { chatWidget, handoffCard, inboxScene, knowledgeCard, ruleCard, threadWindow } from './_visuals.mjs';
+import { beforeTheyBuy, useCasePage } from './_shared.mjs';
+import { chatWidget, handoffCard, knowledgeCard, pageCard, ruleCard, threadWindow } from './_visuals.mjs';
 
 // Ledgerly is the software company in the homepage demo.
 const LEDGERLY = { title: 'Ledgerly', color: '#0b8168' };
-
-const ROWS = [
-  { name: 'Dana Ruiz', color: '#2b8a3e', ch: 'email', time: '9m', text: 'Why did our bill go up this month?', pills: [V.STATUS.drafted] },
-  { name: 'Alex Kim', color: '#5f3dc4', ch: 'chat', time: '1m', text: 'CSV export has been broken since yesterday', pills: [V.STATUS.solved] },
-  { name: 'Chris Wong', color: '#e67700', ch: 'chat', time: '17m', text: 'Do you support SSO with Okta?', pills: [V.STATUS.solved] },
-  { name: 'Morgan Bell', color: '#a61e4d', ch: 'email', time: '28m', text: 'Can you sign our custom data processing agreement?', pills: [V.STATUS.handed] },
-  { name: 'Ravi Shah', color: '#1971c2', ch: 'chat', time: '40m', text: 'How do I add a teammate as a viewer?', pills: [V.STATUS.solved] },
-  { name: 'Elena Petrova', color: '#0b7285', ch: 'email', time: '1h', text: 'We need a custom invoice for our legal team', pills: [V.STATUS.handed, V.STATUS.vip] },
-];
-
-const billingScene = inboxScene({
-  rows: ROWS,
-  thread: {
-    name: 'Dana Ruiz',
-    ch: 'email',
-    badges: [V.pill('Billing', 'blue'), V.pill('Enterprise', 'dark')],
-    messages: [
-      V.msgIn('Hi, why did our bill go up this month?', 'Dana Ruiz · Email · dana@acme.example'),
-      V.draft({
-        text: 'Your November charge is $348, up from $261 in October. A teammate from Billing can walk you through the change.',
-        sources: [{ app: 'stripe', name: 'Stripe charges' }, { icon: 'book', name: 'How seats are billed' }],
-      }),
-    ],
-    footer: V.composer(),
-  },
-  side: {
-    cards: [
-      V.stripeCharges({ customer: 'dana@acme.example', rows: [['Team plan', 'Nov 1', '$348.00', 'Paid', false], ['Team plan', 'Oct 1', '$261.00', 'Paid', false]] }),
-      V.factCheck({ claims: [['November charge was $348', true], ['October charge was $261', true]] }),
-    ],
-  },
-  minHeight: 520,
-});
 
 export default useCasePage({
   path: '/b2b-software/',
@@ -63,7 +30,36 @@ export default useCasePage({
   ],
   answers: [['Do you support SSO?', 'book', 'Help center'], ['How do I invite my team?', 'globe', 'Docs site'], ['What does the Team plan include?', 'globe', 'Pricing page'], ['Is this export bug known?', 'linear', 'Linear', 'beta'], ['Why were we charged $49 twice?', 'stripe', 'Stripe', 'beta']],
   team: [['dollar', 'Refunds, invoices and contracts', 'Billing gets the chat with the account details.'], ['bug', 'New bugs', "If Linear has no matching issue, your team gets the user's report."], ['users', 'Demos and larger deals', 'Sales gets what the buyer asked and what they need.'], ['search', "Questions your docs don't cover", 'You also see which article is missing.']],
-  follow: { name: 'Chris Wong', ch: 'chat', q: 'Do you support SSO with Okta?', sources: [{ icon: 'book', name: 'Set up SSO', sub: 'Help center', tag: 'Article' }, { icon: 'globe', name: 'Plans and pricing', sub: 'ledgerly.com/pricing', tag: 'Page' }], claims: ['SSO works with Okta', 'It comes with the Business plan', 'Found under Settings, Security'], a: 'Yes. SSO with Okta is on the Business plan. You can set it up under Settings, then Security, then SSO.', team: 'Sales', summary: 'Chris is on the Team plan and wants to talk about moving 40 people to Business for SSO.' },
+  stories: [
+    {
+      tab: 'Broken export',
+      customer: ['Alex Kim', 'chat'],
+      q: 'Our CSV export has been broken since yesterday.',
+      look: ['linear', 'book'],
+      seen: 'Your engineers already have an open issue about large exports.',
+      screen: V.linearIssue(),
+      facts: ['The export bug is known', 'A fix is planned for this week', 'Exporting by month works'],
+      a: 'This is a known bug, and the fix is planned for this week. Exporting one month at a time works until then.',
+    },
+    {
+      tab: 'Set up SSO',
+      customer: ['Chris Wong', 'email'],
+      q: 'Do you support SSO with Okta?',
+      look: ['book', 'globe'],
+      seen: 'The setup article covers Okta, and the pricing page says which plan has it.',
+      screen: pageCard({ url: "help.ledgerly.com", label: "Help center", title: "Set up SSO", paras: ["<span class=\"ui-mark\">SSO works with Okta on the Business plan</span>. Go to Settings, then Security, then SSO."] }),
+      facts: ['SSO works with Okta', 'It comes with the Business plan', 'Found under Settings, Security'],
+      a: 'Yes. SSO with Okta is on the Business plan. You can set it up under Settings, then Security, then SSO.',
+    },
+    {
+      tab: 'Custom invoice',
+      customer: ['Lena Fischer', 'email'],
+      q: 'We need a custom invoice for our legal team.',
+      asked: "Your docs don't cover custom invoices, so Magpie doesn't guess.",
+      a: "I'm passing this to our billing team. They'll reply to you here.",
+      person: { name: 'Sam Ortiz', team: 'Billing', why: 'Sam sees what was asked and which account it is about.', note: 'Lena needs a custom invoice for the legal team. This is not covered in the docs.', reply: 'Hi Lena, happy to help. Which company name and tax number should be on the invoice?' },
+    },
+  ],
   body: [
     beforeTheyBuy({
       title: 'Answer pricing and product questions <em>before a demo</em>',
@@ -107,47 +103,6 @@ export default useCasePage({
           }),
         ),
       }),
-    }),
-    split({
-      flip: true,
-      state: 'beta',
-      title: 'Tell users if a bug is known <em>with Linear connected</em>',
-      lead: 'When a customer reports a problem, Magpie checks Linear for a matching issue and tells them its status in plain words.',
-      ticks: [
-        '<b>Whether the bug is known</b>, or already fixed',
-        "<b>Searches only</b> your own team's issues",
-        '<b>No issue links</b>, ids or teammate names shared',
-        '<b>New problems</b> go to your team with a note',
-      ],
-      visual: stage({
-        tone: 'feathers',
-        content: pair(
-          V.trace({ title: 'Looked up for this reply', steps: [['Hid private data', 'Email checked', '4 ms'], ['Searched docs', 'Exporting your data', '118 ms'], ['Looked up Linear issues', 'Searched "CSV export fails"', '336 ms'], ['Fact check', 'All claims supported', '412 ms', 'ok']] }),
-          threadWindow({
-            thread: {
-              name: 'Alex Kim',
-              ch: 'chat',
-              messages: [
-                V.msgIn('CSV export has been broken since yesterday. What is going on?', 'Alex Kim · Website chat'),
-                V.msgOut('Thanks for flagging it. This is a known bug with exports over 10,000 rows, and the fix is planned for this week. Exporting one month at a time works until then.', 'Magpie · Auto mode'),
-              ],
-            },
-          }),
-        ),
-      }),
-    }),
-    scene({
-      state: 'beta',
-      title: 'Explain charges <em>with Stripe connected</em>',
-      lead: "Magpie checks the signed-in customer's recent charges in your Stripe account and spots double payments. Refunds and disputes stay with your team.",
-      screen: billingScene,
-      cols: 4,
-      items: [
-        ['Each charge explained', 'With its date and amount.'],
-        ['Double payments', 'Found and flagged for your team.'],
-        ['Only their own account', "The customer's email is filled in by code."],
-        ['Bank disputes', 'Go straight to Billing.'],
-      ],
     }),
     split({
       title: 'Send each question <em>to the right team</em>',

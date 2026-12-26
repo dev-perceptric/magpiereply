@@ -29,10 +29,24 @@ const FACES = {
   female: ['1036623', '1065084', '1130626', '1181686', '2381069', '3763188', '415829', '733872', '774909'],
   male: ['1043471', '1222271', '1516680', '220453', '2379004', '3785079', '614810', '91227'],
 };
-const FEMALE = new Set(['Maya', 'Hana', 'Nina', 'Dana', 'Ana', 'Priya', 'Lena', 'Ava', 'Aisha', 'Sofia', 'Ruth', 'Rosa', 'Mei', 'Lina', 'Keren', 'Ines', 'Elena', 'Morgan', 'Lea', 'Léa', 'Emma', 'Sara', 'Olivia', 'Zoe']);
+const FEMALE = new Set(['Maya', 'Hana', 'Nina', 'Dana', 'Ana', 'Priya', 'Lena', 'Ava', 'Aisha', 'Sofia', 'Ruth', 'Rosa', 'Mei', 'Lina', 'Keren', 'Ines', 'Elena', 'Morgan', 'Lea', 'Léa', 'Emma', 'Sara', 'Olivia', 'Zoe', 'Grace', 'Jess', 'Nadia']);
 const MALE = new Set(['Alex', 'Sam', 'Leo', 'Jordan', 'Hugo', 'Marco', 'Jonah', 'Jamie', 'Ravi', 'Luis', 'Jonas', 'Chris', 'Tomas', 'Tom', 'Owen', 'Omar', 'Noah', 'Kofi', 'Kenji', 'Diego', 'Ben', 'Daniel', 'Lucas', 'Mateo', 'Ethan']);
 
+// People who share a page have their own portrait, so a customer never looks like a teammate.
+const PEOPLE = {
+  // The team
+  'Keren Ito': '415829', 'Dana Kim': '1181686', 'Grace Liu': '1065084', 'Tom Reyes': '3785079', 'Sam Ortiz': '220453',
+  'Rosa Lind': '2381069', 'Nadia Okafor': '2381069', 'Jess Moreau': '2381069',
+  // Customers
+  'Maya Chen': '1130626', 'Maya Ross': '1130626', 'Priya Nair': '3763188', 'Aisha Bello': '3763188', 'Ana Souza': '774909', 'Elena Rossi': '774909',
+  'Nina Costa': '733872', 'Lina Haddad': '733872', 'Ruth Adler': '733872', 'Lena Fischer': '1036623', 'Hana Mori': '1036623', 'Mei Tan': '1036623',
+  'Jordan Lee': '91227', 'Marco Silva': '91227', 'Jamie Park': '91227', 'Sam Patel': '1516680', 'Kofi Mensah': '1222271', 'Chris Wong': '1043471',
+  'Daniel Novak': '1043471', 'Tomas Novak': '1043471', 'Leo Garcia': '2379004', 'Omar Haddad': '2379004', 'Luis Romero': '2379004', 'Diego Ruiz': '2379004',
+  'Alex Kim': '614810', 'Owen Clarke': '614810', 'Kenji Ito': '614810', 'Jonas Berg': '614810',
+};
+
 function faceFor(name) {
+  if (PEOPLE[name]) return PEOPLE[name];
   const first = name.split(' ')[0];
   const pool = FEMALE.has(first) ? FACES.female : MALE.has(first) ? FACES.male : null;
   if (!pool) return null;
@@ -55,7 +69,7 @@ const check = ok => `<span class="ui-check ${ok ? 'ok' : 'no'}">${icon(ok ? 'che
 const RAIL_ICONS = ['inbox', 'users', 'book', 'chart', 'megaphone', 'gear'];
 
 function rail(active = 'inbox') {
-  return `<div class="ui-rail">${mark('#fff').replace('<svg ', '<svg class="mark" ')}${RAIL_ICONS.map(name => `<i class="${name === active ? 'on' : ''}">${icon(name)}</i>`).join('')}<span class="me"></span></div>`;
+  return `<div class="ui-rail">${mark().replace('<svg ', '<svg class="mark" ')}${RAIL_ICONS.map(name => `<i class="${name === active ? 'on' : ''}">${icon(name)}</i>`).join('')}<span class="me"></span></div>`;
 }
 
 export function win(content, { url = 'app.magpiereply.com', cls = '' } = {}) {
@@ -141,7 +155,7 @@ export function stripeCharges({ customer = 'maya.chen@hey.com', rows, title = 'C
     ['FG-10411', 'Nov 9, 10:02', '$34.00', 'Duplicate', true],
     ['FG-10388', 'Oct 28', '$52.50', 'Paid', false],
   ];
-  const body = `<div class="ui-lines">${list.map(([id, date, amount, status, flag]) => `<div class="${flag ? 'hl' : ''}"><div><b>${id}</b><small>${date}</small></div><span class="r" style="display:flex;gap:8px;align-items:center"><b>${amount}</b>${flag ? pill(status, 'amber') : pill(status, 'green')}</span></div>`).join('')}</div><div class="ui-quote">Read only. Looked up by the signed-in customer's email, ${esc(customer)}.</div>`;
+  const body = `<div class="ui-lines">${list.map(([id, date, amount, status, flag]) => `<div class="${flag ? 'hl' : ''}"><div><b>${id}</b><small>${date}</small></div><span class="r" style="display:flex;gap:8px;align-items:center"><b>${amount}</b>${flag ? pill(status, 'amber') : pill(status, 'green')}</span></div>`).join('')}</div><div class="ui-quote">Read only. Looked up by the customer's confirmed email, ${esc(customer)}.</div>`;
   return card({ title, logoName: 'stripe', right: '<span class="ui-label">Stripe</span>', body });
 }
 

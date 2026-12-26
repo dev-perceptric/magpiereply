@@ -1,6 +1,8 @@
+import { flow } from '../../flow.mjs';
 import { LINKS } from '../../layout.mjs';
 import { cta, faq, hero, links, pair, split, stage, steps } from '../../sections.mjs';
 import * as V from '../../visuals.mjs';
+import { SUPPORT_STORIES } from '../use-cases/_stories.mjs';
 import { knowledgeCard } from '../use-cases/_visuals.mjs';
 import * as A from './_agent-visuals.mjs';
 
@@ -18,6 +20,7 @@ export default {
       ctas: CTAS,
       visual: stage({ tone: 'feathers', content: V.inboxWithDraft(), pad: 48 }),
     }),
+    flow({ stories: SUPPORT_STORIES }),
     steps({
       id: 'how',
       cols: 2,

@@ -1,23 +1,8 @@
+import { appFlows, flow } from '../flow.mjs';
 import { LINKS } from '../layout.mjs';
 import { bento, cta, faq, hero, links, pair, section, soonChips, split, stage } from '../sections.mjs';
 import * as V from '../visuals.mjs';
-
-const lookupThread = V.app({
-  layout: 'two',
-  minHeight: 0,
-  cols: [V.thread({
-    name: 'Maya Chen',
-    ch: 'chat',
-    badges: [V.pill('Signed in', 'green', 'dot')],
-    messages: [
-      V.msgIn('I was charged $49 twice this month?', 'Maya Chen · Website chat'),
-      V.draft({
-        text: "You're right, Maya: $49 was charged twice on November 1. Would you like me to refund the extra charge? It takes 5 to 10 business days to reach your card.",
-        sources: [{ app: 'stripe', name: 'Stripe charges' }, { icon: 'book', name: 'Refund timing' }],
-      }),
-    ],
-  })],
-});
+import { SUPPORT_STORIES } from './use-cases/_stories.mjs';
 
 // The live demo, run by assets/demo.js. Every "Try the demo" link on the site points here (LINKS.DEMO).
 const demo = `<section class="row" id="demo"><div class="frame">
@@ -51,6 +36,7 @@ export default {
         content: pair(V.widget({ messages: [['in', 'Can I change my billing date?'], ['out', 'Yes, once a month from Settings, Billing. It starts with your next invoice.']], title: 'Ledgerly', sub: 'Magpie answers right away' }), V.factCheck({ claims: [['Once a month from Settings, Billing', true], ['Starts with the next invoice', true]] })),
       }),
     }),
+    flow({ stories: SUPPORT_STORIES }),
     demo,
     split({
       id: 'knowledge',
@@ -65,20 +51,7 @@ export default {
       link: ['How knowledge works', '/features/knowledge/'],
       visual: stage({ tone: 'mint', content: pair(V.knowledge(), V.article()) }),
     }),
-    split({
-      flip: true,
-      id: 'lookups',
-      title: 'Looks up charges and bugs <em>in your connected apps</em>',
-      lead: 'Connect Stripe or Linear in one click. Magpie looks up charges and known bugs, only ever for the customer in the conversation.',
-      ticks: [
-        '<b>Stripe:</b> recent charges, and any double payments',
-        '<b>Linear:</b> whether a reported bug is known or fixed, in plain words',
-        "<b>The customer's email is filled in by code</b>, so Magpie can't look up anyone else",
-        "<b>Visitors who aren't signed in</b> can prove who they are with a 6-digit email code",
-      ],
-      link: ['See integrations', '/integrations/'],
-      visual: stage({ content: pair(V.stripeCharges({ customer: 'maya@brightline.io', rows: [['in_1QxA', 'Nov 1, 09:00', '$49.00', 'Paid', false], ['in_1QxB', 'Nov 1, 09:00', '$49.00', 'Duplicate', true]] }), lookupThread) }),
-    }),
+    appFlows({ title: 'Looks up answers <em>in your connected apps</em>' }),
     split({
       id: 'fact-check',
       title: 'Checks every reply <em>against your sources</em>',

@@ -61,7 +61,37 @@ export default useCasePage({
   ],
   answers: [['Do you cover Milton?', 'globe', 'Areas page'], ['How much is a boiler service?', 'globe', 'Prices page'], ['Are you open on Sundays?', 'globe', 'Your website'], ['What should I do before you come?', 'book', 'Help center'], ['Do you guarantee your work?', 'file', 'Terms']],
   team: [['clock', 'Booking the visit', "Magpie collects the details, and your team confirms the time."], ['dollar', 'Quotes', 'Any job without a fixed price goes to you.'], ['bolt', 'Emergencies', 'These go straight to a person and are marked as urgent.'], ['heart', 'Complaints', 'You get the chat and can reply yourself.']],
-  follow: { name: 'Lena Fischer', ch: 'whatsapp', q: 'Do you cover Milton? I need a boiler service.', sources: [{ icon: 'globe', name: 'Areas we cover', sub: 'fernbrookhome.example', tag: 'Page' }, { icon: 'globe', name: 'Prices', sub: 'fernbrookhome.example', tag: 'Page' }], claims: ['Milton is in the service area', 'A boiler service is $120', 'It takes about an hour'], a: 'Yes, we cover Milton. A boiler service is $120 and takes about an hour.', team: 'Bookings', summary: 'Lena lives in Milton, needs a boiler service and is free on Thursday morning.' },
+  stories: [
+    {
+      tab: 'New job',
+      customer: ['Marco Silva', 'whatsapp'],
+      q: "Can you fit a new kitchen tap? I'm at 14 Mill Lane, free any morning.",
+      look: ['list', 'globe'],
+      seen: 'The procedure you wrote says what to ask, and who confirms the visit.',
+      screen: procedureCard({ title: 'New job', when: "Someone asks for a visit or a quote.", steps: [["say","Ask what needs doing"],["say","Ask for the address and a good time"],["hand","Tell them someone will confirm",{"team":"Bookings"}]] }),
+      facts: ['14 Mill Lane is in your area', 'Mornings suit Marco'],
+      a: "Yes, we can. I've passed your details to our bookings team, and they'll confirm a time here.",
+      person: { name: 'Rosa Lind', team: 'Bookings', why: 'The address, the job and the free times are already in the summary.', note: 'Fit a new kitchen tap, already bought. 14 Mill Lane, Milton. Free any morning this week.', reply: 'Hi Marco, we can come on Thursday at 9. Does that work for you?' },
+    },
+    {
+      tab: 'Price question',
+      customer: ['Lena Fischer', 'chat'],
+      q: 'Do you cover Milton? I need a boiler service.',
+      look: ['globe'],
+      seen: 'Your areas page lists Milton, and your prices page has the cost.',
+      screen: pageCard({ url: "fernbrookhome.example/prices", label: "Website", title: "What a visit costs", paras: ["A boiler service is <span class=\"ui-mark\">$120 and takes about an hour</span>."] }),
+      facts: ['Milton is in your area', 'A boiler service is $120', 'It takes about an hour'],
+      a: 'Yes, we cover Milton. A boiler service is $120 and takes about an hour.',
+    },
+    {
+      tab: 'Water leak',
+      customer: ['Owen Clarke', 'sms'],
+      q: 'Water is coming through the kitchen ceiling!',
+      asked: '"Water" and "ceiling" are on your list of emergencies, so Magpie marks the chat as urgent.',
+      a: "I'm getting our team now. If you can, turn off the main water valve, usually under the kitchen sink.",
+      person: { name: 'Tom Reyes', team: 'Emergencies', why: 'Tom is on call today, and the chat is marked as urgent.', note: 'Active leak through the kitchen ceiling. Owen was told how to turn off the water. Marked as urgent.', reply: "Hi Owen, it's Tom. What's your address? I'll check who is closest." },
+    },
+  ],
   body: [
     beforeTheyBuy({
       title: 'Collect the details <em>of a new job</em>',

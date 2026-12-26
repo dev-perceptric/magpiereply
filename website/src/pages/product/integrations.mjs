@@ -1,32 +1,11 @@
 import { logo } from '../../kit.mjs';
+import { appFlows } from '../../flow.mjs';
 import { LINKS } from '../../layout.mjs';
 import { bento, cta, faq, hero, links, logos, pair, section, split, stage, stateTag, steps } from '../../sections.mjs';
 import * as V from '../../visuals.mjs';
 import * as P from './_visuals.mjs';
 
 const CTAS = [['Get started', LINKS.SIGNUP], ['Browse apps', '#directory', 'link']];
-
-const linearDraft = `<div class="ui">${V.draft({
-  text: 'Thanks for letting us know. That export problem was fixed on Tuesday, so it should work now. If it still fails, reply here and a teammate will take a look.',
-  sources: [{ app: 'linear', name: 'Searched "CSV export fails"' }],
-})}</div>`;
-
-const stripeThread = V.app({
-  layout: 'two',
-  minHeight: 0,
-  cols: [V.thread({
-    name: 'Maya Chen',
-    ch: 'chat',
-    badges: [V.pill('Signed in', 'green', 'dot')],
-    messages: [
-      V.msgIn('I was charged $49 twice this month?', 'Maya Chen · Website chat'),
-      V.draft({
-        text: "You're right, Maya: $49 was charged twice on November 1. Would you like me to refund the extra charge? It takes 5 to 10 business days to reach your card.",
-        sources: [{ app: 'stripe', name: 'Stripe charges' }, { icon: 'book', name: 'Refund timing' }],
-      }),
-    ],
-  })],
-});
 
 // The apps directory: what Magpie can look up today, and what comes next.
 const DIRECTORY = [
@@ -69,6 +48,7 @@ export default {
         { logo: 'shopify', name: 'Shopify', soon: true },
       ],
     }),
+    appFlows({ ctas: [] }),
     steps({
       id: 'connect',
       title: 'How to <em>connect an app</em>',
@@ -91,33 +71,6 @@ export default {
       ],
       link: ['How we keep it safe', '/security/'],
       visual: stage({ tone: 'feathers', content: pair(P.toolAccess(), V.trace()) }),
-    }),
-    split({
-      flip: true,
-      id: 'stripe',
-      state: 'beta',
-      title: 'Answer billing questions <em>with Stripe</em>',
-      lead: "Magpie checks the customer's recent charges in your own Stripe account and spots double payments. Refunds stay with your team.",
-      ticks: [
-        '<b>Each charge explained</b> with its date and amount',
-        '<b>Double payments</b> found and flagged',
-        '<b>Refunds of $50 or more</b> go to a teammate to review',
-        '<b>Bank disputes</b> go straight to Billing',
-      ],
-      visual: stage({ tone: 'mint', content: pair(V.stripeCharges({ customer: 'maya@brightline.io', rows: [['in_1QxA', 'Nov 1, Team plan', '$49.00', 'Paid', false], ['in_1QxB', 'Nov 1, Team plan', '$49.00', 'Duplicate', true], ['in_1Pw9', 'Oct 1, Team plan', '$49.00', 'Paid', false]] }), stripeThread) }),
-    }),
-    split({
-      id: 'linear',
-      state: 'beta',
-      title: 'Answer questions about bugs <em>with Linear</em>',
-      lead: 'When a customer reports a problem, Magpie checks Linear for a matching issue and tells them its status in plain words.',
-      ticks: [
-        '<b>Whether the bug is known</b>, or already fixed',
-        "<b>Searches only your own team's issues</b>",
-        '<b>No issue links</b>, ids or teammate names shared',
-        '<b>New problems</b> go to your team with a note',
-      ],
-      visual: stage({ content: pair(P.linearFixed(), linearDraft) }),
     }),
     bento({
       id: 'core',

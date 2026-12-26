@@ -2,7 +2,7 @@ import { LINKS } from '../../layout.mjs';
 import { pair, split, stage } from '../../sections.mjs';
 import * as V from '../../visuals.mjs';
 import { beforeTheyBuy, scene, twoUp, useCasePage } from './_shared.mjs';
-import { chatWidget, checksCard, contactCard, inboxScene, redactCard, screenedCard, threadWindow } from './_visuals.mjs';
+import { chatWidget, checksCard, contactCard, inboxScene, pageCard, redactCard, screenedCard, threadWindow } from './_visuals.mjs';
 
 const BRAND = { title: 'Kestrel Pay', color: '#0f5132' };
 
@@ -66,7 +66,38 @@ export default useCasePage({
   ],
   answers: [['Do you charge for transfers?', 'globe', 'Fees page'], ['When will my transfer arrive?', 'book', 'Help center'], ['Why was my card declined?', 'book', 'Help center'], ['What do I need to open an account?', 'file', 'Account guide'], ['What is this $12 charge?', 'stripe', 'Stripe', 'beta']],
   team: [['shield', 'Fraud and disputes', 'A person takes these from the start.'], ['swap', 'Moving money', "Magpie can only read. It can't send, refund or cancel a payment."], ['user', 'Account changes', 'Your team changes limits, names and addresses.'], ['chart', 'Money advice', "You can set a rule that sends these chats to a person."]],
-  follow: { name: 'Alex Kim', ch: 'chat', q: 'Why is my transfer still pending? I sent it at 6 last night.', sources: [{ icon: 'book', name: 'Transfer times', sub: 'Help center', tag: 'Article' }, { icon: 'globe', name: 'Business days', sub: 'kestrelpay.com/help', tag: 'Page' }], claims: ['The cutoff is 5 pm', 'Later transfers clear the next business day'], a: 'Transfers sent after 5 pm clear the next business day, so yours will arrive tomorrow morning.', team: 'Payments', summary: "Alex's transfer was sent two business days ago and still hasn't arrived." },
+  stories: [
+    {
+      tab: 'Double charge',
+      customer: ['Alex Kim', 'chat'],
+      q: 'I was charged $12 twice for Premium this month?',
+      verify: 'app',
+      look: ['stripe', 'book'],
+      seen: 'Stripe shows two payments of $12.00 on November 1.',
+      screen: V.stripeCharges({ customer: 'alex@example.com', rows: [["Premium plan","Nov 1, 09:00","$12.00","Paid",false],["Premium plan","Nov 1, 09:00","$12.00","Duplicate",true]] }),
+      facts: ['Two payments of $12.00', 'Both on November 1'],
+      a: "You're right, Alex. Premium was charged twice on November 1. I'm asking our billing team to return the extra $12.00.",
+      person: { name: 'Grace Liu', team: 'Billing', why: "Magpie can't move money, so a person makes the refund.", note: 'Premium was charged twice on November 1. Alex would like the extra $12.00 back.', reply: "Hi Alex, I've sent the $12.00 back to your card. It takes 5 to 10 business days to arrive." },
+    },
+    {
+      tab: 'Pending transfer',
+      customer: ['Mei Tan', 'whatsapp'],
+      q: 'Why is my transfer still pending? I sent it at 6 last night.',
+      look: ['book', 'globe'],
+      seen: 'The transfer article explains the daily cutoff time.',
+      screen: pageCard({ url: "help.kestrelpay.com", label: "Help center", title: "Transfer times", paras: ["Transfers sent <span class=\"ui-mark\">after 5 pm clear the next business day</span>."] }),
+      facts: ['The cutoff is 5 pm', 'Later transfers clear the next business day'],
+      a: 'Transfers sent after 5 pm clear the next business day, so yours will arrive tomorrow morning.',
+    },
+    {
+      tab: 'Possible fraud',
+      customer: ['Leo Garcia', 'chat'],
+      q: "There's a payment on my card I didn't make.",
+      asked: 'This could be fraud, and you chose to send every fraud report to a person.',
+      a: "I'm getting a teammate to look at this with you now. They'll reply right here.",
+      person: { name: 'Dana Kim', team: 'Disputes', why: 'The chat is marked as urgent, so Dana sees it first.', note: 'Leo reports a card payment that someone else made. Marked as urgent.', reply: "Hi Leo, I've frozen your card so nobody can use it. Which payment didn't you make?" },
+    },
+  ],
   body: [
     beforeTheyBuy({
       title: 'Explain fees and limits <em>before people sign up</em>',
