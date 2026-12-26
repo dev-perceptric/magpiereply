@@ -201,6 +201,7 @@
     motionButtons.forEach(button => {
       button.textContent = isPaused ? 'Play motion' : 'Pause motion';
     });
+    document.documentElement.classList.toggle('quiet', isPaused);
     motionListeners.forEach(listener => listener(isPaused));
   }
   motionButtons.forEach(button => button.addEventListener('click', () => setPaused(!isPaused)));

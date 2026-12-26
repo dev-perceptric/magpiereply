@@ -6,70 +6,18 @@
 
   const { all, byId, clamp, onMotion, playOnce, still, whenDrawn } = window.magpieSite;
 
-  // Shows one panel and hides its siblings.
-  const showOnly = (panels, chosen) => panels.forEach((panel, index) => (panel.hidden = index !== chosen));
-
   const channelButtons = [...byId('chips').children];
   const channelChats = [...byId('stage').children];
   channelButtons.forEach((button, index) => {
     button.addEventListener('click', () => {
       channelButtons.forEach(other => other.setAttribute('aria-pressed', other === button));
-      showOnly(channelChats, index);
+      channelChats.forEach((chat, position) => (chat.hidden = position !== index));
     });
   });
 
-  /* ---------- product tour: scrolling goes through the tabs while the tour stays put, and picking a tab goes to it ---------- */
   const HEADER = document.querySelector('header').offsetHeight;
-  const track = byId('track');
-  const stick = track.querySelector('.stick');
-  const tabs = all('#tour [role=tab]');
-  const tourPanels = all('#tour [role=tabpanel]');
-  let openTab = 0;
 
-  function showTab(index) {
-    if (index === openTab) return;
-    openTab = index;
-    tabs.forEach((tab, position) => {
-      tab.setAttribute('aria-selected', position === index);
-      tab.tabIndex = position === index ? 0 : -1;
-    });
-    showOnly(tourPanels, index);
-    // On phones the row of tabs scrolls sideways, so it follows the open one.
-    const tabRow = tabs[index].parentElement;
-    tabRow.scrollTo({ left: tabs[index].offsetLeft - tabRow.offsetLeft - 40, behavior: still ? 'auto' : 'smooth' });
-    // Feathers are drawn to fit, and a hidden panel has no size.
-    dispatchEvent(new Event('magpie:shown'));
-  }
-
-  const staysPut = () => getComputedStyle(stick).position === 'sticky';
-  const tourScroll = () => track.offsetHeight - stick.offsetHeight;
-
-  function followTour() {
-    if (!staysPut()) return;
-    const progress = clamp((HEADER - track.getBoundingClientRect().top) / tourScroll());
-    showTab(Math.min(tabs.length - 1, Math.floor(progress * tabs.length)));
-  }
-
-  function goToTab(index) {
-    const top = track.getBoundingClientRect().top + scrollY - HEADER;
-    if (staysPut()) scrollTo({ top: top + (tourScroll() * (index + 0.4)) / tabs.length, behavior: 'instant' });
-    else if (scrollY > top) scrollTo({ top, behavior: 'instant' });
-    showTab(index);
-  }
-
-  tabs.forEach((tab, index) => {
-    tab.addEventListener('click', () => goToTab(index));
-    tab.addEventListener('keydown', event => {
-      const step = { ArrowRight: 1, ArrowLeft: -1 }[event.key];
-      if (!step) return;
-      event.preventDefault();
-      const next = tabs[(index + step + tabs.length) % tabs.length];
-      next.click();
-      next.focus({ preventScroll: true });
-    });
-  });
-
-  /* ---------- what the agent does: the three jobs light up in turn, or the one being pointed at.
+  /* ---------- what the agent does: the agents light up in turn, or the one being pointed at.
      On narrow screens they stack, so the one in the middle of the screen lights up instead ---------- */
   const JOB_TURN = 4200;
   const jobs = all('.job');
@@ -104,24 +52,56 @@
   );
   jobs.forEach(job => middleOfScreen.observe(job));
 
-  /* ---------- the word that changes in "Questions answered while you sleep" ---------- */
-  const WORDS = ['sleep', 'pack orders', 'eat lunch', 'take a day off'];
-  const WORD_TURN = 2800;
-  const WORD_FADE = 260;
-  const turningWord = byId('turn').firstElementChild;
-  let wordIndex = 0;
-  let wordTimer = 0;
-  onMotion(isPaused => {
-    clearInterval(wordTimer);
-    if (isPaused) return;
-    wordTimer = setInterval(() => {
-      turningWord.classList.add('out');
-      setTimeout(() => {
-        wordIndex = (wordIndex + 1) % WORDS.length;
-        turningWord.textContent = WORDS[wordIndex];
-        turningWord.classList.remove('out');
-      }, WORD_FADE);
-    }, WORD_TURN);
+  /* ---------- parts that take turns: the four steps, and the example procedures.
+     They move on by themselves while they're on screen, and stay put once someone picks one ---------- */
+  all('[data-turns]').forEach(group => {
+    const turns = [...group.querySelectorAll('[data-turn]')];
+    const shown = [...group.querySelectorAll('[data-panel]')];
+    const wait = Number(group.dataset.turns);
+    let current = 0;
+    let timer = 0;
+    let isPicked = false;
+    let isPaused = true;
+    let isOnScreen = false;
+    group.style.setProperty('--turn', `${wait}ms`);
+    group.classList.add('ready');
+
+    function show(index) {
+      current = index;
+      turns.forEach((turn, position) => {
+        turn.classList.toggle('on', position === index);
+        turn.querySelector('button').setAttribute('aria-expanded', position === index);
+      });
+      shown.forEach((panel, position) => panel.classList.toggle('on', position === index));
+    }
+    function play() {
+      clearTimeout(timer);
+      const isPlaying = isOnScreen && !isPaused && !isPicked;
+      group.classList.toggle('playing', isPlaying);
+      if (!isPlaying) return;
+      timer = setTimeout(() => {
+        show((current + 1) % turns.length);
+        play();
+      }, wait);
+    }
+    turns.forEach((turn, index) =>
+      turn.querySelector('button').addEventListener('click', () => {
+        isPicked = true;
+        show(index);
+        play();
+      })
+    );
+    onMotion(paused => {
+      isPaused = paused;
+      play();
+    });
+    new IntersectionObserver(
+      ([entry]) => {
+        isOnScreen = entry.isIntersecting;
+        play();
+      },
+      { threshold: 0.35 }
+    ).observe(group);
   });
 
   /* ---------- price calculator (keep in step with /pricing/) ---------- */
@@ -241,7 +221,6 @@
     if (still) return;
     const viewport = innerHeight;
     document.documentElement.style.setProperty('--p', Math.min(1, scrollY / 900));
-    followTour();
     lightWords(viewport);
     followQuestion(viewport);
     stackUseCases(viewport);
@@ -273,20 +252,20 @@
   if (!still) {
     const placeInRow = element => [...element.parentElement.children].indexOf(element);
     all(
-      '.card, .panel, .meet, .box, .steps article, .three > div, .price > div, .apps2 > div, .team'
+      '.feature, .life, .meet, .box, .price > div, .apps2 > div, .team'
     ).forEach(element => {
       element.classList.add('rv');
-      if (element.matches('.steps article, .three > div, .price > div, .apps2 > div'))
+      const perRow = element.matches('.little') ? 3 : 2;
+      if (element.matches('.feature')) element.style.setProperty('--d', `${(placeInRow(element) % perRow) * 120}ms`);
+      else if (element.matches('.price > div, .apps2 > div'))
         element.style.setProperty('--d', `${placeInRow(element) * 110}ms`);
-      else if (element.matches('.card')) element.style.setProperty('--d', `${(placeInRow(element) % 2) * 140}ms`);
     });
-    all('.shot').forEach(shot =>
-      shot.querySelectorAll('.li, .say .ln').forEach((line, index) => line.style.setProperty('--n', index))
+    all('.feature-show').forEach(show =>
+      show.querySelectorAll('.mini-row').forEach((line, index) => line.style.setProperty('--n', index))
     );
     [...byId('apps').children].forEach((app, index) => app.style.setProperty('--n', index));
 
-    playOnce(all('.rv:not(.panel), #apps'), 'in', { threshold: 0.14, rootMargin: '0px 0px -6% 0px' });
-    playOnce(all('.panel'), 'in', { threshold: 0.04 });
+    playOnce(all('.rv, #apps'), 'in', { threshold: 0.14, rootMargin: '0px 0px -6% 0px' });
     playOnce(all('.scene'), 'play', { threshold: 0.35 });
   }
 

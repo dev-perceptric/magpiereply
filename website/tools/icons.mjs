@@ -67,6 +67,12 @@ const ICONS = {
   bed: 'bed-double',
   bag: 'shopping-bag',
   truck: 'truck',
+  call: 'phone-call',
+  wave: 'audio-lines',
+  mic: 'mic',
+  sliders: 'sliders-horizontal',
+  pen: 'pencil',
+  undo: 'undo-2',
 };
 
 // Keep only the drawing inside each <svg>, so kit.mjs wraps it in the site's own stroke settings.

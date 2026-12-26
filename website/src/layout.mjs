@@ -18,6 +18,7 @@ export const LINKS = { SIGNUP, LOGIN, DEMO: '/ai-agent/#demo', CONTACT: 'mailto:
 const FEATURES = [
   ['Product overview', '/product/', 'layers', 'Everything on one page'],
   ['AI agent', '/ai-agent/', 'sparkle', 'Magpie answers, checks and hands off'],
+  ['Voice agent', '/voice/', 'call', 'Answers your phone'],
   ['Procedures', '/features/procedures/', 'list', 'Your steps, followed in order'],
   ['Fact check', '/features/fact-check/', 'shield', 'Each claim matched to a source'],
   ['Shared inbox', '/inbox/', 'inbox', 'Your team and Magpie, side by side'],
@@ -50,7 +51,7 @@ const USE_CASES = [
 ];
 
 const FOOTER = [
-  ['Product', [['Product overview', '/product/'], ['Magpie AI agent', '/ai-agent/'], ['Shared inbox', '/inbox/'], ['Help center', '/help-center/'], ['Channels', '/channels/'], ['Integrations', '/integrations/'], ['Pricing', '/pricing/']]],
+  ['Product', [['Product overview', '/product/'], ['Magpie AI agent', '/ai-agent/'], ['Voice agent', '/voice/'], ['Shared inbox', '/inbox/'], ['Help center', '/help-center/'], ['Channels', '/channels/'], ['Integrations', '/integrations/'], ['Pricing', '/pricing/']]],
   ['Features', [['Procedures', '/features/procedures/'], ['MCP', '/features/mcp/'], ['Fact check', '/features/fact-check/'], ['Draft and Auto', '/features/draft-and-auto/'], ['Knowledge', '/features/knowledge/'], ['Tests and Traces', '/features/tests-and-traces/'], ['Automations', '/features/automations/'], ['Contacts', '/features/contacts/'], ['Reports', '/features/reports/'], ['Surveys', '/features/surveys/'], ['Campaigns', '/features/campaigns/']]],
   ['Solutions', [...USE_CASES, ...INDUSTRIES].map(([name, href]) => [name, href])],
   ['Company', [['vs Intercom', '/compare/intercom/'], ['vs Zendesk', '/compare/zendesk/'], ['Security', '/security/'], ['Privacy', '/privacy/'], ['Terms', '/terms/']]],

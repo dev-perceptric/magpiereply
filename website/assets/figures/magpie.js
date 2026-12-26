@@ -1283,3 +1283,89 @@ const flat = (P, x0, y0, x1, y1, z, radius) =>
     tour: [[200, 90], [200, 150], [200, 200], null],
   };
 }
+
+/* ---------- handset: a desk phone, picked up when it rings ---------- */
+{
+  const SIZE = 116;
+  const PHONE = { x: 12, y: 16, w: 92, d: 84 };
+  const TOP = 13;
+  const HAND = { x: 20, y: 24, w: 20, d: 68 };
+  const REST = 3;
+  const LIFTED = 40;
+
+  function mount({ stage, svg }) {
+    const { P, front, g } = scene(svg, 1.6, [
+      [0, SIZE, -5],
+      [SIZE, 0, 0],
+      [SIZE, SIZE, -5],
+      [HAND.x, HAND.y, 70],
+    ]);
+    put(solid(g), box(P, front, 0, 0, SIZE, SIZE, -5, 0, 12, 1.8));
+    const { x, y, w, d } = PHONE;
+    put(solid(g), box(P, front, x, y, x + w, y + d, 0, TOP, 10, 2));
+    const screen = mk(
+      'path',
+      { class: 'sil', d: flat(P, x + 38, y + 9, x + w - 9, y + 27, TOP, 3) },
+      g
+    );
+    const keys = [0, 1, 2, 3]
+      .flatMap(line => [0, 1, 2].map(column => [column, line]))
+      .map(([column, line]) => {
+        const left = x + 38 + column * 16;
+        const top = y + 34 + line * 11;
+        return flat(P, left, top, left + 12, top + 7, TOP, 2.4);
+      });
+    mk('path', { class: 'nf', d: keys.join('') }, g);
+    // The two hollows the handset rests in.
+    const hollow = at => flat(P, HAND.x, at, HAND.x + HAND.w, at + 18, TOP, 6);
+    mk(
+      'path',
+      {
+        class: 'nf lo',
+        d: hollow(HAND.y) + hollow(HAND.y + HAND.d - 18),
+      },
+      g
+    );
+
+    // Two round ends, with the grip on top of them.
+    const ends = [solid(g), solid(g)];
+    const grip = solid(g);
+    [...ends, grip].forEach(part => light(part, true));
+    const height = spring(REST, { eps: 0.02, k: 110, c: 13 });
+    let drawn = NaN;
+
+    return live(
+      stage,
+      svg,
+      dt => {
+        const isMoving = stepS(height, dt);
+        if (height.x === drawn) return isMoving;
+        drawn = height.x;
+        const z = TOP + Math.max(0, drawn);
+        const right = HAND.x + HAND.w;
+        const bottom = HAND.y + HAND.d;
+        put(
+          ends[0],
+          box(P, front, HAND.x, HAND.y, right, HAND.y + 18, z, z + 9, 6, 1.4)
+        );
+        put(
+          ends[1],
+          box(P, front, HAND.x, bottom - 18, right, bottom, z, z + 9, 6, 1.4)
+        );
+        put(
+          grip,
+          box(P, front, HAND.x + 2, HAND.y, right - 2, bottom, z + 7, z + 15, 7, 2)
+        );
+        screen.classList.toggle('hi', drawn > LIFTED / 2);
+        return isMoving;
+      },
+      ([px, py]) => {
+        const far = Math.hypot(px - 160, py - 150);
+        height.t = clamp(LIFTED + 14 - far * 0.32, REST, LIFTED);
+      },
+      () => (height.t = REST),
+      () => {}
+    );
+  }
+  FIGURES.handset = { mount, tour: [[165, 150], [350, 90], [165, 155], null] };
+}

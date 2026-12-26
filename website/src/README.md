@@ -19,7 +19,10 @@ cd website && node src/build.mjs && python3 -m http.server 8080
 | `src/pages/use-cases/_sections.mjs` | the sections those pages share: the example chats in the opening, `jobs`, `duties` (what Magpie answers and what the team handles), `toolkit` and `appMap` |
 | `src/flow.mjs` | the animated journeys: `flow({ stories })` plays a question from the first message to the last reply, and `appFlows()` does it for one app at a time. Both show real app screens, and `assets/site.js` plays them |
 | `src/pages/home.mjs` | the homepage, whose animated scenes have their own `assets/home.css` and `assets/home.js` |
-| `src/pages/_home-demos.mjs` | the four product demos in the homepage's tour |
+| `src/pages/_home-build.mjs` | the homepage's agent cards and its four setup steps, plus the small white cards (`mini`) both use |
+| `src/pages/_home-features.mjs` | the homepage's card for every feature. A new feature gets a card here |
+| `src/pages/_home-demos.mjs` | the people on the homepage and its inbox list |
+| `src/call.mjs` | the phone call a voice agent answers, on the homepage and `/voice/` |
 | `assets/base.css`, `assets/base.js` | the look and motion every page shares |
 | `assets/site.css`, `assets/site.js` | every page except the homepage: sections, the screens kit (`.ui-*`) and the pricing period switch |
 | `assets/demo.js` | the live demo on `/ai-agent/` |
@@ -51,9 +54,9 @@ The Product and Solutions menus come from the lists at the top of `src/layout.mj
 
 ## Look
 
-The same look as the app: a near-white page (`--paper`), white cards with a thin border (`--line`) and evenly rounded corners, headlines in Commissioner and text in Hanken Grotesk. One green (`--accent`, `#0b8168`) marks buttons, links and results, and a pale mint (`--soft`) marks the one card or panel that matters most. No section is dark. The tokens are at the top of `assets/base.css`.
+The same look as the app: a near-white page (`--paper`), white cards with a thin border (`--line`) and evenly rounded corners, headlines in Commissioner and text in Hanken Grotesk. One green (`--accent`, `#0b8168`) marks buttons, links and results, and a pale mint (`--soft`) marks the one card or panel that matters most. No section is dark. On the homepage, the agent cards and the four setup steps have a solid color each: green, yellow, indigo and violet, the same ones the app's menu groups use. White cards sit on top of them. The tokens are at the top of `assets/base.css`.
 
-Section headings sit in the middle with their short text under them, and light up word by word as they come into view. The first button in a pair is a green pill, and the second (`'link'` as its third value) is an outlined one. The changing word in a heading sits on yellow (`--mark`), which is used nowhere else.
+Section headings sit in the middle with their short text under them, and light up word by word as they come into view. The first button in a pair is a green pill, and the second (`'link'` as its third value) is an outlined one. Yellow (`--mark`) also lights the part in use in a line drawing on a solid color.
 
 Motion is part of the look: sections rise into view once, and the lines inside a product screen arrive one after another. People who ask their device for less motion get the finished page right away.
 
@@ -71,10 +74,15 @@ Motion is part of the look: sections rise into view once, and the lines inside a
 | `domino` | one event starting the next | `bell` | calling a person |
 | `reader` | reading your content | `coins` | what each plan costs |
 | `index` | finding one customer's card | `shops` | one shop's light still on |
+| `handset` | a call being answered | | |
 
 - Use each drawing once on a page.
-- They follow the pointer and move by themselves. The Pause motion button in the footer stops that, along with the homepage's tabs and its changing word. People who ask their device for less motion get still drawings.
+- They follow the pointer and move by themselves. The Pause motion button in the footer stops that, along with the homepage's steps and tabs. People who ask their device for less motion get still drawings.
 - They're decoration, so screen readers skip them. Say the idea in the text as well.
+
+## Voice
+
+The voice agent is switched on for chosen accounts only (`docs/voice.md`), so every mention has the `beta` tag, no price, and a link to write to us.
 
 ## Rules for visuals
 

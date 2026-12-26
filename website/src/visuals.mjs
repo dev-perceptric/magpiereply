@@ -12,6 +12,7 @@ const CHANNELS = {
   tiktok: { logo: 'tiktok', name: 'TikTok' },
   chat: { icon: 'chat', name: 'Website chat' },
   sms: { icon: 'sms', name: 'SMS' },
+  phone: { icon: 'call', name: 'Phone call' },
   api: { icon: 'code', name: 'API' },
 };
 
