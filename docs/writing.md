@@ -10,3 +10,4 @@ These articles are the style for MagpieReply articles. Read them before you writ
 - [What is automation testing?](https://katalon.com/resources-center/blog/what-is-automation-testing)
 - [What Is a Software Factory?](https://katalon.com/resources-center/blog/what-is-a-software-factory)
 - [Autonomous Testing: Are We There Yet?](https://katalon.com/resources-center/blog/autonomous-testing-are-we-there-yet)
+- [SEO for Window & Door Companies](https://www.saltwaterdigital.com/window-doors-local-organic-seo/)
