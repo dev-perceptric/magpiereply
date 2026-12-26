@@ -1,10 +1,11 @@
 import { createHash } from 'node:crypto';
+import { markStale } from '../answers/store.js';
 import type { AppClient } from '../chatwoot.js';
 import { listPortals, savePortals } from '../content.js';
 import type { BrainArticle, BrainClient } from '../brain.js';
 import { decrypt } from '../crypto.js';
 import type { Db } from '../db.js';
-import { listActiveTeams, saveKnowledgeHash, type ActiveTeam } from '../repo.js';
+import { listActiveTeams, teamForSync, saveKnowledgeHash, type ActiveTeam } from '../repo.js';
 import { listDocuments, type KnowledgeDocument } from '../sources.js';
 
 // A help center rarely has more than a few hundred articles; this stops a runaway loop on a broken page count.
@@ -17,6 +18,10 @@ export interface SyncDeps {
   brain: BrainClient;
   // Where customers read the help center, for article links in answers.
   publicAppUrl: string;
+  // Checks the answers whose page changed.
+  recheckAnswers: (teamId: number) => Promise<void>;
+  // Tells the team's phone agents to pick up the answers as they are now.
+  refreshVoice: (teamId: number) => Promise<void>;
 }
 
 // Gives the brain everything each team's Magpie should know: every published article of its help centers, plus
@@ -24,11 +29,15 @@ export interface SyncDeps {
 // (and pay for) the same text. With a team id, only that team (after one of its websites or files was read).
 export async function syncKnowledge(deps: SyncDeps, onlyTeamId?: number): Promise<Array<{ teamId: number; articles: number; changed: boolean }>> {
   const results = [];
-  for (const team of await listActiveTeams(deps.db)) {
-    if (onlyTeamId !== undefined && team.id !== onlyTeamId) continue;
-    results.push(await syncTeam(deps, team));
-  }
+  for (const team of await teamsToSync(deps.db, onlyTeamId)) results.push(await syncTeam(deps, team));
   return results;
+}
+
+// One team is synced even while chat is off, because its phone agents use the same answers.
+async function teamsToSync(db: Db, onlyTeamId?: number): Promise<ActiveTeam[]> {
+  if (onlyTeamId === undefined) return listActiveTeams(db);
+  const team = await teamForSync(db, onlyTeamId);
+  return team ? [team] : [];
 }
 
 export async function syncTeam(deps: SyncDeps, team: ActiveTeam): Promise<{ teamId: number; articles: number; changed: boolean }> {
@@ -67,6 +76,9 @@ export async function syncTeam(deps: SyncDeps, team: ActiveTeam): Promise<{ team
 
   await deps.brain.putKnowledge(String(team.id), articles);
   await saveKnowledgeHash(deps.db, team.id, hash);
+  if ((await markStale(deps.db, team.id, articles)) > 0) await deps.recheckAnswers(team.id);
+  // An answer the team edited, switched off or deleted in Content changes on the phone too.
+  await deps.refreshVoice(team.id);
   return { teamId: team.id, articles: articles.length, changed: true };
 }
 

@@ -18,6 +18,7 @@ import {
 } from './repo.js';
 import { evalCases, listEvalRuns, startReplay } from './jobs/replay.js';
 import { autoGate, getFlag, listRuns, monthSpend, runSteps, setCaps, setMonthlyCap, summaryFor } from './trust.js';
+import { answerRoutes } from './answers/routes.js';
 import { accessFor, AppError, connectionsForTurn, IMPORT_PROVIDER, importAppName, disconnect, isProvider, listConnections, startConnect, type AppsDeps } from './apps.js';
 import { BAD_SHOP_MESSAGE, startShopifyConnect } from './shopify-auth.js';
 import type { BrainClient } from './brain.js';
@@ -76,6 +77,9 @@ export interface InternalDeps {
   // Ask AI and Draft with AI (and builds) run as jobs; without it, those routes answer 503.
   enqueueDraft?: (setId: number) => Promise<void>;
   enqueueBuild?: (setId: number) => Promise<void>;
+  enqueueAnswers?: (runId: number) => Promise<void>;
+  // Tells the team's phone agents to pick up new answers. Missing on a server without voice.
+  refreshVoice?: (teamId: number) => Promise<void>;
   // The team's apps (Stripe, Linear, HubSpot, Shopify); left out where they aren't needed.
   apps?: Omit<AppsDeps, 'db' | 'encryptionKey'>;
   // For the AI Agent tab's try-outs; without it, previews answer 503.
@@ -608,6 +612,7 @@ export function createInternalRoutes(deps: InternalDeps): Hono {
   if (deps.apps) internal.route('/accounts/:accountId', connectorRoutes(appsDeps()));
   internal.route('/', shopifyPrivacyRoutes(deps));
   internal.route('/accounts/:accountId/voice', voiceRoutes(deps.db, deps.voice));
+  internal.route('/accounts/:accountId/answers', answerRoutes(deps));
   internal.route('/accounts/:accountId/train', trainRoutes(deps));
   internal.route('/accounts/:accountId/sessions', sessionRoutes(deps));
   internal.route('/accounts/:accountId/ai', draftingRoutes(deps));

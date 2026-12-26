@@ -71,7 +71,7 @@ describe('syncKnowledge', () => {
     });
     const { brain, sent } = fakeBrain();
 
-    const results = await syncKnowledge({ db, encryptionKey: ENCRYPTION_KEY, appClientFor: () => app, brain, publicAppUrl: 'https://app.example.com' });
+    const results = await syncKnowledge({ db, encryptionKey: ENCRYPTION_KEY, appClientFor: () => app, brain, publicAppUrl: 'https://app.example.com', recheckAnswers: async () => undefined, refreshVoice: async () => undefined });
 
     expect(results).toEqual([{ teamId, articles: 2, changed: true }]);
     expect(sent).toHaveLength(1);
@@ -86,7 +86,7 @@ describe('syncKnowledge', () => {
     await createTestTeam(db);
     const pages = { help: [[article(1)]] };
     const { brain, sent } = fakeBrain();
-    const deps = { db, encryptionKey: ENCRYPTION_KEY, brain, publicAppUrl: 'https://app.example.com' };
+    const deps = { db, encryptionKey: ENCRYPTION_KEY, brain, publicAppUrl: 'https://app.example.com', recheckAnswers: async () => undefined, refreshVoice: async () => undefined };
 
     await syncKnowledge({ ...deps, appClientFor: () => fakeApp([portal('help')], pages) });
     const second = await syncKnowledge({ ...deps, appClientFor: () => fakeApp([portal('help')], pages) });
@@ -102,7 +102,7 @@ describe('syncKnowledge', () => {
     await db.query("update agent.teams set mode = 'off' where id = $1", [teamId]);
     const { brain, sent } = fakeBrain();
 
-    const results = await syncKnowledge({ db, encryptionKey: ENCRYPTION_KEY, appClientFor: () => fakeApp([portal('help')], { help: [[article(1)]] }), brain, publicAppUrl: 'https://app.example.com' });
+    const results = await syncKnowledge({ db, encryptionKey: ENCRYPTION_KEY, appClientFor: () => fakeApp([portal('help')], { help: [[article(1)]] }), brain, publicAppUrl: 'https://app.example.com', recheckAnswers: async () => undefined, refreshVoice: async () => undefined });
 
     expect(results).toEqual([]);
     expect(sent).toHaveLength(0);
@@ -124,7 +124,7 @@ describe('syncKnowledge with websites and files', () => {
     const app = fakeApp([portal('help')], { help: [[article(1)]] });
     const { brain, sent } = fakeBrain();
 
-    await syncKnowledge({ db, encryptionKey: ENCRYPTION_KEY, appClientFor: () => app, brain, publicAppUrl: 'https://app.example.com' }, teamId);
+    await syncKnowledge({ db, encryptionKey: ENCRYPTION_KEY, appClientFor: () => app, brain, publicAppUrl: 'https://app.example.com', recheckAnswers: async () => undefined, refreshVoice: async () => undefined }, teamId);
 
     expect(sent.map(call => call.teamId)).toEqual([String(teamId)]);
     expect(sent[0]!.articles.map(row => [row.id.replace(/\d+$/, 'N'), row.title, row.url])).toEqual([
@@ -144,7 +144,7 @@ describe('syncKnowledge with imports', () => {
     const [document] = await listDocuments(db, teamId);
     const { brain, sent } = fakeBrain();
 
-    await syncKnowledge({ db, encryptionKey: ENCRYPTION_KEY, appClientFor: () => fakeApp([], {}), brain, publicAppUrl: 'https://app.example.com' }, teamId);
+    await syncKnowledge({ db, encryptionKey: ENCRYPTION_KEY, appClientFor: () => fakeApp([], {}), brain, publicAppUrl: 'https://app.example.com', recheckAnswers: async () => undefined, refreshVoice: async () => undefined }, teamId);
 
     expect(sent[0]!.articles).toEqual([
       { id: `shopify-${document!.id}`, title: 'Blue mug', body: 'A blue mug that holds 350 ml.', url: 'https://shop.example.com/products/blue-mug' },

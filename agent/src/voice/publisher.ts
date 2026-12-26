@@ -1,5 +1,6 @@
 import { createHash, createHmac } from 'node:crypto';
 import type { PoolClient } from 'pg';
+import { sharedAnswers } from '../answers/store.js';
 import type { AppsDeps } from '../apps.js';
 import type { AppClient } from '../chatwoot.js';
 import { decrypt, encrypt } from '../crypto.js';
@@ -8,7 +9,7 @@ import { lookupTools } from '../lookups/index.js';
 import { CartesiaError, isGone, type AgentBody, type CartesiaClient, type Removable } from './cartesia.js';
 import { compileAgent, forTest, type CompiledAgent } from './compile.js';
 import type { VoiceDraft } from './settings.js';
-import { findAgent, listNumbers, removeLater, setNumberAgent, type VoiceAgent } from './store.js';
+import { findAgent, listAgents, listNumbers, removeLater, setNumberAgent, type VoiceAgent } from './store.js';
 import { cartesiaTool, type ToolName } from './tools.js';
 import type { Voice } from './voices.js';
 
@@ -141,7 +142,8 @@ async function bodyFor(deps: VoiceDeps, agentId: number, compiled: CompiledAgent
 const COLUMNS = { live: 'cartesia_agent_id', test: 'cartesia_test_id' } as const;
 
 async function push(deps: VoiceDeps, agent: VoiceAgent, draft: VoiceDraft, copy: keyof typeof COLUMNS): Promise<string> {
-  const compiled = compileAgent(draft, deps.apps ? await lookupTools(deps.apps, agent.teamId) : []);
+  const lookups = deps.apps ? await lookupTools(deps.apps, agent.teamId) : [];
+  const compiled = compileAgent(draft, lookups, draft.shared_answers ? await sharedAnswers(deps.db, agent.teamId) : []);
   const { body, objects } = await bodyFor(deps, agent.id, copy === 'test' ? forTest(compiled) : compiled);
   const column = COLUMNS[copy];
   const row = (await deps.db.query<{ id: string | null }>(`select ${column} as id from agent.voice_agents where id = $1`, [agent.id])).rows[0];
@@ -229,6 +231,13 @@ export async function teachAgent(deps: VoiceDeps, agent: VoiceAgent, item: Voice
     JSON.stringify(add(agent.draft)),
     live && JSON.stringify(live),
   ]);
+}
+
+// Sends the team's newest shared answers to its published agents. Edits that aren't published stay that way.
+export async function refreshAnswers(deps: VoiceDeps, teamId: number): Promise<void> {
+  for (const agent of await listAgents(deps.db, teamId)) {
+    if (agent.live?.shared_answers) await pushSafely(deps, agent, agent.live, 'live');
+  }
 }
 
 // Puts the draft on the private test copy and opens one browser call to it. Callers keep hearing the last publish.

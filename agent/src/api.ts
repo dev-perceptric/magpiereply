@@ -5,9 +5,9 @@ import { createAppClient } from './chatwoot.js';
 import { createBrainClient } from './brain.js';
 import { createHttpApp } from './http.js';
 import { createCartesiaClient } from './voice/cartesia.js';
-import type { VoiceDeps } from './voice/publisher.js';
+import { refreshAnswers, type VoiceDeps } from './voice/publisher.js';
 import { createVoiceLibrary } from './voice/voices.js';
-import { enqueueBuild, enqueueDraft, enqueueQuestions, enqueueRead, enqueueReplay, enqueueSync, enqueueTurn, enqueueVoiceCall, startQueue } from './queue.js';
+import { enqueueAnswers, enqueueBuild, enqueueDraft, enqueueQuestions, enqueueRead, enqueueReplay, enqueueSync, enqueueTurn, enqueueVoiceCall, enqueueVoiceRefresh, startQueue, VOICE_REFRESH_QUEUE, type TeamJob } from './queue.js';
 
 const config = loadConfig();
 const db = createDb(config.DATABASE_URL);
@@ -29,6 +29,11 @@ const voice: VoiceDeps | undefined = cartesia && {
   verificationEmails: config.VERIFICATION_EMAILS === 'on',
   enqueueCall: callId => enqueueVoiceCall(boss, { callId }),
 };
+if (voice) {
+  await boss.work<TeamJob>(VOICE_REFRESH_QUEUE, async jobs => {
+    for (const job of jobs) await refreshAnswers(voice, job.data.teamId);
+  });
+}
 
 const app = createHttpApp({
   db,
@@ -46,7 +51,14 @@ const app = createHttpApp({
         enqueueReplay: evalRunId => enqueueReplay(boss, { evalRunId }),
         enqueueQuestions: evalRunId => enqueueQuestions(boss, { evalRunId }),
         // The worker runs these jobs only with a brain, so without one the routes answer 503.
-        ...(brain ? { enqueueDraft: (setId: number) => enqueueDraft(boss, { setId }), enqueueBuild: (setId: number) => enqueueBuild(boss, { setId }) } : {}),
+        ...(brain
+          ? {
+              enqueueDraft: (setId: number) => enqueueDraft(boss, { setId }),
+              enqueueBuild: (setId: number) => enqueueBuild(boss, { setId }),
+              enqueueAnswers: (runId: number) => enqueueAnswers(boss, { runId }),
+            }
+          : {}),
+        ...(voice ? { refreshVoice: (teamId: number) => enqueueVoiceRefresh(boss, { teamId }) } : {}),
         apps: { publicUrl: config.PUBLIC_URL, env: process.env },
         appClientFor: token => createAppClient(config.APP_URL, token),
         brain,

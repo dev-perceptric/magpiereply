@@ -165,6 +165,32 @@ export interface BrainDraftResult {
   failed_sections?: string[];
 }
 
+export interface BrainAnswersRequest {
+  team_id: string;
+  conversations: PastConversation[];
+  // Questions a person already dealt with, so they aren't listed again.
+  settled: string[];
+  // Only these questions, checked again. Nothing new is listed.
+  recheck?: Array<{ question: string; topic: string }>;
+}
+
+export interface BrainAnswer {
+  question: string;
+  topic: string;
+  kind: 'found' | 'conflict' | 'missing' | 'live';
+  answer: string;
+  // How many of the conversations asked it.
+  asked: number;
+  money: boolean;
+  sources: Array<{ title: string; url: string | null; passage: string }>;
+  options: Array<{ answer: string; title: string; url: string | null; conversation_id: number | null }>;
+}
+
+export interface BrainAnswersResult {
+  questions: BrainAnswer[];
+  cost_usd: string;
+}
+
 export interface BrainClient {
   runTurn(request: BrainTurnRequest): Promise<BrainTurnReply>;
   // Replay tests: Magpie's reply now against the one a teammate sent.
@@ -177,6 +203,8 @@ export interface BrainClient {
   ask(request: BrainAskRequest): Promise<BrainDraftResult>;
   draft(request: BrainDraftRequest): Promise<BrainDraftResult>;
   build(request: BrainBuildRequest): Promise<BrainDraftResult>;
+  // What customers ask most, and what the team's content says to each question.
+  answers(request: BrainAnswersRequest): Promise<BrainAnswersResult>;
 }
 
 export class BrainError extends Error {
@@ -198,6 +226,8 @@ export const DETECT_TIMEOUT_MS = 15_000;
 export const ASK_TIMEOUT_MS = 50_000;
 export const DRAFT_TIMEOUT_MS = 75_000;
 export const BUILD_TIMEOUT_MS = 900_000;
+// One call that lists the questions, then up to four at once that check them.
+export const ANSWERS_TIMEOUT_MS = 240_000;
 
 type Posted = { status: number; body: string };
 
@@ -237,6 +267,18 @@ export function createBrainClient(baseUrl: string, apiKey: string): BrainClient 
     ask: request => drafting('/magpie/ask', request, ASK_TIMEOUT_MS),
     draft: request => drafting('/magpie/draft', request, DRAFT_TIMEOUT_MS),
     build: request => drafting('/magpie/build', request, BUILD_TIMEOUT_MS, postSlowly),
+    async answers(request) {
+      const response = await fetch(new URL('/magpie/answers', baseUrl), {
+        method: 'POST',
+        headers: { authorization: `Bearer ${apiKey}`, 'content-type': 'application/json' },
+        body: JSON.stringify(request),
+        signal: AbortSignal.timeout(ANSWERS_TIMEOUT_MS),
+      });
+      if (!response.ok) {
+        throw new BrainError(`brain answers failed with ${response.status}`, response.status);
+      }
+      return (await response.json()) as BrainAnswersResult;
+    },
     async runTurn(request) {
       const response = await fetch(new URL('/magpie/reply', baseUrl), {
         method: 'POST',

@@ -68,6 +68,8 @@ export const VoiceDraft = z
     content: z
       .array(z.object({ id, title: needed(MAX.contentTitle, 'title'), body: needed(MAX.contentBody, 'text') }))
       .max(MAX.content, `Keep the list to ${MAX.content} items.`),
+    // What the team's content says to common questions, and what the team answered itself. Kept up to date on its own.
+    shared_answers: z.boolean(),
     words: z.array(z.string().trim().min(1).max(MAX.word, `Keep each word under ${MAX.word} characters.`)).max(MAX.words, `Keep the list to ${MAX.words} words.`),
     pronunciations: z
       .array(z.object({ word: needed(100, 'word'), say: needed(200, 'pronunciation') }))
@@ -141,6 +143,7 @@ export function newDraft(start: { name: string; business: string; job: Job; time
     instructions: '',
     procedures: [],
     content: [],
+    shared_answers: true,
     words: [],
     pronunciations: [],
     statements: [],

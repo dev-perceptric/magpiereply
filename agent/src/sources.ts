@@ -217,11 +217,12 @@ export async function listDocuments(db: Db, teamId: number): Promise<KnowledgeDo
   return result.rows.map(row => ({ id: Number(row.id), sourceId: Number(row.source_id), kind: row.kind, url: row.url, title: row.title, body: row.body }));
 }
 
-// Websites and imports last read more than a day ago, for teams the agent works for.
+// Websites and imports last read more than a day ago, for teams with chat on or a published phone agent.
 export async function sourcesDueForRead(db: Db): Promise<Array<{ id: number; teamId: number; kind: string }>> {
   const result = await db.query<{ id: string; team_id: string; kind: string }>(
     `select s.id, s.team_id, s.kind from agent.knowledge_sources s join agent.teams t on t.id = s.team_id
-     where s.kind in ('website', 'shopify', 'zendesk', 'intercom', 'notion', 'confluence') and t.mode <> 'off'
+     where s.kind in ('website', 'shopify', 'zendesk', 'intercom', 'notion', 'confluence')
+       and (t.mode <> 'off' or exists (select 1 from agent.voice_agents v where v.team_id = t.id and v.live is not null))
        and (s.read_at is null or s.read_at < now() - interval '20 hours')
      order by s.id`,
   );

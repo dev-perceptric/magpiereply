@@ -1,4 +1,5 @@
 import { createHmac } from 'node:crypto';
+import { saveRun, startRun } from '../src/answers/store.js';
 import { afterAll, beforeEach, describe, expect, it } from 'vitest';
 import type { AppClient, VoiceCallRecord } from '../src/chatwoot.js';
 import { listGaps } from '../src/content.js';
@@ -9,7 +10,7 @@ import { signedByCartesia } from '../src/voice/calls.js';
 import { createCartesiaClient } from '../src/voice/cartesia.js';
 import { compileAgent } from '../src/voice/compile.js';
 import { withNotice } from '../src/voice/notice.js';
-import { toolSecret, type VoiceDeps } from '../src/voice/publisher.js';
+import { refreshAnswers, toolSecret, type VoiceDeps } from '../src/voice/publisher.js';
 import { newDraft, VoiceDraft } from '../src/voice/settings.js';
 import { createVoiceLibrary, toVoice } from '../src/voice/voices.js';
 import { createTestTeam, ENCRYPTION_KEY, freshDb, INTERNAL_KEY, internalCall } from './helpers.js';
@@ -165,6 +166,16 @@ describe('compiling an agent', () => {
     expect(compileAgent(draft({ account_access: true }), [lookup]).tools).toEqual(['take_message', 'send_code', 'check_code', 'look_up_account']);
     expect(compileAgent(draft({ account_access: true }), []).tools).toEqual(['take_message']);
     expect(compileAgent(draft(), [lookup]).config.instructions).toContain('You can’t see customer accounts.');
+  });
+
+  it('prefers what is written on the agent over a shared answer', () => {
+    const { instructions } = compileAgent(draft({ content: [{ id: 'a', title: 'Return window?', body: 'Ask us.' }] }), [], [
+      { title: 'return window?', body: '30 days.' },
+      { title: 'Parking?', body: 'Behind the shop.' },
+    ]).config;
+    expect(instructions).toContain('Ask us.');
+    expect(instructions).toContain('Behind the shop.');
+    expect(instructions).not.toContain('30 days.');
   });
 
   it('moves content past the length limit into searchable documents', () => {
@@ -405,6 +416,29 @@ describe('after a call', () => {
     await putCallInInbox(deps, queued[0]!);
     expect(records).toEqual([expect.objectContaining({ caller_name: 'Maya', needs_reply: true, message: { text: 'Please call back.', phone: '+14155550123' } })]);
     expect(await listGaps(db, teamId, 77)).toEqual([expect.objectContaining({ question: 'Do you ship to Canada?', voiceAgentId: id })]);
+  });
+
+  it('gives shared answers to live agents, without publishing other edits', async () => {
+    const { id } = await published();
+    await edit(id, { instructions: 'Not ready yet.' });
+    await saveRun(db, teamId, (await startRun(db, teamId, { usageId: 1, input: {} }))!, [
+      { question: 'Return window?', topic: 'Returns', kind: 'found', answer: 'You have 30 days.', asked: 0, money: true, sources: [], options: [] },
+      { question: 'Gift cards?', topic: 'Gifts', kind: 'missing', answer: '', asked: 0, money: false, sources: [], options: [] },
+    ]);
+    await makeAgent();
+    sent = [];
+    await refreshAnswers(voice, teamId);
+    const patches = sent.filter(request => request.what.startsWith('PATCH /v1/agents/'));
+    expect(patches).toHaveLength(1);
+    expect(patches[0]!.body.config.instructions).toContain('You have 30 days.');
+    expect(patches[0]!.body.config.instructions).not.toContain('Gift cards?');
+    expect(patches[0]!.body.config.instructions).not.toContain('Not ready yet.');
+
+    await edit(id, { shared_answers: false });
+    await call('POST', `/agents/${id}/publish`);
+    sent = [];
+    await refreshAnswers(voice, teamId);
+    expect(sent).toEqual([]);
   });
 
   it('teaches a live agent one answer without publishing its other edits', async () => {

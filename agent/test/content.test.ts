@@ -60,7 +60,7 @@ function setup(app: AppClient) {
       return { articles: articles.length, pieces: articles.length };
     },
   };
-  const deps = { db, encryptionKey: ENCRYPTION_KEY, appClientFor: () => app, brain, publicAppUrl: 'https://app.example.com' };
+  const deps = { db, encryptionKey: ENCRYPTION_KEY, appClientFor: () => app, brain, publicAppUrl: 'https://app.example.com', recheckAnswers: async () => undefined, refreshVoice: async () => undefined };
   const sync = async () => syncTeam(deps, (await listActiveTeams(db))[0]!);
   return { sent, sync };
 }

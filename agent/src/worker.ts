@@ -4,6 +4,7 @@ import { createBrainClient } from './brain.js';
 import { createDb, migrate } from './db.js';
 import { createReaderClient } from './reader.js';
 import { readSource } from './jobs/read-source.js';
+import { failStuckRuns, recheckAnswers, runAnswers } from './jobs/answers.js';
 import { runBuild } from './jobs/build.js';
 import { runDraft } from './jobs/draft.js';
 import { runQuestions } from './jobs/questions.js';
@@ -17,16 +18,20 @@ import { sourcesDueForRead } from './sources.js';
 import { purgeChangeSets } from './drafting/store.js';
 import { purgeTurns } from './turns.js';
 import {
+  ANSWERS_QUEUE,
   BUILD_QUEUE,
   DRAFT_QUEUE,
   enqueueRead,
+  enqueueRecheck,
   enqueueSync,
+  enqueueVoiceRefresh,
   IMPORT_READ_QUEUE,
   PURGE_TURNS_QUEUE,
   PURGE_TURNS_SCHEDULE,
   STUCK_SETS_QUEUE,
   STUCK_SETS_SCHEDULE,
   READ_QUEUE,
+  RECHECK_QUEUE,
   READ_RETRY_LIMIT,
   REFRESH_QUEUE,
   REFRESH_SCHEDULE,
@@ -37,6 +42,8 @@ import {
   SYNC_SCHEDULE,
   TURN_QUEUE,
   VOICE_CALL_QUEUE,
+  type AnswersJob,
+  type TeamJob,
   type VoiceCallJob,
   type DraftJob,
   type ReadJob,
@@ -74,12 +81,18 @@ await boss.work<VoiceCallJob>(VOICE_CALL_QUEUE, { localConcurrency: 2 }, async j
 });
 if (brain) {
   const appClientFor = (token: string) => createAppClient(config.APP_URL, token);
+  const syncDeps = {
+    db,
+    encryptionKey: config.ENCRYPTION_KEY,
+    appClientFor,
+    brain,
+    publicAppUrl: config.APP_PUBLIC_URL ?? config.APP_URL,
+    recheckAnswers: (teamId: number) => enqueueRecheck(boss, { teamId }),
+    refreshVoice: (teamId: number) => enqueueVoiceRefresh(boss, { teamId }),
+  };
   await boss.work<SyncJob>(SYNC_QUEUE, async jobs => {
     for (const job of jobs) {
-      const results = await syncKnowledge(
-        { db, encryptionKey: config.ENCRYPTION_KEY, appClientFor, brain, publicAppUrl: config.APP_PUBLIC_URL ?? config.APP_URL },
-        job.data.teamId,
-      );
+      const results = await syncKnowledge(syncDeps, job.data.teamId);
       for (const result of results.filter(team => team.changed)) {
         console.log(`[sync] team ${result.teamId}: ${result.articles} articles and pages sent to the brain`);
       }
@@ -104,12 +117,13 @@ if (brain) {
   });
   // A build takes minutes, so two at a time is plenty.
   await boss.work<DraftJob>(BUILD_QUEUE, { localConcurrency: 2 }, async jobs => {
-    for (const job of jobs) {
-      await runBuild(
-        { db, encryptionKey: config.ENCRYPTION_KEY, appClientFor, brain, publicAppUrl: config.APP_PUBLIC_URL ?? config.APP_URL },
-        job.data.setId,
-      );
-    }
+    for (const job of jobs) await runBuild(syncDeps, job.data.setId);
+  });
+  await boss.work<AnswersJob>(ANSWERS_QUEUE, { localConcurrency: 2 }, async jobs => {
+    for (const job of jobs) await runAnswers(syncDeps, job.data.runId);
+  });
+  await boss.work<TeamJob>(RECHECK_QUEUE, async jobs => {
+    for (const job of jobs) await recheckAnswers(syncDeps, job.data.teamId);
   });
   await boss.send(SYNC_QUEUE, {}); // once now, so a fresh start doesn't wait 15 minutes
 }
@@ -146,6 +160,8 @@ await boss.schedule(PURGE_TURNS_QUEUE, PURGE_TURNS_SCHEDULE);
 await boss.work(STUCK_SETS_QUEUE, async () => {
   const stuck = await failStuckSets(db);
   if (stuck > 0) console.log(`[worker] ended ${stuck} AI change sets whose job never came back`);
+  const runs = await failStuckRuns(db);
+  if (runs > 0) console.log(`[worker] ended ${runs} answer searches whose job never came back`);
 });
 await boss.schedule(STUCK_SETS_QUEUE, STUCK_SETS_SCHEDULE);
 await boss.send(STUCK_SETS_QUEUE, {}); // once now, since a restart is what leaves them behind

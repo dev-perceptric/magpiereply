@@ -1,4 +1,5 @@
-import type { Db } from './db.js';
+import type { PoolClient } from 'pg';
+import { inTransaction, type Db } from './db.js';
 import { toSource, SOURCE_COLUMNS, type KnowledgeSource, type SourceRow } from './sources.js';
 
 // What a team gives Magpie to read besides files and websites: short snippets it writes itself, and the help
@@ -15,58 +16,41 @@ interface SnippetInput {
 
 // Returns 'full' when the team already has the most snippets it may keep.
 export async function addSnippet(db: Db, teamId: number, input: SnippetInput): Promise<KnowledgeSource | 'full'> {
-  const client = await db.connect();
-  try {
-    await client.query('begin');
-    // One snippet at a time per team, so two saves can't both pass the limit.
-    await client.query('select pg_advisory_xact_lock($1)', [teamId]);
-    const count = await client.query<{ count: string }>("select count(*) from agent.knowledge_sources where team_id = $1 and kind = 'snippet'", [teamId]);
-    if (Number(count.rows[0]!.count) >= MAX_SNIPPETS) {
-      await client.query('rollback');
-      return 'full';
-    }
-    const inserted = await client.query<SourceRow>(
-      `insert into agent.knowledge_sources (team_id, kind, title, status, pages, read_at) values ($1, 'snippet', $2, 'ready', 1, now())
-       returning ${SOURCE_COLUMNS}`,
-      [teamId, input.title],
-    );
-    const row = inserted.rows[0]!;
-    await client.query('insert into agent.knowledge_documents (source_id, url, title, body) values ($1, null, $2, $3)', [row.id, input.title, input.body]);
-    await client.query('commit');
-    return toSource(row);
-  } catch (error) {
-    await client.query('rollback');
-    throw error;
-  } finally {
-    client.release();
-  }
+  return inTransaction(db, client => insertSnippet(client, teamId, input));
+}
+
+// The same save inside a transaction that's already open.
+export async function insertSnippet(client: PoolClient, teamId: number, input: SnippetInput): Promise<KnowledgeSource | 'full'> {
+  // One snippet at a time per team, so two saves can't both pass the limit.
+  await client.query('select pg_advisory_xact_lock($1)', [teamId]);
+  const count = await client.query<{ count: string }>("select count(*) from agent.knowledge_sources where team_id = $1 and kind = 'snippet'", [teamId]);
+  if (Number(count.rows[0]!.count) >= MAX_SNIPPETS) return 'full';
+  const inserted = await client.query<SourceRow>(
+    `insert into agent.knowledge_sources (team_id, kind, title, status, pages, read_at) values ($1, 'snippet', $2, 'ready', 1, now())
+     returning ${SOURCE_COLUMNS}`,
+    [teamId, input.title],
+  );
+  const row = inserted.rows[0]!;
+  await client.query('insert into agent.knowledge_documents (source_id, url, title, body) values ($1, null, $2, $3)', [row.id, input.title, input.body]);
+  return toSource(row);
 }
 
 // Returns null when the snippet isn't this team's.
 export async function updateSnippet(db: Db, teamId: number, sourceId: number, input: SnippetInput): Promise<KnowledgeSource | null> {
-  const client = await db.connect();
-  try {
-    await client.query('begin');
-    const updated = await client.query<SourceRow>(
-      `update agent.knowledge_sources set title = $3, updated_at = now() where id = $1 and team_id = $2 and kind = 'snippet'
-       returning ${SOURCE_COLUMNS}`,
-      [sourceId, teamId, input.title],
-    );
-    const row = updated.rows[0];
-    if (!row) {
-      await client.query('rollback');
-      return null;
-    }
-    await client.query('delete from agent.knowledge_documents where source_id = $1', [sourceId]);
-    await client.query('insert into agent.knowledge_documents (source_id, url, title, body) values ($1, null, $2, $3)', [sourceId, input.title, input.body]);
-    await client.query('commit');
-    return toSource(row);
-  } catch (error) {
-    await client.query('rollback');
-    throw error;
-  } finally {
-    client.release();
-  }
+  return inTransaction(db, client => rewriteSnippet(client, teamId, sourceId, input));
+}
+
+export async function rewriteSnippet(client: PoolClient, teamId: number, sourceId: number, input: SnippetInput): Promise<KnowledgeSource | null> {
+  const updated = await client.query<SourceRow>(
+    `update agent.knowledge_sources set title = $3, updated_at = now() where id = $1 and team_id = $2 and kind = 'snippet'
+     returning ${SOURCE_COLUMNS}`,
+    [sourceId, teamId, input.title],
+  );
+  const row = updated.rows[0];
+  if (!row) return null;
+  await client.query('delete from agent.knowledge_documents where source_id = $1', [sourceId]);
+  await client.query('insert into agent.knowledge_documents (source_id, url, title, body) values ($1, null, $2, $3)', [sourceId, input.title, input.body]);
+  return toSource(row);
 }
 
 export async function setSourceUse(db: Db, teamId: number, sourceId: number, use: boolean): Promise<KnowledgeSource | null> {

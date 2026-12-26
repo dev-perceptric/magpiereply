@@ -25,7 +25,7 @@ const HTTP_UNAVAILABLE = 503;
 const MAX_BY = 100;
 const MAX_KEY_NAME = 60;
 // Rails may send up to a build's worth; the job sends the brain the newest 40.
-const MAX_CONVERSATIONS = 150;
+export const MAX_CONVERSATIONS = 150;
 const MAX_MESSAGES = 20;
 const MAX_MESSAGE = 2000;
 const BUILD_RUNNING = "Magpie is still building. It'll be ready in a few minutes.";
@@ -48,17 +48,17 @@ const AskBody = z.object({
   turn_id: z.number().int().positive().nullable().default(null),
   by,
 });
-const Conversation = z.object({
+export const PastConversationBody = z.object({
   id: z.number().int().positive(),
   messages: z.array(z.object({ role: z.enum(['customer', 'agent']), content: z.string().max(MAX_MESSAGE) })).max(MAX_MESSAGES),
 });
 const DraftBody = z.object({
   section: z.enum(AI_SECTIONS.filter(section => section !== 'basics') as [string, ...string[]]),
   instructions: z.string().trim().max(MAX_REQUEST).default(''),
-  conversations: z.array(Conversation).max(MAX_CONVERSATIONS).default([]),
+  conversations: z.array(PastConversationBody).max(MAX_CONVERSATIONS).default([]),
   by,
 });
-const BuildBody = z.object({ conversations: z.array(Conversation).max(MAX_CONVERSATIONS).default([]), by });
+const BuildBody = z.object({ conversations: z.array(PastConversationBody).max(MAX_CONVERSATIONS).default([]), by });
 const KeepBody = z.object({ section: Section, value: z.unknown().optional(), by });
 const ByBody = z.object({ by });
 const KeyBody = z.object({ name: z.string().trim().min(1).max(MAX_KEY_NAME), by });
@@ -82,7 +82,7 @@ export function draftingRoutes(deps: InternalDeps): Hono {
   async function start(
     c: Context,
     teamId: number,
-    kind: AiKind,
+    kind: Exclude<AiKind, 'answers'>,
     set: { section?: z.infer<typeof Section> | null; request: string; turnId?: number | null; by: string | null; input?: unknown },
   ): Promise<Response> {
     const reserved = await reserveAiRequest(deps.db, teamId, kind);

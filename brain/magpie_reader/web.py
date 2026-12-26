@@ -1,6 +1,7 @@
 """Websites: checks an address is a public one, then crawls it with Crawl4AI over plain HTTP (no browser).
 
-The crawl stays on the site's own domain, keeps to HTML pages, respects robots.txt and stops at max_pages.
+The crawl stays on the site's own domain, keeps to HTML pages, respects robots.txt and stops at max_pages. Pages
+that answer customers (help, shipping, returns, contact) are read first, so a big catalog can't use up the pages.
 """
 
 from __future__ import annotations
@@ -15,6 +16,15 @@ from urllib.parse import urlsplit
 # Below this much text a filtered page is mostly menus, so the unfiltered text is used instead.
 FIT_MIN_CHARS = 200
 MAX_DEPTH = 3
+# Matched against whole words of an address, in the languages most sites use.
+KEY_PAGE = re.compile(
+    r"(?<![a-z])(help|faqs?|questions|support|contact|about|shipping|delivery|returns?|refunds?|exchanges?|warranty|guarantee|"
+    r"polic(y|ies)|terms|pricing|prices|plans|hours|locations?|stores?|size|sizing|payments?|billing|services|appointments?|booking|"
+    r"ayuda|contacto|envios?|devoluciones|preguntas|precios|horarios|aide|livraison|retours?|tarifs|horaires|"
+    r"hilfe|kontakt|versand|ruckgabe|rueckgabe|preise|oeffnungszeiten)(?![a-z])"
+)
+# One page per product, post or tag. There can be thousands, and they rarely say how the business works.
+CATALOG_PAGE = re.compile(r"/(products?|collections?|categor(y|ies)|tags?|blogs?|news|posts?|authors?|search|cart|account|login)(/|$)")
 
 
 class UnsafeUrl(ValueError):
@@ -49,20 +59,34 @@ def page_text(result: Any) -> str:
     return clean_markdown(fit if len(fit) >= FIT_MIN_CHARS else raw)
 
 
+def page_priority(url: str) -> float:
+    """Higher is read sooner: pages that answer customers, then everything else, then the catalog and the blog."""
+    path = urlsplit(url).path.lower()
+    if CATALOG_PAGE.search(path):
+        return 0.0
+    return 1.0 if KEY_PAGE.search(path) else 0.5
+
+
 async def crawl_website(url: str, max_pages: int) -> list[dict[str, Any]]:
     from crawl4ai import AsyncWebCrawler, CacheMode, CrawlerRunConfig, HTTPCrawlerConfig
     from crawl4ai.async_crawler_strategy import AsyncHTTPCrawlerStrategy
     from crawl4ai.content_filter_strategy import PruningContentFilterLXML
-    from crawl4ai.deep_crawling import BFSDeepCrawlStrategy
+    from crawl4ai.deep_crawling import BestFirstCrawlingStrategy
     from crawl4ai.deep_crawling.filters import ContentTypeFilter, FilterChain
+    from crawl4ai.deep_crawling.scorers import URLScorer
     from crawl4ai.markdown_generation_strategy import DefaultMarkdownGenerator
 
+    class KeyPagesFirst(URLScorer):
+        def _calculate_score(self, url: str) -> float:
+            return page_priority(url)
+
     config = CrawlerRunConfig(
-        deep_crawl_strategy=BFSDeepCrawlStrategy(
+        deep_crawl_strategy=BestFirstCrawlingStrategy(
             max_depth=MAX_DEPTH,
             max_pages=max_pages,
             include_external=False,
             filter_chain=FilterChain([ContentTypeFilter(allowed_types=["text/html"])]),
+            url_scorer=KeyPagesFirst(),
         ),
         markdown_generator=DefaultMarkdownGenerator(content_filter=PruningContentFilterLXML(), options={"ignore_links": True, "ignore_images": True}),
         cache_mode=CacheMode.BYPASS,

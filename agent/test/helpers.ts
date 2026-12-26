@@ -94,6 +94,7 @@ export const NO_DRAFTING = {
   ask: async () => Promise.reject(new Error('not used here')),
   draft: async () => Promise.reject(new Error('not used here')),
   build: async () => Promise.reject(new Error('not used here')),
+  answers: async () => Promise.reject(new Error('not used here')),
 };
 
 // A small HTTP server in the brain's place, so a test runs through the real brain client.

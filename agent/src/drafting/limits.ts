@@ -3,29 +3,36 @@ import { monthSpend, monthStartUtc } from '../trust.js';
 
 export const AI_REQUESTS_PER_MONTH = 100;
 export const BUILDS_PER_MONTH = 3;
+export const ANSWER_SEARCHES_PER_MONTH = 5;
 // 7_001 is PREVIEW_LOCK and 7_002 is RELEASE_LOCK (train/releases.ts).
 export const DRAFTING_LOCK = 7_003;
 
-export type AiKind = 'ask' | 'draft' | 'build';
+export type AiKind = 'ask' | 'draft' | 'build' | 'answers';
+// Ask and Draft share one count. The others have their own.
+const LIMITS: Record<AiKind, { kinds: AiKind[]; perMonth: number; name: string }> = {
+  ask: { kinds: ['ask', 'draft'], perMonth: AI_REQUESTS_PER_MONTH, name: 'AI requests' },
+  draft: { kinds: ['ask', 'draft'], perMonth: AI_REQUESTS_PER_MONTH, name: 'AI requests' },
+  build: { kinds: ['build'], perMonth: BUILDS_PER_MONTH, name: 'builds' },
+  answers: { kinds: ['answers'], perMonth: ANSWER_SEARCHES_PER_MONTH, name: 'answer searches' },
+};
 export type Refusal = 'limit' | 'cap';
 
 const nextMonthStart = (now: Date): Date => new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + 1, 1));
 
 // Takes one of the month's places before the request starts, under a per-team lock so parallel requests can't
-// all pass the count. Ask and Draft share one count; builds have their own. The place is kept when the brain
+// all pass the count. The place is kept when the brain
 // fails. Returns the usage row's id, or why the request is refused.
 export async function reserveAiRequest(db: Db, teamId: number, kind: AiKind, now: Date = new Date()): Promise<number | Refusal> {
   const client = await db.connect();
   try {
     await client.query('begin');
     await client.query('select pg_advisory_xact_lock($1, $2)', [DRAFTING_LOCK, teamId]);
-    const kinds = kind === 'build' ? ['build'] : ['ask', 'draft'];
-    const limit = kind === 'build' ? BUILDS_PER_MONTH : AI_REQUESTS_PER_MONTH;
+    const { kinds, perMonth } = LIMITS[kind];
     const used = await client.query<{ n: number }>(
       'select count(*)::int as n from agent.usage where team_id = $1 and kind = any($2) and created_at >= $3 and created_at < $4',
       [teamId, kinds, monthStartUtc(now).toISOString(), nextMonthStart(now).toISOString()],
     );
-    if (used.rows[0]!.n >= limit) {
+    if (used.rows[0]!.n >= perMonth) {
       await client.query('rollback');
       return 'limit';
     }
@@ -72,7 +79,6 @@ export async function aiUsage(db: Db, teamId: number, now: Date = new Date()): P
 
 export function limitMessage(refusal: Refusal, kind: AiKind, resetsOn: string): string {
   if (refusal === 'cap') return "Magpie reached this month's spending limit. Raise it on the Spend page to keep drafting.";
-  return kind === 'build'
-    ? `You've used this month's ${BUILDS_PER_MONTH} builds. They come back on ${resetsOn}.`
-    : `You've used this month's ${AI_REQUESTS_PER_MONTH} AI requests. They come back on ${resetsOn}.`;
+  const { perMonth, name } = LIMITS[kind];
+  return `You've used this month's ${perMonth} ${name}. They come back on ${resetsOn}.`;
 }

@@ -56,7 +56,7 @@ function stubBrain(result: Partial<BrainDraftResult> | Error = {}) {
   return { brain, builds, events };
 }
 
-const deps = (brain: BrainClient) => ({ db, encryptionKey: ENCRYPTION_KEY, appClientFor: () => appClient(), brain, publicAppUrl: 'https://app.test' });
+const deps = (brain: BrainClient) => ({ db, encryptionKey: ENCRYPTION_KEY, appClientFor: () => appClient(), brain, publicAppUrl: 'https://app.test', recheckAnswers: async () => undefined, refreshVoice: async () => undefined });
 const raw = async (setId: number) => (await db.query('select * from agent.change_sets where id = $1', [setId])).rows[0];
 
 async function startBuild() {

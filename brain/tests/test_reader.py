@@ -4,7 +4,7 @@ from fastapi.testclient import TestClient
 from magpie_reader import web
 from magpie_reader.files import UnreadableFile, read_file, title_of
 from magpie_reader.main import create_app
-from magpie_reader.web import UnsafeUrl, check_public_url, clean_markdown
+from magpie_reader.web import UnsafeUrl, check_public_url, clean_markdown, page_priority
 
 KEY = "reader-key-for-the-tests-only"
 AUTH = {"authorization": f"Bearer {KEY}"}
@@ -109,3 +109,18 @@ def test_a_short_filtered_page_falls_back_to_the_full_text():
         markdown = Markdown()
 
     assert web.page_text(Result()).startswith("Menu\n\nWe ship to Canada")
+
+
+def test_pages_that_answer_customers_are_read_before_the_catalog():
+    urls = [
+        "https://shop.example/products/free-shipping-mug",
+        "https://shop.example/our-story",
+        "https://shop.example/policies/refund-policy",
+        "https://shop.example/blogs/news/returns-season",
+        "https://shop.example/pages/shipping",
+    ]
+    assert sorted(urls, key=page_priority, reverse=True) == [urls[2], urls[4], urls[1], urls[0], urls[3]]
+
+
+def test_a_key_word_inside_another_word_does_not_count():
+    assert page_priority("https://shop.example/storefronts-we-like") == page_priority("https://shop.example/our-story")

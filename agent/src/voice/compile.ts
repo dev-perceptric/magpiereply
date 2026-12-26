@@ -58,10 +58,12 @@ function keyterms(draft: VoiceDraft): string[] {
   return terms;
 }
 
-function splitContent(content: VoiceDraft['content']) {
+type Knowledge = { title: string; body: string };
+
+function splitContent(content: Knowledge[]) {
   let used = 0;
-  const inline: VoiceDraft['content'] = [];
-  const searched: VoiceDraft['content'] = [];
+  const inline: Knowledge[] = [];
+  const searched: Knowledge[] = [];
   for (const item of content) {
     used += item.title.length + item.body.length;
     (used <= INLINE_CONTENT_CHARS ? inline : searched).push(item);
@@ -69,13 +71,15 @@ function splitContent(content: VoiceDraft['content']) {
   return { inline, searched };
 }
 
-export function compileAgent(draft: VoiceDraft, lookups: Lookup[]) {
+// `answers` are the team's shared ones. What's typed on the agent itself comes first and wins.
+export function compileAgent(draft: VoiceDraft, lookups: Lookup[], answers: Knowledge[] = []) {
   const main = draft.languages[0] ?? 'en';
   const fill = (text: string): string => plain(text.replaceAll('{agent}', draft.name).replaceAll('{business}', draft.business)).replace(/\s+/g, ' ').trim();
   const greet = (text: string, language: string): string => fill(withNotice(text, noticeFor(draft, language)));
   const tag = (code: string): string => draft.language_settings[code]?.region || code;
   const procedures = draft.procedures.filter(procedure => procedure.enabled);
-  const { inline, searched } = splitContent(draft.content);
+  const own = new Set(draft.content.map(item => item.title.toLowerCase()));
+  const { inline, searched } = splitContent([...draft.content, ...answers.filter(answer => !own.has(answer.title.toLowerCase()))]);
   const checksCallers = draft.account_access && lookups.length > 0;
 
   const instructions = [

@@ -2,6 +2,8 @@ import { afterAll, beforeEach, describe, expect, it } from 'vitest';
 import type { Db } from '../src/db.js';
 import { addFile, addImport, addWebsite, findSource, isImportKind, saveRead, setImportSettings, sourcesDueForRead } from '../src/sources.js';
 import { IMPORT_READ_QUEUE, READ_QUEUE, readQueueFor } from '../src/queue.js';
+import { newDraft } from '../src/voice/settings.js';
+import { createAgent } from '../src/voice/store.js';
 import { createTestTeam, freshDb } from './helpers.js';
 
 let db: Db;
@@ -67,6 +69,16 @@ describe('import sources', () => {
     const due = await sourcesDueForRead(db);
     expect(due.map(source => source.id).sort()).toEqual([website.id, shopify.id].sort());
     expect(due.find(source => source.id === shopify.id)?.kind).toBe('shopify');
+  });
+
+  it('keeps reading daily for a phone agent while chat is off', async () => {
+    await addWebsite(db, teamId, 'https://example.com/');
+    await db.query("update agent.teams set mode = 'off'");
+    expect(await sourcesDueForRead(db)).toEqual([]);
+    const agent = await createAgent(db, teamId, newDraft({ name: 'Riley', business: 'Acme', job: 'support' }));
+    expect(await sourcesDueForRead(db)).toEqual([]);
+    await db.query('update agent.voice_agents set live = draft where id = $1', [agent.id]);
+    expect(await sourcesDueForRead(db)).toHaveLength(1);
   });
 });
 

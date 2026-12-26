@@ -37,6 +37,26 @@ export const DRAFT_QUEUE = 'ai_draft';
 // Build my agent: reads the team's content, then four staged brain calls. No retry: a failed set shows as failed.
 export const BUILD_QUEUE = 'build_agent';
 
+// What customers ask most and what the content says. Two calls to the brain at most, 4 minutes each. No retry: a failed run
+// shows as failed.
+export const ANSWERS_QUEUE = 'find_answers';
+export const ANSWERS_EXPIRE_SECONDS = 900;
+// Answers whose page changed, checked again. Tried once more, then left for the next time the content changes.
+export const RECHECK_QUEUE = 'recheck_answers';
+
+// New answers on their way to a team's phone agents. The API runs these, because only it has the voice provider's key.
+export const VOICE_REFRESH_QUEUE = 'voice_refresh';
+// A person often answers a few questions in a row, so they go together.
+const VOICE_REFRESH_DELAY_SECONDS = 10;
+
+export interface AnswersJob {
+  runId: number;
+}
+
+export interface TeamJob {
+  teamId: number;
+}
+
 // A finished phone call on its way to the inbox. Tried for about an hour, in case the app is restarting.
 export const VOICE_CALL_QUEUE = 'voice_call';
 
@@ -104,6 +124,9 @@ export async function startQueue(databaseUrl: string): Promise<PgBoss> {
   await boss.createQueue(QUESTIONS_QUEUE, { policy: 'standard', retryLimit: 0, expireInSeconds: 1800 });
   await boss.createQueue(DRAFT_QUEUE, { policy: 'standard', retryLimit: 0, expireInSeconds: DRAFT_EXPIRE_SECONDS });
   await boss.createQueue(BUILD_QUEUE, { policy: 'standard', retryLimit: 0, expireInSeconds: BUILD_EXPIRE_SECONDS });
+  await boss.createQueue(ANSWERS_QUEUE, { policy: 'standard', retryLimit: 0, expireInSeconds: ANSWERS_EXPIRE_SECONDS });
+  await boss.createQueue(RECHECK_QUEUE, { policy: 'stately', retryLimit: 1, retryDelay: 60, expireInSeconds: ANSWERS_EXPIRE_SECONDS });
+  await boss.createQueue(VOICE_REFRESH_QUEUE, { policy: 'stately', retryLimit: 3, retryDelay: 30, retryBackoff: true, expireInSeconds: 300 });
   await boss.createQueue(VOICE_CALL_QUEUE, { policy: 'stately', retryLimit: 7, retryDelay: 15, retryBackoff: true, expireInSeconds: 120 });
   await boss.createQueue(STUCK_SETS_QUEUE, { policy: 'singleton', retryLimit: 1, expireInSeconds: 60 });
   return boss;
@@ -141,6 +164,18 @@ export async function enqueueDraft(boss: PgBoss, job: DraftJob): Promise<void> {
 
 export async function enqueueBuild(boss: PgBoss, job: DraftJob): Promise<void> {
   await boss.send(BUILD_QUEUE, job);
+}
+
+export async function enqueueAnswers(boss: PgBoss, job: AnswersJob): Promise<void> {
+  await boss.send(ANSWERS_QUEUE, job);
+}
+
+export async function enqueueRecheck(boss: PgBoss, job: TeamJob): Promise<void> {
+  await boss.send(RECHECK_QUEUE, job, { singletonKey: String(job.teamId) });
+}
+
+export async function enqueueVoiceRefresh(boss: PgBoss, job: TeamJob): Promise<void> {
+  await boss.send(VOICE_REFRESH_QUEUE, job, { singletonKey: String(job.teamId), startAfter: VOICE_REFRESH_DELAY_SECONDS });
 }
 
 export async function enqueueVoiceCall(boss: PgBoss, job: VoiceCallJob): Promise<void> {
