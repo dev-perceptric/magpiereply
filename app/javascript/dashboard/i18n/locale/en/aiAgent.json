@@ -340,7 +340,8 @@
         "ACTIONS": "Actions for {title}",
         "READ_AGAIN": "Read again",
         "EDIT": "Edit",
-        "DELETE": "Delete"
+        "DELETE": "Delete",
+        "DELETE_TITLE": "Delete {title}"
       },
       "SNIPPET_EDITOR": {
         "NEW_TITLE": "New snippet",

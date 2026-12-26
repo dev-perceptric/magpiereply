@@ -1,5 +1,5 @@
 <script setup>
-import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
+import { computed, inject, onBeforeUnmount, onMounted, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useRoute, useRouter } from 'vue-router';
 import { useAlert } from 'dashboard/composables';
@@ -26,6 +26,7 @@ import AppLogo from '../components/AppLogo.vue';
 const { t } = useI18n();
 const route = useRoute();
 const router = useRouter();
+const { reloadNeeds } = inject('aiAgent', {});
 
 const sources = ref([]);
 const portals = ref([]);
@@ -211,8 +212,9 @@ const readAgain = async source => {
     await loadSources();
 };
 const remove = async source => {
-  if (await attempt(() => aiAgentAPI.removeSource(source.id)))
-    await loadSources();
+  if (!(await attempt(() => aiAgentAPI.removeSource(source.id)))) return;
+  reloadNeeds?.();
+  await loadSources();
 };
 
 // Every way to add content, as tiles: writing it here first, then imports.

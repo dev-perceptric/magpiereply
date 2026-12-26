@@ -1,10 +1,11 @@
 <script setup>
-import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
+import { computed, inject, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useRouter } from 'vue-router';
 import { useAlert } from 'dashboard/composables';
 import aiAgentAPI from 'dashboard/api/aiAgent';
 import Button from 'dashboard/components-next/button/Button.vue';
+import Dialog from 'dashboard/components-next/dialog/Dialog.vue';
 import Input from 'dashboard/components-next/input/Input.vue';
 import Spinner from 'dashboard/components-next/spinner/Spinner.vue';
 import Switch from 'dashboard/components-next/switch/Switch.vue';
@@ -25,6 +26,7 @@ const props = defineProps({
 });
 const { t } = useI18n();
 const router = useRouter();
+const { reloadNeeds } = inject('aiAgent');
 
 const errorMessage = error =>
   error?.response?.data?.error || t('AI_AGENT.CONTENT.ERROR');
@@ -86,6 +88,27 @@ const uploadFiles = async event => {
     .filter(upload => upload.status === 'rejected')
     .forEach(upload => useAlert(errorMessage(upload.reason)));
   await loadSources();
+};
+
+const deleteDialog = ref(null);
+const deleting = ref(null);
+const isDeleting = ref(false);
+const askDelete = source => {
+  deleting.value = source;
+  deleteDialog.value.open();
+};
+const confirmDelete = async () => {
+  isDeleting.value = true;
+  try {
+    await aiAgentAPI.removeSource(deleting.value.id);
+    deleteDialog.value.close();
+    reloadNeeds();
+    await loadSources();
+  } catch (error) {
+    useAlert(errorMessage(error));
+  } finally {
+    isDeleting.value = false;
+  }
 };
 
 const setPortalUse = async (portal, use) => {
@@ -177,6 +200,7 @@ onBeforeUnmount(() => {
           :title="t('AI_AGENT.BUILD.WEBSITE')"
           :sources="ofKind('website')"
           data-test="build-website"
+          @delete="askDelete"
         >
           <form class="flex items-start gap-2" @submit.prevent="addWebsite">
             <Input
@@ -204,6 +228,7 @@ onBeforeUnmount(() => {
           :title="t('AI_AGENT.BUILD.FILES')"
           :sources="ofKind('file')"
           data-test="build-files"
+          @delete="askDelete"
         >
           <input
             ref="fileInput"
@@ -231,6 +256,7 @@ onBeforeUnmount(() => {
           :title="t('AI_AGENT.BUILD.HELP_CENTER')"
           :sources="ofKind('zendesk', 'intercom')"
           data-test="build-help_center"
+          @delete="askDelete"
         >
           <div
             v-for="portal in portals"
@@ -265,6 +291,7 @@ onBeforeUnmount(() => {
           :title="t('AI_AGENT.BUILD.SHOPIFY')"
           :sources="ofKind('shopify')"
           data-test="build-shopify"
+          @delete="askDelete"
         >
           <div v-if="notConnected('shopify').length">
             <Button
@@ -359,6 +386,18 @@ onBeforeUnmount(() => {
       </template>
     </SectionBranch>
 
+    <Dialog
+      ref="deleteDialog"
+      type="alert"
+      :title="
+        t('AI_AGENT.CONTENT.SOURCES.DELETE_TITLE', {
+          title: deleting?.title || deleting?.name,
+        })
+      "
+      :confirm-button-label="t('AI_AGENT.CONTENT.SOURCES.DELETE')"
+      :is-loading="isDeleting"
+      @confirm="confirmDelete"
+    />
     <ImportDialog
       v-if="importing"
       :key="importing"

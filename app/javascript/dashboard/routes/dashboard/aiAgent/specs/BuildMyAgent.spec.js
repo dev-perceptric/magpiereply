@@ -2,6 +2,7 @@ import { ref } from 'vue';
 import { flushPromises, mount } from '@vue/test-utils';
 import { createMemoryHistory, createRouter } from 'vue-router';
 import { withFullI18n } from 'test-i18n';
+import Dialog from 'dashboard/components-next/dialog/Dialog.vue';
 import aiAgentAPI from 'dashboard/api/aiAgent';
 import BuildMyAgent from '../components/BuildMyAgent.vue';
 import ImportDialog from '../components/ImportDialog.vue';
@@ -16,6 +17,7 @@ vi.mock('dashboard/api/aiAgent', () => ({
     sources: vi.fn(),
     addWebsite: vi.fn(),
     addFile: vi.fn(),
+    removeSource: vi.fn(),
     setPortalUse: vi.fn(),
     aiUsage: vi.fn(),
     startBuild: vi.fn(),
@@ -47,6 +49,7 @@ const sourcesAre = (sources, portals = []) =>
 const page = { template: '<div />' };
 let router;
 let wrapper;
+const reloadNeeds = vi.fn();
 const mountCard = async (props = {}) => {
   router = createRouter({
     history: createMemoryHistory(),
@@ -61,8 +64,11 @@ const mountCard = async (props = {}) => {
     props,
     global: {
       plugins: [router],
-      stubs: { ImportDialog: true },
-      provide: { aiAgent: { trainChanged: ref(0), reloadNeeds: vi.fn() } },
+      stubs: {
+        ImportDialog: true,
+        TeleportWithDirection: { template: '<div><slot /></div>' },
+      },
+      provide: { aiAgent: { trainChanged: ref(0), reloadNeeds } },
     },
   });
   await flushPromises();
@@ -159,6 +165,37 @@ describe('BuildMyAgent', () => {
     await flushPromises();
     expect(aiAgentAPI.addFile.mock.calls).toEqual([[files[0]], [files[1]]]);
     expect(aiAgentAPI.sources).toHaveBeenCalledTimes(2);
+  });
+
+  it('deletes a file once confirmed, and keeps it when that fails', async () => {
+    const file = website({ id: 2, kind: 'file', name: 'faq.pdf' });
+    sourcesAre([website(), file]);
+    await mountCard();
+    HTMLDialogElement.prototype.showModal = vi.fn();
+    HTMLDialogElement.prototype.close = vi.fn();
+    const ask = () =>
+      row('files').find('button[aria-label="Delete faq.pdf"]').trigger('click');
+    const confirm = async () => {
+      await wrapper.findComponent(Dialog).vm.$emit('confirm');
+      await flushPromises();
+    };
+
+    await ask();
+    expect(aiAgentAPI.removeSource).not.toHaveBeenCalled();
+    aiAgentAPI.removeSource.mockRejectedValueOnce({
+      response: { data: { error: 'Try again.' } },
+    });
+    await confirm();
+    expect(alert).toHaveBeenCalledWith('Try again.');
+    expect(row('files').text()).toContain('faq.pdf');
+
+    aiAgentAPI.removeSource.mockResolvedValueOnce({});
+    sourcesAre([website()]);
+    await confirm();
+    expect(aiAgentAPI.removeSource).toHaveBeenLastCalledWith(2);
+    expect(row('files').text()).not.toContain('faq.pdf');
+    expect(row('website').text()).toContain('example.com');
+    expect(reloadNeeds).toHaveBeenCalledTimes(1);
   });
 
   it('switches a help center, and puts it back when that fails', async () => {
