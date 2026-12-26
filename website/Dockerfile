@@ -2,7 +2,9 @@
 # HTTPS). Built and published by .github/workflows/website-image.yml.
 
 # The blog, one folder for each moment a post goes live. release.sh puts them on the site when their time comes.
-FROM public.ecr.aws/docker/library/node:24-alpine AS blog
+# Node comes from Alpine's packages, so the build needs only one base image: the registry limits anonymous downloads.
+FROM public.ecr.aws/docker/library/caddy:2.10-alpine AS blog
+RUN apk add --no-cache nodejs
 WORKDIR /site
 COPY . .
 RUN node src/build.mjs --releases /releases
