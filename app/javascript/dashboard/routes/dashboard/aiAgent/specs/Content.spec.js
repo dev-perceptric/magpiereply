@@ -267,6 +267,21 @@ describe('AI Agent → Content', () => {
     expect(aiAgentAPI.removeSource).toHaveBeenCalledWith(13);
   });
 
+  // A browser updates the page between two click listeners, so a menu that another row closes is gone before its item hears
+  // the click. A click on the menu itself shows that without a browser.
+  it("keeps a row's menu open while it is clicked, with other rows around it", async () => {
+    const wrapper = await mountPage();
+    await wrapper
+      .find('button[aria-label="Actions for Refunds.pdf"]')
+      .trigger('click');
+    await new Promise(resolve => {
+      setTimeout(resolve);
+    });
+    buttonByText(wrapper, 'Delete').element.parentElement.click();
+    await flushPromises();
+    expect(buttonByText(wrapper, 'Delete')).toBeDefined();
+  });
+
   it('edits a snippet through updateSnippet', async () => {
     aiAgentAPI.updateSnippet.mockResolvedValue({ data: {} });
     const wrapper = await mountPage();

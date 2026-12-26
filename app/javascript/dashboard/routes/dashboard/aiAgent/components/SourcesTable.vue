@@ -1,10 +1,9 @@
 <script setup>
+import ActionMenu from './ActionMenu.vue';
 import AppLogo from './AppLogo.vue';
 import { computed, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { vOnClickOutside } from '@vueuse/components';
 import Button from 'dashboard/components-next/button/Button.vue';
-import DropdownMenu from 'dashboard/components-next/dropdown-menu/DropdownMenu.vue';
 import Input from 'dashboard/components-next/input/Input.vue';
 import MenuSelect from './MenuSelect.vue';
 import Switch from 'dashboard/components-next/switch/Switch.vue';
@@ -57,7 +56,6 @@ const TYPE_ICONS = {
 
 const search = ref('');
 const typeFilter = ref('all');
-const openMenu = ref('');
 
 const typeLabel = type =>
   t(`AI_AGENT.CONTENT.SOURCES.TYPES.${type.toUpperCase()}`);
@@ -112,7 +110,6 @@ const menuItems = row => {
     items.push({
       label: t('AI_AGENT.CONTENT.SOURCES.READ_AGAIN'),
       action: 'read',
-      value: 'read',
       icon: 'i-lucide-refresh-cw',
     });
   }
@@ -120,7 +117,6 @@ const menuItems = row => {
     items.push({
       label: t('AI_AGENT.CONTENT.IMPORT.EDIT_PICKS'),
       action: 'picks',
-      value: 'picks',
       icon: 'i-lucide-list-checks',
     });
   }
@@ -128,28 +124,22 @@ const menuItems = row => {
     items.push({
       label: t('AI_AGENT.CONTENT.SOURCES.EDIT'),
       action: 'edit',
-      value: 'edit',
       icon: 'i-lucide-pencil',
     });
   }
   items.push({
     label: t('AI_AGENT.CONTENT.SOURCES.DELETE'),
     action: 'delete',
-    value: 'delete',
     icon: 'i-lucide-trash-2',
   });
   return items;
 };
 
-const toggleMenu = key => {
-  openMenu.value = openMenu.value === key ? '' : key;
-};
-const runAction = (row, { action }) => {
-  openMenu.value = '';
-  if (action === 'read') emit('read', row.record);
-  else if (action === 'edit') emit('edit', row.record);
-  else if (action === 'picks') emit('picks', row.record);
-  else emit('delete', row.record);
+const runAction = (action, record) => {
+  if (action === 'read') emit('read', record);
+  else if (action === 'edit') emit('edit', record);
+  else if (action === 'picks') emit('picks', record);
+  else emit('delete', record);
 };
 </script>
 
@@ -278,28 +268,15 @@ const runAction = (row, { action }) => {
               />
             </td>
             <td class="px-3 py-2.5">
-              <div
+              <ActionMenu
                 v-if="row.type !== 'portal'"
-                v-on-click-outside="() => (openMenu = '')"
-                class="relative flex justify-end"
-              >
-                <Button
-                  icon="i-lucide-ellipsis"
-                  size="sm"
-                  variant="ghost"
-                  color="slate"
-                  :aria-label="
-                    t('AI_AGENT.CONTENT.SOURCES.ACTIONS', { title: row.title })
-                  "
-                  @click="toggleMenu(row.key)"
-                />
-                <DropdownMenu
-                  v-if="openMenu === row.key"
-                  :menu-items="menuItems(row)"
-                  class="mt-1 end-0 top-full"
-                  @action="runAction(row, $event)"
-                />
-              </div>
+                class="flex justify-end"
+                :items="menuItems(row)"
+                :aria-label="
+                  t('AI_AGENT.CONTENT.SOURCES.ACTIONS', { title: row.title })
+                "
+                @select="runAction($event, row.record)"
+              />
             </td>
           </tr>
         </tbody>
