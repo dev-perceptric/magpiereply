@@ -1,5 +1,5 @@
 import { afterAll, beforeEach, describe, expect, it } from 'vitest';
-import { propose, type ActionPass } from '../src/actions/gate.js';
+import { answer, propose, type ActionPass } from '../src/actions/gate.js';
 import { actionsIn, eventsOf, move, type Action } from '../src/actions/store.js';
 import type { AppsDeps } from '../src/apps.js';
 import type { AppClient } from '../src/chatwoot.js';
@@ -42,9 +42,17 @@ async function request(path: string, body: object, account = ACCOUNT) {
     enqueueTurn: async () => true,
     healthCheck: async () => undefined,
     apps: { publicUrl: '', env: {}, fetch: stripe.fetch, publicAppUrl: 'https://app.example.com' },
-    internal: { db, encryptionKey: ENCRYPTION_KEY, publicUrl: '', internalApiKey: INTERNAL_KEY, apps: { publicUrl: '', env: {}, fetch: stripe.fetch } },
+    internal: {
+      internalApiKey: INTERNAL_KEY,
+      publicUrl: '',
+      enqueueRead: async () => undefined,
+      enqueueSync: async () => undefined,
+      enqueueReplay: async () => undefined,
+      enqueueQuestions: async () => undefined,
+      apps: { publicUrl: '', env: {}, fetch: stripe.fetch },
+    },
   });
-  const response = await http.request(`/internal/accounts/${account}/actions/${path}`, {
+  const response = await http.request(`/internal/accounts/${account}/${path}`, {
     method: 'POST',
     headers: { authorization: `Bearer ${INTERNAL_KEY}`, 'content-type': 'application/json' },
     body: JSON.stringify(body),
@@ -54,7 +62,7 @@ async function request(path: string, body: object, account = ACCOUNT) {
 
 async function click(decision: string, actor: object = DANA, change: object = {}) {
   const action = await current();
-  return request(`${action.id}/${decision}`, { conversation_id: 55, fingerprint: action.fingerprint, actor, ...change });
+  return request(`actions/${action.id}/${decision}`, { conversation_id: 55, fingerprint: action.fingerprint, actor, ...change });
 }
 
 beforeEach(async () => {
@@ -93,11 +101,11 @@ afterAll(async () => db?.end());
 describe('who can decide', () => {
   it('shows the card to everyone and the buttons to administrators and the refund team', async () => {
     for (const [actor, mayDecide] of [[DANA, true], [SAM, true], [LEE, false]] as const) {
-      const { body } = await request('list', { conversation_id: 55, actor });
+      const { body } = await request('actions/list', { conversation_id: 55, actor });
       expect(body.actions).toMatchObject([{ status: 'awaiting_approval', amount: '$34.00', can_decide: mayDecide, stripe_url: 'https://dashboard.stripe.com/payments/pi_2' }]);
     }
-    expect((await request('list', { conversation_id: 56, actor: DANA })).body.actions).toEqual([]);
-    expect((await request('list', { conversation_id: 55, actor: DANA }, 99)).body.actions).toEqual([]);
+    expect((await request('actions/list', { conversation_id: 56, actor: DANA })).body.actions).toEqual([]);
+    expect((await request('actions/list', { conversation_id: 55, actor: DANA }, 99)).body.actions).toEqual([]);
   });
 
   it('refuses everyone else, whatever they click', async () => {
@@ -242,6 +250,25 @@ describe('waiting for people', () => {
     await sweep(at(6 * HOUR));
     expect(sent.at(-1)).toContain('still needs a decision');
   });
+});
+
+it('opens the conversation for the refund team as soon as the customer says yes', async () => {
+  const action = await current();
+  await db.query("update agent.actions set status = 'awaiting_customer', asked_message_id = 11 where id = $1", [action.id]);
+  await answer(deps, { teamId, conversationId: 55, runId: 1, email: 'maya@example.com', messageId: 12, handoffTeam: null }, 'yes', start);
+  await sweep(at(MINUTE));
+  expect(sent).toEqual(['team 4', 'open', expect.stringContaining('needs approval: $34.00')]);
+});
+
+it("clears the customer's details and keeps the record of the money", async () => {
+  await click('approve');
+  await request('shopify/customer-redact', { email: 'maya@example.com', conversation_ids: [55] });
+  const action = await current();
+  expect(action).toMatchObject({ customerEmail: null, details: {}, customerMessage: '', amountMinor: 3400, status: 'by_hand', decidedByName: 'Dana' });
+  stripe.refund('pi_2');
+  await sweep(at(3 * MINUTE));
+  expect((await current()).status).toBe('succeeded');
+  expect(sent).toEqual([expect.stringContaining('is done. Stripe shows it as re_1.')]);
 });
 
 describe('telling people', () => {

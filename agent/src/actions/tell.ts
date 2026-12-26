@@ -34,10 +34,8 @@ async function deliver(app: AppClient, accountId: number, message: PendingMessag
   }
   // The note comes last: the rest can be done twice without anyone noticing.
   if (message.assignTeamId !== null) await app.assignTeam(accountId, conversationId, message.assignTeamId);
-  if (message.priority !== null) {
-    await app.setPriority(accountId, conversationId, message.priority);
-    await app.openConversation(accountId, conversationId);
-  }
+  if (message.priority !== null) await app.setPriority(accountId, conversationId, message.priority);
+  if (message.needsPerson) await app.openConversation(accountId, conversationId);
   await app.createPrivateNote(accountId, conversationId, message.content);
 }
 
@@ -56,7 +54,7 @@ export async function sendMessages(deps: TellDeps, now: Date): Promise<number> {
       await tryMessageAt(deps.db, message.id, wait === undefined ? null : new Date(now.getTime() + wait * 60_000));
       if (wait === undefined && message.audience === 'customer') {
         const content = `Magpie couldn't send the customer this message, so send it yourself:\n\n${message.content}`;
-        await addMessages(deps.db, message.actionId, [{ audience: 'team', content, priority: 'high' }], now);
+        await addMessages(deps.db, message.actionId, [{ audience: 'team', content, priority: 'high', needsPerson: true }], now);
       }
     }
   }

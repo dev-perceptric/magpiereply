@@ -37,7 +37,7 @@ async function remind(deps: AppsDeps, action: Action, now: Date): Promise<void> 
   const age = elapsed(action, now);
   const name = `Refund #${action.id} (${amountOf(action)})`;
   const { approverTeamId } = await refundSettings(deps.db, action.teamId);
-  const note = (content: string, priority: NewMessage['priority'] = null): NewMessage[] => [{ audience: 'team', content, priority, assignTeamId: approverTeamId }];
+  const note = (content: string, priority: NewMessage['priority'] = null): NewMessage[] => [{ audience: 'team', content, priority, assignTeamId: approverTeamId, needsPerson: true }];
   if (age >= EXPIRE_AT_MS) {
     await move(deps.db, action.id, {
       from: 'awaiting_approval',
@@ -84,7 +84,7 @@ async function checkByHand(deps: AppsDeps, action: Action, now: Date): Promise<v
       : found.kind === 'partial'
         ? `Stripe shows only ${formatAmount(found.refundedMinor, action.currency)} of it refunded.`
         : "Stripe doesn't show a refund.";
-  const note = (content: string): NewMessage[] => [{ audience: 'team', content, priority: 'high', assignTeamId: approverTeamId }];
+  const note = (content: string): NewMessage[] => [{ audience: 'team', content, priority: 'high', assignTeamId: approverTeamId, needsPerson: true }];
   if (age >= GIVE_UP_BY_HAND_MS) {
     await move(deps.db, action.id, {
       from: 'by_hand',
@@ -109,7 +109,7 @@ async function checkSent(deps: AppsDeps, action: Action, now: Date): Promise<voi
   const checks = isSettling ? SETTLING_CHECKS_MS : RETURN_CHECKS_MS;
   const name = `Refund #${action.id} (${amountOf(action)})`;
   const { approverTeamId } = await refundSettings(deps.db, action.teamId);
-  const urgent = (content: string): NewMessage[] => [{ audience: 'team', content, priority: 'high', assignTeamId: approverTeamId }];
+  const urgent = (content: string): NewMessage[] => [{ audience: 'team', content, priority: 'high', assignTeamId: approverTeamId, needsPerson: true }];
 
   if (isSettling && found?.kind === 'refunded') {
     await move(deps.db, action.id, {

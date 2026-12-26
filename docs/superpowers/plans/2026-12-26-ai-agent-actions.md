@@ -8,6 +8,24 @@
 
 **Checked before writing this:** the code at `7d71044`. The agent's 786 tests pass in a scratch copy in 75 seconds, so there's a clean baseline. The migration in section 10 applies on top of the existing 26, and with 20 creates and 20 approvals racing, exactly one of each won. The brain, Rails and dashboard suites weren't run.
 
+## Status: tasks 1 to 5 are built
+
+Refunds by hand work from the customer's first message to the final check in Stripe. They're off for every team until someone runs `node dist/refunds.js <account id> on`.
+
+**Still open in Task 0:** no real Stripe answer has been checked, because that needs a Stripe test account. Everything ran on made-up data in the shape Stripe documents.
+
+**What was built differently from the sections below, and why:**
+
+- **The migration is `027_actions.sql`, and it holds only what tasks 1 to 5 use.** The columns and statuses for refunding by API (`approved`, `running`, `unknown`, `settle`, the key) come with Task 7, and `with_people` comes with Task 6. That way nothing sits in the database unused.
+- **Messages have their own table, `action_messages`.** Each one is saved together with the change it's about, tried five times, and looked for in the conversation before it's sent again. This replaces the "told" columns in section 10.
+- **Reminders count from one time, `status_since`.** After an outage a person gets one message about where things stand, instead of every reminder they missed.
+- **A refusal by the gate saves no action.** The reason goes into the hand-off note.
+- **There's no separate job for running a refund.** The check once a minute is enough while people make the refunds.
+- **`reasonToHoldBack` didn't change.** A refund the gate decided on no longer counts as a proposal, so the reply can go out in Auto. The fact check still reads every reply.
+- **The card doesn't link to the customer's yes.** It says whether they answered, and the conversation is right above it.
+
+**Known limits until Task 6:** Auto still hands the third reply in a conversation to a person, and a conversation that was handed off doesn't come back to Magpie. So a customer who says "yes" and later "cancel that" may be talking to a person by then.
+
 ## 1. Decisions this plan makes
 
 | Decision | Choice | Why |
@@ -341,7 +359,7 @@ Each task ends with its tests passing. **Task 5 is the first safe place to stop 
 
 ### Task 0: Set up and confirm Stripe's names
 
-- [ ] New branch, and save the baseline test results for agent, brain, Rails and dashboard.
+- [x] New branch, and save the baseline test results for agent, brain, Rails and dashboard.
 - [ ] In a Stripe **test** account, confirm the MCP read names `GetRefunds` and `GetPaymentIntentsIntent`, that `expand` works on `GetPaymentIntents`, and that today's sign-in may read refunds. The code already uses `GetCustomers` and `GetPaymentIntents`. The two new names are my expectation and haven't been checked.
 - [ ] Save one real answer of each kind as a test fixture: normal, refunded, partly refunded, disputed.
 
@@ -349,50 +367,50 @@ Each task ends with its tests passing. **Task 5 is the first safe place to stop 
 
 Files: `brain/magpie_brain/stripe.py`, `brain/tests/test_stripe.py`, new `agent/src/actions/stripe-read.ts` and `agent/src/actions/money.ts`
 
-- [ ] Expand `latest_charge`, and read `amount_refunded`, `refunded` and `disputed` from the Charge.
-- [ ] Compare currency in `find_duplicates`, and leave out disputed or partly refunded charges.
-- [ ] Format amounts by currency in both languages.
-- [ ] `stripe-read.ts` has three calls: `payment(id)`, `refundsFor(id)` and `customerIdsFor(email)`. They go through MCP for `by_hand` and REST for `stripe_key`.
-- [ ] Tests: refunded, partly refunded, disputed, USD against EUR, JPY, KWD, three equal charges.
+- [x] Expand `latest_charge`, and read `amount_refunded`, `refunded` and `disputed` from the Charge.
+- [x] Compare currency in `find_duplicates`, and leave out disputed or partly refunded charges.
+- [x] Format amounts by currency in both languages.
+- [x] `stripe-read.ts` has three calls: `payment(id)`, `refundsFor(id)` and `customerIdsFor(email)`. They go through MCP for `by_hand` and REST for `stripe_key`.
+- [x] Tests: refunded, partly refunded, disputed, USD against EUR, JPY, KWD, three equal charges.
 
 ### Task 2: The action record
 
 Files: `027_actions.sql`, new `agent/src/actions/store.ts`, `agent/test/actions-store.test.ts`
 
-- [ ] `createAction`, `move`, `openActionFor`, `actionsFor`, `claimDue`.
-- [ ] Tests against real Postgres: every allowed move works, every other move changes nothing, 20 creates at once leave one row, 20 approvals at once leave one winner, and history is written with every move.
+- [x] `createAction`, `move`, `openActionFor`, `actionsFor`, `claimDue`.
+- [x] Tests against real Postgres: every allowed move works, every other move changes nothing, 20 creates at once leave one row, 20 approvals at once leave one winner, and history is written with every move.
 
 ### Task 3: The gate, inside the tool call
 
 Files: new `agent/src/actions/gate.ts` and `routes.ts`, `agent/src/jobs/turn.ts`, `agent/src/brain.ts`, `brain/magpie_brain/engine.py`, `apps.py`, `train.py`, `parlant_tools.py`, dashboard `constants/tools.js`
 
-- [ ] A signed pass like the one for lookups, with its own signing label so a lookup pass can't be used for actions. It holds team, email, conversation, run and newest message id.
-- [ ] `POST /actions/propose` and `POST /actions/answer`.
-- [ ] `ReplyRequest.actions` holds the address, the pass and the conversation's open actions. When it's missing, everything works as today, so the 40 trial cases and their $50 expectations keep their meaning.
-- [ ] Take the $50 rule out of rule 1. The tool's answer says what to do.
-- [ ] Add `confirm_refund`, offered only when a question is waiting. Add its name to all three tool lists, or it gets counted as a Linear call.
-- [ ] `reasonToHoldBack`: a reply about a refund may go out in Auto only when the gate wrote the decision.
-- [ ] Tests: each gate row, a repeated turn, expired and swapped passes, both engines, preview saves nothing.
+- [x] A signed pass like the one for lookups, with its own signing label so a lookup pass can't be used for actions. It holds team, email, conversation, run and newest message id.
+- [x] `POST /actions/propose` and `POST /actions/answer`.
+- [x] `ReplyRequest.actions` holds the address, the pass and the conversation's open actions. When it's missing, everything works as today, so the 40 trial cases and their $50 expectations keep their meaning.
+- [x] Take the $50 rule out of rule 1. The tool's answer says what to do.
+- [x] Add `confirm_refund`, offered only when a question is waiting. Add its name to all three tool lists, or it gets counted as a Linear call.
+- [x] `reasonToHoldBack`: a reply about a refund may go out in Auto only when the gate wrote the decision.
+- [x] Tests: each gate row, a repeated turn, expired and swapped passes, both engines, preview saves nothing.
 
 ### Task 4: Approval
 
 Files: new Rails `ai_agents/actions_controller.rb`, `app/services/magpie/actions_client.rb`, `config/routes.rb`, new `MagpieActionCard.vue` above `ReplyBox` in `MessagesView.vue`, `api/aiAgent.js`, `en.yml`, `en.json`
 
-- [ ] `index`, `approve`, `reject`, `done_by_hand`, `cancel`, `try_again` and `settle`. This controller skips the admin-only check and requires access to the conversation instead.
-- [ ] Rails sends the user's id, name, whether they're an admin, and their team ids. The agent decides whether they may approve.
-- [ ] The card shows both payments, the amount, the customer's yes with a link to the message, warnings, and the exact message that will be sent, which the approver can edit. That also covers other languages.
-- [ ] Load it when the conversation opens and again when a new message arrives. Every state change posts a note, so the card stays current without polling.
-- [ ] Tests: agent, admin, team member, outsider, another account, old fingerprint, already decided.
+- [x] `index`, `approve`, `reject`, `done_by_hand`, `cancel`, `try_again` and `settle`. This controller skips the admin-only check and requires access to the conversation instead.
+- [x] Rails sends the user's id, name, whether they're an admin, and their team ids. The agent decides whether they may approve.
+- [x] The card shows both payments, the amount, the customer's yes with a link to the message, warnings, and the exact message that will be sent, which the approver can edit. That also covers other languages.
+- [x] Load it when the conversation opens and again when a new message arrives. Every state change posts a note, so the card stays current without polling.
+- [x] Tests: agent, admin, team member, outsider, another account, old fingerprint, already decided.
 
 ### Task 5: Refund by hand, checked by Magpie. First safe stop
 
 Files: new `agent/src/jobs/run-action.ts`, `agent/src/jobs/action-sweep.ts` and `agent/src/actions/tell.ts`, `queue.ts`, `worker.ts`, `pause.ts`, `trust.ts`
 
-- [ ] "Approve and open Stripe" moves it to `by_hand` and opens the payment. "I've refunded it" checks Stripe right away.
-- [ ] The sweep: due checks, reminders, expiry and unfinished messages.
-- [ ] `node dist/pause.js actions on`, and `all` pauses actions too.
-- [ ] The customer message and the team note, each sent once.
-- [ ] Tests with a fake clock: 4h, 24h, 72h, 7 days, refund found at the third check, and a crash between the refund and the message.
+- [x] "Approve and open Stripe" moves it to `by_hand` and opens the payment. "I've refunded it" checks Stripe right away.
+- [x] The sweep: due checks, reminders, expiry and unfinished messages.
+- [x] `node dist/pause.js actions on`, and `all` pauses actions too.
+- [x] The customer message and the team note, each sent once.
+- [x] Tests with a fake clock: 4h, 24h, 72h, 7 days, refund found at the third check, and a crash between the refund and the message.
 
 ### Task 6: Giving conversations back
 
@@ -416,7 +434,7 @@ Files: new `agent/src/actions/stripe-refund.ts`, `run-action.ts`, settings on th
 
 ### Task 8: Privacy, docs and a full pass
 
-- [ ] Clear action details in `blankConversations` (`shopify-privacy.ts`).
+- [x] Clear action details in `blankConversations` (`shopify-privacy.ts`).
 - [ ] Add a decision record, a runbook for `unknown`, and update `docs/ai-agent-plan.md` and `docs/phase-3.md`.
 - [ ] Fix the refund wording on the site so both pages say the same thing.
 - [ ] Run all four suites, then the 40 trial cases on the engine you use in production.

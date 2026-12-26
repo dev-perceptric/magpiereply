@@ -60,6 +60,8 @@ create table agent.action_messages (
   -- For the team: who gets the conversation, and how urgent it is.
   assign_team_id bigint,
   priority text check (priority in ('high', 'urgent')),
+  -- Someone has to do something, so the conversation is opened: in Auto mode it can still be filed as Pending.
+  needs_person boolean not null default false,
   attempts int not null default 0,
   -- Null once it's sent, or given up on.
   next_try_at timestamptz,

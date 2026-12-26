@@ -125,7 +125,7 @@ async function start(deps: AppsDeps, action: Action, request: DecisionRequest, n
       now,
       reason: result.reason,
       decidedBy,
-      tell: [{ audience: 'team', content: `Refund #${action.id} (${amountOf(action)}) stopped. ${result.reason} ${next}` }],
+      tell: [{ audience: 'team', content: `Refund #${action.id} (${amountOf(action)}) stopped. ${result.reason} ${next}`, needsPerson: true }],
     });
   }
   return move(deps.db, action.id, {
@@ -178,7 +178,7 @@ export async function decide(deps: AppsDeps, teamId: number, request: DecisionRe
 async function apply(deps: AppsDeps, action: Action, request: DecisionRequest, now: Date): Promise<Action | null> {
   const { actor, decision } = request;
   const name = `refund #${action.id} (${amountOf(action)})`;
-  const note = (content: string): NewMessage[] => [{ audience: 'team', content }];
+  const note = (content: string): NewMessage[] => [{ audience: 'team', content, needsPerson: true }];
   if (decision === 'approve' || decision === 'try_again') return start(deps, action, request, now);
   if (decision === 'reject') {
     return move(deps.db, action.id, {

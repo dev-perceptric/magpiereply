@@ -81,6 +81,8 @@ export interface NewMessage {
   content: string;
   assignTeamId?: number | null;
   priority?: 'high' | 'urgent' | null;
+  // Someone has to do something, so the conversation is opened.
+  needsPerson?: boolean;
 }
 
 export interface NewAction {
@@ -145,9 +147,9 @@ async function addEvent(client: Queryable, actionId: number, from: ActionStatus 
 export async function addMessages(client: Queryable, actionId: number, messages: NewMessage[], now: Date): Promise<void> {
   for (const message of messages) {
     await client.query(
-      `insert into agent.action_messages (action_id, audience, content, assign_team_id, priority, next_try_at, created_at)
-       values ($1, $2, $3, $4, $5, $6, $6)`,
-      [actionId, message.audience, message.content, message.assignTeamId ?? null, message.priority ?? null, now],
+      `insert into agent.action_messages (action_id, audience, content, assign_team_id, priority, needs_person, next_try_at, created_at)
+       values ($1, $2, $3, $4, $5, $6, $7, $7)`,
+      [actionId, message.audience, message.content, message.assignTeamId ?? null, message.priority ?? null, message.needsPerson ?? false, now],
     );
   }
 }
@@ -321,6 +323,7 @@ export interface PendingMessage {
   content: string;
   assignTeamId: number | null;
   priority: 'high' | 'urgent' | null;
+  needsPerson: boolean;
   attempts: number;
   createdAt: Date;
 }
@@ -346,6 +349,7 @@ export async function claimMessages(db: Db, now: Date): Promise<PendingMessage[]
       content: row.content,
       assignTeamId: num(row.assign_team_id),
       priority: row.priority,
+      needsPerson: row.needs_person,
       attempts: row.attempts,
       createdAt: row.created_at,
     }))

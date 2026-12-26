@@ -60,7 +60,9 @@ cd /docker/magpiereply && docker compose up -d agent-api agent-worker
 
 6. For the Shopify import and order lookups, follow the Shopify setup under "Content imports" in [docs/magpiereply.md](../docs/magpiereply.md#where-new-work-goes): it is kept in that one place. Notion, Intercom and Atlassian (Confluence) sign in through self-registration and Zendesk reads public help centers, so none of them need variables.
 
-7. Kill switches for every team: `docker compose exec agent-worker node dist/pause.js auto on` (Auto acts as Draft) or `all on` (Magpie stops). `off` turns them back.
+7. Kill switches for every team: `docker compose exec agent-worker node dist/pause.js auto on` (Auto acts as Draft) `all on` (Magpie stops) or `actions on` (refunds wait where they are). `off` turns them back.
+
+   Refunds of duplicate Stripe charges are off until you turn them on for an account: `docker compose exec agent-worker node dist/refunds.js <account id> on`. Administrators approve each one in the conversation. Add an app team's id at the end to let that team approve too.
 
 8. Or connect a team by hand (asks for an administrator API key from Profile settings → Access token):
 

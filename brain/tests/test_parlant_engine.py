@@ -9,6 +9,7 @@ from types import SimpleNamespace
 import pytest
 from fastapi import HTTPException
 
+from magpie_brain.apps import Actions
 from magpie_brain.engine import Budget, Customer, Message, ReplyRequest
 from magpie_brain.knowledge import Hit
 from magpie_brain.parlant_engine import ParlantEngine, _parlant_cost, run_parlant_reply
@@ -245,6 +246,33 @@ async def test_default_train_checks_the_refund_and_records_the_plain_name(parlan
     assert parlant.reviewer.prompts, "the review.tools step never ran"
     assert [proposal["charge_id"] for proposal in out["proposals"]] == ["pi_trial_maya_2"]
     assert [tool["name"] for tool in out["tools"]] == ["list_recent_charges", "propose_refund"]
+
+
+@pytest.mark.parametrize(
+    ("tool", "arguments", "agent_says"),
+    [
+        ("propose_refund", {"charge_id": "pi_trial_maya_2"}, {"say": "A teammate handles it.", "handoff": {"team": "Billing", "reason": "Disputed."}}),
+        ("confirm_refund", {"answer": "yes"}, {"say": "A teammate reviews it.", "action": {"id": 1}}),
+    ],
+)
+async def test_the_agent_decides_refunds_in_a_parlant_turn(parlant, monkeypatch, tool, arguments, agent_says):
+    calls = []
+
+    async def at_the_agent(actions, name, given):
+        calls.append((actions.token, name, given))
+        return agent_says
+
+    monkeypatch.setattr("magpie_brain.engine.call_action", at_the_agent)
+    parlant.react.calls = [(tool, arguments)]
+    request = reply_request(train=Train(consequential_tools=[]))
+    request.actions = Actions(url="http://agent.test/actions", token="pass", can_answer=True, open=["Ask about the $34.00 charge."])
+
+    out = await answer(parlant, request, stripe=FixtureStripe(FIXTURE))
+
+    assert calls == [("pass", tool, arguments)]
+    assert [used["name"] for used in out["tools"]] == [tool]
+    assert out["proposals"] == []
+    assert out["handoff"] == agent_says.get("handoff")
 
 
 async def test_preview_turn_proposes_nothing(parlant):

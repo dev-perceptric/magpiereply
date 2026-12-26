@@ -39,7 +39,8 @@ export async function findRefund(deps: AppsDeps, action: Action): Promise<Found>
 
 // Moves an approved refund on when Stripe shows it. Returns null when there's nothing to move, or someone else did.
 export async function settleByHand(deps: AppsDeps, action: Action, found: Found, actor: string, now: Date): Promise<Action | null> {
-  const customer: NewMessage = { audience: 'customer', content: action.customerMessage };
+  // Empty once the customer's details were cleared for a privacy request.
+  const customer: NewMessage[] = action.customerMessage ? [{ audience: 'customer', content: action.customerMessage }] : [];
   const name = `Refund #${action.id} (${amountOf(action)})`;
   const after = (ms: number) => new Date(now.getTime() + ms);
   switch (found.kind) {
@@ -51,7 +52,7 @@ export async function settleByHand(deps: AppsDeps, action: Action, found: Found,
         now,
         detail: { refund: found.refundId },
         nextCheckAt: after(RETURN_CHECKS_MS[0]!),
-        tell: [customer, { audience: 'team', content: `${name} is done. Stripe shows it as ${found.refundId}, and Magpie told the customer.` }],
+        tell: [...customer, { audience: 'team', content: `${name} is done. Stripe shows it as ${found.refundId}.` }],
       });
     case 'pending':
       return move(deps.db, action.id, {
@@ -61,7 +62,7 @@ export async function settleByHand(deps: AppsDeps, action: Action, found: Found,
         now,
         detail: { refund: found.refundId },
         nextCheckAt: after(SETTLING_CHECKS_MS[0]!),
-        tell: [customer, { audience: 'team', content: `${name} is in Stripe as ${found.refundId}, and the bank is still processing it. Magpie told the customer it's on its way.` }],
+        tell: [...customer, { audience: 'team', content: `${name} is in Stripe as ${found.refundId}, and the bank is still processing it.` }],
       });
     case 'other_refunded':
       return move(deps.db, action.id, {
@@ -70,7 +71,7 @@ export async function settleByHand(deps: AppsDeps, action: Action, found: Found,
         actor,
         now,
         reason: 'The other payment of the pair was refunded instead.',
-        tell: [customer, { audience: 'team', content: `${name}: Stripe shows a refund of the other payment of the pair, so the customer has their money back. Don't refund this one too.` }],
+        tell: [...customer, { audience: 'team', content: `${name}: Stripe shows a refund of the other payment of the pair, so the customer has their money back. Don't refund this one too.` }],
       });
     default:
       return null;

@@ -279,8 +279,8 @@ async function answerWithBrain(
     await actOnRule(deps, app, { ...ids, conversationId }, { state, lastMessageId }, prepared.rule, prepared.teams, conversation, record);
     return;
   }
-  const lookups = deps.apps ? await lookupsForTurn({ db: deps.db, encryptionKey: deps.encryptionKey, ...deps.apps }, team.id, customer) : undefined;
   const appsDeps = deps.apps ? { db: deps.db, encryptionKey: deps.encryptionKey, ...deps.apps } : undefined;
+  const lookups = appsDeps ? await lookupsForTurn(appsDeps, team.id, customer) : undefined;
   const refunds = { teamId: team.id, conversationId, runId, customer, messages, lastMessageId, appTeams: prepared.teams };
   const hasStripe = connections.some(connection => connection.provider === 'stripe');
   const actions = appsDeps && hasStripe ? await actionsForTurn(appsDeps, refunds) : undefined;

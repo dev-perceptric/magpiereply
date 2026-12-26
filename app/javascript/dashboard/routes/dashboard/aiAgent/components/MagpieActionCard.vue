@@ -159,7 +159,7 @@ const approve = () =>
           :href="action.stripe_url"
           target="_blank"
           rel="noopener noreferrer"
-          class="inline-flex items-center gap-1.5 h-8 px-3 rounded-lg text-sm font-medium bg-n-teal-9 text-white hover:brightness-110 hover:text-white focus-visible:outline-2 focus-visible:outline-n-teal-9"
+          class="inline-flex items-center gap-1.5 h-8 px-3 rounded-full text-sm font-medium bg-n-teal-9 text-white hover:brightness-110 hover:text-white focus-visible:outline-2 focus-visible:outline-n-teal-9"
         >
           {{ t('AI_AGENT.REFUNDS.OPEN_STRIPE') }}
           <span class="i-lucide-external-link size-3.5" aria-hidden="true" />

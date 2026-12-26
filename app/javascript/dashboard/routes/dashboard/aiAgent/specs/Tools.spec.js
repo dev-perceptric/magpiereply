@@ -88,7 +88,7 @@ describe('Tools page', () => {
       ),
     ]);
     expect(wrapper.findAll('h2').map(h => h.text())).toEqual([
-      'Apps 4',
+      'Apps 5',
       'Built in 3',
     ]);
   });

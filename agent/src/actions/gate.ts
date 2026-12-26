@@ -214,7 +214,7 @@ export async function answer(deps: AppsDeps, pass: ActionPass, said: 'yes' | 'no
             now,
             answeredMessageId: pass.messageId,
             nextCheckAt: new Date(now.getTime() + FIRST_REMINDER_MS),
-            tell: [{ audience: 'team', content: approvalNote(waiting), assignTeamId: settings.approverTeamId }],
+            tell: [{ audience: 'team', content: approvalNote(waiting), assignTeamId: settings.approverTeamId, needsPerson: true }],
           })
         : await move(db, waiting.id, { from: 'awaiting_customer', to: 'declined', actor: 'customer', now, answeredMessageId: pass.messageId });
     if (moved?.status === 'declined') return { say: `Say you'll leave the ${amountOf(moved)} charge as it is.`, action: answerFor(moved).action };
@@ -236,7 +236,7 @@ export async function answer(deps: AppsDeps, pass: ActionPass, said: 'yes' | 'no
     if (stopped) return { say: `Say the ${amountOf(stopped)} refund is cancelled.`, action: answerFor(stopped).action };
   }
   // Approved already: a person decides whether it can still be stopped.
-  await addMessages(db, latest.id, [{ audience: 'team', content: `The customer changed their mind about refund #${latest.id} (${amountOf(latest)}), after it was approved. Check whether it can still be stopped.` }], now);
+  await addMessages(db, latest.id, [{ audience: 'team', content: `The customer changed their mind about refund #${latest.id} (${amountOf(latest)}), after it was approved. Check whether it can still be stopped.`, needsPerson: true }], now);
   return { say: `Say the ${amountOf(latest)} refund was already approved, so you've asked a teammate whether it can still be stopped.` };
 }
 
