@@ -1,7 +1,7 @@
 Dockerfile
 .dockerignore
 deploy
-src
+blog
 tools
 node_modules
 dist

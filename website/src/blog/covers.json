@@ -1,0 +1,504 @@
+{
+  "best-ai-agents-for-customer-service": {
+    "tone": "green",
+    "figure": "bell"
+  },
+  "best-ai-customer-support-software-for-small-businesses": {
+    "tone": "amber",
+    "figure": "faders"
+  },
+  "best-ai-chatbots-for-customer-support": {
+    "tone": "indigo",
+    "figure": "bubbles"
+  },
+  "best-ai-agents-for-sales-teams": {
+    "tone": "violet",
+    "figure": "till"
+  },
+  "best-ai-email-reply-software-for-support-teams": {
+    "tone": "green",
+    "figure": "tray"
+  },
+  "best-ai-agents-that-check-their-answers-before-replying": {
+    "tone": "amber",
+    "figure": "stamp"
+  },
+  "best-ai-support-agents-with-human-handoff": {
+    "tone": "indigo",
+    "figure": "gate"
+  },
+  "best-ai-chatbots-trained-on-your-own-website": {
+    "tone": "violet",
+    "figure": "reader"
+  },
+  "best-ai-customer-service-software-with-flat-pricing": {
+    "tone": "green",
+    "figure": "coins"
+  },
+  "best-shared-inbox-software": {
+    "tone": "amber",
+    "figure": "tray"
+  },
+  "best-omnichannel-customer-support-software": {
+    "tone": "indigo",
+    "figure": "signpost"
+  },
+  "best-help-desk-software-for-small-businesses": {
+    "tone": "violet",
+    "figure": "index"
+  },
+  "best-customer-service-automation-software": {
+    "tone": "green",
+    "figure": "domino"
+  },
+  "best-live-chat-software-for-small-businesses": {
+    "tone": "amber",
+    "figure": "bubbles"
+  },
+  "best-ai-live-chat-software": {
+    "tone": "indigo",
+    "figure": "coins"
+  },
+  "best-ai-chatbots-for-websites": {
+    "tone": "violet",
+    "figure": "reader"
+  },
+  "best-whatsapp-shared-inbox-tools": {
+    "tone": "green",
+    "figure": "chairs"
+  },
+  "best-whatsapp-ai-agents": {
+    "tone": "amber",
+    "figure": "bubbles"
+  },
+  "best-ai-agents-for-ecommerce": {
+    "tone": "indigo",
+    "figure": "parcel"
+  },
+  "best-ai-chatbots-for-shopify-stores": {
+    "tone": "violet",
+    "figure": "shops"
+  },
+  "best-customer-service-software-for-ecommerce": {
+    "tone": "green",
+    "figure": "parcel"
+  },
+  "best-customer-support-software-for-saas-companies": {
+    "tone": "amber",
+    "figure": "shelf"
+  },
+  "best-ai-support-agents-for-saas": {
+    "tone": "indigo",
+    "figure": "reader"
+  },
+  "best-b2b-customer-support-software": {
+    "tone": "violet",
+    "figure": "chairs"
+  },
+  "best-ai-receptionists-for-small-businesses": {
+    "tone": "green",
+    "figure": "handset"
+  },
+  "best-ai-voice-agents-for-customer-service": {
+    "tone": "amber",
+    "figure": "handset"
+  },
+  "best-help-center-software": {
+    "tone": "indigo",
+    "figure": "shelf"
+  },
+  "best-ai-knowledge-base-software": {
+    "tone": "violet",
+    "figure": "pile"
+  },
+  "best-ai-reply-generators-for-customer-messages": {
+    "tone": "green",
+    "figure": "bubbles"
+  },
+  "intercom-alternatives-for-small-support-teams": {
+    "tone": "amber",
+    "figure": "signpost"
+  },
+  "zendesk-alternatives-for-small-businesses": {
+    "tone": "indigo",
+    "figure": "index"
+  },
+  "freshdesk-alternatives-for-growing-teams": {
+    "tone": "violet",
+    "figure": "domino"
+  },
+  "help-scout-alternatives-with-an-ai-agent": {
+    "tone": "green",
+    "figure": "loupe"
+  },
+  "front-alternatives-for-customer-facing-teams": {
+    "tone": "amber",
+    "figure": "chairs"
+  },
+  "gorgias-alternatives-for-online-stores": {
+    "tone": "indigo",
+    "figure": "till"
+  },
+  "crisp-alternatives-for-small-teams": {
+    "tone": "violet",
+    "figure": "coins"
+  },
+  "tidio-alternatives-for-small-businesses": {
+    "tone": "green",
+    "figure": "shops"
+  },
+  "drift-alternatives-for-teams-that-need-to-move": {
+    "tone": "amber",
+    "figure": "gate"
+  },
+  "tawk-to-alternatives-with-ai-replies": {
+    "tone": "indigo",
+    "figure": "bubbles"
+  },
+  "fin-ai-agent-alternatives": {
+    "tone": "violet",
+    "figure": "loupe"
+  },
+  "zendesk-ai-agents-alternatives": {
+    "tone": "green",
+    "figure": "index"
+  },
+  "decagon-alternatives-for-small-and-mid-size-teams": {
+    "tone": "amber",
+    "figure": "signpost"
+  },
+  "chatbase-alternatives-for-customer-support": {
+    "tone": "indigo",
+    "figure": "reader"
+  },
+  "respond-io-alternatives-for-small-teams": {
+    "tone": "violet",
+    "figure": "coins"
+  },
+  "wati-alternatives-for-whatsapp-support": {
+    "tone": "green",
+    "figure": "bubbles"
+  },
+  "how-to-set-up-an-ai-agent-for-customer-service": {
+    "tone": "amber",
+    "figure": "faders",
+    "question": "Can I change my order?",
+    "answer": "Yes, until it ships."
+  },
+  "how-to-automate-customer-service-with-ai": {
+    "tone": "indigo",
+    "figure": "domino",
+    "question": "Are you open on Sunday?",
+    "answer": "Yes, from 10 to 4."
+  },
+  "how-to-train-an-ai-chatbot-on-your-website": {
+    "tone": "violet",
+    "figure": "reader",
+    "question": "What do you charge?",
+    "answer": "From $40. It's on our site."
+  },
+  "how-to-train-an-ai-agent-on-your-help-center": {
+    "tone": "green",
+    "figure": "pile",
+    "question": "How do I reset my password?",
+    "answer": "Open Settings, then Account."
+  },
+  "how-to-add-an-ai-chatbot-to-your-website": {
+    "tone": "amber",
+    "figure": "bubbles",
+    "question": "Is anyone there?",
+    "answer": "Hi! What can I help with?"
+  },
+  "how-to-use-ai-to-answer-customer-emails": {
+    "tone": "indigo",
+    "figure": "tray",
+    "question": "Where's my invoice?",
+    "answer": "It's under Billing."
+  },
+  "how-to-choose-an-ai-customer-service-agent": {
+    "tone": "violet",
+    "figure": "signpost",
+    "question": "Which one do we need?",
+    "answer": "Let's look at your messages."
+  },
+  "how-to-write-instructions-for-an-ai-support-agent": {
+    "tone": "green",
+    "figure": "index",
+    "question": "Can I get a discount?",
+    "answer": "I'll ask someone on our team."
+  },
+  "how-to-calculate-the-cost-of-an-ai-support-agent": {
+    "tone": "amber",
+    "figure": "coins",
+    "question": "What will this cost us?",
+    "answer": "Let's work it out."
+  },
+  "how-to-compare-per-resolution-and-per-conversation-pricing": {
+    "tone": "indigo",
+    "figure": "coins",
+    "question": "Do we pay for this one?",
+    "answer": "It depends how they count."
+  },
+  "how-to-use-ai-in-customer-service-without-losing-the-human-touch": {
+    "tone": "violet",
+    "figure": "bell",
+    "question": "Can I talk to a person?",
+    "answer": "Of course. Getting Ana now."
+  },
+  "how-to-stop-ai-chatbots-from-making-things-up": {
+    "tone": "green",
+    "figure": "loupe",
+    "question": "Do you deliver to Alaska?",
+    "answer": "I'll check, so I don't guess."
+  },
+  "how-to-test-an-ai-chatbot-before-it-goes-live": {
+    "tone": "amber",
+    "figure": "reels",
+    "question": "What if I ask it twice?",
+    "answer": "Good. That's part of the test."
+  },
+  "how-to-fact-check-ai-customer-service-replies": {
+    "tone": "indigo",
+    "figure": "stamp",
+    "question": "Is that really free?",
+    "answer": "Yes. It's on the pricing page."
+  },
+  "how-to-protect-customer-data-when-using-ai-support": {
+    "tone": "violet",
+    "figure": "gate",
+    "question": "Can you see my card number?",
+    "answer": "No, it's hidden from me."
+  },
+  "how-to-improve-an-ai-agents-resolution-rate": {
+    "tone": "green",
+    "figure": "faders",
+    "question": "That didn't help.",
+    "answer": "Thanks. We'll fix that answer."
+  },
+  "how-to-set-up-chatbot-to-human-handoff": {
+    "tone": "amber",
+    "figure": "bell",
+    "question": "I'd like a human, please.",
+    "answer": "Sure. I've passed on your notes."
+  },
+  "how-to-set-up-customer-support-for-a-startup": {
+    "tone": "indigo",
+    "figure": "shops",
+    "question": "Hello, is this new?",
+    "answer": "It is! How can we help?"
+  },
+  "how-to-reduce-first-response-time": {
+    "tone": "violet",
+    "figure": "bubbles",
+    "question": "Hello? Anyone?",
+    "answer": "Hi! Sorry for the wait."
+  },
+  "how-to-reduce-support-ticket-volume": {
+    "tone": "green",
+    "figure": "pile",
+    "question": "How do I cancel?",
+    "answer": "Here are the three steps."
+  },
+  "how-to-offer-24-7-customer-support-with-a-small-team": {
+    "tone": "amber",
+    "figure": "shops",
+    "question": "Are you open? It's 2 a.m.",
+    "answer": "We are. What do you need?"
+  },
+  "how-to-scale-customer-support-without-hiring": {
+    "tone": "indigo",
+    "figure": "chairs",
+    "question": "Can you handle 500 of these?",
+    "answer": "Most of them, yes."
+  },
+  "how-to-automate-repetitive-customer-questions": {
+    "tone": "violet",
+    "figure": "domino",
+    "question": "What are your hours?",
+    "answer": "9 to 6, Monday to Saturday."
+  },
+  "how-to-set-up-a-shared-inbox": {
+    "tone": "green",
+    "figure": "tray",
+    "question": "Who's answering this one?",
+    "answer": "I've got it."
+  },
+  "how-to-manage-a-shared-support-inbox": {
+    "tone": "amber",
+    "figure": "chairs",
+    "question": "Did anyone reply to Sam?",
+    "answer": "Yes, Priya did at 10:14."
+  },
+  "how-to-manage-customer-messages-from-multiple-channels": {
+    "tone": "indigo",
+    "figure": "signpost",
+    "question": "I sent you a DM about this.",
+    "answer": "Found it. One moment."
+  },
+  "how-to-use-whatsapp-for-customer-service": {
+    "tone": "violet",
+    "figure": "bubbles",
+    "question": "Can I order here?",
+    "answer": "You can! What would you like?"
+  },
+  "how-to-set-up-an-ai-agent-on-whatsapp": {
+    "tone": "green",
+    "figure": "faders",
+    "question": "Do you have a table at 7?",
+    "answer": "I'll check with the team."
+  },
+  "how-to-use-whatsapp-business-with-multiple-users": {
+    "tone": "amber",
+    "figure": "chairs",
+    "question": "Who is this?",
+    "answer": "It's Leo from the front desk."
+  },
+  "how-to-automate-instagram-dm-replies": {
+    "tone": "indigo",
+    "figure": "till",
+    "question": "Price?",
+    "answer": "It's $38, and we have your size."
+  },
+  "how-to-respond-to-an-angry-customer": {
+    "tone": "violet",
+    "figure": "bell",
+    "question": "This is the third time!",
+    "answer": "You're right, and I'm sorry."
+  },
+  "how-to-respond-to-a-refund-request": {
+    "tone": "green",
+    "figure": "till",
+    "question": "I want my money back.",
+    "answer": "Okay. Here's what happens next."
+  },
+  "how-to-respond-to-a-late-delivery-complaint": {
+    "tone": "amber",
+    "figure": "parcel",
+    "question": "It was meant to come Friday.",
+    "answer": "I'm sorry. Here's where it is."
+  },
+  "how-to-apologize-to-a-customer": {
+    "tone": "indigo",
+    "figure": "stamp",
+    "question": "You charged me twice.",
+    "answer": "We did. That's our mistake."
+  },
+  "how-to-reply-to-a-price-inquiry": {
+    "tone": "violet",
+    "figure": "coins",
+    "question": "How much is it?",
+    "answer": "$120, and here's what's in it."
+  },
+  "how-to-write-a-customer-service-email": {
+    "tone": "green",
+    "figure": "index",
+    "question": "Can you send that by email?",
+    "answer": "Sure, it's on its way."
+  },
+  "how-to-automate-customer-service-for-a-shopify-store": {
+    "tone": "amber",
+    "figure": "parcel",
+    "question": "Can I swap the size?",
+    "answer": "Yes, within 30 days."
+  },
+  "how-to-answer-where-is-my-order-questions-automatically": {
+    "tone": "indigo",
+    "figure": "parcel",
+    "question": "Where is my order?",
+    "answer": "In Denver. It arrives Tuesday."
+  },
+  "how-to-use-an-ai-agent-for-sales": {
+    "tone": "violet",
+    "figure": "till",
+    "question": "Which plan fits five people?",
+    "answer": "Starter covers three. Try Growth."
+  },
+  "how-to-qualify-leads-with-a-chatbot": {
+    "tone": "green",
+    "figure": "gate",
+    "question": "We need this by March.",
+    "answer": "Got it. How big is your team?"
+  },
+  "how-to-capture-leads-from-website-chat": {
+    "tone": "amber",
+    "figure": "index",
+    "question": "Can someone call me back?",
+    "answer": "Yes. What's the best number?"
+  },
+  "how-to-automate-tier-1-support-for-saas": {
+    "tone": "indigo",
+    "figure": "shelf",
+    "question": "How do I add a teammate?",
+    "answer": "Settings, then Team, then Invite."
+  },
+  "how-to-set-up-an-ai-receptionist": {
+    "tone": "violet",
+    "figure": "handset",
+    "question": "Are you taking new patients?",
+    "answer": "Yes. What day suits you?"
+  },
+  "how-to-stop-missing-customer-calls": {
+    "tone": "green",
+    "figure": "handset",
+    "question": "I called, but no one answered.",
+    "answer": "Sorry! How can we help?"
+  },
+  "how-to-create-a-help-center": {
+    "tone": "amber",
+    "figure": "shelf",
+    "question": "How do returns work?",
+    "answer": "Here's the article."
+  },
+  "how-to-write-a-help-article": {
+    "tone": "indigo",
+    "figure": "loupe",
+    "question": "Where's the button?",
+    "answer": "Top right, next to your name."
+  },
+  "how-to-structure-a-knowledge-base-for-ai": {
+    "tone": "violet",
+    "figure": "index",
+    "question": "Which answer is the right one?",
+    "answer": "The one we updated in May."
+  },
+  "how-to-measure-customer-service-performance": {
+    "tone": "green",
+    "figure": "faders",
+    "question": "Was that helpful?",
+    "answer": "Yes, thanks!"
+  },
+  "how-to-switch-from-intercom-to-magpiereply": {
+    "tone": "amber",
+    "figure": "signpost",
+    "question": "Will we lose our old chats?",
+    "answer": "No, you can bring them along."
+  },
+  "how-to-switch-from-zendesk-to-magpiereply": {
+    "tone": "indigo",
+    "figure": "signpost",
+    "question": "What happens to our tickets?",
+    "answer": "We move them in steps."
+  },
+  "how-to-move-off-drift-before-your-renewal": {
+    "tone": "violet",
+    "figure": "domino",
+    "question": "What happens in January?",
+    "answer": "Here's the plan, week by week."
+  },
+  "best-no-code-ai-agent-builders-for-customer-service": {
+    "tone": "green",
+    "figure": "faders"
+  },
+  "best-ai-ticketing-systems": {
+    "tone": "amber",
+    "figure": "index"
+  },
+  "best-ai-help-desk-software": {
+    "tone": "indigo",
+    "figure": "tray"
+  },
+  "best-ai-agents-for-email-support": {
+    "tone": "violet",
+    "figure": "tray"
+  }
+}

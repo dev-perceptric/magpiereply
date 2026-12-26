@@ -54,7 +54,7 @@ const FOOTER = [
   ['Product', [['Product overview', '/product/'], ['Magpie AI agent', '/ai-agent/'], ['Voice agent', '/voice/'], ['Shared inbox', '/inbox/'], ['Help center', '/help-center/'], ['Channels', '/channels/'], ['Integrations', '/integrations/'], ['Pricing', '/pricing/']]],
   ['Features', [['Procedures', '/features/procedures/'], ['MCP', '/features/mcp/'], ['Fact check', '/features/fact-check/'], ['Draft and Auto', '/features/draft-and-auto/'], ['Knowledge', '/features/knowledge/'], ['Tests and Traces', '/features/tests-and-traces/'], ['Automations', '/features/automations/'], ['Contacts', '/features/contacts/'], ['Reports', '/features/reports/'], ['Surveys', '/features/surveys/'], ['Campaigns', '/features/campaigns/']]],
   ['Solutions', [...USE_CASES, ...INDUSTRIES].map(([name, href]) => [name, href])],
-  ['Company', [['vs Intercom', '/compare/intercom/'], ['vs Zendesk', '/compare/zendesk/'], ['Security', '/security/'], ['Privacy', '/privacy/'], ['Terms', '/terms/']]],
+  ['Company', [['Blog', '/blog/'], ['vs Intercom', '/compare/intercom/'], ['vs Zendesk', '/compare/zendesk/'], ['Security', '/security/'], ['Privacy', '/privacy/'], ['Terms', '/terms/']]],
 ];
 const footerLinks = FOOTER.map(([title, links]) => `<div><b>${title}</b>${links.map(([name, href]) => `<a href="${href}">${name}</a>`).join('')}</div>`).join('');
 
@@ -79,7 +79,7 @@ function header(path) {
   );
   return `<div id="bar"><div><span>Conversations your team handles alone are always free.</span><button aria-label="Close this message">×</button></div></div>
 <header><div class="top"><a class="logo" href="/" aria-label="MagpieReply home">${mark()}MagpieReply</a><button id="mb" aria-expanded="false" aria-controls="nav">Menu</button>
-<nav id="nav">${product}${solutions}${link(LINKS.DEMO, 'Live demo')}${link('/pricing/', 'Pricing')}<a class="sign" href="${LOGIN}">Sign in</a></nav>
+<nav id="nav">${product}${solutions}${link(LINKS.DEMO, 'Live demo')}${link('/pricing/', 'Pricing')}${link('/blog/', 'Blog')}<a class="sign" href="${LOGIN}">Sign in</a></nav>
 <a class="btn" href="${SIGNUP}">Get started</a></div><div id="prog"></div></header>`;
 }
 
@@ -98,17 +98,19 @@ const FONTS = ['hanken-grotesk-latin', 'commissioner-latin'];
 const MOTION_FLAG = "<script>if (!matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('js');</script>\n";
 
 // styles and scripts load after base.css and base.js, which every page shares. The homepage brings its own.
-export function page({ path, title, description, body, styles = ['site.css'], scripts = ['site.js'], noindex = false }) {
+// isArticle, image and head (extra tags) are for blog posts, whose titles are long enough to stand without our name.
+export function page({ path, title, description, body, styles = ['site.css'], scripts = ['site.js'], noindex = false, isArticle = false, image = '/assets/og.png', head = '' }) {
   const content = `${header(path)}\n<main>\n${body}\n</main>\n${footer}\n`;
-  const fullTitle = path === '/' ? title : `${title} | MagpieReply`;
+  const fullTitle = path === '/' || isArticle ? title : `${title} | MagpieReply`;
   return h(
     '<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n',
     `<title>${esc(fullTitle)}</title>\n<meta name="description" content="${esc(description)}">\n`,
     noindex ? '<meta name="robots" content="noindex">\n' : `<link rel="canonical" href="https://magpiereply.com${path}">\n`,
-    `<meta property="og:title" content="${esc(fullTitle)}">\n<meta property="og:description" content="${esc(description)}">\n<meta property="og:image" content="https://magpiereply.com/assets/og.png">\n<meta property="og:type" content="website">\n<meta name="twitter:card" content="summary_large_image">\n`,
+    `<meta property="og:title" content="${esc(fullTitle)}">\n<meta property="og:description" content="${esc(description)}">\n<meta property="og:image" content="https://magpiereply.com${image}">\n<meta property="og:type" content="${isArticle ? 'article' : 'website'}">\n<meta name="twitter:card" content="summary_large_image">\n`,
     '<link rel="icon" href="/assets/logo_thumbnail.svg" type="image/svg+xml">\n',
     FONTS.map(name => `<link rel="preload" href="/assets/fonts/${name}.woff2" as="font" type="font/woff2" crossorigin>\n`),
     ['base.css', ...styles].map(name => `<link rel="stylesheet" href="${versioned(name)}">\n`),
+    head,
     MOTION_FLAG,
     '</head>\n<body>\n',
     spriteFor(content),

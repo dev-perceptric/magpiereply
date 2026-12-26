@@ -19,7 +19,7 @@
 	redir @gone / 301
 
 	# Editing files that aren't part of the public site.
-	@hidden path_regexp ^/(src|tools|deploy|node_modules)(/|$)|^/(README\.md|package(-lock)?\.json|\.gitignore|\.htaccess|Dockerfile)$
+	@hidden path_regexp ^/(src|tools|deploy|node_modules)(/|$)|^/(README\.md|package(-lock)?\.json|\.gitignore|\.htaccess|Dockerfile|release\.sh)$
 	respond @hidden 404
 
 	# Pages: checked on every visit so updates show at once; styles, scripts and drawings an hour; photos and fonts a week.

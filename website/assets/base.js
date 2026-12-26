@@ -247,7 +247,7 @@
     });
     return { heading, words: [...heading.querySelectorAll('.word')], lit: 0 };
   }
-  const headings = still ? [] : all('main h2').map(splitWords);
+  const headings = still ? [] : all('main h2:not(.article h2, .post-card h2)').map(splitWords);
 
   function lightHeadings(isAtEnd) {
     headings.forEach(item => {
