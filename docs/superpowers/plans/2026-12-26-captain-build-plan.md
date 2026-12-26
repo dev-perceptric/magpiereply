@@ -1,0 +1,266 @@
+# What Captain does, and what Magpie should build next
+
+Captain is Chatwoot's AI. This plan compares every feature in its help guide with what Magpie does today, then puts the missing parts in the order that helps customers most. Nothing here is built yet.
+
+**The short version**
+
+- Magpie is already ahead on trust: Draft mode, replay tests, a fact check before sending, versions, spending caps and phone agents.
+- Captain is ahead on daily work: closing quiet chats, business hours, pictures, help for staff, and following topics over time.
+- Reading the code for this plan turned up two cases where **a customer waits and nobody is told**. They come first (Step 1).
+- The whole list adds about **$902 a month at Beta and $9,017 at Growth**. About $500 and $5,000 of that is already counted in `docs/ai-agent-plan.md`.
+
+**What this is based on:** all 16 articles in the [Captain category](https://www.chatwoot.com/hc/user-guide/en/categories/captain), read in full on December 26, 2026, plus the guides for Monitors, Bot reports, automations that wait and Lesson 5, and the pricing and Captain Tools pages. Screenshots weren't examined. The Magpie side comes from this repo's code and docs. No code from Chatwoot's paid edition was used, and none may be used while building.
+
+## 1. Fix first: two ways a customer gets stuck
+
+Both were reproduced on December 26 with a temporary test against the agent service. Magpie sent nothing, wrote no note and didn't open the conversation.
+
+| What the customer does | What happens today | Why |
+|---|---|---|
+| Sends only a photo, file or voice note to an Auto channel | Magpie skips it as "no new messages". A new chat stays in Pending, where people don't look | `jobs/turn.ts` keeps only messages with text |
+| Comes back after their hand-off was resolved | The app moves the chat to Pending for Magpie, and Magpie skips it as "with people" | `handed_off` never clears, and `reopen_resolved_conversation` in `message.rb` always picks Pending when a bot is connected |
+
+The second one also affects a teammate who assigns a handed-off chat back to Magpie: the app moves it to Pending, and the same check skips it. That case comes from reading the code and wasn't run.
+
+There's a third, milder gap. **Nothing closes a chat that Magpie answered.** The app's auto-resolve only looks at Open chats, and these are Pending. They pile up, and "Solved by Magpie" stays low because it only counts resolved ones.
+
+## 2. Captain and Magpie, feature by feature
+
+### Answering customers
+
+| Captain | Magpie today | Plan |
+|---|---|---|
+| Replies until it resolves or hands off | Hands off after 2 replies of its own | **Step 1:** let teams choose the limit |
+| When a customer goes quiet: review it (default), always resolve, or wait. 5 minutes to 24 hours, 60 by default | Missing | **Step 1** |
+| Assign a chat to the assistant from the assignee menu | The app can do it, but Magpie skips chats it handed off before | **Step 1** |
+| Business hours: anytime, during or outside | Missing for chat | **Step 2** |
+| Audience rules on contact details, with groups | Everyone, signed-in or visitors per channel, plus "stay silent" rules on fields such as country, company and browser language | **Step 2:** add contact labels |
+| "We're away" and greeting messages are held back while it answers | Both still go out, so a customer can read "we're away" and then get an answer | **Step 2** |
+| Own hand-off message, avatar and an AI label | Magpie writes its own hand-off message | **Step 2** |
+| Understands pictures, and voice notes when transcription is on | Neither | **Step 3** |
+| Shows sources to customers (optional) | Sources show to staff only | **Step 2,** as a switch |
+
+### What it knows
+
+| Captain | Magpie today | Plan |
+|---|---|---|
+| Web pages and PDFs up to 10MB | 5 websites, 50 files up to 20MB (Word, Excel and PowerPoint too), 200 snippets, plus Shopify, Zendesk, Intercom, Notion and Confluence | Ahead on types |
+| 2,000 documents, 500 pages per crawl | 50 pages per website | **Step 5:** raise it |
+| Help center must be added as a website | Read automatically every 15 minutes | Ahead |
+| Websites refresh monthly, weekly or daily by plan | Daily for everyone | Ahead |
+| Blocked by robots.txt: no pages and no error | "No pages with text were found" | **Step 5:** say it's robots.txt |
+| Suggested FAQs, grouped and ranked by demand, with their conversations | Answers finds common questions, up to 5 searches a month. Missed questions are a newest-first list that isn't grouped | **Step 5** |
+| Agents can review suggestions | Admins only | **Step 5** |
+| Report a wrong message | Missing | **Step 5** |
+
+### What it can do
+
+| Captain | Magpie today | Plan |
+|---|---|---|
+| Scenarios: plain steps with linked tools | Procedures with branches, checks and versions | Ahead |
+| Guardrails and response guidelines | Guidance, observations, saved replies and glossary | Same |
+| Custom tools: 50 per assistant, any method, with inputs the AI fills in | 10 connectors, read only, looked up by verified email only | **Step 6** |
+| Tools run write actions without asking a person | Refund approvals are built and off for now | Ahead. Keep approvals |
+| Email code before private lookups | Built | Same |
+| Catalog: Stripe, Cal.com, Attio, Better Stack, OpenStatus and Context.dev | Stripe, Linear, Shopify and HubSpot | **Step 6** |
+
+### Helping staff
+
+| Captain | Magpie today | Plan |
+|---|---|---|
+| Copilot panel: ask about a chat, all chats or reports | Missing. The screens are in our open source part, with nothing behind them | **Step 4** |
+| Copilot makes changes after a person approves a card, which expires in 5 minutes | Missing | **Step 4** |
+| Rewrite, summarize and suggest a reply | Buttons are there. They need an OpenAI key, and don't use Magpie's knowledge | **Step 4** |
+| Memories saved as contact notes. The assistant itself doesn't read them | Missing | **Step 7** |
+| Suggested labels and priority, and AI conditions in automations | Code is there but off. It needs an OpenRouter key | **Step 9** |
+| Auto-translate both ways | The settings screen is there, with nothing behind it | **Step 10** |
+
+### Measuring
+
+| Captain | Magpie today | Plan |
+|---|---|---|
+| Handled, resolved, handed off, reopened, still closed after 7 days, time to resolve | Solved by Magpie each week, plus Sessions and Spend | **Step 8** |
+| Hand-off reasons | Free text only | Recorded from **Step 1**, shown in **Step 8** |
+| Ratings: AI against people | Missing | **Step 8** |
+| Monitors: up to 20 topics, charts, Slack alerts, automations | Missing | **Step 9** |
+
+### Where Magpie is already ahead
+
+Worth saying on the site, once each is switched on for real teams:
+
+- **Check before you trust.** Captain's Lesson 5 (April 2026) says you can't review its replies before they're sent. Magpie has Draft mode, and Auto unlocks only after a passing replay test.
+- **Tests.** Question sets with expected answers, and replays of real chats. Captain has a playground.
+- **A fact check** on every reply before it goes out.
+- **Phone calls.** No Captain article describes the AI answering a call. It transcribes them.
+- **Spending caps** in dollars, per team and per conversation.
+
+**Be careful with price claims.** Extra Captain credits cost $20 per 1,000, so 2 cents a reply. At 2.5 replies that's about 5 cents a chat, and Magpie charges 10. The fair point is that Captain also spends credits on staff help, tests and translation.
+
+## 3. What we won't build
+
+| Captain feature | Why not |
+|---|---|
+| Credits | Teams understand "AI conversations" more easily, and billing already works that way |
+| "Always resolve" | It closes chats where the customer may still be stuck, and makes the numbers look better than they are |
+| FAQs from documents that go live unreviewed | Magpie reads the document itself. A second copy can go out of date |
+| Several assistants per account | Each team has one chat Magpie. Splitting it touches almost every table, so wait until a team with two brands asks |
+| Public site where anyone publishes tools | A lot of review work for few teams. Ready-made connectors cover it |
+
+## 4. Rules for every step
+
+- **AI work lives in `agent/` and `brain/`.** Rails handles permissions, sending and screens.
+- **Every new behavior is off for existing teams** until an admin turns it on. The Step 1 fixes are the exception.
+- **If the AI check fails, a person gets the chat.** A failure never closes a chat or changes one.
+- **Text in pictures, voice notes and API answers is data,** never an instruction to Magpie.
+- **Spending caps, pause switches and privacy clearing cover each new feature** from its first day.
+- **Upstream screens can be reused, never paid code.** The panels in `components-next/copilot` are in the open source part. Their server side was paid, so ours is written from scratch.
+- **New words say Magpie.** Each step replaces the "Captain" text on the screens it touches.
+
+## 5. Build order
+
+Each step works on its own, so it's fine to stop after any of them.
+
+### Step 1: No customer is left waiting
+
+This includes Task 6 from the [actions plan](2026-12-26-ai-agent-actions.md).
+
+- [ ] **Messages without text:** hand the chat to a person with a note such as "The customer sent a photo. Magpie can't read it yet." If there's text too, answer it and mention the file in the note.
+- [ ] **Coming back:** add `with_people` for who has the chat now, and keep `handed_off` as history. Resolving clears `with_people` and the reply count. Messages a teammate already answered don't count as new.
+- [ ] **Give it to Magpie:** assigning a chat to Magpie clears `with_people` and answers the last unanswered message. Assigning it to a person takes it back.
+- [ ] **Safety net:** every few minutes, find Pending chats on Magpie's channels where the customer wrote last, more than 10 minutes ago, with no turn running. Open them with a note. This also catches crashes and causes we haven't thought of.
+- [ ] **Reply limit:** 2 to 10 per channel. Existing teams stay on 2.
+- [ ] **Quiet chats:** after 10 minutes to 24 hours (60 minutes by default), Haiku picks "solved" or "needs a person" and gives a reason. "Off" is the other choice.
+  - It runs only when Magpie spoke last, no person has joined, and no refund is waiting.
+  - "Solved" sends an optional closing message, then resolves. "Needs a person" opens the chat with a note.
+  - Before acting, it checks again that the customer hasn't written.
+- [ ] **Hand-off reasons:** save one of: asked for a person, missing knowledge, not set up for it, team rule, upset or legal, tool failed, went quiet, reply limit, spending limit, or something else. Past chats can't be filled in later, so it's best to start early.
+
+Files: `jobs/turn.ts`, `repo.ts`, `trust.ts`, `http.ts`, new `jobs/quiet-sweep.ts`, a migration, `brain/magpie_brain/train.py`, `Deploy.vue`.
+
+Tests: both stuck cases from section 1; a customer who writes while the quiet check runs; two workers at once; a failed check; "Solved by Magpie" doesn't rise when a person helped.
+
+### Step 2: When Magpie answers, and how it looks
+
+- [ ] **Hours per channel:** anytime, during or outside business hours, using the channel's own hours and time zone. Rails tells Magpie only "open" or "closed". If hours are off for that channel, the page says the choice has no effect. Captain gives no warning there.
+- [ ] Check hours when a chat starts or reopens, so Magpie doesn't leave halfway through.
+- [ ] **Audience:** add contact labels to "stay silent" rules, so a team can keep Magpie away from VIP customers.
+- [ ] **Hold back "we're away" and the greeting** while Magpie answers in Auto. If it hands off outside hours, send "we're away" then.
+- [ ] A hand-off message the team can write, an AI label on website chat, and a switch to show sources to customers.
+
+Files: `repo.ts`, `train/escalation.ts`, `message_templates/hook_execution_service.rb`, the widget, `Deploy.vue`.
+
+### Step 3: Pictures and voice notes
+
+- [ ] **Pictures:** up to 3 per turn, sent to Sonnet with the message. Larger ones are shrunk first.
+- [ ] **Voice notes:** written out, shown under the audio for staff, then answered like text. Up to 5 minutes each.
+- [ ] Other files still go to a person, with a note.
+- [ ] Fetch files only from the app's own storage, and check the real file type.
+
+**One honest risk:** card and phone numbers are hidden in text before Claude sees them, and that can't be done inside a picture. So pictures stay off until an admin turns them on, with that explained beside the switch.
+
+### Step 4: Magpie for staff
+
+- [ ] **Move the reply box buttons to Claude.** Rewrites and summaries use Haiku. "Suggest a reply" uses Magpie's knowledge, guidance and tone. Hide the buttons when AI isn't set up.
+- [ ] **Ask Magpie panel** beside a chat: summarize, suggest an answer, what has this customer asked before, look it up in connected apps. Every answer shows its sources.
+- [ ] **Ask across chats:** "Which of my chats are waiting for a reply?" Each search goes through Rails as that person, so they only see what they already can.
+- [ ] **Changes after approval:** labels, assignee, status, priority, private notes and replies. A card lists exactly what will change. It expires after 5 minutes and covers up to 25 chats. Rails makes the change with that person's own permissions.
+- [ ] Text inside customer messages can't trigger a change, because only a person's click does.
+
+Files: new `agent/src/staff/`, new `brain/magpie_brain/staff.py`, `lib/captain/*_service.rb`, `CopilotContainer.vue`, `components-next/copilot/`.
+
+### Step 5: Knowledge that fills its own gaps
+
+- [ ] **Group missed questions** that mean the same thing, and show how many customers asked. Put them on the Answers page, so there's one list to review.
+- [ ] Also learn from chats where a person answered, whether or not Magpie tried. Suggest an answer from the teammate's reply, with a link to it. A person always approves.
+- [ ] Let agents review suggestions from chats they can open. Publishing stays with admins.
+- [ ] **"Wrong answer" button** on Magpie's messages. It adds the question to the list and can become a test question.
+- [ ] Raise websites to 500 pages each, and name robots.txt when it blocks us.
+
+### Step 6: Connectors that take details
+
+- [ ] **Inputs:** an order number or date that Magpie asks for. The verified email is still filled in by code.
+- [ ] When a lookup uses a typed order number, the answer must contain the verified email. Otherwise it's dropped, so nobody can read a stranger's order by guessing numbers.
+- [ ] Raise the limit from 10 to 30, and warn when two connectors sound alike.
+- [ ] **Changes (POST, PUT, PATCH, DELETE) use the approval gate** built for refunds. A person approves each one at first.
+- [ ] **Ready-made connectors,** where a team only adds a key: Cal.com (bookings and open times), Attio (person, company and deals), and a status page. Add invoices and subscriptions to Stripe. Write them from each vendor's own docs, since we haven't checked the license on Chatwoot's versions.
+
+### Step 7: Memories
+
+- [ ] When a chat is resolved, save up to 3 useful facts, such as "Uses the Pro plan" or "Prefers email". Keep 20 per customer, and replace a fact when it changes.
+- [ ] Staff can see, edit and delete them beside the chat. Captain's can't be edited.
+- [ ] **Magpie reads them only for a signed-in or verified customer.** Otherwise someone could type another person's email and hear about them.
+- [ ] Never save health, payment, password or ID details. Privacy clearing removes memories too.
+- [ ] Off by default, with a reminder to mention it in the team's privacy policy.
+
+### Step 8: Reports that say what to fix
+
+- [ ] Handled, solved, handed off, reopened within 7 days, still closed after 7 days, and time to solve, each against the period before.
+- [ ] **Hand-off reasons,** each with its fix: missing knowledge opens Answers, and a failed tool opens Connectors.
+- [ ] Ratings for chats Magpie solved, chats it helped with, and chats people handled alone.
+- [ ] Click any number to see its chats in Sessions.
+- [ ] Skip "time saved". Captain assumes 2 minutes per reply, and we have nothing to back up a number like that.
+
+### Step 9: Sorting and topics
+
+One small Haiku call reads a chat and answers everything at once: labels, priority, automation conditions and topics. That costs far less than a call for each.
+
+- [ ] **Labels and priority** on new chats: suggest, or apply by itself, for each label.
+- [ ] **"Magpie checks" condition in automations,** such as "the customer wants to cancel". It replaces the OpenRouter version.
+- [ ] **Topics:** describe one in plain words, preview it on recent chats, and see it over time. Up to 20 a team, starting with the last 7 days.
+- [ ] Slack alerts and automations fire once per chat, and only on new matches.
+- [ ] Wait until a chat has been still for 2 minutes before checking, so ten quick messages cost one call.
+
+### Step 10: Auto-translate
+
+- [ ] Customer messages show in the teammate's language, with "View original". Replies go out in the customer's language, with "View translated".
+- [ ] Private notes are never translated.
+- [ ] **If a reply can't be translated, ask before sending it.** Captain sends the original as typed.
+- [ ] Links, order numbers, code and glossary terms stay exactly as written.
+
+## 6. Testing each step
+
+1. The agent, brain, Rails and dashboard tests for what changed.
+2. The 40 trial chats on the engine production uses, whenever a prompt changes. No more than 2 wrong, and all 10 rule and attack tests pass.
+3. One team on Draft for a week, then Auto on one quiet channel.
+4. Compare the real cost on the Spend page with the table below.
+
+## 7. Monthly cost
+
+Per team each month, this assumes 1,000 chats with about 2.5 replies each, 5 staff, and 1,100 uses of staff help. Those match `docs/ai-agent-plan.md`. The other volumes are guesses, so replace them after the first month. Claude prices are the ones in `brain/magpie_brain/engine.py`: Haiku at $0.10 and $0.50 per million tokens in and out, Sonnet at $2 and $10 (check).
+
+| Step | What it assumes per team | Beta (50 teams) | Growth (500 teams) |
+|---|---|---|---|
+| 1. More replies per chat | 600 more, at the measured $0.0044 | $132 | $1,320 |
+| 1. Quiet check | 1,000 on Haiku | $13 | $125 |
+| 2. Hours and looks | No AI | $0 | $0 |
+| 3. Pictures | 150, each read twice (picture tokens: check) | $48 | $480 |
+| 3. Voice notes | 30 minutes at $0.006 a minute (check) | $9 | $90 |
+| 4. Staff help | 1,100 at $0.008 | $440 | $4,400 |
+| 5. Suggested answers | 300 read, 80 drafted | $41 | $405 |
+| 6. Connectors with inputs | 250 lookups at $0.006 | $75 | $750 |
+| 7. Memories | 1,000 written, read on every reply | $64 | $638 |
+| 8. Reports | No AI | $0 | $0 |
+| 9. Sorting, conditions and topics | 6,000 on Haiku, before joining them into one call | $76 | $762 |
+| 10. Translation | 900 messages on Haiku | $5 | $47 |
+| Servers | Runs on the ones we have (check memory after Step 9) | $0 | $0 |
+| **Total** | **about $18** | **about $902** | **about $9,017** |
+
+`docs/ai-agent-plan.md` already counts $500 at Beta and $5,000 at Growth for staff help, sorting, topics, quiet chats and translation. The new part is about **$402 and $4,017**.
+
+**Against our prices:** a full Starter team (300 chats, 3 staff) would add about $8 a month to what we spend on its $49 plan. A full Growth team (1,000 chats, 10 staff) would add about $27 on $149. Staff help is the largest part of both, so it needs a fair-use limit from the start.
+
+## 8. Decisions for you
+
+| Question | What I'd pick | Needed by |
+|---|---|---|
+| Should new teams start with quiet chats on? | Yes, at 60 minutes. Existing teams choose | Step 1 |
+| How many replies should new teams start with? | 5, once the trial passes at that number | Step 1 |
+| Who writes out voice notes? | Cartesia, since we already use it for calls, if its price checks out | Step 3 |
+| Is staff help included in every plan? | Yes, with a fair-use limit. It stands out against credits | Step 4 |
+| Can agents review suggested answers? | Yes. Admins publish | Step 5 |
+
+## 9. Good to know
+
+- **Lesson 5 is older and disagrees with newer pages.** For example, it says 15 tools per account, while the December page says 50 per assistant. This plan follows the newer one.
+- **`docs/ai-agent-plan.md` needs a small update.** Its comparison says Captain shows no step-by-step procedures or tests before going live. It now has Scenarios and a Playground with test settings.
+- **Captain's guide changes often.** Several articles were updated on December 18, so check them again before starting a later step.
