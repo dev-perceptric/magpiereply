@@ -44,6 +44,8 @@ class Lookup(BaseModel):
     description: str = Field(min_length=1, max_length=1000)
     # The details the customer gives, such as an order number. Most lookups take none.
     input_schema: dict[str, Any] = Field(default_factory=lambda: {"type": "object", "properties": {}})
+    # Not about one customer (the team's status page), so someone who isn't signed in gets it too.
+    for_everyone: bool = False
 
 
 class Lookups(BaseModel):
@@ -197,8 +199,10 @@ AppTools = ReadOnlyTools | LookupTools
 
 
 def app_tools(connections: list[Connection], lookups: Lookups | None, verified: bool) -> list[AppTools]:
-    """The turn's extra tools. Lookups are about one person, so only someone who is signed in gets them."""
-    return [*team_data_tools(connections), *([LookupTools(lookups)] if lookups and verified else [])]
+    """The turn's extra tools. Most lookups are about one person, so only someone who is signed in gets those."""
+    if lookups and not verified:
+        lookups = lookups.model_copy(update={"tools": [lookup for lookup in lookups.tools if lookup.for_everyone]})
+    return [*team_data_tools(connections), *([LookupTools(lookups)] if lookups and lookups.tools else [])]
 
 
 def team_data_tools(connections: list[Connection]) -> list[ReadOnlyTools]:

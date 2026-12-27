@@ -172,6 +172,20 @@ describe('Connectors page', () => {
     expect(wrapper.find('[data-test="app-calcom"]').exists()).toBe(true);
   });
 
+  it('asks for the address of a status page instead of a key', async () => {
+    const dialog = mount(AppKeyDialog, {
+      props: {
+        app: app('statuspage', 'Status page', {
+          needs_key: true,
+          needs_address: true,
+        }),
+      },
+      global: { stubs: { Dialog: { template: '<div><slot /></div>' } } },
+    });
+    expect(dialog.text()).toContain('Address of your status page');
+    expect(dialog.find('input').attributes('type')).toBe('text');
+  });
+
   it('points out connectors that sound alike, and ones that wait for approval', async () => {
     const wrapper = await mountPage({
       connectors: [

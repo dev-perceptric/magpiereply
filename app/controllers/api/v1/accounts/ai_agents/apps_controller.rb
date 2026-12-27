@@ -1,7 +1,7 @@
-# AI agent → Connectors and Content: connect the team's Stripe, Linear, HubSpot Shopify or Cal.com so Magpie can look things up,
+# AI agent → Connectors and Content: connect the team's Stripe, Linear, HubSpot, Shopify, Cal.com or status page so Magpie can look things up,
 # or Notion, Intercom or Atlassian (Confluence) so it can import their pages.
 class Api::V1::Accounts::AiAgents::AppsController < Api::V1::Accounts::AiAgents::BaseController
-  PROVIDERS = %w[stripe linear hubspot shopify calcom notion intercom atlassian].freeze
+  PROVIDERS = %w[stripe linear hubspot shopify calcom statuspage notion intercom atlassian].freeze
 
   # Apps whose lookups the team turns on and off one by one, and can try out.
   LOOKUP_PROVIDERS = %w[hubspot].freeze

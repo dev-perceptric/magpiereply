@@ -281,7 +281,7 @@ export async function removeConnector(deps: AppsDeps, teamId: number, id: number
   return (removed.rowCount ?? 0) > 0;
 }
 
-async function readLimited(response: Response): Promise<string> {
+export async function readLimited(response: Response): Promise<string> {
   const chunks: Uint8Array[] = [];
   let size = 0;
   for await (const chunk of response.body ?? []) {

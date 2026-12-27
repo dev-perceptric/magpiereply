@@ -21,6 +21,8 @@ export interface LookupTool {
   description: string;
   // The details Magpie asks the customer for. Left out when there are none.
   input_schema?: object;
+  // Not about one customer, so someone who isn't signed in gets it too.
+  for_everyone?: true;
 }
 
 export interface TurnLookups {
@@ -92,30 +94,35 @@ const PASS_LABEL = 'lookup-pass';
 
 export interface LookupPass {
   teamId: number;
+  // Empty for someone who isn't signed in.
   email: string;
   use: LookupUse;
   // Missing in a try-out, where a change is only described.
   turn?: ChangeTurn;
 }
 
+function openTo(email: string, tools: LookupTool[]): LookupTool[] {
+  return email ? tools : tools.filter(tool => tool.for_everyone);
+}
+
 export function readPass(deps: AppsDeps, pass: string): LookupPass | null {
   return openPass(deps.encryptionKey, PASS_LABEL, pass);
 }
 
-// What the brain may look up in this turn. Nothing for a customer who hasn't proved who they are.
+// What the brain may look up in this turn. A customer who hasn't proved who they are gets only what's open to everyone.
 export async function lookupsForTurn(
   deps: AppsDeps,
   teamId: number,
   customer: { email?: string | null; verified: boolean },
   { use = 'chat', turn }: { use?: LookupUse; turn?: ChangeTurn } = {},
 ): Promise<TurnLookups | undefined> {
-  if (!customer.verified || !customer.email) return undefined;
-  const tools = await lookupTools(deps, teamId, use);
+  const email = customer.verified && customer.email ? customer.email : '';
+  const tools = openTo(email, await lookupTools(deps, teamId, use));
   if (tools.length === 0) return undefined;
   // INTERNAL_URL is this service's address on the servers' private network; the public one works too.
   const url = new URL('/lookups/run', deps.env.INTERNAL_URL || deps.publicUrl).toString();
-  const pass: LookupPass = { teamId, email: customer.email, use, turn };
-  return { url, token: signPass(deps.encryptionKey, PASS_LABEL, pass), tools, open: turn ? await changesIn(deps.db, teamId, turn.conversationId, customer.email) : [] };
+  const pass: LookupPass = { teamId, email, use, turn };
+  return { url, token: signPass(deps.encryptionKey, PASS_LABEL, pass), tools, open: turn && email ? await changesIn(deps.db, teamId, turn.conversationId, email) : [] };
 }
 
 export type LookupAnswer = { result: string } | { error: string; say: string } | { say: string; handoff?: { team: string | null; reason: string } };
@@ -147,7 +154,7 @@ export async function hubspotRecord(deps: AppsDeps, teamId: number, lookup: Hubs
 // Runs one lookup by the name the model used. The email is the pass's; nothing the model says can change it.
 export async function runLookup(deps: AppsDeps, pass: LookupPass, tool: string, details: Record<string, unknown> = {}): Promise<LookupAnswer> {
   // Checked again here, so a lookup turned off during the turn stays off.
-  const known = (await lookupTools(deps, pass.teamId, pass.use)).some(offered => offered.name === tool);
+  const known = openTo(pass.email, await lookupTools(deps, pass.teamId, pass.use)).some(offered => offered.name === tool);
   if (!known) return { error: 'not_allowed', say: "That lookup isn't available." };
   const key = tool.slice(`${TOOL_PREFIX}hubspot_`.length);
   try {

@@ -75,6 +75,24 @@ async def test_someone_who_is_not_signed_in_is_never_offered_a_lookup(knowledge,
     assert seen == []
 
 
+async def test_someone_who_is_not_signed_in_can_still_ask_about_the_status_page(knowledge, agent_answers):
+    seen = []
+    status = {"name": "lookup__statuspage_summary", "description": "The team's status page", "for_everyone": True}
+    lookups = Lookups(**{**LOOKUPS, "tools": [*LOOKUPS["tools"], status]})
+    agent_answers(agent(body={"result": {"overall": "Partial outage"}}, seen=seen))
+    claude = ScriptedClaude([
+        [block("tool_use", id="l1", name="lookup__statuspage_summary", input={})],
+        [block("text", text="Payments are down right now.\n\nSources: none")],
+    ])
+
+    out = await run_reply(with_lookups(verified=False).model_copy(update={"lookups": lookups}), knowledge, None, claude, "claude-sonnet-5-5")
+
+    assert out["reply"] == "Payments are down right now."
+    offered = [tool["name"] for tool in claude.calls[0]["tools"] if tool["name"].startswith("lookup__")]
+    assert offered == ["lookup__statuspage_summary"]
+    assert len(seen) == 1
+
+
 @pytest.mark.parametrize(
     "transport",
     [

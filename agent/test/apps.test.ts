@@ -123,6 +123,7 @@ describe('connecting an app', () => {
       ['hubspot', false, 'not_connected'],
       ['shopify', false, 'not_connected'],
       ['calcom', true, 'not_connected'],
+      ['statuspage', true, 'not_connected'],
     ]);
     expect((await listConnections(deps(fetchFn, { COMPOSIO_API_KEY: 'key', COMPOSIO_HUBSPOT_AUTH_CONFIG_ID: 'ac_1' }), teamId))[2]!.available).toBe(true);
   });
@@ -161,7 +162,7 @@ describe('import-only apps', () => {
     await connectFake(teamId, 'stripe');
 
     expect((await connectionsForTurn(deps(fetchFn), teamId)).map(connection => connection.provider)).toEqual(['stripe']);
-    expect((await listConnections(deps(fetchFn), teamId)).map(row => row.provider)).toEqual(['stripe', 'linear', 'hubspot', 'shopify', 'calcom']);
+    expect((await listConnections(deps(fetchFn), teamId)).map(row => row.provider)).toEqual(['stripe', 'linear', 'hubspot', 'shopify', 'calcom', 'statuspage']);
   });
 });
 

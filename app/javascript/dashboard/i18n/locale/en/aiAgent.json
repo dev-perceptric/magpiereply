@@ -689,6 +689,7 @@
       "LEAVE": "Leave",
       "STAY": "Stay",
       "APP_KEY": "{name} API key",
+      "APP_ADDRESS": "Address of your status page",
       "SOUNDS_LIKE": "Sounds like {name}",
       "SOUNDS_LIKE_HINT": "Magpie picks a connector by its name and purpose. Make these two easier to tell apart.",
       "NEEDS_APPROVAL": "Needs approval",

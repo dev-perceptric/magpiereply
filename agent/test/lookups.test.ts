@@ -396,6 +396,86 @@ describe('Cal.com with a key', () => {
   });
 });
 
+describe('a status page', () => {
+  const summary = {
+    page: { id: 'p1', name: 'Acme', url: 'https://status.acme.com' },
+    status: { indicator: 'major', description: 'Partial System Outage' },
+    components: [
+      { name: 'Website', status: 'operational', group: false },
+      { name: 'Payments', status: 'partial_outage', group: false },
+      { name: 'Everything', status: 'partial_outage', group: true },
+    ],
+    incidents: [
+      {
+        name: 'Card payments failing',
+        status: 'identified',
+        impact: 'major',
+        shortlink: 'https://stspg.io/1',
+        started_at: '2033-09-05T09:00:00Z',
+        incident_updates: [
+          { status: 'identified', body: 'A fix is on its way.', created_at: '2033-09-05T09:20:00Z' },
+          { status: 'investigating', body: 'We are looking into it.', created_at: '2033-09-05T09:00:00Z' },
+        ],
+      },
+    ],
+    scheduled_maintenances: [{ name: 'Database upgrade', status: 'scheduled', scheduled_for: '2033-09-08T02:00:00Z', scheduled_until: '2033-09-08T03:00:00Z' }],
+  };
+  const connect = (address: string) => call('POST', '/apps/statuspage/connect', { api_key: address });
+  const visitor = { email: null, verified: false };
+
+  beforeEach(() => {
+    answer = () => json(summary);
+  });
+
+  it('is read at the address, for a visitor who is not signed in too', async () => {
+    expect((await connect('status.acme.com/history')).body).toEqual({ status: 'connected' });
+    expect(calls[0]).toMatchObject({ url: 'https://status.acme.com/api/v2/summary.json' });
+    expect(calls[0]!.headers).not.toHaveProperty('authorization');
+
+    const lookups = (await lookupsForTurn(deps(), teamId, visitor))!;
+    expect(lookups.tools).toMatchObject([{ name: 'lookup__statuspage_summary', for_everyone: true }]);
+    const { result } = (await runTool(lookups, 'lookup__statuspage_summary', lookups.token)).body;
+    expect(JSON.parse(result)).toEqual({
+      overall: 'Partial System Outage',
+      affected: [{ name: 'Payments', status: 'partial_outage' }],
+      incidents: [
+        { name: 'Card payments failing', status: 'identified', impact: 'major', since: '2033-09-05T09:00:00Z', latest_update: 'A fix is on its way.', link: 'https://stspg.io/1' },
+      ],
+      planned_maintenance: [{ name: 'Database upgrade', status: 'scheduled', from: '2033-09-08T02:00:00Z', until: '2033-09-08T03:00:00Z' }],
+    });
+  });
+
+  it('stays connected when the page is down for a moment', async () => {
+    await connect('status.acme.com');
+    const lookups = (await lookupsForTurn(deps(), teamId, visitor))!;
+    answer = () => json({}, 503);
+    expect((await runTool(lookups, 'lookup__statuspage_summary', lookups.token)).body).toMatchObject({ error: 'lookup_failed' });
+    const row = (await call('GET', '/apps')).body.apps.find((shown: { provider: string }) => shown.provider === 'statuspage');
+    expect(row).toMatchObject({ status: 'connected', needs_address: true });
+  });
+
+  it("gives a visitor nothing about a customer, whatever is asked for", async () => {
+    await connect('status.acme.com');
+    answer = () => json({ status: 'success', data: [] });
+    await call('POST', '/apps/calcom/connect', { api_key: 'cal_live_1' });
+    const lookups = (await lookupsForTurn(deps(), teamId, visitor))!;
+    expect(lookups.tools.map(tool => tool.name)).toEqual(['lookup__statuspage_summary']);
+    expect((await runTool(lookups, 'lookup__calcom_bookings', lookups.token)).body).toMatchObject({ error: 'not_allowed' });
+    expect((await lookupsForTurn(deps(), teamId, verified))!.tools).toHaveLength(3);
+  });
+
+  it('refuses an address without a status page, and one inside a private network', async () => {
+    const refused = { status: 422, body: { error: "There's no status page we can read at that address. Check it and try again." } };
+    answer = () => json({ hello: 'there' });
+    expect(await connect('acme.com')).toMatchObject(refused);
+    answer = () => new Response('<html></html>');
+    expect(await connect('acme.com')).toMatchObject(refused);
+    calls.length = 0;
+    expect(await connect('intranet.example.com')).toMatchObject(refused);
+    expect(calls).toEqual([]);
+  });
+});
+
 describe('HubSpot through Composio', () => {
   const contact = { id: '51', properties: { email: DANA, firstname: 'Dana', lastname: 'Reed', company: 'Reed Studio', hubspot_owner_id: '7' } };
   let composio: { status: string; tools: Record<string, unknown> };

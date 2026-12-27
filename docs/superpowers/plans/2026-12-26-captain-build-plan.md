@@ -234,7 +234,8 @@ Files: `agent/src/staff.ts`, `brain/magpie_brain/{staff,writing}.py`, `app/servi
 - [x] Raise the limit from 10 to 30, and warn when two connectors sound alike.
 - [x] **Changes (POST, PUT, PATCH, DELETE) use the approval gate** built for refunds. A person approves each one at first.
 - [x] **Ready-made connectors,** where a team only adds a key: Cal.com (bookings and open times). Add invoices and subscriptions to Stripe. Write them from each vendor's own docs, since we haven't checked the license on Chatwoot's versions.
-- [ ] Attio (person, company and deals) and a status page, once their docs can be opened from the build environment.
+- [x] A status page, where a team only adds its address.
+- [ ] Attio (person, company and deals), once its docs can be opened from the build environment. Search results confirm how to ask for a record, but not what the answer looks like.
 
 **As built:**
 
@@ -245,9 +246,10 @@ Files: `agent/src/staff.ts`, `brain/magpie_brain/{staff,writing}.py`, `app/servi
 - The same change asked for twice stays one request. A chat can have 3 waiting. They expire after 3 days, and the pause switch for refunds stops them too.
 - In the playground a change is only described. Phone agents and Ask Magpie never get changes, and phone agents skip lookups that need details.
 - Cal.com needs only an API key. Magpie reads the customer's own bookings and shares open times with the booking link, so customers book for themselves. Times are in UTC.
+- The status page connector reads any page made with Atlassian Statuspage, or a service that copies its format (`/api/v2/summary.json`). Magpie sees what's down, open incidents with their latest update, and planned maintenance. It's the one lookup that also works for visitors who aren't signed in, because it says nothing about a customer. Only public https addresses are read.
 - Stripe now has "Subscriptions and invoices": plans, renewal or end dates, and the 10 latest invoices with their links.
 
-**Cost:** no new paid service and no extra AI calls. Each tool adds about 100 to 200 tokens to a reply's input, which is about $0.0003 at Sonnet's price. If a team has one connector with details and 1,000 replies a month, that's about $15 a month at Beta and $150 at Growth before caching. Cal.com's API has no price of its own on the pages we read (check).
+**Cost:** no new paid service and no extra AI calls. Each tool adds about 100 to 200 tokens to a reply's input, which is about $0.0003 at Sonnet's price. If a team has one connector with details and 1,000 replies a month, that's about $15 a month at Beta and $150 at Growth before caching. The status page adds the same small cost as one tool, and reading it is free. Cal.com's API has no price of its own on the pages we read (check).
 
 ### Step 7: Memories
 

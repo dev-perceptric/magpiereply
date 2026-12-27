@@ -4,7 +4,7 @@ import { useI18n } from 'vue-i18n';
 import Dialog from 'dashboard/components-next/dialog/Dialog.vue';
 import Input from 'dashboard/components-next/input/Input.vue';
 
-// For an app that signs in with a key from its own settings, such as Cal.com.
+// For an app that needs a key from its own settings, such as Cal.com, or the address of the team's status page.
 defineProps({
   app: { type: Object, default: null },
   isLoading: { type: Boolean, default: false },
@@ -35,6 +35,14 @@ defineExpose({ open, close: () => dialog.value?.close() });
     @confirm="submit"
   >
     <Input
+      v-if="app?.needs_address"
+      v-model="key"
+      autofocus
+      placeholder="status.example.com"
+      :label="t('AI_AGENT.CONNECTORS.APP_ADDRESS')"
+    />
+    <Input
+      v-else
       v-model="key"
       autofocus
       type="password"

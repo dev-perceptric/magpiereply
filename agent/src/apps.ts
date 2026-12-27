@@ -12,11 +12,16 @@ import type { ImportKind } from './sources.js';
 // with its own OAuth (shopify-auth.ts) and is read through the store's Admin API, with a client id and secret from the
 // environment. HubSpot is signed in to and read through Composio (composio.ts), which keeps its keys.
 
-export type Provider = 'stripe' | 'linear' | 'hubspot' | 'shopify' | 'notion' | 'intercom' | 'atlassian' | 'calcom';
+export type Provider = 'stripe' | 'linear' | 'hubspot' | 'shopify' | 'notion' | 'intercom' | 'atlassian' | 'calcom' | 'statuspage';
 
 // Apps an admin connects by pasting a key from the app's own settings (lookups/key-apps.ts).
-export const KEY_PROVIDERS = ['calcom'] as const satisfies Provider[];
+export const KEY_PROVIDERS = ['calcom', 'statuspage'] as const satisfies Provider[];
 export type KeyProvider = (typeof KEY_PROVIDERS)[number];
+
+// Read at a public address, so the admin gives that and there is no key.
+export function takesAddress(provider: Provider): boolean {
+  return provider === 'statuspage';
+}
 
 export function isKeyProvider(provider: string): provider is KeyProvider {
   return (KEY_PROVIDERS as readonly string[]).includes(provider);
@@ -48,6 +53,7 @@ export const PROVIDERS: Record<Provider, ProviderInfo> = {
     usedFor: ['lookups', 'imports'],
   },
   calcom: { name: 'Cal.com', mcpUrl: null, scope: '', usedFor: ['lookups'] },
+  statuspage: { name: 'Status page', mcpUrl: null, scope: '', usedFor: ['lookups'] },
   notion: { name: 'Notion', mcpUrl: 'https://mcp.notion.com/mcp', scope: '', usedFor: ['imports'] },
   intercom: { name: 'Intercom', mcpUrl: 'https://mcp.intercom.com/mcp', scope: 'mcp', usedFor: ['imports'] },
   atlassian: {
@@ -482,6 +488,8 @@ export interface ConnectionRow {
   available: boolean;
   // Connected with a pasted key, so there is no sign-in page.
   needs_key: boolean;
+  // What it needs is the address of a public page.
+  needs_address: boolean;
   status: 'not_connected' | 'pending' | 'connected' | 'failed';
   error: string | null;
   connectedAt: string | null;
@@ -504,6 +512,7 @@ export async function listConnections(deps: AppsDeps, teamId: number): Promise<C
       name: PROVIDERS[provider].name,
       available: configured(deps, provider),
       needs_key: isKeyProvider(provider),
+      needs_address: takesAddress(provider),
       status: row?.status ?? 'not_connected',
       error: row?.error ?? null,
       connectedAt: row?.connected_at?.toISOString() ?? null,

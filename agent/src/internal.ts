@@ -20,7 +20,7 @@ import {
 import { evalCases, listEvalRuns, startReplay } from './jobs/replay.js';
 import { autoGate, getFlag, listRuns, monthSpend, runSteps, setCaps, setMonthlyCap, summaryFor } from './trust.js';
 import { answerRoutes } from './answers/routes.js';
-import { accessFor, AppError, connectionsForTurn, IMPORT_PROVIDER, importAppName, disconnect, isKeyProvider, isProvider, listConnections, startConnect, type AppsDeps } from './apps.js';
+import { accessFor, AppError, connectionsForTurn, IMPORT_PROVIDER, importAppName, disconnect, isKeyProvider, isProvider, listConnections, startConnect, takesAddress, type AppsDeps } from './apps.js';
 import { connectKeyApp } from './lookups/key-apps.js';
 import { BAD_SHOP_MESSAGE, startShopifyConnect } from './shopify-auth.js';
 import type { BrainClient } from './brain.js';
@@ -371,7 +371,7 @@ export function createInternalRoutes(deps: InternalDeps): Hono {
       }
       if (isKeyProvider(provider)) {
         const body = KeyConnectBody.safeParse(await c.req.json().catch(() => null));
-        if (!body.success) return c.json({ error: 'Paste the key.' }, 422);
+        if (!body.success) return c.json({ error: takesAddress(provider) ? 'Fill in the address.' : 'Paste the key.' }, 422);
         await connectKeyApp(appsDeps(), state.teamId, provider, body.data.api_key);
         return c.json({ status: 'connected' });
       }
