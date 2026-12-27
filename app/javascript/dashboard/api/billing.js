@@ -19,8 +19,8 @@ class BillingAPI extends ApiClient {
     return axios.post(`${this.url}/portal`);
   }
 
-  update({ plan, interval, extraSeats }) {
-    return axios.patch(this.url, { plan, interval, extra_seats: extraSeats });
+  update({ plan, interval }) {
+    return axios.patch(this.url, { plan, interval });
   }
 }
 

@@ -39,9 +39,14 @@ class Magpie::AgentClient
     request(:get, "/internal/accounts/#{account_id}")
   end
 
-  def connect(account_id, name:, bot:)
+  def connect(account_id, name:, bot:, plan:)
     request(:post, "/internal/accounts/#{account_id}/connect",
-            { name: name, bot_id: bot.id, bot_token: bot.access_token.token, bot_secret: bot.secret })
+            { name: name, bot_id: bot.id, bot_token: bot.access_token.token, bot_secret: bot.secret, plan: plan })
+  end
+
+  # What the account's plan includes (Magpie::Billing.agent_plan).
+  def set_plan(account_id, plan)
+    request(:put, "/internal/accounts/#{account_id}/plan", plan)
   end
 
   def update(account_id, mode:, inbox_ids:)

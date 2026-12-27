@@ -10,6 +10,8 @@ const props = defineProps({
   // Both arrive as text with 2 decimals; the conversation limit is null when there is none.
   monthlyCapUsd: { type: String, required: true },
   conversationCapUsd: { type: String, default: null },
+  // On a paid plan, the most the monthly limit can be.
+  planBudgetUsd: { type: String, default: null },
 });
 const emit = defineEmits(['saved']);
 
@@ -45,7 +47,7 @@ const checkAmount = (value, { min, max }, rangeError) => {
     return { error: t('AI_AGENT.SPEND.CAPS.FORMAT_ERROR') };
   }
   const amount = Number(text);
-  if (amount < min || amount > max) return { error: t(rangeError) };
+  if (amount < min || amount > max) return { error: rangeError };
   return { amount };
 };
 
@@ -53,17 +55,24 @@ const isBlank = value => String(value ?? '').trim() === '';
 
 const save = async () => {
   saveError.value = '';
-  const monthlyCheck = checkAmount(
-    monthly.value,
-    MONTHLY_RANGE,
-    'AI_AGENT.SPEND.CAPS.MONTHLY_ERROR'
-  );
+  const planMax = props.planBudgetUsd && Number(props.planBudgetUsd);
+  const monthlyCheck = planMax
+    ? checkAmount(
+        monthly.value,
+        { min: 0, max: planMax },
+        t('AI_AGENT.SPEND.CAPS.MONTHLY_PLAN_ERROR', { max: `$${planMax}` })
+      )
+    : checkAmount(
+        monthly.value,
+        MONTHLY_RANGE,
+        t('AI_AGENT.SPEND.CAPS.MONTHLY_ERROR')
+      );
   const conversationCheck = isBlank(conversation.value)
     ? { amount: null }
     : checkAmount(
         conversation.value,
         CONVERSATION_RANGE,
-        'AI_AGENT.SPEND.CAPS.CONVERSATION_ERROR'
+        t('AI_AGENT.SPEND.CAPS.CONVERSATION_ERROR')
       );
   monthlyError.value = monthlyCheck.error || '';
   conversationError.value = conversationCheck.error || '';

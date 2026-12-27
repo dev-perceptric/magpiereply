@@ -298,6 +298,7 @@
           "WENT_QUIET": "The customer went quiet and it wasn't solved",
           "REPLY_LIMIT": "It reached the reply limit",
           "SPENDING_LIMIT": "It reached a spending limit",
+          "PLAN_LIMIT": "Your plan's AI conversations were used up",
           "ASKED_FOR_PERSON": "The customer asked for a person",
           "UPSET_OR_LEGAL": "An upset customer or a legal question",
           "OTHER": "Something else"
@@ -310,7 +311,8 @@
           "UNREADABLE_FILE": "Turn on pictures and voice",
           "WENT_QUIET": "Change the quiet check",
           "REPLY_LIMIT": "Raise the reply limit",
-          "SPENDING_LIMIT": "Raise the limit"
+          "SPENDING_LIMIT": "Raise the limit",
+          "PLAN_LIMIT": "See bigger plans"
         }
       },
       "RATINGS": {
@@ -1632,6 +1634,7 @@
       "ERROR": "Couldn't load spend. Please try again in a moment.",
       "MONTH": {
         "HINT": "Counted from the 1st of the month (UTC). This is what your monthly limit checks.",
+        "PLAN_HINT": "Your plan covers all of this, so there's nothing extra to pay. It's here to show where Magpie's work goes. Counted from the 1st of the month (UTC).",
         "TURNS": "Replies to customers",
         "TESTS": "Tests",
         "PREVIEW": "Preview try-outs",
@@ -1679,6 +1682,7 @@
         "MONTHLY": "Monthly limit",
         "MONTHLY_HINT": "In dollars. When Magpie reaches this, it stops answering until next month.",
         "MONTHLY_ERROR": "Enter an amount from $0 to $100,000.",
+        "MONTHLY_PLAN_ERROR": "Your plan covers up to {max} a month. Enter that or less.",
         "CONVERSATION": "Limit per conversation",
         "CONVERSATION_PLACEHOLDER": "No limit",
         "CONVERSATION_HINT": "When a conversation reaches this, Magpie hands it to your team.",
@@ -1697,6 +1701,7 @@
         "handed_off": "Handed off",
         "rule_hand_off": "Handed off by a rule",
         "monthly_limit": "Monthly limit reached",
+        "plan_limit": "Plan's AI conversations used up",
         "conversation_cap": "Conversation limit reached",
         "budget_stop": "Stopped at the limit",
         "no_reply": "No reply",
@@ -1718,7 +1723,7 @@
       "REPLY": "Magpie's reply",
       "HANDOFF": "Hand-off",
       "HANDOFF_NOTE": "Magpie passed this chat to your team.",
-      "HANDOFF_LIMIT_NOTE": "Magpie reached a spending limit and passed this chat to your team.",
+      "HANDOFF_LIMIT_NOTE": "Magpie reached a limit and passed this chat to your team.",
       "NO_REPLY": "Magpie didn't write a reply this turn.",
       "FAILED": "What went wrong",
       "FAILED_NOTE": "Magpie tried this turn a few times and couldn't finish it, so no reply went out. Someone on your team needs to answer.",

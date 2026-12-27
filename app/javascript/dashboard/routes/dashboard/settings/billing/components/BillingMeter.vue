@@ -9,16 +9,23 @@ const props = defineProps({
     type: Number,
     required: true,
   },
+  // Missing when there's no limit.
   totalCount: {
     type: Number,
-    required: true,
+    default: null,
   },
 });
 
-// Usage can pass what the plan includes (extra AI conversations are billed), so the bar stops at full.
+// Usage can pass the limit by a few, so the bar stops at full.
 const percent = computed(() =>
   Math.min(100, Math.round((props.consumed / props.totalCount) * 100))
 );
+
+const usage = computed(() => {
+  const consumed = props.consumed.toLocaleString();
+  if (props.totalCount === null) return consumed;
+  return `${consumed} / ${props.totalCount.toLocaleString()}`;
+});
 
 const colorClass = computed(() => {
   if (percent.value < 50) {
@@ -38,9 +45,14 @@ const colorClass = computed(() => {
     <div class="font-medium tracking-wider">
       {{ title }}
     </div>
-    <div class="tabular-nums">{{ consumed }} / {{ totalCount }}</div>
+    <div class="tabular-nums">
+      {{ usage }}
+    </div>
   </div>
-  <div class="rounded-full overflow-hidden h-2 w-full bg-n-slate-4 mt-2">
+  <div
+    v-if="totalCount !== null"
+    class="rounded-full overflow-hidden h-2 w-full bg-n-slate-4 mt-2"
+  >
     <div class="h-2" :class="colorClass" :style="{ width: `${percent}%` }" />
   </div>
 </template>

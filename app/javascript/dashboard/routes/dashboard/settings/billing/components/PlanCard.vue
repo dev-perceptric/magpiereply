@@ -51,8 +51,8 @@ const monthlyPrice = computed(() => {
         {{ t('BILLING_SETTINGS.PLANS.PER_MONTH') }}
       </span>
     </div>
-    <ul class="flex flex-col gap-1 text-sm text-n-slate-11">
-      <li>{{ t('BILLING_SETTINGS.PLANS.SEATS', { count: plan.seats }) }}</li>
+    <ul class="flex flex-col gap-1 list-none text-sm text-n-slate-11">
+      <li>{{ t('BILLING_SETTINGS.PLANS.TEAMMATES') }}</li>
       <li>
         {{
           t('BILLING_SETTINGS.PLANS.AI_CONVERSATIONS', {
@@ -60,6 +60,14 @@ const monthlyPrice = computed(() => {
           })
         }}
       </li>
+      <li>
+        {{
+          t('BILLING_SETTINGS.PLANS.STAFF_USES', {
+            count: plan.staff_uses.toLocaleString(),
+          })
+        }}
+      </li>
+      <li>{{ t('BILLING_SETTINGS.PLANS.EVERYTHING') }}</li>
     </ul>
     <Button
       :label="actionLabel"

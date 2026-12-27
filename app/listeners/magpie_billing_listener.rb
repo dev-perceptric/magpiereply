@@ -1,20 +1,18 @@
-# Counts AI conversations: the first reply Magpie sends itself in a conversation (Auto mode) records the
-# conversation once. Drafts a teammate sends are the teammate's replies and don't count.
+# Counts AI conversations: the ones Magpie answered itself. Magpie marks its answers (agent/src/chatwoot.ts), so handing
+# over, closing a quiet chat and drafts a teammate sends don't count.
 class MagpieBillingListener < BaseListener
   def message_created(event)
     message = extract_message_and_account(event)[0]
-    return unless Magpie::Billing.enabled? && magpie_reply?(message)
+    billing = message.account.billing if Magpie::Billing.enabled?
+    return unless billing && magpie_answer?(message)
 
-    usage = AiConversationUsage.create_or_find_by!(conversation_id: message.conversation_id) do |new_usage|
-      new_usage.account_id = message.account_id
-    end
-    Magpie::Billing::ReportAiConversationJob.perform_later(usage.id) if usage.previously_new_record?
+    Magpie::Billing::UsageNotice.new(billing).perform if AiConversationUsage.record(message)
   end
 
   private
 
-  def magpie_reply?(message)
-    message.outgoing? && !message.private? && message.sender_type == 'AgentBot' &&
-      message.sender&.name == Magpie::AiAgent::BOT_NAME
+  def magpie_answer?(message)
+    message.outgoing? && !message.private? && message.content_attributes['magpie_answer'].present? &&
+      Magpie::AiAgent.bot_of?(message.account, message.sender)
   end
 end

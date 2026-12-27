@@ -26,6 +26,11 @@ RSpec.describe Magpie::VoiceCallRecorder do
     expect(conversation.reload).to be_open
   end
 
+  it 'counts as one AI conversation' do
+    messages = record.messages.where(private: false).order(:id)
+    expect(messages.map { |message| message.content_attributes['magpie_answer'] }).to eq([true, nil])
+  end
+
   it 'adds the same call once, and keeps one inbox and one contact for later calls' do
     first = record
     expect(record).to eq(first)

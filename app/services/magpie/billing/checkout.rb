@@ -1,5 +1,5 @@
 # Starts Stripe Checkout for an account's first subscription and returns the page to send the administrator to.
-# Plan changes and extra seats after that go through Magpie::Billing::SubscriptionChange.
+# Plan changes after that go through Magpie::Billing::SubscriptionChange.
 class Magpie::Billing::Checkout
   def initialize(account:, user:, client: Magpie::Billing.client)
     @account = account
@@ -14,10 +14,7 @@ class Magpie::Billing::Checkout
         mode: 'subscription',
         customer: customer_id,
         client_reference_id: @account.id.to_s,
-        line_items: [
-          { price: @prices.plan(plan, interval), quantity: 1 },
-          { price: @prices.ai_conversations(plan, interval) }
-        ],
+        line_items: [{ price: @prices.plan(plan, interval), quantity: 1 }],
         subscription_data: { metadata: { account_id: @account.id.to_s } },
         allow_promotion_codes: true,
         billing_address_collection: 'auto',

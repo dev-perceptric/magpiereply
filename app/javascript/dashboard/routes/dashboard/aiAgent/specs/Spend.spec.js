@@ -207,6 +207,21 @@ describe('Spend', () => {
     }
   );
 
+  it('says a paid plan covers the spend, and caps the limit at the plan', async () => {
+    const data = spendData();
+    data.month.plan_budget_usd = '120.00';
+    const wrapper = await mountPage(data);
+    expect(wrapper.text()).toContain('Your plan covers all of this');
+
+    await capInputs(wrapper).monthly.setValue('121');
+    await wrapper.find('[data-test="save-caps"]').trigger('click');
+    await flushPromises();
+    expect(aiAgentAPI.setCaps).not.toHaveBeenCalled();
+    expect(wrapper.find('[data-test="monthly-cap"]').text()).toContain(
+      'Your plan covers up to $120 a month'
+    );
+  });
+
   it('rejects a monthly limit with more than 2 decimals', async () => {
     const wrapper = await mountPage();
     await capInputs(wrapper).monthly.setValue('10.555');

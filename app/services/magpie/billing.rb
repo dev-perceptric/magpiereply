@@ -16,4 +16,12 @@ module Magpie::Billing
   def self.webhook_secret
     ENV.fetch('BILLING_STRIPE_WEBHOOK_SECRET', '')
   end
+
+  # What the agent service enforces for the account. Empty when no plan applies: billing is off or the account is free.
+  def self.agent_plan(account)
+    billing = account.billing if enabled?
+    return { ai_budget_usd: nil, staff_uses: nil } if billing.nil? || billing.exempt?
+
+    Magpie::Billing::Plans.fetch(billing.effective_plan).slice(:ai_budget_usd, :staff_uses)
+  end
 end

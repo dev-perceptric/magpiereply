@@ -287,14 +287,14 @@ RSpec.describe 'Super Admin accounts API', type: :request do
       expect(billed_account.billing.reload.exempt).to be(false)
     end
 
-    it 'extends the trial, sets a seat limit and makes the account free' do
+    it 'extends the trial and makes the account free' do
       sign_in(super_admin, scope: :super_admin)
 
       patch "/super_admin/accounts/#{billed_account.id}/billing",
-            params: { billing: { trial_ends_at: '2027-01-31', seat_limit_override: '25', exempt: '1' } }
+            params: { billing: { trial_ends_at: '2027-01-31', exempt: '1' } }
 
       expect(flash[:notice]).to eq('Billing updated')
-      expect(billed_account.billing.reload).to have_attributes(exempt: true, seat_limit_override: 25)
+      expect(billed_account.billing.reload).to have_attributes(exempt: true)
       expect(billed_account.billing.trial_ends_at.to_date).to eq(Date.new(2027, 1, 31))
     end
 

@@ -12,6 +12,7 @@ export const HANDOFF_REASONS = [
   'went_quiet',
   'reply_limit',
   'spending_limit',
+  'plan_limit',
   'other',
 ] as const;
 export type HandoffReason = (typeof HANDOFF_REASONS)[number];

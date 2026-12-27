@@ -6,6 +6,7 @@ export const OUTCOMES = {
   handed_off: { key: 'handed_off', color: 'amber' },
   rule_hand_off: { key: 'rule_hand_off', color: 'amber' },
   monthly_limit: { key: 'monthly_limit', color: 'ruby' },
+  plan_limit: { key: 'plan_limit', color: 'ruby' },
   conversation_cap: { key: 'conversation_cap', color: 'ruby' },
   budget_stop: { key: 'budget_stop', color: 'ruby' },
   no_reply: { key: 'no_reply', color: 'slate' },

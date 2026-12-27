@@ -137,7 +137,11 @@ onMounted(load);
     <template v-else-if="spend">
       <UsageSummary :summary="spend" :show-activity="false">
         <p class="mb-0 text-body-main text-n-slate-11 text-pretty">
-          {{ t('AI_AGENT.SPEND.MONTH.HINT') }}
+          {{
+            spend.month.plan_budget_usd
+              ? t('AI_AGENT.SPEND.MONTH.PLAN_HINT')
+              : t('AI_AGENT.SPEND.MONTH.HINT')
+          }}
         </p>
         <dl class="grid mb-0 sm:grid-cols-2 sm:gap-x-8">
           <div
@@ -304,6 +308,7 @@ onMounted(load);
       <CapsForm
         :monthly-cap-usd="spend.month.cap_usd"
         :conversation-cap-usd="spend.conversation_cap_usd"
+        :plan-budget-usd="spend.month.plan_budget_usd"
         @saved="load"
       />
     </template>

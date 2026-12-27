@@ -18,7 +18,7 @@ import {
   upsertTeam,
 } from './repo.js';
 import { evalCases, listEvalRuns, startReplay } from './jobs/replay.js';
-import { autoGate, getFlag, listRuns, monthSpend, runSteps, setCaps, setMonthlyCap, summaryFor } from './trust.js';
+import { autoGate, getFlag, listRuns, monthSpend, planBudget, runSteps, setCaps, setMonthlyCap, setPlan, summaryFor } from './trust.js';
 import { answerRoutes } from './answers/routes.js';
 import { accessFor, AppError, connectionsForTurn, IMPORT_PROVIDER, importAppName, disconnect, isKeyProvider, isProvider, listConnections, startConnect, takesAddress, type AppsDeps } from './apps.js';
 import { connectKeyApp } from './lookups/key-apps.js';
@@ -151,11 +151,13 @@ const NO_READER: ReaderClient = {
 };
 
 const AccountId = z.coerce.number().int().positive();
+const PlanBody = z.object({ ai_budget_usd: z.number().min(0).max(100_000).nullable(), staff_uses: z.number().int().min(0).nullable() });
 const ConnectBody = z.object({
   name: z.string().trim().min(1).max(200),
   bot_id: z.number().int().positive(),
   bot_token: z.string().min(1),
   bot_secret: z.string().min(1),
+  plan: PlanBody.optional(),
 });
 const SettingsBody = z.object({
   mode: z.enum(['off', 'draft', 'auto']),
@@ -233,6 +235,7 @@ export function createInternalRoutes(deps: InternalDeps): Hono {
       botSecretEnc: encrypt(body.data.bot_secret, deps.encryptionKey),
     });
     await setPanelKeyHash(deps.db, accountId.data, hashHookId(panelKey));
+    if (body.data.plan) await setPlan(deps.db, teamId, { budgetUsd: body.data.plan.ai_budget_usd, staffUses: body.data.plan.staff_uses });
     return c.json({
       team_id: teamId,
       hook_url: new URL(`/hooks/magpie/${hookId}`, deps.publicUrl).toString(),
@@ -418,6 +421,24 @@ export function createInternalRoutes(deps: InternalDeps): Hono {
     });
   });
 
+  // What the account's paid plan includes. The app sends it whenever the plan changes.
+  internal.put('/accounts/:accountId/plan', async c => {
+    const accountId = AccountId.safeParse(c.req.param('accountId'));
+    const body = PlanBody.safeParse(await c.req.json().catch(() => null));
+    if (!accountId.success || !body.success) return c.json({ error: 'invalid request' }, 422);
+    const state = await getAccountState(deps.db, accountId.data);
+    if (!state) return c.json({ error: 'not connected' }, 409);
+    await setPlan(deps.db, state.teamId, { budgetUsd: body.data.ai_budget_usd, staffUses: body.data.staff_uses });
+    return c.json(body.data);
+  });
+
+  // The team may lower its monthly limit, never above what its plan covers.
+  const refuseOverPlan = async (teamId: number, capUsd: number): Promise<string | null> => {
+    const budget = await planBudget(deps.db, teamId);
+    if (budget === null || capUsd <= budget) return null;
+    return `Your plan covers up to $${budget} of AI work a month, so pick that or less. For more, move to a bigger plan in Billing.`;
+  };
+
   // Old alias of PUT /caps: sets only the monthly cap and leaves the conversation cap alone.
   internal.put('/accounts/:accountId/cap', async c => {
     const accountId = AccountId.safeParse(c.req.param('accountId'));
@@ -425,6 +446,8 @@ export function createInternalRoutes(deps: InternalDeps): Hono {
     if (!accountId.success || !body.success) return c.json({ error: 'invalid request' }, 422);
     const state = await getAccountState(deps.db, accountId.data);
     if (!state) return c.json({ error: 'not connected' }, 409);
+    const refusal = await refuseOverPlan(state.teamId, body.data.monthly_cap_usd);
+    if (refusal) return c.json({ error: refusal }, 422);
     await setMonthlyCap(deps.db, state.teamId, body.data.monthly_cap_usd);
     return c.json({ monthly_cap_usd: body.data.monthly_cap_usd });
   });
@@ -435,6 +458,8 @@ export function createInternalRoutes(deps: InternalDeps): Hono {
     if (!accountId.success || !body.success) return c.json({ error: 'invalid request' }, 422);
     const state = await getAccountState(deps.db, accountId.data);
     if (!state) return c.json({ error: 'not connected' }, 409);
+    const refusal = await refuseOverPlan(state.teamId, body.data.monthly_cap_usd);
+    if (refusal) return c.json({ error: refusal }, 422);
     await setCaps(deps.db, state.teamId, { monthlyCapUsd: body.data.monthly_cap_usd, conversationCapUsd: body.data.conversation_cap_usd });
     // Money goes out as text with 2 decimals, like Spend's caps.
     const conversationCap = body.data.conversation_cap_usd;

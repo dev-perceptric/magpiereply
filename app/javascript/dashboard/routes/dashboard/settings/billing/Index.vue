@@ -5,18 +5,15 @@ import { useI18n } from 'vue-i18n';
 import { useAlert } from 'dashboard/composables';
 import { useStore } from 'dashboard/composables/store';
 import billingAPI from 'dashboard/api/billing';
-import { formatCurrencyAmount } from 'dashboard/constants/billing';
 
 import SettingsLayout from '../SettingsLayout.vue';
 import BaseSettingsHeader from '../components/BaseSettingsHeader.vue';
 import BillingCard from './components/BillingCard.vue';
 import BillingMeter from './components/BillingMeter.vue';
-import DetailItem from './components/DetailItem.vue';
 import PlanCard from './components/PlanCard.vue';
 import Banner from 'dashboard/components-next/banner/Banner.vue';
 import Button from 'dashboard/components-next/button/Button.vue';
 import Dialog from 'dashboard/components-next/dialog/Dialog.vue';
-import Input from 'dashboard/components-next/input/Input.vue';
 
 // After Checkout, Stripe's webhook can land a few seconds after the person comes back.
 const CHECKOUT_POLL_ATTEMPTS = 10;
@@ -33,7 +30,6 @@ const billing = ref(null);
 const interval = ref('month');
 const pendingAction = ref('');
 const isWaitingForCheckout = ref(false);
-const extraSeats = ref(0);
 const planToSwitch = ref(null);
 const switchDialogRef = ref(null);
 
@@ -90,7 +86,6 @@ const errorMessage = error =>
 
 const applyBilling = data => {
   billing.value = data;
-  extraSeats.value = data.seats.extra;
   if (data.state === 'subscribed') interval.value = data.interval;
 };
 
@@ -152,23 +147,6 @@ const openPortal = async () => {
   }
 };
 
-const updateSubscription = async ({ plan, successMessage }) => {
-  pendingAction.value = plan;
-  try {
-    const { data } = await billingAPI.update({
-      plan,
-      interval: interval.value,
-      extraSeats: Number(extraSeats.value),
-    });
-    applyBilling(data);
-    useAlert(successMessage);
-  } catch (error) {
-    useAlert(errorMessage(error));
-  } finally {
-    pendingAction.value = '';
-  }
-};
-
 const isCurrentPlan = name =>
   isSubscribed.value &&
   billing.value.plan === name &&
@@ -194,34 +172,35 @@ const choosePlan = name => {
 const confirmSwitch = async () => {
   const plan = planToSwitch.value;
   switchDialogRef.value?.close();
-  await updateSubscription({
-    plan,
-    successMessage: t('BILLING_SETTINGS.PLANS.SWITCHED', {
-      plan: planLabel(plan),
-    }),
-  });
+  pendingAction.value = plan;
+  try {
+    const { data } = await billingAPI.update({
+      plan,
+      interval: interval.value,
+    });
+    applyBilling(data);
+    useAlert(t('BILLING_SETTINGS.PLANS.SWITCHED', { plan: planLabel(plan) }));
+  } catch (error) {
+    useAlert(errorMessage(error));
+  } finally {
+    pendingAction.value = '';
+  }
 };
 
-const saveSeats = () =>
-  updateSubscription({
-    plan: billing.value.plan,
-    successMessage: t('BILLING_SETTINGS.SEATS.SAVED'),
-  });
+const aiConversations = computed(() => billing.value.ai_conversations);
 
-const extraSeatPrice = computed(() => {
-  const price = billing.value?.extra_seat_price?.[interval.value];
-  return t(`BILLING_SETTINGS.SEATS.PRICE_${interval.value.toUpperCase()}`, {
-    price: formatCurrencyAmount(price, 'usd'),
-  });
-});
+const isLimitReached = computed(
+  () =>
+    aiConversations.value.limit !== null &&
+    aiConversations.value.used >= aiConversations.value.limit
+);
 
 const aiConversationsNote = computed(() =>
-  t('BILLING_SETTINGS.USAGE.AI_NOTE', {
-    price: formatCurrencyAmount(
-      billing.value?.ai_conversation_overage_price,
-      'usd'
-    ),
-  })
+  isExempt.value
+    ? t('BILLING_SETTINGS.USAGE.AI_NOTE')
+    : t('BILLING_SETTINGS.USAGE.AI_NOTE_RESETS', {
+        date: formatDate(aiConversations.value.resets_at),
+      })
 );
 
 onMounted(async () => {
@@ -253,7 +232,7 @@ onMounted(async () => {
       />
     </template>
     <template #body>
-      <div v-if="billing" class="flex flex-col gap-6 max-w-3xl">
+      <div v-if="billing" class="flex flex-col gap-6 max-w-4xl">
         <Banner v-if="isWaitingForCheckout" color="blue">
           {{ t('BILLING_SETTINGS.CHECKOUT_WAITING') }}
         </Banner>
@@ -262,6 +241,9 @@ onMounted(async () => {
         </Banner>
         <Banner v-if="isPastDue" color="amber">
           {{ t('BILLING_SETTINGS.STATUS.PAST_DUE') }}
+        </Banner>
+        <Banner v-if="isLimitReached && state !== 'locked'" color="amber">
+          {{ t('BILLING_SETTINGS.USAGE.LIMIT_REACHED') }}
         </Banner>
 
         <BillingCard
@@ -278,30 +260,16 @@ onMounted(async () => {
               @click="openPortal"
             />
           </template>
-          <div class="grid grid-cols-1 gap-5 px-5 sm:grid-cols-2">
-            <div>
-              <BillingMeter
-                :title="t('BILLING_SETTINGS.USAGE.SEATS')"
-                :consumed="billing.seats.used"
-                :total-count="billing.seats.limit"
-              />
-            </div>
-            <div>
-              <BillingMeter
-                :title="t('BILLING_SETTINGS.USAGE.AI_CONVERSATIONS')"
-                :consumed="billing.ai_conversations.used"
-                :total-count="billing.ai_conversations.included"
-              />
-              <p class="mt-2 text-xs text-n-slate-11">
-                {{ aiConversationsNote }}
-              </p>
-            </div>
+          <div class="px-5">
+            <BillingMeter
+              :title="t('BILLING_SETTINGS.USAGE.AI_CONVERSATIONS')"
+              :consumed="aiConversations.used"
+              :total-count="aiConversations.limit"
+            />
+            <p class="mt-2 mb-0 text-xs text-n-slate-11">
+              {{ aiConversationsNote }}
+            </p>
           </div>
-          <DetailItem
-            v-if="isSubscribed && billing.seats.extra"
-            :label="t('BILLING_SETTINGS.SEATS.EXTRA')"
-            :value="String(billing.seats.extra)"
-          />
         </BillingCard>
 
         <template v-if="!isExempt">
@@ -326,7 +294,7 @@ onMounted(async () => {
               />
             </div>
           </div>
-          <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <div class="grid grid-cols-1 gap-4 md:grid-cols-3">
             <PlanCard
               v-for="plan in billing.plans"
               :key="plan.name"
@@ -342,28 +310,6 @@ onMounted(async () => {
           <p class="text-sm text-n-slate-11">
             {{ t('BILLING_SETTINGS.PLANS.FOOTNOTE') }}
           </p>
-
-          <BillingCard
-            v-if="isSubscribed"
-            :title="t('BILLING_SETTINGS.SEATS.TITLE')"
-            :description="extraSeatPrice"
-          >
-            <div class="flex items-end gap-3 px-5">
-              <Input
-                v-model="extraSeats"
-                type="number"
-                min="0"
-                class="w-32"
-                :label="t('BILLING_SETTINGS.SEATS.EXTRA')"
-              />
-              <Button
-                :label="t('BILLING_SETTINGS.SEATS.SAVE')"
-                :is-loading="pendingAction === billing.plan"
-                :disabled="Number(extraSeats) === billing.seats.extra"
-                @click="saveSeats"
-              />
-            </div>
-          </BillingCard>
         </template>
       </div>
 

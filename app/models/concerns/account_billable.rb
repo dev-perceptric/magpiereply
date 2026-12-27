@@ -1,8 +1,8 @@
 # MagpieReply Cloud billing for an account (docs/billing.md). Every rule here applies only while
-# Magpie::Billing.enabled?, so installs without Stripe keys keep Chatwoot's behavior.
+# Magpie::Billing.enabled?, so installs without Stripe keys have no trial and no limits.
 #
 # Accounts made before billing was turned on have no AccountBilling row until
-# `rails magpiereply:billing:start_trials` gives them one; until then they stay open with the default limits.
+# `rails magpiereply:billing:start_trials` gives them one; until then they stay open without limits.
 module AccountBillable
   extend ActiveSupport::Concern
 
@@ -17,18 +17,17 @@ module AccountBillable
     Magpie::Billing.enabled? && billing.present? && billing.locked?
   end
 
-  # Agents are capped at the plan's seats; without billing, at the install's limit as in Chatwoot.
+  # Teammates are unlimited on every plan, so only the install's own limit applies.
   def usage_limits
     {
-      agents: billing_seat_limit || ChatwootApp.max_limit.to_i,
+      agents: ChatwootApp.max_limit.to_i,
       inboxes: ChatwootApp.max_limit.to_i
     }
   end
 
-  def billing_seat_limit
-    return unless Magpie::Billing.enabled? && billing.present?
-
-    billing.seat_limit
+  # Whether Magpie may answer this conversation itself. Always, when no plan applies.
+  def plan_covers?(conversation)
+    !Magpie::Billing.enabled? || billing.nil? || billing.covers?(conversation)
   end
 
   private

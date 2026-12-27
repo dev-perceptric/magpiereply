@@ -28,15 +28,21 @@ vi.mock('dashboard/api/billing', () => ({
 const plans = [
   {
     name: 'starter',
-    seats: 3,
     ai_conversations: 300,
+    staff_uses: 300,
     price: { month: 49, year: 528 },
   },
   {
     name: 'growth',
-    seats: 10,
     ai_conversations: 1000,
+    staff_uses: 1000,
     price: { month: 149, year: 1608 },
+  },
+  {
+    name: 'business',
+    ai_conversations: 3000,
+    staff_uses: 3000,
+    price: { month: 399, year: 4308 },
   },
 ];
 
@@ -49,11 +55,8 @@ const billing = overrides => ({
   current_period_end: null,
   cancel_at_period_end: false,
   has_customer: false,
-  seats: { limit: 3, extra: 0, used: 1 },
-  ai_conversations: { included: 300, used: 12 },
+  ai_conversations: { limit: 300, used: 12, resets_at: 1800000000 },
   plans,
-  extra_seat_price: { month: 15, year: 162 },
-  ai_conversation_overage_price: 0.1,
   ...overrides,
 });
 
@@ -90,12 +93,17 @@ describe('Settings → Billing', () => {
     });
   });
 
-  it('shows the trial with both plans to choose from', async () => {
+  it('shows the trial with every plan to choose from', async () => {
     const wrapper = await mountPage(billing());
 
     expect(wrapper.text()).toContain('BILLING_SETTINGS.STATUS.TRIALING');
     expect(wrapper.text()).toContain('$49');
     expect(wrapper.text()).toContain('$149');
+    expect(wrapper.text()).toContain('$399');
+    expect(wrapper.text()).toContain('12 / 300');
+    expect(wrapper.text()).not.toContain(
+      'BILLING_SETTINGS.USAGE.LIMIT_REACHED'
+    );
     expect(buttonWithText(wrapper, 'BILLING_SETTINGS.MANAGE')).toBeUndefined();
   });
 
@@ -108,6 +116,7 @@ describe('Settings → Billing', () => {
 
     expect(wrapper.text()).toContain('$44');
     expect(wrapper.text()).toContain('$134');
+    expect(wrapper.text()).toContain('$359');
   });
 
   it('sends the administrator to Stripe Checkout for the chosen plan', async () => {
@@ -120,7 +129,7 @@ describe('Settings → Billing', () => {
     await flushPromises();
 
     expect(billingAPI.checkout).toHaveBeenCalledWith({
-      plan: 'growth',
+      plan: 'business',
       interval: 'month',
     });
     expect(assign).toHaveBeenCalledWith(
@@ -141,7 +150,7 @@ describe('Settings → Billing', () => {
     expect(wrapper.text()).toContain('BILLING_SETTINGS.STATUS.RENEWS');
   });
 
-  it('changes extra seats on a subscription', async () => {
+  it('switches a subscription to another plan after a confirmation', async () => {
     const subscribed = billing({
       state: 'subscribed',
       subscription_status: 'active',
@@ -149,22 +158,46 @@ describe('Settings → Billing', () => {
       has_customer: true,
     });
     billingAPI.update.mockResolvedValue({
-      data: { ...subscribed, seats: { limit: 5, extra: 2, used: 1 } },
+      data: { ...subscribed, plan: 'growth' },
     });
     const wrapper = await mountPage(subscribed);
 
-    await wrapper.find('input[type="number"]').setValue('2');
-    await buttonWithText(wrapper, 'BILLING_SETTINGS.SEATS.SAVE').trigger(
+    await buttonWithText(wrapper, 'BILLING_SETTINGS.PLANS.SWITCH').trigger(
       'click'
     );
+    expect(billingAPI.update).not.toHaveBeenCalled();
+    wrapper.findComponent('.switch-dialog').vm.$emit('confirm');
     await flushPromises();
 
     expect(billingAPI.update).toHaveBeenCalledWith({
-      plan: 'starter',
+      plan: 'growth',
       interval: 'month',
-      extraSeats: 2,
     });
-    expect(useAlert).toHaveBeenCalledWith('BILLING_SETTINGS.SEATS.SAVED');
+    expect(useAlert).toHaveBeenCalledWith('BILLING_SETTINGS.PLANS.SWITCHED');
+  });
+
+  it("says when the month's AI conversations are used up", async () => {
+    const wrapper = await mountPage(
+      billing({
+        ai_conversations: { limit: 300, used: 301, resets_at: 1800000000 },
+      })
+    );
+
+    expect(wrapper.text()).toContain('BILLING_SETTINGS.USAGE.LIMIT_REACHED');
+  });
+
+  it('shows a free account its use without a limit or plans', async () => {
+    const wrapper = await mountPage(
+      billing({
+        state: 'exempt',
+        ai_conversations: { limit: null, used: 4200, resets_at: 1800000000 },
+      })
+    );
+
+    expect(wrapper.text()).toContain('4,200');
+    expect(wrapper.text()).not.toContain('4200 /');
+    expect(wrapper.text()).not.toContain('$49');
+    expect(wrapper.text()).not.toContain('LIMIT_REACHED');
   });
 
   it('shows why the account is locked', async () => {

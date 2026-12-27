@@ -74,7 +74,7 @@ class Magpie::AiAgent
     @bot = bot || @account.agent_bots.create!(
       name: BOT_NAME, description: I18n.t('magpie.ai_agent.bot_description'), bot_type: :webhook, outgoing_url: ''
     )
-    addresses = @client.connect(@account.id, name: @account.name, bot: @bot)
+    addresses = @client.connect(@account.id, name: @account.name, bot: @bot, plan: Magpie::Billing.agent_plan(@account))
     @bot.update!(outgoing_url: addresses['hook_url'])
     save_panel(addresses['panel_url'])
   end

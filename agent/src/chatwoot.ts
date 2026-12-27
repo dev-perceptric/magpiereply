@@ -55,6 +55,8 @@ export interface AppConversation {
     assignee_type?: string | null;
     // Whether the channel is inside its business hours, or null when it has none.
     inbox_open?: boolean | null;
+    // False when the plan's AI conversations are used up and this one isn't covered yet.
+    plan_covers?: boolean;
     hmac_verified?: boolean | null;
   };
 }
@@ -123,8 +125,9 @@ export interface AppClient {
   // Replaces the conversation's whole custom attribute hash, so pass the merged one.
   setConversationAttributes(accountId: number, conversationId: number, attributes: Record<string, unknown>): Promise<void>;
   // A reply the customer sees. Only ever called when a teammate clicks Send in the side panel.
-  // `sources` are the pages website chat lists under the answer.
-  sendReply(accountId: number, conversationId: number, content: string, sources?: ShownSource[]): Promise<void>;
+  // `sources` are the pages website chat lists under the answer. `isAnswer` marks Magpie's own answers, which plans
+  // count; a hand-off, a closing message or a draft a teammate sends isn't one.
+  sendReply(accountId: number, conversationId: number, content: string, sources?: ShownSource[], isAnswer?: boolean): Promise<void>;
   // The conversation's labels.
   listConversationLabels(accountId: number, conversationId: number): Promise<string[]>;
   // Replaces the conversation's whole label list, so pass the merged one.
@@ -244,12 +247,13 @@ export function createAppClient(baseUrl: string, botToken: string): AppClient & 
     async setConversationLabels(accountId, conversationId, labels) {
       await request(baseUrl, botToken, 'POST', `/api/v1/accounts/${accountId}/conversations/${conversationId}/labels`, { labels });
     },
-    async sendReply(accountId, conversationId, content, sources = []) {
+    async sendReply(accountId, conversationId, content, sources = [], isAnswer = false) {
+      const contentAttributes = { ...(sources.length > 0 && { magpie_sources: sources }), ...(isAnswer && { magpie_answer: true }) };
       await request(baseUrl, botToken, 'POST', `/api/v1/accounts/${accountId}/conversations/${conversationId}/messages`, {
         content,
         private: false,
         message_type: 'outgoing',
-        ...(sources.length > 0 ? { content_attributes: { magpie_sources: sources } } : {}),
+        ...(Object.keys(contentAttributes).length > 0 && { content_attributes: contentAttributes }),
       });
     },
     async listPortals(accountId) {

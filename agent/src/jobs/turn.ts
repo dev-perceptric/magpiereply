@@ -184,8 +184,8 @@ async function answerWithBrain(
 
   // Work an earlier try saved but didn't finish: a reply to send, then a note to post. Each goes out once.
   if (state.pendingReply) {
-    await sendAutoReply(deps, app, ids, conversationId, state.pendingReply, state.pendingReplyDraftId ?? null, true);
-    state = { ...state, pendingReply: null, pendingReplyDraftId: null, autoReplies: (state.autoReplies ?? 0) + 1 };
+    await sendAutoReply(deps, app, ids, conversationId, state.pendingReply, state.pendingReplyDraftId ?? null, true, state.pendingReplyCounts);
+    state = { ...state, pendingReply: null, pendingReplyDraftId: null, pendingReplyCounts: false, autoReplies: (state.autoReplies ?? 0) + 1 };
     await saveConversationState(deps.db, team.id, conversationId, state);
   }
   if (state.pendingNote) {
@@ -249,12 +249,12 @@ async function answerWithBrain(
   const handOver = async (reason: HandoffReason, note: string, facts: TurnFacts, label = true) => {
     await openForPeople();
     const message = auto && rules.handoff_message ? rules.handoff_message : null;
-    state = { ...state, lastMessageId, handedOff: true, withPeople: true, pendingReply: message, pendingReplyDraftId: null, pendingNote: note };
+    state = { ...state, lastMessageId, handedOff: true, withPeople: true, pendingReply: message, pendingReplyDraftId: null, pendingReplyCounts: false, pendingNote: note };
     await saveConversationState(deps.db, team.id, conversationId, state);
     await record(facts);
     await handedOff(reason);
     if (message) {
-      await sendAutoReply(deps, app, ids, conversationId, message, null, false);
+      await sendAutoReply(deps, app, ids, conversationId, message, null, false, false);
       state = { ...state, pendingReply: null, autoReplies: (state.autoReplies ?? 0) + 1 };
       await saveConversationState(deps.db, team.id, conversationId, state);
     }
@@ -280,6 +280,14 @@ async function answerWithBrain(
     }
     await saveConversationState(deps.db, team.id, conversationId, { ...state, lastMessageId });
     await record({ outcome: 'monthly_limit' });
+    return;
+  }
+
+  // The plan's AI conversations for this month are used up. Drafts don't count, so they go on.
+  if (auto && conversation.meta.plan_covers === false) {
+    await recordStep(deps.db, { runId, name: 'skip', output: { reason: 'plan_limit' }, durationMs: 0 });
+    const note = "Your plan's AI conversations for this month are used up, so a person needs to answer. An admin can move to a bigger plan in Billing.";
+    await handOver('plan_limit', note, { outcome: 'plan_limit', handoff: true, labels: [NEEDS_HUMAN] });
     return;
   }
 
@@ -487,6 +495,8 @@ async function answerWithBrain(
     withPeople: Boolean(result.handoff),
     pendingReply: outgoing,
     pendingReplyDraftId: outgoing ? sentDraftId : null,
+    // Telling the customer that a person takes over isn't an answer, so it doesn't use the plan.
+    pendingReplyCounts: Boolean(outgoing) && !result.handoff,
     pendingNote: withAttachmentNote(sendsAnswer ? (result.handoff ? handoffNote(result) : null) : draftNote(result, runId, holdBack), attached),
   };
   // People answer drafts and handoffs, so those belong in their Open view. An answer Magpie sent stays where it is.
@@ -498,8 +508,8 @@ async function answerWithBrain(
   if (outgoing) {
     const isRefundStep = result.tools.some(tool => REFUND_TOOLS.includes(tool.name) && !tool.refused);
     const sources = rules.show_sources && conversation.meta.channel === WEBSITE_CHANNEL && !result.handoff ? shownSources(result) : [];
-    await sendAutoReply(deps, app, ids, conversationId, outgoing, sentDraftId, !isRefundStep, sources);
-    state = { ...state, pendingReply: null, pendingReplyDraftId: null, autoReplies: (state.autoReplies ?? 0) + 1 };
+    await sendAutoReply(deps, app, ids, conversationId, outgoing, sentDraftId, !isRefundStep, state.pendingReplyCounts, sources);
+    state = { ...state, pendingReply: null, pendingReplyDraftId: null, pendingReplyCounts: false, autoReplies: (state.autoReplies ?? 0) + 1 };
     await saveConversationState(deps.db, team.id, conversationId, state);
     if (sendsAnswer && result.verification_email) await emailCode(deps, app, ids, conversationId, result.verification_email);
   }
@@ -653,10 +663,11 @@ async function sendAutoReply(
   reply: string,
   draftId: number | null,
   usesLimit: boolean,
+  isAnswer = false,
   sources: ShownSource[] = [],
 ): Promise<void> {
   const sendStart = Date.now();
-  await app.sendReply(ids.accountId, conversationId, reply, sources);
+  await app.sendReply(ids.accountId, conversationId, reply, sources, isAnswer);
   if (draftId !== null) {
     await closeDraft(deps.db, { teamId: ids.teamId, draftId, status: 'sent', sentContent: reply, actedBy: 'Magpie', sentBy: 'magpie' });
   }

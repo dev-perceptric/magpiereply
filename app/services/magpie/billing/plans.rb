@@ -1,23 +1,22 @@
-# The paid plans on magpiereply.com/pricing. Stripe prices are found by lookup key, so the same code works with the
-# test and live catalogs (docs/billing.md lists every product and price).
-#
-# Each subscription has up to three items: the plan itself, extra seats (quantity) and AI conversations, a metered
-# price whose first tier (the plan's included conversations) costs nothing.
+# The paid plans on magpiereply.com/pricing: one fixed price a month, unlimited teammates and a set number of AI
+# conversations. Stripe prices are found by lookup key, so the same code works with the test and live catalogs
+# (docs/billing.md lists every product and price).
 module Magpie::Billing::Plans
   INTERVALS = %w[month year].freeze
 
-  # Prices in US dollars, for display. They must match the Stripe catalog: yearly is 10% off twelve months.
+  # Smallest first. Prices are in US dollars, for display, and must match the Stripe catalog: yearly is 10% off twelve
+  # months. The other numbers are per month, on yearly plans too:
+  # - ai_conversations: how many conversations Magpie answers itself
+  # - staff_uses: presses of Magpie's help for staff
+  # - ai_budget_usd: the most Magpie's AI work may cost us, so heavy use can't cost more than the plan earns
   PLANS = {
-    'starter' => { seats: 3, ai_conversations: 300, price: { 'month' => 49, 'year' => 528 } },
-    'growth' => { seats: 10, ai_conversations: 1000, price: { 'month' => 149, 'year' => 1608 } }
+    'starter' => { ai_conversations: 300, staff_uses: 300, ai_budget_usd: 40, price: { 'month' => 49, 'year' => 528 } },
+    'growth' => { ai_conversations: 1000, staff_uses: 1000, ai_budget_usd: 120, price: { 'month' => 149, 'year' => 1608 } },
+    'business' => { ai_conversations: 3000, staff_uses: 3000, ai_budget_usd: 360, price: { 'month' => 399, 'year' => 4308 } }
   }.freeze
-  EXTRA_SEAT_PRICE = { 'month' => 15, 'year' => 162 }.freeze
-  AI_CONVERSATION_OVERAGE_PRICE = 0.10
 
   # The plan a trial runs on.
   TRIAL_PLAN = 'starter'.freeze
-
-  AI_CONVERSATION_METER = 'magpiereply_ai_conversation'.freeze
 
   def self.names
     PLANS.keys
@@ -27,40 +26,21 @@ module Magpie::Billing::Plans
     PLANS.fetch(name)
   end
 
-  def self.plan_lookup_key(plan, interval)
+  def self.largest?(name)
+    names.last == name
+  end
+
+  def self.lookup_key(plan, interval)
     "magpiereply_#{plan}_#{interval}ly"
   end
 
-  def self.seat_lookup_key(interval)
-    "magpiereply_extra_seat_#{interval}ly"
-  end
-
-  def self.ai_conversation_lookup_key(plan, interval)
-    "magpiereply_#{plan}_ai_conversations_#{interval}ly"
-  end
-
-  # Included AI conversations for one billing period: a yearly plan includes twelve months' worth.
-  def self.included_ai_conversations(plan, interval)
-    monthly = fetch(plan)[:ai_conversations]
-    interval == 'year' ? monthly * 12 : monthly
-  end
-
-  # The subscription items for the plan, extra seats and AI conversations, told apart by their prices' lookup keys.
+  # The subscription item that holds the plan.
   def self.plan_item(items)
     items.find { |item| from_lookup_key(item.price.lookup_key) }
   end
 
-  def self.seat_item(items)
-    items.find { |item| INTERVALS.map { |interval| seat_lookup_key(interval) }.include?(item.price.lookup_key) }
-  end
-
-  def self.ai_conversation_item(items)
-    keys = names.product(INTERVALS).map { |plan, interval| ai_conversation_lookup_key(plan, interval) }
-    items.find { |item| keys.include?(item.price.lookup_key) }
-  end
-
-  # Reads the plan and interval back from a Stripe price lookup key; nil for seat and AI conversation prices.
+  # Reads the plan and interval back from a Stripe price lookup key; nil for any other price.
   def self.from_lookup_key(lookup_key)
-    names.product(INTERVALS).find { |plan, interval| plan_lookup_key(plan, interval) == lookup_key }
+    names.product(INTERVALS).find { |plan, interval| lookup_key(plan, interval) == lookup_key }
   end
 end

@@ -2,7 +2,7 @@ import { Hono } from 'hono';
 import { z } from 'zod';
 import type { InternalDeps } from './internal.js';
 import { findTeam, getAccountState } from './repo.js';
-import { monthSpend, monthStartUtc } from './trust.js';
+import { monthSpend, planBudget, monthStartUtc } from './trust.js';
 
 const HTTP_BAD_REQUEST = 400;
 const HTTP_NOT_FOUND = 404;
@@ -82,11 +82,12 @@ export function spendRoutes(deps: InternalDeps): Hono {
       sumBetween('turns', 'created_at', teamId, monthStart, monthEnd),
       monthSpend(deps.db, teamId, now),
     ]);
-    const [monthTests, monthPreview, monthDrafting, monthHelpers] = await Promise.all([
+    const [monthTests, monthPreview, monthDrafting, monthHelpers, budget] = await Promise.all([
       sumBetween('eval_runs', 'started_at', teamId, monthStart, monthEnd),
       sumBetween('usage', 'created_at', teamId, monthStart, monthEnd, PREVIEW_KINDS),
       sumBetween('usage', 'created_at', teamId, monthStart, monthEnd, DRAFTING_KINDS),
       sumBetween('usage', 'created_at', teamId, monthStart, monthEnd, HELPER_KINDS),
+      planBudget(deps.db, teamId),
     ]);
 
     return c.json({
@@ -104,6 +105,8 @@ export function spendRoutes(deps: InternalDeps): Hono {
         helpers_usd: monthHelpers,
         cap_usd: team.monthlyCapUsd.toFixed(CAP_DECIMALS),
         cap_reached: monthTotal >= team.monthlyCapUsd,
+        // On a paid plan, the most the limit can be.
+        plan_budget_usd: budget === null ? null : budget.toFixed(CAP_DECIMALS),
       },
       conversation_cap_usd: team.conversationCapUsd === null ? null : team.conversationCapUsd.toFixed(CAP_DECIMALS),
     });

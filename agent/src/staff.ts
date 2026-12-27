@@ -11,7 +11,8 @@ import { isNearCap, monthStartUtc } from './trust.js';
 // Magpie's help for staff: the reply box buttons and Ask Magpie. The app sends the chat and runs its own tools as the
 // person who asks. Nothing they ask or read is kept here, only what it cost.
 
-// One press of a button or one question to Ask Magpie is one use, however many model calls it takes.
+// One press of a button or one question to Ask Magpie is one use, however many model calls it takes. This many a month
+// when the team has no plan; a plan brings its own number.
 export const STAFF_USES_PER_MONTH = 2000;
 // 7_001 to 7_003 are taken (preview.ts, train/releases.ts, drafting/limits.ts).
 const STAFF_LOCK = 7_004;
@@ -23,8 +24,9 @@ const HTTP_BAD_GATEWAY = 502;
 const HTTP_UNAVAILABLE = 503;
 const NOT_READY = 'Magpie is not set up on this server.';
 const FAILED = "Magpie couldn't finish that. Try again in a minute.";
-const USED_UP = `Your team used this month's ${STAFF_USES_PER_MONTH.toLocaleString('en-US')} uses of Magpie's help for staff. They come back on the 1st.`;
-const NEAR_CAP = "Magpie is close to this month's spending limit, so the rest is kept for customers. An admin can raise it on the Spend page.";
+const usedUp = (uses: number) =>
+  `Your team used this month's ${uses.toLocaleString('en-US')} uses of Magpie's help for staff. They come back on the 1st.`;
+const NEAR_CAP = "Magpie is close to this month's spending limit, so the rest is kept for customers. An admin can change it on the Spend page.";
 
 const AccountId = z.coerce.number().int().positive();
 const Message = z.object({ role: z.enum(['customer', 'agent']), content: z.string().min(1) });
@@ -52,10 +54,12 @@ export async function reserveStaffUse(db: Db, teamId: number, now: Date = new Da
       "select count(*)::int as n from agent.usage where team_id = $1 and kind = 'staff' and created_at >= $2",
       [teamId, monthStartUtc(now).toISOString()],
     );
+    const plan = await client.query<{ plan_staff_uses: number | null }>('select plan_staff_uses from agent.teams where id = $1', [teamId]);
+    const limit = plan.rows[0]?.plan_staff_uses ?? STAFF_USES_PER_MONTH;
     const nearCap = await isNearCap(client, teamId, now);
-    if (used.rows[0]!.n >= STAFF_USES_PER_MONTH || nearCap) {
+    if (used.rows[0]!.n >= limit || nearCap) {
       await client.query('rollback');
-      return { error: nearCap ? NEAR_CAP : USED_UP };
+      return { error: nearCap ? NEAR_CAP : usedUp(limit) };
     }
     const row = await client.query<{ id: string }>("insert into agent.usage (team_id, kind, created_at) values ($1, 'staff', $2) returning id", [
       teamId,

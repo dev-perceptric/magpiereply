@@ -1,4 +1,4 @@
-# Looks up Stripe prices by lookup key (Magpie::Billing::Plans) and builds the items for one plan.
+# Looks up a plan's Stripe price by lookup key (Magpie::Billing::Plans).
 class Magpie::Billing::Prices
   class MissingPrice < StandardError; end
 
@@ -7,20 +7,7 @@ class Magpie::Billing::Prices
   end
 
   def plan(plan, interval)
-    find(Magpie::Billing::Plans.plan_lookup_key(plan, interval))
-  end
-
-  def ai_conversations(plan, interval)
-    find(Magpie::Billing::Plans.ai_conversation_lookup_key(plan, interval))
-  end
-
-  def seat(interval)
-    find(Magpie::Billing::Plans.seat_lookup_key(interval))
-  end
-
-  private
-
-  def find(lookup_key)
+    lookup_key = Magpie::Billing::Plans.lookup_key(plan, interval)
     price = @client.v1.prices.list({ lookup_keys: [lookup_key], active: true, limit: 1 }).data.first
     raise MissingPrice, "No active Stripe price with lookup key #{lookup_key}" if price.blank?
 

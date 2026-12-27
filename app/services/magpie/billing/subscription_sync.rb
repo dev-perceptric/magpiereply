@@ -23,10 +23,8 @@ class Magpie::Billing::SubscriptionSync
   end
 
   def attributes_for(subscription)
-    items = subscription.items.data
-    plan_item = Magpie::Billing::Plans.plan_item(items)
+    plan_item = Magpie::Billing::Plans.plan_item(subscription.items.data)
     plan, interval = Magpie::Billing::Plans.from_lookup_key(plan_item&.price&.lookup_key)
-    seat_item = Magpie::Billing::Plans.seat_item(items)
 
     {
       stripe_customer_id: subscription.customer,
@@ -34,7 +32,6 @@ class Magpie::Billing::SubscriptionSync
       subscription_status: subscription.status,
       plan: plan,
       interval: interval,
-      extra_seats: seat_item&.quantity || 0,
       current_period_start: timestamp(plan_item&.current_period_start),
       current_period_end: timestamp(plan_item&.current_period_end),
       cancel_at_period_end: subscription.cancel_at_period_end

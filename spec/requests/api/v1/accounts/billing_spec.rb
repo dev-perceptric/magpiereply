@@ -17,18 +17,13 @@ RSpec.describe 'Settings: Billing', type: :request do
     end
   end
 
-  def subscription_body(plan_key:, ai_key:, seat_key: nil, seats: 0)
-    items = [
-      { id: 'si_plan', object: 'subscription_item', quantity: 1, current_period_start: 1.day.ago.to_i,
-        current_period_end: 29.days.from_now.to_i, price: { id: "price_#{plan_key}", object: 'price', lookup_key: plan_key } },
-      { id: 'si_ai', object: 'subscription_item', price: { id: "price_#{ai_key}", object: 'price', lookup_key: ai_key } }
-    ]
-    if seat_key
-      items << { id: 'si_seat', object: 'subscription_item', quantity: seats,
-                 price: { id: "price_#{seat_key}", object: 'price', lookup_key: seat_key } }
-    end
+  def subscription_body(plan_key)
     { id: 'sub_1', object: 'subscription', customer: 'cus_1', status: 'active', cancel_at_period_end: false,
-      metadata: { account_id: account.id.to_s }, items: { object: 'list', data: items } }.to_json
+      metadata: { account_id: account.id.to_s },
+      items: { object: 'list', data: [
+        { id: 'si_plan', object: 'subscription_item', quantity: 1, current_period_start: 1.day.ago.to_i,
+          current_period_end: 29.days.from_now.to_i, price: { id: "price_#{plan_key}", object: 'price', lookup_key: plan_key } }
+      ] } }.to_json
   end
 
   def subscribe(plan: 'starter', interval: 'month')
@@ -49,17 +44,18 @@ RSpec.describe 'Settings: Billing', type: :request do
     expect(response).to have_http_status(:unauthorized)
   end
 
-  it 'shows the trial, seats and AI conversations' do
+  it 'shows the trial, its AI conversations and the plans to choose from' do
     with_modified_env(**billing_env) { get path, headers: admin.create_new_auth_token, as: :json }
 
     body = response.parsed_body
     expect(body).to include('state' => 'trialing', 'plan' => 'starter', 'interval' => 'month')
-    expect(body['seats']).to eq('limit' => 3, 'extra' => 0, 'used' => 1)
-    expect(body['ai_conversations']).to eq('included' => 300, 'used' => 0)
-    expect(body['plans'].pluck('name')).to eq(%w[starter growth])
+    expect(body['ai_conversations']).to eq('limit' => 300, 'used' => 0, 'resets_at' => account.billing.usage_period_end.to_i)
+    expect(body['plans'].pluck('name', 'ai_conversations', 'staff_uses')).to eq(
+      [['starter', 300, 300], ['growth', 1000, 1000], ['business', 3000, 3000]]
+    )
   end
 
-  it 'starts Checkout with the plan and its AI conversation price, making the Stripe customer once' do
+  it 'starts Checkout with the plan as its only price, making the Stripe customer once' do
     stub_prices
     customer = stub_request(:post, 'https://api.stripe.com/v1/customers')
                .to_return(status: 200, headers: json_headers, body: { id: 'cus_new', object: 'customer' }.to_json)
@@ -68,8 +64,8 @@ RSpec.describe 'Settings: Billing', type: :request do
                           body: { id: 'cs_1', object: 'checkout.session', url: 'https://checkout.stripe.com/c/pay/cs_1' }.to_json)
 
     with_modified_env(**billing_env) do
-      post "#{path}/checkout", params: { plan: 'growth', interval: 'year' }, headers: admin.create_new_auth_token, as: :json
-      post "#{path}/checkout", params: { plan: 'growth', interval: 'year' }, headers: admin.create_new_auth_token, as: :json
+      post "#{path}/checkout", params: { plan: 'business', interval: 'year' }, headers: admin.create_new_auth_token, as: :json
+      post "#{path}/checkout", params: { plan: 'business', interval: 'year' }, headers: admin.create_new_auth_token, as: :json
     end
 
     expect(response.parsed_body).to eq('url' => 'https://checkout.stripe.com/c/pay/cs_1')
@@ -78,8 +74,7 @@ RSpec.describe 'Settings: Billing', type: :request do
     expect(checkout.with do |request|
       form = Rack::Utils.parse_nested_query(request.body)
       form['customer'] == 'cus_new' && form['mode'] == 'subscription' &&
-        form['line_items'] == { '0' => { 'price' => 'price_magpiereply_growth_yearly', 'quantity' => '1' },
-                                '1' => { 'price' => 'price_magpiereply_growth_ai_conversations_yearly' } } &&
+        form['line_items'] == { '0' => { 'price' => 'price_magpiereply_business_yearly', 'quantity' => '1' } } &&
         form['success_url'] == "https://app.example.com/app/accounts/#{account.id}/settings/billing?checkout=success"
     end).to have_been_requested.twice
   end
@@ -92,44 +87,26 @@ RSpec.describe 'Settings: Billing', type: :request do
     expect(response).to have_http_status(:unprocessable_entity)
   end
 
-  it 'moves a subscription to Growth with two extra seats' do
+  it 'moves a subscription to Growth, whatever the size of the team' do
     subscribe
+    create_list(:user, 4, account: account, role: :agent)
     stub_prices
     stub_request(:get, 'https://api.stripe.com/v1/subscriptions/sub_1')
-      .to_return(status: 200, headers: json_headers,
-                 body: subscription_body(plan_key: 'magpiereply_starter_monthly', ai_key: 'magpiereply_starter_ai_conversations_monthly'))
-      .then.to_return(status: 200, headers: json_headers,
-                      body: subscription_body(plan_key: 'magpiereply_growth_monthly', ai_key: 'magpiereply_growth_ai_conversations_monthly',
-                                              seat_key: 'magpiereply_extra_seat_monthly', seats: 2))
+      .to_return(status: 200, headers: json_headers, body: subscription_body('magpiereply_starter_monthly'))
+      .then.to_return(status: 200, headers: json_headers, body: subscription_body('magpiereply_growth_monthly'))
     update = stub_request(:post, 'https://api.stripe.com/v1/subscriptions/sub_1')
              .to_return(status: 200, headers: json_headers, body: { id: 'sub_1', object: 'subscription' }.to_json)
 
     with_modified_env(**billing_env) do
-      patch path, params: { plan: 'growth', interval: 'month', extra_seats: 2 }, headers: admin.create_new_auth_token, as: :json
+      patch path, params: { plan: 'growth', interval: 'month' }, headers: admin.create_new_auth_token, as: :json
     end
 
     expect(response).to have_http_status(:success)
     expect(response.parsed_body).to include('plan' => 'growth', 'state' => 'subscribed')
-    expect(response.parsed_body['seats']).to include('limit' => 12, 'extra' => 2)
+    expect(response.parsed_body['ai_conversations']).to include('limit' => 1000)
     expect(update.with do |request|
-      Rack::Utils.parse_nested_query(request.body)['items'] == {
-        '0' => { 'id' => 'si_plan', 'price' => 'price_magpiereply_growth_monthly' },
-        '1' => { 'id' => 'si_ai', 'price' => 'price_magpiereply_growth_ai_conversations_monthly' },
-        '2' => { 'price' => 'price_magpiereply_extra_seat_monthly', 'quantity' => '2' }
-      }
+      Rack::Utils.parse_nested_query(request.body)['items'] == { '0' => { 'id' => 'si_plan', 'price' => 'price_magpiereply_growth_monthly' } }
     end).to have_been_requested
-  end
-
-  it 'refuses fewer seats than the people on the account' do
-    subscribe(plan: 'growth')
-    create_list(:user, 4, account: account, role: :agent)
-
-    with_modified_env(**billing_env) do
-      patch path, params: { plan: 'starter', interval: 'month', extra_seats: 0 }, headers: admin.create_new_auth_token, as: :json
-    end
-
-    expect(response).to have_http_status(:unprocessable_entity)
-    expect(response.parsed_body['error']).to include('3 seats', '5 people')
   end
 
   it 'opens the billing portal for an account with a Stripe customer' do

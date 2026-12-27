@@ -57,7 +57,8 @@ class Magpie::VoiceCallRecorder
     Array(@call[:transcript]).each do |line|
       from_caller = line[:who] == 'caller'
       conversation.messages.create!(message.merge(content: line[:text], message_type: from_caller ? :incoming : :outgoing,
-                                                  sender: from_caller ? conversation.contact : @bot))
+                                                  sender: from_caller ? conversation.contact : @bot,
+                                                  content_attributes: from_caller ? {} : { magpie_answer: true }))
     end
     conversation.messages.create!(message.merge(content: note, message_type: :outgoing, private: true, sender: @bot))
   end

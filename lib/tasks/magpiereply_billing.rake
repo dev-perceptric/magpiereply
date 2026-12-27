@@ -12,5 +12,10 @@ namespace :magpiereply do
       end
       puts "Started #{started} trials, ending #{trial_ends_at.to_date}."
     end
+
+    desc "Send every account's plan to the agent service (run after billing is turned off, see docs/billing.md)"
+    task sync_agent_plans: :environment do
+      Account.find_each { |account| Magpie::Billing::SyncAgentPlanJob.perform_later(account) }
+    end
   end
 end

@@ -24,14 +24,24 @@ RSpec.describe 'Magpie bot reads', type: :request do
     expect(read("conversations/#{conversation.display_id}")['meta']).to include('inbox_open' => nil)
   end
 
+  it 'says whether the plan has room to answer the chat' do
+    env = { BILLING_STRIPE_SECRET_KEY: 'sk_test_magpie' }
+    expect(read("conversations/#{conversation.display_id}")['meta']['plan_covers']).to be(true)
+
+    stub_const('Magpie::Billing::Plans::PLANS', { 'starter' => { ai_conversations: 1 } })
+    AccountBilling.create!(account: account, trial_ends_at: 3.days.from_now)
+    AiConversationUsage.create!(account: account, conversation: create(:conversation, account: account))
+    with_modified_env(**env) { expect(read("conversations/#{conversation.display_id}")['meta']['plan_covers']).to be(false) }
+  end
+
   it "gives the bot the customer's labels" do
     contact.update!(label_list: %w[vip b2b])
     expect(read("contacts/#{contact.id}")['payload']['labels']).to match_array(%w[vip b2b])
   end
 
-  it 'leaves both out for a person' do
+  it 'leaves these out for a person' do
     token = create(:user, :administrator, account: account).access_token.token
     expect(read("contacts/#{contact.id}", as: token)['payload']).not_to have_key('labels')
-    expect(read("conversations/#{conversation.display_id}", as: token)['meta']).not_to have_key('inbox_open')
+    expect(read("conversations/#{conversation.display_id}", as: token)['meta'].keys).not_to include('inbox_open', 'plan_covers')
   end
 end

@@ -101,6 +101,8 @@ export function chatApp(start: { messages: AppMessage[]; status?: string; meta?:
     labels: [] as string[],
     // What was sent along with each reply.
     sources: [] as ShownSource[][],
+    // Whether each reply was marked as an answer, which plans count.
+    counted: [] as boolean[],
     contact: { id: 9 } as AppContact,
     // The files behind attachments, by attachment id. The app can't open any other.
     files: {} as Record<number, { data: Uint8Array<ArrayBuffer>; type: string }>,
@@ -134,9 +136,10 @@ export function chatApp(start: { messages: AppMessage[]; status?: string; meta?:
       mayFail('resolveConversation');
       chat.status = 'resolved';
     },
-    sendReply: async (_account, _conversation, content, sources = []) => {
+    sendReply: async (_account, _conversation, content, sources = [], isAnswer = false) => {
       mayFail('sendReply');
       chat.sources.push(sources);
+      chat.counted.push(isAnswer);
       add(content, { sender: bot });
     },
     sendVerificationEmail: async () => undefined,

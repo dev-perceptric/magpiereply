@@ -268,7 +268,7 @@ describe('Session turn view', () => {
   });
 
   it.each(['conversation_cap', 'monthly_limit', 'budget_stop'])(
-    'says a spending limit was reached for a %s hand-off',
+    'says a limit was reached for a %s hand-off',
     async outcome => {
       const turn =
         outcome === 'budget_stop'
@@ -280,7 +280,7 @@ describe('Session turn view', () => {
       });
       const reply = wrapper.find('[data-test="reply"]');
       expect(reply.text()).toContain(
-        'Magpie reached a spending limit and passed this chat to your team.'
+        'Magpie reached a limit and passed this chat to your team.'
       );
     }
   );

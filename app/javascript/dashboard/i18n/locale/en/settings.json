@@ -595,7 +595,7 @@
   },
   "BILLING_SETTINGS": {
     "TITLE": "Billing",
-    "DESCRIPTION": "Your plan, seats and AI conversations. Payments are handled by Stripe.",
+    "DESCRIPTION": "Your plan and AI conversations. Payments are handled by Stripe.",
     "LOADING": "Loading billing...",
     "UNAVAILABLE": "Billing isn't set up on this installation.",
     "ERROR": "Something went wrong. Try again in a minute.",
@@ -607,7 +607,7 @@
     "STATUS": {
       "TRIALING": "Your free trial of Starter has {count} day left, until {date}. Choose a plan to keep using MagpieReply after that. | Your free trial of Starter has {count} days left, until {date}. Choose a plan to keep using MagpieReply after that.",
       "LOCKED": "Your trial has ended. Choose a plan to open your account again. Customer messages are still being saved.",
-      "EXEMPT": "Your account is on a custom plan. To change it, write to hello@magpiereply.com.",
+      "EXEMPT": "Your account is on a custom plan. To change it, write to hello{'@'}magpiereply.com.",
       "RENEWS": "{plan}, billed {interval}. Renews on {date}.",
       "CANCELS": "{plan} ends on {date} and won't renew. Choose a plan in the billing portal to keep it.",
       "PAST_DUE": "Your last payment didn't go through. Update your card in Invoices and payment to keep your plan."
@@ -619,35 +619,31 @@
       "YEARLY": "Yearly, save 10%"
     },
     "USAGE": {
-      "SEATS": "Seats",
-      "AI_CONVERSATIONS": "AI conversations",
-      "AI_NOTE": "Conversations where Magpie sent a reply itself, this billing period. Past your plan's amount, each one costs {price}."
+      "AI_CONVERSATIONS": "AI conversations this month",
+      "AI_NOTE": "Conversations Magpie answered itself. Drafts your team sends don't count.",
+      "AI_NOTE_RESETS": "Conversations Magpie answered itself. Drafts your team sends don't count. This starts again on {date}.",
+      "LIMIT_REACHED": "You've used this month's AI conversations, so Magpie passes new ones to your team. Move to a bigger plan to turn it back on now."
     },
     "PLANS": {
       "TITLE": "Plans",
       "STARTER": "Starter",
       "GROWTH": "Growth",
+      "BUSINESS": "Business",
       "CURRENT": "Current",
       "PER_MONTH": "a month",
-      "SEATS": "{count} seats",
+      "TEAMMATES": "Unlimited teammates",
       "AI_CONVERSATIONS": "{count} AI conversations a month",
+      "STAFF_USES": "{count} uses of Magpie's help for staff a month",
+      "EVERYTHING": "Every channel and feature",
       "CHOOSE": "Choose {plan}",
       "SWITCH": "Switch to {plan}",
       "CURRENT_PLAN": "Your plan",
       "SWITCHED": "You're now on {plan}.",
-      "FOOTNOTE": "Prices are in US dollars. Need more seats or AI conversations than Growth? Write to hello@magpiereply.com about Scale."
-    },
-    "SEATS": {
-      "TITLE": "Extra seats",
-      "PRICE_MONTH": "Add people beyond your plan's seats for {price} a seat a month.",
-      "PRICE_YEAR": "Add people beyond your plan's seats for {price} a seat a year.",
-      "EXTRA": "Extra seats",
-      "SAVE": "Save seats",
-      "SAVED": "Seats updated."
+      "FOOTNOTE": "One price a month in US dollars, with no extra charges. Need more than 3,000 AI conversations? Write to hello{'@'}magpiereply.com."
     },
     "SWITCH_DIALOG": {
       "TITLE": "Switch plans?",
-      "DESCRIPTION": "Stripe charges or credits the difference for the rest of this billing period on your next invoice. Moving to yearly is charged right away.",
+      "DESCRIPTION": "Stripe charges or credits the difference for the rest of this billing period on your next invoice. Moving to yearly is charged right away. The new plan's AI conversations apply now.",
       "CONFIRM": "Switch plan"
     },
     "TRIAL_BANNER": {

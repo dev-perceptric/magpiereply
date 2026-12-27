@@ -8,6 +8,7 @@ export const TURN_OUTCOMES = [
   'handed_off',
   'rule_hand_off',
   'monthly_limit',
+  'plan_limit',
   'conversation_cap',
   'budget_stop',
   'no_reply',

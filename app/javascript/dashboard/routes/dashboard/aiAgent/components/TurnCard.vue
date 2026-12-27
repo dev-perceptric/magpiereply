@@ -13,7 +13,12 @@ const props = defineProps({
 });
 
 const BRAIN_ENGINES = ['magpie', 'parlant'];
-const LIMIT_OUTCOMES = ['conversation_cap', 'monthly_limit', 'budget_stop'];
+const LIMIT_OUTCOMES = [
+  'conversation_cap',
+  'monthly_limit',
+  'plan_limit',
+  'budget_stop',
+];
 
 const { t, locale } = useI18n();
 const { openAskAi } = inject('aiAgent', {});

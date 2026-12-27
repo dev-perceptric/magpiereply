@@ -1,4 +1,4 @@
-# Settings → Billing: the trial, the plan, seats, AI conversations and the way to Stripe. Administrators only, and
+# Settings → Billing: the trial, the plan, AI conversations and the way to Stripe. Administrators only, and
 # reachable while the account is locked so an administrator can pick a plan.
 class Api::V1::Accounts::BillingsController < Api::V1::Accounts::BaseController
   skip_before_action :check_billing_lock
@@ -31,10 +31,8 @@ class Api::V1::Accounts::BillingsController < Api::V1::Accounts::BaseController
     return render json: { error: I18n.t('magpie.billing.not_subscribed') }, status: :unprocessable_entity unless @billing.subscribed?
 
     @billing = Magpie::Billing::SubscriptionChange.new(account: Current.account)
-                                                  .perform(plan: params[:plan], interval: params[:interval], extra_seats: extra_seats)
+                                                  .perform(plan: params[:plan], interval: params[:interval])
     render :show
-  rescue Magpie::Billing::SubscriptionChange::Invalid => e
-    render json: { error: e.message }, status: :unprocessable_entity
   end
 
   private
@@ -48,13 +46,6 @@ class Api::V1::Accounts::BillingsController < Api::V1::Accounts::BaseController
     return if Magpie::Billing::Plans.names.include?(params[:plan]) && Magpie::Billing::Plans::INTERVALS.include?(params[:interval])
 
     render json: { error: I18n.t('magpie.billing.invalid_plan') }, status: :unprocessable_entity
-  end
-
-  def extra_seats
-    value = params.fetch(:extra_seats, @billing.extra_seats)
-    Integer(value.to_s, 10).clamp(0, nil)
-  rescue ArgumentError
-    raise Magpie::Billing::SubscriptionChange::Invalid, I18n.t('magpie.billing.invalid_seats')
   end
 
   def billing_page_url

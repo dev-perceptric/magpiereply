@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.1].define(version: 2026_12_27_035100) do
+ActiveRecord::Schema[7.1].define(version: 2026_12_27_190000) do
   # These extensions should be enabled to support this database
   enable_extension "pg_stat_statements"
   enable_extension "pg_trgm"
@@ -36,14 +36,14 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_27_035100) do
     t.string "stripe_customer_id"
     t.string "stripe_subscription_id"
     t.string "subscription_status"
-    t.integer "extra_seats", default: 0, null: false
     t.datetime "current_period_start"
     t.datetime "current_period_end"
     t.boolean "cancel_at_period_end", default: false, null: false
     t.boolean "exempt", default: false, null: false
-    t.integer "seat_limit_override"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.integer "usage_notice_percent"
+    t.datetime "usage_notice_at"
     t.index ["account_id"], name: "index_account_billings_on_account_id", unique: true
     t.index ["stripe_customer_id"], name: "index_account_billings_on_stripe_customer_id", unique: true
   end
@@ -204,11 +204,10 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_27_035100) do
   create_table "ai_conversation_usages", force: :cascade do |t|
     t.bigint "account_id", null: false
     t.bigint "conversation_id", null: false
-    t.datetime "reported_at"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["account_id", "created_at"], name: "index_ai_conversation_usages_on_account_id_and_created_at"
-    t.index ["conversation_id"], name: "index_ai_conversation_usages_on_conversation_id", unique: true
+    t.index ["conversation_id", "created_at"], name: "index_ai_conversation_usages_on_conversation_id_and_created_at"
   end
 
   create_table "applied_slas", force: :cascade do |t|

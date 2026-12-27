@@ -70,6 +70,36 @@ export async function setCaps(
   ]);
 }
 
+// What the team's paid plan includes. Null means no plan applies: billing is off, or the account is free.
+export interface TeamPlan {
+  budgetUsd: number | null;
+  staffUses: number | null;
+}
+
+export async function planBudget(db: Db, teamId: number): Promise<number | null> {
+  const result = await db.query<{ plan_budget_usd: string | null }>('select plan_budget_usd from agent.teams where id = $1', [teamId]);
+  const budget = result.rows[0]?.plan_budget_usd ?? null;
+  return budget === null ? null : Number(budget);
+}
+
+const DEFAULT_CAP_USD = 50;
+
+// The monthly limit follows the plan's budget, except where the team chose a lower one. Leaving a plan gives a limit
+// that followed it back its default.
+export async function setPlan(db: Db, teamId: number, plan: TeamPlan): Promise<void> {
+  await db.query(
+    `update agent.teams set
+       monthly_cap_usd = case
+         when $2::numeric is null and monthly_cap_usd >= plan_budget_usd then greatest(monthly_cap_usd, $4)
+         when $2::numeric is null then monthly_cap_usd
+         when monthly_cap_usd < coalesce(plan_budget_usd, $4) then least(monthly_cap_usd, $2)
+         else $2 end,
+       plan_budget_usd = $2, plan_staff_uses = $3, updated_at = now()
+     where id = $1`,
+    [teamId, plan.budgetUsd, plan.staffUses, DEFAULT_CAP_USD],
+  );
+}
+
 // `usesLimit` is false for a step of a refund: asking, confirming and answering don't use up the reply limit.
 export async function countAutoReply(db: Db, teamId: number, conversationId: number, usesLimit: boolean): Promise<void> {
   await db.query(
