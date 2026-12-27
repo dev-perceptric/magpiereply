@@ -60,7 +60,7 @@ Back to the hot tubs. Five people, 600 conversations a month by email and chat. 
 | Missive Starter | $70 | no agent for customers | $70 |
 | HubSpot Professional | $500 | extra | more than $500 |
 | tawk.to | $0 | from $29 | from $29 |
-| MagpieReply Growth | $149, 10 seats | included | $149 |
+| MagpieReply Growth | $149, unlimited seats | included | $149 |
 
 Most of these are yearly-billed prices. MagpieReply and tawk.to are monthly. Freshdesk is five packs of 100 AI sessions, since it charges for sessions and not for solved questions. New Freshdesk and Hiver accounts also get some free AI at the start, which we left out.
 
@@ -97,7 +97,7 @@ For five people, Growth at $149 covers everybody and 1,000 AI conversations. The
 **Pros:**
 - AI conversations included in the plan
 - Every chat and email reply is checked before sending
-- Help center and all channels on both plans
+- Help center and all channels on every plan
 - Setup starts with your website address
 
 **Cons:**
@@ -106,9 +106,10 @@ For five people, Growth at $149 covers everybody and 1,000 AI conversations. The
 - Few integrations today
 
 **Pricing:**
-- Starter: $49/month, 3 seats, 300 AI conversations
-- Growth: $149/month, 10 seats, 1,000 AI conversations
-- Extra seats $15, extra AI conversations $0.10
+- Starter: $49/month, 300 AI conversations
+- Growth: $149/month, 1,000 AI conversations
+- Business: $399/month, 3,000 AI conversations
+- Unlimited teammates and every feature on all three
 - Magpie is free during early access
 
 ### 2. Help Scout
@@ -328,7 +329,7 @@ It's simpler than everything above. If you have complicated reporting in Zendesk
 
 | Tool | Best for | Starts at | How AI is charged | Free option |
 |---|---|---|---|---|
-| MagpieReply | AI-first small teams | $49/month, 3 seats | Included, then $0.10 a conversation | Free in early access |
+| MagpieReply | AI-first small teams | $49/month, unlimited seats | Included, no extra charges | Free in early access |
 | Help Scout | Personal email support | $25/user/month | $0.75 per resolution | Free plan |
 | Freshdesk | Classic ticketing | $19/agent/month | $49 per 100 sessions | 14-day trial |
 | Zoho Desk | Tight budgets | around $7/user/month | Varies by plan | Free for 3 users |

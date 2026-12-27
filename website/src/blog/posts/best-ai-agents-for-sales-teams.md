@@ -74,8 +74,10 @@ It won't put a meeting in your calendar, so if that's the job, start with Qualif
 - It's in early access
 
 **Pricing:**
-- Starter: $49/month, 3 seats, 300 AI conversations
-- Growth: $149/month, 10 seats, 1,000 AI conversations
+- Starter: $49/month, 300 AI conversations
+- Growth: $149/month, 1,000 AI conversations
+- Business: $399/month, 3,000 AI conversations
+- Unlimited teammates and every feature on all three
 - Magpie is free during early access
 
 ### 2. Qualified

@@ -73,7 +73,7 @@ Features carry a state tag that matches the build plan in `docs/ai-agent-plan.md
 
 When a phase ships, change its tags in the page files and rebuild. When billing is switched on (`docs/billing.md`), change the "Can we try it first?" answer on `/pricing/` to describe the 14-day trial.
 
-The homepage's price calculator repeats the plan prices (`PLANS` in `assets/home.js`), so change them there too when `/pricing/` changes.
+The homepage's price calculator repeats the plan prices (`PLANS` in `assets/home.js`), and the plan prices are in the comparison pages, `/ai-agent/` and many blog posts too, so change them there when `/pricing/` changes.
 
 ## Preview
 
@@ -115,7 +115,7 @@ magpiereply.com is registered elsewhere, so add the DNS records or nameservers h
 
 ## Before launch
 
-- Prices on `/pricing/` and the homepage are early access prices. Starter is $49 ($44 yearly) and Growth is $149 ($134 yearly), at least 3 times the AI cost per team in `docs/ai-agent-plan.md`. Confirm them before launch.
+- Prices on `/pricing/` and the homepage are early access prices. Starter is $49 ($44 yearly), Growth is $149 ($134 yearly) and Business is $399 ($359 yearly). Confirm them before launch.
 - Have a lawyer review `/terms/` and `/privacy/`. They're plain-language drafts with no company name or governing law yet.
 - Check the placeholder addresses: `hello@magpiereply.com`, `security@magpiereply.com`, `privacy@magpiereply.com` and `/app/login`.
 - Book a demo and Get early access open an email. Swap in a form or a booking link when there is one.

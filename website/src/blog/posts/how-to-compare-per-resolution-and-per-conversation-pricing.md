@@ -35,7 +35,7 @@ Think of two plumbers. One charges you when the leak is fixed. The other charges
 | Freshdesk | A session with the AI, solved or not | $49 per 100, so $0.49 |
 | eesel AI | A ticket or chat, however long | $499 for 1,000, so about $0.50 |
 | Agentforce | A conversation, or credits per action | $2.00 per conversation |
-| MagpieReply | A conversation where the AI sends at least one reply | $0.10 above what your plan includes |
+| MagpieReply | A plan with a set number of conversations the AI answers | $149 for 1,000, so about $0.15 |
 
 Those are the prices on each company's site in December 2026. Seats are extra at Help Scout, Intercom, Zendesk, Hiver and Freshdesk. If you add Fin to a help desk you already have, there's no seat fee, but the minimum is $49 a month.
 
@@ -56,10 +56,10 @@ Let's put real prices in it:
 |---|---|---|---|
 | Freshdesk ($0.49) | 65% | 49% | 33% |
 | eesel AI (about $0.50) | 67% | 50% | 33% |
-| MagpieReply ($0.10) | 13% | 10% | 7% |
+| MagpieReply Growth (about $0.15) | 20% | 15% | 10% |
 | Agentforce ($2.00) | never | never | never |
 
-Read it like this: a Freshdesk session is cheaper than a Fin outcome once more than 49% of your AI conversations get solved. Compared with Help Scout, you'd need 65%.
+Read it like this: a Freshdesk session is cheaper than a Fin outcome once more than 49% of your AI conversations get solved. Compared with Help Scout, you'd need 65%. The eesel AI and MagpieReply rows assume you use the whole plan. If you use half of it, each conversation costs twice as much, so double the percentage.
 
 Agentforce's conversation price is higher than all three resolution prices, so on this math it can't win at any rate. Salesforce also sells credits per action at $0.10 each, and that's the option to look at for short, simple jobs.
 
@@ -74,9 +74,9 @@ Say you run support for a ski rental company, and in January the AI takes part i
 | Zendesk, $1.50 | $450 | $750 | $1,050 |
 | Freshdesk, $0.49 | $490 | $490 | $490 |
 | eesel AI, 1,000 plan | $499 | $499 | $499 |
-| MagpieReply Starter | $119 | $119 | $119 |
+| MagpieReply Growth | $149 | $149 | $149 |
 
-(These are AI costs without seats, except for MagpieReply, where $119 is the whole $49 plan plus 700 extra conversations. For Zendesk, take off the few resolutions your seats include. Freshdesk's one-time 500 free sessions aren't counted.)
+(These are AI costs without seats, except for MagpieReply, where $149 is the whole plan, inbox and team included. For Zendesk, take off the few resolutions your seats include. Freshdesk's one-time 500 free sessions aren't counted.)
 
 Two patterns show up. In the top three rows, the bill goes up as the AI gets better. In the bottom three, it doesn't move.
 
@@ -144,13 +144,15 @@ Number 5 tells you a lot. If you can open the list and read 20 billed conversati
 
 ## How MagpieReply Charges
 
-We chose per conversation. Starter is $49 a month with 300 AI conversations, Growth is $149 with 1,000, and each extra one is $0.10. It counts once, when Magpie sends at least one reply, no matter how many messages follow. Drafts that a person on your team sends don't count, and neither do conversations your team handles alone.
+We chose per conversation. But you pay for them as a plan, at one price a month: Starter is $49 with 300 AI conversations, Growth is $149 with 1,000, and Business is $399 with 3,000. A conversation counts once Magpie sends at least one answer, and that covers everything it answers there for 7 days. If the customer comes back later and Magpie answers again, that's a new one. Drafts that a person on your team sends don't count, and neither do conversations your team handles alone.
 
-The downside is the one described above: if Magpie replies and then hands the customer to your team, you still pay the $0.10. We think that's fair at that price, because nobody has to argue about what "solved" means. If you'd rather pay only for solved conversations, Help Scout and Fin are the ones to look at.
+There are no extra charges. At the limit, Magpie hands new conversations to your team until the next month, or you move up a plan.
+
+The downside is the one described above: if Magpie answers and then hands the customer to your team, the conversation still counts. We think that's fair, because nobody has to argue about what "solved" means. And in a month when you use only part of the plan, each conversation works out more expensive. If you'd rather pay only for solved conversations, Help Scout and Fin are the ones to look at.
 
 These are early access prices, and Magpie is free while early access lasts.
 
-::magpie See the whole price list | Two plans, $0.10 per extra AI conversation, and your team's own conversations are free. | /pricing/ | See pricing
+::magpie See the whole price list | Three plans, one price a month, and your team's own conversations are free. | /pricing/ | See pricing
 
 ## Conclusion
 

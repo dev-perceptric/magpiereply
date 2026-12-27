@@ -113,11 +113,11 @@ Say Lumen Studio repairs lamps and has five people answering WhatsApp. They have
 
 | | Linked devices | Shared inbox |
 |---|---|---|
-| Software | $0 | $79: MagpieReply Starter at $49, plus 2 extra seats at $15 |
+| Software | $0 | $49: MagpieReply Starter, with unlimited teammates |
 | Meta | $0 | $3.40: 500 replies past the free 1,000, at $0.0068 |
-| **Total a month** | **$0** | **$82.40** |
+| **Total a month** | **$0** | **$52.40** |
 
-So the question is whether five people waste more than $82 a month asking each other who's answering. That's 16 dollars and change per person. If each of them loses an hour a month to double replies and lost chats, it has paid for itself. If everything's running fine on labels, keep the money.
+So the question is whether five people waste more than $52 a month asking each other who's answering. That's 10 dollars and change per person. If each of them loses an hour a month to double replies and lost chats, it has paid for itself. If everything's running fine on labels, keep the money.
 
 ## One WhatsApp Number for the Whole Team in MagpieReply
 

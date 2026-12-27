@@ -157,7 +157,7 @@ Then change one thing. A rule you add because of a real problem tends to stay us
 4. Send a test email. Anything from about the last day comes in as well.
 5. Go to **Settings**, then **Inboxes**, to add teammates, turn on auto assignment and set business hours.
 
-You also get labels, saved replies, macros, private notes and rules. Starter is $49 a month with 3 seats, and conversations your team answers alone don't count toward any limit. It's in early access, and the list of integrations is short, so check that first if your team lives in a CRM.
+You also get labels, saved replies, macros, private notes and rules. Starter is $49 a month with unlimited teammates, and conversations your team answers alone don't count toward any limit. It's in early access, and the list of integrations is short, so check that first if your team lives in a CRM.
 
 ::magpie Put every conversation in one list | Connect your support address, add your team, and see who owns what. | /inbox/ | See the shared inbox
 

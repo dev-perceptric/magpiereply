@@ -70,9 +70,9 @@ For our five people, on the lowest plan of each tool that covers email and chat:
 | Zendesk Suite Team | 5 × $55 | $275 |
 | Freshdesk Growth | 5 × $19 | $95 |
 | LiveAgent Starter | 5 × $15 | $75 |
-| MagpieReply Starter | $49 with 3 seats, plus 2 × $15 | $79 |
+| MagpieReply | Unlimited on every plan | $0, the plan comes in step 2 |
 
-All of these are prices for yearly billing, apart from MagpieReply, which is the monthly one. Intercom currently charges new customers $19 for that seat, which is how the bill at the top came to $491. We used the regular $29 here because discounts end. We only found email named as a channel on Freshdesk's pages, so check its chat options before you count on them.
+All of these are prices for yearly billing. MagpieReply's plan price in the next step is the monthly one. Intercom currently charges new customers $19 for that seat, which is how the bill at the top came to $491. We used the regular $29 here because discounts end. We only found email named as a channel on Freshdesk's pages, so check its chat options before you count on them.
 
 ## Step 2. Add Up the AI Usage
 
@@ -87,7 +87,7 @@ Here's where the same 800 conversations turn into very different numbers.
 **Tools that charge per conversation or session** bill for all 800, solved or not:
 
 - Freshdesk: 8 packs of 100 sessions × $49 = **$392**. Your first 500 sessions are free, once.
-- MagpieReply: 300 are included, so 500 × $0.10 = **$50**
+- MagpieReply: 800 fit in the Growth plan, which covers 1,000 and the whole team = **$149**
 
 **LiveAgent does it differently.** It charges nothing for AI, and you connect your own account with OpenAI, Anthropic or Google. LiveAgent puts a typical chat at about $0.11, from its own support team. At 800, that's around **$88**, paid to the AI company.
 
@@ -95,16 +95,16 @@ Here's where the same 800 conversations turn into very different numbers.
 
 | Tool | Seats | AI | Total a month | At twice the volume |
 |---|---|---|---|---|
-| MagpieReply | $79 | $50 | **$129** | $209 |
+| MagpieReply | Included | $149 | **$149** | $399 |
 | LiveAgent | $75 | ~$88 | **~$163** | ~$251 |
 | Help Scout | $125 | $300 | **$425** | $725 |
 | Freshdesk | $95 | $392 | **$487** | $879 |
 | Intercom | $145 | $396 | **$541** | $937 |
 | Zendesk | $275 | $562.50 | **$837.50** | $1,437.50 |
 
-The last column is worth a look. We doubled the conversations and kept the five people. Seats stay put, and usage doubles. If you expect to grow, or you have a wild December, the usage price matters far more than the seat price.
+The last column is worth a look. We doubled the conversations and kept the five people. Seats stay put, and usage doubles. For MagpieReply that means a bigger plan, because 1,600 is past Growth's 1,000. If you expect to grow, or you have a wild December, the usage price matters far more than the seat price.
 
-MagpieReply is ours and it comes out cheapest here, so take that with the right amount of salt. The cheapest line on a table isn't the best tool for everyone. Intercom and Zendesk do a lot that we don't, and they connect to far more apps. And a cheap agent that solves 20% is more expensive than a pricey one that solves 60%, as you'll see in step 5.
+MagpieReply is ours, so take its row with the right amount of salt. It's close to LiveAgent at this volume, and at twice the volume LiveAgent costs less. The lowest line on a table isn't the best tool for everyone, either. Intercom and Zendesk do a lot that we don't, and they connect to far more apps. And a cheap agent that solves 20% is more expensive than a pricey one that solves 60%, as you'll see in step 5.
 
 ## Step 4. Look for the Extras
 
@@ -172,13 +172,13 @@ A few things don't fit in the table, and you should think about them anyway.
 
 ## What an AI Agent Costs in MagpieReply
 
-You've seen the total above. Here's how it's built. Starter is $49 a month with 3 seats and 300 AI conversations, and Growth is $149 with 10 seats and 1,000. An extra seat is $15 and an extra AI conversation is $0.10. A conversation counts once, when Magpie sends at least one reply, and conversations your team handles alone are free.
+You've seen the total above. Here's how it's built. Starter is $49 a month with 300 AI conversations, Growth is $149 with 1,000, and Business is $399 with 3,000. Every plan has unlimited teammates and the same features, and there are no extra charges. A conversation counts when Magpie sends at least one answer, and that covers everything it answers there for 7 days. Conversations your team handles alone are free.
 
-Two things to know before you put it in your spreadsheet. You pay for a conversation even if Magpie ends up handing it to your team, because we don't charge by resolution. And these are early access prices. Magpie is free at the moment, and we'll tell you before anything is charged.
+Two things to know before you put it in your spreadsheet. A conversation Magpie has answered counts even if it ends up with your team, because we don't charge by resolution. And these are early access prices. Magpie is free at the moment, and we'll tell you before anything is charged.
 
-For the meal kit company, Starter with two extra seats comes to $129 and Growth is $149. I'd pay the extra $20, since Growth adds replay tests, procedures and spending caps, all of them in early access too.
+For the meal kit company, 800 AI conversations is past Starter's 300, so Growth at $149 is the one. If a busy month goes past 1,000, the bill stays the same. Magpie hands new conversations to the team until the next month, or the company moves up to Business.
 
-::magpie Price it with your own numbers | Two plans, one price per extra conversation, and no charge for the ones your team answers. | /pricing/ | See pricing
+::magpie Price it with your own numbers | Three plans, one price a month, and no charge for the conversations your team answers. | /pricing/ | See pricing
 
 ## Conclusion
 
@@ -189,13 +189,13 @@ Start by timing yourself on the next ten conversations. Include the time spent h
 ## FAQ
 
 ### How much does an AI support agent cost per month?
-For a team of five with 1,000 conversations a month, the six tools we priced came to between about $129 and $838, seats included. A very small team can start under $50. Enterprise platforms rarely publish a price.
+For a team of five with 1,000 conversations a month, the six tools we priced came to between about $149 and $838, seats included. A very small team can start under $50. Enterprise platforms rarely publish a price.
 
 ### Is it cheaper to pay per resolution or per conversation?
 It depends on how many conversations the AI solves. Per resolution is safer when you expect a low rate, and per conversation gets better as the rate goes up. We show the exact crossover in [how to compare per-resolution and per-conversation pricing](/blog/how-to-compare-per-resolution-and-per-conversation-pricing/).
 
 ### What does one AI customer service conversation cost?
-From published prices, about $0.10 to $2.00 in fees. Add your setup and upkeep time to get the real figure. In our example, a $0.75 resolution came to $1.23.
+From published prices, about $0.11 to $2.00 in fees. Add your setup and upkeep time to get the real figure. In our example, a $0.75 resolution came to $1.23.
 
 ### Are there free AI support agents?
 Some have small free allowances. Tidio gives you 50 AI conversations once, and tawk.to has a free AI tier for sites with little chat traffic. They're fine for testing. At a few hundred conversations a month, you'll be paying someone.

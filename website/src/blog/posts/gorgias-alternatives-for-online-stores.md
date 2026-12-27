@@ -61,9 +61,9 @@ Now a store that sells camping gear, three people on support, 400 tickets in a n
 | Gorgias Basic | about $250 | about $1,220 | Yes |
 | Gorgias Pro | $550 | about $960 | Yes |
 | Re:amaze Pro | about $249 | about $632 | Yes |
-| MagpieReply Starter | $49 | $119 | No |
+| MagpieReply, Starter then Growth | $49 | $149 | No |
 
-For Gorgias we counted AI interactions beyond the bundle at about $1 each, which is what the bundles work out to. For Re:amaze it's three people at $49 and $0.85 for each resolution past the 30 included. MagpieReply counts conversations where the AI replies, so we used 250 and 1,000.
+For Gorgias we counted AI interactions beyond the bundle at about $1 each, which is what the bundles work out to. For Re:amaze it's three people at $49 and $0.85 for each resolution past the 30 included. MagpieReply counts conversations where the AI replies, so we used 250 and 1,000. The first fits our Starter plan, and the second needs Growth.
 
 That last row looks great until you read the last column. We'll get to it.
 
@@ -96,7 +96,7 @@ If you use Stripe, Magpie can also explain a double charge. Refunds stay with yo
 
 **Pros:**
 - No ticket limit for conversations your team handles
-- Extra AI conversations cost $0.10, in November as well
+- No extra charges, in November as well
 - Checked against your own product and policy pages
 
 **Cons:**
@@ -105,8 +105,10 @@ If you use Stripe, Magpie can also explain a double charge. Refunds stay with yo
 - Early access
 
 **Pricing:**
-- Starter: $49/month, 3 seats, 300 AI conversations
-- Growth: $149/month, 10 seats, 1,000 AI conversations
+- Starter: $49/month, 300 AI conversations
+- Growth: $149/month, 1,000 AI conversations
+- Business: $399/month, 3,000 AI conversations
+- Unlimited teammates and every feature on all three
 - Magpie is free during early access
 
 ### 2. Re:amaze

@@ -106,11 +106,10 @@
 
   /* ---------- price calculator (keep in step with /pricing/) ---------- */
   const PLANS = [
-    { name: 'Starter', price: 49, seats: 3, conversations: 300 },
-    { name: 'Growth', price: 149, seats: 10, conversations: 1000 },
+    { name: 'Starter', price: 49, conversations: 300 },
+    { name: 'Growth', price: 149, conversations: 1000 },
+    { name: 'Business', price: 399, conversations: 3000 },
   ];
-  const EXTRA_SEAT = 15;
-  const EXTRA_CONVERSATION = 0.1;
   const conversationsInput = byId('conv');
   const seatsInput = byId('seat');
 
@@ -119,21 +118,19 @@
   function updatePrices() {
     const conversations = Number(conversationsInput.value);
     const seats = Number(seatsInput.value);
-    const totals = PLANS.map(plan =>
-      Math.round(
-        plan.price +
-          Math.max(0, seats - plan.seats) * EXTRA_SEAT +
-          Math.max(0, conversations - plan.conversations) * EXTRA_CONVERSATION
-      )
-    );
-    const lowest = Math.min(...totals);
+    const picked = PLANS.findIndex(plan => conversations <= plan.conversations);
     byId('co').textContent = conversations.toLocaleString('en-US');
     byId('so').textContent = seats;
     byId('res').innerHTML = PLANS.map((plan, index) => {
-      const isLowest = totals[index] === lowest;
-      return `<div class="${isLowest ? 'on' : ''}">${plan.name}<strong>$${totals[index].toLocaleString('en-US')}</strong><span>a month${isLowest ? ', lower cost' : ''}</span></div>`;
+      const limit = plan.conversations.toLocaleString('en-US');
+      return `<div class="${index === picked ? 'on' : ''}">${plan.name}<strong>$${plan.price}</strong><span>up to ${limit}</span></div>`;
     }).join('');
-    coins?.set(totals);
+    const team = seats === 1 ? 'just you' : `all ${seats} of you`;
+    byId('fits').textContent = `${PLANS[picked].name} fits. That's $${PLANS[picked].price} a month for ${team}, with no extra charges.`;
+    coins?.set(
+      PLANS.map(plan => plan.price),
+      picked
+    );
   }
   conversationsInput.addEventListener('input', updatePrices);
   seatsInput.addEventListener('input', updatePrices);

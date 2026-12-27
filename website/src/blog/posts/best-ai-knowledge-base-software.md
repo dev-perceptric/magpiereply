@@ -77,8 +77,10 @@ What it won't do is write the articles. Suggested articles and a list of unanswe
 - Early access
 
 **Pricing:**
-- Starter: $49/month, 3 seats, 300 AI conversations
-- Growth: $149/month, 10 seats, 1,000 AI conversations
+- Starter: $49/month, 300 AI conversations
+- Growth: $149/month, 1,000 AI conversations
+- Business: $399/month, 3,000 AI conversations
+- Unlimited teammates and every feature on all three
 - Magpie is free during early access
 
 ### 2. Document360
@@ -292,7 +294,7 @@ If you only want a knowledge base, this is a very roundabout way to buy one.
 
 | Tool | Answers | Writes | Upkeep | For customers or staff | AI starts at |
 |---|---|---|---|---|---|
-| MagpieReply | Yes, checked | Not yet | Not yet | Customers | $49/month, 3 seats |
+| MagpieReply | Yes, checked | Not yet | Not yet | Customers | $49/month, unlimited seats |
 | Document360 | Yes, add-on | Yes | Duplicates | Both | Quote |
 | KnowledgeOwl | Yes, with sources | Some | Search reports | Both | $100/month |
 | Helpjuice | Yes | Yes | Analytics | Both | $449/month |

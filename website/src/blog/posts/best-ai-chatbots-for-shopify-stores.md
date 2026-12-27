@@ -75,8 +75,10 @@ You add it with a snippet rather than an app. It also puts your email, WhatsApp 
 - Early access
 
 **Pricing:**
-- Starter: $49/month, 3 seats, 300 AI conversations
-- Growth: $149/month, 10 seats, 1,000 AI conversations
+- Starter: $49/month, 300 AI conversations
+- Growth: $149/month, 1,000 AI conversations
+- Business: $399/month, 3,000 AI conversations
+- Unlimited teammates and every feature on all three
 - Free during early access
 
 ### 2. Shopify Inbox

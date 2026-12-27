@@ -57,7 +57,7 @@ Reasons to stay: support is there around the clock, unlimited contacts on Starte
 
 MagpieReply is a shared inbox for messaging apps, email and website chat, with an AI agent built in. If your problem is answering, this is what we'd pick, and yes, we made it. WhatsApp, Instagram, Messenger, Telegram, LINE, TikTok, X, SMS, email and website chat all land in one list. Magpie, the AI agent, answers from your website and files, and the reply goes back to the app the person used.
 
-You pay for 300 conversations that Magpie replies to, with 3 seats, for $49. People your team answers by hand are free, however many there are. There's no contact counting at all.
+For $49 a month you get 300 conversations that Magpie answers and unlimited teammates. People your team answers by hand are free, however many there are. There's no contact counting at all.
 
 Here's what it won't do. It has no WhatsApp broadcasts: campaigns work on website chat and SMS only. Magpie doesn't book appointments, and it isn't a sales pipeline. If those are half of why you're on respond.io, SleekFlow or Wati is a better match. If they're not, have a look at [how the messaging channels work](/channels/messaging/).
 
@@ -72,8 +72,10 @@ Here's what it won't do. It has no WhatsApp broadcasts: campaigns work on websit
 - Early access, with few integrations
 
 **Pricing:**
-- Starter: $49/month, 3 seats, 300 AI conversations
-- Growth: $149/month, 10 seats, 1,000 AI conversations
+- Starter: $49/month, 300 AI conversations
+- Growth: $149/month, 1,000 AI conversations
+- Business: $399/month, 3,000 AI conversations
+- Unlimited teammates and every feature on all three
 - Free during early access. Meta's WhatsApp fees are separate
 
 ### 2. SleekFlow
@@ -281,7 +283,7 @@ On top of all of these come Meta's own WhatsApp charges, which are the same idea
 | Tool | Best for | Starts at | Users included | WhatsApp broadcasts | What's metered |
 |---|---|---|---|---|---|
 | respond.io | Chat sales teams | $79/month | 5 | From Growth | Contacts, AI credits |
-| MagpieReply | Answering questions | $49/month | 3 | No | AI conversations |
+| MagpieReply | Answering questions | $49/month | Unlimited | No | AI conversations |
 | SleekFlow | Consumer brands | $49/month | 3 | From Pro | Contacts, AI credits |
 | Wati | WhatsApp marketing | $64/month | 3 | Yes | Triggers, AI credits |
 | Crisp | Flat price | $45/month | 4 | Ask first | AI credits |

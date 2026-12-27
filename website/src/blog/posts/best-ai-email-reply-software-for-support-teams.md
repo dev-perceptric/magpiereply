@@ -64,13 +64,12 @@ MagpieReply is a shared inbox with an AI agent, Magpie, that drafts replies from
 
 Under the draft, your team sees the pages it used. Before that, a second model has checked each claim against them. With Tamsin's email, Magpie would answer the exchange question from your policy page and look for bulk pricing in your files. If nobody ever wrote down a price for 20, it wouldn't make one up. A person gets told what's missing.
 
-The invoice is where it stops. Magpie can look at payments in Stripe on the Growth plan, but it can't change anything there. Someone on your team fixes the name. It also won't polish a reply *you* wrote, because the copilot for staff is still being built. And as with everything in early access, you'll meet a few gaps.
+The invoice is where it stops. Magpie can look at payments in Stripe, but it can't change anything there. Someone on your team fixes the name. It also won't polish a reply *you* wrote, because the copilot for staff is still being built. And as with everything in early access, you'll meet a few gaps.
 
 **Pros:**
 - Drafts from your website, help articles and files, with sources
 - Works with your existing address and mail provider
 - Can move to sending by itself, one inbox at a time
-- Seats beyond the first three are $15
 
 **Cons:**
 - Can't edit records or orders
@@ -78,8 +77,10 @@ The invoice is where it stops. Magpie can look at payments in Stripe on the Grow
 - Early access
 
 **Pricing:**
-- Starter: $49/month, 3 seats, 300 AI conversations
-- Growth: $149/month, 10 seats, 1,000 AI conversations
+- Starter: $49/month, 300 AI conversations
+- Growth: $149/month, 1,000 AI conversations
+- Business: $399/month, 3,000 AI conversations
+- Unlimited teammates and every feature on all three
 - Free during early access
 
 You can see the email side in more detail on our [email page](/channels/email/).
@@ -275,7 +276,7 @@ Here's what each one costs for five people who all use AI drafting, by our own m
 
 | Tool | Plan you'd need | Five people, per month | AI can also send alone? |
 |---|---|---|---|
-| MagpieReply | Starter plus 2 seats | $79 | Yes, once it passes a test |
+| MagpieReply | Starter | $49 | Yes, once it passes a test |
 | Front | Starter | $125 | Yes, with Autopilot as an add-on |
 | Help Scout | Plus | $225 | Yes, $0.75 per resolution |
 | Missive | Productive | $120, check the AI cost | Not listed |

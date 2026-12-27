@@ -98,11 +98,11 @@ MagpieReply is a live chat and shared inbox tool with an AI agent that answers f
 
 That's what we made MagpieReply for, and it's our own product. You give Magpie your website address, it reads your pages, and it answers in your [website chat](/channels/website-chat/), as well as on email, WhatsApp and Instagram. Before a chat or email reply goes out, a second model checks it against your pages. If somebody asks about a test date and the site doesn't mention it, a person takes over.
 
-On Starter you get 300 AI conversations and 3 seats for $49. What you type yourself is free and doesn't use up the limit, which is the biggest difference from Tidio. What Magpie can't do is book the lesson. It'll answer the question, take the details and pass them to you.
+On Starter you get 300 AI conversations and unlimited teammates for $49. What you type yourself is free and doesn't use up the limit, which is the biggest difference from Tidio. What Magpie can't do is book the lesson. It'll answer the question, take the details and pass them to you.
 
 **Pros:**
 - Your own chats don't count toward the limit
-- One extra AI conversation costs $0.10
+- One price a month, with no extra charges
 - Help center and all channels included
 - You can approve replies before they're sent
 
@@ -112,9 +112,10 @@ On Starter you get 300 AI conversations and 3 seats for $49. What you type yours
 - No Shopify connection yet
 
 **Pricing:**
-- Starter: $49/month, 3 seats, 300 AI conversations
-- Growth: $149/month, 10 seats, 1,000 AI conversations
-- Extra seat: $15/month
+- Starter: $49/month, 300 AI conversations
+- Growth: $149/month, 1,000 AI conversations
+- Business: $399/month, 3,000 AI conversations
+- Unlimited teammates and every feature on all three
 - Magpie is free during early access
 
 ### 2. tawk.to
@@ -301,7 +302,7 @@ Tidio is still ahead if you want email, Instagram and WhatsApp in the same inbox
 | Tool | Best for | Starts at | Conversation limit | Free option |
 |---|---|---|---|---|
 | Tidio | Small Shopify stores | $33/month | 50, AI and human together | Free plan |
-| MagpieReply | Service businesses | $49/month, 3 seats | 300 with AI, your own are free | Free in early access |
+| MagpieReply | Service businesses | $49/month, unlimited seats | 300 with AI, your own are free | Free in early access |
 | tawk.to | Free chat | $0 | None listed | Free forever |
 | Crisp | Bigger teams | $45/month, 4 seats | Unlimited, AI on credits | Free plan |
 | Smartsupp | Small shops | $17/month | Unlimited, fair use | Free plan |

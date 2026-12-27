@@ -82,7 +82,7 @@ The setup is on our [email channel page](/channels/email/).
 **Pros:**
 - Every claim checked before an email goes out
 - Separate settings for each address
-- One thread is one conversation, 10 cents past your plan
+- One thread counts as one conversation, for 7 days
 
 **Cons:**
 - Can't make changes in other systems
@@ -90,8 +90,10 @@ The setup is on our [email channel page](/channels/email/).
 - Early access
 
 **Pricing:**
-- Starter: $49/month, 3 seats, 300 AI conversations
-- Growth: $149/month, 10 seats, 1,000 AI conversations
+- Starter: $49/month, 300 AI conversations
+- Growth: $149/month, 1,000 AI conversations
+- Business: $399/month, 3,000 AI conversations
+- Unlimited teammates and every feature on all three
 - Free during early access
 
 ### 2. Fin
@@ -282,7 +284,7 @@ Say 600 emails reach the AI each month and it solves half without help. This is 
 
 | Tool | AI cost per month | How we got there |
 |---|---|---|
-| MagpieReply | $79, with 3 seats and the inbox | $49 plus 300 extra at $0.10 |
+| MagpieReply | $149, with unlimited seats and the inbox | Growth, which covers 1,000 conversations |
 | My AskAI | $199 | Within the Pro plan at one or two replies each |
 | Hiver | About $240 | 300 at $0.80, before the included credits |
 | Freshdesk | $294 | 6 packs of 100 sessions, after the free 500 |
@@ -302,7 +304,7 @@ Add seats for Hiver, Freshdesk and Zendesk, and your existing help desk for My A
 
 ## Conclusion
 
-For email that needs action, go with Fin, or Gorgias if you're a store. For long threads, eesel's one-credit rule is hard to argue with. For a small team with question-type emails, MagpieReply costs the least and checks the most, as long as you're fine with an early product.
+For email that needs action, go with Fin, or Gorgias if you're a store. For long threads, eesel's one-credit rule is hard to argue with. For a small team with question-type emails, MagpieReply gives you one set price and checks every reply, as long as you're fine with an early product.
 
 Before you decide, open your sent folder and look at 20 replies from last week. How many contain only information? How many say "I've gone ahead and..."? The second number tells you which half of this list to look at.
 

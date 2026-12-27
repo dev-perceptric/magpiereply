@@ -74,7 +74,7 @@ export default {
         },
         {
           span: 3,
-          title: 'No surprise bills',
+          title: 'A monthly limit on AI spend',
           text: 'Spend so far this month, against a cap you set for each team. The cost of every reply is in Traces, and new chats go to your team when the cap is reached.',
           visual: stage({ tone: 'mint', content: F.spendCap(), pad: 24 }),
         },

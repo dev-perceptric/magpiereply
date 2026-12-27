@@ -64,7 +64,7 @@ It isn't the biggest toolbox on this list. It runs on Claude, so there's no list
 **Pros:**
 - Replies are checked against your content before they're sent
 - Your site is re-read daily, so changes come through
-- Inbox, help center and 3 seats in the first plan
+- Inbox, help center and unlimited teammates in the first plan
 
 **Cons:**
 - 50-page limit for website reading
@@ -74,6 +74,8 @@ It isn't the biggest toolbox on this list. It runs on Claude, so there's no list
 **Pricing:**
 - Starter: $49/month, 300 AI conversations
 - Growth: $149/month, 1,000 AI conversations
+- Business: $399/month, 3,000 AI conversations
+- Unlimited teammates and every feature on all three
 - Free during early access
 
 ### 2. Chatbase

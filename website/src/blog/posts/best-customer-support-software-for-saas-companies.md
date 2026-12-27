@@ -57,7 +57,7 @@ Mostly because of the math. A furniture store earns its margin when it sells the
 
 MagpieReply is a customer support tool with a shared inbox, a help center and an AI agent. We make it, and software companies are one of the two groups we built it for. You put the chat widget in your app, connect your support email, and publish a help center on your own domain. A signed identity check tells the widget who's logged in, so you're not asking a paying customer for her email address.
 
-Our AI agent, Magpie, answers from your docs and pricing page. With Linear connected (early access, on Growth), it can look for a matching issue when somebody reports a bug, and say whether a fix is planned. It keeps the issue link and your engineers' comments private. With Stripe connected, it can explain a charge. Both are read-only. There's more detail on [our page for software companies](/b2b-software/).
+Our AI agent, Magpie, answers from your docs and pricing page. With Linear connected (early access), it can look for a matching issue when somebody reports a bug, and say whether a fix is planned. It keeps the issue link and your engineers' comments private. With Stripe connected, it can explain a charge. Both are read-only. There's more detail on [our page for software companies](/b2b-software/).
 
 You can also save the customer's plan as a field and route on it. For example: anything from an Enterprise account goes to a person, and Magpie only drafts.
 
@@ -67,7 +67,7 @@ Now the gaps. Jira and GitHub aren't connected yet. We don't do product tours or
 - Knows who's signed in
 - Looks up known bugs and charges before answering
 - Every reply lists its sources and gets checked
-- One conversation costs $0.10 past your plan
+- One price a month, with unlimited teammates
 
 **Cons:**
 - Linear only, no Jira or GitHub yet
@@ -75,8 +75,10 @@ Now the gaps. Jira and GitHub aren't connected yet. We don't do product tours or
 - Early access
 
 **Pricing:**
-- Starter: $49/month, 3 seats, 300 AI conversations
-- Growth: $149/month, 10 seats, 1,000 AI conversations, plus app lookups
+- Starter: $49/month, 300 AI conversations
+- Growth: $149/month, 1,000 AI conversations
+- Business: $399/month, 3,000 AI conversations
+- Unlimited teammates and every feature on all three
 - Magpie is free during early access
 
 ### 2. Crisp
@@ -280,7 +282,7 @@ If you're at five people, come back later. Nothing on this list is harder to jus
 
 | Tool | Suits | Starts at | How AI is charged | Bugs go to |
 |---|---|---|---|---|
-| MagpieReply | 1 to 10 people | $49/month, 3 seats | 300 included, then $0.10 | Linear lookup (early access) |
+| MagpieReply | 1 to 10 people | $49/month, unlimited seats | 300 included, no extra charges | Linear lookup (early access) |
 | Crisp | Launch to 10 people | $0, or $45/month | Monthly credits | Integrations on Plus |
 | Chatwoot | Developer-led teams | $0, or $19/agent/month | Credits | Your own setup, by API |
 | Help Scout | 3 to 25 people | $25/user/month | $0.75 per resolution | Jira, from Plus |

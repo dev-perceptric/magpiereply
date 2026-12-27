@@ -7,6 +7,7 @@ topic: 96
 group: Switch tools
 published: 2026-12-26T18:00-05:00
 checked: 2026-12-26
+updated: 2026-12-27
 ---
 If you're reading this in the first week of January, you have about four weeks. That's enough, as long as you don't spend three of them comparing tools.
 
@@ -181,7 +182,7 @@ It fits if most of your Drift chats are questions. Magpie, our AI agent, reads y
 
 It isn't the right choice if you need meetings booked. Magpie doesn't do that. A rep can send a calendar link, but the agent won't put anything in a calendar. HubSpot isn't connected yet either. It's on the way, and until then you can send leads on with a webhook. If either one is a must, go with HubSpot, Qualified or 1mind.
 
-You can set it up without talking to us, which helps in a month like this one. It's free during early access, then from $49 a month with 3 seats. Your contacts come in by CSV, so the file you exported in the first week is what you need.
+You can set it up without talking to us, which helps in a month like this one. It's free during early access, then from $49 a month with unlimited teammates. Your contacts come in by CSV, so the file you exported in the first week is what you need.
 
 ::magpie Replace the chat, keep the conversations | An AI agent and a shared inbox for sales and support, with every reply checked first. | /product/ | See what's included
 

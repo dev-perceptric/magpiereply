@@ -77,7 +77,7 @@ It's a narrow tool next to SleekFlow and respond.io. It doesn't book, sell from 
 **Pros:**
 - Checks facts before a customer sees them
 - Off, Draft or Auto for WhatsApp on its own
-- Simple price per conversation, however many messages it takes
+- One price a month, however many messages a conversation takes
 
 **Cons:**
 - No bookings, payments or catalogs
@@ -85,9 +85,10 @@ It's a narrow tool next to SleekFlow and respond.io. It doesn't book, sell from 
 - Young product, still in early access
 
 **Pricing:**
-- Starter: $49/month, 3 seats, 300 AI conversations
-- Growth: $149/month, 10 seats, 1,000 AI conversations
-- Extra AI conversations: $0.10 each
+- Starter: $49/month, 300 AI conversations
+- Growth: $149/month, 1,000 AI conversations
+- Business: $399/month, 3,000 AI conversations
+- Unlimited teammates and every feature on all three
 - Free during early access
 
 ### 2. SleekFlow
@@ -283,7 +284,7 @@ Prices below are for 500 AI conversations a month with four messages each, befor
 
 | Tool | Monthly cost for our example | Can it act in the chat? | WhatsApp broadcasts | Free option |
 |---|---|---|---|---|
-| MagpieReply | $69 (Starter plus 200 extra) | No, passes to a person | No | Free in early access |
+| MagpieReply | $149 (Growth, up to 1,000) | No, passes to a person | No | Free in early access |
 | SleekFlow | $109 on Pro, if that's 500 contacts or fewer | Yes, uses credits | Yes | 7 days |
 | respond.io | From $159, plus credits if you go over | Yes, books and updates records | Yes | 7 days |
 | Wati | From $64, depends on credits | Yes | Yes | 7 days |
@@ -314,7 +315,7 @@ Only with a template that Meta has approved, and only to people who agreed to he
 Not always, but it's a sensible way to start. Test on a spare number, and move your main one when you're happy with the answers.
 
 ### Which WhatsApp AI agent is cheapest?
-On sticker price, ManyChat and SiteGPT. For customer questions with a person as backup, MagpieReply comes to $69 in our example and SleekFlow to $109. Meta's own agent charges by message, so it can win at very low volume.
+On sticker price, ManyChat and SiteGPT. For customer questions with a person as backup, SleekFlow comes to $109 in our example and MagpieReply to $149, because 500 conversations is past our $49 plan. Up to 300 a month, MagpieReply is $49. Meta's own agent charges by message, so it can win at very low volume.
 
 ## Related Posts
 

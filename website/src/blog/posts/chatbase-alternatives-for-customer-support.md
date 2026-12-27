@@ -59,7 +59,7 @@ MagpieReply is an AI customer service agent with a shared inbox, and it's our pr
 
 Each chat or email reply gets split into claims, and a second model looks for every one in your help articles, website and files. "Free returns within 60 days" when your page says 30? It's held, and a person gets the chat with a note about what couldn't be confirmed. You'll see the sources under every reply either way.
 
-You also skip the step where the bot and the inbox are two different purchases. The $49 plan has the full inbox with all channels, 3 seats and 300 AI conversations. A conversation counts once, whether it takes two messages or twenty, so you can do the math on a napkin.
+You also skip the step where the bot and the inbox are two different purchases. The $49 plan has the full inbox with all channels, unlimited teammates and 300 AI conversations. A conversation counts once, whether it takes two messages or twenty, so you can do the math on a napkin.
 
 **Pros:**
 - Inbox and handoff notes on the first plan
@@ -72,8 +72,10 @@ You also skip the step where the bot and the inbox are two different purchases. 
 - Phone is early access, while Chatbase has it on Basic today
 
 **Pricing:**
-- Starter: $49/month, 3 seats, 300 AI conversations
-- Growth: $149/month, 10 seats, 1,000 AI conversations
+- Starter: $49/month, 300 AI conversations
+- Growth: $149/month, 1,000 AI conversations
+- Business: $399/month, 3,000 AI conversations
+- Unlimited teammates and every feature on all three
 - Free during early access
 
 ### 2. SiteGPT

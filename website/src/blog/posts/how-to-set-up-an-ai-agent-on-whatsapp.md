@@ -132,11 +132,11 @@ Say Vale Bikes has 600 WhatsApp conversations a month, all with customers in Bra
 
 | How AI is charged | The math for 600 conversations | A month |
 |---|---|---|
-| Per conversation: MagpieReply Starter, 300 included, then $0.10 | $49 + (300 × $0.10) | $79 |
+| Per plan: MagpieReply Growth, 1,000 included | 600 fit in the plan | $149 |
 | Per message: Meta Business Agent, 4 to 5 cents | 1,200 × $0.04 to $0.05 | $48 to $60 |
 | Per outcome: Intercom's Fin, at $0.99 | 400 solved × $0.99 | $396, plus seats |
 
-They aren't quite the same product. The Starter price includes a team inbox with 3 seats. Meta's price covers the AI only, and its messages don't get a free 1,000, although your team's 600 replies would then all fit inside theirs. MagpieReply is also free during early access, so $79 is the price once that ends.
+They aren't quite the same product. Our price is higher than Meta's, and it includes a team inbox with unlimited teammates and all your other channels. Meta's price covers the AI only, and its messages don't get a free 1,000, although your team's 600 replies would then all fit inside theirs. MagpieReply is also free during early access, so $149 is the price once that ends.
 
 Do this with your own numbers before you sign anything. The delivery fee is almost never the problem. How the AI is charged nearly always decides the total.
 

@@ -64,7 +64,7 @@ We keep the [online stores page](/online-stores/) up to date, so you can see whe
 **Pros:**
 - Product and policy answers checked against your own pages
 - Shared inbox for your team included
-- Low price for the volume
+- One price a month, with unlimited teammates
 
 **Cons:**
 - No order lookups yet, for any store platform
@@ -72,9 +72,10 @@ We keep the [online stores page](/online-stores/) up to date, so you can see whe
 - Early access
 
 **Pricing:**
-- Starter: $49/month, 3 seats, 300 AI conversations
-- Growth: $149/month, 10 seats, 1,000 AI conversations
-- Extra AI conversations: $0.10 each
+- Starter: $49/month, 300 AI conversations
+- Growth: $149/month, 1,000 AI conversations
+- Business: $399/month, 3,000 AI conversations
+- Unlimited teammates and every feature on all three
 - Free during early access
 
 ### 2. Gorgias
@@ -258,13 +259,15 @@ Say you run a store with 1,500 tickets a month, and AI can fully solve 600 of th
 
 | Agent | The math | Monthly cost | Help desk included? |
 |---|---|---|---|
-| MagpieReply | $149 + 500 extra conversations × $0.10 | $199, without order tickets | Yes |
+| MagpieReply | Business plan, since Growth stops at 1,000 | $399, without order tickets | Yes |
 | My AskAI | $199 + 500 extra tickets × $0.12 | About $259 | No |
 | Fin | 600 × $0.99 | $594 | No |
 | Gorgias | Help desk Pro at $360, plus 600 AI interactions | Around $900 to $960, ask for a quote | Yes |
 | Yuma AI | $14,400 a year for up to 1,000 a month | $1,200 | No |
 | Siena | Platform fee plus usage | Ask | No |
 | Tidio | A larger Growth or Plus plan | Ask | Yes |
+
+My AskAI comes out lower than we do at this volume, if you already have a help desk. Up to 1,000 AI conversations a month, ours is $149 with the inbox included.
 
 Now put it next to what a ticket costs you today. If a person handles 12 an hour and costs you $24 an hour, that's $2 a ticket, and 600 of them come to $1,200. Yuma breaks even there and gives your team 50 hours back. The others save money on paper too, as long as they really solve the ticket.
 

@@ -64,7 +64,7 @@ You also get the inbox around it, with email, WhatsApp, Instagram and Messenger 
 
 **Pros:**
 - Checks each reply against your own pages before it's sent
-- 300 AI conversations in the first plan, then $0.10 each
+- 300 AI conversations in the first plan, with no extra charges
 - Chats you answer yourself don't count
 
 **Cons:**
@@ -73,8 +73,10 @@ You also get the inbox around it, with email, WhatsApp, Instagram and Messenger 
 - Costs $49 once early access ends, and tawk.to doesn't
 
 **Pricing:**
-- Starter: $49/month, 3 seats, 300 AI conversations
-- Growth: $149/month, 10 seats, 1,000 AI conversations
+- Starter: $49/month, 300 AI conversations
+- Growth: $149/month, 1,000 AI conversations
+- Business: $399/month, 3,000 AI conversations
+- Unlimited teammates and every feature on all three
 - Free during early access
 
 ### 2. Crisp
@@ -280,7 +282,7 @@ Say you have two people answering chat, and AI takes about 200 conversations a m
 | Tool | Seats for 2 | AI for 200 chats | Total a month |
 |---|---|---|---|
 | tawk.to | $0 | From $29, limits not listed | From $29 |
-| MagpieReply Starter | Included (3 seats) | Included (300) | $49 |
+| MagpieReply Starter | Included (unlimited) | Included (300) | $49 |
 | LiveAgent Starter | $30 | About $22, paid to your AI provider | About $52 |
 | Crisp Essentials | Included (10 seats) | Included (around 450) | $95 |
 | Help Scout Standard | $50 | $150 if all 200 are solved | $200 |
@@ -291,7 +293,7 @@ We left out Tidio, Smartsupp, Chatwoot and Chatbase because their pages don't sa
 
 | Tool | Best for | Starts at | How AI is charged | Free option |
 |---|---|---|---|---|
-| MagpieReply | Checked replies | $49/month, 3 seats | 300 conversations included, then $0.10 | Free in early access |
+| MagpieReply | Checked replies | $49/month, unlimited seats | 300 included, no extra charges | Free in early access |
 | Crisp | Flat price, many channels | $45/month, 4 seats | Monthly credits | Free plan, no AI |
 | Tidio | Shopify stores | $33/month | Shared conversation limit | Free plan, 50 AI chats once |
 | Smartsupp | Low cost | $17/month | Add-on from $19/month | Free plan |

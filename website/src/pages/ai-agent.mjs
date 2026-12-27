@@ -82,11 +82,11 @@ export default {
     split({
       id: 'traces',
       title: 'See how Magpie wrote each reply, <em>and what it cost</em>',
-      lead: 'The Traces page shows each turn Magpie took: what it read, what it looked up, what it decided and how long it took. Usage shows this month\'s spend against your limit.',
+      lead: 'The Traces page shows each turn Magpie took: what it read, what it looked up, what it decided and how long it took. Usage shows what it solved and what it handed off.',
       ticks: [
         '<b>Outcomes for every draft:</b> sent as written, edited, or discarded',
         '<b>Conversations Magpie solved alone</b>, and the ones it handed off',
-        '<b>A monthly spending limit</b> for each team, so there are no surprise bills',
+        '<b>One price a month</b> with no extra charges, so there are no surprise bills',
       ],
       link: ['Tests and Traces', '/features/tests-and-traces/'],
       visual: stage({ tone: 'feathers', content: pair(V.trace(), V.usage()) }),
@@ -115,7 +115,7 @@ export default {
       title: 'Questions about <em>Magpie</em>',
       items: [
         ['What happens if Magpie gets something wrong?', "In Draft mode, a teammate reads every reply before it goes out. The fact check flags any claim it can't find in a source, so your team knows where to look. Auto only unlocks once a replay test shows Magpie answering past conversations the way your team did, at least 9 times in 10."],
-        ['What does it cost?', 'Magpie is part of the Starter ($49 a month, 300 AI conversations) and Growth ($149 a month, 1,000 AI conversations) plans. Each team also has a monthly spending limit on AI. See <a href="/pricing/">pricing</a>.'],
+        ['What does it cost?', 'Magpie is part of every plan: Starter ($49 a month, 300 AI conversations), Growth ($149, 1,000) and Business ($399, 3,000). Each one has unlimited teammates and every feature, with no extra charges. See <a href="/pricing/">pricing</a>.'],
         ["Can Magpie see other customers' data?", "No. Lookups use the signed-in customer's email, filled in by code, so Magpie can only look up the person it's talking to. It never looks up anyone else, even for someone claiming to be staff."],
         ['Which apps can Magpie use?', 'Stripe and Linear today, each with one click. HubSpot and Shopify are next. Magpie only reads from your apps.'],
         ['Can I turn Magpie off?', 'Any time. Settings, AI agent has Off, Draft and Auto, and you pick which inboxes Magpie works in.'],

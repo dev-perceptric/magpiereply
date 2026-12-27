@@ -72,7 +72,7 @@ Ticketing is wider than what we do, though. There's no AI tagging by topic yet (
 **Pros:**
 - Each AI answer is checked against your articles
 - Notes for your team when AI hands over
-- $49 with 3 seats
+- $49 with unlimited teammates
 
 **Cons:**
 - No AI topic tagging, SLAs or ticket groups
@@ -80,8 +80,10 @@ Ticketing is wider than what we do, though. There's no AI tagging by topic yet (
 - No layer for other help desks
 
 **Pricing:**
-- Starter: $49/month, 3 seats, 300 AI conversations
-- Growth: $149/month, 10 seats, 1,000 AI conversations
+- Starter: $49/month, 300 AI conversations
+- Growth: $149/month, 1,000 AI conversations
+- Business: $399/month, 3,000 AI conversations
+- Unlimited teammates and every feature on all three
 - Magpie is free during early access
 
 ### 2. Zendesk
@@ -326,7 +328,7 @@ There's no public price. Triage, the agent assistant and the gap finder are add-
 
 | Tool | AI tagging | SLAs | Starts at | Plan where AI ticketing works | How AI is charged |
 |---|---|---|---|---|---|
-| MagpieReply | By rules, AI planned | No | $49/month, 3 seats | $49/month | 300 included, then $0.10 |
+| MagpieReply | By rules, AI planned | No | $49/month, unlimited seats | $49/month | 300 included, no extra charges |
 | Zendesk | With Copilot | From Professional | $55/agent/month | $165/agent/month | $1.50 to $2 per resolution |
 | Helply | Every plan | From Team | $99/month, 1 user | $99/month | Credits |
 | Zoho Desk | Check your plan | On paid plans | Free for 3 | about $23/user/month | Free allowance, then check |

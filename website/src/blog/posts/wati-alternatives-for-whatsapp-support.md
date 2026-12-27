@@ -70,7 +70,7 @@ Speed is tempting on WhatsApp, and that's where wrong answers slip out. So a sec
 The inbox also shows you when the 24-hour window is up. What it doesn't have is WhatsApp broadcasts, catalogs or cart reminders. You can read what each app supports on our [messaging channels page](/channels/messaging/).
 
 **Pros:**
-- 3 or 10 seats included, then $15 each
+- Unlimited teammates on every plan
 - Email, website chat and social apps on every plan
 - We don't add a fee to WhatsApp messages
 
@@ -80,8 +80,10 @@ The inbox also shows you when the 24-hour window is up. What it doesn't have is 
 - Early access
 
 **Pricing:**
-- Starter: $49/month, 3 seats, 300 AI conversations
-- Growth: $149/month, 10 seats, 1,000 AI conversations
+- Starter: $49/month, 300 AI conversations
+- Growth: $149/month, 1,000 AI conversations
+- Business: $399/month, 3,000 AI conversations
+- Unlimited teammates and every feature on all three
 - Free during early access
 
 ### 2. respond.io
@@ -275,7 +277,7 @@ What a team of 8 would pay for the plan alone, with AI available on WhatsApp:
 | Tool | Plan for 8 people | Price a month | Email in the inbox | WhatsApp broadcasts |
 |---|---|---|---|---|
 | Wati | Pro + 3 users | $252 | Not listed | Yes |
-| MagpieReply | Growth | $149 | Yes | No |
+| MagpieReply | Starter, 300 AI conversations | $49 | Yes | No |
 | respond.io | Growth | $159 | Yes | Yes |
 | SleekFlow | Pro | $109 | Yes | Yes |
 | Crisp | Essentials | $95 | Yes | Ask |
@@ -311,7 +313,7 @@ If most began with a customer's question, you'll do better with a support inbox.
 It can be, for small teams that mainly use WhatsApp. It has a team inbox and AI agents. It gets expensive as you add people, and email isn't among its channels.
 
 ### What is the cheapest WATI alternative?
-For one or two people, Chatwoot at $19 per agent. For a team of 8 with AI, Crisp Essentials at $95 a month, or Gorgias Basic at $90 if you run an online store with up to 300 tickets.
+For one or two people, Chatwoot at $19 per agent. For a team of 8 with AI, Crisp Essentials at $95 a month, or Gorgias Basic at $90 if you run an online store with up to 300 tickets. Our own Starter plan is $49 for any number of people, with 300 AI conversations a month and no broadcasts.
 
 ### Do WATI alternatives charge for WhatsApp messages?
 Meta does, and every tool passes that on in some way. Some add their own fee, so ask "do you charge anything on top of Meta's price?" MagpieReply doesn't.

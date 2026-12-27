@@ -86,8 +86,10 @@ If your middle pile is the biggest, go with Tidio or Intercom. Magpie can't canc
 - Reads up to 50 pages of a website
 
 **Pricing:**
-- Starter: $49/month, 3 seats, 300 AI conversations
-- Growth: $149/month, 10 seats, 1,000 AI conversations
+- Starter: $49/month, 300 AI conversations
+- Growth: $149/month, 1,000 AI conversations
+- Business: $399/month, 3,000 AI conversations
+- Unlimited teammates and every feature on all three
 
 ### 2. Intercom
 
@@ -300,7 +302,7 @@ Past that, AI starts at $29 a month. The pages don't say where "little" ends, so
 
 | Tool | Read it | Look it up | Starts at | How AI is charged |
 |---|---|---|---|---|
-| MagpieReply | Yes, checked | Stripe and Linear, on Growth | $49/month | 300 included, then $0.10 |
+| MagpieReply | Yes, checked | Stripe and Linear lookups | $49/month | 300 included, no extra charges |
 | Intercom | Yes | Yes | $19/seat/month | $0.99 per outcome |
 | Tidio | Yes | Shopify, on Growth | $33/month | Shared conversation limit |
 | Chatbase | Yes | Yes, with actions | $32/month | Message credits |

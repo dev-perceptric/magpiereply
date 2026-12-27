@@ -830,24 +830,32 @@ const flat = (P, x0, y0, x1, y1, z, radius) =>
   const COIN = 25;
   const MOST = 30;
   const THICK = 3.7;
-  const SPOTS = [
+  // Where the stacks stand. data-stacks="3" on the stage draws three, one for each plan.
+  const TWO = [
     [24, 78],
     [78, 24],
   ];
+  const THREE = [
+    [4, 98],
+    [51, 51],
+    [98, 4],
+  ];
 
   function mount({ stage, svg }) {
+    const isThree = stage.dataset.stacks === '3';
+    const edge = isThree ? 24 : 4;
     const { P, front, g } = scene(
       svg,
       1.7,
       [
-        [-4, 106, -5],
-        [106, -4, 0],
+        [-edge, 102 + edge, -5],
+        [102 + edge, -edge, 0],
         [106, 106, -5],
         [24, 24, 100],
       ],
       160
     );
-    const stacks = SPOTS.map(([x, y]) => {
+    const stacks = (isThree ? THREE : TWO).map(([x, y]) => {
       const foot = solid(g);
       put(foot, disc(P, front, x, y, 31, -5, 0, 1.6));
       return {
@@ -898,11 +906,10 @@ const flat = (P, x0, y0, x1, y1, z, radius) =>
       },
       () => {},
       () => {},
-      totals => {
-        const lowest = Math.min(...totals);
+      (totals, picked = totals.indexOf(Math.min(...totals))) => {
         stacks.forEach((stack, index) => {
           stack.count.t = clamp(Math.round(totals[index] / COIN), 1, MOST);
-          stack.coins.forEach(coin => light(coin, totals[index] === lowest));
+          stack.coins.forEach(coin => light(coin, index === picked));
         });
       }
     );

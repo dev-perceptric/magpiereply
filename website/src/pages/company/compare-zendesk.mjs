@@ -24,10 +24,10 @@ export default {
             rows: [
               ['Zendesk Suite Team', '5 agents at $55, billed yearly', '$275', 'dark'],
               ['Automated resolutions', '975 beyond the 25 included, at $1.50', '$1,462.50', 'amber'],
-              ['MagpieReply Growth', '10 seats and 1,000 AI conversations', '$149', 'green'],
+              ['MagpieReply Growth', 'Unlimited teammates, 1,000 AI conversations', '$149', 'green'],
             ],
           }),
-          billing({ seats: [5, 10], ai: [1000, 1000] }),
+          billing({ ai: [1000, 1000] }),
         ),
       }),
     }),
@@ -37,8 +37,8 @@ export default {
       head: ['', `${brand('zendesk')}Zendesk`, 'MagpieReply'],
       rows: [
         ['How the AI is priced', 'Per automated resolution: $1.50 committed, $2.00 pay as you go', 'One flat plan, AI conversations included'],
-        ['Included AI', '5 automated resolutions per agent a month (Team plans)', '300 or 1,000 AI conversations a month'],
-        ['Seats', '$19 to $115 per agent a month, billed yearly', '3 or 10 seats included, then $15 a seat'],
+        ['Included AI', '5 automated resolutions per agent a month (Team plans)', '300, 1,000 or 3,000 AI conversations a month'],
+        ['Seats', '$19 to $115 per agent a month, billed yearly', 'Unlimited teammates on every plan'],
         ['Fact check on every reply', NOT_STATED, '✓'],
         ['Sources listed on every reply', NOT_STATED, '✓'],
         ['Test before going live', 'Tests against realistic scenarios', 'Replay tests on past conversations'],
@@ -50,7 +50,7 @@ export default {
         ['$1.50', 'Zendesk: per committed automated resolution'],
         ['$2.00', 'Zendesk: per pay-as-you-go resolution'],
         ['$149', 'MagpieReply Growth: 1,000 AI conversations'],
-        ['$0.10', 'MagpieReply: each AI conversation over your plan'],
+        ['$399', 'MagpieReply Business: 3,000 AI conversations'],
       ],
       note: 'Example only: Zendesk counts automated resolutions, MagpieReply counts conversations where Magpie replies, so the two units differ.',
     }),
@@ -78,7 +78,7 @@ export default {
     faq({
       title: 'Questions about switching from <em>Zendesk</em>',
       items: [
-        ['Is MagpieReply cheaper than Zendesk?', "For most teams, yes. Zendesk's pricing page lists $1.50 per committed automated resolution beyond the ones included, plus a price per agent. MagpieReply Growth is $149 a month with 1,000 AI conversations and 10 seats, at early access prices."],
+        ['Is MagpieReply cheaper than Zendesk?', "It depends on your team and your volume. Zendesk's pricing page lists $1.50 per committed automated resolution beyond the ones included, plus a price per agent. MagpieReply Growth is $149 a month with 1,000 AI conversations and unlimited teammates, at early access prices. For one or two agents who don't need AI answers, Zendesk's $19 plan costs less than ours."],
         ['Can we keep our Zendesk help center?', 'Yes, while you move. Add it in Settings, AI agent, Knowledge as a website, and Magpie reads it again every day.'],
         ['Can we bring our support email?', 'Yes. Sign in with Google or Microsoft, connect any mail server, or forward your support address to a MagpieReply inbox.'],
         ['Can we try it before we switch?', `Yes. Magpie is free during early access. <a href="${LINKS.SIGNUP}">Sign up</a>, connect one channel and run a replay test.`],

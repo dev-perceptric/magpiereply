@@ -71,7 +71,7 @@ See [how Magpie writes a reply](/ai-agent/).
 **Pros:**
 - The draft is ready when you arrive
 - Points out claims your pages don't support
-- Three seats and every channel for $49
+- Unlimited teammates and every channel for $49
 
 **Cons:**
 - No rewriting or tone tools for your own text
@@ -79,8 +79,10 @@ See [how Magpie writes a reply](/ai-agent/).
 - Early access
 
 **Pricing:**
-- Starter: $49/month, 3 seats, 300 AI conversations
-- Growth: $149/month, 10 seats, 1,000 AI conversations
+- Starter: $49/month, 300 AI conversations
+- Growth: $149/month, 1,000 AI conversations
+- Business: $399/month, 3,000 AI conversations
+- Unlimited teammates and every feature on all three
 - Free during early access
 
 ### 2. Smartsupp
@@ -266,7 +268,7 @@ The price only makes sense in that setting. Copilot is $50 per person a month, a
 
 | Tool | Writes a draft | Translates | Limit on AI help | Starts at |
 |---|---|---|---|---|
-| MagpieReply | Yes, before you open it | See below | 300 AI conversations | $49/month, 3 seats |
+| MagpieReply | Yes, before you open it | See below | 300 AI conversations | $49/month, unlimited seats |
 | Smartsupp | Yes | Not listed | 15 to 500 assists a month | Free |
 | Front | Yes | Yes | 200 of each per person, per day | $25/seat/month |
 | Chatwoot | Yes | Not listed | 300 credits on the first paid plan | $19/agent/month |

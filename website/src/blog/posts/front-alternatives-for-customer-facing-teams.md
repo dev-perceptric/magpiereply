@@ -14,7 +14,7 @@ Then a big customer says, "Can we just WhatsApp you?"
 
 Starter allows one type of channel. WhatsApp needs Professional, at $65 a seat, and Front doesn't let you mix plans, so all eight people move up. The bill goes from $200 to $520, or $3,840 more a year, because of one customer with a phone.
 
-If something like that brought you here, you're in the right place. We looked for tools that do what Front does well, which is letting several people handle one customer together, and checked what each costs for those eight people. The prices come from the vendors' pages, read in December 2026. MagpieReply is ours. It's first because it answers the repeat questions for you, at the lowest price in our table, and it covers only part of what Front does.
+If something like that brought you here, you're in the right place. We looked for tools that do what Front does well, which is letting several people handle one customer together, and checked what each costs for those eight people. The prices come from the vendors' pages, read in December 2026. MagpieReply is ours. It's first because it answers the repeat questions for you, and it covers only part of what Front does.
 
 ## What Is a Front Alternative?
 
@@ -54,7 +54,7 @@ Also do the boring calculation first. If the extra $320 a month saves each of yo
 | Pylon Professional | $712 | Credits, price not public |
 | Helply Team | $736 | Credits included |
 | HubSpot Professional | $800 | Charged on top |
-| MagpieReply Growth | $149, 10 seats | $149 |
+| MagpieReply Growth | $149, unlimited seats | $149 |
 
 The AI column assumes the agent replies in 600 conversations a month and settles 350 of them. Front charges for the 600, at its starting price. Help Scout, Hiver and Intercom charge for the 350. Most seats are at yearly billing, and Intercom is at its new customer price. Helply and MagpieReply are at monthly billing.
 
@@ -83,13 +83,13 @@ If you don't want AI talking to your customers, ignore the last column. Plenty o
 
 MagpieReply is a shared inbox with an AI agent, and it's our product. It's first because it helps with the pile in front of you. "What time do you close for pickups?" "Do you ship to Alaska?" "Can you resend the form?" Magpie, the AI agent, answers those from your website, files and help articles, on email, WhatsApp, chat and more. A second model checks each chat and email reply before it's sent. When a request needs a human, that person gets a note with what the customer wants and what's been tried.
 
-All channels are on both plans, and Growth has 10 seats for $149. So for the freight broker, WhatsApp wouldn't have changed the bill.
+All channels and unlimited teammates are on every plan, and Growth covers the 600 AI conversations for $149. So for the freight broker, WhatsApp wouldn't have changed the bill.
 
 It isn't a full swap for Front, though. It's an inbox for the addresses and numbers your customers write to. Your personal mailbox and calendar stay where they are, and we don't have Front's long list of integrations. For something closer to Front, try Missive. Take a look at the [shared inbox](/inbox/) and decide if it covers enough of your day.
 
 **Pros:**
 - Every channel on every plan
-- 10 seats and 1,000 AI conversations for $149
+- Unlimited teammates and 1,000 AI conversations for $149
 - Private notes and assignment, like you're used to
 
 **Cons:**
@@ -98,9 +98,10 @@ It isn't a full swap for Front, though. It's an inbox for the addresses and numb
 - No CRM connection yet (HubSpot is on the way)
 
 **Pricing:**
-- Starter: $49/month, 3 seats, 300 AI conversations
-- Growth: $149/month, 10 seats, 1,000 AI conversations
-- Extra seat: $15/month
+- Starter: $49/month, 300 AI conversations
+- Growth: $149/month, 1,000 AI conversations
+- Business: $399/month, 3,000 AI conversations
+- Unlimited teammates and every feature on all three
 - Magpie is free during early access
 
 ### 2. Missive
@@ -291,7 +292,7 @@ Its price covers a set number of users. Team is $499 for five, and extra people 
 
 | Tool | Best for | Starts at | How AI is charged | Free option |
 |---|---|---|---|---|
-| MagpieReply | Repeat questions | $49/month, 3 seats | Included, then $0.10 a conversation | Free in early access |
+| MagpieReply | Repeat questions | $49/month, unlimited seats | Included, no extra charges | Free in early access |
 | Missive | Team email | $14/user/month | Writing help only | 30-day trial |
 | Hiver | Gmail teams | $25/user/month | $0.80 per resolution | 7-day trial |
 | Help Scout | Support teams | $25/user/month | $0.75 per resolution | Free plan |

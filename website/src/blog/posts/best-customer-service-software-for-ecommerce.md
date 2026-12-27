@@ -62,14 +62,14 @@ That last point should affect how you read a pricing page. Per-ticket plans get 
 
 MagpieReply is a shared inbox with an AI agent, and it's our own product. It's first for stores with considered purchases: furniture, bikes, skincare. There, the long conversations happen before the order, and the questions are about size, material and delivery. Magpie, the AI agent, answers those from your product pages and policies, checks each reply against them, and hands over to your team when it can't. Email, chat, WhatsApp and Instagram share one inbox, with a help center and surveys included.
 
-It's also light on the budget. Six people in December would be $94, plus $0.10 for each AI conversation over 300.
+The price doesn't change with the size of your team. Six people in December cost the same $49 as four in June, with 300 AI conversations a month. If you'd like Magpie to answer more than that in December, Growth covers 1,000 for $149.
 
 There's one big gap. MagpieReply doesn't show Shopify or WooCommerce orders next to a message. Shopify lookups are on the way, there's no WooCommerce connection, and for now your team would check orders in another tab. If most of your messages are about orders, start with Gorgias or Re:amaze. The [online stores page](/online-stores/) has the current list of what's ready and what's coming.
 
 **Pros:**
 - AI answers that are checked against your store's own pages
 - Inbox, help center and surveys on the first plan
-- Extra seats are $15 a month
+- Unlimited teammates, so December helpers cost nothing extra
 
 **Cons:**
 - No order details, for any store platform
@@ -77,8 +77,10 @@ There's one big gap. MagpieReply doesn't show Shopify or WooCommerce orders next
 - Early access
 
 **Pricing:**
-- Starter: $49/month, 3 seats, 300 AI conversations
-- Growth: $149/month, 10 seats, 1,000 AI conversations
+- Starter: $49/month, 300 AI conversations
+- Growth: $149/month, 1,000 AI conversations
+- Business: $399/month, 3,000 AI conversations
+- Unlimited teammates and every feature on all three
 - Magpie is free during early access
 
 ### 2. Gorgias
@@ -300,7 +302,7 @@ The example store has four people and 800 tickets in a normal month. In December
 
 | Tool | Normal month | December | What moved |
 |---|---|---|---|
-| MagpieReply Starter | $64 + AI over 300 | $94 + AI over 300 | Two seats |
+| MagpieReply Starter | $49, with 300 AI conversations | $49, with 300 AI conversations | Nothing |
 | Gorgias | $290 (Basic + 500 extra tickets) | $550 (Pro) | Tickets |
 | Re:amaze Pro | $196 | $294 | Two seats |
 | Zendesk Suite Team | $220 | $330 | Two seats |

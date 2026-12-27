@@ -18,9 +18,9 @@ const meter = (label, used, total) => {
   return `<div style="margin-top:12px"><div style="display:flex;justify-content:space-between;font-size:12.5px;margin-bottom:6px"><span>${label}</span><b>${used.toLocaleString('en-US')} <span class="muted" style="font-weight:400">of ${total.toLocaleString('en-US')}</span></b></div><div class="ui-meter"><i style="width:${percent}%"></i></div></div>`;
 };
 
-// Settings, Billing in the app: the plan, seats and AI conversations used this billing period.
-export function billing({ plan = 'Growth', interval = 'monthly', renews = 'January 1', seats = [7, 10], ai = [642, 1000] } = {}) {
-  const body = `<div class="ui-card-b"><span class="ui-label">Your plan</span><div style="display:flex;align-items:baseline;gap:8px;margin-top:8px"><span class="ui-big">${plan}</span>${pill('Current', 'blue')}</div><div class="muted" style="font-size:12.5px;margin-top:6px">${plan}, billed ${interval}. Renews on ${renews}.</div>${meter('Seats', seats[0], seats[1])}${meter('AI conversations', ai[0], ai[1])}</div><div class="ui-quote">Conversations where Magpie sent a reply itself, this billing period. Past your plan's amount, each one costs $0.10.</div><div class="ui-card-b" style="padding-top:0;display:flex;gap:6px"><span class="ui-btn">Invoices and payment</span><span class="ui-btn">Extra seats</span></div>`;
+// Settings, Billing in the app: the plan and the AI conversations used this month.
+export function billing({ plan = 'Growth', interval = 'monthly', renews = 'January 1', ai = [642, 1000] } = {}) {
+  const body = `<div class="ui-card-b"><span class="ui-label">Your plan</span><div style="display:flex;align-items:baseline;gap:8px;margin-top:8px"><span class="ui-big">${plan}</span>${pill('Current', 'blue')}</div><div class="muted" style="font-size:12.5px;margin-top:6px">${plan}, billed ${interval}. Renews on ${renews}.</div>${meter('AI conversations this month', ai[0], ai[1])}</div><div class="ui-quote">Conversations Magpie answered itself. Drafts your team sends don't count.</div><div class="ui-lines"><div><span class="ico">${icon('users')}</span><div><b>Unlimited teammates</b><small>Every channel and feature</small></div></div></div><div class="ui-card-b"><span class="ui-btn">Invoices and payment</span></div>`;
   return card({ title: 'Settings · Billing', iconName: 'card', right: '<span class="ui-label">Stripe</span>', body });
 }
 

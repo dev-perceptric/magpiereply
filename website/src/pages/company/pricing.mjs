@@ -6,88 +6,63 @@ import { billing, scrollable } from './_visuals.mjs';
 const EARLY = stateTag('beta');
 const COMING = stateTag('soon');
 
-// One plan card. price is a string, or { monthly, yearly } for the period switch.
-function plan({ kind, name, text, price, per, items, button, hot = false }) {
-  const amount = typeof price === 'string'
-    ? `<b>${price}</b>${per ? `<small>${per}</small>` : ''}`
-    : `<b data-monthly="${price.monthly}" data-yearly="${price.yearly}">${price.monthly}</b><small data-monthly="a month" data-yearly="a month, billed yearly">a month</small>`;
-  const list = items.map(item => (item.startsWith('!') ? `<li class="no">${item.slice(1)}</li>` : `<li><span>${item.replace(' (coming)', ' <em>Coming</em>')}</span></li>`)).join('');
-  const [label, href] = button;
-  return `<div class="plan${hot ? ' hot' : ''} rv">${hot ? '<span class="state">Most teams</span>' : ''}<span class="mono">${kind}</span><h3>${name}</h3><p>${text}</p><div class="amt">${amount}</div><ul>${list}</ul><a class="btn" href="${href}">${label}</a></div>`;
+// One plan card. Plans differ only by how much Magpie does; price is { monthly, yearly } for the period switch.
+function plan({ name, text, price, uses, hot = false }) {
+  const items = [`<b>${uses} AI conversations</b> a month`, 'Unlimited teammates', 'Every inbox channel', 'Every Magpie feature', `${uses} uses a month of Magpie's help for staff <em>Coming</em>`];
+  const list = items.map(item => `<li><span>${item}</span></li>`).join('');
+  return `<div class="plan${hot ? ' hot' : ''} rv">${hot ? '<span class="state">Most teams</span>' : ''}<h3>${name}</h3><p>${text}</p><div class="amt"><b data-monthly="${price.monthly}" data-yearly="${price.yearly}">${price.monthly}</b><small data-monthly="a month" data-yearly="a month, billed yearly">a month</small></div><ul>${list}</ul><a class="btn" href="${LINKS.SIGNUP}">Get started</a></div>`;
 }
 
 const plans = [
-  plan({
-    kind: '3 seats included',
-    name: 'Starter',
-    text: 'For small teams that want Magpie to take the first reply.',
-    price: { monthly: '$49', yearly: '$44' },
-    items: ['3 seats', '300 AI conversations a month', 'The full inbox for every channel', 'Answers from your knowledge, with sources', 'Draft and Auto modes', 'Handoff notes', 'Email support'],
-    button: ['Get started', LINKS.SIGNUP],
-  }),
-  plan({
-    kind: '10 seats included',
-    name: 'Growth',
-    text: 'For teams that want Magpie to look things up and take action.',
-    price: { monthly: '$149', yearly: '$134' },
-    items: ['10 seats', '1,000 AI conversations a month', 'Everything in Starter', 'Read-only lookups in your apps', 'Actions with approvals (coming)', 'Procedures', 'Replay tests before going live', 'Copilot for staff (coming)', 'Spending caps and kill switches'],
-    button: ['Get started', LINKS.SIGNUP],
-    hot: true,
-  }),
-  plan({
-    kind: 'Custom seats',
-    name: 'Scale',
-    text: 'For larger teams with their own tools and higher volume.',
-    price: 'Custom',
-    items: ['Custom seats and AI volume', 'Everything in Growth', 'Investigate for hard tickets (coming)', 'Custom tools from your own API (coming)', 'Watch and Monitors (coming)', 'Onboarding help', 'Voice (coming)'],
-    button: ['Talk to us', 'mailto:hello@magpiereply.com?subject=Scale%20plan'],
-  }),
+  plan({ name: 'Starter', text: 'For small teams. Covers about 10 AI conversations a day.', price: { monthly: '$49', yearly: '$44' }, uses: '300' }),
+  plan({ name: 'Growth', text: 'For growing teams. Covers about 33 AI conversations a day.', price: { monthly: '$149', yearly: '$134' }, uses: '1,000', hot: true }),
+  plan({ name: 'Business', text: 'For busy teams. Covers about 100 AI conversations a day.', price: { monthly: '$399', yearly: '$359' }, uses: '3,000' }),
 ].join('');
 
 const periodSwitch = '<div class="toggle" data-period-switch role="group" aria-label="Billing period"><button type="button" data-period="monthly" aria-pressed="true">Monthly</button><button type="button" data-period="yearly" aria-pressed="false">Yearly <small>save 10%</small></button></div>';
 
 const fine = `<div class="fine small">
+  <p>Need more than 3,000 AI conversations a month? <a class="accent" href="mailto:hello@magpiereply.com?subject=More%20AI%20conversations">Talk to us</a>.</p>
   <p data-period-note="monthly">Prices are per month, billed monthly. Early access prices.</p>
-  <p data-period-note="yearly" hidden>Prices are per month, billed once a year. Early access prices.</p>
-  <p>Extras: extra seats are $15 a seat a month. Extra AI conversations are $0.10 each.</p>
-  <p>An AI conversation is one where Magpie sends at least one reply, counted once however many messages it has. Conversations your team handles alone are free and unlimited on every plan.</p>
+  <p data-period-note="yearly" hidden>Billed once a year: $528 for Starter, $1,608 for Growth or $4,308 for Business. Early access prices.</p>
+  <p>An AI conversation is one where Magpie sends at least one answer itself. It counts once and covers everything Magpie answers there for 7 days. Conversations your team answers are free and unlimited.</p>
 </div>`;
 
 const row = (feature, ...cells) => [feature, ...cells];
 const YES = '✓';
-const NO = '–';
+const inEvery = (feature, value) => row(feature, value, value, value);
 
 export default {
   path: '/pricing/',
   title: 'Pricing',
-  description: 'MagpieReply pricing: the full inbox for every channel, with an AI agent from $49 a month.',
+  description: 'One price a month from $49, with no extra charges. Every plan has unlimited teammates, every inbox channel and every Magpie feature.',
   sections: [
     hero({
       layout: 'center',
-      title: 'Plans for the inbox <em>and the Magpie AI agent</em>',
-      lead: 'Every plan includes the full inbox for every channel, plus Magpie with a set number of AI conversations each month.',
+      title: 'One price a month. <em>No extra charges.</em>',
+      lead: 'Every plan includes your whole team, every inbox channel and every Magpie feature. Pick one by how many conversations you want Magpie to answer.',
       ctas: [],
     }),
     section({ id: 'plans', inner: `${periodSwitch}<div class="plans">${plans}</div>${fine}` }),
     split({
-      title: 'Check your usage <em>at any time</em>',
-      lead: 'Settings, Billing shows your plan, your seats and the AI conversations Magpie has used this billing period.',
+      title: 'Your bill stays the same <em>in a busy month</em>',
+      lead: 'Settings, Billing shows your plan and how many AI conversations Magpie has used this month. If you reach the limit, your price stays put.',
       ticks: [
-        '<b>Counted once.</b> A conversation where Magpie sends at least one reply counts once, however many messages go back and forth.',
-        '<b>Your team is free.</b> Conversations your team handles alone are unlimited on every plan.',
-        '<b>Over your amount?</b> Magpie keeps working, at $0.10 for each extra conversation.',
-        '<b>Prefer a hard limit?</b> Set a spending cap. Once you reach it, Magpie hands new conversations to your team.',
+        '<b>You hear about it early.</b> Admins get an email at 80% and again at 100%.',
+        '<b>Then your team takes over.</b> Magpie hands new conversations to your team, and the inbox keeps working.',
+        '<b>Nobody gets cut off.</b> Magpie finishes the conversations it already started answering.',
+        '<b>You choose what happens next.</b> Move up a plan any time, or wait for the next month.',
       ],
-      visual: stage({ tone: 'mint', content: pair(billing(), V.modes({ active: 'auto' })) }),
+      visual: stage({ tone: 'mint', content: pair(billing(), V.handoffNote()) }),
     }),
     split({
       flip: true,
-      title: 'See what Magpie did <em>and what it cost</em>',
-      lead: 'Usage shows the conversations Magpie solved alone and the ones it handed off. Open any reply in Traces to see every step, how long it took and what it cost.',
+      title: 'See what Magpie did <em>in every conversation</em>',
+      lead: 'Usage shows the conversations Magpie solved alone and the ones it handed off. Open any reply in Traces to see every step behind it.',
       ticks: [
         '<b>Outcomes for every draft:</b> sent as written, edited, or discarded',
-        '<b>Spending caps and kill switches</b> on Growth and Scale',
         '<b>Replay tests</b> show how Magpie would have answered before it goes live',
+        '<b>Kill switches</b> turn Magpie off for one inbox or everywhere',
       ],
       link: ['Tests and Traces', '/features/tests-and-traces/'],
       visual: stage({ tone: 'feathers', content: pair(V.usage(), V.trace()) }),
@@ -95,54 +70,55 @@ export default {
     scrollable(compare({
       id: 'compare',
       title: 'What each plan <em>includes</em>',
-      lead: 'Magpie is in early access. Features marked Coming are on the way and turn on for your plan when they ship.',
-      head: ['Feature', 'Starter', 'Growth', 'Scale'],
+      lead: 'The features are the same on every plan. Magpie is in early access, and features marked Coming turn on for everyone when they ship.',
+      head: ['Feature', 'Starter', 'Growth', 'Business'],
       us: 2,
       rows: [
+        { group: 'What changes with your plan' },
+        row('AI conversations a month', '300', '1,000', '3,000'),
+        row(`Magpie's help for staff, uses a month ${COMING}`, '300', '1,000', '3,000'),
         { group: 'Inbox' },
-        row('Seats', '3', '10', 'Custom'),
-        row('Every channel in one inbox', YES, YES, YES),
-        row('Help center', YES, YES, YES),
-        row('Automations and macros', YES, YES, YES),
-        row('Reports', YES, YES, YES),
-        row('API and webhooks', YES, YES, YES),
+        inEvery('Teammates', 'Unlimited'),
+        inEvery('Every channel in one inbox', YES),
+        inEvery('Help center', YES),
+        inEvery('Automations and macros', YES),
+        inEvery('Reports', YES),
+        inEvery('API and webhooks', YES),
         { group: 'Magpie' },
-        row('AI conversations a month', '300', '1,000', 'Custom'),
-        row('Answers from your knowledge, with sources', EARLY, EARLY, EARLY),
-        row('Draft and Auto modes', EARLY, EARLY, EARLY),
-        row('Handoff notes for your team', EARLY, EARLY, EARLY),
-        row('Copilot for staff', NO, COMING, COMING),
-        row('Investigate for hard tickets', NO, NO, COMING),
-        row('Voice', NO, NO, COMING),
+        inEvery('Answers from your knowledge, with sources', EARLY),
+        inEvery('Draft and Auto modes', EARLY),
+        inEvery('Handoff notes for your team', EARLY),
+        inEvery('Investigate for hard tickets', COMING),
+        inEvery('Voice', COMING),
         { group: 'Apps and actions' },
-        row('Read-only lookups in your apps', NO, EARLY, EARLY),
-        row('Actions with approvals', NO, COMING, COMING),
-        row('Procedures', NO, EARLY, EARLY),
-        row('Custom tools from your own API', NO, NO, COMING),
+        inEvery('Read-only lookups in your apps', EARLY),
+        inEvery('Actions with approvals', COMING),
+        inEvery('Procedures', EARLY),
+        inEvery('Custom tools from your own API', COMING),
         { group: 'Quality and safety' },
-        row('Replay tests before going live', NO, EARLY, EARLY),
-        row('Spending caps', NO, EARLY, EARLY),
-        row('Kill switches', NO, EARLY, EARLY),
-        row('Watch and Monitors', NO, NO, COMING),
+        inEvery('Replay tests before going live', EARLY),
+        inEvery('Spending caps', EARLY),
+        inEvery('Kill switches', EARLY),
+        inEvery('Watch and Monitors', COMING),
         { group: 'Support' },
-        row('Email support', YES, YES, YES),
-        row('Onboarding help', NO, NO, YES),
+        inEvery('Email support', YES),
       ],
     }), 620),
     faq({
       title: 'Pricing questions',
       items: [
-        ['What counts as an AI conversation?', 'A conversation where Magpie sends at least one reply. It counts once, however many messages go back and forth. Conversations your team handles alone are free and unlimited on every plan.'],
-        ['What happens if we go over our AI conversations?', 'Magpie keeps working. Each extra conversation costs $0.10. If you prefer a hard limit, set a spending cap. Once you reach it, Magpie hands new conversations to your team.'],
+        ['What counts as an AI conversation?', "A conversation where Magpie sends at least one answer itself. One covers everything Magpie answers in that conversation for 7 days. If the customer comes back after that and Magpie answers again, it's a new one. Conversations your team answers, drafts a teammate sends, and messages where Magpie only hands the customer to a person don't count."],
+        ['What happens when we reach our AI conversations?', 'Your price stays the same. Admins get an email at 80% and at 100%. Then Magpie hands new conversations to your team, and the inbox keeps working. A conversation Magpie already started answering keeps going. You can move up a plan any time or wait for the next month.'],
+        ['Do more teammates cost more?', 'No. Invite as many people as you like, on any plan.'],
+        ['How does yearly billing work?', 'You pay once a year and save 10%. Your AI conversations still come back every month.'],
         ['Can we try it first?', `Yes. <a href="${LINKS.SIGNUP}">Sign up</a> and start with your own inbox. Magpie is free while we're in early access, and we'll tell you before anything is charged.`],
         ['Can we cancel any time?', 'Monthly plans can be canceled any time. Yearly plans run to the end of the term.'],
         ['Which AI model does Magpie use?', 'Claude, by Anthropic.'],
-        ['Do extra seats cost more?', 'Yes. Extra seats are $15 a seat a month on Starter and Growth.'],
       ],
     }),
     cta({
       title: 'Try MagpieReply <em>with your team</em>',
-      lead: 'Conversations your team handles alone are free and unlimited on every plan.',
+      lead: 'Bring everyone who answers customers. Teammates are unlimited on every plan.',
       ctas: [['Get started', LINKS.SIGNUP], ['Compare plans', '#compare', 'link']],
     }),
   ],

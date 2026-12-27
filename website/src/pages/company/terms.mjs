@@ -27,7 +27,7 @@ const BODY = `
 <h2>Plans and payment</h2>
 <ul>
 <li>Paid plans are billed ahead, monthly or yearly. Prices are on the <a href="/pricing/">pricing page</a>.</li>
-<li>Extra seats and extra AI conversations are billed for the month they are used.</li>
+<li>There are no extra charges on top of your plan. If you reach your plan's AI conversations for the month, the AI agent passes new ones to your team until the next month starts or you move to a bigger plan.</li>
 <li>You can cancel at any time. A monthly plan stops at the end of the month. A yearly plan runs to the end of its term.</li>
 <li>If we change prices, we'll tell you at least 30 days before the change reaches your bill.</li>
 </ul>
@@ -50,6 +50,6 @@ export default {
   title: 'Terms of service',
   description: 'The terms for using MagpieReply Cloud.',
   sections: [
-    prose({ title: 'Terms of service', updated: 'Last updated November 7, 2026', html: BODY }),
+    prose({ title: 'Terms of service', updated: 'Last updated December 27, 2026', html: BODY }),
   ],
 };

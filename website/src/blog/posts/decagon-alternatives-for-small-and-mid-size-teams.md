@@ -70,7 +70,7 @@ You'll notice Fin is in every row. It's the nearest thing to Decagon that a smal
 
 MagpieReply is an AI customer service agent with its own shared inbox, built by us for small teams. Decagon assumes you already have a support operation and want to add AI to it. Most small teams have a Gmail account and a chat widget. So we built both halves: a shared inbox for email, chat, WhatsApp and social messages, and an AI agent called Magpie that works inside it.
 
-The part that's closest to Decagon is procedures. You write the steps the way you'd explain them to a new colleague (ask for the order number, look up the charge, pass it to Billing), and Magpie follows them. They're in early access on the Growth plan. Magpie can read from Stripe and Linear while it does this, and it can't change anything there.
+The part that's closest to Decagon is procedures. You write the steps the way you'd explain them to a new colleague (ask for the order number, look up the charge, pass it to Billing), and Magpie follows them. They're in early access. Magpie can read from Stripe and Linear while it does this, and it can't change anything there.
 
 The part we care about most is the check before sending. A second model compares every chat and email reply with your sources, and a claim without a source goes to a person. Enterprise teams have QA departments to catch wrong answers. You've got lunch breaks. You can see how it works on the [AI agent page](/ai-agent/).
 
@@ -85,8 +85,10 @@ The part we care about most is the check before sending. A second model compares
 - No enterprise track record to show your board
 
 **Pricing:**
-- Starter: $49/month, 3 seats, 300 AI conversations
-- Growth: $149/month, 10 seats, 1,000 AI conversations, procedures and testing
+- Starter: $49/month, 300 AI conversations
+- Growth: $149/month, 1,000 AI conversations
+- Business: $399/month, 3,000 AI conversations
+- Unlimited teammates and every feature on all three
 
 ### 2. Fin
 

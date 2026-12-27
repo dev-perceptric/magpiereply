@@ -34,7 +34,7 @@ The teams that do well with a smaller tool look more like this. Say you have 5 p
 - AI: 25 resolutions are included, so 275 x $1.50 = $412.50
 - Total: $687.50 a month
 
-MagpieReply Growth is $149 a month with 10 seats and 1,000 AI conversations. One warning about that comparison: Zendesk charges for tickets the AI solves, and we count conversations where Magpie sent a reply, solved or not. If Magpie joins 600 conversations to solve 300, you're still inside the plan.
+MagpieReply Growth is $149 a month with unlimited teammates and 1,000 AI conversations. One warning about that comparison: Zendesk charges for tickets the AI solves, and we count conversations where Magpie sent a reply, solved or not. If Magpie joins 600 conversations to solve 300, you're still inside the plan.
 
 Then there are the things money doesn't cover. Before you go further, check these four against what your team does every day:
 

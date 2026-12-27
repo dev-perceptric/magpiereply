@@ -7,6 +7,7 @@ topic: 2
 group: AI agents
 published: 2026-12-26T20:10-05:00
 checked: 2026-12-26
+updated: 2026-12-27
 ---
 In a small business, "the support team" is usually whoever is closest to the laptop. Nobody was hired for it. It gets done between other jobs, which is why the same question about opening hours sits unread until four in the afternoon.
 
@@ -58,12 +59,12 @@ MagpieReply is an AI customer support tool for small teams, with a shared inbox 
 
 That worry is why our AI agent, [Magpie](/ai-agent/), starts in Draft mode. It writes the reply, shows your team which page it came from, and waits for you to press send. A second model has already compared the reply with your website and help articles, so if it says "kids under 6 go free" and no page says that, the draft tells you. Once it has matched your own past answers closely enough in a test, you can let it send on its own.
 
-For the pottery studio, the Starter plan covers all of it: three seats, every channel, 300 AI conversations. It's a young product, though, still in early access. It can't take a booking or a payment, and the list of apps it connects to is short. A studio that wants customers to book a class inside the chat needs a booking tool next to it.
+For the pottery studio, the Starter plan covers all of it: the whole team, every channel, 300 AI conversations. It's a young product, though, still in early access. It can't take a booking or a payment, and the list of apps it connects to is short. A studio that wants customers to book a class inside the chat needs a booking tool next to it.
 
 **Pros:**
 - You approve replies for as long as you want to
 - Shows your team the source behind every answer
-- Three seats and all channels on the first plan
+- Unlimited teammates and all channels on the first plan
 
 **Cons:**
 - No bookings, orders or payments
@@ -71,8 +72,10 @@ For the pottery studio, the Starter plan covers all of it: three seats, every ch
 - Reads up to 50 pages of a website, which is plenty for most small sites and tight for a big shop
 
 **Pricing:**
-- Starter: $49/month, 3 seats, 300 AI conversations
-- Growth: $149/month, 10 seats, 1,000 AI conversations
+- Starter: $49/month, 300 AI conversations
+- Growth: $149/month, 1,000 AI conversations
+- Business: $399/month, 3,000 AI conversations
+- Unlimited teammates and every feature on all three
 - Free during early access
 
 **The studio pays:** $49 a month
@@ -285,7 +288,7 @@ Same studio in every row: three people, 200 conversations a month, 100 of them a
 
 | Tool | Monthly bill | Per-seat pricing? | Free plan or trial |
 |---|---|---|---|
-| MagpieReply | $49 | 3 seats included, then $15 | Free in early access |
+| MagpieReply | $49 | No | Free in early access |
 | Crisp | $95 | No | Free plan |
 | Help Scout | Up to $150 | Yes | Free plan |
 | LiveAgent | About $56 | Yes | 30-day trial |

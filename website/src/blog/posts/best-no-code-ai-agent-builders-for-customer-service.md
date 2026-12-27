@@ -76,7 +76,7 @@ MagpieReply is a no-code AI customer service agent with a shared inbox, and it's
 
 For the person who inherits it, that's a relief. To change what the agent says, they change the help article.
 
-If you want to draw flows and design an agent from the ground up, ours will frustrate you. There's no canvas, and Magpie can't change an address in your shop, so our example job goes to a person, with a note. Shopify lookups are still on the way. On the Growth plan you can write procedures, which are step-by-step instructions for a task, and look things up in Stripe and Linear. All of this is in early access.
+If you want to draw flows and design an agent from the ground up, ours will frustrate you. There's no canvas, and Magpie can't change an address in your shop, so our example job goes to a person, with a note. Shopify lookups are still on the way. You can also write procedures, which are step-by-step instructions for a task, and look things up in Stripe and Linear. All of this is in early access.
 
 **Pros:**
 - It drafts the setup, and you review it
@@ -89,8 +89,10 @@ If you want to draw flows and design an agent from the ground up, ours will frus
 - Early access
 
 **Pricing:**
-- Starter: $49/month, 3 seats, 300 AI conversations
-- Growth: $149/month, 10 seats, 1,000 AI conversations
+- Starter: $49/month, 300 AI conversations
+- Growth: $149/month, 1,000 AI conversations
+- Business: $399/month, 3,000 AI conversations
+- Unlimited teammates and every feature on all three
 - Free during early access
 
 ### 2. Chatbase

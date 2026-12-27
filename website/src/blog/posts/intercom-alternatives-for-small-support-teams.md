@@ -62,8 +62,7 @@ Those two numbers matter because every tool counts differently. Intercom charges
 | Chatwoot Startups | $76 | 300 credits included | $76 plus extra credits |
 | Helply Team | $499, 5 users | 15,000 credits included | $499 |
 | Pylon Professional | $356 | credits, price not public | More than $356 |
-| MagpieReply Growth | $149, 10 seats | included | $149 |
-| MagpieReply Starter with extras | $64 | $30 | $94 |
+| MagpieReply Growth | $149, unlimited seats | included | $149 |
 
 Most of these are yearly-billed prices. Crisp, Helply and MagpieReply are at their monthly price, and Chatwoot doesn't say which one it shows. Zendesk includes 5 resolutions per agent, so 380 of the 400 are charged at $1.50. LiveAgent's AI goes through your own AI account, and we used its own figure of $0.11 a chat.
 
@@ -92,7 +91,7 @@ Two things to take from the table. Zendesk isn't the cheap way out of Intercom. 
 
 MagpieReply is a shared inbox for website chat, email, WhatsApp, Instagram and more, with an AI agent called Magpie that answers from your website, help articles and files. We built it, so read this with that in mind.
 
-The pricing is why it's on an Intercom list. Growth is $149 a month with 10 seats and 1,000 AI conversations. A conversation counts once, however long it runs, and the ones your team handles alone don't count at all. The other difference is that a second model checks each chat and email reply against your sources. If a claim isn't in there, the reply doesn't go out and a person takes over with a note.
+The pricing is why it's on an Intercom list. Growth is $149 a month with unlimited teammates and 1,000 AI conversations. A conversation counts once for 7 days, however many messages it takes, and the ones your team handles alone don't count at all. The other difference is that a second model checks each chat and email reply against your sources. If a claim isn't in there, the reply doesn't go out and a person takes over with a note.
 
 Fin is ahead of us in a few places. It can finish a task in another system, and Magpie can only look things up, in Stripe and Linear so far. Intercom sells a copilot for your agents, and ours isn't out yet. We put the full side by side on [MagpieReply vs Intercom](/compare/intercom/).
 
@@ -108,9 +107,10 @@ Fin is ahead of us in a few places. It can finish a task in another system, and 
 - Short list of integrations
 
 **Pricing:**
-- Starter: $49/month, 3 seats, 300 AI conversations
-- Growth: $149/month, 10 seats, 1,000 AI conversations
-- Extra seat $15, extra AI conversation $0.10
+- Starter: $49/month, 300 AI conversations
+- Growth: $149/month, 1,000 AI conversations
+- Business: $399/month, 3,000 AI conversations
+- Unlimited teammates and every feature on all three
 - Magpie is free during early access
 
 ### 2. Help Scout
@@ -308,7 +308,7 @@ There are good reasons to pick it. Phone, SLAs, a help center in 40+ languages a
 
 | Tool | Best for | Starts at | How AI is charged | Free option |
 |---|---|---|---|---|
-| MagpieReply | High AI volume | $49/month, 3 seats | Included, then $0.10 a conversation | Free in early access |
+| MagpieReply | High AI volume | $49/month, unlimited seats | Included, no extra charges | Free in early access |
 | Help Scout | Simple email and chat | $25/user/month | $0.75 per resolution | Free plan |
 | Crisp | Growing headcount | $45/month, 4 seats | Monthly credits | Free plan |
 | Chatwoot | Open source | $19/agent/month | Credits | Free plan, chat only |

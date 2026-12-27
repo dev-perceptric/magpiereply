@@ -69,8 +69,7 @@ It handles questions and stops there. Magpie can look up a charge in Stripe (ear
 **Pros:**
 - A separate check on each chat and email reply
 - Draft mode, per channel
-- $0.10 for each AI conversation above your plan
-- Inbox, help center and all channels in one price
+- Inbox, help center, all channels and unlimited teammates in one price
 
 **Cons:**
 - Early access, with some features still coming
@@ -78,8 +77,10 @@ It handles questions and stops there. Magpie can look up a charge in Stripe (ear
 - No writing assistant for your team yet
 
 **Pricing:**
-- Starter: $49/month, 3 seats, 300 AI conversations
-- Growth: $149/month, 10 seats, 1,000 AI conversations
+- Starter: $49/month, 300 AI conversations
+- Growth: $149/month, 1,000 AI conversations
+- Business: $399/month, 3,000 AI conversations
+- Unlimited teammates and every feature on all three
 - Magpie is free during early access
 
 ### 2. Intercom
@@ -330,7 +331,7 @@ Five people, and 600 conversations a month solved by AI:
 | Chatwoot Startups | $95 | Depends on credits | $95 or more |
 | Gorgias | By ticket | Ask for a quote | Ask for a quote |
 
-A few notes on this table. MagpieReply counts each conversation where the AI replied at least once, solved or not, so if you had 900 AI conversations to get 600 solved, that's still within Growth. The seat prices for Freshdesk, Help Scout, Intercom and Zendesk are for yearly billing. And this only holds for these numbers. At 60 AI conversations a month, Help Scout and Freshdesk look very different.
+A few notes on this table. MagpieReply counts each conversation where the AI replied at least once, solved or not, so if you had 900 AI conversations to get 600 solved, that's still within Growth. Past 1,000 you'd need Business, at $399. The seat prices for Freshdesk, Help Scout, Intercom and Zendesk are for yearly billing. And this only holds for these numbers. At 60 AI conversations a month, Help Scout and Freshdesk look very different.
 
 ## How to Choose an AI Help Desk
 

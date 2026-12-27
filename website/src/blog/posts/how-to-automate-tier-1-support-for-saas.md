@@ -141,9 +141,9 @@ Then look at the price. Tools charge for AI in different ways, and it matters:
 |---|---|---|
 | Per outcome or resolution | Intercom's Fin, $0.99 per outcome | 140 × $0.99 = $138.60, plus seats |
 | Per resolution | Help Scout, $0.75 | 140 × $0.75 = $105, plus users |
-| Per conversation it takes part in | MagpieReply, 1,000 included in the $149 Growth plan, which has the lookups | $149, with 10 seats |
+| Per conversation it takes part in | MagpieReply, 300 included in the $49 Starter plan | The 280 fit, so $49 with unlimited seats |
 
-Those are the vendors' prices from December 2026. Any of them is cheap next to 19 hours of an engineer. So choose by how well it handles your billing and bug questions, and don't lose sleep over the last $40.
+Those are the vendors' prices from December 2026. Any of them is cheap next to 19 hours of an engineer. So choose by how well it handles your billing and bug questions, and don't lose sleep over the last $90.
 
 There's a longer comparison in our list of the [best AI support agents for SaaS](/blog/best-ai-support-agents-for-saas/). For B2B teams that live in shared Slack channels with their customers, look at Plain and Pylon first.
 
@@ -153,7 +153,7 @@ This is one of the cases we built MagpieReply for. Magpie, the AI agent, answers
 
 New bugs, refunds and upset customers go to your team, with a note on what was tried. You can also keep Magpie in Draft for enterprise accounts and in Auto for everyone else, with a rule based on the plan.
 
-What to know before you try it: Magpie is in early access, and so are the Stripe and Linear lookups, which come with the Growth plan. Jira and GitHub aren't connected yet. It reads up to 50 pages from a website, so a very large docs site needs to be split up or added as help articles and files.
+What to know before you try it: Magpie is in early access, and so are the Stripe and Linear lookups, which come with every plan. Jira and GitHub aren't connected yet. It reads up to 50 pages from a website, so a very large docs site needs to be split up or added as help articles and files.
 
 ::magpie Give Sam his Thursday back | Magpie answers how-to, billing and known-bug questions from your docs, Stripe and Linear. | /b2b-software/ | See Magpie for software teams
 

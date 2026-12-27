@@ -25,7 +25,7 @@ export default {
             rows: [
               ['Fin, per outcome', 'Intercom, 1,000 outcomes', '$0.99 each', 'amber'],
               ['Fin cost', 'Before seats', '$990', 'dark'],
-              ['MagpieReply Growth', '10 seats included', '1,000 included', 'blue'],
+              ['MagpieReply Growth', 'Unlimited teammates', '1,000 included', 'blue'],
               ['MagpieReply cost', 'Flat, early access price', '$149', 'green'],
             ],
           }),
@@ -42,8 +42,8 @@ export default {
       head: ['', `${brand('intercom')}Intercom with Fin`, 'MagpieReply'],
       rows: [
         ['How the AI is priced', '$0.99 per Fin outcome', 'One flat plan, AI conversations included'],
-        ['What you pay for', 'Each outcome, such as a resolution or a handoff', 'Each conversation where Magpie replies, once'],
-        ['Seats', 'Paid per seat, on top of Fin', '3 or 10 seats included, then $15 a seat'],
+        ['What you pay for', 'Each outcome, such as a resolution or a handoff', 'A monthly plan, sized by the conversations Magpie answers'],
+        ['Seats', 'Paid per seat, on top of Fin', 'Unlimited teammates on every plan'],
         ['Fact check on every reply', NOT_STATED, '✓'],
         ['Sources listed on every reply', NOT_STATED, '✓'],
         ['Test on past conversations', 'Simulations and regression tests', 'Replay tests on past conversations'],
@@ -55,7 +55,7 @@ export default {
         ['$0.99', 'Intercom: per Fin outcome'],
         ['50', 'Intercom: minimum outcomes a month, standalone Fin'],
         ['$149', 'MagpieReply Growth: 1,000 AI conversations'],
-        ['$0.10', 'MagpieReply: each AI conversation over your plan'],
+        ['$399', 'MagpieReply Business: 3,000 AI conversations'],
       ],
       note: 'Example only: Intercom counts outcomes, MagpieReply counts conversations where Magpie replies, so the two units differ. Seats are extra on Intercom.',
     }),
@@ -83,7 +83,7 @@ export default {
     faq({
       title: 'Questions about switching from <em>Intercom</em>',
       items: [
-        ['Is MagpieReply cheaper than Intercom?', "For most teams, yes, because Magpie's answers come with the plan instead of a fee for each one. Fin costs $0.99 per outcome on Intercom's own pricing page, plus seats. MagpieReply Growth is $149 a month with 1,000 AI conversations and 10 seats, at early access prices."],
+        ['Is MagpieReply cheaper than Intercom?', "It depends on your volume. Fin costs $0.99 per outcome on Intercom's own pricing page, plus seats, so 1,000 outcomes come to $990. MagpieReply Growth is $149 a month with 1,000 AI conversations and unlimited teammates, at early access prices. Intercom can cost less if you're one person with a few AI answers a month, or if the AI answers a lot of conversations and solves few of them."],
         ['Can we keep our Intercom help center?', 'Yes, while you move. Add it in Settings, AI agent, Knowledge as a website, and Magpie reads it again every day. You can then rebuild it in the MagpieReply help center on your own domain.'],
         ['Does Magpie make things up?', "Every reply is checked against the sources it used before anyone sees it. If Magpie can't back up an answer, it hands the chat to your team with a note."],
         ['Can we try it before we switch?', `Yes. Magpie is free during early access. <a href="${LINKS.SIGNUP}">Sign up</a>, connect one channel and run a replay test.`],

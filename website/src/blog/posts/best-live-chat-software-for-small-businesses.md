@@ -66,7 +66,7 @@ Where it stops: it's in early access and the list of integrations is short. Magp
 
 **Pros:**
 - Every reply lists its sources, and gets checked before it's sent
-- 3 seats included on the first plan, with every channel
+- Unlimited teammates on the first plan, with every channel
 - Conversations your team handles alone are free and unlimited
 - Draft mode lets you approve replies until you're ready
 
@@ -76,9 +76,10 @@ Where it stops: it's in early access and the list of integrations is short. Magp
 - Few integrations compared with older tools
 
 **Pricing:**
-- Starter: $49/month, 3 seats, 300 AI conversations
-- Growth: $149/month, 10 seats, 1,000 AI conversations
-- Extra AI conversations: $0.10 each
+- Starter: $49/month, 300 AI conversations
+- Growth: $149/month, 1,000 AI conversations
+- Business: $399/month, 3,000 AI conversations
+- Unlimited teammates and every feature on all three
 - Magpie is free during early access
 
 ### 2. tawk.to
@@ -287,7 +288,7 @@ If you've raised less than $10M and have 15 people or fewer, check the startup p
 
 | Tool | Best for | Starts at | How AI is charged | Free option |
 |---|---|---|---|---|
-| MagpieReply | Checked AI replies | $49/month, 3 seats | 300 conversations included, then $0.10 | Free in early access |
+| MagpieReply | Checked AI replies | $49/month, unlimited seats | 300 included, no extra charges | Free in early access |
 | tawk.to | Free chat | $0 | From $29/month | Free forever |
 | Tidio | Shopify stores | $33/month | Shares the conversation limit | Free plan |
 | Crisp | Flat pricing | $45/month, 4 seats | Monthly credits | Free plan |

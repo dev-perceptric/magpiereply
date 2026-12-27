@@ -32,11 +32,11 @@ The switch makes sense when you mostly use the inbox, the chat bubble and AI ans
 
 | | Intercom | MagpieReply Growth |
 |---|---|---|
-| Seats | 5 x $85 = $425 | Included, up to 10 |
+| Seats | 5 x $85 = $425 | Included, unlimited |
 | AI | 500 x $0.99 = $495 | Included, up to 1,000 conversations |
 | Total a month | $920 | $149 |
 
-Intercom's seat price is the yearly-billed one, and ours is the monthly one. The AI columns count different things (outcomes there, conversations Magpie replied in here), so check your own numbers. If Fin is involved in 2,000 conversations a month, our extra 1,000 would add $100.
+Intercom's seat price is the yearly-billed one, and ours is the monthly one. The AI columns count different things (outcomes there, conversations Magpie replied in here), so check your own numbers. If Fin is involved in 2,000 conversations a month, you'd need our Business plan at $399.
 
 There's another thing some teams are weighing. Intercom renamed itself Fin in May 2026, and Salesforce completed its purchase that September. Your account keeps working. Still, if you've got a renewal coming up, it's a good moment to look at what you use.
 
@@ -108,7 +108,7 @@ This is the step where people lose a week, because they try to make the new tool
 - **Teams and people:** invite everyone, create teams, set business hours.
 - **Saved replies:** copy your top 20. In MagpieReply you type a slash and the short name to use one.
 - **Rules:** most small teams need three to five. For example: "if the message contains *invoice*, assign it to Billing", or "if it's from our VIP list, set priority to high".
-- **AI instructions:** don't paste Fin's guidance as it is. Read it and keep the lines that are still true. If you used Procedures in Fin, the simple ones can become procedures in MagpieReply (early access, on Growth), as long as no step has to change something in another system.
+- **AI instructions:** don't paste Fin's guidance as it is. Read it and keep the lines that are still true. If you used Procedures in Fin, the simple ones can become procedures in MagpieReply (early access), as long as no step has to change something in another system.
 
 ::checklist Before you connect a real customer
 - Contacts and conversations imported, and the skipped list checked

@@ -68,8 +68,8 @@ It stops before the third level. Magpie won't change that house number. It'll te
 **Pros:**
 - Rules, macros and webhooks on every plan
 - Every AI answer is checked before it goes out
-- Starts at $49 with 3 seats
-- Read-only lookups in Stripe and Linear (early access, on Growth)
+- Starts at $49 with unlimited teammates
+- Read-only lookups in Stripe and Linear (early access)
 
 **Cons:**
 - Can't change orders, bookings or accounts
@@ -77,8 +77,10 @@ It stops before the third level. Magpie won't change that house number. It'll te
 - Early access
 
 **Pricing:**
-- Starter: $49/month, 3 seats, 300 AI conversations
-- Growth: $149/month, 10 seats, 1,000 AI conversations
+- Starter: $49/month, 300 AI conversations
+- Growth: $149/month, 1,000 AI conversations
+- Business: $399/month, 3,000 AI conversations
+- Unlimited teammates and every feature on all three
 - Magpie is free during early access
 
 ### 2. Intercom with Fin
@@ -321,7 +323,7 @@ The meter is hard to predict. Going through a day of support messages counts as 
 
 | Tool | Sorts | Answers | Acts | Starts at | How AI is charged |
 |---|---|---|---|---|---|
-| MagpieReply | Yes | Yes | No | $49/month, 3 seats | 300 included, then $0.10 |
+| MagpieReply | Yes | Yes | No | $49/month, unlimited seats | 300 included, no extra charges |
 | Intercom with Fin | Yes | Yes | Yes | $19/seat/month | $0.99 per outcome |
 | Gorgias | Yes | Yes | Orders, from Basic | $40/month | Monthly bundle |
 | Zendesk | Yes | Yes | Yes | $19/agent/month | $1.50 to $2 per resolution |
@@ -350,7 +352,7 @@ Tagging, assigning, reminders, answers to common questions, order updates and si
 A chatbot talks to the customer. Automation is wider: it also covers what happens behind the scenes, like routing a message or updating a record.
 
 ### How much does customer service automation cost?
-Rules are usually included in a help desk from around $19 to $65 a user. AI answers cost roughly $0.10 to $2 each, depending on the tool and what it counts.
+Rules are usually included in a help desk from around $19 to $65 a user. AI answers cost roughly $0.15 to $2 each, depending on the tool and what it counts.
 
 ### Will automation annoy my customers?
 It does when it blocks the way to a person. Keep "talk to someone" easy to find, and most people are happy to get a fast answer from a machine.

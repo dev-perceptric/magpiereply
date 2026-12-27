@@ -38,7 +38,7 @@ Here's the setup. Five people answer customers. AI takes part in 200, 1,000 or 3
 
 | Tool | 200 AI chats | 1,000 AI chats | 3,000 AI chats |
 |---|---|---|---|
-| MagpieReply | $79 | $149 | $349 |
+| MagpieReply | $49 | $149 | $399 |
 | Crisp | $95 | $295 | Over the included credit |
 | My AskAI, plus your help desk | $199 | $199 | About $439 |
 | LiveAgent, with your own AI account | About $167 | About $255 | About $475 |
@@ -71,35 +71,36 @@ Look at the last row from left to right. At 200 chats, Fin costs less than three
 
 **Best for:** small and mid-size teams that want to know the bill before the month starts
 
-**What kind of flat:** an allowance, then $0.10 per conversation, with a hard stop if you want one
+**What kind of flat:** flat with a stop. At the limit, your team takes the new chats
 
-MagpieReply is a shared inbox with an AI agent built in, and it's our product. Our plans work like a phone contract. Starter is $49 with three seats and 300 AI conversations. Growth is $149 with ten seats and 1,000. A conversation counts once, when Magpie sends at least one reply, and it doesn't matter if it took one message or fifteen. It also doesn't matter if Magpie solved it. Chats your team handles alone are free.
+MagpieReply is a shared inbox with an AI agent built in, and it's our product. You pay one price a month and there are no extra charges. Starter is $49 with 300 AI conversations, Growth is $149 with 1,000, and Business is $399 with 3,000. Your whole team can join on any of them. A conversation counts once when Magpie sends at least one answer, and that covers everything it answers there for 7 days. It doesn't matter if it took one message or fifteen, or if Magpie solved it. Chats your team handles alone are free.
 
 For our five-person team:
 
-- **200 chats:** Starter, plus two extra seats at $15. $49 + $30 = $79.
+- **200 chats:** Starter covers it. $49.
 - **1,000 chats:** Growth covers it. $149.
-- **3,000 chats:** Growth, plus 2,000 extra at $0.10. $149 + $200 = $349.
+- **3,000 chats:** Business covers it. $399.
 
-If even that much movement bothers you, Growth has a spending cap. When you reach it, Magpie hands new chats to your team until the next month.
+The weak spot is just past a limit. At 1,500 chats you'd need Business at $399, while LiveAgent comes to about $310 and My AskAI to about $259 plus your help desk. If you'd rather not move up, you don't have to. Your admins get an email at 80% and at 100%, and then Magpie hands new chats to your team until the next month.
 
-What you should weigh against the low price: we're in early access. These are early access prices, the list of integrations is short, and Magpie can't make changes in your other systems. It's cheaper partly because it does less than the big names.
+What you should weigh against the price: we're in early access. These are early access prices, the list of integrations is short, and Magpie can't make changes in your other systems. It does less than the big names.
 
 **Pros:**
-- Cheapest in the table at all three volumes
-- A conversation costs the same however long it is
-- Spending cap on Growth
-- Seats are included, and extra ones are $15
+- One price a month, with no extra charges
+- A long conversation counts the same as a short one
+- Unlimited teammates on every plan
+- Your team keeps working in the inbox after the AI limit
 
 **Cons:**
-- You pay for a conversation even when a person finishes it
-- The cap isn't on the Starter plan
+- A conversation Magpie answers counts even when a person finishes it
+- A big step from $149 to $399 once you pass 1,000 AI conversations
 - Early access, so features and prices can still change
 
 **Pricing:**
-- Starter: $49/month ($44 on yearly billing), 3 seats, 300 AI conversations
-- Growth: $149/month ($134 on yearly billing), 10 seats, 1,000 AI conversations
-- Extra AI conversations: $0.10 each
+- Starter: $49/month ($44 on yearly billing), 300 AI conversations
+- Growth: $149/month ($134 on yearly billing), 1,000 AI conversations
+- Business: $399/month ($359 on yearly billing), 3,000 AI conversations
+- Unlimited teammates and every feature on all three
 - Free during early access
 
 Everything's on the [pricing page](/pricing/), including what counts as a conversation.
@@ -287,7 +288,7 @@ This is the row most pricing pages leave out, and it's the one that bites.
 
 | Tool | Over your limit |
 |---|---|
-| MagpieReply | $0.10 per conversation, or a cap that sends new chats to your team (Growth) |
+| MagpieReply | No charge. New chats go to your team until next month, or you move up a plan |
 | Crisp | Ask what extra AI credit costs |
 | My AskAI | About $0.12 or $0.10 per ticket |
 | LiveAgent | You pay your AI provider for what you use |
@@ -295,7 +296,7 @@ This is the row most pricing pages leave out, and it's the one that bites.
 | Smartsupp | Ask about the AI agent |
 | Helply | $40 per 1,000 credits |
 
-Now picture a normal 1,000-chat month followed by a 3,000-chat December. With Fin at $0.99 and half solved, December costs $990 more. With MagpieReply it costs $200 more. With eesel, you'd either move up a plan or reach your cap and let your team take the rest. None of those is wrong. You just want to know which one you signed.
+Now picture a normal 1,000-chat month followed by a 3,000-chat December. With Fin at $0.99 and half solved, December costs $990 more. With MagpieReply you'd stay at $149 and let your team take the rest, or move up to Business, which is $250 more. With eesel, you'd either move up a plan or reach your cap and let your team take the rest. None of those is wrong. You just want to know which one you signed.
 
 ## How to Choose
 
@@ -315,10 +316,10 @@ MagpieReply, Crisp, My AskAI, eesel AI, Smartsupp and Helply sell fixed monthly 
 At low volume, often not. In our example, Fin costs less than three of the flat tools at 200 conversations and more than all of the ones we could price at 3,000. Work it out with your own volume and an honest guess at how much the AI will solve.
 
 ### What is the cheapest AI customer service software at 1,000 conversations a month?
-Of the tools we could work out for a five-person team, MagpieReply at $149, then My AskAI at $199 plus a help desk. Check what's included, because the cheapest tools also do fewer things.
+For our five-person team, MagpieReply came to $149 and My AskAI to $199 plus a help desk. We couldn't work out a price for Smartsupp or Helply at that volume, so ask them too. And check what's included, because cheaper tools often do fewer things.
 
 ### Can I set a spending limit?
-On several of them. MagpieReply (Growth) and eesel have caps, and with LiveAgent you'd control spending in your own AI account. Outside this list, Fin and Help Scout also offer limits.
+On several of them. MagpieReply never charges past your plan's price, eesel lets you set a cap, and with LiveAgent you'd control spending in your own AI account. Outside this list, Fin and Help Scout also offer limits.
 
 ### Why don't vendors offer unlimited AI?
 Each AI reply costs them money, so somebody using a hundred times more would be subsidized by everyone else. If you see "unlimited", look for a fair use policy.

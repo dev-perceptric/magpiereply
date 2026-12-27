@@ -76,8 +76,10 @@ Dedicated tools go further on the library itself. We don't have approval steps, 
 - Early access
 
 **Pricing:**
-- Starter: $49/month, 3 seats, 300 AI conversations
-- Growth: $149/month, 10 seats, 1,000 AI conversations
+- Starter: $49/month, 300 AI conversations
+- Growth: $149/month, 1,000 AI conversations
+- Business: $399/month, 3,000 AI conversations
+- Unlimited teammates and every feature on all three
 - Magpie is free during early access
 
 ### 2. Help Scout
@@ -294,7 +296,7 @@ It's a page on the internet and not much more. We didn't find a way for readers 
 
 | Tool | Best for | Starts at | Own domain | Languages | Support inbox included |
 |---|---|---|---|---|---|
-| MagpieReply | Help center plus AI agent | $49/month, 3 seats | Yes | As many as you write | Yes |
+| MagpieReply | Help center plus AI agent | $49/month, unlimited seats | Yes | As many as you write | Yes |
 | Help Scout | Small companies | $0, or $25/user/month | Check your plan | Check your plan | Yes |
 | Document360 | Documentation teams | Quote | Yes | Yes, priced in the quote | No |
 | KnowledgeOwl | Hands-on help | $100/month, 1 author | Yes | Check with them | No |

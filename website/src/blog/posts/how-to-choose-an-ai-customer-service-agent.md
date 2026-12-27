@@ -151,7 +151,7 @@ Tool B wins, even though it doesn't sit neatly inside Zendesk. If keeping Zendes
 
 ## When MagpieReply Is the Right Choice
 
-We make it, so here's the short version of who it's for. MagpieReply suits a small team that wants an inbox and an agent together, and worries more about wrong answers than about automation rates. A second model checks each chat and email reply against your content before it's sent. Your team approves replies until you decide otherwise, and pricing is flat enough to work out on a napkin: from $49 a month with 3 seats and 300 AI conversations.
+We make it, so here's the short version of who it's for. MagpieReply suits a small team that wants an inbox and an agent together, and worries more about wrong answers than about automation rates. A second model checks each chat and email reply against your content before it's sent. Your team approves replies until you decide otherwise, and pricing is flat enough to work out on a napkin: from $49 a month with 300 AI conversations and unlimited teammates.
 
 It's the wrong choice if you want to keep Zendesk, if you need the agent to refund orders or book appointments, or if you want a long list of integrations and customer stories. Magpie is in early access and doesn't have those yet. If the luggage brand above decided that Zendesk has to stay, I'd send them to Fin, eesel or My AskAI first.
 

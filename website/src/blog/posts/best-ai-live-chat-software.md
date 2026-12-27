@@ -74,9 +74,10 @@ It's a young product, still in early access. The list of integrations is short, 
 - Early access, so expect some rough edges
 
 **Pricing:**
-- Starter: $49/month, 3 seats, 300 AI conversations
-- Growth: $149/month, 10 seats, 1,000 AI conversations
-- Extra AI conversations: $0.10 each
+- Starter: $49/month, 300 AI conversations
+- Growth: $149/month, 1,000 AI conversations
+- Business: $399/month, 3,000 AI conversations
+- Unlimited teammates and every feature on all three
 - Magpie is free during early access
 
 ### 2. Intercom
@@ -310,7 +311,7 @@ Here's the example team again: two people, 300 chats handled by AI, 200 of which
 
 Seat prices are the yearly-billed ones where a vendor offers both, and we left out optional extras.
 
-Two warnings about this table. It moves a lot with volume: at 30 AI chats a month, Intercom drops to around $58 and the gap almost closes. And the cheapest answer isn't always the cheapest result. If a $0.99 tool can cancel an order by itself and a $0.10 tool passes it to your team, you're paying for that difference in staff time.
+Two warnings about this table. It moves a lot with volume: at 30 AI chats a month, Intercom drops to around $58 and the gap almost closes. And the cheapest answer isn't always the cheapest result. If a $0.99 tool can cancel an order by itself and a cheaper tool passes it to your team, you're paying for that difference in staff time.
 
 ## AI Live Chat Software Comparison
 

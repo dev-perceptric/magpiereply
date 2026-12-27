@@ -71,7 +71,7 @@ MagpieReply is a shared inbox with an AI agent built in, and it's our own produc
 
 It lands in the same [shared inbox](/inbox/) your team already works in, assigned to a team you choose, such as Billing. The customer is told that a teammate will reply. There's one more reason a handoff can happen: a second model checks each reply, and if a claim isn't in your sources, the reply is held and the chat goes to a person with a note saying so.
 
-On the bill, a conversation counts once if Magpie sent at least one reply, handed over or not. That's 10 cents past your plan's limit. Conversations your team handles alone are free.
+A conversation counts toward your plan once Magpie has sent at least one answer, handed over or not. If all it did was pass the customer to a person, it doesn't count. Conversations your team handles alone are free.
 
 It's in early access. If you need routing by skill, language and time zone across 60 agents, look further down.
 
@@ -86,8 +86,10 @@ It's in early access. If you need routing by skill, language and time zone acros
 - Few connected apps for the note to draw on
 
 **Pricing:**
-- Starter: $49/month, 3 seats, 300 AI conversations
-- Growth: $149/month, 10 seats, 1,000 AI conversations
+- Starter: $49/month, 300 AI conversations
+- Growth: $149/month, 1,000 AI conversations
+- Business: $399/month, 3,000 AI conversations
+- Unlimited teammates and every feature on all three
 
 ### 2. Intercom (Fin)
 
@@ -315,7 +317,7 @@ It's for phone, with texts and email as follow-up, so it won't help with your ch
 
 | Tool | Do you pay when a person has to finish? | Where your team picks up |
 |---|---|---|
-| MagpieReply | Yes, once, if Magpie replied at all ($0.10 beyond your plan) | Its own inbox |
+| MagpieReply | It counts once toward your plan, if Magpie answered first | Its own inbox |
 | Intercom (Fin) | Only when a Procedure ends in the handoff | Its own inbox |
 | Help Scout | No | Its own inbox |
 | Botpress | Yes, same as any conversation | Its own help desk |
@@ -325,7 +327,7 @@ It's for phone, with texts and email as follow-up, so it won't help with your ch
 | SiteGPT | Yes, messages are used | Its app, or Zendesk on Scale |
 | Smith.ai | $3 on top of the call | Smith.ai's people, then you |
 
-Don't let "you only pay when it's solved" decide this for you. Do the sum with your own numbers. Say 500 chats a month, and the AI solves 300. Help Scout would charge $225 for the 300 and nothing for the rest, on top of your seats. MagpieReply on Starter would charge $49 plus 200 extra at 10 cents, so $69 with three seats included, and that covers the 200 that went to a person. Paying for handoffs can still be the cheaper deal.
+Don't let "you only pay when it's solved" decide this for you. Do the sum with your own numbers. Say 500 chats a month, and the AI solves 300. Help Scout would charge $225 for the 300 and nothing for the rest, on top of your seats. With MagpieReply you'd need Growth at $149, since 500 is past Starter's 300. That includes your whole team, and it covers the 200 that went to a person. Paying for handoffs can still be the cheaper deal.
 
 ## Conclusion
 

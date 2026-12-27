@@ -85,9 +85,9 @@ LiveAgent, Freshdesk, Help Scout and Smartsupp are at yearly billing. Crisp and 
 
 ![MagpieReply's homepage](magpiereply "MagpieReply's homepage, December 2026.")
 
-**Best for:** three people who want WhatsApp, email and AI without buying ten seats
+**Best for:** three people who want WhatsApp, email and AI on the first plan
 
-MagpieReply is a shared inbox with live chat and an AI agent, and we make it. What it has in common with Crisp is the idea of one price with people included. Where it differs is the size of the first step: Starter is $49 for 3 seats, and every channel is already on it, WhatsApp and Instagram too.
+MagpieReply is a shared inbox with live chat and an AI agent, and we make it. What it has in common with Crisp is the idea of one price with people included. Where it differs is the size of the first step: Starter is $49 with unlimited teammates, and every channel is already on it, WhatsApp and Instagram too. Crisp Essentials has the bigger AI allowance, at around 450 conversations to our 300.
 
 The AI agent, Magpie, answers from your website, help articles and files. For the espresso shop, "how do I descale it?" would come straight from the manual you uploaded, with the source listed. A second model checks chat and email replies before they're sent. If the manual doesn't cover that machine, a person gets the chat, with a note.
 
@@ -95,7 +95,7 @@ There's no ticket portal for customers. In our [shared inbox](/inbox/), a conver
 
 **Pros:**
 - All channels on the $49 plan
-- 300 AI conversations included, then $0.10 each
+- 300 AI conversations included, with no extra charges
 - Conversations you handle yourself are free
 - Draft mode for the first few weeks
 
@@ -105,9 +105,10 @@ There's no ticket portal for customers. In our [shared inbox](/inbox/), a conver
 - No customer ticket portal
 
 **Pricing:**
-- Starter: $49/month, 3 seats, 300 AI conversations
-- Growth: $149/month, 10 seats, 1,000 AI conversations
-- Extra seat: $15/month
+- Starter: $49/month, 300 AI conversations
+- Growth: $149/month, 1,000 AI conversations
+- Business: $399/month, 3,000 AI conversations
+- Unlimited teammates and every feature on all three
 - Magpie is free during early access
 
 ### 2. tawk.to
@@ -273,7 +274,7 @@ The AI agent costs extra, from $19. That makes $44, and it's still less than Cri
 | Tool | Best for | Starts at | Tickets | How AI is charged | Free option |
 |---|---|---|---|---|---|
 | Crisp | 4 to 10 people | $45/month, 4 seats | $295 plan | Monthly credits | Free plan |
-| MagpieReply | AI and all channels for 3 | $49/month, 3 seats | Inbox only, no portal | Included, then $0.10 | Free in early access |
+| MagpieReply | AI and all channels on one plan | $49/month, unlimited seats | Inbox only, no portal | Included, no extra charges | Free in early access |
 | tawk.to | No budget | $0 | Yes, free | From $29/month | Free forever |
 | LiveAgent | Long cases | $15/agent/month | Every plan | Your own AI account | 30-day trial |
 | Help Scout | Email teams | $25/user/month | Shared inbox | $0.75 per resolution | Free plan |

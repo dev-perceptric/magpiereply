@@ -75,9 +75,10 @@ Phone is the gap. Our [voice agent](/voice/) is in early access and gets turned 
 - Young product, few integrations
 
 **Pricing:**
-- Starter: $49/month, 3 seats, 300 AI conversations
-- Growth: $149/month, 10 seats, 1,000 AI conversations
-- Extra AI conversation: $0.10
+- Starter: $49/month, 300 AI conversations
+- Growth: $149/month, 1,000 AI conversations
+- Business: $399/month, 3,000 AI conversations
+- Unlimited teammates and every feature on all three
 - Magpie is free during early access
 
 ### 2. respond.io
@@ -303,7 +304,7 @@ This is the channel list each company names on its own pages. A dash means we di
 
 | Tool | WhatsApp + Instagram start at | TikTok | Telegram | Phone |
 |---|---|---|---|---|
-| MagpieReply | $49/month, 3 seats | Yes | Yes | Early access |
+| MagpieReply | $49/month, unlimited seats | Yes | Yes | Early access |
 | respond.io | $79/month, 5 users | Yes | Yes | Yes |
 | Crisp | $95/month, 10 seats | - | Yes | Yes |
 | Trengo | €119/month, 3 users | Yes | - | Add-on |
@@ -317,7 +318,7 @@ And this is how the AI is charged:
 
 | Tool | How AI is charged | Free plan or trial |
 |---|---|---|
-| MagpieReply | 300 conversations included, then $0.10 | Free in early access |
+| MagpieReply | 300 included, no extra charges | Free in early access |
 | respond.io | Credits, from Growth | 7-day trial |
 | Crisp | Monthly credit in dollars | Free plan |
 | Trengo | €0.25 surcharge on WhatsApp and SMS conversations | Trial |

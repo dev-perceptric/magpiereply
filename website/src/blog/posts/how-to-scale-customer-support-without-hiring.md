@@ -143,13 +143,13 @@ Then borrow help for the real peaks. An engineer who does two hours of support a
 
 This is where the napkin earns its keep. "We grew by 67%, we absorbed it for six months with the same team, and here's what's left" is a very strong case for a fourth person.
 
-Let's compare the costs, too. AI pricing varies a lot. Those 405 AI-solved conversations would cost about $401 a month at $0.99 each, which is what [Fin charges per outcome](https://fin.ai/pricing). On a plan with conversations included, it could be much less. Both are well under a salary, but neither can call an angry driving school owner and make it right.
+Let's compare the costs, too. AI pricing varies a lot. Those 405 AI-solved conversations would cost about $401 a month at $0.99 each, which is what [Fin charges per outcome](https://fin.ai/pricing). On a plan with a set number of conversations, it depends on how many the AI joins. Either way it's well under a salary, but no AI can call an angry driving school owner and make it right.
 
 ## Scale Support With MagpieReply
 
 MagpieReply can help with steps 2 and 3. Magpie, the AI agent, answers from your help pages, website and files, and hands over the rest with a note on what the customer wants and what's been tried. Your team gets customer details beside the chat, saved replies, and macros that do four clicks in one.
 
-For our driving school company, Growth would be the one to look at: $149 a month, with 10 seats and 1,000 AI conversations. You pay for conversations where Magpie sends a reply, solved or not, so count those rather than the 405. If it replies in all 1,350, that's 350 extra at $0.10, or $35 more.
+For our driving school company, count the conversations where Magpie sends an answer, solved or not, rather than the 405. If it answers in all 1,350, that takes our Business plan at $399 a month, which covers 3,000 and is about what Fin would charge for those 405. If Magpie answers in 1,000 or fewer, Growth at $149 is enough. Both include your whole team.
 
 In return, you should know we're in early access. Magpie can look things up in Stripe and Linear and can't change anything there, and we don't have public customer results to show you yet. So run your own numbers from a month of drafts, and use them in place of my 30%.
 

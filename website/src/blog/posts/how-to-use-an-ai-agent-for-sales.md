@@ -140,7 +140,7 @@ Say 200 people chat in a month, and 30 get passed on. Your team says 18 of them 
 
 ## How MagpieReply Handles Sales Questions
 
-MagpieReply is our product, so here's where it fits. Magpie, the AI agent, sits on your website chat, email, WhatsApp, Instagram and other apps, and answers from your product pages and price list. A second model checks every price, date and offer against those pages before the reply goes out. You can write a short procedure, such as "when someone asks about weddings, ask for the date and the number of guests, then hand over to Maria" (procedures are early access, on the Growth plan).
+MagpieReply is our product, so here's where it fits. Magpie, the AI agent, sits on your website chat, email, WhatsApp, Instagram and other apps, and answers from your product pages and price list. A second model checks every price, date and offer against those pages before the reply goes out. You can write a short procedure, such as "when someone asks about weddings, ask for the date and the number of guests, then hand over to Maria" (procedures are in early access).
 
 It can't take an order, see your calendar or book a meeting. It can share your booking or order link if it's on your website. HubSpot isn't connected yet either, so leads stay in the inbox with a contact record, or you send them on with a webhook. If you need meetings booked automatically, one of the others in the table will suit you better.
 

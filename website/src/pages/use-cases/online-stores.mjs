@@ -162,7 +162,7 @@ export default useCasePage({
   faqItems: [
     ['Does Magpie work with Shopify?', 'Shopify is coming next. Today Magpie answers from your policies and help center, and checks payments in Stripe.'],
     ['Can Magpie give refunds?', 'No. Magpie finds double charges and explains them, and refunds stay with your team. Magpie can suggest one in a reply, but any refund of $50 or more waits for a teammate to approve.'],
-    ['What happens on our busiest days?', 'Magpie answers every chat at once, so nobody waits in a queue. A monthly spending cap keeps AI costs in check.'],
+    ['What happens on our busiest days?', "Magpie answers every chat at once, so nobody waits in a queue. Your price stays the same. If you reach your plan's AI conversations for the month, Magpie hands new ones to your team, or you can move up a plan."],
     ['Can shoppers still reach a person?', 'Always. When a shopper asks for a person, or is upset, Magpie hands the chat to your team with a short note.'],
   ],
   close: { title: 'Try Magpie <em>with your online store</em>', lead: "Add your store's website, ask Magpie the questions your shoppers ask, and check its answers before customers see them." },

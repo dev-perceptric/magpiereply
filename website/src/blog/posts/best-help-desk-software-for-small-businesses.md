@@ -59,14 +59,14 @@ Our pool company has all four in June, and none of them in January. That's worth
 
 **Best for:** small teams that keep typing the same answers
 
-MagpieReply is a help desk with an AI agent, and small teams are who we made it for. The $49 plan has 3 seats, [one inbox for all your channels](/inbox/), a help center on your own domain, rules, macros and reports. You don't have to work out which of those you'll be missing, because the bigger plan mostly adds AI volume and lookups.
+MagpieReply is a help desk with an AI agent, and small teams are who we made it for. The $49 plan has unlimited teammates, [one inbox for all your channels](/inbox/), a help center on your own domain, rules, macros and reports. You don't have to work out which of those you'll be missing, because the bigger plans only add more AI.
 
 Take the pool company in June. "Is it safe to swim after the chlorine treatment?" comes in five times a day. Magpie, our AI agent, finds the answer in your website or help articles and writes the reply. You can have it wait for your approval, which is where everyone starts, or let it send once it's proved itself on replies your team has already sent. If it can't find the answer in your content, it passes the customer to you with a short note.
 
 It can't book the technician, though. Magpie answers and hands over. It doesn't touch calendars, orders or payments. And we're in early access, so if you need something with ten years of history behind it, the next names are safer.
 
 **Pros:**
-- 3 seats and every channel on the first plan
+- Unlimited teammates and every channel on the first plan
 - Help center included, with several languages
 - AI replies are checked against your content
 - Setup is adding your website, with no code
@@ -77,9 +77,10 @@ It can't book the technician, though. Magpie answers and hands over. It doesn't 
 - No ready-made connection to most accounting or CRM tools
 
 **Pricing:**
-- Starter: $49/month, 3 seats, 300 AI conversations
-- Growth: $149/month, 10 seats, 1,000 AI conversations
-- Extra seat: $15/month
+- Starter: $49/month, 300 AI conversations
+- Growth: $149/month, 1,000 AI conversations
+- Business: $399/month, 3,000 AI conversations
+- Unlimited teammates and every feature on all three
 - Magpie is free during early access
 
 ### 2. Help Scout
@@ -285,7 +286,7 @@ There's a startup offer as well. Ask about it before you pay.
 
 | Tool | Best for | Plan | Cost for 4 | How AI is charged | Free plan |
 |---|---|---|---|---|---|
-| MagpieReply | Repeated questions | Starter + 1 seat | $64 | 300 conversations included | Free in early access |
+| MagpieReply | Repeated questions | Starter | $49 | 300 conversations included | Free in early access |
 | Help Scout | Easy to adopt | Standard | $100 | $0.75 per resolution | Yes, small |
 | Zoho Desk | Lowest budget | Standard | about $56 | Depends on plan | Yes, 3 users |
 | Freshdesk | Classic ticketing | Growth | $76 | $49 per 100 sessions | No |

@@ -53,11 +53,11 @@ Say you run ticketing software for small theaters. Five people, 1,000 conversati
 | Intercom Essential | $95 | $495 | $590 | It's resolved, or a task is completed |
 | Hiver Growth | $125 | $400 | $525 | It's resolved |
 | Front Professional | $325 | $273 | $598 | The AI has the conversation |
-| MagpieReply Growth | $149, 10 seats | included | $149 | The AI replies |
+| MagpieReply Growth | $149, unlimited seats | included | $149 | The AI replies |
 
 Prices are for yearly billing, apart from MagpieReply on monthly billing. Hiver also gives $500 in AI credits on that plan, which could wipe out the AI cost for at least the first month.
 
-The last column is the one to read slowly. "Resolved" sounds safest, since you only pay for success. But a tool that charges a low price for every conversation can still be cheaper, as long as the AI is decent. At $0.10 a conversation, solving one in seven already works out at $0.70 per solved question.
+The last column is the one to read slowly. "Resolved" sounds safest, since you only pay for success. But a tool that charges for every conversation can still be cheaper, as long as the AI is decent. In our example, Front's $273 for 700 conversations works out at about $0.55 for each of the 500 solved ones.
 
 ## The 7 Best Help Scout Alternatives With an AI Agent in 2027
 
@@ -88,7 +88,7 @@ What you'd give up: Help Scout has had years to polish its [shared inbox](/inbox
 **Pros:**
 - Your team can approve every reply, for as long as you like
 - Sources listed under each answer
-- Clear price, with 10 seats and 1,000 AI conversations on Growth
+- Clear price, with unlimited teammates and 1,000 AI conversations on Growth
 
 **Cons:**
 - Early access, including the replay tests and lookups
@@ -96,9 +96,10 @@ What you'd give up: Help Scout has had years to polish its [shared inbox](/inbox
 - No HIPAA plan listed
 
 **Pricing:**
-- Starter: $49/month, 3 seats, 300 AI conversations
-- Growth: $149/month, 10 seats, 1,000 AI conversations
-- Extra AI conversations: $0.10 each
+- Starter: $49/month, 300 AI conversations
+- Growth: $149/month, 1,000 AI conversations
+- Business: $399/month, 3,000 AI conversations
+- Unlimited teammates and every feature on all three
 - Magpie is free during early access
 
 ### 2. Intercom
@@ -269,7 +270,7 @@ They're also the most expensive here, at $1.50 per resolution if you commit. Our
 | Tool | The AI agent | Starts at | How AI is charged | Free option |
 |---|---|---|---|---|
 | Help Scout | Scout | $25/user/month | $0.75 per resolution | Free plan |
-| MagpieReply | Magpie | $49/month, 3 seats | Included, then $0.10 a conversation | Free in early access |
+| MagpieReply | Magpie | $49/month, unlimited seats | Included, no extra charges | Free in early access |
 | Intercom | Fin | $19/seat/month | $0.99 per outcome | 14-day trial |
 | Hiver | Frontline Agent | $25/user/month | $0.80 per resolution | 7-day trial |
 | Crisp | Hugo | $45/month, 4 seats | Monthly credits | Free plan |
@@ -302,7 +303,7 @@ Yes. Scout answers customers through the Envoy add-on for $0.75 per resolution. 
 A conversation the AI finishes by itself. If the customer asks for more help, you aren't charged, and one conversation is never charged twice.
 
 ### What is the cheapest Help Scout alternative with AI?
-For five people and 700 AI conversations a month, MagpieReply came out lowest in our example at $149 on Growth. For a tiny team with little AI volume, Crisp Mini at $45 is lower.
+It depends on your volume. For five people and 700 AI conversations a month, MagpieReply Growth came to $149 in our example. For a tiny team with little AI volume, Crisp Mini at $45 is lower.
 
 ### Can I keep my help center when I leave Help Scout?
 Copy the articles over before you close the account. Some AI agents, Magpie included, can read your old help center as a website while you're moving.

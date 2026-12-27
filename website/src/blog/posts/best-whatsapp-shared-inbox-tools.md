@@ -86,10 +86,11 @@ Look elsewhere if you want WhatsApp marketing. You can send approved templates o
 - Early access, with a short integrations list
 
 **Pricing:**
-- Starter: $49/month, 3 seats, 300 AI conversations
-- Growth: $149/month, 10 seats, 1,000 AI conversations
-- Extra seat: $15/month
-- Five people: $79/month (Starter plus two seats)
+- Starter: $49/month, 300 AI conversations
+- Growth: $149/month, 1,000 AI conversations
+- Business: $399/month, 3,000 AI conversations
+- Unlimited teammates and every feature on all three
+- Five people: $49/month on Starter
 
 ### 2. respond.io
 
@@ -310,7 +311,7 @@ For plain WhatsApp support it's the most expensive route on this page. You need 
 
 | Tool | Five people cost | WhatsApp broadcasts | AI replies | Free trial |
 |---|---|---|---|---|
-| MagpieReply | $79/month | No | Every plan | Free in early access |
+| MagpieReply | $49/month | No | Every plan | Free in early access |
 | respond.io | $79/month | From Growth | From Growth | 7 days |
 | SleekFlow | $79/month | From Pro | From Pro | 7 days |
 | Wati | $135/month | Every plan | Every plan, with credits | 7 days |

@@ -68,7 +68,7 @@ What you won't find is a long app directory. We're in early access, there's no C
 **Pros:**
 - Every channel is on the first paid plan
 - Works with or without the AI
-- 3 seats included, and extra ones are $15
+- Unlimited teammates on every plan
 - Private notes, teams, rules and macros on every plan
 
 **Cons:**
@@ -77,9 +77,10 @@ What you won't find is a long app directory. We're in early access, there's no C
 - No co-writing of replies
 
 **Pricing:**
-- Starter: $49/month, 3 seats, 300 AI conversations
-- Growth: $149/month, 10 seats, 1,000 AI conversations
-- Extra seat: $15/month
+- Starter: $49/month, 300 AI conversations
+- Growth: $149/month, 1,000 AI conversations
+- Business: $399/month, 3,000 AI conversations
+- Unlimited teammates and every feature on all three
 - Magpie is free during early access
 
 ### 2. Missive
@@ -285,7 +286,7 @@ Prices per user are hard to compare in your head, so here's what a team of five 
 
 | Tool | Best for | Plan for 5 people | Monthly cost for 5 | Free option |
 |---|---|---|---|---|
-| MagpieReply | Several channels plus AI drafts | Starter + 2 seats | $79 | Free in early access |
+| MagpieReply | Several channels plus AI drafts | Starter | $49 | Free in early access |
 | Missive | Teams that live in email | Productive | $120 | 30-day trial |
 | Front | Several departments | Starter (one channel) | $125 | 14-day trial |
 | Help Scout | First step out of Gmail | Standard | $125 | Free plan |

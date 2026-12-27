@@ -64,8 +64,8 @@ It doesn't work in Slack channels you share with customers. Our Slack connection
 **Pros:**
 - Company pages with custom fields and history
 - Checked AI answers from your docs
-- $79 a month for five people
-- Known bugs from Linear, charges from Stripe (early access, on Growth)
+- $49 a month for five people, or fifty
+- Known bugs from Linear, charges from Stripe (early access)
 
 **Cons:**
 - No shared Slack or Teams channels with customers
@@ -73,8 +73,10 @@ It doesn't work in Slack channels you share with customers. Our Slack connection
 - No CRM connection yet
 
 **Pricing:**
-- Starter: $49/month, 3 seats, 300 AI conversations
-- Growth: $149/month, 10 seats, 1,000 AI conversations
+- Starter: $49/month, 300 AI conversations
+- Growth: $149/month, 1,000 AI conversations
+- Business: $399/month, 3,000 AI conversations
+- Unlimited teammates and every feature on all three
 - Magpie is free during early access
 
 ### 2. Pylon
@@ -280,7 +282,7 @@ The cost column is five people on the plan a B2B team would most likely need, be
 
 | Tool | Shared Slack channels | Microsoft Teams | SLAs | Customer portal | 5 people per month |
 |---|---|---|---|---|---|
-| MagpieReply Starter + 2 seats | No | No | No | No | $79 |
+| MagpieReply Starter | No | No | No | No | $49 |
 | Pylon Professional | Yes | On Advanced | Yes | On Advanced | $445 |
 | Plain Horizon | Yes | Yes | Yes | Not listed | $495 |
 | Front Professional | Yes | Not listed | Check with sales | Not listed | $325 |

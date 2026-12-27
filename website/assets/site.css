@@ -142,8 +142,8 @@ h2 em, h3 em { font-style: normal; }
 .plans { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
 .plan { position: relative; display: flex; flex-direction: column; align-items: flex-start; padding: 32px; border: 1px solid var(--line); border-radius: var(--bubble); background: var(--surface); overflow: hidden; }
 .plan > * { position: relative; }
-.plan > .state { position: absolute; top: 28px; right: 28px; }
-.plan h3 { margin-top: 14px; font-size: 32px; }
+.plan > .state { position: absolute; top: 38px; right: 28px; }
+.plan h3 { font-size: 32px; }
 .plan > p { margin-top: 8px; min-height: 3.1em; color: var(--text-2); }
 .amt { display: flex; align-items: baseline; gap: 8px; margin-top: 24px; }
 .amt b { font: 400 60px/1 var(--display); letter-spacing: -0.05em; }
@@ -565,6 +565,7 @@ h2 em, h3 em { font-style: normal; }
   .numbers .ruled { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .big { font-size: 32px; }
   .plan { padding: 26px 22px; }
+  .plan > .state { top: 32px; right: 22px; }
   .pair > * { margin: 0 !important; }
   .duo { flex-direction: column; align-items: center; }
   .duo > :last-child { margin: 16px 0 0; }

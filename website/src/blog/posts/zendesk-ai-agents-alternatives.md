@@ -72,7 +72,7 @@ There's a good reason to stay as well. The built-in AI has no second login and n
 
 MagpieReply is a shared inbox with an AI agent, and it's our own product. If your Zendesk is five people, one email address, a chat widget and a macro called "refund v2 FINAL", you may not need Zendesk.
 
-You get one inbox for email, chat, WhatsApp and social messages, with the AI agent, Magpie, built in. Growth is $149 a month for 10 seats and 1,000 AI conversations. The team in our example would go from at least $1,137.50 to $149, as long as Magpie replies in 1,000 conversations or fewer. (We count conversations and Zendesk counts resolutions, so it isn't a perfect match.)
+You get one inbox for email, chat, WhatsApp and social messages, with the AI agent, Magpie, built in. Growth is $149 a month for unlimited teammates and 1,000 AI conversations. The team in our example would go from at least $1,137.50 to $149, as long as Magpie replies in 1,000 conversations or fewer. (We count conversations and Zendesk counts resolutions, so it isn't a perfect match.)
 
 We think the better reason is the checking. Before a chat or email reply goes out, a second model looks for every claim in your sources. If it can't find one, the reply waits for a person. We didn't find a check like this on the Zendesk pages we read.
 
@@ -89,8 +89,10 @@ What you'd give up is real: the marketplace with 1,000+ apps, call center featur
 - Read-only lookups, so refunds stay with your team
 
 **Pricing:**
-- Starter: $49/month, 3 seats, 300 AI conversations
-- Growth: $149/month, 10 seats, 1,000 AI conversations
+- Starter: $49/month, 300 AI conversations
+- Growth: $149/month, 1,000 AI conversations
+- Business: $399/month, 3,000 AI conversations
+- Unlimited teammates and every feature on all three
 - Free during early access
 
 ### 2. Help Scout
@@ -312,7 +314,7 @@ It's the most hands-on tool in this half of the list. That's good if you want co
 | Tool | Keep Zendesk? | Starts at | How AI is charged |
 |---|---|---|---|
 | Zendesk AI agents | Yes | $19/agent/month | $1.50 to $2.00 per resolution |
-| MagpieReply | No | $49/month | Included, then $0.10 per conversation |
+| MagpieReply | No | $49/month | Included, no extra charges |
 | Help Scout | No | $25/user/month | $0.75 per resolution |
 | Freshdesk | No | $19/agent/month | $0.49 per session |
 | Gorgias | No | $40/month | Monthly bundle, about $1 each |
@@ -342,7 +344,7 @@ Yes. Fin, My AskAI, eesel AI, Yuma AI and Chatbase all list Zendesk as a help de
 In short, a ticket the AI closed without a person stepping in. The exact rules are Zendesk's, so read the current definition in their help center before you commit to a number.
 
 ### What is the cheapest alternative to Zendesk AI?
-If you're keeping Zendesk, My AskAI at $199 a month for about 1,000 tickets. If you're leaving it, MagpieReply starts at $49 a month with 3 seats and 300 AI conversations.
+If you're keeping Zendesk, My AskAI at $199 a month for about 1,000 tickets. If you're leaving it, MagpieReply starts at $49 a month with unlimited teammates and 300 AI conversations.
 
 ### Do I lose my tickets if I leave Zendesk?
 Only if you close the account without exporting them. Admins can export tickets as JSON, CSV or XML on plans that include data export, and Zendesk's API covers the rest.

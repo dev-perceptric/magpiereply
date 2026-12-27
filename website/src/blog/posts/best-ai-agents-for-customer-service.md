@@ -7,6 +7,7 @@ topic: 1
 group: AI agents
 published: 2026-12-26T10:30-05:00
 checked: 2026-12-26
+updated: 2026-12-27
 ---
 Somebody at your company has probably asked why you don't have an AI agent yet. Maybe it was your CEO, back from a conference. Now it's your job to have an opinion by Friday.
 
@@ -61,12 +62,12 @@ MagpieReply is an AI customer service agent with a shared inbox built in. It's o
 
 You don't need a help desk underneath, because the inbox comes with it: website chat, email, WhatsApp, Instagram and more. It's all in early access, and we don't have customer results to show you yet. What we have is Draft mode, where Magpie writes and you press send, so you can judge it on your own conversations.
 
-Here's what it can't do. Magpie won't cancel an order, send a refund or change a record in another app. On the Growth plan it can look things up in Stripe and Linear, for the customer who's writing and nobody else. If most of your tickets need something *done*, start with Fin or Gorgias below.
+Here's what it can't do. Magpie won't cancel an order, send a refund or change a record in another app. It can look things up in Stripe and Linear, for the customer who's writing and nobody else. If most of your tickets need something *done*, start with Fin or Gorgias below.
 
 **Pros:**
 - Every reply is checked against your content
 - Inbox and AI agent in one price
-- 10 cents per extra AI conversation, solved or not
+- One price a month, with no extra charges
 - Free during early access
 
 **Cons:**
@@ -75,8 +76,10 @@ Here's what it can't do. Magpie won't cancel an order, send a refund or change a
 - No published customer results
 
 **Pricing:**
-- Starter: $49/month, 3 seats, 300 AI conversations
-- Growth: $149/month, 10 seats, 1,000 AI conversations
+- Starter: $49/month, 300 AI conversations
+- Growth: $149/month, 1,000 AI conversations
+- Business: $399/month, 3,000 AI conversations
+- Unlimited teammates and every feature on all three
 
 ### 2. Fin
 
@@ -304,7 +307,7 @@ Prices are hard to compare because everyone counts something different. So here'
 
 | Tool | Keeps your help desk? | You're charged for | AI cost for 1,000 conversations |
 |---|---|---|---|
-| MagpieReply | It is the inbox | AI conversations | $149, with 10 seats |
+| MagpieReply | It is the inbox | AI conversations | $149, with unlimited seats |
 | Fin | Yes | Outcomes, $0.99 | About $495 |
 | Zendesk AI agents | You're on Zendesk | Automated resolutions, $1.50 | Up to $750 |
 | eesel AI | Yes | Tickets, flat plans | $499 |
@@ -332,7 +335,7 @@ After that, pick two and give them the same 20 questions. Include three that hav
 Fin is the safest first trial for a team with an existing help desk, because it works with most of them and can both answer and act. For a store on Shopify it's Gorgias. For a small team starting from an ordinary inbox, try MagpieReply, as long as your customers mostly need answers.
 
 ### How much does an AI agent for customer service cost?
-From about 10 cents to $2 per conversation on the tools above, plus the monthly plan or seats. Check what triggers the charge: a reply, a session or a resolution.
+From about 12 cents to $2 per conversation on the tools above, plus the monthly plan or seats. Check what triggers the charge: a reply, a session or a resolution.
 
 ### Can an AI agent replace a customer service team?
 No, and you'd be unhappy if you tried. It takes the repeated questions. People keep the refund disputes, the odd cases and the customers who are upset. Those conversations take longer, so plan for that.

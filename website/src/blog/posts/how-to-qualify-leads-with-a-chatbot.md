@@ -120,7 +120,7 @@ In MagpieReply (that's ours) you'd set this up as a procedure. You write the ste
 
 If you'd rather keep it simple, the chat widget can also ask for a name, an email and a question or two of your own before the chat starts. I'd use that on a "Request a quote" page, where people expect it, and skip it elsewhere.
 
-It doesn't book meetings, and it doesn't write to your CRM by itself yet. HubSpot is on the way, and until then leads stay in the inbox, or you send them on with a webhook. Procedures are in early access and come with the Growth plan. If you want meetings on the calendar straight from the chat, look at [these AI agents for sales teams](/blog/best-ai-agents-for-sales-teams/).
+It doesn't book meetings, and it doesn't write to your CRM by itself yet. HubSpot is on the way, and until then leads stay in the inbox, or you send them on with a webhook. Procedures are in early access and come with every plan. If you want meetings on the calendar straight from the chat, look at [these AI agents for sales teams](/blog/best-ai-agents-for-sales-teams/).
 
 ::magpie Ask the right three questions | Magpie answers buyers from your pages, collects what your team needs, and hands over with a summary. | /use-cases/sales/ | See Magpie for sales
 

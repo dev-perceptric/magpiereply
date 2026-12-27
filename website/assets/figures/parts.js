@@ -57,8 +57,8 @@ export function live(stage, svg, tick, move, leave, set) {
   );
   bag.add(() => svg.replaceChildren());
   return {
-    set: value => {
-      set(value);
+    set: (...values) => {
+      set(...values);
       board.wake();
     },
     destroy: bag.dispose,

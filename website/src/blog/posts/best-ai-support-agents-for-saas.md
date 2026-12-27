@@ -63,13 +63,13 @@ MagpieReply is an AI support agent with a shared inbox, made by us with software
 
 Then a second model reads the reply next to the docs and lookups it's based on. A claim without a source sends the conversation to a person. For a SaaS company this is mostly about plans and limits, because "yes, that's included in Pro" is an expensive sentence to get wrong.
 
-Both lookups are in early access, are part of the Growth plan, and only read. Magpie can't change a plan, issue a refund or reset anything. And it comes with its own inbox. If you're happily settled in Zendesk, one of the next three will be less upheaval.
+Both lookups are in early access, come with every plan, and only read. Magpie can't change a plan, issue a refund or reset anything. And it comes with its own inbox. If you're happily settled in Zendesk, one of the next three will be less upheaval.
 
 **Pros:**
 - Answers from Stripe and Linear as well as docs
 - Checks each chat and email reply against its sources
-- Lets you replay it on replies your team already sent, before it answers alone (Growth)
-- $0.10 for each conversation past your plan
+- Lets you replay it on replies your team already sent, before it answers alone
+- One price a month, with unlimited teammates and no extra charges
 
 **Cons:**
 - Early access
@@ -77,9 +77,10 @@ Both lookups are in early access, are part of the Growth plan, and only read. Ma
 - No Jira or GitHub yet, and no layer for other help desks
 
 **Pricing:**
-- Starter: $49/month, 3 seats, 300 AI conversations
-- Growth: $149/month, 10 seats, 1,000 AI conversations, lookups and replay tests
-- Extra AI conversation: $0.10
+- Starter: $49/month, 300 AI conversations
+- Growth: $149/month, 1,000 AI conversations
+- Business: $399/month, 3,000 AI conversations
+- Unlimited teammates and every feature on all three
 - Magpie is free during early access
 
 ### 2. Fin
@@ -302,13 +303,13 @@ Say you get 2,000 conversations a month and the AI fully solves half of them. Th
 
 | Tool | How it adds up | AI cost per month |
 |---|---|---|
-| MagpieReply Growth | $149 plan, plus 1,000 extra at $0.10 | $249, inbox included |
 | My AskAI Pro | $199 plan, plus 1,000 extra at about $0.12 | about $319 |
+| MagpieReply Business | Plan covers 3,000 | $399, inbox included |
 | eesel AI | 2,000 credits | $849 |
 | Fin | 1,000 outcomes at $0.99 | $990 |
 | Zendesk AI agents | 1,000 resolutions at $1.50 to $2 | $1,500 to $2,000 |
 
-Seats and help desk fees come on top for all but MagpieReply. Also notice that the first three charge for every conversation the AI joins, and the last two only when it counts as solved. If your AI solves very little, the last two get cheaper in comparison.
+Seats and help desk fees come on top for all but MagpieReply. My AskAI costs less than we do here if you already pay for a help desk. Also notice that the first three charge for every conversation the AI joins, and the last two only when it counts as solved. If your AI solves very little, the last two get cheaper in comparison.
 
 ## How to Choose an AI Agent for SaaS
 

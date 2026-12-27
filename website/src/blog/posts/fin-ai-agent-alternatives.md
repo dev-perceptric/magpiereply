@@ -12,7 +12,7 @@ Fin is good. It answers questions, it finishes multi-step tasks in other systems
 
 They look because of the invoice. At $0.99 per outcome, a better month for Fin is a more expensive month for you. And since [Salesforce completed its purchase](/blog/intercom-alternatives-for-small-support-teams/) of the company in September 2026, some teams would like a plan B in the drawer.
 
-So this article is mostly about money and fit. We read the pricing pages of 9 alternatives in December 2026 and did the math for a normal month. MagpieReply is ours. It's first because of the price, and we'll tell you where Fin beats it.
+So this article is mostly about money and fit. We read the pricing pages of 9 alternatives in December 2026 and did the math for a normal month. MagpieReply is ours. It's first for small teams that want a set bill, and we'll tell you where Fin beats it.
 
 ## What Is Fin AI Agent?
 
@@ -66,14 +66,14 @@ One thing to check before you leave: startups that raised under $10M and have 15
 
 **Best for:** small teams that want a number they can put in a spreadsheet and forget
 
-MagpieReply is an AI customer service agent with a shared inbox, and it's ours. With us you pay for a plan. Growth is $149 a month and includes 10 seats and 1,000 conversations where Magpie, our AI agent, replies. Go over, and each extra one is $0.10. If Magpie gets better at its job, your bill doesn't move.
+MagpieReply is an AI customer service agent with a shared inbox, and it's ours. With us you pay for a plan. Growth is $149 a month and includes your whole team and 1,000 conversations where Magpie, our AI agent, answers. Go over, and nothing is added to your bill. Magpie hands new conversations to your team until the next month, unless you move up to Business, at $399 for 3,000. If Magpie gets better at its job, your bill doesn't move.
 
 The second difference is how it treats its own answers. Every chat and email reply goes through a check by another model, which looks for each claim in your help articles, website and files. Anything it can't find stops the reply, and a person picks up the chat with a note.
 
 Fin is ahead in a few places. It can complete tasks in other systems, while Magpie's lookups in Stripe and Linear are read-only and in early access. It works on top of other help desks, and Magpie only works in ours. And it's been at this for years. We have [a page that compares the two](/compare/intercom/) line by line, including the parts we lose.
 
 **Pros:**
-- Flat plans, with 3 or 10 seats included
+- One price a month, with unlimited teammates
 - Lists its sources on every reply
 - Your team's own conversations are free
 
@@ -83,8 +83,10 @@ Fin is ahead in a few places. It can complete tasks in other systems, while Magp
 - Early access, with no public customer results yet
 
 **Pricing:**
-- Starter: $49/month, 3 seats, 300 AI conversations
-- Growth: $149/month, 10 seats, 1,000 AI conversations
+- Starter: $49/month, 300 AI conversations
+- Growth: $149/month, 1,000 AI conversations
+- Business: $399/month, 3,000 AI conversations
+- Unlimited teammates and every feature on all three
 - Free during early access
 
 ### 2. My AskAI
@@ -310,7 +312,7 @@ Same team as before: 1,000 conversations, the AI gets to all of them and solves 
 | Tool | What you'd be charged for | AI cost a month |
 |---|---|---|
 | Fin | 600 outcomes at $0.99 | $594 |
-| MagpieReply Growth | Plan includes 1,000, plus 10 seats | $149 |
+| MagpieReply Growth | Plan includes 1,000, plus unlimited seats | $149 |
 | My AskAI Pro | About 1,000 chat tickets | $199 |
 | Front | 1,000 conversations at $0.39 | From $390, plus seats |
 | Help Scout | 600 resolutions at $0.75 | $450, plus seats |
@@ -324,7 +326,7 @@ The units don't match perfectly, and no two tools will solve the same number. Bu
 
 | Tool | Best for | Works on your current help desk | How AI is charged | Trial |
 |---|---|---|---|---|
-| MagpieReply | Flat price | No | Included, then $0.10 per conversation | Free in early access |
+| MagpieReply | Flat price | No | Included, no extra charges | Free in early access |
 | My AskAI | Swapping only the AI | Yes | From $199/month | 30 days |
 | eesel AI | Support plus Slack | Yes | From $299/month | 7 days |
 | Help Scout | Capped spending | No | $0.75 per resolution | Free plan |
@@ -345,7 +347,7 @@ Then test on your own questions. Take 30 real ones, including five your team hat
 ## FAQ
 
 ### What is the cheapest Fin alternative?
-For around 1,000 AI conversations a month, MagpieReply Growth at $149 is the lowest price we could work out with an inbox included. (Chatbase Basic is $120, but we can't tell how many conversations its credits cover.) If you're keeping your help desk, My AskAI at $199 is the lowest on this list.
+It depends on your volume. For up to 1,000 AI conversations a month, MagpieReply Growth is $149 with an inbox included, and My AskAI is $199 on top of the help desk you have. (Chatbase Basic is $120, but we can't tell how many conversations its credits cover.) Past 1,000 you'd need our $399 plan, and at 1,500 My AskAI costs less than that.
 
 ### Is Fin the same as Intercom?
 They're the same company. Intercom renamed itself Fin in May 2026, and Salesforce completed its purchase in September 2026. The help desk still has its own pages at intercom.com.

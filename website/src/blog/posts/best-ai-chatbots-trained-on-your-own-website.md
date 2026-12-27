@@ -86,8 +86,10 @@ Now the line we promised. Fifty pages is fifty pages. If you run a large catalog
 - Early access
 
 **Pricing:**
-- Starter: $49/month, 3 seats, 300 AI conversations
-- Growth: $149/month, 10 seats, 1,000 AI conversations
+- Starter: $49/month, 300 AI conversations
+- Growth: $149/month, 1,000 AI conversations
+- Business: $399/month, 3,000 AI conversations
+- Unlimited teammates and every feature on all three
 - Free during early access
 
 If you want to know what it does with your pages, start with [how Magpie learns](/features/knowledge/), then [what it does with a question](/ai-agent/).

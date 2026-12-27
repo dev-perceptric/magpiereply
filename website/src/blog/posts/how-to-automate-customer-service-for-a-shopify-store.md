@@ -130,7 +130,7 @@ Don't start this in the third week of November. If you're reading this then, do 
 
 Here's what our own product can and can't do for you. MagpieReply doesn't connect to Shopify orders yet. It's on the way, but if "where's my order?" is your biggest pile, one of the other tools in the table is the better choice today.
 
-What Magpie, our AI agent, does well is the other pile: sizes, materials, shipping countries, returns, gift wrapping. It answers from your store's pages on website chat, email, Instagram, Messenger and WhatsApp, and a second model checks each reply against those pages before a customer sees it. When it can't back something up, or the customer is upset, your team gets the chat with a note. If you take payments through Stripe directly, it can also look up a double charge on the Growth plan. Both are in early access.
+What Magpie, our AI agent, does well is the other pile: sizes, materials, shipping countries, returns, gift wrapping. It answers from your store's pages on website chat, email, Instagram, Messenger and WhatsApp, and a second model checks each reply against those pages before a customer sees it. When it can't back something up, or the customer is upset, your team gets the chat with a note. If you take payments through Stripe directly, it can also look up a double charge. Both are in early access.
 
 One limit to know about: it reads up to 50 pages of your website. If you have 600 products, point it at your policies and best sellers, and upload the rest as a file.
 

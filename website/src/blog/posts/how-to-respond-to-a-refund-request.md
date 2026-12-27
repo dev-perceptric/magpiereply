@@ -210,7 +210,7 @@ Change the numbers to yours, then link the page from your order emails. That's w
 
 Part of the way. Look at what a refund request consists of: explaining the policy, collecting the order number and photo, checking the charge, making the decision, and sending the money. The first three are routine. I'd keep the last two with a person.
 
-That's where we drew the line with MagpieReply, our shared inbox with an AI agent called Magpie. It can explain your refund policy from your own pages, and it checks each reply against them before it goes out. It can also look up the customer's charges in Stripe if you connect it (early access, on the Growth plan). When someone wants their money back, it passes the chat to your team with a note. It doesn't issue refunds.
+That's where we drew the line with MagpieReply, our shared inbox with an AI agent called Magpie. It can explain your refund policy from your own pages, and it checks each reply against them before it goes out. It can also look up the customer's charges in Stripe if you connect it (early access). When someone wants their money back, it passes the chat to your team with a note. It doesn't issue refunds.
 
 Say a customer writes at 11 pm that they were charged twice. By the time you sit down with your coffee, the note says there were two charges of $49 on the same day and that they'd like one back. You check it, press refund in Stripe, and send reply number one.
 
