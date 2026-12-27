@@ -1,5 +1,5 @@
 import { LINKS } from '../../layout.mjs';
-import { bento, cta, faq, hero, pair, section, soonChips, split, stage } from '../../sections.mjs';
+import { bento, cta, faq, hero, pair, section, split, stage } from '../../sections.mjs';
 import * as V from '../../visuals.mjs';
 import * as P from './_visuals.mjs';
 
@@ -21,15 +21,15 @@ const report = P.term(
 export default {
   path: '/security/',
   title: 'Security',
-  description: 'How the MagpieReply AI agent verifies customers, only reads from your apps, masks personal data and lets you switch it off at any time.',
+  description: 'How the MagpieReply AI agent verifies customers, asks before it changes anything, masks personal data and lets you switch it off at any time.',
   sections: [
     hero({
       layout: 'split',
       crumbs: [['Home', '/'], ['Security']],
       title: "How Magpie protects <em>your customers' data</em>",
-      lead: "Magpie checks who it's talking to, only reads from your apps and shows its work on every reply. You set the limits, and you can switch it off at any time.",
+      lead: "Magpie checks who it's talking to, asks your team before it changes anything and shows its work on every reply. You set the limits, and you can switch it off at any time.",
       ctas: [['Ask a security question', SECURITY_EMAIL, 'dark'], ['See the rules', '#rules', 'link']],
-      note: ['Read-only apps', 'Private data masked', 'Off in one click'],
+      note: ['Changes need approval', 'Private data masked', 'Off in one click'],
       visual: stage({ tone: 'feathers', content: pair(V.widget({ title: 'Ledgerly', sub: 'Magpie answers right away', messages: [['in', 'I was charged $49 twice this month?'], ['out', "You're right, Maya: $49 was charged twice on November 1. Would you like me to refund the extra charge?"]] }).replace('background:#8a5a2b">T<', 'background:#0b8168">L<'), P.replyChecks()) }),
     }),
     bento({
@@ -38,7 +38,7 @@ export default {
       lead: 'These rules are part of how Magpie works, on every plan.',
       cards: [
         { span: 3, title: 'Identity first', text: 'Magpie only looks things up for a customer it has verified: a signed identity check in chat, the sender on email, or a one-time code. Identity is filled in by code, never typed by the AI.', visual: stage({ tone: 'mint', content: V.verifyCode(), pad: 24 }) },
-        { span: 3, title: 'Read-only apps', text: 'Magpie only gets the tools an app marks as read-only. Tools that create refunds or change records are never offered to it.', visual: stage({ content: P.toolAccess(), pad: 24 }) },
+        { span: 3, title: 'Read-only in Stripe and Linear', text: 'There, Magpie only gets the tools the app marks as read-only. Tools that create refunds or change records are never offered to it.', visual: stage({ content: P.toolAccess(), pad: 24 }) },
         { span: 2, title: 'Private data hidden', text: 'Card, bank, ID and passport numbers, emails, phone numbers and IP addresses are replaced with labels before the AI reads a message.', visual: stage({ content: V.redact(), pad: 20 }) },
         { span: 2, title: 'Screening for prompt attacks', text: 'Every customer message is checked for attempts to trick Magpie. Flagged messages never get an automatic reply.', visual: stage({ tone: 'mint', content: V.attack(), pad: 20 }) },
         { span: 2, title: 'Keys stored encrypted', text: "Sign-ins for your apps and Magpie's own keys are stored encrypted, and refreshed before they expire.", visual: stage({ content: P.keysCard(), pad: 20 }) },
@@ -62,8 +62,8 @@ export default {
     }),
     section({
       title: "Actions that need <em>your team's approval</em>",
-      lead: 'When Magpie learns to take actions, like a refund, they will come with the same care.',
-      inner: soonChips(['Money and account changes wait for a person on your team', 'Amount limits and daily caps on every action', 'Every step logged on the conversation']),
+      lead: 'If you connect your own API, Magpie can ask for a change there. It never sends one by itself. In early access.',
+      inner: `<ul class="ticks"><li><span><b>An admin approves each change,</b> or a team you choose</span></li><li><span><b>You see exactly what will be sent</b> before you approve</span></li><li><span><b>Each approved change is sent once,</b> and a request nobody approves ends after 3 days</span></li></ul>`,
     }),
     split({
       id: 'report',

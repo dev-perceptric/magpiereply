@@ -101,14 +101,14 @@ export default {
     section({
       title: "What we're <em>building next</em>",
       lead: 'These are on the way and turn on for your plan when they ship.',
-      inner: soonChips(['Actions with approval', 'Copilot for your team', 'Suggested articles', 'Memories', 'Phone calls', 'Shopify and HubSpot lookups']),
+      inner: soonChips(['Shopify and HubSpot lookups', 'Investigate for hard tickets', 'Quality scores for every chat']),
     }),
     links({
       title: 'More in <em>MagpieReply</em>',
       items: [
         { href: '/inbox/', icon: 'inbox', title: 'Shared inbox', text: "Every channel in one place, with Magpie's drafts beside each conversation." },
         { href: '/help-center/', icon: 'book', title: 'Help center', text: 'Articles your customers can search, and the first thing Magpie learns from.' },
-        { href: '/integrations/', icon: 'plug', title: 'Integrations', text: 'Connect Stripe and Linear in one click. Magpie only reads.' },
+        { href: '/integrations/', icon: 'plug', title: 'Integrations', text: 'Connect Stripe and Linear in one click, or your own API.' },
       ],
     }),
     faq({
@@ -117,7 +117,7 @@ export default {
         ['What happens if Magpie gets something wrong?', "In Draft mode, a teammate reads every reply before it goes out. The fact check flags any claim it can't find in a source, so your team knows where to look. Auto only unlocks once a replay test shows Magpie answering past conversations the way your team did, at least 9 times in 10."],
         ['What does it cost?', 'Magpie is part of every plan: Starter ($49 a month, 300 AI conversations), Growth ($149, 1,000) and Business ($399, 3,000). Each one has unlimited teammates and every feature, with no extra charges. See <a href="/pricing/">pricing</a>.'],
         ["Can Magpie see other customers' data?", "No. Lookups use the signed-in customer's email, filled in by code, so Magpie can only look up the person it's talking to. It never looks up anyone else, even for someone claiming to be staff."],
-        ['Which apps can Magpie use?', 'Stripe and Linear today, each with one click. HubSpot and Shopify are next. Magpie only reads from your apps.'],
+        ['Which apps can Magpie use?', 'Stripe and Linear with one click, Cal.com, your status page, and your own API. HubSpot and Shopify are next. Magpie only reads from Stripe and Linear. It can ask to change something through your own API, and an admin approves each change first.'],
         ['Can I turn Magpie off?', 'Any time. Settings, AI agent has Off, Draft and Auto, and you pick which inboxes Magpie works in.'],
       ],
     }),

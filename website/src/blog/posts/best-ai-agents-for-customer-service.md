@@ -62,7 +62,7 @@ MagpieReply is an AI customer service agent with a shared inbox built in. It's o
 
 You don't need a help desk underneath, because the inbox comes with it: website chat, email, WhatsApp, Instagram and more. It's all in early access, and we don't have customer results to show you yet. What we have is Draft mode, where Magpie writes and you press send, so you can judge it on your own conversations.
 
-Here's what it can't do. Magpie won't cancel an order, send a refund or change a record in another app. It can look things up in Stripe and Linear, for the customer who's writing and nobody else. If most of your tickets need something *done*, start with Fin or Gorgias below.
+Here's what it can't do. Magpie won't cancel an order, send a refund or change a record by itself. If you connect your own API, it can ask for a change, and an admin approves it first. It can look things up in Stripe and Linear, for the customer who's writing and nobody else. If most of your tickets need something *done*, start with Fin or Gorgias below.
 
 **Pros:**
 - Every reply is checked against your content

@@ -97,7 +97,7 @@ export default {
       title: 'Questions about <em>procedures</em>',
       items: [
         ['How is a procedure different from an automation?', 'An automation sorts the inbox: it labels, assigns or sends a saved message when something happens. A procedure guides the talk itself, so Magpie knows what to ask next.'],
-        ['Can a procedure give a refund or change an order?', "No. Magpie can only read from your apps, so a step like that hands the chat to your team with the details already filled in."],
+        ['Can a procedure give a refund or change an order?', "Only through your own API, and only after an admin approves it. Your team sees exactly what will be sent, and it's sent once. Refunds in Stripe go to your team, with the details already filled in."],
         ['How many can we have?', 'Up to 20 procedures, with up to 30 steps in each.'],
         ['Can Magpie write one for us?', "Yes. Tell it what you need in a sentence and it drafts the steps for you to review. Steps that look something up in an app are the exception, so you'd add those yourself."],
       ],

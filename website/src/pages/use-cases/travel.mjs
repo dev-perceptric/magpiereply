@@ -165,7 +165,7 @@ export default useCasePage({
   ],
   faqTitle: 'Questions from <em>travel teams</em>',
   faqItems: [
-    ['Can Magpie change a booking?', 'Not yet. Today Magpie answers from your policies and hands booking changes to your team with a note. Actions with approval are coming.'],
+    ['Can Magpie change a booking?', 'With your approval. If you connect your booking system through its API, Magpie can ask for the change and an admin approves it first. Otherwise it hands the change to your team with a note.'],
     ['Does it work on WhatsApp?', 'Yes. Connect WhatsApp as an inbox and turn Magpie on, in Draft or Auto.'],
     ['What about the middle of the night?', 'In Auto mode, Magpie answers at any hour. Urgent trips still go to whoever is on call.'],
   ],

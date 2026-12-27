@@ -64,7 +64,7 @@ MagpieReply is a shared inbox with an AI agent that writes the reply before you 
 
 A second model has also checked each claim against those pages. Remember the surprise refund in the example above? If your policy doesn't say that, the draft would point at the sentence.
 
-You can't paste in your own rough text and ask for a friendlier version. A copilot for staff is planned but not here yet, and the product is in early access. If "fix mine" is the job you want done, choose Front, Smartsupp or LiveAgent.
+You can also write your own rough text and ask Magpie to improve it in the reply box. That part is new, and the product is in early access. If "fix mine" is the main job you want done, Front, Smartsupp and LiveAgent have done it for longer.
 
 See [how Magpie writes a reply](/ai-agent/).
 
@@ -74,7 +74,7 @@ See [how Magpie writes a reply](/ai-agent/).
 - Unlimited teammates and every channel for $49
 
 **Cons:**
-- No rewriting or tone tools for your own text
+- Help with your own text is new
 - Only as good as your website and articles
 - Early access
 
@@ -277,7 +277,7 @@ The price only makes sense in that setting. Copilot is $50 per person a month, a
 | LiveAgent | Yes | Yes | No charge from LiveAgent, you pay the AI provider | $15/agent/month |
 | Zendesk Copilot | It assists your agents | Ask | $50 per agent add-on | $165/agent/month in total |
 
-MagpieReply's inbox can translate an incoming message with Google Translate, so your team can read it.
+MagpieReply can translate a chat both ways, so your team reads and writes in its own language and the customer sees theirs.
 
 ## Free Prompts for Customer Replies
 

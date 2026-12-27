@@ -93,7 +93,7 @@ MagpieReply is a shared inbox for website chat, email, WhatsApp, Instagram and m
 
 The pricing is why it's on an Intercom list. Growth is $149 a month with unlimited teammates and 1,000 AI conversations. A conversation counts once for 7 days, however many messages it takes, and the ones your team handles alone don't count at all. The other difference is that a second model checks each chat and email reply against your sources. If a claim isn't in there, the reply doesn't go out and a person takes over with a note.
 
-Fin is ahead of us in a few places. It can finish a task in another system, and Magpie can only look things up, in Stripe and Linear so far. Intercom sells a copilot for your agents, and ours isn't out yet. We put the full side by side on [MagpieReply vs Intercom](/compare/intercom/).
+Fin is ahead of us in a few places. It can finish a task in another system by itself. Magpie looks things up in Stripe and Linear, and any change goes through your own API after an admin approves it. Intercom's copilot for agents has also been around longer than our help for staff, which is new. We put the full side by side on [MagpieReply vs Intercom](/compare/intercom/).
 
 **Pros:**
 - Flat price, with AI conversations included

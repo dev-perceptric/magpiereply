@@ -74,9 +74,9 @@ export default {
       title: 'Where Intercom is <em>ahead</em> today',
       lead: "We'd rather you hear it from us.",
       items: [
-        { title: 'Steps that take action', text: 'Fin can finish a task inside a step-by-step workflow. MagpieReply procedures are in early access, and they look things up but leave the changes to your team.' },
-        { title: 'Copilot for agents', text: 'Intercom sells Copilot as an add-on for agents. MagpieReply Copilot is coming.' },
-        { title: 'A bigger app list', text: 'Fin connects to many help desks and apps. MagpieReply reads Stripe and Linear today, with more on the way.' },
+        { title: 'Steps that take action', text: 'Fin can finish a task inside a step-by-step workflow. Magpie can ask for a change through your own API, and an admin approves each one first. Both are in early access.' },
+        { title: 'A longer track record with staff help', text: 'Intercom sells Copilot as an add-on for agents. MagpieReply includes help for staff in every plan, but it is newer and in early access.' },
+        { title: 'A bigger app list', text: 'Fin connects to many help desks and apps. MagpieReply connects to Stripe, Linear, Cal.com, status pages and your own API today, with more on the way.' },
       ],
     }),
     switching({ name: 'Intercom', site: 'help.tidewellcoffee.com' }),

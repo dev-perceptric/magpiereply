@@ -23,7 +23,7 @@ const directory = DIRECTORY.map(([group, apps]) => `<div class="rv" style="margi
 export default {
   path: '/integrations/',
   title: 'Integrations',
-  description: "Connect Stripe and Linear to Magpie in one click. Magpie only reads, and only the records of the customer it's talking to. Slack, Dialogflow, Google Translate, dashboard apps and webhooks come with the inbox.",
+  description: "Connect Stripe and Linear to Magpie in one click. It only looks up the customer it's talking to. Add your own API too. Slack, Dialogflow, Google Translate, dashboard apps and webhooks come with the inbox.",
   sections: [
     hero({
       layout: 'split',
@@ -31,7 +31,7 @@ export default {
       title: 'Connect Stripe, Linear and other apps <em>to Magpie</em>',
       lead: "Click Connect, approve MagpieReply on the app's own sign-in page, and you're done. Magpie can then look things up for the customer it's talking to.",
       ctas: CTAS,
-      note: ['One-click sign-in', 'Read-only', 'This customer only'],
+      note: ['One-click sign-in', 'This customer only', 'Changes need approval'],
       visual: stage({ tone: 'feathers', content: pair(P.appsSettings(), P.linearFixed()) }),
     }),
     logos({
@@ -61,10 +61,10 @@ export default {
     }),
     split({
       id: 'read-only',
-      title: "Magpie can read your apps, <em>and it can't change them</em>",
-      lead: "Magpie only uses tools an app marks as read-only. Lookups about a customer use their verified email, filled in by code, so Magpie can't look up anyone else.",
+      title: "Magpie reads your apps, <em>and changes need your approval</em>",
+      lead: "In Stripe and Linear, Magpie only uses tools the app marks as read-only. It can ask for a change through your own API, and an admin approves each one first. Lookups about a customer use their verified email, filled in by code, so Magpie can't look up anyone else.",
       ticks: [
-        '<b>Tools that change data</b> are never offered to Magpie',
+        '<b>Changes through your own API</b> wait for an admin, who sees exactly what will be sent',
         '<b>Lookups only for the signed-in customer</b>, or one who proved it by email code',
         '<b>Issue links, ids and internal comments</b> are never shared with customers',
         '<b>Every lookup</b> shows up on the Traces page',
@@ -87,7 +87,7 @@ export default {
     section({
       id: 'directory',
       title: 'Every app <em>Magpie can use</em>',
-      lead: 'Magpie reaches each app through MCP, an open standard for giving AI safe access to other apps. Stripe and Linear are in early access. The rest are on the way.',
+      lead: 'Magpie reaches each app through MCP, an open standard for giving AI safe access to other apps. Stripe and Linear are in early access. The rest of this list is on the way. You can also add your own API, a Cal.com calendar or your status page.',
       inner: directory,
     }),
     links({
@@ -101,8 +101,8 @@ export default {
     faq({
       title: 'Questions about <em>apps</em>',
       items: [
-        ['Can Magpie change anything in my apps?', 'No. Magpie only gets the tools an app marks as read-only. Tools that create refunds or update issues are never offered to it.'],
-        ['Which apps work today?', 'Stripe and Linear, in early access, for Magpie lookups. Slack, Dialogflow, Google Translate, dashboard apps and webhooks come with the inbox. HubSpot and Shopify are next, and the rest of the list is on the way.'],
+        ['Can Magpie change anything in my apps?', "Not in Stripe or Linear: there it only gets tools marked as read-only. If you connect your own API, Magpie can ask for a change, like a new delivery address. An admin sees exactly what will be sent and approves it first."],
+        ['Which apps work today?', 'For Magpie, in early access: Stripe, Linear, Cal.com, status pages and your own API. Slack, Dialogflow, Google Translate, dashboard apps and webhooks come with the inbox. HubSpot and Shopify are next, and the rest of the list is on the way.'],
         ['How does Magpie know which customer it is?', "The customer's verified email is filled in by code, never typed by the AI. Visitors who aren't signed in can prove who they are with a 6-digit email code."],
         ['Can I disconnect an app?', 'Any time, from Settings, AI agent, Apps. Disconnecting removes the stored keys right away.'],
       ],

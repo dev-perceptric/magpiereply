@@ -8,7 +8,7 @@ const COMING = stateTag('soon');
 
 // One plan card. Plans differ only by how much Magpie does; price is { monthly, yearly } for the period switch.
 function plan({ name, text, price, uses, hot = false }) {
-  const items = [`<b>${uses} AI conversations</b> a month`, 'Unlimited teammates', 'Every inbox channel', 'Every Magpie feature', `${uses} uses a month of Magpie's help for staff <em>Coming</em>`];
+  const items = [`<b>${uses} AI conversations</b> a month`, 'Unlimited teammates', 'Every inbox channel', 'Every Magpie feature', `${uses} uses a month of Magpie's help for staff`];
   const list = items.map(item => `<li><span>${item}</span></li>`).join('');
   return `<div class="plan${hot ? ' hot' : ''} rv">${hot ? '<span class="state">Most teams</span>' : ''}<h3>${name}</h3><p>${text}</p><div class="amt"><b data-monthly="${price.monthly}" data-yearly="${price.yearly}">${price.monthly}</b><small data-monthly="a month" data-yearly="a month, billed yearly">a month</small></div><ul>${list}</ul><a class="btn" href="${LINKS.SIGNUP}">Get started</a></div>`;
 }
@@ -76,7 +76,7 @@ export default {
       rows: [
         { group: 'What changes with your plan' },
         row('AI conversations a month', '300', '1,000', '3,000'),
-        row(`Magpie's help for staff, uses a month ${COMING}`, '300', '1,000', '3,000'),
+        row(`Magpie's help for staff, uses a month ${EARLY}`, '300', '1,000', '3,000'),
         { group: 'Inbox' },
         inEvery('Teammates', 'Unlimited'),
         inEvery('Every channel in one inbox', YES),
@@ -88,18 +88,21 @@ export default {
         inEvery('Answers from your knowledge, with sources', EARLY),
         inEvery('Draft and Auto modes', EARLY),
         inEvery('Handoff notes for your team', EARLY),
+        inEvery('Memories about returning customers', EARLY),
+        inEvery('Auto-translate', EARLY),
+        inEvery('Voice agent, turned on by request', EARLY),
         inEvery('Investigate for hard tickets', COMING),
-        inEvery('Voice', COMING),
         { group: 'Apps and actions' },
         inEvery('Read-only lookups in your apps', EARLY),
-        inEvery('Actions with approvals', COMING),
+        inEvery('Changes in your own tools, after your approval', EARLY),
         inEvery('Procedures', EARLY),
-        inEvery('Custom tools from your own API', COMING),
+        inEvery('Custom tools from your own API', EARLY),
         { group: 'Quality and safety' },
         inEvery('Replay tests before going live', EARLY),
         inEvery('Spending caps', EARLY),
         inEvery('Kill switches', EARLY),
-        inEvery('Watch and Monitors', COMING),
+        inEvery('Labels, priority and topics found by Magpie', EARLY),
+        inEvery('Quality scores for every chat', COMING),
         { group: 'Support' },
         inEvery('Email support', YES),
       ],

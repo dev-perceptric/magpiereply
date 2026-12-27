@@ -62,7 +62,7 @@ MagpieReply is a help center, a shared inbox and an AI agent in one product, and
 
 The reason it's first is what happens after you press publish. Within about 15 minutes, Magpie, the AI agent, can answer customers from the new article on chat, email or WhatsApp, and it names the article it used. If the couple in the mountains would rather send a WhatsApp than search, they still get the gas valve.
 
-Dedicated tools go further on the library itself. We don't have approval steps, article versions or API docs, and suggested articles are still on the way. And if you have no wish for an inbox or an AI agent, you'd be paying for things you won't open.
+Dedicated tools go further on the library itself. We don't have approval steps, article versions or API docs. And if you have no wish for an inbox or an AI agent, you'd be paying for things you won't open.
 
 **Pros:**
 - Included on every plan, with your own domain

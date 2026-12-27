@@ -65,7 +65,7 @@ export default useCasePage({
     { icon: 'shield', title: 'Sends sensitive cases to people', text: 'Fraud reports, disputes and requests to change an account go to your team, with a record of what was said.', asks: ["I didn't make this payment.", 'Please raise my limit.'] },
   ],
   answers: [['Do you charge for transfers?', 'globe', 'Fees page'], ['When will my transfer arrive?', 'book', 'Help center'], ['Why was my card declined?', 'book', 'Help center'], ['What do I need to open an account?', 'file', 'Account guide'], ['What is this $12 charge?', 'stripe', 'Stripe', 'beta']],
-  team: [['shield', 'Fraud and disputes', 'A person takes these from the start.'], ['swap', 'Moving money', "Magpie can only read. It can't send, refund or cancel a payment."], ['user', 'Account changes', 'Your team changes limits, names and addresses.'], ['chart', 'Money advice', "You can set a rule that sends these chats to a person."]],
+  team: [['shield', 'Fraud and disputes', 'A person takes these from the start.'], ['swap', 'Moving money', "Magpie can't send, refund or cancel a payment in Stripe."], ['user', 'Account changes', 'Your team changes limits, names and addresses.'], ['chart', 'Money advice', "You can set a rule that sends these chats to a person."]],
   stories: [
     {
       tab: 'Double charge',
@@ -187,7 +187,7 @@ export default useCasePage({
   ],
   faqTitle: 'Questions from <em>fintech teams</em>',
   faqItems: [
-    ['Can Magpie move money or change an account?', 'No. Magpie only reads. Tools that change data are never offered to it, and refunds and disputes go to your team.'],
+    ['Can Magpie move money or change an account?', 'Not by itself. In Stripe it only reads, and refunds and disputes go to your team. If you connect your own API, an admin approves each change before it is sent.'],
     ['How does Magpie know who the customer is?', "A signed identity check in your app's chat, the sender address on email, or a 6-digit email code. The identity is filled in by code, never typed by the AI."],
     ['Where can we read more about security?', 'On our <a href="/security/" style="text-decoration:underline">security page</a>, or write to <a href="mailto:security@magpiereply.com" style="text-decoration:underline">security@magpiereply.com</a>.'],
   ],

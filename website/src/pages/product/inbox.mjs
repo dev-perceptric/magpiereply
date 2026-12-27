@@ -1,5 +1,5 @@
 import { LINKS } from '../../layout.mjs';
-import { bento, cta, duo, faq, hero, links, logos, pair, section, soonChips, split, stage, stats } from '../../sections.mjs';
+import { bento, cta, duo, faq, features, hero, links, logos, pair, section, split, stage, stats } from '../../sections.mjs';
 import * as V from '../../visuals.mjs';
 import * as P from './_visuals.mjs';
 
@@ -134,10 +134,14 @@ export default {
         { span: 2, title: 'Campaigns', text: 'Start the conversation first, on website chat or SMS.', href: '/features/campaigns/', linkText: 'See campaigns', visual: stage({ tone: 'mint', content: V.campaign().replace('width:300px', 'width:100%;max-width:300px'), pad: 20 }) },
       ],
     }),
-    section({
-      title: "What we're <em>building next</em>",
-      lead: 'These are on the way and turn on for your plan when they ship.',
-      inner: soonChips(['Auto-sort by topic', 'Copilot in the reply box', 'Conversation summaries', 'Out-of-office replies']),
+    features({
+      title: 'Magpie helps <em>your team too</em>',
+      lead: 'On every plan, in early access.',
+      items: [
+        { icon: 'pen', title: 'Help in the reply box', text: 'Improve what you wrote, or ask Magpie to suggest a reply from your content.' },
+        { icon: 'file', title: 'Summaries', text: 'Catch up on a long conversation in one click.' },
+        { icon: 'tag', title: 'Sorting', text: 'Magpie can add labels, set a priority and track the topics customers bring up.' },
+      ],
     }),
     links({
       title: 'More in <em>MagpieReply</em>',

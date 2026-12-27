@@ -75,7 +75,7 @@ MagpieReply is an AI email agent with a shared inbox, and it's our own product. 
 
 You also can't switch it to full auto on day one. An address starts in Draft, and Auto unlocks once your team has sent at least 10 replies from its drafts, and Magpie has answered those emails again with 90% passing. Then you can leave billing@ in Draft and let support@ run. The product is in early access.
 
-A good part of support email asks for a change, though, and Magpie doesn't make changes. It can't cancel, refund or update a record. Those emails go to your team with a note, and if you get a lot of them, Fin is the better pick.
+A good part of support email asks for a change, though, and Magpie doesn't make changes by itself. It can ask for one through your own API, once a developer has set that up, and an admin approves it. Otherwise those emails go to your team with a note, and if you get a lot of them, Fin is the better pick.
 
 The setup is on our [email channel page](/channels/email/).
 

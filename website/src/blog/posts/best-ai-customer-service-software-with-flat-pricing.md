@@ -83,7 +83,7 @@ For our five-person team:
 
 The weak spot is just past a limit. At 1,500 chats you'd need Business at $399, while LiveAgent comes to about $310 and My AskAI to about $259 plus your help desk. If you'd rather not move up, you don't have to. Your admins get an email at 80% and at 100%, and then Magpie hands new chats to your team until the next month.
 
-What you should weigh against the price: we're in early access. These are early access prices, the list of integrations is short, and Magpie can't make changes in your other systems. It does less than the big names.
+What you should weigh against the price: we're in early access. These are early access prices, the list of integrations is short, and Magpie only makes changes through your own API, after an admin approves each one. It does less than the big names.
 
 **Pros:**
 - One price a month, with no extra charges

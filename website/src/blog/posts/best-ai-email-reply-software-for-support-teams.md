@@ -64,7 +64,7 @@ MagpieReply is a shared inbox with an AI agent, Magpie, that drafts replies from
 
 Under the draft, your team sees the pages it used. Before that, a second model has checked each claim against them. With Tamsin's email, Magpie would answer the exchange question from your policy page and look for bulk pricing in your files. If nobody ever wrote down a price for 20, it wouldn't make one up. A person gets told what's missing.
 
-The invoice is where it stops. Magpie can look at payments in Stripe, but it can't change anything there. Someone on your team fixes the name. It also won't polish a reply *you* wrote, because the copilot for staff is still being built. And as with everything in early access, you'll meet a few gaps.
+The invoice is where it stops. Magpie can look at payments in Stripe, but it can't change anything there. Someone on your team fixes the name. If you'd rather write the reply yourself, Magpie can polish it from the reply box. That part is new. And as with everything in early access, you'll meet a few gaps.
 
 **Pros:**
 - Drafts from your website, help articles and files, with sources
@@ -72,8 +72,8 @@ The invoice is where it stops. Magpie can look at payments in Stripe, but it can
 - Can move to sending by itself, one inbox at a time
 
 **Cons:**
-- Can't edit records or orders
-- No rewriting tools for your own text yet
+- Can't edit records or orders by itself
+- Help with text you write yourself is new
 - Early access
 
 **Pricing:**
