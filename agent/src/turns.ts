@@ -176,6 +176,8 @@ export async function conversationSpend(db: Db, teamId: number, conversationId: 
 export async function purgeTurns(db: Db, days = TURN_KEEP_DAYS, batch = PURGE_BATCH): Promise<number> {
   // A batch of 0 would delete nothing and loop forever.
   if (!Number.isInteger(batch) || batch <= 0) throw new RangeError(`purge batch must be a positive whole number, got ${batch}`);
+  // One small row per hand-off, so there's no need for batches.
+  await db.query('delete from agent.handoffs where created_at < now() - make_interval(days => $1)', [days]);
   let total = 0;
   for (;;) {
     const result = await db.query(

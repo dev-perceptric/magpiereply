@@ -1,18 +1,19 @@
 <script setup>
-import { computed } from 'vue';
+import { computed, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
+import ChannelOptions from './ChannelOptions.vue';
 import MenuSelect from './MenuSelect.vue';
 import { channelLogo } from '../constants/channelGroups';
 
 const props = defineProps({
   inbox: { type: Object, required: true },
-  mode: { type: String, required: true },
-  audience: { type: String, default: 'everyone' },
+  // What the agent service keeps for this channel. Empty for one Magpie never touched.
+  rules: { type: Object, default: () => ({}) },
   error: { type: String, default: '' },
   isSaving: { type: Boolean, default: false },
 });
 
-const emit = defineEmits(['change', 'changeAudience']);
+const emit = defineEmits(['change']);
 const { t } = useI18n();
 const MODES = ['off', 'draft', 'auto'];
 const AUDIENCES = ['everyone', 'signed_in', 'visitors'];
@@ -21,6 +22,9 @@ const audienceOptions = AUDIENCES.map(value => ({
   value,
   label: t(`AI_AGENT.CHANNELS.AUDIENCES.${value.toUpperCase()}`),
 }));
+const mode = computed(() => props.rules.mode || 'off');
+const audience = computed(() => props.rules.audience || 'everyone');
+const isOpen = ref(false);
 const logo = computed(() => channelLogo(props.inbox));
 const isWebsite = computed(
   () => props.inbox.channel_type === 'Channel::WebWidget'
@@ -57,7 +61,7 @@ const isWebsite = computed(
               ? 'bg-n-teal-3 text-n-teal-11 font-medium'
               : 'bg-n-solid-1 text-n-slate-11 hover:bg-n-alpha-2'
           "
-          @click="mode !== option && emit('change', option)"
+          @click="mode !== option && emit('change', { mode: option })"
         >
           {{ t(`AI_AGENT.CHANNELS.MODES.${option.toUpperCase()}`) }}
         </button>
@@ -70,7 +74,7 @@ const isWebsite = computed(
           t('AI_AGENT.CHANNELS.AUDIENCE_LABEL', { inbox: inbox.name })
         "
         @update:model-value="
-          value => value !== audience && emit('changeAudience', value)
+          value => value !== audience && emit('change', { audience: value })
         "
       />
     </div>
@@ -86,6 +90,27 @@ const isWebsite = computed(
         {{ t('AI_AGENT.CHANNELS.INBOX_SETTINGS') }}
       </router-link>
     </p>
+    <template v-if="mode === 'auto'">
+      <button
+        type="button"
+        :aria-expanded="isOpen"
+        class="flex items-center gap-1 w-fit text-body-main text-n-slate-11 hover:text-n-slate-12 rounded-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-n-teal-9 text-pretty"
+        @click="isOpen = !isOpen"
+      >
+        <span
+          class="i-lucide-chevron-right size-4 transition-transform duration-150 rtl:rotate-180"
+          :class="{ 'rotate-90 rtl:rotate-90': isOpen }"
+          aria-hidden="true"
+        />
+        {{ t('AI_AGENT.CHANNELS.OPTIONS.TOGGLE') }}
+      </button>
+      <ChannelOptions
+        v-if="isOpen"
+        :rules="rules"
+        :is-saving="isSaving"
+        @change="changes => emit('change', changes)"
+      />
+    </template>
     <p
       v-if="error"
       role="alert"

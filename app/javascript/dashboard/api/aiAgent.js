@@ -259,9 +259,9 @@ class AiAgentAPI extends ApiClient {
     return axios.post(`${this.url}/releases/${number}/rollback`);
   }
 
-  // Send only what changes: { mode }, { audience }, or both.
-  updateInbox(inboxId, { mode, audience }) {
-    return axios.put(`${this.url}/inboxes/${inboxId}`, { mode, audience });
+  // Send only what changes, such as { mode } or { max_replies }.
+  updateInbox(inboxId, changes) {
+    return axios.put(`${this.url}/inboxes/${inboxId}`, changes);
   }
 
   preview({ messages, customer, useDraft, contactId, channel = 'chat' }) {

@@ -1,4 +1,4 @@
-import { NO_DRAFTING } from './helpers.js';
+import { NO_DRAFTING, QUIET_APP } from './helpers.js';
 import { createServer } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { afterAll, beforeEach, describe, expect, it } from 'vitest';
@@ -8,7 +8,8 @@ import type { BrainClient, BrainTurnReply, BrainTurnRequest } from '../src/brain
 import type { Db } from '../src/db.js';
 import { handleTurn, type TurnDeps } from '../src/jobs/turn.js';
 import { TURN_RETRY_LIMIT } from '../src/queue.js';
-import { MAX_AUTO_REPLIES, setMonthlyCap } from '../src/trust.js';
+import { setMonthlyCap } from '../src/trust.js';
+import { DEFAULT_RULES } from '../src/channel-rules.js';
 import { saveSection } from '../src/train/sections.js';
 import { publishTrain } from '../src/train/releases.js';
 import type { ConversationAttribute } from '../src/train/types.js';
@@ -56,6 +57,7 @@ function fakeApp(options: { messages?: AppMessage[]; channel?: string } = {}) {
     listPublishedArticles: async () => [],
     listTeams: async () => [],
     assignTeam: async () => undefined,
+    ...QUIET_APP,
     setPriority: async () => undefined,
   });
   return { appClientFor, calls };
@@ -253,8 +255,8 @@ describe('turn records', () => {
     const { teamId } = await createTestTeam(db);
     await setMode(teamId, 'auto');
     await db.query(
-      'insert into agent.conversations (team_id, conversation_id, last_message_id, auto_replies) values ($1, $2, 1, $3)',
-      [teamId, CONVERSATION_ID, MAX_AUTO_REPLIES],
+      'insert into agent.conversations (team_id, conversation_id, last_message_id, auto_replies, open_replies) values ($1, $2, 1, $3, $3)',
+      [teamId, CONVERSATION_ID, DEFAULT_RULES.max_replies],
     );
     const { brain, requests } = fakeBrain();
     await turn(teamId, fakeApp(), brain);

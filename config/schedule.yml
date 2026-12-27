@@ -87,3 +87,10 @@ remove_orphan_conversations_job:
   cron: '0 */12 * * *'
   class: 'Internal::RemoveOrphanConversationsJob'
   queue: housekeeping
+
+# executed every 5 minutes
+# hands a chat to the team when Magpie hasn't answered the customer
+magpie_waiting_customers_job:
+  cron: '*/5 * * * *'
+  class: 'Magpie::WaitingCustomersJob'
+  queue: scheduled_jobs

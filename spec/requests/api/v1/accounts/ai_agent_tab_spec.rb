@@ -99,10 +99,19 @@ RSpec.describe 'AI Agent tab API', type: :request do
       expect(inbox.reload.agent_bot).to eq(bot)
     end
 
-    it 'answers 422 when neither a mode nor an audience is sent' do
+    it 'passes the reply settings on, an empty closing message included' do
+      changes = { max_replies: 4, quiet_action: 'review', quiet_minutes: 30, quiet_message: '' }
+      stub = stub_request(:put, "#{internal}/inboxes/#{inbox.id}").with(body: changes.to_json)
+                                                                  .to_return(status: 200, body: { inbox_id: inbox.id }.to_json, headers: json)
+      call(:put, "/inboxes/#{inbox.id}", params: changes)
+      expect(stub).to have_been_requested
+      expect(connect).not_to have_been_requested
+    end
+
+    it 'answers 422 when nothing to change is sent' do
       call(:put, "/inboxes/#{inbox.id}", params: {})
       expect(response).to have_http_status(:unprocessable_entity)
-      expect(response.parsed_body['error']).to eq('Send a mode or an audience.')
+      expect(response.parsed_body['error']).to eq('Pick what to change.')
     end
 
     it "answers 404 for another account's inbox" do

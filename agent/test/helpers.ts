@@ -2,6 +2,8 @@ import type { GuidanceItem } from '../src/train/types.js';
 import { createHmac, randomBytes } from 'node:crypto';
 import { createServer } from 'node:http';
 import type { AddressInfo } from 'node:net';
+import type { BrainClient, BrainTurnReply, BrainTurnRequest } from '../src/brain.js';
+import type { AppClient, AppConversation, AppMessage } from '../src/chatwoot.js';
 import { createDb, migrate, type Db } from '../src/db.js';
 import { encrypt, hashHookId, newHookId } from '../src/crypto.js';
 import { enableInbox, upsertTeam } from '../src/repo.js';
@@ -90,7 +92,103 @@ export const POLICY_DEFAULTS: Pick<
 > = { when: '', weight: 'medium', priority: 0, labels: [], links: [], observation_ids: [], saved_reply_ids: [], raise_effort: false, review_tools: false };
 
 // The brain's drafting calls, for test brains that never draft.
+// An app that remembers: what Magpie sends joins the conversation, and opening or closing it sticks.
+export function chatApp(start: { messages: AppMessage[]; status?: string; meta?: Partial<AppConversation['meta']> }) {
+  const chat = {
+    status: start.status ?? 'pending',
+    messages: [...start.messages],
+    labels: [] as string[],
+    meta: { sender: { id: 9, name: 'Maya', email: 'maya@example.com' }, channel: 'Channel::WebWidget', hmac_verified: true, ...start.meta },
+    // Set to make the next call of that name fail once.
+    failOnce: null as keyof AppClient | null,
+    notes: () => chat.messages.filter(message => message.private).map(message => message.content),
+    replies: () => chat.messages.filter(message => !message.private && message.message_type === 1).map(message => message.content),
+    customer: (content: string | null, attachments: AppMessage['attachments'] = []) => add(content, { message_type: 0, attachments }),
+    teammate: (content: string) => add(content, { message_type: 1, sender: { id: 4, type: 'user' } }),
+  };
+  const add = (content: string | null, extra: Partial<AppMessage>) => {
+    const id = Math.max(0, ...chat.messages.map(message => message.id)) + 1;
+    chat.messages.push({ id, content, message_type: 1, private: false, created_at: id, ...extra });
+  };
+  const bot = { id: 7, type: 'agent_bot' };
+  const mayFail = (name: keyof AppClient) => {
+    if (chat.failOnce !== name) return;
+    chat.failOnce = null;
+    throw new Error(`${name} failed`);
+  };
+  const app: AppClient = {
+    getConversation: async () => ({ id: 55, status: chat.status, meta: chat.meta }),
+    listMessages: async () => chat.messages.slice(-20),
+    createPrivateNote: async (_account, _conversation, content) => add(content, { private: true, sender: bot }),
+    openConversation: async () => {
+      mayFail('openConversation');
+      chat.status = 'open';
+    },
+    resolveConversation: async () => {
+      mayFail('resolveConversation');
+      chat.status = 'resolved';
+    },
+    sendReply: async (_account, _conversation, content) => {
+      mayFail('sendReply');
+      add(content, { sender: bot });
+    },
+    sendVerificationEmail: async () => undefined,
+    setConversationAttributes: async () => undefined,
+    listConversationLabels: async () => chat.labels,
+    setConversationLabels: async (_account, _conversation, labels) => void (chat.labels = labels),
+    getContact: async () => ({ id: 9 }),
+    getCompany: async () => ({ id: 1 }),
+    listPortals: async () => [],
+    listPublishedArticles: async () => [],
+    listTeams: async () => [],
+    assignTeam: async () => undefined,
+    setPriority: async () => undefined,
+  };
+  return Object.assign(chat, { app, appClientFor: () => app });
+}
+
+// A brain that answers every turn the same way and keeps what it was asked.
+export function answeringBrain(result: Partial<BrainTurnReply> = {}, extra: Partial<BrainClient> = {}) {
+  const requests: BrainTurnRequest[] = [];
+  const brain: BrainClient = {
+    runTurn: async request => {
+      requests.push(request);
+      return {
+        matched: [],
+        tool_results: [],
+        usage: [],
+        stopped: null,
+        engine: 'magpie',
+        reply: 'Yes, we ship to Canada.',
+        sources: [{ id: '12', title: 'Shipping', url: null }],
+        check: { passed: true, unsupported: [] },
+        handoff_note: null,
+        guard: { flagged: false },
+        tools: [],
+        proposals: [],
+        handoff: null,
+        seconds: 2,
+        cost_usd: '0.00400',
+        tokens: {},
+        ...result,
+      };
+    },
+    grade: async () => ({ verdict: 'same', reason: '', cost_usd: '0' }),
+    detect: async () => ({ values: {}, cost_usd: '0' }),
+    ...NO_DRAFTING,
+    putKnowledge: async () => ({ articles: 0, pieces: 0 }),
+    ...extra,
+  };
+  return { brain, requests };
+}
+
+// The parts of the app most tests never call.
+export const QUIET_APP = {
+  resolveConversation: async () => undefined,
+};
+
 export const NO_DRAFTING = {
+  quiet: async () => Promise.reject(new Error('not used here')),
   ask: async () => Promise.reject(new Error('not used here')),
   draft: async () => Promise.reject(new Error('not used here')),
   build: async () => Promise.reject(new Error('not used here')),
@@ -119,4 +217,14 @@ export async function startStubBrain(answers: Record<string, unknown>) {
     requests,
     stop: () => new Promise<void>(resolve => server.close(() => resolve())),
   };
+}
+
+// A refund that waits for a person, in a conversation.
+export async function insertAction(db: Db, teamId: number, conversationId: number): Promise<void> {
+  await db.query(
+    `insert into agent.actions (team_id, conversation_id, kind, target_id, original_id, amount_minor, currency, fingerprint, status,
+       proposed_message_id, customer_message, status_since, created_at)
+     values ($1, $2, 'stripe_refund', 'pi_2', 'pi_1', 3400, 'usd', 'f', 'awaiting_approval', 1, 'Done', now(), now())`,
+    [teamId, conversationId],
+  );
 }

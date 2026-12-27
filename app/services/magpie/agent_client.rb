@@ -149,8 +149,8 @@ class Magpie::AgentClient
     request(:delete, "/internal/accounts/#{account_id}/sources/#{source_id}")
   end
 
-  def update_inbox(account_id, inbox_id, mode: nil, audience: nil)
-    request(:put, "/internal/accounts/#{account_id}/inboxes/#{inbox_id.to_i}", { mode: mode, audience: audience }.compact)
+  def update_inbox(account_id, inbox_id, changes)
+    request(:put, "/internal/accounts/#{account_id}/inboxes/#{inbox_id.to_i}", changes)
   end
 
   # options: contact_id (who Magpie is tried out as) and channel ('chat' or 'email').

@@ -416,11 +416,11 @@ Files: new `agent/src/jobs/run-action.ts`, `agent/src/jobs/action-sweep.ts` and 
 
 Files: `repo.ts`, `trust.ts`, `http.ts`, `jobs/turn.ts`
 
-- [ ] Add `with_people`, and make `handed_off` history only.
-- [ ] Clear `with_people` and the reply count on resolve, using an update of just those columns. `saveConversationState` writes the whole row today, so a running turn could undo it.
-- [ ] Skip messages a teammate already answered when Magpie returns.
-- [ ] Don't count action replies toward the limit. The count is written in two places: `countAutoReply` and the state saved after sending.
-- [ ] Tests: hand off, resolve and return; resolve during a running turn; the Solved by Magpie number doesn't change.
+- [x] Add `with_people`, and make `handed_off` history only.
+- [x] Clear `with_people` and the reply count on resolve, using an update of just those columns. `saveConversationState` writes the whole row today, so a running turn could undo it.
+- [x] Skip messages a teammate already answered when Magpie returns.
+- [x] Don't count action replies toward the limit. The count is written in two places: `countAutoReply` and the state saved after sending.
+- [x] Tests: hand off, resolve and return; resolve during a running turn; the Solved by Magpie number doesn't change.
 
 ### Task 7: Refund by API, behind the switch
 

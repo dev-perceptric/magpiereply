@@ -69,7 +69,8 @@ export interface BrainTurnResult {
   // In a preview, a tool that would have changed something says so, with what it would have done.
   tools: Array<{ name: string; arguments: Record<string, unknown>; preview?: boolean; would?: Record<string, unknown>; refused?: boolean }>;
   proposals: BrainProposal[];
-  handoff: { team: string | null; reason: string } | null;
+  // `kind` is one of HANDOFF_REASONS, for the reports. An older brain leaves it out.
+  handoff: { team: string | null; reason: string; kind?: string | null } | null;
   // The procedure Magpie followed for this reply, if any.
   procedure?: { id: string; title: string } | null;
   // The ids of the guidelines the reply followed.
@@ -195,7 +196,16 @@ export interface BrainAnswersResult {
   cost_usd: string;
 }
 
+export interface BrainQuietResult {
+  // Whether the customer has what they came for. False goes to a person.
+  solved: boolean;
+  reason: string;
+  cost_usd: string;
+}
+
 export interface BrainClient {
+  // A customer went quiet after Magpie's answer: is the chat solved?
+  quiet(request: { history: BrainTurnRequest['history'] }): Promise<BrainQuietResult>;
   runTurn(request: BrainTurnRequest): Promise<BrainTurnReply>;
   // Replay tests: Magpie's reply now against the one a teammate sent.
   grade(request: { history: BrainTurnRequest['history']; candidate: string; reference: string }): Promise<BrainGrade>;
@@ -257,6 +267,18 @@ async function postWithFetch(url: URL, headers: Record<string, string>, body: st
 }
 
 export function createBrainClient(baseUrl: string, apiKey: string): BrainClient {
+  // One of the small helper calls: JSON in, JSON out.
+  async function helper<T>(path: string, request: unknown, timeoutMs = DETECT_TIMEOUT_MS): Promise<T> {
+    const response = await fetch(new URL(path, baseUrl), {
+      method: 'POST',
+      headers: { authorization: `Bearer ${apiKey}`, 'content-type': 'application/json' },
+      body: JSON.stringify(request),
+      signal: AbortSignal.timeout(timeoutMs),
+    });
+    if (!response.ok) throw new BrainError(`brain ${path} failed with ${response.status}`, response.status);
+    return (await response.json()) as T;
+  }
+
   async function drafting(path: string, request: unknown, timeoutMs: number, post = postWithFetch): Promise<BrainDraftResult> {
     const headers = { authorization: `Bearer ${apiKey}`, 'content-type': 'application/json' };
     const answer = await post(new URL(path, baseUrl), headers, JSON.stringify(request), timeoutMs);
@@ -327,6 +349,9 @@ export function createBrainClient(baseUrl: string, apiKey: string): BrainClient 
         throw new BrainError(`brain detect failed with ${response.status}`, response.status);
       }
       return (await response.json()) as BrainDetectResult;
+    },
+    async quiet(request) {
+      return helper<BrainQuietResult>('/magpie/quiet', request);
     },
     async putKnowledge(teamId, articles) {
       const response = await fetch(new URL(`/magpie/knowledge/${encodeURIComponent(teamId)}`, baseUrl), {

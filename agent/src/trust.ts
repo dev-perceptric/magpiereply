@@ -8,8 +8,6 @@ export type FlagName = 'auto_paused' | 'all_paused' | 'actions_paused';
 // passing, in the last 30 days.
 export const AUTO_MIN_CASES = 10;
 export const AUTO_MIN_PASS_RATE = 0.9;
-// After this many answers of its own in one conversation, a customer who still writes goes to a person.
-export const MAX_AUTO_REPLIES = 2;
 
 export async function getFlag(db: Db, name: FlagName): Promise<boolean> {
   const result = await db.query<{ value: boolean }>('select value from agent.flags where name = $1', [name]);
@@ -64,26 +62,28 @@ export async function setCaps(
   ]);
 }
 
-export async function countAutoReply(db: Db, teamId: number, conversationId: number): Promise<void> {
-  await db.query('update agent.conversations set auto_replies = auto_replies + 1 where team_id = $1 and conversation_id = $2', [
-    teamId,
-    conversationId,
-  ]);
+// `usesLimit` is false for a step of a refund: asking, confirming and answering don't use up the reply limit.
+export async function countAutoReply(db: Db, teamId: number, conversationId: number, usesLimit: boolean): Promise<void> {
+  await db.query(
+    'update agent.conversations set auto_replies = auto_replies + 1, open_replies = open_replies + $3 where team_id = $1 and conversation_id = $2',
+    [teamId, conversationId, usesLimit ? 1 : 0],
+  );
 }
 
 // What the app tells us about conversations Magpie worked on. Conversations it never touched are ignored.
 export async function markPersonReplied(db: Db, teamId: number, conversationId: number): Promise<void> {
-  await db.query('update agent.conversations set person_replied = true where team_id = $1 and conversation_id = $2', [
+  await db.query('update agent.conversations set person_replied = true, quiet_check_at = null where team_id = $1 and conversation_id = $2', [
     teamId,
     conversationId,
   ]);
 }
 
 export async function markResolved(db: Db, teamId: number, conversationId: number): Promise<void> {
-  await db.query('update agent.conversations set resolved_at = now() where team_id = $1 and conversation_id = $2 and resolved_at is null', [
-    teamId,
-    conversationId,
-  ]);
+  await db.query(
+    `update agent.conversations set resolved_at = now(), with_people = false, open_replies = 0, quiet_check_at = null
+     where team_id = $1 and conversation_id = $2 and resolved_at is null`,
+    [teamId, conversationId],
+  );
 }
 
 export async function markReopened(db: Db, teamId: number, conversationId: number): Promise<void> {

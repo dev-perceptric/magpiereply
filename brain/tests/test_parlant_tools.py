@@ -27,7 +27,7 @@ from magpie_brain.parlant_tools import (
 )
 from magpie_brain.shopify import Order
 from magpie_brain.stripe import FixtureStripe
-from magpie_brain.train import ProcedureModel, ProcedureStep, Train, procedure_steps
+from magpie_brain.train import HandoffKind, ProcedureModel, ProcedureStep, Train, procedure_steps
 from parlant.core.application import Application
 from parlant.core.emissions import EventEmitterFactory
 from parlant.core.engines.compass.engine import CompassEngine
@@ -215,15 +215,15 @@ async def test_preview_describes_refund(turn):
 async def test_handoff_sets_manual_mode_and_first_handoff_stands(turn):
     context = turn()
 
-    first = await call(transfer_to_human, reason="chargeback", team="Billing")
+    first = await call(transfer_to_human, reason="chargeback", team="Billing", kind=HandoffKind.UPSET_OR_LEGAL)
     second = await call(transfer_to_human, reason="wants a manager")
 
-    assert first.data == {"handoff": {"team": "Billing", "reason": "chargeback"}}
+    assert first.data == {"handoff": {"team": "Billing", "reason": "chargeback", "kind": "upset_or_legal"}}
     assert first.control == {"mode": "manual"}
     assert second.control == {"mode": "manual"}
-    assert context.handoff == {"team": "Billing", "reason": "chargeback"}
+    assert context.handoff == {"team": "Billing", "reason": "chargeback", "kind": "upset_or_legal"}
     assert [used["arguments"] for used in context.tools_used] == [
-        {"reason": "chargeback", "team": "Billing"},
+        {"reason": "chargeback", "team": "Billing", "kind": "upset_or_legal"},
         {"reason": "wants a manager"},
     ]
 

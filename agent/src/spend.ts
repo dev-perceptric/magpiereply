@@ -11,6 +11,8 @@ const TOP_CONVERSATIONS = 10;
 const DAY_MS = 86_400_000;
 const PREVIEW_KINDS = ['preview'];
 const DRAFTING_KINDS = ['build', 'ask', 'draft', 'answers', 'recheck'];
+// Small jobs around a chat, such as checking one that went quiet.
+const HELPER_KINDS = ['quiet'];
 const COST_DECIMALS = 5;
 const CAP_DECIMALS = 2;
 
@@ -53,7 +55,7 @@ export function spendRoutes(deps: InternalDeps): Hono {
     const monthStart = monthStartUtc(now);
     const monthEnd = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + 1, 1));
 
-    const [daily, channels, top, tests, preview, drafting, monthTurns, monthTotal] = await Promise.all([
+    const [daily, channels, top, tests, preview, drafting, helpers, monthTurns, monthTotal] = await Promise.all([
       deps.db.query<{ date: string; cost_usd: string }>(
         `select to_char(d.day, 'YYYY-MM-DD') as date, coalesce(sum(t.cost_usd), 0)::numeric(14,5)::text as cost_usd
            from generate_series(($2::timestamptz at time zone 'UTC'), ($3::timestamptz at time zone 'UTC') - interval '1 day', interval '1 day') as d(day)
@@ -76,20 +78,22 @@ export function spendRoutes(deps: InternalDeps): Hono {
       sumBetween('eval_runs', 'started_at', teamId, start, end),
       sumBetween('usage', 'created_at', teamId, start, end, PREVIEW_KINDS),
       sumBetween('usage', 'created_at', teamId, start, end, DRAFTING_KINDS),
+      sumBetween('usage', 'created_at', teamId, start, end, HELPER_KINDS),
       sumBetween('turns', 'created_at', teamId, monthStart, monthEnd),
       monthSpend(deps.db, teamId, now),
     ]);
-    const [monthTests, monthPreview, monthDrafting] = await Promise.all([
+    const [monthTests, monthPreview, monthDrafting, monthHelpers] = await Promise.all([
       sumBetween('eval_runs', 'started_at', teamId, monthStart, monthEnd),
       sumBetween('usage', 'created_at', teamId, monthStart, monthEnd, PREVIEW_KINDS),
       sumBetween('usage', 'created_at', teamId, monthStart, monthEnd, DRAFTING_KINDS),
+      sumBetween('usage', 'created_at', teamId, monthStart, monthEnd, HELPER_KINDS),
     ]);
 
     return c.json({
       days: daily.rows,
       channels: channels.rows,
       top_conversations: top.rows.map(row => ({ conversation_id: Number(row.conversation_id), turns: Number(row.turns), cost_usd: row.cost_usd })),
-      other: { tests_usd: tests, preview_usd: preview, drafting_usd: drafting },
+      other: { tests_usd: tests, preview_usd: preview, drafting_usd: drafting, helpers_usd: helpers },
       // The calendar month so far (UTC). cost_usd is what the monthly cap counts; the parts show where it came from.
       month: {
         cost_usd: usd(monthTotal),
@@ -97,6 +101,7 @@ export function spendRoutes(deps: InternalDeps): Hono {
         tests_usd: monthTests,
         preview_usd: monthPreview,
         drafting_usd: monthDrafting,
+        helpers_usd: monthHelpers,
         cap_usd: team.monthlyCapUsd.toFixed(CAP_DECIMALS),
         cap_reached: monthTotal >= team.monthlyCapUsd,
       },

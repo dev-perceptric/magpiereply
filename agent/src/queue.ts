@@ -29,6 +29,10 @@ export const BUILD_EXPIRE_SECONDS = 1800;
 export const ACTIONS_QUEUE = 'sweep_actions';
 export const ACTIONS_SCHEDULE = '* * * * *';
 
+// Chats whose customer went quiet after Magpie's answer.
+export const QUIET_QUEUE = 'sweep_quiet';
+export const QUIET_SCHEDULE = '*/2 * * * *';
+
 export const PURGE_TURNS_QUEUE = 'purge-turns';
 export const PURGE_TURNS_SCHEDULE = '47 3 * * *';
 
@@ -141,6 +145,8 @@ export async function startQueue(databaseUrl: string): Promise<PgBoss> {
   await boss.createQueue(VOICE_CALL_QUEUE, { policy: 'stately', retryLimit: 7, retryDelay: 15, retryBackoff: true, expireInSeconds: 120 });
   // The next minute picks up whatever a failed run left. A hundred slow Stripe reads take a few minutes.
   await boss.createQueue(ACTIONS_QUEUE, { policy: 'singleton', retryLimit: 0, expireInSeconds: 900 });
+  // The next run picks up whatever this one leaves. Shorter than the 15 minutes a chat stays claimed.
+  await boss.createQueue(QUIET_QUEUE, { policy: 'singleton', retryLimit: 0, expireInSeconds: 600 });
   await boss.createQueue(STUCK_SETS_QUEUE, { policy: 'singleton', retryLimit: 1, expireInSeconds: 60 });
   return boss;
 }

@@ -1,10 +1,11 @@
-import { NO_DRAFTING } from './helpers.js';
+import { NO_DRAFTING, QUIET_APP } from './helpers.js';
 import { afterAll, beforeEach, describe, expect, it } from 'vitest';
 import type { AppClient, AppConversation } from '../src/chatwoot.js';
 import type { BrainClient, BrainTurnRequest } from '../src/brain.js';
 import type { Db } from '../src/db.js';
 import { handleTurn, isSignedIn } from '../src/jobs/turn.js';
-import { getConversationState, inboxAudience, listInboxModes, setInboxAudience, setInboxMode } from '../src/repo.js';
+import { channelRules, saveChannelRules } from '../src/channel-rules.js';
+import { getConversationState, listInboxes, setInboxMode } from '../src/repo.js';
 import { createTestTeam, ENCRYPTION_KEY, freshDb } from './helpers.js';
 
 let db: Db;
@@ -38,6 +39,7 @@ function setup(conversation: AppConversation) {
     listPublishedArticles: async () => [],
     listTeams: async () => [],
     assignTeam: async () => undefined,
+    ...QUIET_APP,
     setPriority: async () => undefined,
   });
   const brain: BrainClient = {
@@ -73,7 +75,7 @@ function setup(conversation: AppConversation) {
 async function run(audience: 'everyone' | 'signed_in' | 'visitors', conversation: AppConversation) {
   const { teamId } = await createTestTeam(db, { accountId: 4 });
   await setInboxMode(db, teamId, INBOX_ID, 'draft');
-  await setInboxAudience(db, teamId, INBOX_ID, audience);
+  await saveChannelRules(db, teamId, INBOX_ID, { audience });
   const fake = setup(conversation);
   await handleTurn(
     { db, encryptionKey: ENCRYPTION_KEY, appClientFor: fake.appClientFor, brain: fake.brain },
@@ -146,11 +148,11 @@ describe('audience on a channel', () => {
 describe('audience repo', () => {
   it('creates the row off when missing and keeps the mode when set later', async () => {
     const { teamId } = await createTestTeam(db, { accountId: 4 });
-    expect(await inboxAudience(db, teamId, INBOX_ID)).toBe('everyone');
-    await setInboxAudience(db, teamId, INBOX_ID, 'visitors');
-    expect(await inboxAudience(db, teamId, INBOX_ID)).toBe('visitors');
+    expect((await channelRules(db, teamId, INBOX_ID)).audience).toBe('everyone');
+    await saveChannelRules(db, teamId, INBOX_ID, { audience: 'visitors' });
+    expect((await channelRules(db, teamId, INBOX_ID)).audience).toBe('visitors');
     await setInboxMode(db, teamId, INBOX_ID, 'draft');
-    await setInboxAudience(db, teamId, INBOX_ID, 'signed_in');
-    expect(await listInboxModes(db, teamId)).toEqual([{ inboxId: INBOX_ID, mode: 'draft', audience: 'signed_in' }]);
+    await saveChannelRules(db, teamId, INBOX_ID, { audience: 'signed_in' });
+    expect(await listInboxes(db, teamId)).toMatchObject([{ inbox_id: INBOX_ID, mode: 'draft', audience: 'signed_in' }]);
   });
 });

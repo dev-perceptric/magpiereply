@@ -1,4 +1,4 @@
-import { NO_DRAFTING } from './helpers.js';
+import { NO_DRAFTING, QUIET_APP } from './helpers.js';
 import { afterAll, beforeEach, describe, expect, it } from 'vitest';
 import type { AppClient, AppMessage } from '../src/chatwoot.js';
 import type { BrainClient, BrainTurnReply, BrainTurnResult } from '../src/brain.js';
@@ -40,6 +40,7 @@ function fakeApp(options: { messages?: AppMessage[]; failSend?: boolean; failLab
     listPublishedArticles: async () => [],
     listTeams: async () => [],
     assignTeam: async () => undefined,
+    ...QUIET_APP,
     setPriority: async () => undefined,
   });
   return { appClientFor, calls };

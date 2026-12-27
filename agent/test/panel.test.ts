@@ -4,7 +4,7 @@ import { hashHookId } from '../src/crypto.js';
 import type { Db } from '../src/db.js';
 import { createHttpApp } from '../src/http.js';
 import { saveDraft, setPanelKeyHash } from '../src/repo.js';
-import { createTestTeam, ENCRYPTION_KEY, freshDb } from './helpers.js';
+import { createTestTeam, ENCRYPTION_KEY, freshDb, QUIET_APP } from './helpers.js';
 
 let db: Db;
 const PANEL_KEY = 'panel-key-long-and-random';
@@ -30,6 +30,7 @@ function setup(options: { failSend?: boolean } = {}) {
     listPublishedArticles: async () => [],
     listTeams: async () => [],
     assignTeam: async () => undefined,
+    ...QUIET_APP,
     setPriority: async () => undefined,
   };
   const http = createHttpApp({

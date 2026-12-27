@@ -97,7 +97,7 @@ def test_handoff_tool_uses_team_names():
 def test_handoff_tool_without_teams_has_no_team_field():
     tool = handoff_tool([])
     assert "team" not in tool["input_schema"]["properties"]
-    assert tool["input_schema"]["required"] == ["reason"]
+    assert tool["input_schema"]["required"] == ["reason", "kind"]
 
 
 def test_procedures_block_lists_titles_and_when():

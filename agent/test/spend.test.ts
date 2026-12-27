@@ -92,7 +92,7 @@ describe('spend report', () => {
     await db.query('update agent.teams set conversation_cap_usd = 2.5 where id = $1', [teamId]);
     const body = (await (await get()).json()) as any;
     expect(body.month).toMatchObject({ turns_usd: '0.25000', tests_usd: '0.40000', preview_usd: '0.05000', cap_usd: expect.stringMatching(/^\d+\.\d\d$/) });
-    expect(body.other).toEqual({ tests_usd: '0.40000', preview_usd: '0.05000', drafting_usd: '0.00000' });
+    expect(body.other).toEqual({ tests_usd: '0.40000', preview_usd: '0.05000', drafting_usd: '0.00000', helpers_usd: '0.00000' });
     expect(Number(body.other.preview_usd)).toBeCloseTo(0.05);
     expect(Number(body.month.cost_usd)).toBeCloseTo(await monthSpend(db, teamId));
     expect(body.month.cap_reached).toBe(false);
@@ -105,7 +105,7 @@ describe('spend report', () => {
     expect(body.days.every((d: any) => d.cost_usd === '0.00000')).toBe(true);
     expect(body.channels).toEqual([]);
     expect(body.top_conversations).toEqual([]);
-    expect(body.other).toEqual({ tests_usd: '0.00000', preview_usd: '0.00000', drafting_usd: '0.00000' });
+    expect(body.other).toEqual({ tests_usd: '0.00000', preview_usd: '0.00000', drafting_usd: '0.00000', helpers_usd: '0.00000' });
     expect(body.month).toMatchObject({ cost_usd: '0.00000', turns_usd: '0.00000', cap_reached: false });
     expect(body.conversation_cap_usd).toBeNull();
   });

@@ -27,6 +27,9 @@ interface MessageEvent {
   account?: { id?: number };
   inbox?: { id?: number };
   conversation?: { id?: number };
+  // On conversation events, where the conversation is the event itself.
+  status?: string;
+  inbox_id?: number;
 }
 
 export interface HttpDeps {
@@ -56,6 +59,17 @@ function isCustomerMessage(event: MessageEvent): boolean {
     typeof event.id === 'number' &&
     typeof event.conversation?.id === 'number' &&
     typeof event.inbox?.id === 'number'
+  );
+}
+
+// The app puts a conversation back in Pending when a customer returns after it was resolved, or when a teammate gives it
+// to Magpie. Pending is Magpie's list, so it takes another look.
+function isGivenToMagpie(event: MessageEvent): event is MessageEvent & { id: number; inbox_id: number } {
+  return (
+    event.event === 'conversation_status_changed' &&
+    event.status === 'pending' &&
+    typeof event.id === 'number' &&
+    typeof event.inbox_id === 'number'
   );
 }
 
@@ -114,6 +128,12 @@ export function createHttpApp(deps: HttpDeps): Hono {
 
     if (event.account?.id !== team.accountId) return c.json({ error: 'wrong account' }, 403);
     if (await recordOutcome(deps.db, team.id, event)) return c.json({ status: 'recorded' });
+    if (isGivenToMagpie(event)) {
+      await markReopened(deps.db, team.id, event.id);
+      if (team.mode === 'off' || !(await isInboxEnabled(deps.db, team.id, event.inbox_id))) return c.json({ status: 'ignored' });
+      const queued = await deps.enqueueTurn({ teamId: team.id, conversationId: event.id, inboxId: event.inbox_id });
+      return c.json({ status: queued ? 'queued' : 'already queued' });
+    }
     if (team.mode === 'off' || !isCustomerMessage(event)) return c.json({ status: 'ignored' });
     if (!(await isInboxEnabled(deps.db, team.id, event.inbox!.id!))) return c.json({ status: 'ignored' });
 

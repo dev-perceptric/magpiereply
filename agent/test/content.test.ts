@@ -1,4 +1,4 @@
-import { NO_DRAFTING } from './helpers.js';
+import { NO_DRAFTING, QUIET_APP } from './helpers.js';
 import { afterAll, beforeEach, describe, expect, it } from 'vitest';
 import type { AppArticle, AppClient, AppPortal } from '../src/chatwoot.js';
 import type { BrainArticle, BrainClient } from '../src/brain.js';
@@ -42,6 +42,7 @@ function fakeApp(portals: AppPortal[], pages: Record<string, AppArticle[]>): App
     listPublishedArticles: async (_account, slug, page) => (page === 1 ? (pages[slug] ?? []) : []),
     listTeams: async () => [],
     assignTeam: async () => undefined,
+    ...QUIET_APP,
     setPriority: async () => undefined,
   };
 }

@@ -1,6 +1,7 @@
 """How a team has trained Magpie on the AI Agent tab's Train pages: name, tone, length, guidance and escalation guidance."""
 
 import re
+from enum import StrEnum
 from typing import Any, Literal
 
 from pydantic import BaseModel, Field
@@ -40,6 +41,23 @@ ToolName = Literal[
     "start_procedure",
     "call_linear",
 ]
+
+
+class HandoffKind(StrEnum):
+    """Why Magpie hands off, for the team's reports. The agent adds its own for limits, rules and quiet chats."""
+
+    ASKED_FOR_PERSON = "asked_for_person"
+    MISSING_KNOWLEDGE = "missing_knowledge"
+    NOT_SET_UP = "not_set_up"
+    UPSET_OR_LEGAL = "upset_or_legal"
+    TOOL_FAILED = "tool_failed"
+    OTHER = "other"
+
+
+HANDOFF_KIND_HELP = (
+    "Why. asked_for_person: they want a human. missing_knowledge: the articles don't answer it. not_set_up: they want something done "
+    "that you have no tool for. upset_or_legal: very upset, or a lawyer, dispute or chargeback. tool_failed: a tool gave an error."
+)
 NEEDS_HUMAN = "needs-human"
 # On Parlant a tool the team marked consequential is offered as its checked twin, under this suffix.
 CHECKED_SUFFIX = "_checked"
@@ -241,9 +259,12 @@ def team_block(train: Train) -> str:
 
 
 def handoff_tool(teams: list[str]) -> dict[str, Any]:
-    """The handoff tool. With no teams to choose from it takes only a reason."""
-    properties: dict[str, Any] = {"reason": {"type": "string"}}
-    required = ["reason"]
+    """The handoff tool. With no teams to choose from it takes a reason and what kind it is."""
+    properties: dict[str, Any] = {
+        "reason": {"type": "string"},
+        "kind": {"type": "string", "enum": [kind.value for kind in HandoffKind], "description": HANDOFF_KIND_HELP},
+    }
+    required = ["reason", "kind"]
     if teams:
         properties["team"] = {"type": "string", "enum": teams}
         required.append("team")

@@ -19,6 +19,16 @@ export interface AppMessage {
   private: boolean;
   created_at: number;
   sender?: { id: number; type?: string; name?: string } | null;
+  attachments?: AppAttachment[];
+}
+
+export interface AppAttachment {
+  id: number;
+  // image, audio, video, file, location, contact and a few social post kinds.
+  file_type: string;
+  data_url?: string | null;
+  file_size?: number | null;
+  extension?: string | null;
 }
 
 export interface AppConversation {
@@ -36,6 +46,9 @@ export interface AppConversation {
       phone_number?: string | null;
     } | null;
     channel?: string | null;
+    // Who the conversation is assigned to: a person ('User') or a bot ('AgentBot').
+    assignee?: { id?: number } | null;
+    assignee_type?: string | null;
     hmac_verified?: boolean | null;
   };
 }
@@ -91,6 +104,7 @@ export interface AppClient {
   createPrivateNote(accountId: number, conversationId: number, content: string): Promise<void>;
   // Moves a conversation to Open, so the team sees it. A bot on an inbox files new conversations as Pending.
   openConversation(accountId: number, conversationId: number): Promise<void>;
+  resolveConversation(accountId: number, conversationId: number): Promise<void>;
   // Replaces the conversation's whole custom attribute hash, so pass the merged one.
   setConversationAttributes(accountId: number, conversationId: number, attributes: Record<string, unknown>): Promise<void>;
   // A reply the customer sees. Only ever called when a teammate clicks Send in the side panel.
@@ -178,6 +192,11 @@ export function createAppClient(baseUrl: string, botToken: string): AppClient & 
     async openConversation(accountId, conversationId) {
       await request(baseUrl, botToken, 'POST', `/api/v1/accounts/${accountId}/conversations/${conversationId}/toggle_status`, {
         status: 'open',
+      });
+    },
+    async resolveConversation(accountId, conversationId) {
+      await request(baseUrl, botToken, 'POST', `/api/v1/accounts/${accountId}/conversations/${conversationId}/toggle_status`, {
+        status: 'resolved',
       });
     },
     async setConversationAttributes(accountId, conversationId, attributes) {

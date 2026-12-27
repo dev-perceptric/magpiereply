@@ -33,6 +33,7 @@ const spendData = (days = 7, over = {}) => ({
     tests_usd: '0.20000',
     preview_usd: '0.10000',
     drafting_usd: '0.70000',
+    helpers_usd: '0.02000',
   },
   month: {
     cost_usd: '12.50000',
@@ -40,6 +41,7 @@ const spendData = (days = 7, over = {}) => ({
     tests_usd: '1.00000',
     preview_usd: '0.50000',
     drafting_usd: '0.75000',
+    helpers_usd: '0.03000',
     cap_usd: '50.00',
     cap_reached: false,
   },
@@ -106,7 +108,7 @@ describe('Spend', () => {
     expect(text).toContain('$10.00');
     expect(text).toContain('$1.00');
     expect(text).toContain('$0.50');
-    expect(wrapper.find('[data-test="month-other"]').text()).toContain('$0.25');
+    expect(wrapper.find('[data-test="month-other"]').text()).toContain('$0.22');
   });
 
   it('shows cost by channel and tests and Preview for the range', async () => {
@@ -123,6 +125,7 @@ describe('Spend', () => {
     const wrapper = await mountPage();
     const month = key => wrapper.find(`[data-test="month-${key}"]`).text();
     expect(month('drafting')).toBe('Drafting with AI$0.75');
+    expect(month('helpers')).toBe('Checks and summaries$0.03');
     expect(month('preview')).toBe('Preview try-outs$0.50');
     const range = wrapper.find('[data-test="range-other"]').text();
     expect(range).toContain('Drafting with AI$0.70');

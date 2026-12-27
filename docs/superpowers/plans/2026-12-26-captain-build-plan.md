@@ -124,16 +124,23 @@ Each step works on its own, so it's fine to stop after any of them.
 
 This includes Task 6 from the [actions plan](2026-12-26-ai-agent-actions.md).
 
-- [ ] **Messages without text:** hand the chat to a person with a note such as "The customer sent a photo. Magpie can't read it yet." If there's text too, answer it and mention the file in the note.
-- [ ] **Coming back:** add `with_people` for who has the chat now, and keep `handed_off` as history. Resolving clears `with_people` and the reply count. Messages a teammate already answered don't count as new.
-- [ ] **Give it to Magpie:** assigning a chat to Magpie clears `with_people` and answers the last unanswered message. Assigning it to a person takes it back.
-- [ ] **Safety net:** every few minutes, find Pending chats on Magpie's channels where the customer wrote last, more than 10 minutes ago, with no turn running. Open them with a note. This also catches crashes and causes we haven't thought of.
-- [ ] **Reply limit:** 2 to 10 per channel. Existing teams stay on 2.
-- [ ] **Quiet chats:** after 10 minutes to 24 hours (60 minutes by default), Haiku picks "solved" or "needs a person" and gives a reason. "Off" is the other choice.
+- [x] **Messages without text:** hand the chat to a person with a note such as "The customer sent a photo. Magpie can't read it yet." If there's text too, answer it and mention the file in the note.
+- [x] **Coming back:** add `with_people` for who has the chat now, and keep `handed_off` as history. Resolving clears `with_people` and the reply count. Messages a teammate already answered don't count as new.
+- [x] **Give it to Magpie:** assigning a chat to Magpie clears `with_people` and answers the last unanswered message. Assigning it to a person takes it back.
+- [x] **Safety net:** every few minutes, find Pending chats on Magpie's channels where the customer wrote last, more than 10 minutes ago, with no turn running. Open them with a note. This also catches crashes and causes we haven't thought of.
+- [x] **Reply limit:** 2 to 10 per channel. Existing teams stay on 2.
+- [x] **Quiet chats:** after 10 minutes to 24 hours (60 minutes by default), Haiku picks "solved" or "needs a person" and gives a reason. "Off" is the other choice.
   - It runs only when Magpie spoke last, no person has joined, and no refund is waiting.
   - "Solved" sends an optional closing message, then resolves. "Needs a person" opens the chat with a note.
   - Before acting, it checks again that the customer hasn't written.
-- [ ] **Hand-off reasons:** save one of: asked for a person, missing knowledge, not set up for it, team rule, upset or legal, tool failed, went quiet, reply limit, spending limit, or something else. Past chats can't be filled in later, so it's best to start early.
+- [x] **Hand-off reasons:** save one of: asked for a person, missing knowledge, not set up for it, team rule, upset or legal, tool failed, went quiet, reply limit, spending limit, or something else. Past chats can't be filled in later, so it's best to start early.
+
+Built on December 27. What came out differently:
+
+- The safety net lives in Rails (`Magpie::WaitingCustomersJob`), because nothing inside the agent service can notice its own outage. It leaves chats older than 3 days alone, so the first run doesn't reopen weeks of them.
+- New channels start with the quiet check on, at 60 minutes. The reply limit starts at 2 everywhere, until the trial chats have been run at 5.
+- In Auto, Magpie now stays out of an open chat once a teammate is assigned or has replied.
+- The steps of a refund don't count toward the reply limit.
 
 Files: `jobs/turn.ts`, `repo.ts`, `trust.ts`, `http.ts`, new `jobs/quiet-sweep.ts`, a migration, `brain/magpie_brain/train.py`, `Deploy.vue`.
 

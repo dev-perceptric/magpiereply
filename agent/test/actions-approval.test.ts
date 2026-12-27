@@ -8,7 +8,7 @@ import { createHttpApp } from '../src/http.js';
 import { sweepActions } from '../src/jobs/action-sweep.js';
 import { setFlag } from '../src/trust.js';
 import { connectStripe, fakeStripe } from './fake-stripe.js';
-import { createTestTeam, ENCRYPTION_KEY, freshDb, INTERNAL_KEY } from './helpers.js';
+import { createTestTeam, ENCRYPTION_KEY, freshDb, INTERNAL_KEY, QUIET_APP } from './helpers.js';
 
 const ACCOUNT = 4;
 const T0 = Math.floor(Date.UTC(2026, 11, 20, 9, 0) / 1000);
@@ -85,6 +85,7 @@ beforeEach(async () => {
     createPrivateNote: record('note', value => `note: ${value}`),
     sendReply: record('reply', value => `customer: ${value}`),
     assignTeam: record('assign', value => `team ${value}`),
+    ...QUIET_APP,
     setPriority: record('priority', value => `priority ${value}`),
     openConversation: record('open', () => 'open'),
     listMessages: async () => sent.map((line, id) => ({ id, content: line.replace(/^\w+: /, ''), message_type: 1, private: line.startsWith('note'), created_at: Date.now() / 1000 })),

@@ -87,6 +87,7 @@ const monthParts = computed(() => {
     ['tests', month.tests_usd],
     ['preview', month.preview_usd],
     ['drafting', month.drafting_usd],
+    ['helpers', month.helpers_usd],
   ];
   const namedTotal = named.reduce((sum, [, cost]) => sum + Number(cost), 0);
   const other = Math.max(0, Number(month.cost_usd) - namedTotal);
@@ -103,6 +104,7 @@ const rangeOther = computed(() => {
     ['tests', other.tests_usd],
     ['preview', other.preview_usd],
     ['drafting', other.drafting_usd],
+    ['helpers', other.helpers_usd],
   ].map(([key, cost]) => ({
     key,
     label: t(`AI_AGENT.SPEND.RANGE_OTHER.${key.toUpperCase()}`),

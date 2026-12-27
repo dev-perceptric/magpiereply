@@ -1,4 +1,4 @@
-import { NO_DRAFTING } from './helpers.js';
+import { NO_DRAFTING, QUIET_APP } from './helpers.js';
 import { DEFAULTS } from '../src/train/types.js';
 import { afterAll, beforeEach, describe, expect, it } from 'vitest';
 import type { AppClient } from '../src/chatwoot.js';
@@ -72,6 +72,7 @@ function fakeApp(): (token: string) => AppClient {
     listPublishedArticles: async () => [],
     listTeams: async () => [],
     assignTeam: async () => undefined,
+    ...QUIET_APP,
     setPriority: async () => undefined,
   });
 }
@@ -128,9 +129,9 @@ describe('a mode for each channel', () => {
   it('sets draft on one inbox', async () => {
     const response = await setInboxMode('draft');
     expect(response.status).toBe(OK);
-    expect(await response.json()).toEqual({ inbox_id: INBOX_ID, mode: 'draft', audience: 'everyone' });
+    expect(await response.json()).toMatchObject({ inbox_id: INBOX_ID, mode: 'draft', audience: 'everyone' });
     const account = (await (await app().request(`/internal/accounts/${ACCOUNT_ID}`, call('GET'))).json()) as { inboxes: unknown };
-    expect(account.inboxes).toEqual([{ inbox_id: INBOX_ID, mode: 'draft', audience: 'everyone' }]);
+    expect(account.inboxes).toMatchObject([{ inbox_id: INBOX_ID, mode: 'draft', audience: 'everyone' }]);
   });
 
   it('refuses auto for an inbox until the gate passes', async () => {
@@ -196,21 +197,21 @@ describe('an audience for each channel', () => {
     await setInboxMode('draft');
     const response = await put({ audience: 'signed_in' });
     expect(response.status).toBe(OK);
-    expect(await response.json()).toEqual({ inbox_id: INBOX_ID, mode: 'draft', audience: 'signed_in' });
+    expect(await response.json()).toMatchObject({ inbox_id: INBOX_ID, mode: 'draft', audience: 'signed_in' });
     const account = (await (await app().request(`/internal/accounts/${ACCOUNT_ID}`, call('GET'))).json()) as { inboxes: unknown };
-    expect(account.inboxes).toEqual([{ inbox_id: INBOX_ID, mode: 'draft', audience: 'signed_in' }]);
+    expect(account.inboxes).toMatchObject([{ inbox_id: INBOX_ID, mode: 'draft', audience: 'signed_in' }]);
   });
 
   it('a mode-only call keeps the audience', async () => {
     await put({ audience: 'visitors' });
     const response = await put({ mode: 'draft' });
-    expect(await response.json()).toEqual({ inbox_id: INBOX_ID, mode: 'draft', audience: 'visitors' });
+    expect(await response.json()).toMatchObject({ inbox_id: INBOX_ID, mode: 'draft', audience: 'visitors' });
   });
 
   it('refuses a body with neither, and an unknown audience', async () => {
     const empty = await put({});
     expect(empty.status).toBe(INVALID);
-    expect(((await empty.json()) as { error: string }).error).toBe('Pick a mode or an audience.');
+    expect(((await empty.json()) as { error: string }).error).toBe('Pick what to change.');
     expect((await put({ audience: 'nobody' })).status).toBe(INVALID);
   });
 });

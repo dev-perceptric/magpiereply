@@ -220,6 +220,21 @@
         "SIGNED_IN": "Signed-in customers",
         "VISITORS": "Visitors"
       },
+      "OPTIONS": {
+        "TOGGLE": "Options",
+        "MAX_REPLIES": "Replies before a person takes over",
+        "MAX_REPLIES_HINT": "How many answers Magpie sends in one chat when the customer keeps writing. Asking about a refund doesn't count.",
+        "REPLIES": "{n} reply | {n} replies",
+        "QUIET": "When the customer goes quiet",
+        "QUIET_HINT": "Magpie waits this long after its answer. Then it closes the chat if everything was solved, or hands it to a person.",
+        "QUIET_OFF": "Leave the chat open",
+        "QUIET_MINUTES": "Check after {n} minute | Check after {n} minutes",
+        "QUIET_HOURS": "Check after {n} hour | Check after {n} hours",
+        "QUIET_MESSAGE": "Closing message",
+        "QUIET_MESSAGE_HINT": "Sent before Magpie closes a quiet chat. Leave it empty to close without a message.",
+        "QUIET_MESSAGE_PLACEHOLDER": "I'll close this chat for now. Write here any time and I'll pick it up again.",
+        "SAVE": "Save"
+      },
       "SIGNED_IN_HELP": "Only visitors who pass the identity check count as signed in. An ID your site sends without it isn't enough.",
       "INBOX_SETTINGS": "Open inbox settings",
       "INSTALL": {
@@ -1483,6 +1498,7 @@
         "TESTS": "Tests",
         "PREVIEW": "Preview try-outs",
         "DRAFTING": "Drafting with AI",
+        "HELPERS": "Checks and summaries",
         "OTHER": "Other, like setup checks"
       },
       "RANGE": {
@@ -1504,10 +1520,11 @@
         "email": "Email"
       },
       "RANGE_OTHER": {
-        "TITLE": "Tests, Preview and drafting",
+        "TITLE": "Tests, Preview and other work",
         "TESTS": "Tests",
         "PREVIEW": "Preview try-outs",
-        "DRAFTING": "Drafting with AI"
+        "DRAFTING": "Drafting with AI",
+        "HELPERS": "Checks and summaries"
       },
       "TOP": {
         "TITLE": "Costliest conversations",

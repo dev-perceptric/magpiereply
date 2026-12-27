@@ -561,7 +561,7 @@ async def _run_tool(
     name: str, arguments: dict[str, Any], customer: Customer, stripe: StripeBackend | None, shopify: ShopifyBackend | None = None
 ) -> dict[str, Any]:
     if name == "transfer_to_human":
-        return {"handoff": {"team": arguments.get("team"), "reason": arguments.get("reason")}}
+        return {"handoff": {key: arguments.get(key) for key in ("team", "reason", "kind") if key != "kind" or arguments.get(key)}}
     if name == "send_verification_code":
         email = str(arguments.get("email") or "").strip()
         if not EMAIL.match(email):

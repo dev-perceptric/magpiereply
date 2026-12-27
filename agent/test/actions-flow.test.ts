@@ -7,7 +7,7 @@ import { createHttpApp } from '../src/http.js';
 import { handleTurn } from '../src/jobs/turn.js';
 import { latestDraft, setInboxMode } from '../src/repo.js';
 import { connectStripe, fakeStripe } from './fake-stripe.js';
-import { createTestTeam, ENCRYPTION_KEY, freshDb, NO_DRAFTING } from './helpers.js';
+import { createTestTeam, ENCRYPTION_KEY, freshDb, NO_DRAFTING, QUIET_APP } from './helpers.js';
 
 // A refund from the customer's first message on, with the turn job, the tool routes and Stripe all real but Stripe's
 // data. Only the model is scripted: each step says which tool it calls and what it writes.
@@ -34,6 +34,7 @@ const app = {
   openConversation: async () => undefined,
   listTeams: async () => [{ id: 4, name: 'Billing' }],
   assignTeam: async () => undefined,
+  ...QUIET_APP,
   setPriority: async () => undefined,
   listConversationLabels: async () => [],
   setConversationLabels: async () => undefined,

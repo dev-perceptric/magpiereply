@@ -1,4 +1,4 @@
-import { NO_DRAFTING } from './helpers.js';
+import { NO_DRAFTING, QUIET_APP } from './helpers.js';
 import { afterAll, beforeEach, describe, expect, it } from 'vitest';
 import { AppApiError, type AppClient, type AppConversation, type AppMessage } from '../src/chatwoot.js';
 import type { BrainClient, BrainTurnRequest, BrainTurnReply } from '../src/brain.js';
@@ -12,7 +12,7 @@ import type { ConversationAttribute, EscalationRule, RuleAction } from '../src/t
 
 let db: Db;
 
-function fakeApp(options: { messages?: AppMessage[]; teams?: Array<{ id: number; name: string }>; failNote?: boolean; failOpen?: { times: number }; labels?: string[]; failLabels?: boolean; conversation?: AppConversation; getContact?: AppClient['getContact'] } = {}) {
+function fakeApp(options: { status?: string; messages?: AppMessage[]; teams?: Array<{ id: number; name: string }>; failNote?: boolean; failOpen?: { times: number }; labels?: string[]; failLabels?: boolean; conversation?: AppConversation; getContact?: AppClient['getContact'] } = {}) {
   const calls = { tokens: [] as string[], notes: [] as Array<{ accountId: number; conversationId: number; content: string }>, opened: [] as number[],
     assigned: [] as Array<{ conversationId: number; teamId: number }>, priorities: [] as string[], labelWrites: [] as string[][] };
   const appClientFor = (token: string): AppClient => {
@@ -21,7 +21,7 @@ function fakeApp(options: { messages?: AppMessage[]; teams?: Array<{ id: number;
       getConversation: async () =>
         options.conversation ?? {
           id: 55,
-          status: 'pending',
+          status: calls.opened.length > 0 ? 'open' : (options.status ?? 'pending'),
           meta: { sender: { id: 9, name: 'Maya', email: 'maya@example.com' }, channel: 'Channel::WebWidget', hmac_verified: true },
         },
       listMessages: async () =>
@@ -59,6 +59,7 @@ function fakeApp(options: { messages?: AppMessage[]; teams?: Array<{ id: number;
       assignTeam: async (_accountId, conversationId, teamId) => {
         calls.assigned.push({ conversationId, teamId });
       },
+      ...QUIET_APP,
       setPriority: async (_accountId, _conversationId, priority) => {
         calls.priorities.push(priority);
       },
@@ -243,7 +244,7 @@ describe('handleTurn with the brain', () => {
     await handleTurn({ db, encryptionKey: ENCRYPTION_KEY, appClientFor: first.appClientFor, brain }, { id: 'j1', data: { teamId, conversationId: 55 } });
     expect(first.calls.notes[0]!.content).toContain('Suggested handoff to Billing: chargeback');
 
-    const later = fakeApp({ messages: [{ id: 9, content: 'hello?', message_type: 0, private: false, created_at: 9 }] });
+    const later = fakeApp({ status: 'open', messages: [{ id: 9, content: 'hello?', message_type: 0, private: false, created_at: 9 }] });
     await handleTurn({ db, encryptionKey: ENCRYPTION_KEY, appClientFor: later.appClientFor, brain }, { id: 'j2', data: { teamId, conversationId: 55 } });
     expect(requests).toHaveLength(1);
     expect(later.calls.notes).toHaveLength(0);

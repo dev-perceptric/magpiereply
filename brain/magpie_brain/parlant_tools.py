@@ -23,7 +23,7 @@ from .knowledge import Hit, KnowledgeStore
 from .parlant_agents import AgentHandle
 from .shopify import ShopifyBackend
 from .stripe import StripeBackend
-from .train import CHECKED_SUFFIX, NEVER_CHECKED, START_PROCEDURE, Train, offered_tool_name
+from .train import CHECKED_SUFFIX, NEVER_CHECKED, START_PROCEDURE, HandoffKind, Train, offered_tool_name
 
 logger = logging.getLogger(__name__)
 
@@ -150,15 +150,19 @@ async def send_verification_code(context: p.ToolContext, email: str) -> p.ToolRe
 
 
 @p.tool
-async def transfer_to_human(context: p.ToolContext, reason: str, team: str | None = None) -> p.ToolResult:
+async def transfer_to_human(
+    context: p.ToolContext, reason: str, team: str | None = None, kind: HandoffKind | None = None
+) -> p.ToolResult:
     """Hand the conversation to a person. When your team hands off to named teams, pass the one that fits best as
-    team; a wrong team gets the list back."""
+    team; a wrong team gets the list back. Always pass kind, the main reason for the hand-off."""
     turn = _turn_for(context)
     if turn is None:
         return _result(NO_TURN)
     arguments: dict[str, Any] = {"reason": reason}
     if team is not None:
         arguments["team"] = team
+    if kind is not None:
+        arguments["kind"] = kind.value
     teams = turn.request.train.handoff_teams
     if teams and team not in teams:
         return _refuse(

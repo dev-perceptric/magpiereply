@@ -1,4 +1,4 @@
-import { NO_DRAFTING } from './helpers.js';
+import { NO_DRAFTING, QUIET_APP } from './helpers.js';
 import { afterAll, beforeEach, describe, expect, it } from 'vitest';
 import type { AppClient } from '../src/chatwoot.js';
 import type { BrainClient, BrainTurnReply } from '../src/brain.js';
@@ -40,6 +40,7 @@ function turnDeps(result: Partial<BrainTurnReply>, messages: Array<{ id: number;
     listPublishedArticles: async () => [],
     listTeams: async () => [],
     assignTeam: async () => undefined,
+    ...QUIET_APP,
     setPriority: async () => undefined,
   });
   const brain: BrainClient = {

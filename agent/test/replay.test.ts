@@ -1,4 +1,4 @@
-import { NO_DRAFTING } from './helpers.js';
+import { NO_DRAFTING, QUIET_APP } from './helpers.js';
 import { DEFAULTS } from '../src/train/types.js';
 import { afterAll, beforeEach, describe, expect, it } from 'vitest';
 import type { AppClient, AppMessage } from '../src/chatwoot.js';
@@ -66,6 +66,7 @@ describe('replay tests', () => {
       listPublishedArticles: async () => [],
       listTeams: async () => [],
       assignTeam: async () => undefined,
+      ...QUIET_APP,
       setPriority: async () => undefined,
     };
     const histories: string[][] = [];

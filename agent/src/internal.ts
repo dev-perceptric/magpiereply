@@ -1,3 +1,4 @@
+import { channelRules, ChannelRulesBody, saveChannelRules } from './channel-rules.js';
 import { actionCardRoutes } from './actions/card-routes.js';
 import type { AppClient } from './chatwoot.js';
 import { autoSetupRoutes } from './auto-setup/routes.js';
@@ -9,11 +10,9 @@ import type { Db } from './db.js';
 import {
   findTeam,
   getAccountState,
-  inboxAudience,
   inboxMode,
-  listInboxModes,
+  listInboxes,
   setAccountSettings,
-  setInboxAudience,
   setInboxMode,
   setPanelKeyHash,
   upsertTeam,
@@ -169,17 +168,17 @@ const PreviewBody = z.object({
   channel: z.enum(['chat', 'email']).default('chat'),
 });
 
-const InboxBody = z
-  .object({ mode: z.enum(['off', 'draft', 'auto']).optional(), audience: z.enum(['everyone', 'signed_in', 'visitors']).optional() })
-  .refine(body => body.mode !== undefined || body.audience !== undefined, { message: 'Pick a mode or an audience.' });
+const InboxBody = ChannelRulesBody.extend({ mode: z.enum(['off', 'draft', 'auto']).optional() }).refine(
+  body => Object.values(body).some(value => value !== undefined),
+  { message: 'Pick what to change.' },
+);
 
 async function accountJson(db: Db, state: { teamId: number; mode: string; inboxIds: number[] }) {
-  const inboxes = await listInboxModes(db, state.teamId);
   return {
     connected: true,
     mode: state.mode,
     inbox_ids: state.inboxIds,
-    inboxes: inboxes.map(inbox => ({ inbox_id: inbox.inboxId, mode: inbox.mode, audience: inbox.audience })),
+    inboxes: await listInboxes(db, state.teamId),
   };
 }
 
@@ -261,12 +260,13 @@ export function createInternalRoutes(deps: InternalDeps): Hono {
       const gate = await autoGate(deps.db, state.teamId);
       if (!gate.allowed) return c.json({ error: gate.reason }, 422);
     }
-    if (body.data.mode !== undefined) await setInboxMode(deps.db, state.teamId, inboxId.data, body.data.mode);
-    if (body.data.audience !== undefined) await setInboxAudience(deps.db, state.teamId, inboxId.data, body.data.audience);
+    const { mode, ...rules } = body.data;
+    if (mode !== undefined) await setInboxMode(deps.db, state.teamId, inboxId.data, mode);
+    await saveChannelRules(deps.db, state.teamId, inboxId.data, rules);
     return c.json({
       inbox_id: inboxId.data,
       mode: await inboxMode(deps.db, state.teamId, inboxId.data),
-      audience: await inboxAudience(deps.db, state.teamId, inboxId.data),
+      ...(await channelRules(deps.db, state.teamId, inboxId.data)),
     });
   });
 

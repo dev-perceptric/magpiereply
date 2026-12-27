@@ -9,6 +9,7 @@ Routes (all need "Authorization: Bearer <BRAIN_API_KEY>" except health):
                                       engine that answered ("magpie" or "parlant")
 - POST /magpie/grade                  replay tests: Magpie's reply now against the one a teammate sent
 - POST /magpie/detect                tags a conversation with the team's attributes (one small call)
+- POST /magpie/quiet                 whether a chat whose customer went quiet is solved (one small call)
 - POST /magpie/ask                   Ask AI: a person's words (and maybe a turn) in; proposed changes to their setup out
 - POST /magpie/build                Build my agent: knowledge and past conversations in; a first setup as proposed changes out
 - POST /magpie/answers              Answers: what customers ask most, and what the team's content says to each question
@@ -31,6 +32,7 @@ from .config import load_config
 from .detect import DetectRequest, detect_attributes
 from .engine import GradeRequest, ReplyRequest, grade_reply, run_reply
 from .knowledge import Article, KnowledgeStore, flashrank_reranker, voyage_embedder
+from .quiet import QuietRequest, decide_quiet
 from .safety import presidio_mask
 from .stripe import FixtureStripe, GatewayStripe
 
@@ -92,6 +94,10 @@ def create_app() -> FastAPI:
     @api.post("/magpie/detect", dependencies=[Depends(require_key)])
     async def post_detect(body: DetectRequest) -> dict:
         return await detect_attributes(body, claude, config.review_model)
+
+    @api.post("/magpie/quiet", dependencies=[Depends(require_key)])
+    async def post_quiet(body: QuietRequest) -> dict:
+        return await decide_quiet(body, claude, config.review_model, mask)
 
     @api.post("/magpie/ask", dependencies=[Depends(require_key)])
     async def post_ask(body: AskRequest) -> dict:
