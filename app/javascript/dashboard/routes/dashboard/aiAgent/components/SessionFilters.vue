@@ -4,8 +4,10 @@ import { useI18n } from 'vue-i18n';
 import { useDebounceFn } from '@vueuse/core';
 import Input from 'dashboard/components-next/input/Input.vue';
 import MenuSelect from './MenuSelect.vue';
+import Button from 'dashboard/components-next/button/Button.vue';
 import Switch from 'dashboard/components-next/switch/Switch.vue';
 import { SESSION_OUTCOMES } from '../constants/turns';
+import { HANDOFF_REASONS, REPORT_GROUPS } from '../constants/report';
 
 const props = defineProps({
   filters: { type: Object, required: true },
@@ -75,6 +77,18 @@ const rangeOptions = computed(() =>
   }))
 );
 
+// The number on the Performance page these chats are behind.
+const fromReport = computed(() => {
+  const { group, reason } = props.filters;
+  if (REPORT_GROUPS.includes(group)) {
+    return t(`AI_AGENT.SESSIONS.GROUPS.${group.toUpperCase()}`);
+  }
+  if (HANDOFF_REASONS[reason]) {
+    return t(`AI_AGENT.PERFORMANCE.REASONS.NAMES.${reason.toUpperCase()}`);
+  }
+  return '';
+});
+
 const onSearch = value => {
   search.value = value;
   changeSearch(value);
@@ -88,6 +102,18 @@ const onSelect = (key, value) => change(key, value === ALL ? '' : value);
 
 <template>
   <div class="flex flex-wrap items-end gap-3">
+    <Button
+      v-if="fromReport"
+      color="teal"
+      variant="faded"
+      size="sm"
+      icon="i-lucide-x"
+      trailing-icon
+      :label="fromReport"
+      :aria-label="t('AI_AGENT.SESSIONS.REMOVE_FILTER', { name: fromReport })"
+      data-test="report-filter"
+      @click="emit('change', { group: '', reason: '' })"
+    />
     <div class="w-56">
       <Input
         :model-value="search"

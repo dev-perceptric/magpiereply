@@ -3,6 +3,8 @@ import { z } from 'zod';
 import type { InternalDeps } from './internal.js';
 import { getAccountState } from './repo.js';
 import { solvedSql } from './overview.js';
+import { HANDOFF_REASONS } from './handoffs.js';
+import { GROUP_NAMES, REPORT_GROUPS } from './report.js';
 
 const HTTP_BAD_REQUEST = 400;
 const HTTP_NOT_FOUND = 404;
@@ -29,6 +31,9 @@ const Query = z.object({
   min_cost: z.coerce.number().min(0).max(MAX_MIN_COST).optional(),
   from: Time.optional(),
   to: Time.optional(),
+  // The chats behind a number on the Performance page. Then the dates are about when a chat started.
+  group: z.enum(GROUP_NAMES).optional(),
+  reason: z.enum(HANDOFF_REASONS).optional(),
   q: z.string().trim().min(1).max(MAX_QUERY).optional(),
 });
 
@@ -96,7 +101,17 @@ export function sessionRoutes(deps: InternalDeps): Hono {
     const outcomeSql = `case when coalesce(c.handed_off, false) then 'handed_off' when coalesce(${solvedSql('c.')}, false) then 'solved' else 'open' end`;
     if (q.outcome) having.push(`${outcomeSql} = ${add(q.outcome)}`);
 
-    const inRange = 'x.team_id = $1 and x.created_at >= $2 and x.created_at <= $3';
+    const fromReport = q.group !== undefined || q.reason !== undefined;
+    const chatFilters = [
+      ...(fromReport ? ['c.created_at >= $2 and c.created_at <= $3'] : []),
+      ...(q.group ? [REPORT_GROUPS[q.group]] : []),
+      ...(q.reason
+        ? [`exists (select 1 from agent.handoffs h where h.team_id = c.team_id and h.conversation_id = c.conversation_id and h.reason = ${add(q.reason)})`]
+        : []),
+    ];
+    // A chat that started in the range may have gone on after it.
+    const until = fromReport ? '' : ' and x.created_at <= $3';
+    const inRange = `x.team_id = $1 and x.created_at >= $2${until}`;
     // The grouped part reads only narrow columns; the wide ones (reply, labels) are looked up for the page's rows alone.
     const result = await deps.db.query<{
       conversation_id: string;
@@ -118,7 +133,7 @@ export function sessionRoutes(deps: InternalDeps): Hono {
                 ${outcomeSql} as outcome
          from agent.turns t
          left join agent.conversations c on c.team_id = t.team_id and c.conversation_id = t.conversation_id
-         where t.team_id = $1 and t.created_at >= $2 and t.created_at <= $3
+         where t.team_id = $1 and t.created_at >= $2${until.replace('x.', 't.')}${chatFilters.map(filter => ` and ${filter}`).join('')}
          group by t.team_id, t.conversation_id, c.team_id, c.conversation_id
          ${having.length ? `having ${having.join(' and ')}` : ''}
          order by max(t.created_at) desc, t.conversation_id desc

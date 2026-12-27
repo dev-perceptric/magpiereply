@@ -243,6 +243,7 @@ Rails.application.routes.draw do
             resources :inboxes, only: [:update], controller: 'ai_agents/inboxes', param: :inbox_id
             resource :preview, only: [:create], controller: 'ai_agents/previews'
             resource :overview, only: [:show], controller: 'ai_agents/overviews'
+            resource :report, only: [:show], controller: 'ai_agents/reports'
             resources :releases, only: [:index], controller: 'ai_agents/releases', param: :number do
               post :rollback, on: :member
             end

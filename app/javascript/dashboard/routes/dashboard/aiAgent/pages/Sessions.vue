@@ -20,7 +20,17 @@ import { SESSION_OUTCOMES } from '../constants/turns';
 const DEFAULT_DAYS = '30';
 const DAY_CHOICES = ['7', '30', '90'];
 const MS_PER_DAY = 24 * 60 * 60 * 1000;
-const FILTER_KEYS = ['q', 'channel', 'label', 'outcome', 'handoff', 'min_cost'];
+const FILTER_KEYS = [
+  'q',
+  'channel',
+  'label',
+  'outcome',
+  'handoff',
+  'min_cost',
+  // Set by a number on the Performance page.
+  'group',
+  'reason',
+];
 
 const { t, locale } = useI18n();
 const route = useRoute();

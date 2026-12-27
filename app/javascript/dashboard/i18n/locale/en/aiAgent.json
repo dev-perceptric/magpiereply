@@ -11,9 +11,6 @@
       "SENT_EDITED": "Edited, then sent",
       "DISCARDED": "Discarded",
       "AUTO_SENT": "Sent by Magpie",
-      "HANDED_OFF": "Handed off",
-      "SOLVED": "Solved by Magpie",
-      "REOPENED": "Reopened",
       "FLAGGED": "Flagged messages",
       "SESSIONS": "View sessions"
     },
@@ -271,6 +268,66 @@
     "PERFORMANCE": {
       "TITLE": "Performance",
       "ERROR": "Couldn't load performance. Try again.",
+      "PERIOD": "Period",
+      "BEFORE": "Period before: {value}",
+      "CHATS": "{count} chats",
+      "NUMBERS": {
+        "TITLE": "How Magpie did",
+        "HANDLED": "Chats Magpie worked on",
+        "SOLVED": "Solved by Magpie",
+        "HANDED_OFF": "Handed to a person",
+        "REOPENED": "Came back within 7 days",
+        "STAYED_SOLVED": "Still solved after 7 days",
+        "TIME_TO_SOLVE": "Typical time to solve"
+      },
+      "REASONS": {
+        "TITLE": "Why chats went to people",
+        "EMPTY": "No chats went to people in this period.",
+        "COLUMNS": {
+          "REASON": "Reason",
+          "CHATS": "Chats",
+          "BEFORE": "Before",
+          "FIX": "What helps"
+        },
+        "NAMES": {
+          "MISSING_KNOWLEDGE": "Magpie didn't know the answer",
+          "TOOL_FAILED": "A connected app didn't work",
+          "NOT_SET_UP": "It needed something Magpie can't do yet",
+          "TEAM_RULE": "One of your escalation rules",
+          "UNREADABLE_FILE": "A file Magpie can't read",
+          "WENT_QUIET": "The customer went quiet and it wasn't solved",
+          "REPLY_LIMIT": "It reached the reply limit",
+          "SPENDING_LIMIT": "It reached a spending limit",
+          "ASKED_FOR_PERSON": "The customer asked for a person",
+          "UPSET_OR_LEGAL": "An upset customer or a legal question",
+          "OTHER": "Something else"
+        },
+        "FIXES": {
+          "MISSING_KNOWLEDGE": "Answer open questions",
+          "TOOL_FAILED": "Check your connectors",
+          "NOT_SET_UP": "Add a tool",
+          "TEAM_RULE": "Review your rules",
+          "UNREADABLE_FILE": "Turn on pictures and voice",
+          "WENT_QUIET": "Change the quiet check",
+          "REPLY_LIMIT": "Raise the reply limit",
+          "SPENDING_LIMIT": "Raise the limit"
+        }
+      },
+      "RATINGS": {
+        "TITLE": "What customers thought",
+        "EMPTY": "No ratings in this period.",
+        "GOOD_HINT": "The share of ratings with 4 or 5 stars.",
+        "COLUMNS": {
+          "WHO": "Who finished the chat",
+          "GOOD": "Good ratings",
+          "RATED": "Ratings"
+        },
+        "NAMES": {
+          "SOLVED": "Magpie alone",
+          "HELPED": "People, with Magpie's help",
+          "PEOPLE": "People alone"
+        }
+      },
       "CHART": {
         "TITLE": "Who solved each week's chats",
         "SOLVED": "Solved by Magpie",
@@ -1521,6 +1578,15 @@
       }
     },
     "SESSIONS": {
+      "REMOVE_FILTER": "Remove filter: {name}",
+      "GROUPS": {
+        "HANDLED": "Chats Magpie worked on",
+        "SOLVED": "Solved by Magpie",
+        "HANDED_OFF": "Handed to a person",
+        "REOPENED": "Came back within 7 days",
+        "STAYED_SOLVED": "Still solved after 7 days",
+        "HELPED": "Finished by people, with Magpie's help"
+      },
       "TITLE": "Sessions",
       "BACK": "Sessions",
       "SEARCH": "Search conversations",

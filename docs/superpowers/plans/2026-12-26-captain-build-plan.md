@@ -268,11 +268,19 @@ As built:
 
 ### Step 8: Reports that say what to fix
 
-- [ ] Handled, solved, handed off, reopened within 7 days, still closed after 7 days, and time to solve, each against the period before.
-- [ ] **Hand-off reasons,** each with its fix: missing knowledge opens Answers, and a failed tool opens Connectors.
-- [ ] Ratings for chats Magpie solved, chats it helped with, and chats people handled alone.
-- [ ] Click any number to see its chats in Sessions.
-- [ ] Skip "time saved". Captain assumes 2 minutes per reply, and we have nothing to back up a number like that.
+- [x] Handled, solved, handed off, reopened within 7 days, still closed after 7 days, and time to solve, each against the period before.
+- [x] **Hand-off reasons,** each with its fix: missing knowledge opens Answers, and a failed tool opens Connectors.
+- [x] Ratings for chats Magpie solved, chats it helped with, and chats people handled alone.
+- [x] Click any number to see its chats in Sessions.
+- [x] Skip "time saved". Captain assumes 2 minutes per reply, and we have nothing to back up a number like that.
+
+As built:
+
+- It's on Analyze > Performance, for the last 7, 30 or 90 days. A chat belongs to the period it started in, and a rating to the period it was given in.
+- A chat counts once Magpie answered it, drafted for it or passed it on. A chat it only stayed out of doesn't.
+- "Still solved after 7 days" looks only at chats solved at least 7 days ago, so new ones don't make it look better than it is.
+- Time to solve is the middle value, from the chat's start to the first time Magpie solved it. We only know when chats came back from now on.
+- Chats people handled alone aren't in Sessions, so that ratings row opens the ratings report.
 
 ### Step 9: Sorting and topics
 

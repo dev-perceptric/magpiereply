@@ -153,4 +153,20 @@ describe('Sessions', () => {
     expect(wrapper.text()).toContain('No sessions yet');
     expect(wrapper.find('[data-test="session"]').exists()).toBe(false);
   });
+
+  it('shows the chats behind a number on Performance until that is removed', async () => {
+    const { wrapper, router } = await mountPage(
+      { sessions: [], next_before: null },
+      '/sessions?reason=missing_knowledge&days=7'
+    );
+    expect(aiAgentAPI.sessions.mock.lastCall[0]).toMatchObject({
+      reason: 'missing_knowledge',
+    });
+    const chip = wrapper.find('[data-test="report-filter"]');
+    expect(chip.text()).toContain("Magpie didn't know the answer");
+    await chip.trigger('click');
+    await flushPromises();
+    expect(router.currentRoute.value.query).toEqual({ days: '7' });
+    expect(wrapper.find('[data-test="report-filter"]').exists()).toBe(false);
+  });
 });

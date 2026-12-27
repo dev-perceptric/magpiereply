@@ -379,6 +379,10 @@ class AiAgentAPI extends ApiClient {
     return axios.delete(`${this.url}/mcp_keys/${id}`);
   }
 
+  report(days) {
+    return axios.get(`${this.url}/report`, { params: { days } });
+  }
+
   // How much Magpie remembers about customers, across the account.
   memories() {
     return axios.get(`${this.url}/memories`);

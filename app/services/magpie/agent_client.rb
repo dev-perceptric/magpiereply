@@ -160,6 +160,10 @@ class Magpie::AgentClient
     request(:post, "/internal/accounts/#{account_id}/preview", body)
   end
 
+  def report(account_id, days:, ratings:)
+    request(:post, "/internal/accounts/#{account_id}/report", { days: days, ratings: ratings })
+  end
+
   def overview(account_id)
     request(:get, "/internal/accounts/#{account_id}/overview")
   end

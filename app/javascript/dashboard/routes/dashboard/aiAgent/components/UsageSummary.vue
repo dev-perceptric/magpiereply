@@ -19,9 +19,6 @@ const STATS = [
   ['sentEdited', 'SENT_EDITED'],
   ['discarded', 'DISCARDED'],
   ['autoSent', 'AUTO_SENT'],
-  ['solvedByMagpie', 'SOLVED'],
-  ['handedOff', 'HANDED_OFF'],
-  ['reopened', 'REOPENED'],
   ['flaggedAttacks', 'FLAGGED'],
 ];
 
