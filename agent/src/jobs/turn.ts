@@ -3,7 +3,7 @@ import type { AppClient, AppConversation, AppMessage, ShownSource } from '../cha
 import type { BrainClient, BrainTurnResult } from '../brain.js';
 import { conversationSpend, recordTurn, type TurnRecord } from '../turns.js';
 import { decrypt } from '../crypto.js';
-import { contactOf } from '../train/customer-data.js';
+import { contactOf, rememberedFacts } from '../train/customer-data.js';
 import { prepareTurn } from '../train/pipeline.js';
 import {
   closeDraft,
@@ -336,8 +336,11 @@ async function answerWithBrain(
     { db: deps.db, brain, app },
     { teamId: team.id, accountId: team.accountId, state: 'live', inboxId: ctx.inboxId, history: historyOf(messages), contact, conversation },
   );
-  const { train, facts } = prepared;
-  const customer = { ...(verify.verifiedEmail ? { ...base, email: verify.verifiedEmail, verified: true } : base), facts };
+  const { train } = prepared;
+  const known = verify.verifiedEmail ? { ...base, email: verify.verifiedEmail, verified: true } : base;
+  const memories = rememberedFacts(contact, known);
+  const facts = [...prepared.facts, ...memories];
+  const customer = { ...known, facts };
   if (prepared.detection) {
     state = await recordAttributes(deps, app, { ...ids, conversationId }, state, conversation, prepared);
   }
@@ -406,6 +409,7 @@ async function answerWithBrain(
       lookups: (lookups?.tools ?? []).map(tool => tool.name),
       verified: customer.verified,
       facts: facts.length,
+      memories: memories.length,
       verification,
     },
     output: {

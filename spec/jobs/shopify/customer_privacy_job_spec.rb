@@ -85,6 +85,14 @@ RSpec.describe Shopify::CustomerPrivacyJob do
       expect(Magpie::StaffThread.where(id: [about.id, other.id])).to contain_exactly(other)
     end
 
+    it 'forgets what Magpie remembered about them' do
+      contact.magpie_memories.create!(account: account, content: 'Uses the Pro plan')
+      kept = create(:contact, account: account).magpie_memories.create!(account: account, content: 'Prefers email')
+      stub_agent('customer-redact', { conversation_ids: [] })
+      perform('customers/redact')
+      expect(Magpie::Memory.all).to contain_exactly(kept)
+    end
+
     it 'does not touch another account with the same customer' do
       elsewhere = create(:contact, email: 'kim@example.com')
       stub_agent('customer-redact', { conversation_ids: [] })

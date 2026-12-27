@@ -12,8 +12,10 @@ class Magpie::ChatText
     "/app/accounts/#{conversation.account_id}/conversations/#{conversation.display_id}"
   end
 
-  def initialize(conversation)
+  # since leaves out what was written before then.
+  def initialize(conversation, since: nil)
     @conversation = conversation
+    @since = since
   end
 
   # For a teammate, so private notes are in.
@@ -32,7 +34,7 @@ class Magpie::ChatText
   private
 
   def newest
-    @newest ||= @conversation.messages.where(account_id: @conversation.account_id).where.not(message_type: :activity)
+    @newest ||= @conversation.messages.where(account_id: @conversation.account_id).where.not(message_type: :activity).where(created_at: @since..)
                              .includes(:sender, :attachments).reorder(created_at: :desc, id: :desc).limit(MAX_MESSAGES).reverse
                              .select { |message| said(message).present? }
   end

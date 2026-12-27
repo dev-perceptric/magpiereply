@@ -1,5 +1,6 @@
 # What MagpieReply holds about one Shopify customer, as a text file a store owner can read and pass on:
-# their contact details, their messages with the team and the orders Magpie looked up. Private notes stay out.
+# their contact details and what Magpie remembers, their messages with the team and the orders Magpie looked up.
+# Private notes stay out.
 class Shopify::CustomerDataFile
   CONTACT_FIELDS = {
     'Name' => :name, 'Email' => :email, 'Phone' => :phone_number, 'Your own ID for them' => :identifier,
@@ -31,6 +32,7 @@ class Shopify::CustomerDataFile
   def contact_section(contact)
     fields = CONTACT_FIELDS.transform_values { |field| contact.public_send(field) }
     details = fields.merge(contact.additional_attributes.to_h, contact.custom_attributes.to_h).compact_blank
+    details['Magpie remembers'] = contact.magpie_memories.newest.pluck(:content).join('; ')
     section('Contact details', details.map { |label, value| "#{label}: #{shown(value)}" })
   end
 

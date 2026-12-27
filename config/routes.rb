@@ -218,6 +218,7 @@ Rails.application.routes.draw do
             resources :sessions, only: [:index, :show], controller: 'ai_agents/sessions'
             resource :spend, only: [:show], controller: 'ai_agents/spends'
             resource :caps, only: [:update], controller: 'ai_agents/caps'
+            resource :memories, only: [:show, :destroy], controller: 'ai_agents/memories'
             resources :tests, only: [:index, :show, :create], controller: 'ai_agents/tests'
             resources :questions, only: [:index, :create, :destroy], controller: 'ai_agents/questions' do
               post :run, on: :collection
@@ -373,6 +374,7 @@ Rails.application.routes.draw do
               resources :contact_inboxes, only: [:create]
               resources :labels, only: [:create, :index]
               resources :notes
+              resources :magpie_memories, only: [:index, :update, :destroy]
               get :attachments, to: 'attachments#index'
               post :call, on: :member, to: 'calls#create' if ChatwootApp.enterprise?
             end

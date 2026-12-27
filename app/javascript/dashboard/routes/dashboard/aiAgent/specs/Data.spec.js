@@ -90,6 +90,8 @@ const mountPage = async (enabled = DEFAULT_ENABLED, extras = {}) => {
   const wrapper = mount(Data, {
     attachTo: document.body,
     global: {
+      // It has its own spec.
+      stubs: { MemorySwitch: true },
       provide: {
         aiAgent: {
           published: ref(0),

@@ -420,6 +420,17 @@
     },
     "DATA": {
       "TITLE": "Data",
+      "MEMORY": {
+        "TITLE": "Memory",
+        "SWITCH": "Remember customers between chats",
+        "HINT": "After a chat is resolved, Magpie saves up to 3 facts, such as the plan a customer uses. Your team can edit or delete them beside the chat. Magpie reads them only for customers who are signed in or verified.",
+        "TURN_ON": "Turn on",
+        "TURN_ON_TITLE": "Remember customers between chats?",
+        "TURN_ON_TEXT": "Magpie will save a few facts about each customer after their chats. Health, payment, password and ID details are left out. Remember to mention this in your privacy policy.",
+        "CLEAR": "Delete {count} memory | Delete {count} memories",
+        "CLEAR_TITLE": "Delete {count} memory about your customers? | Delete all {count} memories about your customers?",
+        "CLEAR_CONFIRM": "Delete all"
+      },
       "TABS": {
         "CUSTOMER": "Customer data",
         "TESTS": "Tests"

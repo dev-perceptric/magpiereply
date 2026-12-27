@@ -63,6 +63,8 @@ class Account < ApplicationRecord
   store_accessor :settings, :keep_pending_on_bot_failure
   store_accessor :settings, :captain_auto_resolve_mode
   store_accessor :settings, :enforce_mfa
+  # Whether Magpie remembers facts about customers after their chats.
+  store_accessor :settings, :magpie_remembers_customers
   include AccountCaptainAutoResolve
 
   has_many :account_users, dependent: :destroy_async
@@ -94,6 +96,7 @@ class Account < ApplicationRecord
   has_many :inboxes, dependent: :destroy_async
   has_many :labels, dependent: :destroy_async
   has_many :line_channels, dependent: :destroy_async, class_name: '::Channel::Line'
+  has_many :magpie_memories, dependent: :delete_all, class_name: 'Magpie::Memory'
   has_many :magpie_staff_threads, dependent: :destroy_async, class_name: 'Magpie::StaffThread'
   has_many :mentions, dependent: :destroy_async
   has_many :messages, dependent: :destroy_async

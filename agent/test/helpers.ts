@@ -205,6 +205,7 @@ export const QUIET_APP = {
 export const NO_DRAFTING = {
   write: async () => Promise.reject(new Error('not used here')),
   staffStep: async () => Promise.reject(new Error('not used here')),
+  memories: async () => Promise.reject(new Error('not used here')),
   quiet: async () => Promise.reject(new Error('not used here')),
   learn: async () => Promise.reject(new Error('not used here')),
   look: async () => Promise.reject(new Error('not used here')),

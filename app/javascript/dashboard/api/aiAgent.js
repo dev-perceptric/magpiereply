@@ -378,6 +378,15 @@ class AiAgentAPI extends ApiClient {
   revokeMcpKey(id) {
     return axios.delete(`${this.url}/mcp_keys/${id}`);
   }
+
+  // How much Magpie remembers about customers, across the account.
+  memories() {
+    return axios.get(`${this.url}/memories`);
+  }
+
+  clearMemories() {
+    return axios.delete(`${this.url}/memories`);
+  }
 }
 
 export default new AiAgentAPI();

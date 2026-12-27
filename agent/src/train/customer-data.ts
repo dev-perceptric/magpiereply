@@ -28,6 +28,8 @@ export type AppContact = {
   custom_attributes?: Record<string, unknown> | null;
   company_id?: number | null;
   labels?: string[] | null;
+  // What Magpie remembers from their earlier chats. Left out while the team has memories off.
+  magpie_memories?: string[] | null;
 };
 
 export type AppCompany = {
@@ -248,6 +250,14 @@ export async function contactOf(app: AppClient, accountId: number, conversation:
     if (error instanceof AppApiError && error.status === 404) return null;
     throw error;
   }
+}
+
+// What earlier chats taught about this customer. Only for one who proved the contact is theirs: anyone can type another
+// person's email. A code proves an email, so it has to be the contact's own.
+export function rememberedFacts(contact: AppContact | null, customer: { email: string | null; verified: boolean }): Array<{ label: string; value: string }> {
+  const isTheirs = customer.verified && contact?.email?.toLowerCase() === customer.email?.toLowerCase();
+  if (!isTheirs) return [];
+  return (contact?.magpie_memories ?? []).map(memory => ({ label: 'From an earlier chat', value: memory }));
 }
 
 // The contact's company, or null when no company field is on, the contact has no company, or it's gone (a 404).

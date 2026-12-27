@@ -266,6 +266,11 @@ export interface BrainStaffStep {
   cost_usd: string;
 }
 
+export interface BrainMemoriesRequest {
+  history: BrainTurnRequest['history'];
+  known: Array<{ id: number; content: string }>;
+}
+
 export interface BrainClient {
   write(request: BrainWriteRequest): Promise<{ text: string; cost_usd: string }>;
   staffStep(request: BrainStaffRequest): Promise<BrainStaffStep>;
@@ -273,6 +278,8 @@ export interface BrainClient {
   look(request: BrainLookRequest): Promise<BrainLookResult>;
   // Joins missed questions that mean the same, with each other and with the team's list.
   learn(request: { known: Array<{ id: number; question: string }>; chats: BrainLearnChat[] }): Promise<{ chats: BrainLearned[]; cost_usd: string }>;
+  // What to remember about a customer after their chat. replaces is the id of the memory a fact takes the place of.
+  memories(request: BrainMemoriesRequest): Promise<{ memories: Array<{ content: string; replaces: number | null }>; cost_usd: string }>;
   // A customer went quiet after Magpie's answer: is the chat solved?
   quiet(request: { history: BrainTurnRequest['history'] }): Promise<BrainQuietResult>;
   runTurn(request: BrainTurnRequest): Promise<BrainTurnReply>;
@@ -437,6 +444,9 @@ export function createBrainClient(baseUrl: string, apiKey: string): BrainClient 
     },
     async learn(request) {
       return helper<{ chats: BrainLearned[]; cost_usd: string }>('/magpie/learn', request, LEARN_TIMEOUT_MS);
+    },
+    async memories(request) {
+      return helper<{ memories: Array<{ content: string; replaces: number | null }>; cost_usd: string }>('/magpie/memories', request);
     },
     async quiet(request) {
       return helper<BrainQuietResult>('/magpie/quiet', request);

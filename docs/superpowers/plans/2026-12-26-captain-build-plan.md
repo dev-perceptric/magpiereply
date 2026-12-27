@@ -251,11 +251,20 @@ Files: `agent/src/staff.ts`, `brain/magpie_brain/{staff,writing}.py`, `app/servi
 
 ### Step 7: Memories
 
-- [ ] When a chat is resolved, save up to 3 useful facts, such as "Uses the Pro plan" or "Prefers email". Keep 20 per customer, and replace a fact when it changes.
-- [ ] Staff can see, edit and delete them beside the chat. Captain's can't be edited.
-- [ ] **Magpie reads them only for a signed-in or verified customer.** Otherwise someone could type another person's email and hear about them.
-- [ ] Never save health, payment, password or ID details. Privacy clearing removes memories too.
-- [ ] Off by default, with a reminder to mention it in the team's privacy policy.
+- [x] When a chat is resolved, save up to 3 useful facts, such as "Uses the Pro plan" or "Prefers email". Keep 20 per customer, and replace a fact when it changes.
+- [x] Staff can see, edit and delete them beside the chat. Captain's can't be edited.
+- [x] **Magpie reads them only for a signed-in or verified customer.** Otherwise someone could type another person's email and hear about them.
+- [x] Never save health, payment, password or ID details. Privacy clearing removes memories too.
+- [x] Off by default, with a reminder to mention it in the team's privacy policy.
+
+As built:
+
+- The app keeps the memories (`magpie_memories`), so they move when two contacts are merged and go when a contact is deleted. The agent service only makes the call and counts its cost.
+- One Haiku call reads a chat when it's resolved. If it was resolved before, only the newer messages are read, so a fact a teammate deleted doesn't come back.
+- It never keeps promises, discounts or anything that tells Magpie what to do. A fact with a card, email, phone or ID number in it is dropped, even if Claude wrote it.
+- Magpie reads them when the customer is signed in, writes by email, or proved with a code that the contact's own email is theirs.
+- Switch: AI Agent > Data > Memory. Turning it on reminds the admin about the privacy policy. Turning it off keeps what was saved until someone presses the delete button.
+- Phone calls don't read or add memories yet.
 
 ### Step 8: Reports that say what to fix
 

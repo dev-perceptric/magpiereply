@@ -17,6 +17,7 @@ import ContactInfo from './contact/ContactInfo.vue';
 import ContactNotes from './contact/ContactNotes.vue';
 import ConversationInfo from './ConversationInfo.vue';
 import CustomAttributes from './customAttributes/CustomAttributes.vue';
+import MagpieMemories from './MagpieMemories.vue';
 import SharedFiles from './SharedFiles.vue';
 import Draggable from 'vuedraggable';
 import MacrosList from './Macros/List.vue';
@@ -57,7 +58,11 @@ const isShopifyFeatureEnabled = computed(
   () => shopifyIntegration.value.enabled
 );
 
-const { isCloudFeatureEnabled } = useAccount();
+const { isCloudFeatureEnabled, currentAccount } = useAccount();
+
+const remembersCustomers = computed(
+  () => currentAccount.value?.settings?.magpie_remembers_customers
+);
 
 const isLinearFeatureEnabled = computed(() =>
   isCloudFeatureEnabled(FEATURE_FLAGS.LINEAR)
@@ -320,6 +325,24 @@ onMounted(() => {
                 :conversation-id="conversationId"
                 :contact-email="contact.email"
               />
+            </AccordionItem>
+          </div>
+          <div
+            v-else-if="
+              element.name === 'magpie_memories' &&
+              remembersCustomers &&
+              contactId
+            "
+          >
+            <AccordionItem
+              :title="$t('CONVERSATION_SIDEBAR.ACCORDION.MAGPIE_MEMORIES')"
+              :is-open="isContactSidebarItemOpen('is_magpie_memories_open')"
+              compact
+              @toggle="
+                value => toggleSidebarUIState('is_magpie_memories_open', value)
+              "
+            >
+              <MagpieMemories :contact-id="contactId" />
             </AccordionItem>
           </div>
           <div v-else-if="element.name === 'contact_notes'">

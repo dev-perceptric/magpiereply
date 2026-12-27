@@ -153,7 +153,8 @@ class Customer(BaseModel):
     email: str | None = None
     verified: bool = False
     # What the team's records say about them, read by the agent from the contact (labels and values already cut).
-    facts: list[Fact] = Field(default_factory=list, max_length=30)
+    # Up to 30 fields and 20 things remembered from earlier chats.
+    facts: list[Fact] = Field(default_factory=list, max_length=50)
 
 
 class Message(BaseModel):

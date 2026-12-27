@@ -10,6 +10,7 @@ Routes (all need "Authorization: Bearer <BRAIN_API_KEY>" except health):
 - POST /magpie/grade                  replay tests: Magpie's reply now against the one a teammate sent
 - POST /magpie/detect                tags a conversation with the team's attributes (one small call)
 - POST /magpie/quiet                 whether a chat whose customer went quiet is solved (one small call)
+- POST /magpie/memories              what to remember about a customer after their chat (one small call)
 - POST /magpie/learn                 joins missed questions that mean the same, for the team's list (one small call)
 - POST /magpie/write                 the reply box helpers: rewrite, summarize, suggest a reply, or change the last result
 - POST /magpie/staff/step            Ask Magpie: one model call of an answer for a teammate
@@ -36,6 +37,7 @@ from .detect import DetectRequest, detect_attributes
 from .engine import GradeRequest, ReplyRequest, grade_reply, run_reply
 from .knowledge import Article, KnowledgeStore, flashrank_reranker, voyage_embedder
 from .learn import LearnRequest, learn_questions
+from .memories import MemoriesRequest, pick_memories
 from .look import LookRequest, look_at
 from .quiet import QuietRequest, decide_quiet
 from .safety import presidio_mask
@@ -113,6 +115,10 @@ def create_app() -> FastAPI:
     @api.post("/magpie/learn", dependencies=[Depends(require_key)])
     async def post_learn(body: LearnRequest) -> dict:
         return await learn_questions(body, claude, config.review_model, mask)
+
+    @api.post("/magpie/memories", dependencies=[Depends(require_key)])
+    async def post_memories(body: MemoriesRequest) -> dict:
+        return await pick_memories(body, claude, config.review_model, mask)
 
     @api.post("/magpie/write", dependencies=[Depends(require_key)])
     async def post_write(body: WriteRequest) -> dict:

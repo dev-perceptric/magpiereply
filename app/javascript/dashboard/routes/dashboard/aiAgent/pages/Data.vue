@@ -9,6 +9,7 @@ import { MAX_CUSTOMER_FIELDS } from '../constants/limits';
 import { GROUP_OF_SOURCE, SYSTEM_FIELD_KEYS } from '../constants/customerData';
 import CustomerFields from '../components/CustomerFields.vue';
 import CustomerTests from '../components/CustomerTests.vue';
+import MemorySwitch from '../components/MemorySwitch.vue';
 import AgentPageHeader from '../components/AgentPageHeader.vue';
 
 const TABS = ['customer', 'tests'];
@@ -126,6 +127,7 @@ const lock = async (row, locked) => {
     </p>
 
     <template v-if="activeTab === 'customer'">
+      <MemorySwitch />
       <CustomerFields
         v-if="section.draft.value"
         :rows="rows"

@@ -479,12 +479,22 @@
       "CONVERSATION_LABELS": "Conversation labels",
       "CONVERSATION_INFO": "Conversation information",
       "CONTACT_NOTES": "Contact notes",
+      "MAGPIE_MEMORIES": "What Magpie remembers",
       "CONTACT_ATTRIBUTES": "Contact attributes",
       "PREVIOUS_CONVERSATION": "Previous conversations",
       "MACROS": "Macros",
       "LINEAR_ISSUES": "Linked Linear issues",
       "SHOPIFY_ORDERS": "Shopify orders",
       "SHARED_FILES": "Attachments"
+    },
+    "MAGPIE_MEMORIES": {
+      "EMPTY": "Nothing yet",
+      "EDIT": "Edit",
+      "SAVE": "Save",
+      "CANCEL": "Cancel",
+      "DELETE": "Delete",
+      "ERROR": "Couldn't save that. Try again.",
+      "LOAD_ERROR": "Couldn't load this. Reload the page to try again."
     },
     "SHARED_FILES": {
       "EMPTY": "No attachments yet",
