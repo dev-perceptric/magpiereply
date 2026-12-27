@@ -3,6 +3,7 @@ import { z } from 'zod';
 import type { BrainClient, BrainSorted, BrainSortRequest } from './brain.js';
 import type { InternalDeps } from './internal.js';
 import { getAccountState } from './repo.js';
+import { getSection } from './train/sections.js';
 import { getFlag, isNearCap } from './trust.js';
 
 // Small jobs the app asks for around a chat, one Claude call each. The app sends the chat and keeps the result;
@@ -37,6 +38,10 @@ const SortBody = z.object({
   labels: z.array(z.object({ title: z.string().min(1), description: z.string().nullable() })).max(200),
   priority: z.boolean(),
   questions: z.array(z.object({ text: z.string().min(1).max(500), newest_only: z.boolean() })).max(60),
+});
+const TranslateBody = z.object({
+  texts: z.array(z.string().min(1).max(20_000)).min(1).max(20),
+  target: z.string().regex(/^[a-z]{2,3}([-_][A-Za-z]{2,4})?$/),
 });
 const CHATS_AT_ONCE = 5;
 const COST_DECIMALS = 5;
@@ -75,7 +80,7 @@ export function chatHelperRoutes(deps: InternalDeps): Hono {
     path: string,
     kind: string,
     schema: z.ZodType<Body>,
-    run: (brain: BrainClient, body: Body) => Promise<Result>,
+    run: (brain: BrainClient, body: Body, teamId: number) => Promise<Result>,
   ): void {
     routes.post(path, async c => {
       const accountId = AccountId.safeParse(c.req.param('accountId'));
@@ -86,7 +91,7 @@ export function chatHelperRoutes(deps: InternalDeps): Hono {
       if (!state) return c.json({ error: 'not connected' }, HTTP_CONFLICT);
       if (await isNearCap(deps.db, state.teamId)) return c.json({ error: 'close to the monthly limit' }, HTTP_TOO_MANY);
       try {
-        const { cost_usd: costUsd, ...result } = await run(deps.brain, body.data);
+        const { cost_usd: costUsd, ...result } = await run(deps.brain, body.data, state.teamId);
         await deps.db.query('insert into agent.usage (team_id, kind, cost_usd) values ($1, $2, $3)', [state.teamId, kind, Number(costUsd)]);
         return c.json(result);
       } catch (error) {
@@ -98,6 +103,11 @@ export function chatHelperRoutes(deps: InternalDeps): Hono {
 
   helper('/memories', 'memory', MemoriesBody, (brain, body) => brain.memories(body));
   helper('/sort', 'sort', SortBody, sortChats);
+  helper('/translate', 'translate', TranslateBody, async (brain, body, teamId) => {
+    const glossary = await getSection(deps.db, teamId, 'live', 'glossary');
+    const terms = glossary.value.items.filter(item => item.enabled).map(item => item.term);
+    return brain.translate({ ...body, terms });
+  });
 
   return routes;
 }

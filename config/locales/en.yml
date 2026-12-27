@@ -386,6 +386,8 @@ en:
       enforced_cannot_disable: Two-factor authentication is required by your account and cannot be disabled.
     auto_translate:
       invalid_messages: Invalid messages
+      not_translated: This message couldn't be translated. Try again in a moment.
+      reply_not_sent: This reply couldn't be translated, so it hasn't been sent.
     device_verification:
       invalid_token: Invalid or expired verification token, sign in again to get a new code
       invalid_code: Incorrect code. Enter the 6-digit code we sent to your email.

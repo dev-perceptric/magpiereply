@@ -274,6 +274,8 @@ export interface BrainSortRequest {
   priority: boolean;
   questions: Array<{ text: string; newest_only: boolean }>;
 }
+export type BrainTranslateRequest = { texts: string[]; target: string; terms: string[] };
+export type BrainTranslated = { translations: Array<{ text: string; language: string } | null>; cost_usd: string };
 export interface BrainSorted {
   labels: string[];
   priority: 'urgent' | 'high' | 'medium' | 'low' | null;
@@ -296,6 +298,8 @@ export interface BrainClient {
   memories(request: BrainMemoriesRequest): Promise<{ memories: Array<{ content: string; replaces: number | null }>; cost_usd: string }>;
   // One chat's labels and priority, and the positions of the questions that apply to it.
   sort(request: BrainSortRequest): Promise<BrainSorted>;
+  // One entry per text, in order, and null for each that couldn't be translated with its links, codes and terms in place.
+  translate(request: BrainTranslateRequest): Promise<BrainTranslated>;
   // A customer went quiet after Magpie's answer: is the chat solved?
   quiet(request: { history: BrainTurnRequest['history'] }): Promise<BrainQuietResult>;
   runTurn(request: BrainTurnRequest): Promise<BrainTurnReply>;
@@ -333,6 +337,8 @@ const LOOK_TIMEOUT_MS = 45_000;
 const LEARN_TIMEOUT_MS = 60_000;
 // A person is waiting at the reply box, and the web request in front of this gives up at about 14 seconds.
 const WRITE_TIMEOUT_MS = 13_000;
+// Up to 20 messages, five at a time.
+const TRANSLATE_TIMEOUT_MS = 60_000;
 const STAFF_TIMEOUT_MS = 60_000;
 
 // A drafting call is one small model call; a build is four staged calls over a large corpus.
@@ -466,6 +472,9 @@ export function createBrainClient(baseUrl: string, apiKey: string): BrainClient 
     },
     async sort(request) {
       return helper<BrainSorted>('/magpie/sort', request);
+    },
+    async translate(request) {
+      return helper<BrainTranslated>('/magpie/translate', request, request.texts.length === 1 ? WRITE_TIMEOUT_MS : TRANSLATE_TIMEOUT_MS);
     },
     async quiet(request) {
       return helper<BrainQuietResult>('/magpie/quiet', request);

@@ -913,7 +913,7 @@ describe('#getters', () => {
       ).toMatchObject({ enabled: false, language: '' });
     });
 
-    it('is inactive for the agent language, an unknown language or a disabled flag', () => {
+    it('is inactive for the agent language, an unknown language or without the service', () => {
       expect(
         getters.getAutoTranslate({}, chatIn('en'), {}, rootGetters)
       ).toMatchObject({ sameLanguage: true });
@@ -973,6 +973,16 @@ describe('#getters', () => {
       );
 
       expect(translationState(3).pending).toBe(false);
+    });
+
+    it('knows a reply that waits because it could not be translated', () => {
+      const translationState = stateFor([
+        { id: 'temp-1', status: 'failed', meta: { untranslated: true } },
+        { id: 'temp-2', status: 'failed', meta: { error: 'Too long' } },
+      ]);
+
+      expect(translationState('temp-1').unsent).toBe(true);
+      expect(translationState('temp-2').unsent).toBe(false);
     });
 
     it('treats the text reply of a bot like a contact message', () => {
@@ -1100,6 +1110,7 @@ describe('#getters', () => {
       expect(translationState(1)).toEqual({
         pending: false,
         failed: false,
+        unsent: false,
         sameLanguage: true,
         sourceLanguage: 'French',
         originalLanguage: 'English',
@@ -1107,6 +1118,7 @@ describe('#getters', () => {
       expect(translationState(2)).toEqual({
         pending: false,
         failed: false,
+        unsent: false,
         sameLanguage: false,
         sourceLanguage: 'French',
         originalLanguage: 'English',

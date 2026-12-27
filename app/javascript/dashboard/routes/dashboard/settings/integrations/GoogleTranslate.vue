@@ -8,7 +8,6 @@ import {
   useStore,
 } from 'dashboard/composables/store';
 import { useAccount } from 'dashboard/composables/useAccount';
-import { useTranslationPlan } from 'dashboard/composables/useTranslationPlan';
 import {
   TRANSLATION_PROVIDERS,
   translationProvider,
@@ -41,7 +40,6 @@ const integration = useFunctionGetter(
 const uiFlags = useMapGetter('integrations/getUIFlags');
 const { currentAccount } = useAccount();
 
-const { isAvailable: showTranslationService } = useTranslationPlan();
 const isGoogleSelected = computed(
   () =>
     translationProvider(currentAccount.value?.settings) ===
@@ -110,10 +108,7 @@ onMounted(() => store.dispatch('integrations/get', INTEGRATION_ID));
               {{ hook.settings?.project_id }}
             </span>
           </div>
-          <div
-            v-if="showTranslationService"
-            class="flex gap-4 justify-between items-center px-6 py-4"
-          >
+          <div class="flex gap-4 justify-between items-center px-6 py-4">
             <div class="flex flex-col gap-0.5 min-w-0">
               <span class="text-heading-3 text-n-slate-12">
                 {{ t('INTEGRATION_SETTINGS.GOOGLE_TRANSLATE.DETAILS.SERVICE') }}

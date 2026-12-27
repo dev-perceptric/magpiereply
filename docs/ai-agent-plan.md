@@ -7,13 +7,13 @@ Magpie AI is MagpieReply's AI layer. It answers customers from the team's own kn
 | Area | Decagon (public info) | Chatwoot Captain (public page and code) | Magpie AI |
 |---|---|---|---|
 | Answers on its own | Yes | Yes, from help center, past chats and FAQs | Yes, with sources on every answer and a fact check before sending |
-| Step-by-step procedures | AOPs: plain-language procedures | Not shown | Playbooks: plain English turned into checked steps, run by the Magpie engine |
+| Step-by-step procedures | AOPs: plain-language procedures | Scenarios: plain steps with linked tools | Playbooks: plain English turned into checked steps, run by the Magpie engine |
 | Actions in other apps | Yes, with guardrails | Custom tools and MCP servers (paid) | 45+ apps through MCP, one-click Connect, risk levels and approvals |
 | Handoff | Yes | Model-chosen handoff, failures, credit limits, quiet sweep | All of those, plus hard rules (upset, two failed tries, fact check fails) |
 | Help for staff | Duet | Copilot: draft, improve, translate, ask about history | Copilot plus Investigate: root cause across Stripe, Sentry, GitHub and Slack |
 | Fill knowledge gaps | Not shown | Smart FAQs | Suggested articles, plus flags for outdated or conflicting ones |
 | Remember customers | Not shown | Memories | Memories, plus live account facts from the CRM |
-| Test before going live | Simulations | Not shown | Replay tests, simulated customers, golden tests in CI, Live only when tests pass |
+| Test before going live | Simulations | A playground with test settings | Replay tests, simulated customers, golden tests in CI, Live only when tests pass |
 | Watch live quality | Watchtower | Monitors | Watch (scores every chat, AI and human) and Monitors (themes with alerts) |
 | Sort and route | Not shown | Triage | Triage, plus outage detection that groups tickets and pages on-call |
 | Languages | Yes | Auto-translate (paid) | Detect, answer in the customer's language, translate both ways for staff |
@@ -117,7 +117,7 @@ The bridge owns everything specific to MagpieReply. The brain owns deciding what
     - **Engineering:** GitHub, GitLab, Linear, Jira, Confluence, Sentry, Datadog, PagerDuty, Vercel, Cloudflare, Supabase
     - **Team:** Slack, Notion, Asana, monday.com, ClickUp, Airtable, Box
     - **Other:** PostHog, Amplitude, Klaviyo, Customer.io, Postscript, Intercom, Gorgias, Cal.com, Calendly, DocuSign
-34. **Custom tools.** Any in-house API becomes a read-only lookup for the signed-in customer (built: `docs/phase-3.md`, custom connectors).
+34. **Custom tools.** Any in-house API becomes a lookup for the signed-in customer, or a change a teammate approves first (built: `docs/phase-3.md`, custom connectors).
 35. **Omniscient connection.** An Omniscient MCP server (ours to build) for account context, deals and contracts.
 36. **MagpieReply MCP server.** A customer's own AI tools (Claude, ChatGPT, Cursor) can read their tickets, customer overviews and bug reports.
 

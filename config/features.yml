@@ -296,9 +296,11 @@
   enabled: true
   hidden: true
   column: feature_flags_ext_1
+# Each account turns auto-translate on in its settings now. The entry keeps its place in the flags column.
 - name: auto_translate
   display_name: Auto Translate
   enabled: false
+  deprecated: true
   premium: true
   column: feature_flags_ext_1
 - name: copilot_workflows

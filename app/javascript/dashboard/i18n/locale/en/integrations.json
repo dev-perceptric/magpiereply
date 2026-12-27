@@ -532,7 +532,7 @@
         "PROJECT": "Google Cloud project",
         "SERVICE": "Translation service",
         "SERVICE_GOOGLE": "Google Translate handles all translation in your conversations. When auto-translate is on, it translates incoming messages into each agent's language and sends replies in the customer's language. Agents also use it when they translate a message from its menu.",
-        "SERVICE_OTHER": "Captain is selected as your translation service, so Google Translate isn't used right now. Auto-translate and the Translate action on messages both go through Captain. Switch the service to Google Translate to use this integration instead.",
+        "SERVICE_OTHER": "Magpie is selected as your translation service, so Google Translate isn't used right now. Auto-translate and the Translate action on messages both go through Magpie. Switch the service to Google Translate to use this integration instead.",
         "CHANGE": "Change"
       }
     },

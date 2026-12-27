@@ -6,6 +6,7 @@ import MessageApi from '../../../../api/inbox/message';
 import types from '../../../mutation-types';
 import { isTranslatable } from '../helpers';
 
+const MAX_MESSAGES = 100;
 let integrationsRequest = null;
 
 // Google Translate counts as available only once the integrations are loaded, and the dashboard
@@ -28,6 +29,22 @@ export default {
       messageId,
       targetLanguage
     );
+  },
+
+  async resendUntranslatedReply(
+    { dispatch, getters },
+    { conversationId, messageId, asWritten }
+  ) {
+    const reply = getters.getSelectedChat.messages?.find(
+      message => message.id === messageId
+    );
+    if (!reply || conversationId !== getters.getSelectedChat.id) return;
+
+    await dispatch('sendMessageWithData', {
+      ...reply,
+      meta: undefined,
+      sendAsWritten: asWritten,
+    });
   },
 
   async setConversationAutoTranslate(_, { conversationId, disabled }) {
@@ -62,7 +79,8 @@ export default {
           !message.content_attributes?.translations?.[locale] &&
           attempted[message.id] === undefined
       )
-      .map(message => message.id);
+      .map(message => message.id)
+      .slice(-MAX_MESSAGES);
     if (!messageIds.length) return;
 
     commit(types.SET_AUTO_TRANSLATING, {

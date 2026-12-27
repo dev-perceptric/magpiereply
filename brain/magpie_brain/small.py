@@ -37,6 +37,8 @@ async def ask_small(
         tool_choice={"type": "tool", "name": tool["name"]},
         messages=[{"role": "user", "content": content}],
     )
+    if response.stop_reason == "max_tokens":
+        raise ValueError(f"the answer to {tool['name']} was cut off")
     picked = next((block.input for block in response.content if block.type == "tool_use"), None)
     if not isinstance(picked, dict):
         raise ValueError(f"no {tool['name']} in the answer")

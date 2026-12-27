@@ -1,4 +1,6 @@
 class Api::V1::Accounts::Conversations::MessagesController < Api::V1::Accounts::Conversations::BaseController
+  MAX_AUTO_TRANSLATED = 100
+
   before_action :ensure_api_inbox, only: :update
 
   def index
@@ -7,8 +9,12 @@ class Api::V1::Accounts::Conversations::MessagesController < Api::V1::Accounts::
 
   def create
     user = Current.user || @resource
-    mb = Messages::MessageBuilder.new(user, @conversation, params)
+    reply_params = Magpie::ReplyTranslation.new(conversation: @conversation, user: user, params: params).perform
+    mb = Messages::MessageBuilder.new(user, @conversation, reply_params)
     @message = mb.perform
+  rescue Magpie::Translator::Failed => e
+    Rails.logger.warn("[Translation] reply in conversation #{@conversation.id}: #{e.message}")
+    render json: { error: I18n.t('errors.auto_translate.reply_not_sent'), code: 'reply_not_translated' }, status: :unprocessable_entity
   rescue StandardError => e
     render_could_not_create_error(e.message)
   end
@@ -35,33 +41,51 @@ class Api::V1::Accounts::Conversations::MessagesController < Api::V1::Accounts::
     render_could_not_create_error(e.message)
   end
 
+  # The translations arrive with the message updated events.
+  def auto_translate
+    return head :forbidden if Magpie::Translator.automatic_for(@conversation).nil?
+
+    message_ids = params[:message_ids]
+    unless message_ids.is_a?(Array) && message_ids.size.between?(1, MAX_AUTO_TRANSLATED) && message_ids.all?(Integer)
+      return render_could_not_create_error(I18n.t('errors.auto_translate.invalid_messages'))
+    end
+
+    Magpie::TranslateMessagesJob.perform_later(@conversation, message_ids, reading_locale)
+    head :ok
+  end
+
   def translate
+    return head :forbidden if message.private?
     return head :ok if already_translated_content_available?
 
     translated_content = translate_message
 
     if translated_content.present?
-      translations = {}
-      translations[permitted_params[:target_language]] = translated_content
-      translations = message.translations.merge!(translations) if message.translations.present?
-      message.update!(translations: translations, translation_provider: translation_provider)
+      translations = (message.translations || {}).merge(permitted_params[:target_language] => translated_content)
+      message.update!(translations: translations, translation_provider: translator.provider)
     end
 
     render json: { content: translated_content }
   rescue Google::Cloud::Error => e
     # `details` carries the clean human message; `message` includes gRPC debug noise
     render_could_not_create_error(e.details.presence || e.message)
+  rescue Magpie::Translator::Failed
+    render_could_not_create_error(I18n.t('errors.auto_translate.not_translated'))
   end
 
   private
 
-  def translation_provider
-    'google_translate'
+  # The language Current.user reads the dashboard in.
+  def reading_locale
+    Current.user&.ui_settings&.dig('locale').presence || Current.account.locale || 'en'
+  end
+
+  def translator
+    @translator ||= Magpie::Translator.for(Current.account)
   end
 
   def translate_message
-    hook = Current.account.hooks.find_by(app_id: 'google_translate')
-    Integrations::GoogleTranslate::ProcessorService.new(hook: hook).translate_message(message, permitted_params[:target_language]) if hook
+    translator&.translate_message(message, permitted_params[:target_language])
   end
 
   def message

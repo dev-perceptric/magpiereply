@@ -11,7 +11,7 @@ Part of `docs/ai-agent-plan.md`, after `docs/phase-2.md`. Phase 3 lets Magpie lo
 | Linear: one click. Magpie checks whether a reported bug is known or fixed | Built (`brain/magpie_brain/apps.py`). Only tools the server marks read-only are offered. Magpie never shares issue links, ids or internal comments |
 | Shopify: the signed-in customer's orders and tracking | Built. Its sign-in works once the app is registered (below) |
 | HubSpot, through Composio: the signed-in customer's contact and account owner, their 10 newest tickets and, if the team turns it on, their 10 newest deals | Built (`agent/src/lookups/hubspot.ts`, `agent/src/composio.ts`). Not yet run against a real HubSpot account: it needs the two settings below |
-| Custom connectors: a team points Magpie at its own API, tests it with one customer's email and picks the fields Magpie may read | Built (`agent/src/lookups/custom.ts`). Read only: one https GET address per connector, up to 10 per team |
+| Custom connectors: a team points Magpie at its own API, tests it with one customer's email and picks the fields Magpie may read | Built (`agent/src/lookups/custom.ts`), up to 30 per team. A lookup reads. A change (POST, PUT, PATCH or DELETE) waits for a teammate to approve it. Either can ask for up to 5 details, such as an order number |
 | Verification codes: when a customer isn't signed in and asks about their account, Magpie offers to email a 6-digit code. Typing it back makes that email theirs for the conversation, so Stripe lookups work | Built (`agent/src/verify.ts`, `MagpieMailer`). In Draft mode the code goes out when a teammate sends the reply; in Auto, with Magpie's reply. 10 minutes, 5 tries, 3 codes a conversation |
 | The shared test Stripe account is used only by the trial now. The brain runs with `STRIPE_MODE=none` | Built |
 
@@ -42,12 +42,12 @@ Part of `docs/ai-agent-plan.md`, after `docs/phase-2.md`. Phase 3 lets Magpie lo
 HubSpot and custom connectors share one path, and the model never sees a key or picks a person.
 
 1. For a signed-in customer, the agent sends the brain the names of the lookups that are on, and a pass it signed with the team and the customer's verified email. The pass lasts 10 minutes. Someone who isn't signed in gets no lookups.
-2. When Magpie uses a lookup, the brain sends its name and the pass back to `POST /lookups/run`. Lookups take no input, so there is nothing to talk Magpie into changing.
+2. When Magpie uses a lookup, the brain sends its name and the pass back to `POST /lookups/run`. The customer is always the one in the pass. When a connector asks for details, code checks each one and fills it in, and a lookup by a typed detail must give back the customer's email, or its answer is dropped.
 3. The agent makes the request with the team's key. A custom connector's answer is cut down to the fields the team picked, and rows whose email field holds another address are dropped.
 
 Custom addresses must be public https sites. Redirects, private addresses and answers over 1 MB are refused.
 
-Not built: changing anything in an app (refunds, new tickets), a team's own MCP server, and other Composio apps.
+Refunds and a custom connector's changes go through approval first. Not built: other changes in an app (such as new tickets), a team's own MCP server, and other Composio apps.
 
 ## Running cost
 

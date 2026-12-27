@@ -222,9 +222,7 @@ const getters = {
         ? googleConnected
         : isFeatureEnabled(FEATURE_FLAGS.CAPTAIN_TASKS);
     const enabled =
-      isFeatureEnabled(FEATURE_FLAGS.AUTO_TRANSLATE) &&
-      account.settings?.auto_translate === true &&
-      serviceAvailable;
+      account.settings?.auto_translate === true && serviceAvailable;
 
     return {
       enabled,
@@ -265,6 +263,8 @@ const getters = {
         !attributes.translation_failed &&
         waiting,
       failed: enabled && !!attributes.translation_failed,
+      // The reply couldn't be translated, so it waits for the teammate to say whether it goes out as written.
+      unsent: message.meta?.untranslated === true,
       // A message already in the agent language is stored with its own text as the translation.
       sameLanguage:
         enabled && translatable && !foreign && translation === message.content,

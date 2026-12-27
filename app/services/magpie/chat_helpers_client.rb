@@ -11,6 +11,12 @@ class Magpie::ChatHelpersClient < Magpie::AgentClient
     request(:post, "/internal/accounts/#{account_id}/chats/memories", { history: history, known: known }, timeout: HELPER_TIMEOUT_SECONDS)['memories']
   end
 
+  # Up to 20 texts. One is a reply somebody is waiting to send, so it has to finish before the web request does.
+  def translate(account_id, texts:, target:)
+    request(:post, "/internal/accounts/#{account_id}/chats/translate", { texts: texts, target: target },
+            timeout: texts.one? ? import_timeout : SORT_TIMEOUT_SECONDS)['translations']
+  end
+
   # Labels, a priority, and in `yes` the positions of the questions that apply, for each chat. Raises when none could be read.
   def sort(account_id, chats:, labels: [], priority: false, questions: [])
     request(:post, "/internal/accounts/#{account_id}/chats/sort",

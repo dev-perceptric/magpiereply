@@ -3,11 +3,9 @@ import { computed, onMounted, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useStore } from 'vuex';
 import { useAccount } from 'dashboard/composables/useAccount';
-import { useTranslationPlan } from 'dashboard/composables/useTranslationPlan';
-import { useRouter } from 'vue-router';
+import { useCaptain } from 'dashboard/composables/useCaptain';
 import { useAlert } from 'dashboard/composables';
-import { useFunctionGetter, useMapGetter } from 'dashboard/composables/store';
-import { FEATURE_FLAGS } from 'dashboard/featureFlags';
+import { useFunctionGetter } from 'dashboard/composables/store';
 import {
   TRANSLATION_PROVIDERS,
   translationProvider,
@@ -21,13 +19,9 @@ const GOOGLE_LOGO_DARK =
   '/dashboard/images/integrations/google_translate-dark.png';
 
 const { t } = useI18n();
-const router = useRouter();
-const { needsUpgrade } = useTranslationPlan();
+const { captainTasksEnabled: magpieEnabled } = useCaptain();
 const store = useStore();
-const { accountId, currentAccount, updateAccount } = useAccount();
-const isFeatureEnabledonAccount = useMapGetter(
-  'accounts/isFeatureEnabledonAccount'
-);
+const { currentAccount, updateAccount } = useAccount();
 const googleIntegration = useFunctionGetter(
   'integrations/getIntegration',
   TRANSLATION_PROVIDERS.GOOGLE
@@ -35,35 +29,25 @@ const googleIntegration = useFunctionGetter(
 
 const isAutoTranslateOn = ref(false);
 
-const captainEnabled = computed(() =>
-  isFeatureEnabledonAccount.value(accountId.value, FEATURE_FLAGS.CAPTAIN_TASKS)
-);
 const googleConnected = computed(() => !!googleIntegration.value.enabled);
 
 const provider = computed(() =>
   translationProvider(currentAccount.value?.settings)
 );
-const isCaptainSelected = computed(
-  () => captainEnabled.value && provider.value === TRANSLATION_PROVIDERS.CAPTAIN
+const isMagpieSelected = computed(
+  () => magpieEnabled.value && provider.value === TRANSLATION_PROVIDERS.CAPTAIN
 );
 const isGoogleSelected = computed(
   () => googleConnected.value && provider.value === TRANSLATION_PROVIDERS.GOOGLE
 );
-const isAutoTranslateFeatureEnabled = computed(() =>
-  isFeatureEnabledonAccount.value(accountId.value, FEATURE_FLAGS.AUTO_TRANSLATE)
-);
 const hasSelection = computed(
-  () => isCaptainSelected.value || isGoogleSelected.value
+  () => isMagpieSelected.value || isGoogleSelected.value
 );
-const autoTranslateLockedReason = computed(() => {
-  if (!isAutoTranslateFeatureEnabled.value) {
-    return t('GENERAL_SETTINGS.FORM.TRANSLATION.AUTO_TRANSLATE.NOT_AVAILABLE');
-  }
-  if (!hasSelection.value) {
-    return t('GENERAL_SETTINGS.FORM.TRANSLATION.AUTO_TRANSLATE.LOCKED');
-  }
-  return '';
-});
+const autoTranslateLockedReason = computed(() =>
+  hasSelection.value
+    ? ''
+    : t('GENERAL_SETTINGS.FORM.TRANSLATION.AUTO_TRANSLATE.LOCKED')
+);
 watch(
   () =>
     !autoTranslateLockedReason.value &&
@@ -87,7 +71,10 @@ const saveSettings = async settings => {
 
 const selectProvider = value => saveSettings({ translation_provider: value });
 const toggleAutoTranslate = () =>
-  saveSettings({ auto_translate: isAutoTranslateOn.value });
+  saveSettings({
+    auto_translate: isAutoTranslateOn.value,
+    translation_provider: provider.value,
+  });
 </script>
 
 <template>
@@ -103,37 +90,23 @@ const toggleAutoTranslate = () =>
       </p>
     </div>
 
-    <div
-      v-if="needsUpgrade"
-      class="flex flex-col gap-3 justify-between items-start px-5 py-4 sm:flex-row sm:items-center"
-    >
-      <p class="mb-0 text-body-main text-n-slate-11">
-        {{ t('GENERAL_SETTINGS.FORM.TRANSLATION.UPGRADE.NOTE') }}
-      </p>
-      <NextButton
-        sm
-        :label="t('GENERAL_SETTINGS.FORM.TRANSLATION.UPGRADE.BUTTON')"
-        class="flex-shrink-0"
-        @click="router.push({ name: 'billing_settings_index' })"
-      />
-    </div>
-    <div v-else class="flex flex-col gap-4 px-5 py-4">
+    <div class="flex flex-col gap-4 px-5 py-4">
       <div class="grid grid-cols-1 gap-3 md:grid-cols-2">
         <RadioCard
-          v-if="captainEnabled"
+          v-if="magpieEnabled"
           :id="TRANSLATION_PROVIDERS.CAPTAIN"
           name="translation-provider"
           class="h-full"
-          :label="t('GENERAL_SETTINGS.FORM.TRANSLATION.CAPTAIN.TITLE')"
-          :description="t('GENERAL_SETTINGS.FORM.TRANSLATION.CAPTAIN.NOTE')"
-          :is-active="isCaptainSelected"
+          :label="t('GENERAL_SETTINGS.FORM.TRANSLATION.MAGPIE.TITLE')"
+          :description="t('GENERAL_SETTINGS.FORM.TRANSLATION.MAGPIE.NOTE')"
+          :is-active="isMagpieSelected"
           @select="selectProvider"
         >
           <template #icon>
             <span
               class="flex flex-shrink-0 justify-center items-center rounded-lg size-12 bg-n-alpha-2"
             >
-              <span class="i-woot-captain size-6 text-n-slate-12" />
+              <span class="i-lucide-sparkles size-6 text-n-slate-12" />
             </span>
           </template>
         </RadioCard>

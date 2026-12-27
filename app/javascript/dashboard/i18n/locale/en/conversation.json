@@ -26,8 +26,13 @@
     "TRANSLATING_TO": "Translating to {language}…",
     "VIEW_ORIGINAL_IN": "View original ({language})",
     "VIEW_TRANSLATED_IN": "View translated ({language})",
-    "TRANSLATION_FAILED": "Could not translate, sent as typed",
+    "TRANSLATION_FAILED": "Sent as written",
     "CONTACT_TRANSLATION_FAILED": "Could not translate",
+    "UNTRANSLATED_REPLY": {
+      "NOT_SENT": "Couldn't translate this, so it hasn't been sent",
+      "TRY_AGAIN": "Try again",
+      "SEND_AS_WRITTEN": "Send as written"
+    },
     "EMPTY_STATE": {
       "CMD_BAR": "to open command menu",
       "KEYBOARD_SHORTCUTS": "to view keyboard shortcuts"

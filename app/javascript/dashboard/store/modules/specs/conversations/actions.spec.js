@@ -1,3 +1,4 @@
+import { flushPromises } from '@vue/test-utils';
 import axios from 'axios';
 import { emitter } from 'shared/helpers/mitt';
 import { createStore } from 'vuex';
@@ -1319,6 +1320,84 @@ describe('#addMentions', () => {
 
       expect(axios.post).not.toHaveBeenCalled();
       expect(localCommit).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('replies that go out translated', () => {
+    const reply = {
+      id: 'temp-1',
+      conversation_id: 7,
+      conversationId: 7,
+      message: 'On its way',
+      content: 'On its way',
+    };
+    const store = commitSpy => ({
+      commit: commitSpy,
+      getters: { getAutoTranslate: { enabled: true } },
+    });
+    const refused = {
+      response: {
+        data: { error: "Couldn't translate", code: 'reply_not_translated' },
+      },
+    };
+
+    it('keeps a reply that could not be translated, unsent, and asks', async () => {
+      const localCommit = vi.fn();
+      axios.mockRejectedValueOnce(refused);
+
+      await actions.sendMessageWithData(store(localCommit), reply);
+
+      expect(localCommit).toHaveBeenLastCalledWith(types.ADD_MESSAGE, {
+        ...reply,
+        meta: { error: "Couldn't translate", untranslated: true },
+        status: 'failed',
+      });
+    });
+
+    it('sends it as written once the teammate says so', async () => {
+      const localDispatch = vi.fn();
+      const unsent = {
+        ...reply,
+        status: 'failed',
+        meta: { untranslated: true },
+      };
+
+      await actions.resendUntranslatedReply(
+        {
+          dispatch: localDispatch,
+          getters: { getSelectedChat: { id: 7, messages: [unsent] } },
+        },
+        { conversationId: 7, messageId: 'temp-1', asWritten: true }
+      );
+
+      expect(localDispatch).toHaveBeenCalledWith('sendMessageWithData', {
+        ...unsent,
+        meta: undefined,
+        sendAsWritten: true,
+      });
+    });
+
+    it('sends the second reply only after the first one, even if that failed', async () => {
+      let failFirst;
+      axios.mockReset();
+      axios.mockReturnValueOnce(
+        new Promise((_, reject) => {
+          failFirst = reject;
+        })
+      );
+      axios.mockResolvedValueOnce({ data: { id: 2, attachments: [] } });
+
+      const first = actions.sendMessageWithData(store(vi.fn()), reply);
+      const second = actions.sendMessageWithData(store(vi.fn()), {
+        ...reply,
+        id: 'temp-2',
+      });
+      await flushPromises();
+      expect(axios).toHaveBeenCalledTimes(1);
+
+      failFirst(refused);
+      await Promise.all([first, second]);
+      expect(axios).toHaveBeenCalledTimes(2);
     });
   });
 

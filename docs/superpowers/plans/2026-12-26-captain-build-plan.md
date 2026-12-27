@@ -303,10 +303,21 @@ As built:
 
 ### Step 10: Auto-translate
 
-- [ ] Customer messages show in the teammate's language, with "View original". Replies go out in the customer's language, with "View translated".
-- [ ] Private notes are never translated.
-- [ ] **If a reply can't be translated, ask before sending it.** Captain sends the original as typed.
-- [ ] Links, order numbers, code and glossary terms stay exactly as written.
+- [x] Customer messages show in the teammate's language, with "View original". Replies go out in the customer's language, with "View translated".
+- [x] Private notes are never translated.
+- [x] **If a reply can't be translated, ask before sending it.** Captain sends the original as typed.
+- [x] Links, order numbers, code and glossary terms stay exactly as written.
+
+As built:
+
+- The switch is under Settings > Conversation workflow, off by default. The team picks Magpie or their own Google Translate. Anyone can turn it off for one chat from the chat's menu.
+- A reply is translated before it's saved, so the customer never sees the untranslated one. When that fails, it stays in the chat, unsent, with "Try again" and "Send as written". On the mobile apps the send fails with the reason.
+- Replies in one chat wait for each other, so they arrive in the order they were sent.
+- The customer's language comes from their newest message that's long enough to tell. A reply typed in that language goes out as it is.
+- Links, order numbers, codes and private details such as phone numbers are swapped for markers before Claude sees the text, then put back. With Google, a reply that lost a link or number counts as not translated. Google doesn't know the glossary.
+- WhatsApp templates, forwarded emails, and messages from macros and automations go out as written. An HTML email's translation shows its text without the original layout.
+- Translating stops near the team's spending cap, and then each reply asks first.
+- Cost: about $0.0001 a message (an estimate from the prompt's length, check on the Spend page), so 900 messages a team is about $5 a month at Beta and $50 at Growth. Every message in a team with the switch on counts, in the team's own language too, because that's how Magpie learns the language.
 
 ## 6. Testing each step
 

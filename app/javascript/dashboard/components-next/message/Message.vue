@@ -47,6 +47,7 @@ import WhatsappFlowResponseBubble from './bubbles/WhatsappFlowResponse.vue';
 import WhatsappReferral from './bubbles/Text/WhatsappReferral.vue';
 
 import MessageError from './MessageError.vue';
+import UntranslatedReply from './UntranslatedReply.vue';
 import ForwardEmailPanel from './forward/ForwardEmailPanel.vue';
 import ForwardedEmailBanner from './forward/ForwardedEmailBanner.vue';
 import ContextMenu from 'dashboard/modules/conversations/components/MessageContextMenu.vue';
@@ -180,6 +181,10 @@ const isAutoTranslated = computed(() => {
     !!autoTranslate.value.language && (!!translationContent.value || pending)
   );
 });
+
+const isWaitingUntranslated = computed(
+  () => translationState.value(props.id).unsent
+);
 
 const isCaptainMessage = computed(() => {
   const senderType = props.sender?.type ?? props.senderType;
@@ -437,6 +442,7 @@ const contextMenuEnabledOptions = computed(() => {
     cannedResponse: isOutgoing && hasText && !isMessageDeleted.value,
     copyLink: !isFailedOrProcessing,
     translate:
+      !props.private &&
       !isFailedOrProcessing &&
       !isMessageDeleted.value &&
       hasText &&
@@ -659,6 +665,10 @@ provideMessageContext({
         :class="flexOrientationClass"
         :error="contentAttributes.externalError"
         @retry="emit('retry')"
+      />
+      <UntranslatedReply
+        v-else-if="isWaitingUntranslated"
+        class="[grid-area:meta]"
       />
     </div>
     <div v-if="shouldShowContextMenu" class="context-menu-wrap">

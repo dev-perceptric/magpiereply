@@ -42,8 +42,12 @@ const { hasTranslations, translationContent } = useTranslations(
   contentAttributes,
   contactSide
 );
+// An email already in the agent's language has its own text as the translation, and its HTML reads better.
 const showsTranslation = computed(
-  () => hasTranslations.value && !showingOriginal.value
+  () =>
+    hasTranslations.value &&
+    translationContent.value !== content.value &&
+    !showingOriginal.value
 );
 
 const originalEmailText = computed(() => {

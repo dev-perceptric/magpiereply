@@ -15,6 +15,13 @@ class Integrations::GoogleTranslate::ProcessorService
     response.translations.first&.translated_text
   end
 
+  # Each result has translated_text and detected_language_code.
+  def translate_all(texts, target_language)
+    client.translate_text(
+      contents: texts, target_language_code: target_language.tr('_', '-'), parent: parent, mime_type: 'text/plain'
+    ).translations.to_a
+  end
+
   def detect(text)
     code = client.detect_language(content: text[0...1500], parent: parent).languages.first&.language_code
     code unless code.blank? || code == 'und'

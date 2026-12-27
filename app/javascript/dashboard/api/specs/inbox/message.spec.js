@@ -60,6 +60,24 @@ describe('#ConversationAPI', () => {
   });
 
   describe('#buildCreatePayload', () => {
+    it('says when a reply goes out as written, with and without files', () => {
+      const file = new Blob(['a'], { type: 'application/pdf' });
+      expect(
+        buildCreatePayload({ message: 'Hi', sendAsWritten: true })
+          .send_as_written
+      ).toBe(true);
+      expect(
+        buildCreatePayload({
+          message: 'Hi',
+          sendAsWritten: true,
+          files: [file],
+        }).get('send_as_written')
+      ).toBe('true');
+      expect(buildCreatePayload({ message: 'Hi' })).not.toHaveProperty(
+        'send_as_written'
+      );
+    });
+
     it('builds form payload if file is available', () => {
       const formPayload = buildCreatePayload({
         message: 'test content',

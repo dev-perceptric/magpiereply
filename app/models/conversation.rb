@@ -157,6 +157,10 @@ class Conversation < ApplicationRecord
     additional_attributes&.dig('conversation_language')
   end
 
+  def auto_translate_disabled=(value)
+    self.additional_attributes = (additional_attributes || {}).merge('auto_translate_disabled' => ActiveModel::Type::Boolean.new.cast(value))
+  end
+
   # Be aware: The precision of created_at and last_activity_at may differ from Ruby's Time precision.
   # Our DB column (see schema) stores timestamps with second-level precision (no microseconds), so
   # if you assign a Ruby Time with microseconds, the DB will truncate it. This may cause subtle differences

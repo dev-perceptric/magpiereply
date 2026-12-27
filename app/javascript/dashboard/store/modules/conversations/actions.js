@@ -2,6 +2,7 @@ import types from '../../mutation-types';
 import ConversationApi from '../../../api/inbox/conversation';
 import MessageApi from '../../../api/inbox/message';
 import { MESSAGE_STATUS, MESSAGE_TYPE } from 'shared/constants/messages';
+import { useAlert } from 'dashboard/composables';
 import { createPendingMessage } from 'dashboard/helper/commons';
 import filterQueryGenerator, {
   withTimestampTimezone,
@@ -56,6 +57,19 @@ const contactInfoRefreshConversationIds = (state, message) => {
   });
 
   return [...conversationIds];
+};
+
+const REPLY_NOT_TRANSLATED = 'reply_not_translated';
+// Translating takes a moment, so replies in one chat wait for each other and arrive in the order they were sent.
+const lastReplies = {};
+const sendInOrder = (pendingMessage, isTranslated) => {
+  if (!isTranslated) return MessageApi.create(pendingMessage);
+
+  const { conversation_id: conversationId } = pendingMessage;
+  const previous = lastReplies[conversationId] ?? Promise.resolve();
+  const reply = previous.then(() => MessageApi.create(pendingMessage));
+  lastReplies[conversationId] = reply.catch(() => {});
+  return reply;
 };
 
 export const hasMessageFailedWithExternalError = pendingMessage => {
@@ -403,7 +417,7 @@ const actions = {
     dispatch('sendMessageWithData', pendingMessage);
   },
 
-  sendMessageWithData: async ({ commit }, pendingMessage) => {
+  sendMessageWithData: async ({ commit, getters }, pendingMessage) => {
     const { conversation_id: conversationId, id } = pendingMessage;
     try {
       commit(types.ADD_MESSAGE, {
@@ -412,7 +426,7 @@ const actions = {
       });
       const response = hasMessageFailedWithExternalError(pendingMessage)
         ? await MessageApi.retry(conversationId, id)
-        : await MessageApi.create(pendingMessage);
+        : await sendInOrder(pendingMessage, getters?.getAutoTranslate?.enabled);
       commit(types.ADD_MESSAGE, {
         ...response.data,
         status: MESSAGE_STATUS.SENT,
@@ -425,13 +439,21 @@ const actions = {
       const errorMessage = error.response
         ? error.response.data.error
         : undefined;
+      const isUntranslated =
+        error.response?.data?.code === REPLY_NOT_TRANSLATED;
       commit(types.ADD_MESSAGE, {
         ...pendingMessage,
         meta: {
           error: errorMessage,
+          untranslated: isUntranslated,
         },
         status: MESSAGE_STATUS.FAILED,
       });
+      if (isUntranslated) {
+        // The bubble asks what to do. The alert is for someone who has already opened another chat.
+        useAlert(errorMessage);
+        return;
+      }
       throw error;
     }
   },

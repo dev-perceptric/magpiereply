@@ -12,6 +12,7 @@ Routes (all need "Authorization: Bearer <BRAIN_API_KEY>" except health):
 - POST /magpie/quiet                 whether a chat whose customer went quiet is solved (one small call)
 - POST /magpie/memories              what to remember about a customer after their chat (one small call)
 - POST /magpie/sort                  a chat's labels, priority, and yes or no to the team's questions (one small call)
+- POST /magpie/translate             chat messages in another language (one small call each)
 - POST /magpie/learn                 joins missed questions that mean the same, for the team's list (one small call)
 - POST /magpie/write                 the reply box helpers: rewrite, summarize, suggest a reply, or change the last result
 - POST /magpie/staff/step            Ask Magpie: one model call of an answer for a teammate
@@ -45,6 +46,7 @@ from .safety import presidio_mask
 from .sort import SortRequest, sort_chat
 from .staff import StaffRequest, staff_step
 from .stripe import FixtureStripe, GatewayStripe
+from .translate import TranslateRequest, translate
 from .writing import WriteRequest, write_text
 
 FIXTURE_PATH = Path(__file__).resolve().parent.parent / "trial" / "stripe_fixture.json"
@@ -125,6 +127,10 @@ def create_app() -> FastAPI:
     @api.post("/magpie/sort", dependencies=[Depends(require_key)])
     async def post_sort(body: SortRequest) -> dict:
         return await sort_chat(body, claude, config.review_model, mask)
+
+    @api.post("/magpie/translate", dependencies=[Depends(require_key)])
+    async def post_translate(body: TranslateRequest) -> dict:
+        return await translate(body, claude, config.review_model, mask)
 
     @api.post("/magpie/write", dependencies=[Depends(require_key)])
     async def post_write(body: WriteRequest) -> dict:
