@@ -48,12 +48,14 @@ class AgentBot < ApplicationRecord
   end
 
   def push_event_data(inbox = nil)
-    {
+    data = {
       id: id,
       name: name,
       avatar_url: avatar_url || inbox&.avatar_url,
       type: 'agent_bot'
     }
+    data[:ai_label] = true if inbox && Magpie::ChannelSettings.new(inbox).ai_label?
+    data
   end
 
   def webhook_data

@@ -60,4 +60,4 @@ export const MAX_RELEASE_NOTE = 300;
 export const COUNT_FROM_SHARE = 0.8;
 // An answer has to be short enough to say out loud.
 export const MAX_ANSWER = 1000;
-export const MAX_CLOSING_MESSAGE = 500;
+export const MAX_CUSTOMER_MESSAGE = 500;

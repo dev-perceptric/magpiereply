@@ -29,6 +29,8 @@ json.meta do
     end
   end
   json.hmac_verified conversation.contact_inbox&.hmac_verified
+  # Only Magpie asks: whether the channel is open now, or null when it has no business hours.
+  json.inbox_open((conversation.inbox.working_now? if conversation.inbox.working_hours_enabled?)) if Current.user.is_a?(AgentBot)
 end
 
 json.id conversation.display_id

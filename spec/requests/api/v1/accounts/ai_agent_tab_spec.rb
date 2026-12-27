@@ -108,6 +108,15 @@ RSpec.describe 'AI Agent tab API', type: :request do
       expect(connect).not_to have_been_requested
     end
 
+    it 'keeps what the app needs on the bot link' do
+      answer = { inbox_id: inbox.id, mode: 'auto', hours: 'after_hours', hold_templates: true, ai_label: false, max_replies: 3 }
+      bot
+      stub_request(:put, "#{internal}/inboxes/#{inbox.id}").to_return(status: 200, body: answer.to_json, headers: json)
+      call(:put, "/inboxes/#{inbox.id}", params: { mode: 'auto' })
+      expect(inbox.reload.agent_bot_inbox.settings)
+        .to eq('mode' => 'auto', 'hours' => 'after_hours', 'hold_templates' => true, 'ai_label' => false)
+    end
+
     it 'answers 422 when nothing to change is sent' do
       call(:put, "/inboxes/#{inbox.id}", params: {})
       expect(response).to have_http_status(:unprocessable_entity)

@@ -190,6 +190,8 @@ class Conversation < ApplicationRecord
     self.ai_assignee = nil
     open!
     dispatch_bot_handoff_event if dispatch_event
+    Magpie::AwayMessageJob.schedule(self)
+    true
   end
 
   def dispatch_bot_handoff_event

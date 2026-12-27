@@ -80,7 +80,7 @@ export async function markPersonReplied(db: Db, teamId: number, conversationId: 
 
 export async function markResolved(db: Db, teamId: number, conversationId: number): Promise<void> {
   await db.query(
-    `update agent.conversations set resolved_at = now(), with_people = false, open_replies = 0, quiet_check_at = null
+    `update agent.conversations set resolved_at = now(), with_people = false, open_replies = 0, in_hours = false, quiet_check_at = null
      where team_id = $1 and conversation_id = $2 and resolved_at is null`,
     [teamId, conversationId],
   );

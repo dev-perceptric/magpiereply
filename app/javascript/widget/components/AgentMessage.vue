@@ -83,6 +83,9 @@ export default {
 
       return this.$t('UNREAD_VIEW.BOT');
     },
+    isFromAi() {
+      return !!this.message.sender?.ai_label;
+    },
     avatarUrl() {
       const displayImage = this.useInboxAvatarForBot
         ? this.inboxAvatarUrl
@@ -260,6 +263,12 @@ export default {
           class="agent-name text-n-slate-11"
         >
           {{ agentName }}
+          <span
+            v-if="isFromAi"
+            class="ms-1 px-1.5 rounded bg-n-alpha-2 text-n-slate-11"
+          >
+            {{ $t('AI_LABEL') }}
+          </span>
         </p>
       </div>
     </div>

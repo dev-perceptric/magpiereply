@@ -3,7 +3,8 @@ import { createHmac, randomBytes } from 'node:crypto';
 import { createServer } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import type { BrainClient, BrainTurnReply, BrainTurnRequest } from '../src/brain.js';
-import type { AppClient, AppConversation, AppMessage } from '../src/chatwoot.js';
+import type { AppClient, AppConversation, AppMessage, ShownSource } from '../src/chatwoot.js';
+import type { AppContact } from '../src/train/customer-data.js';
 import { createDb, migrate, type Db } from '../src/db.js';
 import { encrypt, hashHookId, newHookId } from '../src/crypto.js';
 import { enableInbox, upsertTeam } from '../src/repo.js';
@@ -98,6 +99,9 @@ export function chatApp(start: { messages: AppMessage[]; status?: string; meta?:
     status: start.status ?? 'pending',
     messages: [...start.messages],
     labels: [] as string[],
+    // What was sent along with each reply.
+    sources: [] as ShownSource[][],
+    contact: { id: 9 } as AppContact,
     meta: { sender: { id: 9, name: 'Maya', email: 'maya@example.com' }, channel: 'Channel::WebWidget', hmac_verified: true, ...start.meta },
     // Set to make the next call of that name fail once.
     failOnce: null as keyof AppClient | null,
@@ -128,15 +132,16 @@ export function chatApp(start: { messages: AppMessage[]; status?: string; meta?:
       mayFail('resolveConversation');
       chat.status = 'resolved';
     },
-    sendReply: async (_account, _conversation, content) => {
+    sendReply: async (_account, _conversation, content, sources = []) => {
       mayFail('sendReply');
+      chat.sources.push(sources);
       add(content, { sender: bot });
     },
     sendVerificationEmail: async () => undefined,
     setConversationAttributes: async () => undefined,
     listConversationLabels: async () => chat.labels,
     setConversationLabels: async (_account, _conversation, labels) => void (chat.labels = labels),
-    getContact: async () => ({ id: 9 }),
+    getContact: async () => chat.contact,
     getCompany: async () => ({ id: 1 }),
     listPortals: async () => [],
     listPublishedArticles: async () => [],

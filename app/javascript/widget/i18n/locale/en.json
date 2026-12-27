@@ -60,6 +60,8 @@
   "POWERED_BY": "Powered by MagpieReply",
   "EMAIL_PLACEHOLDER": "Please enter your email",
   "TRANSLATING": "Translating",
+  "AI_LABEL": "AI",
+  "ANSWER_SOURCES": "From these pages",
   "VIEW_ORIGINAL": "View original",
   "VIEW_TRANSLATION": "View translation",
   "CHAT_PLACEHOLDER": "Type your message",

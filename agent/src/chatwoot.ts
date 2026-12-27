@@ -49,6 +49,8 @@ export interface AppConversation {
     // Who the conversation is assigned to: a person ('User') or a bot ('AgentBot').
     assignee?: { id?: number } | null;
     assignee_type?: string | null;
+    // Whether the channel is inside its business hours, or null when it has none.
+    inbox_open?: boolean | null;
     hmac_verified?: boolean | null;
   };
 }
@@ -95,6 +97,11 @@ export interface CallInbox {
   addVoiceCall(accountId: number, call: VoiceCallRecord): Promise<{ conversation_id: number }>;
 }
 
+export interface ShownSource {
+  title: string;
+  url: string;
+}
+
 export interface AppClient {
   getConversation(accountId: number, conversationId: number): Promise<AppConversation>;
   // The newest messages, or with `before` the ones older than that message id (about 20 at a time).
@@ -108,7 +115,8 @@ export interface AppClient {
   // Replaces the conversation's whole custom attribute hash, so pass the merged one.
   setConversationAttributes(accountId: number, conversationId: number, attributes: Record<string, unknown>): Promise<void>;
   // A reply the customer sees. Only ever called when a teammate clicks Send in the side panel.
-  sendReply(accountId: number, conversationId: number, content: string): Promise<void>;
+  // `sources` are the pages website chat lists under the answer.
+  sendReply(accountId: number, conversationId: number, content: string, sources?: ShownSource[]): Promise<void>;
   // The conversation's labels.
   listConversationLabels(accountId: number, conversationId: number): Promise<string[]>;
   // Replaces the conversation's whole label list, so pass the merged one.
@@ -211,11 +219,12 @@ export function createAppClient(baseUrl: string, botToken: string): AppClient & 
     async setConversationLabels(accountId, conversationId, labels) {
       await request(baseUrl, botToken, 'POST', `/api/v1/accounts/${accountId}/conversations/${conversationId}/labels`, { labels });
     },
-    async sendReply(accountId, conversationId, content) {
+    async sendReply(accountId, conversationId, content, sources = []) {
       await request(baseUrl, botToken, 'POST', `/api/v1/accounts/${accountId}/conversations/${conversationId}/messages`, {
         content,
         private: false,
         message_type: 'outgoing',
+        ...(sources.length > 0 ? { content_attributes: { magpie_sources: sources } } : {}),
       });
     },
     async listPortals(accountId) {

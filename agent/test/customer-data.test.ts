@@ -117,8 +117,8 @@ describe('customerValues', () => {
 });
 
 describe('CUSTOMER_FIELDS', () => {
-  it('lists the 14 people and visit fields and 5 company fields', () => {
-    expect(CUSTOMER_FIELDS.filter(field => field.from !== 'company')).toHaveLength(14);
+  it('lists the 15 people and visit fields and 5 company fields', () => {
+    expect(CUSTOMER_FIELDS.filter(field => field.from !== 'company')).toHaveLength(15);
     expect(CUSTOMER_FIELDS.filter(field => field.from === 'company').map(field => field.key)).toEqual([
       'company:name', 'company:domain', 'company:description', 'company:contacts', 'company:created',
     ]);

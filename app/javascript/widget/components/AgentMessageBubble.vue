@@ -8,10 +8,12 @@ import EmailInput from './template/EmailInput.vue';
 import CustomerSatisfaction from 'shared/components/CustomerSatisfaction.vue';
 import IntegrationCard from './template/IntegrationCard.vue';
 import TranslatingContent from './TranslatingContent.vue';
+import AnswerSources from './AnswerSources.vue';
 
 export default {
   name: 'AgentMessageBubble',
   components: {
+    AnswerSources,
     TranslatingContent,
     ChatArticle,
     ChatCard,
@@ -50,6 +52,9 @@ export default {
     originalText() {
       const translations = this.messageContentAttributes?.translations || {};
       return Object.values(translations)[0] || '';
+    },
+    sources() {
+      return this.messageContentAttributes?.magpie_sources || [];
     },
     hasOriginal() {
       return this.translated && !this.translating && !!this.originalText;
@@ -130,6 +135,7 @@ export default {
         <template v-if="showingOriginal">{{ $t('VIEW_TRANSLATION') }}</template>
         <template v-else>{{ $t('VIEW_ORIGINAL') }}</template>
       </button>
+      <AnswerSources v-if="sources.length" :sources="sources" />
       <EmailInput
         v-if="isTemplateEmail"
         :message-id="messageId"

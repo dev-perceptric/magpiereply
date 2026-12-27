@@ -188,6 +188,8 @@ export interface ConversationState {
   handedOff: boolean;
   // People have it now. Cleared when the conversation is resolved or given back to Magpie.
   withPeople?: boolean;
+  // The channel's hours were right when this chat started or came back.
+  inHours?: boolean;
   // Magpie's own answers since then, for the reply limit. Written by countAutoReply and giveBack, never by a save.
   openReplies?: number;
   // Auto mode: a reply saved before sending, so a retry sends it exactly once, and how often Magpie answered alone.
@@ -204,23 +206,25 @@ export async function getConversationState(db: Db, teamId: number, conversationI
     pending_note: string | null;
     handed_off: boolean;
     with_people: boolean;
+    in_hours: boolean;
     open_replies: number;
     pending_reply: string | null;
     pending_reply_draft_id: string | null;
     auto_replies: number;
     attributes: Record<string, string>;
   }>(
-    `select last_message_id, pending_note, handed_off, with_people, open_replies, pending_reply, pending_reply_draft_id, auto_replies, attributes
+    `select last_message_id, pending_note, handed_off, with_people, in_hours, open_replies, pending_reply, pending_reply_draft_id, auto_replies, attributes
      from agent.conversations where team_id = $1 and conversation_id = $2`,
     [teamId, conversationId],
   );
   const row = result.rows[0];
-  if (!row) return { lastMessageId: 0, pendingNote: null, handedOff: false, withPeople: false, openReplies: 0, pendingReply: null, pendingReplyDraftId: null, autoReplies: 0, attributes: {} };
+  if (!row) return { lastMessageId: 0, pendingNote: null, handedOff: false, withPeople: false, inHours: false, openReplies: 0, pendingReply: null, pendingReplyDraftId: null, autoReplies: 0, attributes: {} };
   return {
     lastMessageId: Number(row.last_message_id),
     pendingNote: row.pending_note,
     handedOff: row.handed_off,
     withPeople: row.with_people,
+    inHours: row.in_hours,
     openReplies: row.open_replies,
     pendingReply: row.pending_reply,
     pendingReplyDraftId: row.pending_reply_draft_id === null ? null : Number(row.pending_reply_draft_id),
@@ -232,13 +236,14 @@ export async function getConversationState(db: Db, teamId: number, conversationI
 export async function saveConversationState(db: Db, teamId: number, conversationId: number, state: ConversationState): Promise<void> {
   await db.query(
     `insert into agent.conversations
-       (team_id, conversation_id, last_message_id, pending_note, handed_off, pending_reply, pending_reply_draft_id, auto_replies, attributes, with_people)
-     values ($1, $2, $3, $4, $5, $6, $7, $8, $9::jsonb, $10)
+       (team_id, conversation_id, last_message_id, pending_note, handed_off, pending_reply, pending_reply_draft_id, auto_replies, attributes, with_people, in_hours)
+     values ($1, $2, $3, $4, $5, $6, $7, $8, $9::jsonb, $10, $11)
      on conflict (team_id, conversation_id) do update set
        last_message_id = excluded.last_message_id,
        pending_note = excluded.pending_note, handed_off = excluded.handed_off,
        pending_reply = excluded.pending_reply, pending_reply_draft_id = excluded.pending_reply_draft_id,
-       auto_replies = excluded.auto_replies, attributes = excluded.attributes, with_people = excluded.with_people, updated_at = now()`,
+       auto_replies = excluded.auto_replies, attributes = excluded.attributes, with_people = excluded.with_people, in_hours = excluded.in_hours,
+       updated_at = now()`,
     [
       teamId,
       conversationId,
@@ -250,6 +255,7 @@ export async function saveConversationState(db: Db, teamId: number, conversation
       state.autoReplies ?? 0,
       JSON.stringify(state.attributes ?? {}),
       state.withPeople ?? false,
+      state.inHours ?? false,
     ],
   );
 }
@@ -264,7 +270,7 @@ export async function markWithPeople(db: Db, teamId: number, conversationId: num
 
 // Magpie has the conversation again, with a fresh count of its own answers.
 export async function giveBack(db: Db, teamId: number, conversationId: number): Promise<void> {
-  await db.query('update agent.conversations set with_people = false, open_replies = 0 where team_id = $1 and conversation_id = $2', [
+  await db.query('update agent.conversations set with_people = false, open_replies = 0, in_hours = false where team_id = $1 and conversation_id = $2', [
     teamId,
     conversationId,
   ]);

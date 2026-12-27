@@ -6,7 +6,12 @@ import type { Db } from './db.js';
 export const AUDIENCES = ['everyone', 'signed_in', 'visitors'] as const;
 export type Audience = (typeof AUDIENCES)[number];
 
-const MAX_CLOSING_MESSAGE = 500;
+// Against the hours the team set for that channel in the app.
+export const HOURS = ['anytime', 'business_hours', 'after_hours'] as const;
+export type Hours = (typeof HOURS)[number];
+
+const MAX_CUSTOMER_MESSAGE = 500;
+const customerMessage = (name: string) => z.string().trim().max(MAX_CUSTOMER_MESSAGE, `The ${name} can be ${MAX_CUSTOMER_MESSAGE} characters at most.`);
 
 export const ChannelRulesBody = z
   .object({
@@ -17,7 +22,16 @@ export const ChannelRulesBody = z
     quiet_action: z.enum(['off', 'review']),
     quiet_minutes: z.number().int().min(10, 'Wait at least 10 minutes.').max(1440, 'Wait 24 hours at most.'),
     // Sent before Magpie closes a chat. Nothing is sent when it's empty.
-    quiet_message: z.string().trim().max(MAX_CLOSING_MESSAGE, `The closing message can be ${MAX_CLOSING_MESSAGE} characters at most.`),
+    quiet_message: customerMessage('closing message'),
+    hours: z.enum(HOURS),
+    // What the customer reads when Magpie hands them to a person, in place of Magpie's own words. Empty keeps those.
+    handoff_message: customerMessage('hand-off message'),
+    // The next two are the app's to act on: whether the channel's greeting and "we're away" wait while Magpie answers,
+    // and whether website chat says an answer came from AI.
+    hold_templates: z.boolean(),
+    ai_label: z.boolean(),
+    // Website chat lists the pages an answer came from.
+    show_sources: z.boolean(),
   })
   .partial();
 export type ChannelRules = Required<z.infer<typeof ChannelRulesBody>>;
@@ -32,6 +46,11 @@ export const DEFAULT_RULES: ChannelRules = {
   quiet_action: 'off',
   quiet_minutes: 60,
   quiet_message: '',
+  hours: 'anytime',
+  handoff_message: '',
+  hold_templates: false,
+  ai_label: false,
+  show_sources: false,
 };
 
 export async function channelRules(db: Db, teamId: number, inboxId: number | null): Promise<ChannelRules> {

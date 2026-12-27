@@ -148,11 +148,18 @@ Tests: both stuck cases from section 1; a customer who writes while the quiet ch
 
 ### Step 2: When Magpie answers, and how it looks
 
-- [ ] **Hours per channel:** anytime, during or outside business hours, using the channel's own hours and time zone. Rails tells Magpie only "open" or "closed". If hours are off for that channel, the page says the choice has no effect. Captain gives no warning there.
-- [ ] Check hours when a chat starts or reopens, so Magpie doesn't leave halfway through.
-- [ ] **Audience:** add contact labels to "stay silent" rules, so a team can keep Magpie away from VIP customers.
-- [ ] **Hold back "we're away" and the greeting** while Magpie answers in Auto. If it hands off outside hours, send "we're away" then.
-- [ ] A hand-off message the team can write, an AI label on website chat, and a switch to show sources to customers.
+- [x] **Hours per channel:** anytime, during or outside business hours, using the channel's own hours and time zone. Rails tells Magpie only "open" or "closed". If hours are off for that channel, the page says the choice has no effect. Captain gives no warning there.
+- [x] Check hours when a chat starts or reopens, so Magpie doesn't leave halfway through.
+- [x] **Audience:** add contact labels to "stay silent" rules, so a team can keep Magpie away from VIP customers.
+- [x] **Hold back "we're away" and the greeting** while Magpie answers in Auto. If it hands off outside hours, send "we're away" then.
+- [x] A hand-off message the team can write, an AI label on website chat, and a switch to show sources to customers.
+
+Built on December 27. What came out differently:
+
+- Contact labels are a customer field that escalation rules can use, so "stay silent for VIPs" is a rule like any other. A team turns the Labels field on under Data first.
+- Rails keeps a copy of four settings on the channel's bot link, so a new message never waits for the agent service.
+- Sources show in website chat only, and only pages with a public address.
+- Existing channels keep their greeting, away message and look. New ones start with the greeting held back and the AI label on.
 
 Files: `repo.ts`, `train/escalation.ts`, `message_templates/hook_execution_service.rb`, the widget, `Deploy.vue`.
 

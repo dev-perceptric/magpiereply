@@ -90,7 +90,7 @@ const isWebsite = computed(
         {{ t('AI_AGENT.CHANNELS.INBOX_SETTINGS') }}
       </router-link>
     </p>
-    <template v-if="mode === 'auto'">
+    <template v-if="mode !== 'off'">
       <button
         type="button"
         :aria-expanded="isOpen"
@@ -106,6 +106,7 @@ const isWebsite = computed(
       </button>
       <ChannelOptions
         v-if="isOpen"
+        :inbox="inbox"
         :rules="rules"
         :is-saving="isSaving"
         @change="changes => emit('change', changes)"

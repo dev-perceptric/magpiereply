@@ -1,8 +1,9 @@
 import type { Condition, ConditionOp, EscalationRule, RuleAction } from './types.js';
 
 // Every field the turn knows, by its full name: attribute:<key>, customer:<key> (built-in or custom:<key>), channel.
-// A known field with no value for this customer is null; a field that isn't here is unknown.
-export type TurnFacts = Record<string, string | null>;
+// A known field with no value for this customer is null; a field that isn't here is unknown. A field with several
+// values, such as the customer's labels, is a list.
+export type TurnFacts = Record<string, string | string[] | null>;
 export type MatchedRule = { id: string; name: string; action: RuleAction; because: string };
 export type SkippedRule = { id: string; name: string; unknownFields: string[] };
 
@@ -54,7 +55,10 @@ function compare(left: string, right: string): number | null {
   return null;
 }
 
-function holds(condition: Condition, actual: string | null): boolean {
+function holds(condition: Condition, actual: string | string[] | null): boolean {
+  if (Array.isArray(actual)) {
+    return condition.op === 'is_not' ? actual.every(value => holds(condition, value)) : actual.some(value => holds(condition, value));
+  }
   if (actual === null) return condition.op === 'is_not';
   switch (condition.op) {
     case 'is':

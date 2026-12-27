@@ -46,7 +46,7 @@ class Magpie::AiAgent
     chosen = enabled ? inbox_ids : []
     @client.update(@account.id, mode: enabled ? mode : 'off', inbox_ids: chosen)
     attach_bot(chosen)
-    state
+    state.tap { |current| copy_settings(current[:inboxes]) }
   end
 
   # Off, Draft or Auto for one channel, and how Magpie works there. The first channel turned on connects the account.
@@ -59,6 +59,7 @@ class Magpie::AiAgent
     elsif changes[:mode]
       attach_to(inbox)
     end
+    copy_settings([result])
     result
   end
 
@@ -85,6 +86,14 @@ class Magpie::AiAgent
   def attach_bot(inbox_ids)
     AgentBotInbox.where(account: @account, agent_bot: bot).where.not(inbox_id: inbox_ids).destroy_all
     @account.inboxes.where(id: inbox_ids).find_each { |inbox| attach_to(inbox) }
+  end
+
+  def copy_settings(rows)
+    links = AgentBotInbox.where(account: @account, agent_bot: bot).index_by(&:inbox_id)
+    rows.each do |row|
+      link = links[row['inbox_id']]
+      Magpie::ChannelSettings.copy(link, row) if link
+    end
   end
 
   def attach_to(inbox)

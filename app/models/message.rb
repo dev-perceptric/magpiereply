@@ -178,7 +178,7 @@ class Message < ApplicationRecord
   def widget_sender_data
     return { type: 'contact' } if sender.is_a?(Contact)
 
-    sender.push_event_data
+    sender.is_a?(AgentBot) ? sender.push_event_data(inbox) : sender.push_event_data
   end
 
   def webhook_push_event_data

@@ -16,9 +16,13 @@ class MessageTemplates::HookExecutionService
   delegate :contact, to: :conversation
 
   def trigger_templates
+    trigger_channel_messages unless magpie_answers?
+    ::MessageTemplates::Template::EmailCollect.new(conversation: conversation).perform if inbox.enable_email_collect && should_send_email_collect?
+  end
+
+  def trigger_channel_messages
     ::MessageTemplates::Template::OutOfOffice.new(conversation: conversation).perform if should_send_out_of_office_message?
     ::MessageTemplates::Template::Greeting.new(conversation: conversation).perform if should_send_greeting?
-    ::MessageTemplates::Template::EmailCollect.new(conversation: conversation).perform if inbox.enable_email_collect && should_send_email_collect?
   end
 
   def should_send_out_of_office_message?
@@ -46,6 +50,11 @@ class MessageTemplates::HookExecutionService
     return false unless message.incoming?
 
     first_message_from_contact? && inbox.greeting_enabled? && inbox.greeting_message.present?
+  end
+
+  # Pending is Magpie's list, so in an open chat people answer and the messages go out as usual.
+  def magpie_answers?
+    conversation.pending? && Magpie::ChannelSettings.new(inbox).holds_templates?
   end
 
   def email_collect_was_sent?

@@ -1,5 +1,5 @@
 import type { Db } from '../db.js';
-import type { AppClient, AppConversation, AppMessage } from '../chatwoot.js';
+import type { AppClient, AppConversation, AppMessage, ShownSource } from '../chatwoot.js';
 import type { BrainClient, BrainTurnResult } from '../brain.js';
 import { conversationSpend, recordTurn, type TurnRecord } from '../turns.js';
 import { decrypt } from '../crypto.js';
@@ -21,11 +21,10 @@ import {
   giveBack,
 } from '../repo.js';
 import { attachmentNames } from '../attachments.js';
-import { channelRules, type Audience } from '../channel-rules.js';
+import { channelRules, type Audience, type ChannelRules, type Hours } from '../channel-rules.js';
 import { reasonOf, recordHandoff, type HandoffReason } from '../handoffs.js';
 import { clearQuietCheck, scheduleQuietCheck } from '../quiet.js';
 import { recordGap } from '../content.js';
-import type { MatchedRule } from '../train/escalation.js';
 import type { PreparedTurn, Team as AppTeam } from '../train/pipeline.js';
 import { TURN_RETRY_LIMIT, type TurnJob } from '../queue.js';
 import { addRunCost, countAutoReply, getFlag, monthSpend } from '../trust.js';
@@ -33,12 +32,14 @@ import { connectionsForTurn, type AppsDeps } from '../apps.js';
 import { recordUses, type UseKind } from '../uses.js';
 import { actionsForTurn, finishReply } from '../actions/turn.js';
 import { lookupsForTurn, TOOL_PREFIX } from '../lookups/index.js';
-import { NEEDS_HUMAN, TOOL_NAMES } from '../train/types.js';
+import { NEEDS_HUMAN, TOOL_NAMES, type RuleAction } from '../train/types.js';
 import { checkCode, MAX_CODES_PER_CONVERSATION, sendCode, verificationState } from '../verify.js';
 
 const HISTORY_LIMIT = 20;
 // The steps of a refund. Asking and confirming don't use up the reply limit.
 const REFUND_TOOLS = ['propose_refund', 'confirm_refund'];
+const WEBSITE_CHANNEL = 'Channel::WebWidget';
+const MAX_SHOWN_SOURCES = 3;
 const EMAIL_CHANNEL = 'Channel::Email';
 const WEB_WIDGET_CHANNEL = 'Channel::WebWidget';
 
@@ -175,6 +176,7 @@ async function answerWithBrain(
   const { team, runId, mode } = ctx;
   const ids = { teamId: team.id, accountId: team.accountId, runId };
   let state = await getConversationState(deps.db, team.id, conversationId);
+  const rules = await channelRules(deps.db, team.id, ctx.inboxId);
 
   // Work an earlier try saved but didn't finish: a reply to send, then a note to post. Each goes out once.
   if (state.pendingReply) {
@@ -197,7 +199,7 @@ async function answerWithBrain(
   }
   if (isBack) {
     await giveBack(deps.db, team.id, conversationId);
-    state = { ...state, withPeople: false, openReplies: 0 };
+    state = { ...state, withPeople: false, openReplies: 0, inHours: false };
   }
   // Back from people, the question to answer is whatever nobody replied to, even one Magpie saw before it handed over.
   const answeredUpTo = isBack ? newestId(messages.filter(isPublicReply)) : Math.max(state.lastMessageId, newestId(messages.filter(isFromPerson)));
@@ -233,28 +235,42 @@ async function answerWithBrain(
     if (conversation.status === 'pending') await app.openConversation(team.accountId, conversationId);
   };
   const handedOff = (reason: HandoffReason) => recordHandoff(deps.db, { teamId: team.id, conversationId, inboxId: ctx.inboxId, reason });
+  // Magpie steps away before it answers: a person takes the chat, and in Auto the customer reads the team's own
+  // hand-off message if there is one. Saved with the state, so a retry sends each once.
+  const handOver = async (reason: HandoffReason, note: string, facts: TurnFacts, label = true) => {
+    await openForPeople();
+    const message = auto && rules.handoff_message ? rules.handoff_message : null;
+    state = { ...state, lastMessageId, handedOff: true, withPeople: true, pendingReply: message, pendingReplyDraftId: null, pendingNote: note };
+    await saveConversationState(deps.db, team.id, conversationId, state);
+    await record(facts);
+    await handedOff(reason);
+    if (message) {
+      await sendAutoReply(deps, app, ids, conversationId, message, null, false);
+      state = { ...state, pendingReply: null, autoReplies: (state.autoReplies ?? 0) + 1 };
+      await saveConversationState(deps.db, team.id, conversationId, state);
+    }
+    await postNote(deps, app, ids, conversationId, note);
+    await saveConversationState(deps.db, team.id, conversationId, { ...state, pendingNote: null });
+    if (label) await applyLabels(deps, app, { ...ids, conversationId }, [NEEDS_HUMAN]);
+  };
 
   // Only a photo, a voice note or a file: nothing to read, so a person looks at it.
   if (!customerMessage) {
     await recordStep(deps.db, { runId, name: 'skip', output: { reason: 'nothing_to_read', attached }, durationMs: 0 });
-    await openForPeople();
-    await saveConversationState(deps.db, team.id, conversationId, { ...state, lastMessageId, handedOff: true, withPeople: true });
-    await record({ outcome: 'handed_off', handoff: true, labels: [NEEDS_HUMAN] });
-    await handedOff('unreadable_file');
-    await handToPeople(deps, app, ids, conversationId, `The customer sent ${attached ?? 'something without text'}. Magpie can't read it yet, so a person needs to look.`);
+    const note = `The customer sent ${attached ?? 'something without text'}. Magpie can't read it yet, so a person needs to look.`;
+    await handOver('unreadable_file', note, { outcome: 'handed_off', handoff: true, labels: [NEEDS_HUMAN] });
     return;
   }
 
   if ((await monthSpend(deps.db, team.id)) >= team.monthlyCapUsd) {
     await recordStep(deps.db, { runId, name: 'skip', output: { reason: 'monthly_limit', capUsd: team.monthlyCapUsd }, durationMs: 0 });
-    const handsOff = mode === 'auto';
-    if (handsOff) await openForPeople();
-    await saveConversationState(deps.db, team.id, conversationId, { ...state, lastMessageId });
-    await record({ outcome: 'monthly_limit', handoff: handsOff, labels: handsOff ? [NEEDS_HUMAN] : [] });
-    if (handsOff) {
-      await handedOff('spending_limit');
-      await handToPeople(deps, app, ids, conversationId, `Magpie reached this month's limit of $${team.monthlyCapUsd}, so a person needs to answer.`);
+    if (mode === 'auto') {
+      const note = `Magpie reached this month's limit of $${team.monthlyCapUsd}, so a person needs to answer.`;
+      await handOver('spending_limit', note, { outcome: 'monthly_limit', handoff: true, labels: [NEEDS_HUMAN] });
+      return;
     }
+    await saveConversationState(deps.db, team.id, conversationId, { ...state, lastMessageId });
+    await record({ outcome: 'monthly_limit' });
     return;
   }
 
@@ -263,35 +279,29 @@ async function answerWithBrain(
   const spentUsd = capUsd === null ? 0 : await conversationSpend(deps.db, team.id, conversationId);
   if (capUsd !== null && spentUsd >= capUsd) {
     await recordStep(deps.db, { runId, name: 'skip', output: { reason: 'conversation_cap', capUsd, spentUsd }, durationMs: 0 });
-    await openForPeople();
-    await saveConversationState(deps.db, team.id, conversationId, { ...state, lastMessageId, handedOff: true, withPeople: true });
-    await record({ outcome: 'conversation_cap', handoff: true, labels: [NEEDS_HUMAN] });
-    await handedOff('spending_limit');
-    await handToPeople(deps, app, ids, conversationId, conversationCapNote(capUsd));
+    await handOver('spending_limit', conversationCapNote(capUsd), { outcome: 'conversation_cap', handoff: true, labels: [NEEDS_HUMAN] });
     return;
   }
 
   // Enough answers of its own and the customer is still writing: that's for a person.
-  const rules = await channelRules(deps.db, team.id, ctx.inboxId);
   if (auto && (state.openReplies ?? 0) >= rules.max_replies) {
     await recordStep(deps.db, { runId, name: 'skip', output: { reason: 'reply_limit', limit: rules.max_replies }, durationMs: 0 });
-    await openForPeople();
-    await saveConversationState(deps.db, team.id, conversationId, { ...state, lastMessageId, handedOff: true, withPeople: true });
-    await record({ outcome: 'handed_off', handoff: true, labels: [NEEDS_HUMAN] });
-    await handedOff('reply_limit');
-    await handToPeople(deps, app, ids, conversationId, `Magpie answered ${rules.max_replies} times and the customer is still writing. Over to you.`);
+    const note = `Magpie answered ${rules.max_replies} times and the customer is still writing. Over to you.`;
+    await handOver('reply_limit', note, { outcome: 'handed_off', handoff: true, labels: [NEEDS_HUMAN] });
     return;
   }
 
-  // A teammate who gives a conversation to Magpie decides for it, whoever the channel is set to answer.
+  // A teammate who gives a conversation to Magpie decides for it, whatever the channel is set to.
   const isAssigned = conversation.meta.assignee_type === 'AgentBot';
-  if (!isAssigned && !fitsAudience(rules.audience, conversation)) {
-    await recordStep(deps.db, { runId, name: 'skip', output: { reason: 'audience', audience: rules.audience }, durationMs: 0 });
+  const leaves = isAssigned ? null : reasonToLeave(rules, conversation, Boolean(state.inHours));
+  if (leaves) {
+    await recordStep(deps.db, { runId, name: 'skip', output: leaves, durationMs: 0 });
     await openForPeople();
     await saveConversationState(deps.db, team.id, conversationId, { ...state, lastMessageId, handedOff: true, withPeople: true });
     await record({ outcome: 'no_reply' });
     return;
   }
+  state = { ...state, inHours: true };
   const connections = deps.apps ? await connectionsForTurn({ db: deps.db, encryptionKey: deps.encryptionKey, ...deps.apps }, team.id) : [];
   // A 6-digit code the customer typed back proves the email is theirs, for this conversation.
   const verification = await checkCode(deps.db, team.id, conversationId, fresh.map(message => message.content ?? ''));
@@ -318,8 +328,21 @@ async function answerWithBrain(
   });
   if (prepared.rule) {
     await recordUsesSafely(deps.db, team.id, conversationId, [{ kind: 'rule', itemId: prepared.rule.id }]);
-    await actOnRule(deps, app, { ...ids, conversationId }, { state, lastMessageId }, prepared.rule, prepared.teams, conversation, record);
-    if (prepared.rule.action.kind === 'hand_off') await handedOff('team_rule');
+    const { rule } = prepared;
+    const stepped = `rule "${rule.name}" matched (${rule.because})`;
+    if (rule.action.kind === 'stay_silent') {
+      await openForPeople();
+      const note = `Magpie stayed out of this chat: ${stepped}.`;
+      state = { ...state, lastMessageId, handedOff: true, withPeople: true, pendingNote: note };
+      await saveConversationState(deps.db, team.id, conversationId, state);
+      await record({ outcome: 'rule_hand_off', engine: 'rule' });
+      await postNote(deps, app, ids, conversationId, note);
+      await saveConversationState(deps.db, team.id, conversationId, { ...state, pendingNote: null });
+      return;
+    }
+    const note = await routeByRule(app, { ...ids, conversationId }, rule.action, prepared.teams, stepped);
+    await applyLabels(deps, app, { ...ids, conversationId }, [NEEDS_HUMAN]);
+    await handOver('team_rule', note, { outcome: 'rule_hand_off', engine: 'rule', handoff: true, labels: [NEEDS_HUMAN] }, false);
     return;
   }
   const appsDeps = deps.apps ? { db: deps.db, encryptionKey: deps.encryptionKey, ...deps.apps } : undefined;
@@ -395,11 +418,7 @@ async function answerWithBrain(
 
   // The brain stopped mid-turn because this turn would pass the conversation's cap: a person takes over.
   if (result.stopped === 'budget') {
-    await openForPeople();
-    await saveConversationState(deps.db, team.id, conversationId, { ...state, lastMessageId, handedOff: true, withPeople: true });
-    await record({ ...brainTurn, outcome: 'budget_stop', handoff: true, labels: [NEEDS_HUMAN] });
-    await handedOff('spending_limit');
-    await handToPeople(deps, app, ids, conversationId, conversationCapNote(capUsd ?? spentUsd));
+    await handOver('spending_limit', conversationCapNote(capUsd ?? spentUsd), { ...brainTurn, outcome: 'budget_stop', handoff: true, labels: [NEEDS_HUMAN] });
     return;
   }
   // Nothing in the knowledge backed this answer, and it went to people or went unanswered: the team can fill it in.
@@ -427,71 +446,58 @@ async function answerWithBrain(
     verificationEmail: result.verification_email ?? null,
   });
   const holdBack = auto ? reasonToHoldBack(result) : null;
-  const sends = auto && holdBack === null;
+  const sendsAnswer = auto && holdBack === null;
+  // The team's own hand-off message replaces Magpie's words, and goes out even when those were held back.
+  const handoffMessage = auto && result.handoff && rules.handoff_message ? rules.handoff_message : null;
+  const outgoing = handoffMessage ?? (sendsAnswer ? result.reply : null);
+  const sentDraftId = sendsAnswer ? draftId : null;
   state = {
     ...state,
     lastMessageId,
     // Once handed off, always counted as handed off, even after Magpie gets the conversation back.
     handedOff: state.handedOff || Boolean(result.handoff),
     withPeople: Boolean(result.handoff),
-    pendingReply: sends ? result.reply : null,
-    pendingReplyDraftId: sends ? draftId : null,
-    pendingNote: withAttachmentNote(sends ? (result.handoff ? handoffNote(result) : null) : draftNote(result, runId, holdBack), attached),
+    pendingReply: outgoing,
+    pendingReplyDraftId: outgoing ? sentDraftId : null,
+    pendingNote: withAttachmentNote(sendsAnswer ? (result.handoff ? handoffNote(result) : null) : draftNote(result, runId, holdBack), attached),
   };
   // People answer drafts and handoffs, so those belong in their Open view. An answer Magpie sent stays where it is.
-  if (!sends || result.handoff) await openForPeople();
+  if (!sendsAnswer || result.handoff) await openForPeople();
   await saveConversationState(deps.db, team.id, conversationId, state);
   await record({ ...brainTurn, outcome: outcomeOf(result, auto, holdBack), handoff: Boolean(result.handoff), labels: result.labels ?? [] });
   if (result.handoff) await handedOff(reasonOf(result));
 
-  if (sends) {
+  if (outgoing) {
     const isRefundStep = result.tools.some(tool => REFUND_TOOLS.includes(tool.name) && !tool.refused);
-    await sendAutoReply(deps, app, ids, conversationId, result.reply!, draftId, !isRefundStep);
+    const sources = rules.show_sources && conversation.meta.channel === WEBSITE_CHANNEL && !result.handoff ? shownSources(result) : [];
+    await sendAutoReply(deps, app, ids, conversationId, outgoing, sentDraftId, !isRefundStep, sources);
     state = { ...state, pendingReply: null, pendingReplyDraftId: null, autoReplies: (state.autoReplies ?? 0) + 1 };
     await saveConversationState(deps.db, team.id, conversationId, state);
-    if (result.verification_email) await emailCode(deps, app, ids, conversationId, result.verification_email);
+    if (sendsAnswer && result.verification_email) await emailCode(deps, app, ids, conversationId, result.verification_email);
   }
   if (state.pendingNote) {
     await postNote(deps, app, ids, conversationId, state.pendingNote);
     await saveConversationState(deps.db, team.id, conversationId, { ...state, pendingNote: null });
   }
-  if (sends && !result.handoff && ctx.inboxId !== null && rules.quiet_action === 'review') {
+  if (sendsAnswer && !result.handoff && ctx.inboxId !== null && rules.quiet_action === 'review') {
     await scheduleQuietCheck(deps.db, { teamId: team.id, conversationId, inboxId: ctx.inboxId, minutes: rules.quiet_minutes });
   }
 }
 
-// A rule that matched decides the turn, in Draft and Auto mode alike: the brain is not asked and nothing is drafted.
-async function actOnRule(
-  deps: TurnDeps,
+// A rule that hands off picks the team and priority. Returns the note for whoever takes the chat.
+async function routeByRule(
   app: AppClient,
-  ids: { teamId: number; accountId: number; runId: number; conversationId: number },
-  from: { state: ConversationState; lastMessageId: number },
-  rule: MatchedRule,
+  ids: { accountId: number; conversationId: number },
+  action: Extract<RuleAction, { kind: 'hand_off' }>,
   teams: AppTeam[],
-  conversation: AppConversation,
-  record: (facts: TurnFacts) => Promise<number>,
-): Promise<void> {
-  const { action } = rule;
-  const matched = `rule "${rule.name}" matched (${rule.because})`;
-  let note = `Magpie stayed out of this chat: ${matched}.`;
-  if (action.kind === 'hand_off') {
-    const target = action.team_id === null ? undefined : teams.find(candidate => candidate.id === action.team_id);
-    if (target) await app.assignTeam(ids.accountId, ids.conversationId, target.id);
-    if (action.priority) await app.setPriority(ids.accountId, ids.conversationId, action.priority);
-    await applyLabels(deps, app, ids, [NEEDS_HUMAN]);
-    if (target) note = `Magpie handed this to ${target.name}: ${matched}.`;
-    else if (action.team_id === null) note = `Magpie handed this over: ${matched}.`;
-    else note = `Magpie handed this over: ${matched}. The team in this rule no longer exists, so no team was assigned.`;
-  }
-  // People take over from the Open view, in a hand-off and when Magpie stays out. Opened before the state is saved,
-  // so a failed open retries the job instead of stranding the chat in Pending.
-  if (conversation.status === 'pending') await app.openConversation(ids.accountId, ids.conversationId);
-  // The note is saved with the state, so a retry posts it once.
-  await saveConversationState(deps.db, ids.teamId, ids.conversationId, { ...from.state, lastMessageId: from.lastMessageId, handedOff: true, pendingNote: note });
-  const handsOff = action.kind === 'hand_off';
-  await record({ outcome: 'rule_hand_off', engine: 'rule', handoff: handsOff, labels: handsOff ? [NEEDS_HUMAN] : [] });
-  await postNote(deps, app, ids, ids.conversationId, note);
-  await saveConversationState(deps.db, ids.teamId, ids.conversationId, { ...from.state, lastMessageId: from.lastMessageId, handedOff: true, pendingNote: null });
+  matched: string,
+): Promise<string> {
+  const target = teams.find(candidate => candidate.id === action.team_id);
+  if (target) await app.assignTeam(ids.accountId, ids.conversationId, target.id);
+  if (action.priority) await app.setPriority(ids.accountId, ids.conversationId, action.priority);
+  if (target) return `Magpie handed this to ${target.name}: ${matched}.`;
+  if (action.team_id === null) return `Magpie handed this over: ${matched}.`;
+  return `Magpie handed this over: ${matched}. The team in this rule no longer exists, so no team was assigned.`;
 }
 
 // Magpie named a team in its own hand-off. A failure is recorded; the hand-off note still goes out.
@@ -619,26 +625,15 @@ async function sendAutoReply(
   reply: string,
   draftId: number | null,
   usesLimit: boolean,
+  sources: ShownSource[] = [],
 ): Promise<void> {
   const sendStart = Date.now();
-  await app.sendReply(ids.accountId, conversationId, reply);
+  await app.sendReply(ids.accountId, conversationId, reply, sources);
   if (draftId !== null) {
     await closeDraft(deps.db, { teamId: ids.teamId, draftId, status: 'sent', sentContent: reply, actedBy: 'Magpie', sentBy: 'magpie' });
   }
   await countAutoReply(deps.db, ids.teamId, conversationId, usesLimit);
   await recordStep(deps.db, { runId: ids.runId, name: 'auto_send', durationMs: Date.now() - sendStart });
-}
-
-// Posts the note and adds needs-human, so the hand-off shows in the inbox.
-async function handToPeople(
-  deps: TurnDeps,
-  app: AppClient,
-  ids: { teamId: number; accountId: number; runId: number },
-  conversationId: number,
-  note: string,
-): Promise<void> {
-  await postNote(deps, app, ids, conversationId, note);
-  await applyLabels(deps, app, { ...ids, conversationId }, [NEEDS_HUMAN]);
 }
 
 // Magpie answered the words, so the person reading along should know there was more.
@@ -683,6 +678,25 @@ export function isSignedIn(conversation: AppConversation): boolean {
 function fitsAudience(audience: Audience, conversation: AppConversation): boolean {
   if (audience === 'everyone') return true;
   return isSignedIn(conversation) === (audience === 'signed_in');
+}
+
+// Business hours only mean something on a channel that has them on; without them Magpie answers at any time.
+function fitsHours(hours: Hours, isOpen: boolean | null | undefined): boolean {
+  if (hours === 'anytime' || isOpen === null || isOpen === undefined) return true;
+  return hours === 'business_hours' ? isOpen : !isOpen;
+}
+
+// Why Magpie leaves this chat to people from the start, or null when it's one to answer.
+function reasonToLeave(rules: ChannelRules, conversation: AppConversation, wasInHours: boolean): Record<string, string> | null {
+  if (!fitsAudience(rules.audience, conversation)) return { reason: 'audience', audience: rules.audience };
+  if (!wasInHours && !fitsHours(rules.hours, conversation.meta.inbox_open)) return { reason: 'hours', hours: rules.hours };
+  return null;
+}
+
+// The pages an answer came from, for the customer. Only ones with a public address, each once.
+function shownSources(result: BrainTurnResult): ShownSource[] {
+  const byUrl = new Map((result.sources ?? []).flatMap(({ title, url }) => (url?.startsWith('https://') ? [[url, { title, url }] as const] : [])));
+  return [...byUrl.values()].slice(0, MAX_SHOWN_SOURCES);
 }
 
 export function customerOf(conversation: AppConversation): {

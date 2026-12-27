@@ -1,6 +1,7 @@
 # Off, Draft or Auto for one of the account's channels, and how Magpie works there. The agent service checks the values.
 class Api::V1::Accounts::AiAgents::InboxesController < Api::V1::Accounts::AiAgents::BaseController
-  SETTINGS = [:mode, :audience, :max_replies, :quiet_action, :quiet_minutes, :quiet_message].freeze
+  SETTINGS = [:mode, :audience, :hours, :max_replies, :quiet_action, :quiet_minutes, :quiet_message, :handoff_message,
+              :hold_templates, :ai_label, :show_sources].freeze
 
   def update
     inbox = Current.account.inboxes.find(params[:inbox_id])

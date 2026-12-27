@@ -222,6 +222,23 @@
       },
       "OPTIONS": {
         "TOGGLE": "Options",
+        "HOURS": "When Magpie answers",
+        "HOURS_HINT": "Checked when a chat starts or comes back, so Magpie finishes the chats it began.",
+        "HOURS_VALUES": {
+          "ANYTIME": "Any time",
+          "BUSINESS_HOURS": "During business hours",
+          "AFTER_HOURS": "Outside business hours"
+        },
+        "NO_HOURS": "Business hours are off for this channel, so Magpie answers at any time.",
+        "HANDOFF_MESSAGE": "Hand-off message",
+        "HANDOFF_MESSAGE_HINT": "What the customer reads when a person takes over. Leave it empty and Magpie finds its own words.",
+        "HANDOFF_MESSAGE_PLACEHOLDER": "A teammate will read this and answer you here.",
+        "HOLD_TEMPLATES": "Hold back the greeting and away message",
+        "HOLD_TEMPLATES_HINT": "They'd arrive next to Magpie's own answer. If Magpie hands a chat over outside business hours, the away message goes out then.",
+        "AI_LABEL": "Label answers as AI",
+        "AI_LABEL_HINT": "Shows a small AI label beside Magpie's name in website chat.",
+        "SHOW_SOURCES": "Show sources to customers",
+        "SHOW_SOURCES_HINT": "Lists up to 3 public pages under an answer in website chat.",
         "MAX_REPLIES": "Replies before a person takes over",
         "MAX_REPLIES_HINT": "How many answers Magpie sends in one chat when the customer keeps writing. Asking about a refund doesn't count.",
         "REPLIES": "{n} reply | {n} replies",

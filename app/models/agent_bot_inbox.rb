@@ -3,6 +3,7 @@
 # Table name: agent_bot_inboxes
 #
 #  id           :bigint           not null, primary key
+#  settings     :jsonb            not null
 #  status       :integer          default("active")
 #  created_at   :datetime         not null
 #  updated_at   :datetime         not null

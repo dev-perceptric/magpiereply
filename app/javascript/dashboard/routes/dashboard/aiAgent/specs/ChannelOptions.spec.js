@@ -17,12 +17,23 @@ const RULES = {
   quiet_action: 'review',
   quiet_minutes: 60,
   quiet_message: '',
+  hours: 'anytime',
+  handoff_message: '',
+  hold_templates: false,
+  ai_label: true,
+  show_sources: false,
 };
 
-const mountRow = (rules = {}) =>
+const mountRow = (rules = {}, inbox = {}) =>
   mount(ChannelModeRow, {
     props: {
-      inbox: { id: 1, name: 'Site', channel_type: 'Channel::Email' },
+      inbox: {
+        id: 1,
+        name: 'Site',
+        channel_type: 'Channel::WebWidget',
+        working_hours_enabled: true,
+        ...inbox,
+      },
       rules: { ...RULES, ...rules },
     },
     global: { stubs: { RouterLink: true }, directives: { tooltip: () => {} } },
@@ -33,8 +44,16 @@ const openOptions = wrapper => button(wrapper, 'Options').trigger('click');
 const changes = wrapper => wrapper.emitted('change')?.map(([value]) => value);
 
 describe('Channel options', () => {
-  it('shows only once Magpie answers on its own, and stays folded at first', async () => {
-    expect(button(mountRow({ mode: 'draft' }), 'Options')).toBeUndefined();
+  it('shows once a channel is on, with only the hours in Draft', async () => {
+    expect(button(mountRow({ mode: 'off' }), 'Options')).toBeUndefined();
+    const wrapper = mountRow({ mode: 'draft' });
+    await openOptions(wrapper);
+    expect(selectValue(menuSelect(wrapper, 'hours'))).toBe('anytime');
+    expect(menuSelect(wrapper, 'quiet').exists()).toBe(false);
+    expect(wrapper.find('textarea').exists()).toBe(false);
+  });
+
+  it('stays folded at first', async () => {
     const wrapper = mountRow();
     expect(menuSelect(wrapper, 'quiet').exists()).toBe(false);
     await openOptions(wrapper);
@@ -62,19 +81,54 @@ describe('Channel options', () => {
     ]);
   });
 
-  it('saves the closing message with its button', async () => {
+  it('saves the closing and hand-off messages with their own buttons', async () => {
     const wrapper = mountRow();
     await openOptions(wrapper);
+    const closing = wrapper.find('[data-test="quiet-message"]');
+    const handoff = wrapper.find('[data-test="handoff-message"]');
     expect(button(wrapper, 'Save')).toBeUndefined();
-    await wrapper.find('textarea').setValue(' Closing for now. ');
-    await button(wrapper, 'Save').trigger('click');
-    expect(changes(wrapper)).toEqual([{ quiet_message: 'Closing for now.' }]);
+    await closing.find('textarea').setValue(' Closing for now. ');
+    await button(closing, 'Save').trigger('click');
+    await handoff.find('textarea').setValue('One moment.');
+    await button(handoff, 'Save').trigger('click');
+    expect(changes(wrapper)).toEqual([
+      { quiet_message: 'Closing for now.' },
+      { handoff_message: 'One moment.' },
+    ]);
   });
 
   it('has no closing message while the quiet check is off', async () => {
     const wrapper = mountRow({ quiet_action: 'off' });
     await openOptions(wrapper);
     expect(selectValue(menuSelect(wrapper, 'quiet'))).toBe('0');
-    expect(wrapper.find('textarea').exists()).toBe(false);
+    expect(wrapper.find('[data-test="quiet-message"]').exists()).toBe(false);
+  });
+
+  it('says so when business hours are off for the channel', async () => {
+    const wrapper = mountRow({ hours: 'after_hours' });
+    await openOptions(wrapper);
+    expect(wrapper.find('[data-test="no-hours"]').exists()).toBe(false);
+    await wrapper.setProps({
+      inbox: { ...wrapper.props('inbox'), working_hours_enabled: false },
+    });
+    expect(wrapper.find('[data-test="no-hours"]').text()).toContain(
+      'Business hours are off for this channel'
+    );
+  });
+
+  it('switches the looks, and offers the website ones only on websites', async () => {
+    const wrapper = mountRow();
+    await openOptions(wrapper);
+    await wrapper.find('[data-test="hold_templates"] button').trigger('click');
+    await wrapper.find('[data-test="ai_label"] button').trigger('click');
+    expect(changes(wrapper)).toEqual([
+      { hold_templates: true },
+      { ai_label: false },
+    ]);
+
+    const email = mountRow({}, { channel_type: 'Channel::Email' });
+    await openOptions(email);
+    expect(email.find('[data-test="hold_templates"]').exists()).toBe(true);
+    expect(email.find('[data-test="show_sources"]').exists()).toBe(false);
   });
 });

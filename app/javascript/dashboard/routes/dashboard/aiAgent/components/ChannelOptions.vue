@@ -1,34 +1,40 @@
 <script setup>
-// How Magpie works on one channel once it answers on its own. A choice saves right away; text saves with its button.
-import { computed, ref, useId, watch } from 'vue';
+// How Magpie works on one channel. A choice saves right away; text saves with its button.
+import { computed, useId } from 'vue';
 import { useI18n } from 'vue-i18n';
-import Button from 'dashboard/components-next/button/Button.vue';
-import TextArea from 'dashboard/components-next/textarea/TextArea.vue';
+import Switch from 'dashboard/components-next/switch/Switch.vue';
 import FieldLabel from './FieldLabel.vue';
 import MenuSelect from './MenuSelect.vue';
-import { MAX_CLOSING_MESSAGE } from '../constants/limits';
+import SavedTextArea from './SavedTextArea.vue';
+import { MAX_CUSTOMER_MESSAGE } from '../constants/limits';
 
 const props = defineProps({
+  inbox: { type: Object, required: true },
   rules: { type: Object, required: true },
   isSaving: { type: Boolean, default: false },
 });
 const emit = defineEmits(['change']);
 const { t } = useI18n();
 
+const HOURS = ['anytime', 'business_hours', 'after_hours'];
 const REPLY_LIMITS = [2, 3, 4, 5, 6, 8, 10];
 const QUIET_MINUTES = [10, 30, 60, 180, 720, 1440];
 const MINUTES_PER_HOUR = 60;
 const QUIET_OFF = 0;
 
+const hoursId = useId();
 const repliesId = useId();
 const quietId = useId();
-const messageId = useId();
 
 const waitLabel = minutes =>
   minutes < MINUTES_PER_HOUR
     ? t('AI_AGENT.CHANNELS.OPTIONS.QUIET_MINUTES', minutes)
     : t('AI_AGENT.CHANNELS.OPTIONS.QUIET_HOURS', minutes / MINUTES_PER_HOUR);
 
+const hoursOptions = HOURS.map(value => ({
+  value,
+  label: t(`AI_AGENT.CHANNELS.OPTIONS.HOURS_VALUES.${value.toUpperCase()}`),
+}));
 const replyOptions = REPLY_LIMITS.map(value => ({
   value,
   label: t('AI_AGENT.CHANNELS.OPTIONS.REPLIES', value),
@@ -38,20 +44,23 @@ const quietOptions = [
   ...QUIET_MINUTES.map(value => ({ value, label: waitLabel(value) })),
 ];
 
+const isAuto = computed(() => props.rules.mode === 'auto');
+const hasNoHours = computed(
+  () => props.rules.hours !== 'anytime' && !props.inbox.working_hours_enabled
+);
 const checksQuiet = computed(() => props.rules.quiet_action === 'review');
 const quietValue = computed(() =>
   checksQuiet.value ? props.rules.quiet_minutes : QUIET_OFF
 );
-const message = ref(props.rules.quiet_message || '');
-watch(
-  () => props.rules.quiet_message,
-  saved => {
-    message.value = saved || '';
-  }
-);
-const hasNewMessage = computed(
-  () => message.value.trim() !== (props.rules.quiet_message || '')
-);
+const switches = computed(() => [
+  { key: 'hold_templates', icon: 'i-lucide-message-circle-off' },
+  ...(props.inbox.channel_type === 'Channel::WebWidget'
+    ? [
+        { key: 'ai_label', icon: 'i-lucide-tag' },
+        { key: 'show_sources', icon: 'i-lucide-book-open' },
+      ]
+    : []),
+]);
 
 const changeQuiet = minutes =>
   emit(
@@ -67,6 +76,22 @@ const changeQuiet = minutes =>
     <div class="flex flex-wrap gap-4">
       <div>
         <FieldLabel
+          :for="hoursId"
+          icon="i-lucide-clock"
+          :label="t('AI_AGENT.CHANNELS.OPTIONS.HOURS')"
+          :hint="t('AI_AGENT.CHANNELS.OPTIONS.HOURS_HINT')"
+        />
+        <MenuSelect
+          :id="hoursId"
+          name="hours"
+          :model-value="rules.hours"
+          :options="hoursOptions"
+          :disabled="isSaving"
+          @change="value => emit('change', { hours: value })"
+        />
+      </div>
+      <div v-if="isAuto">
+        <FieldLabel
           :for="repliesId"
           icon="i-lucide-messages-square"
           :label="t('AI_AGENT.CHANNELS.OPTIONS.MAX_REPLIES')"
@@ -81,7 +106,7 @@ const changeQuiet = minutes =>
           @change="value => emit('change', { max_replies: value })"
         />
       </div>
-      <div>
+      <div v-if="isAuto">
         <FieldLabel
           :for="quietId"
           icon="i-lucide-hourglass"
@@ -98,29 +123,65 @@ const changeQuiet = minutes =>
         />
       </div>
     </div>
-    <div v-if="checksQuiet">
-      <FieldLabel
-        :for="messageId"
+    <p
+      v-if="hasNoHours"
+      data-test="no-hours"
+      class="text-body-main text-n-amber-11 text-pretty"
+    >
+      {{ t('AI_AGENT.CHANNELS.OPTIONS.NO_HOURS') }}
+      <router-link
+        :to="{ name: 'settings_inbox_show', params: { inboxId: inbox.id } }"
+        class="text-n-teal-11"
+      >
+        {{ t('AI_AGENT.CHANNELS.INBOX_SETTINGS') }}
+      </router-link>
+    </p>
+    <template v-if="isAuto">
+      <SavedTextArea
+        v-if="checksQuiet"
+        data-test="quiet-message"
+        :saved="rules.quiet_message"
         icon="i-lucide-message-square-text"
         :label="t('AI_AGENT.CHANNELS.OPTIONS.QUIET_MESSAGE')"
         :hint="t('AI_AGENT.CHANNELS.OPTIONS.QUIET_MESSAGE_HINT')"
-      />
-      <TextArea
-        :id="messageId"
-        v-model="message"
         :placeholder="t('AI_AGENT.CHANNELS.OPTIONS.QUIET_MESSAGE_PLACEHOLDER')"
-        :max-length="MAX_CLOSING_MESSAGE"
-        auto-height
+        :max-length="MAX_CUSTOMER_MESSAGE"
+        :is-saving="isSaving"
+        @save="text => emit('change', { quiet_message: text })"
       />
-      <Button
-        v-if="hasNewMessage"
-        color="teal"
-        size="sm"
-        class="mt-2"
-        :label="t('AI_AGENT.CHANNELS.OPTIONS.SAVE')"
-        :is-loading="isSaving"
-        @click="emit('change', { quiet_message: message.trim() })"
+      <SavedTextArea
+        data-test="handoff-message"
+        :saved="rules.handoff_message"
+        icon="i-lucide-hand-helping"
+        :label="t('AI_AGENT.CHANNELS.OPTIONS.HANDOFF_MESSAGE')"
+        :hint="t('AI_AGENT.CHANNELS.OPTIONS.HANDOFF_MESSAGE_HINT')"
+        :placeholder="
+          t('AI_AGENT.CHANNELS.OPTIONS.HANDOFF_MESSAGE_PLACEHOLDER')
+        "
+        :max-length="MAX_CUSTOMER_MESSAGE"
+        :is-saving="isSaving"
+        @save="text => emit('change', { handoff_message: text })"
       />
-    </div>
+      <div
+        v-for="item in switches"
+        :key="item.key"
+        :data-test="item.key"
+        class="flex items-center justify-between gap-3"
+      >
+        <FieldLabel
+          class="!mb-0"
+          :icon="item.icon"
+          :label="t(`AI_AGENT.CHANNELS.OPTIONS.${item.key.toUpperCase()}`)"
+          :hint="t(`AI_AGENT.CHANNELS.OPTIONS.${item.key.toUpperCase()}_HINT`)"
+        />
+        <Switch
+          color="teal"
+          :model-value="rules[item.key]"
+          :disabled="isSaving"
+          :aria-label="t(`AI_AGENT.CHANNELS.OPTIONS.${item.key.toUpperCase()}`)"
+          @update:model-value="value => emit('change', { [item.key]: value })"
+        />
+      </div>
+    </template>
   </div>
 </template>

@@ -27,6 +27,7 @@ export type AppContact = {
   additional_attributes?: Record<string, unknown> | null;
   custom_attributes?: Record<string, unknown> | null;
   company_id?: number | null;
+  labels?: string[] | null;
 };
 
 export type AppCompany = {
@@ -50,6 +51,7 @@ export const CUSTOMER_FIELDS: CustomerField[] = [
   { key: 'country', label: 'Country', description: 'The country the customer is in', from: 'contact', type: 'text' },
   { key: 'country_code', label: 'Country code', description: "The customer's country code", from: 'contact', type: 'text' },
   { key: 'company_name', label: 'Company name', description: 'The company the customer works for', from: 'contact', type: 'text' },
+  { key: 'labels', label: 'Labels', description: 'The labels your team put on the customer', from: 'contact', type: 'text' },
   { key: 'signed_up', label: 'Signed up', description: 'The day the customer first appeared', from: 'contact', type: 'date' },
   { key: 'last_seen', label: 'Last seen', description: 'The last day the customer was active', from: 'contact', type: 'date' },
   { key: 'browser', label: 'Browser', description: 'The browser the customer wrote from', from: 'conversation', type: 'text' },
@@ -63,6 +65,9 @@ export const CUSTOMER_FIELDS: CustomerField[] = [
   { key: 'company:contacts', label: 'Company contacts', description: 'How many of your contacts work there', from: 'company', type: 'number' },
   { key: 'company:created', label: 'Company added', description: 'The day the company was added', from: 'company', type: 'date' },
 ];
+
+// Labels are single words in the app, so a rule can take them apart again.
+export const LABEL_SEPARATOR = ', ';
 
 type Bag = Record<string, unknown> | null | undefined;
 
@@ -98,6 +103,7 @@ function builtIn(key: string, { contact, conversation, company }: CustomerSource
     case 'country': return extra?.country;
     case 'country_code': return extra?.country_code;
     case 'company_name': return extra?.company_name;
+    case 'labels': return contact?.labels?.join(LABEL_SEPARATOR);
     case 'signed_up': return day(contact?.created_at);
     case 'last_seen': return day(contact?.last_activity_at);
     case 'browser': return browser?.browser_name;
@@ -205,9 +211,10 @@ export function customerReads(
   );
 }
 
-// The same values keyed for escalation rules: customer:<key>, null when missing or empty. Rules compare the raw values.
-export function customerValues(enabled: string[], sources: CustomerSources): Record<string, string | null> {
-  return Object.fromEntries(enabled.map(field => [`customer:${field}`, read(field, sources)]));
+// The same values keyed for escalation rules: customer:<key>, null when missing or empty. Rules compare the raw
+// values, and each of the customer's labels on its own.
+export function customerValues(enabled: string[], sources: CustomerSources): Record<string, string | string[] | null> {
+  return Object.fromEntries(enabled.map(field => [`customer:${field}`, field === 'labels' ? (sources.contact?.labels ?? null) : read(field, sources)]));
 }
 
 // Rule labels for every field a rule can name: the built-in ones and the team's own.
