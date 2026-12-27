@@ -370,7 +370,7 @@ async function answerWithBrain(
     return;
   }
   const appsDeps = deps.apps ? { db: deps.db, encryptionKey: deps.encryptionKey, ...deps.apps } : undefined;
-  const lookups = appsDeps ? await lookupsForTurn(appsDeps, team.id, customer) : undefined;
+  const lookups = appsDeps ? await lookupsForTurn(appsDeps, team.id, customer, { turn: { conversationId, runId, messageId: lastMessageId } }) : undefined;
   const refunds = { teamId: team.id, conversationId, runId, customer, messages, lastMessageId, appTeams: prepared.teams };
   const hasStripe = connections.some(connection => connection.provider === 'stripe');
   const actions = appsDeps && hasStripe ? await actionsForTurn(appsDeps, refunds) : undefined;

@@ -75,6 +75,17 @@ RSpec.describe 'Settings: AI agent apps', type: :request do
     expect(response.parsed_body['error']).to eq("HubSpot isn't set up on this installation yet.")
   end
 
+  it 'connects Cal.com with a key, without a sign-in page' do
+    connect = stub_request(:post, "#{internal}/calcom/connect")
+              .with(body: { api_key: 'cal_live_1' }).to_return(status: 200, headers: json, body: { status: 'connected' }.to_json)
+    with_modified_env(**env) do
+      post "#{base}/calcom/connect", params: { api_key: 'cal_live_1' }, headers: admin.create_new_auth_token, as: :json
+    end
+
+    expect(response.parsed_body).to eq('status' => 'connected')
+    expect(connect).to have_been_requested.once
+  end
+
   it 'disconnects an app, refuses unknown ones and is for administrators only' do
     removed = stub_request(:delete, "#{internal}/stripe").to_return(status: 200, headers: json, body: { status: 'disconnected' }.to_json)
     as(admin, :delete, "#{base}/stripe")

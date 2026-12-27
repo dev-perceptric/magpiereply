@@ -229,11 +229,25 @@ Files: `agent/src/staff.ts`, `brain/magpie_brain/{staff,writing}.py`, `app/servi
 
 ### Step 6: Connectors that take details
 
-- [ ] **Inputs:** an order number or date that Magpie asks for. The verified email is still filled in by code.
-- [ ] When a lookup uses a typed order number, the answer must contain the verified email. Otherwise it's dropped, so nobody can read a stranger's order by guessing numbers.
-- [ ] Raise the limit from 10 to 30, and warn when two connectors sound alike.
-- [ ] **Changes (POST, PUT, PATCH, DELETE) use the approval gate** built for refunds. A person approves each one at first.
-- [ ] **Ready-made connectors,** where a team only adds a key: Cal.com (bookings and open times), Attio (person, company and deals), and a status page. Add invoices and subscriptions to Stripe. Write them from each vendor's own docs, since we haven't checked the license on Chatwoot's versions.
+- [x] **Inputs:** an order number or date that Magpie asks for. The verified email is still filled in by code.
+- [x] When a lookup uses a typed order number, the answer must contain the verified email. Otherwise it's dropped, so nobody can read a stranger's order by guessing numbers.
+- [x] Raise the limit from 10 to 30, and warn when two connectors sound alike.
+- [x] **Changes (POST, PUT, PATCH, DELETE) use the approval gate** built for refunds. A person approves each one at first.
+- [x] **Ready-made connectors,** where a team only adds a key: Cal.com (bookings and open times). Add invoices and subscriptions to Stripe. Write them from each vendor's own docs, since we haven't checked the license on Chatwoot's versions.
+- [ ] Attio (person, company and deals) and a status page, once their docs can be opened from the build environment.
+
+**As built:**
+
+- Put `{{order_number}}` in a connector's address or JSON body, and the editor asks for a description and a type (text, number or date). A connector takes up to 5 details. Code checks and fills in each one, so nothing a customer types can change the address or the shape of the body.
+- A lookup with a text or number detail can't be saved without the email check. An answer without the customer's email counts as not found.
+- A change is never sent while Magpie writes its reply. The team gets a note, and a card above the reply box shows exactly what goes in, with a warning when the request doesn't say who the customer is. Administrators can approve, plus one team the connector names.
+- Once approved, the change is sent one time, with an `Idempotency-Key`. The customer then gets the connector's message, which the approver can edit. If the other system fails or is slow, the card says whether it may have gone through before offering "Try again".
+- The same change asked for twice stays one request. A chat can have 3 waiting. They expire after 3 days, and the pause switch for refunds stops them too.
+- In the playground a change is only described. Phone agents and Ask Magpie never get changes, and phone agents skip lookups that need details.
+- Cal.com needs only an API key. Magpie reads the customer's own bookings and shares open times with the booking link, so customers book for themselves. Times are in UTC.
+- Stripe now has "Subscriptions and invoices": plans, renewal or end dates, and the 10 latest invoices with their links.
+
+**Cost:** no new paid service and no extra AI calls. Each tool adds about 100 to 200 tokens to a reply's input, which is about $0.0003 at Sonnet's price. If a team has one connector with details and 1,000 replies a month, that's about $15 a month at Beta and $150 at Growth before caching. Cal.com's API has no price of its own on the pages we read (check).
 
 ### Step 7: Memories
 

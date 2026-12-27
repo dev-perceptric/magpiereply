@@ -42,6 +42,8 @@ class Connection(BaseModel):
 class Lookup(BaseModel):
     name: str = Field(pattern=r"^lookup__[a-z0-9_]{1,56}$")
     description: str = Field(min_length=1, max_length=1000)
+    # The details the customer gives, such as an order number. Most lookups take none.
+    input_schema: dict[str, Any] = Field(default_factory=lambda: {"type": "object", "properties": {}})
 
 
 class Lookups(BaseModel):
@@ -49,7 +51,9 @@ class Lookups(BaseModel):
 
     url: str = Field(min_length=1)
     token: str = Field(min_length=1)
-    tools: list[Lookup] = Field(max_length=30)
+    tools: list[Lookup] = Field(max_length=50)
+    # Where the changes the customer asked for in this conversation stand, in the agent's words.
+    open: list[str] = Field(default_factory=list, max_length=20)
 
 
 def stripe_for(connections: list[Connection], default: StripeBackend | None) -> StripeBackend | None:
@@ -124,7 +128,8 @@ class ReadOnlyTools:
 
 
 class LookupTools:
-    """The agent's lookups about the signed-in customer. They take no input, so the model can't pick whose record."""
+    """The agent's lookups about the signed-in customer, and changes for them. The pass says who that is, and the agent
+    checks every detail, so the model can't pick whose record it reads."""
 
     def __init__(self, lookups: Lookups, transport: httpx.AsyncBaseTransport | None = None):
         self._lookups = lookups
@@ -133,7 +138,7 @@ class LookupTools:
 
     async def definitions(self) -> list[dict[str, Any]]:
         return [
-            {"name": lookup.name, "description": lookup.description, "input_schema": {"type": "object", "properties": {}}}
+            {"name": lookup.name, "description": lookup.description, "input_schema": lookup.input_schema}
             for lookup in self._lookups.tools
         ]
 
@@ -144,9 +149,8 @@ class LookupTools:
         failed = {"error": "lookup_failed", "say": "Say you can't see that right now and offer a person."}
         try:
             async with httpx.AsyncClient(timeout=LOOKUP_TIMEOUT_SECONDS, transport=self._transport) as client:
-                response = await client.post(
-                    self._lookups.url, headers={"authorization": f"Bearer {self._lookups.token}"}, json={"tool": name}
-                )
+                headers = {"authorization": f"Bearer {self._lookups.token}"}
+                response = await client.post(self._lookups.url, headers=headers, json={"tool": name, "details": arguments})
             answer = response.json()
         except (httpx.HTTPError, ValueError):
             return failed

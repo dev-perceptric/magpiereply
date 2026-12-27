@@ -81,11 +81,9 @@ class AiAgentAPI extends ApiClient {
   }
 
   // Shopify also takes the store's address (name.myshopify.com).
-  connectApp(provider, shop) {
-    return axios.post(
-      `${this.url}/apps/${provider}/connect`,
-      shop ? { shop } : undefined
-    );
+  // Shopify needs the store's address ({ shop }), and an app without a sign-in page its key ({ api_key }).
+  connectApp(provider, details) {
+    return axios.post(`${this.url}/apps/${provider}/connect`, details);
   }
 
   disconnectApp(provider) {
@@ -122,8 +120,8 @@ class AiAgentAPI extends ApiClient {
   }
 
   // Asks the API about one customer and returns the fields it answered with. Nothing is saved.
-  testConnector({ id, url, auth, email }) {
-    return axios.post(`${this.url}/connectors/test`, { id, url, auth, email });
+  testConnector(request) {
+    return axios.post(`${this.url}/connectors/test`, request);
   }
 
   sources() {

@@ -20,7 +20,8 @@ import {
 import { evalCases, listEvalRuns, startReplay } from './jobs/replay.js';
 import { autoGate, getFlag, listRuns, monthSpend, runSteps, setCaps, setMonthlyCap, summaryFor } from './trust.js';
 import { answerRoutes } from './answers/routes.js';
-import { accessFor, AppError, connectionsForTurn, IMPORT_PROVIDER, importAppName, disconnect, isProvider, listConnections, startConnect, type AppsDeps } from './apps.js';
+import { accessFor, AppError, connectionsForTurn, IMPORT_PROVIDER, importAppName, disconnect, isKeyProvider, isProvider, listConnections, startConnect, type AppsDeps } from './apps.js';
+import { connectKeyApp } from './lookups/key-apps.js';
 import { BAD_SHOP_MESSAGE, startShopifyConnect } from './shopify-auth.js';
 import type { BrainClient } from './brain.js';
 import { lookupsForTurn } from './lookups/index.js';
@@ -109,6 +110,7 @@ const FILE_TYPES: Record<string, string> = {
 };
 
 const ShopifyConnectBody = z.object({ shop: z.string().max(255) });
+const KeyConnectBody = z.object({ api_key: z.string().trim().min(1).max(500).regex(/^[\x21-\x7e]+$/) }).strict();
 
 const WebsiteBody = z.object({
   url: z
@@ -364,6 +366,12 @@ export function createInternalRoutes(deps: InternalDeps): Hono {
         const body = ShopifyConnectBody.safeParse(await c.req.json().catch(() => null));
         if (!body.success) return c.json({ error: BAD_SHOP_MESSAGE }, 422);
         return c.json({ authorize_url: await startShopifyConnect(appsDeps(), state.teamId, body.data.shop) });
+      }
+      if (isKeyProvider(provider)) {
+        const body = KeyConnectBody.safeParse(await c.req.json().catch(() => null));
+        if (!body.success) return c.json({ error: 'Paste the key.' }, 422);
+        await connectKeyApp(appsDeps(), state.teamId, provider, body.data.api_key);
+        return c.json({ status: 'connected' });
       }
       return c.json({ authorize_url: await startConnect(appsDeps(), state.teamId, provider) });
     } catch (error) {

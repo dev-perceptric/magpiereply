@@ -50,7 +50,7 @@ export async function actionsForTurn(deps: AppsDeps, turn: TurnContext): Promise
   const settings = await refundSettings(deps.db, turn.teamId);
   if (!settings.enabled) return undefined;
 
-  const mine = (await actionsIn(deps.db, turn.teamId, turn.conversationId)).filter(action => action.customerEmail === email && UNFINISHED.includes(action.status));
+  const mine = (await actionsIn(deps.db, turn.teamId, turn.conversationId)).filter(action => action.kind === 'stripe_refund' && action.customerEmail === email && UNFINISHED.includes(action.status));
   const open = await Promise.all(mine.map(action => (action.status === 'awaiting_customer' ? noteQuestions(deps, action, turn.messages) : action)));
   const pass: ActionPass = {
     teamId: turn.teamId,

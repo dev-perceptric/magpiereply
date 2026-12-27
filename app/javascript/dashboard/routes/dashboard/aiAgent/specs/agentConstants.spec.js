@@ -52,6 +52,7 @@ describe('Agent and Tools constants', () => {
   it('describes every tool in agent order, locking hand-off', () => {
     expect(TOOLS.map(tool => tool.name)).toEqual([
       'list_recent_charges',
+      'stripe_billing',
       'propose_refund',
       'confirm_refund',
       'shopify_orders',

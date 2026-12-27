@@ -13,6 +13,7 @@ vi.mock('dashboard/api/aiAgent', () => ({
 
 const ACTION = {
   id: 7,
+  kind: 'stripe_refund',
   status: 'awaiting_approval',
   amount: '$34.00',
   original: { id: 'pi_1', created: 1766221200, description: 'Order 1' },
@@ -69,6 +70,34 @@ describe('MagpieActions', () => {
     expect(wrapper.text()).toContain('Dana approved the $34.00 refund.');
     expect(wrapper.find('a').attributes('href')).toBe(ACTION.stripe_url);
     expect(button(wrapper, "I've refunded it")).toBeTruthy();
+  });
+
+  it('shows what a change is about, and tries a failed one again', async () => {
+    const change = {
+      ...ACTION,
+      kind: 'connector_change',
+      name: 'Skip a delivery',
+      values: [
+        { label: 'Customer', value: 'maya@example.com' },
+        { label: 'Box number', value: '42' },
+      ],
+      original: null,
+      target: null,
+      warnings: [],
+    };
+    const wrapper = await mountCards([change]);
+    expect(wrapper.find('h3').text()).toBe('Skip a delivery: needs approval');
+    expect(wrapper.find('dl').text()).toContain('Box number');
+    aiAgentAPI.decideAction.mockResolvedValue({
+      data: {
+        action: { ...change, status: 'failed', reason: 'Check there first.' },
+      },
+    });
+    await button(wrapper, 'Approve').trigger('click');
+    await flushPromises();
+    expect(wrapper.text()).toContain("Skip a delivery: didn't go through");
+    expect(wrapper.text()).toContain('Check there first.');
+    expect(button(wrapper, 'Try again')).toBeTruthy();
   });
 
   it('has no buttons for people who cannot decide', async () => {

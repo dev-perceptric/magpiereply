@@ -102,10 +102,11 @@ const togglePick = (id, checked) => {
 };
 
 const signIn = async () => {
-  const shopAddress = props.kind === 'shopify' ? shop.value.trim() : undefined;
+  const details =
+    props.kind === 'shopify' ? { shop: shop.value.trim() } : undefined;
   const { data } = await aiAgentAPI.connectApp(
     props.kind === 'confluence' ? 'atlassian' : props.kind,
-    shopAddress
+    details
   );
   rememberImportSignIn(props.kind);
   window.location.assign(data.authorize_url);

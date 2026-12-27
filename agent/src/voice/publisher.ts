@@ -142,7 +142,7 @@ async function bodyFor(deps: VoiceDeps, agentId: number, compiled: CompiledAgent
 const COLUMNS = { live: 'cartesia_agent_id', test: 'cartesia_test_id' } as const;
 
 async function push(deps: VoiceDeps, agent: VoiceAgent, draft: VoiceDraft, copy: keyof typeof COLUMNS): Promise<string> {
-  const lookups = deps.apps ? await lookupTools(deps.apps, agent.teamId) : [];
+  const lookups = deps.apps ? await lookupTools(deps.apps, agent.teamId, 'call') : [];
   const compiled = compileAgent(draft, lookups, draft.shared_answers ? await sharedAnswers(deps.db, agent.teamId) : []);
   const { body, objects } = await bodyFor(deps, agent.id, copy === 'test' ? forTest(compiled) : compiled);
   const column = COLUMNS[copy];

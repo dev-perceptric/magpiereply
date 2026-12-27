@@ -350,7 +350,7 @@ class FakeLookups(LookupTools):
         self.called: list[str] = []
 
     async def call(self, name, arguments):
-        self.called.append(name)
+        self.called.append((name, arguments))
         return {"result": {"points": 1240}}
 
 
@@ -363,7 +363,9 @@ async def test_a_lookup_runs_only_through_its_own_tool(turn):
     assert (await call(call_linear, name="lookup__points_1", arguments="{}")).data["error"] == "not_allowed"
     assert (await call(call_lookup, name="linear__search_issues")).data["error"] == "not_allowed"
     assert (await call(call_lookup, name="list_recent_charges")).data["error"] == "not_allowed"
-    assert lookups.called == ["lookup__points_1"]
+    assert (await call(call_lookup, name="lookup__points_1", details="[1]")).data["error"] == "bad_arguments"
+    await call(call_lookup, name="lookup__points_1", details='{"card": "7"}')
+    assert lookups.called == [("lookup__points_1", {}), ("lookup__points_1", {"card": "7"})]
     assert stripe.asked == []
     assert context.tools_used[0]["name"] == "lookup__points_1"
 
@@ -527,7 +529,7 @@ async def test_attach_tools_adds_one_always_on_observation(scripted_host):
         assert len({association.rule_id for association in linked}) == 1
         return sorted(association.tool_id.tool_name for association in linked)
 
-    base = ["call_linear", "call_lookup", "confirm_refund", "list_recent_charges", "propose_refund_checked", "send_verification_code", "shopify_orders", "transfer_to_human"]
+    base = ["call_linear", "call_lookup", "confirm_refund", "list_recent_charges", "propose_refund_checked", "send_verification_code", "shopify_orders", "stripe_billing", "transfer_to_human"]
     assert await tools_of(plain.agent_id) == base
     assert await tools_of(with_procedures.agent_id) == sorted([*base, "start_procedure"])
 

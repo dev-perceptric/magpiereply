@@ -50,19 +50,23 @@ export const useAppConnections = () => {
     router.replace({ query: rest });
   };
 
-  // Shopify signs in per store, so it also needs the store's address.
-  const connect = async (provider, shop) => {
+  // Shopify signs in per store, so it also needs the store's address. An app that takes a key is ready right away.
+  const connect = async (provider, details) => {
     busy.value = provider;
     try {
-      const { data } = shop
-        ? await aiAgentAPI.connectApp(provider, shop)
-        : await aiAgentAPI.connectApp(provider);
+      const { data } = await aiAgentAPI.connectApp(provider, details);
+      if (!data.authorize_url) {
+        await load();
+        busy.value = '';
+        return true;
+      }
       forgetImportSignIn();
       window.location.assign(data.authorize_url);
     } catch (error) {
       useAlert(errorMessage(error));
       busy.value = '';
     }
+    return false;
   };
 
   const disconnect = async provider => {

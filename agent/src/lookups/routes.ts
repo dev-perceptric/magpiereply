@@ -27,9 +27,9 @@ export function lookupRunRoutes(deps: AppsDeps): Hono {
   app.post('/run', async c => {
     const pass = readPass(deps, (c.req.header('authorization') ?? '').replace(/^Bearer /, ''));
     if (!pass) return c.json({ error: 'unauthorized' }, 401);
-    const body = z.object({ tool: z.string().max(100) }).safeParse(await c.req.json().catch(() => null));
+    const body = z.object({ tool: z.string().max(100), details: z.record(z.string(), z.unknown()).default({}) }).safeParse(await c.req.json().catch(() => null));
     if (!body.success) return c.json({ error: 'invalid request' }, 422);
-    return c.json(await runLookup(deps, pass, body.data.tool));
+    return c.json(await runLookup(deps, pass, body.data.tool, body.data.details));
   });
   return app;
 }

@@ -1,13 +1,14 @@
 import type { AppsDeps } from '../apps.js';
 import { actionsPaused } from '../trust.js';
-import { amountOf } from '../actions/gate.js';
+import { failChange } from '../actions/change.js';
+import { titleOf } from '../actions/gate.js';
 import { formatAmount } from '../actions/money.js';
 import { findRefund, RETURN_CHECKS_MS, SETTLING_CHECKS_MS, settleByHand, type Found } from '../actions/refund-check.js';
-import { checkAgain, claimDue, move, refundSettings, type Action, type NewMessage } from '../actions/store.js';
+import { approverTeamOf, checkAgain, claimDue, move, type Action, type NewMessage } from '../actions/store.js';
 import { StripeReadError } from '../actions/stripe-read.js';
 import { sendMessages, type TellDeps } from '../actions/tell.js';
 
-// Once a minute: reminds people about refunds that wait for them, asks Stripe about the ones that should be there by
+// Once a minute: reminds people about refunds and changes that wait for them, asks Stripe about the ones that should be there by
 // now, and delivers what there is to tell. Everything counts from when an action entered its status, so a late or
 // repeated run does the same as one on time.
 
@@ -35,8 +36,8 @@ function nextOf(action: Action, checks: number[], now: Date): Date | null {
 
 async function remind(deps: AppsDeps, action: Action, now: Date): Promise<void> {
   const age = elapsed(action, now);
-  const name = `Refund #${action.id} (${amountOf(action)})`;
-  const { approverTeamId } = await refundSettings(deps.db, action.teamId);
+  const name = titleOf(action);
+  const approverTeamId = await approverTeamOf(deps.db, action);
   const note = (content: string, priority: NewMessage['priority'] = null): NewMessage[] => [{ audience: 'team', content, priority, assignTeamId: approverTeamId, needsPerson: true }];
   if (age >= EXPIRE_AT_MS) {
     await move(deps.db, action.id, {
@@ -76,8 +77,8 @@ async function checkByHand(deps: AppsDeps, action: Action, now: Date): Promise<v
     return;
   }
   const age = elapsed(action, now);
-  const name = `Refund #${action.id} (${amountOf(action)})`;
-  const { approverTeamId } = await refundSettings(deps.db, action.teamId);
+  const name = titleOf(action);
+  const approverTeamId = await approverTeamOf(deps.db, action);
   const shows =
     found === null
       ? "Magpie can't read Stripe right now, so check there whether it's done."
@@ -107,8 +108,8 @@ async function checkSent(deps: AppsDeps, action: Action, now: Date): Promise<voi
   const found = await look(deps, action);
   const isSettling = action.status === 'settling';
   const checks = isSettling ? SETTLING_CHECKS_MS : RETURN_CHECKS_MS;
-  const name = `Refund #${action.id} (${amountOf(action)})`;
-  const { approverTeamId } = await refundSettings(deps.db, action.teamId);
+  const name = titleOf(action);
+  const approverTeamId = await approverTeamOf(deps.db, action);
   const urgent = (content: string): NewMessage[] => [{ audience: 'team', content, priority: 'high', assignTeamId: approverTeamId, needsPerson: true }];
 
   if (isSettling && found?.kind === 'refunded') {
@@ -149,6 +150,11 @@ async function handle(deps: AppsDeps, action: Action, now: Date): Promise<void> 
       return checkByHand(deps, action, now);
     case 'settling':
     case 'succeeded':
+      if (action.kind === 'connector_change') {
+        // Only looked at while it's being sent, and nothing should still be sending by now.
+        await failChange(deps.db, action, 'Magpie was cut off while sending it. It may have gone through, so check there before you try again.', now);
+        return;
+      }
       return checkSent(deps, action, now);
     default:
       return checkAgain(deps.db, action, null, [], now);

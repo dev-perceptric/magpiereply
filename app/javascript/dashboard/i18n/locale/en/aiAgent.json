@@ -567,19 +567,31 @@
         "HEADER": "Header name",
         "KEY": "Key",
         "EMAIL_FIELD": "Email check",
-        "ENABLED": "On for customers"
+        "ENABLED": "On for customers",
+        "METHOD": "Request",
+        "INPUTS": "Asked from the customer",
+        "BODY": "Body",
+        "APPROVER": "Approved by",
+        "DONE": "Message once it's done"
       },
       "HINTS": {
         "PURPOSE": "Magpie reads this to know when to use the connector.",
-        "ADDRESS": "An https address that answers with JSON. {placeholder} becomes the signed-in customer's email.",
+        "ADDRESS": "An https address. {placeholder} becomes the signed-in customer's email, and a detail such as {example} is asked for in the chat.",
         "KEY": "Stored encrypted. Never shown again and never sent to the AI.",
-        "EMAIL_FIELD": "The field that holds the customer's email. Rows with any other email are dropped."
+        "EMAIL_FIELD": "The field that holds the customer's email. Rows with any other email are dropped.",
+        "METHOD": "A look-up reads a record. A change waits until a teammate approves it in the chat.",
+        "INPUTS": "Describe each detail in your own words. Magpie asks the customer for it when it needs the connector.",
+        "BODY": "JSON, with details inside quotes. Leave it empty when the address says it all.",
+        "APPROVER": "Administrators can always approve. Pick a team to let its members approve too.",
+        "DONE": "Sent to the customer once the change went through. Whoever approves it can edit the message."
       },
       "PLACEHOLDERS": {
         "NAME": "Loyalty points",
         "PURPOSE": "Points balance, tier and next reward",
         "HEADER": "X-Api-Key",
-        "SAVED_KEY": "Saved"
+        "SAVED_KEY": "Saved",
+        "INPUT_ASK": "the order number, like A-1001",
+        "DONE": "Your order is cancelled."
       },
       "SIGN_INS": {
         "NONE": "None",
@@ -592,7 +604,11 @@
         "PURPOSE": "Purpose missing",
         "ADDRESS": "Email placeholder missing from the address",
         "KEY": "Key missing",
-        "FIELDS": "No field visible to AI yet"
+        "FIELDS": "No field visible to AI yet",
+        "CHANGE_ADDRESS": "Address missing",
+        "INPUTS": "A detail has no description",
+        "DONE": "Message for the customer missing",
+        "EMAIL_FIELD": "Pick the field with the customer's email"
       },
       "SAVE": "Save connector",
       "SAVED": "Connector saved.",
@@ -603,7 +619,27 @@
       "LEAVE_TITLE": "Unsaved changes",
       "LEAVE_BODY": "Your changes to this connector will be lost.",
       "LEAVE": "Leave",
-      "STAY": "Stay"
+      "STAY": "Stay",
+      "APP_KEY": "{name} API key",
+      "SOUNDS_LIKE": "Sounds like {name}",
+      "SOUNDS_LIKE_HINT": "Magpie picks a connector by its name and purpose. Make these two easier to tell apart.",
+      "NEEDS_APPROVAL": "Needs approval",
+      "APPROVAL": "Approval",
+      "ONLY_ADMINS": "Administrators only",
+      "METHODS": {
+        "GET": "Look up (GET)",
+        "POST": "Change (POST)",
+        "PUT": "Change (PUT)",
+        "PATCH": "Change (PATCH)",
+        "DELETE": "Change (DELETE)"
+      },
+      "INPUT_KINDS": {
+        "TEXT": "Text",
+        "NUMBER": "Number",
+        "DATE": "Date"
+      },
+      "INPUT_ASK": "What {name} is",
+      "INPUT_KIND": "Type of {name}"
     },
     "TRAIN": {
       "ERROR": "Couldn't save your changes. Try again."
@@ -1372,6 +1408,10 @@
           "TITLE": "Recent charges",
           "BODY": "Looks up a customer's latest Stripe charges."
         },
+        "STRIPE_BILLING": {
+          "TITLE": "Subscriptions and invoices",
+          "BODY": "Looks up a customer's Stripe plans, renewal dates and latest invoices."
+        },
         "PROPOSE_REFUND": {
           "TITLE": "Refunds",
           "BODY": "Proposes a Stripe refund for a charge."
@@ -1940,6 +1980,19 @@
       "CANCEL": "Take back approval",
       "TRY_AGAIN": "Try again",
       "ERROR": "That didn't go through. Try again."
+    },
+    "CHANGES": {
+      "STATUS": {
+        "AWAITING_APPROVAL": "{change}: needs approval",
+        "SETTLING": "{change}: being sent",
+        "SUCCEEDED": "{change}: done",
+        "REJECTED": "{name} rejected: {change}",
+        "EXPIRED": "{change}: expired",
+        "BLOCKED": "{change}: stopped",
+        "FAILED": "{change}: didn't go through"
+      },
+      "MESSAGE": "Message to the customer once it's done",
+      "APPROVE": "Approve"
     },
     "TRAINING": {
       "TITLE": "AI training",

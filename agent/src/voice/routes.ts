@@ -147,7 +147,7 @@ export function voiceRoutes(db: Db, voice: VoiceDeps | undefined): Hono {
       ...item,
       sample_url: new URL(`/voice/samples/${encodeURIComponent(item.id)}?key=${key}`, team.deps.publicUrl).toString(),
     }));
-    const lookups = team.deps.apps ? await lookupTools(team.deps.apps, team.teamId) : [];
+    const lookups = team.deps.apps ? await lookupTools(team.deps.apps, team.teamId, 'call') : [];
     return c.json({
       voices,
       languages: LANGUAGES,

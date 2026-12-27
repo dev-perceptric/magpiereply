@@ -3,6 +3,7 @@ import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import Label from 'dashboard/components-next/label/Label.vue';
 import Switch from 'dashboard/components-next/switch/Switch.vue';
+import { READ_METHOD } from '../constants/connectors';
 import ItemTable from './ItemTable.vue';
 
 // The team's own APIs. The switch takes effect right away.
@@ -71,11 +72,26 @@ const trail = computed(() => [
               color="ruby"
               compact
             />
+            <Label
+              v-if="connector.sounds_like"
+              v-tooltip.top="t('AI_AGENT.CONNECTORS.SOUNDS_LIKE_HINT')"
+              :label="
+                t('AI_AGENT.CONNECTORS.SOUNDS_LIKE', {
+                  name: connector.sounds_like,
+                })
+              "
+              color="amber"
+              compact
+            />
           </div>
         </div>
       </td>
       <td class="px-3 py-2.5 text-n-slate-11 text-pretty">
-        {{ t('AI_AGENT.CONNECTORS.FIELD_COUNT', connector.fields.length) }}
+        {{
+          connector.method === READ_METHOD
+            ? t('AI_AGENT.CONNECTORS.FIELD_COUNT', connector.fields.length)
+            : t('AI_AGENT.CONNECTORS.NEEDS_APPROVAL')
+        }}
       </td>
       <td class="px-3 py-2.5">
         <div class="flex justify-end">

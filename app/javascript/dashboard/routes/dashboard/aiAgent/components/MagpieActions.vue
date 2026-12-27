@@ -5,10 +5,10 @@ import aiAgentAPI from 'dashboard/api/aiAgent';
 import { useAlert } from 'dashboard/composables';
 import MagpieActionCard from './MagpieActionCard.vue';
 
-// The conversation's refunds, above the reply box.
+// The conversation's refunds and changes, above the reply box.
 const props = defineProps({
   conversationId: { type: Number, required: true },
-  // Every change to a refund comes with a message or a note, so a new one means it's time to look again.
+  // Every step of one comes with a message or a note, so a new one means it's time to look again.
   lastMessageId: { type: Number, default: 0 },
 });
 

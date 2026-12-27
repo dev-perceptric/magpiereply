@@ -4,6 +4,7 @@ import { useAlert } from 'dashboard/composables';
 import aiAgentAPI from 'dashboard/api/aiAgent';
 import Connectors from '../pages/Connectors.vue';
 import ActionMenu from '../components/ActionMenu.vue';
+import AppKeyDialog from '../components/AppKeyDialog.vue';
 import ShopifyStoreDialog from '../components/ShopifyStoreDialog.vue';
 import { rememberImportSignIn } from '../constants/imports';
 
@@ -52,6 +53,8 @@ const APPS = [
 const LOYALTY = {
   id: 3,
   name: 'Loyalty points',
+  method: 'GET',
+  sounds_like: null,
   fields: ['points', 'tier'],
   enabled: true,
   last_error: null,
@@ -127,7 +130,7 @@ describe('Connectors page', () => {
     const wrapper = await mountPage({ apps: [app('stripe', 'Stripe')] });
     await wrapper.find('[data-test="connect-stripe"]').trigger('click');
     await flushPromises();
-    expect(aiAgentAPI.connectApp).toHaveBeenCalledWith('stripe');
+    expect(aiAgentAPI.connectApp).toHaveBeenCalledWith('stripe', undefined);
     expect(assign).toHaveBeenCalledWith(
       'https://connect.stripe.test/authorize'
     );
@@ -145,11 +148,43 @@ describe('Connectors page', () => {
       .findComponent(ShopifyStoreDialog)
       .vm.$emit('confirm', 'acme.myshopify.com');
     await flushPromises();
-    expect(aiAgentAPI.connectApp).toHaveBeenCalledWith(
-      'shopify',
-      'acme.myshopify.com'
-    );
+    expect(aiAgentAPI.connectApp).toHaveBeenCalledWith('shopify', {
+      shop: 'acme.myshopify.com',
+    });
     expect(assign).toHaveBeenCalled();
+  });
+
+  it('connects Cal.com with a key, and stays on the page', async () => {
+    aiAgentAPI.connectApp.mockResolvedValue({ data: { status: 'connected' } });
+    const wrapper = await mountPage({
+      apps: [app('calcom', 'Cal.com', { needs_key: true })],
+    });
+    await wrapper.find('[data-test="connect-calcom"]').trigger('click');
+    expect(aiAgentAPI.connectApp).not.toHaveBeenCalled();
+    aiAgentAPI.apps.mockResolvedValue({
+      data: { apps: [app('calcom', 'Cal.com', { status: 'connected' })] },
+    });
+    wrapper.findComponent(AppKeyDialog).vm.$emit('confirm', 'cal_live_1');
+    await flushPromises();
+    expect(aiAgentAPI.connectApp).toHaveBeenCalledWith('calcom', {
+      api_key: 'cal_live_1',
+    });
+    expect(wrapper.find('[data-test="app-calcom"]').exists()).toBe(true);
+  });
+
+  it('points out connectors that sound alike, and ones that wait for approval', async () => {
+    const wrapper = await mountPage({
+      connectors: [
+        { ...LOYALTY, sounds_like: 'Loyalty tier' },
+        { ...LOYALTY, id: 4, method: 'POST', fields: [] },
+      ],
+    });
+    expect(wrapper.find('[data-test="connector-3"]').text()).toContain(
+      'Sounds like Loyalty tier'
+    );
+    expect(wrapper.find('[data-test="connector-4"]').text()).toContain(
+      'Needs approval'
+    );
   });
 
   it('says why an app stopped working and offers to connect it again', async () => {
@@ -181,12 +216,10 @@ describe('Connectors page', () => {
   });
 
   it('turns a custom connector off, and shows why its last request failed', async () => {
-    aiAgentAPI.setConnectorEnabled.mockResolvedValue({
-      data: {
-        connector: { ...LOYALTY, enabled: false, last_error: 'It timed out.' },
-      },
-    });
+    aiAgentAPI.setConnectorEnabled.mockResolvedValue({});
     const wrapper = await mountPage();
+    const off = { ...LOYALTY, enabled: false, last_error: 'It timed out.' };
+    aiAgentAPI.connectors.mockResolvedValue({ data: { connectors: [off] } });
     const toggle = wrapper.find('[data-test="connector-3"] [role="switch"]');
     await toggle.trigger('click');
     await flushPromises();

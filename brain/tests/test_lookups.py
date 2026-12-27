@@ -56,7 +56,8 @@ async def test_a_signed_in_customers_lookup_goes_to_the_agent_with_its_pass(know
     assert out["reply"] == "You have 1,240 points."
     assert seen[0].headers["authorization"] == "Bearer signed-pass"
     # The model named someone else; that never leaves this service.
-    assert json.loads(seen[0].content) == {"tool": "lookup__loyalty_points_1"}
+    # The agent checks the details against the connector, and takes the email from the pass.
+    assert json.loads(seen[0].content) == {"tool": "lookup__loyalty_points_1", "details": {"email": "someone@else.test"}}
     offered = next(tool for tool in claude.calls[0]["tools"] if tool["name"].startswith("lookup__"))
     assert offered["input_schema"] == {"type": "object", "properties": {}}
     assert "lookup__" in claude.calls[0]["system"][-1]["text"]
@@ -101,3 +102,24 @@ async def test_the_agents_own_explanation_is_kept():
 def test_a_lookup_cannot_take_another_tools_name():
     with pytest.raises(ValueError):
         Lookups(url="http://a", token="t", tools=[{"name": "transfer_to_human", "description": "x"}])
+
+
+async def test_a_change_is_asked_for_with_its_details_and_can_hand_off(knowledge, agent_answers):
+    seen = []
+    schema = {"type": "object", "properties": {"box_number": {"type": "string"}}, "required": ["box_number"]}
+    change = {"name": "lookup__skip_a_box_2", "description": "Skip a box", "input_schema": schema}
+    lookups = Lookups(**{**LOOKUPS, "tools": [change], "open": ['The request "Skip a box" is with a teammate.']})
+    asked = with_lookups().model_copy(update={"lookups": lookups})
+    agent_answers(agent(body={"say": "Say a teammate will look into it.", "handoff": {"team": None, "reason": "Too many"}}, seen=seen))
+    claude = ScriptedClaude([
+        [block("tool_use", id="l1", name="lookup__skip_a_box_2", input={"box_number": "42"})],
+        [block("text", text="A teammate will look into it.")],
+    ])
+
+    out = await run_reply(asked, knowledge, None, claude, "claude-sonnet-5-5")
+
+    offered = next(tool for tool in claude.calls[0]["tools"] if tool["name"].startswith("lookup__"))
+    assert offered["input_schema"] == schema
+    assert "is with a teammate." in claude.calls[0]["system"][-1]["text"]
+    assert json.loads(seen[0].content)["details"] == {"box_number": "42"}
+    assert out["handoff"]["reason"] == "Too many"

@@ -167,7 +167,7 @@ async def staff_step(
         *APP_TOOLS,
         *HELP_TOOLS,
         # Reading only: a refund goes through its own approval.
-        *(tool for tool in STRIPE_TOOLS if stripe and tool["name"] == "list_recent_charges"),
+        *(tool for tool in STRIPE_TOOLS if stripe and tool["name"] in ("list_recent_charges", "stripe_billing")),
         *([SHOPIFY_TOOL] if shopify else []),
     ]
     for app in team_apps:

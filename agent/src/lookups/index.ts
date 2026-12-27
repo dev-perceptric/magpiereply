@@ -1,12 +1,15 @@
 import { configured, markFailed, type AppsDeps } from '../apps.js';
 import { ComposioError, isActive } from '../composio.js';
 import { openPass, signPass } from '../pass.js';
-import { ConnectorError, enabledConnectors, runConnector } from './custom.js';
+import { proposeChange, changesIn, type ChangeTurn } from '../actions/change.js';
+import { ConnectorError, enabledConnectors, runConnector, type ConnectorTool } from './custom.js';
+import { EMAIL, MissingDetail, readValues, schemaOf } from './inputs.js';
+import { keyAppLookup, keyAppTools, runKeyApp } from './key-apps.js';
 import { enabledHubspotLookups, HUBSPOT_TOOLS, isHubspotLookup, runHubspotLookup, type HubspotLookup } from './hubspot.js';
 
-// Lookups are read-only questions about one signed-in customer, answered here rather than in the brain. The brain gets
-// their names and a pass; the pass, signed by us, says which team and which email. So neither the model nor the brain
-// can look up anyone else, and the keys never leave this service.
+// Questions about one signed-in customer, answered here rather than in the brain, and changes for them that a person
+// approves first. The brain gets their names and a pass; the pass, signed by us, says which team and which email. So
+// neither the model nor the brain can look up anyone else, and the keys never leave this service.
 
 export const TOOL_PREFIX = 'lookup__';
 const MAX_RESULT_CHARS = 4000;
@@ -16,13 +19,20 @@ export interface LookupTool {
   name: string;
   title: string;
   description: string;
+  // The details Magpie asks the customer for. Left out when there are none.
+  input_schema?: object;
 }
 
 export interface TurnLookups {
   url: string;
   token: string;
   tools: LookupTool[];
+  // Where the changes this customer asked for in the conversation stand.
+  open: string[];
 }
+
+// Which tools fit: phone calls take neither details nor changes, and a teammate makes changes themselves.
+export type LookupUse = 'chat' | 'call' | 'staff';
 
 interface HubspotConnection {
   id: number;
@@ -46,40 +56,75 @@ function connectorToolName(connector: { id: number; name: string }): string {
   return `${TOOL_PREFIX}${slug || 'custom'}_${connector.id}`;
 }
 
+function connectorTool(connector: ConnectorTool): LookupTool {
+  const { name, purpose, method, inputs } = connector;
+  const description =
+    method === 'GET'
+      ? `The signed-in customer's record in "${name}". Use it for: ${purpose}`
+      : `Send the team a request to make this change for the signed-in customer: "${name}". Use it for: ${purpose} Call it only when the customer clearly asks for it. A teammate approves it first.`;
+  return {
+    name: connectorToolName(connector),
+    title: name,
+    description: inputs.length > 0 ? description : `${description} Takes no input.`,
+    ...(inputs.length > 0 ? { input_schema: schemaOf(inputs) } : {}),
+  };
+}
+
+function connectorsFor(use: LookupUse, connectors: ConnectorTool[]): ConnectorTool[] {
+  if (use === 'chat') return connectors;
+  return connectors.filter(({ method, inputs }) => method === 'GET' && (use === 'staff' || inputs.length === 0));
+}
+
 // Every lookup the team turned on. Voice agents name these in their instructions; chat gets them with a pass.
-export async function lookupTools(deps: AppsDeps, teamId: number): Promise<LookupTool[]> {
+export async function lookupTools(deps: AppsDeps, teamId: number, use: LookupUse): Promise<LookupTool[]> {
   const hubspot = await hubspotFor(deps, teamId);
-  const connectors = await enabledConnectors(deps, teamId);
+  const connectors = connectorsFor(use, await enabledConnectors(deps, teamId));
   return [
     ...(hubspot?.lookups ?? []).map(key => ({ name: `${TOOL_PREFIX}hubspot_${key}`, ...HUBSPOT_TOOLS[key] })),
-    ...connectors.map(connector => ({
-      name: connectorToolName(connector),
-      title: connector.name,
-      description: `The signed-in customer's record in "${connector.name}". Use it for: ${connector.purpose} Takes no input.`,
-    })),
+    ...(await keyAppTools(deps, teamId))
+      .filter(({ input_schema }) => use !== 'call' || !input_schema)
+      .map(({ key, ...lookup }) => ({ name: `${TOOL_PREFIX}${key}`, ...lookup })),
+    ...connectors.map(connectorTool),
   ];
 }
 
 const PASS_LABEL = 'lookup-pass';
 
-export function readPass(deps: AppsDeps, pass: string): { teamId: number; email: string } | null {
+export interface LookupPass {
+  teamId: number;
+  email: string;
+  use: LookupUse;
+  // Missing in a try-out, where a change is only described.
+  turn?: ChangeTurn;
+}
+
+export function readPass(deps: AppsDeps, pass: string): LookupPass | null {
   return openPass(deps.encryptionKey, PASS_LABEL, pass);
 }
 
 // What the brain may look up in this turn. Nothing for a customer who hasn't proved who they are.
-export async function lookupsForTurn(deps: AppsDeps, teamId: number, customer: { email?: string | null; verified: boolean }): Promise<TurnLookups | undefined> {
+export async function lookupsForTurn(
+  deps: AppsDeps,
+  teamId: number,
+  customer: { email?: string | null; verified: boolean },
+  { use = 'chat', turn }: { use?: LookupUse; turn?: ChangeTurn } = {},
+): Promise<TurnLookups | undefined> {
   if (!customer.verified || !customer.email) return undefined;
-  const tools = await lookupTools(deps, teamId);
+  const tools = await lookupTools(deps, teamId, use);
   if (tools.length === 0) return undefined;
   // INTERNAL_URL is this service's address on the servers' private network; the public one works too.
   const url = new URL('/lookups/run', deps.env.INTERNAL_URL || deps.publicUrl).toString();
-  return { url, token: signPass(deps.encryptionKey, PASS_LABEL, { teamId, email: customer.email }), tools };
+  const pass: LookupPass = { teamId, email: customer.email, use, turn };
+  return { url, token: signPass(deps.encryptionKey, PASS_LABEL, pass), tools, open: turn ? await changesIn(deps.db, teamId, turn.conversationId, customer.email) : [] };
 }
 
-export type LookupAnswer = { result: string } | { error: string; say: string };
+export type LookupAnswer = { result: string } | { error: string; say: string } | { say: string; handoff?: { team: string | null; reason: string } };
 
-function answerOf(record: unknown): LookupAnswer {
-  if (record === null) return { error: 'no_record', say: "There is no record under the customer's signed-in email." };
+function answerOf(record: unknown, hasInputs = false): LookupAnswer {
+  if (record === null) {
+    const say = hasInputs ? "Say you can't find that under their signed-in email, and ask them to check it." : "There is no record under the customer's signed-in email.";
+    return { error: 'no_record', say };
+  }
   return { result: JSON.stringify(record).slice(0, MAX_RESULT_CHARS) };
 }
 
@@ -100,15 +145,24 @@ export async function hubspotRecord(deps: AppsDeps, teamId: number, lookup: Hubs
 }
 
 // Runs one lookup by the name the model used. The email is the pass's; nothing the model says can change it.
-export async function runLookup(deps: AppsDeps, pass: { teamId: number; email: string }, tool: string): Promise<LookupAnswer> {
+export async function runLookup(deps: AppsDeps, pass: LookupPass, tool: string, details: Record<string, unknown> = {}): Promise<LookupAnswer> {
   // Checked again here, so a lookup turned off during the turn stays off.
-  const known = (await lookupTools(deps, pass.teamId)).some(offered => offered.name === tool);
+  const known = (await lookupTools(deps, pass.teamId, pass.use)).some(offered => offered.name === tool);
   if (!known) return { error: 'not_allowed', say: "That lookup isn't available." };
   const key = tool.slice(`${TOOL_PREFIX}hubspot_`.length);
   try {
     if (tool.startsWith(`${TOOL_PREFIX}hubspot_`) && isHubspotLookup(key)) return answerOf(await hubspotRecord(deps, pass.teamId, key, pass.email));
-    return answerOf(await runConnector(deps, pass.teamId, Number(tool.slice(tool.lastIndexOf('_') + 1)), pass.email));
+    const fromApp = keyAppLookup(tool.slice(TOOL_PREFIX.length));
+    if (fromApp) return answerOf(await runKeyApp(deps, pass.teamId, fromApp, pass.email, details));
+    const id = Number(tool.slice(tool.lastIndexOf('_') + 1));
+    const connector = (await enabledConnectors(deps, pass.teamId)).find(enabled => enabled.id === id)!;
+    const read = readValues(connector.inputs, details);
+    if ('ask' in read) return { error: 'missing_detail', say: read.ask };
+    const values = { ...read.values, [EMAIL]: pass.email };
+    if (connector.method !== 'GET') return await proposeChange(deps, pass, connector, values);
+    return answerOf(await runConnector(deps, pass.teamId, id, values), connector.inputs.length > 0);
   } catch (error) {
+    if (error instanceof MissingDetail) return { error: 'missing_detail', say: error.message };
     if (error instanceof ConnectorError) return FAILED;
     throw error;
   }

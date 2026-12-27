@@ -23,7 +23,7 @@ const MessageInput = z.object({ name: said(100), phone: said(40), message: z.str
 const EmailInput = z.object({ email: z.email().max(254) });
 
 // What the agent reads back from a tool: a result, or what to say when there isn't one.
-export type ToolAnswer = Record<string, unknown> & ({ result: string } | { error: string; say: string });
+export type ToolAnswer = Record<string, unknown> & ({ result: string } | { error?: string; say: string });
 const refused = (error: string, say: string): ToolAnswer => ({ error, say });
 
 interface CallState {
@@ -107,7 +107,7 @@ export async function runTool(deps: VoiceDeps, tool: ToolName, body: Record<stri
     case 'look_up_account': {
       if (!call.verified_email) return refused('not_verified', 'The caller isn’t verified. Use send_code and check_code first.');
       if (!deps.apps) return refused('lookup_failed', 'Say you can’t see that right now, and offer to take a message.');
-      return { ...(await runLookup(deps.apps, { teamId: agent.teamId, email: call.verified_email }, String(body.lookup ?? ''))) };
+      return { ...(await runLookup(deps.apps, { teamId: agent.teamId, email: call.verified_email, use: 'call' }, String(body.lookup ?? ''))) };
     }
   }
 }

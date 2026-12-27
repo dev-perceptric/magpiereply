@@ -14,10 +14,14 @@ import {
   EMAIL_PLACEHOLDER,
   MAX_CONNECTOR_NAME,
   MAX_CONNECTOR_PURPOSE,
+  MAX_DONE_MESSAGE,
+  METHODS,
   SIGN_INS,
 } from '../constants/connectors';
+import { inputLabel } from '../constants/connectorInputs';
 import AgentPageHeader from '../components/AgentPageHeader.vue';
 import ConnectorFields from '../components/ConnectorFields.vue';
+import ConnectorInputs from '../components/ConnectorInputs.vue';
 import FieldLabel from '../components/FieldLabel.vue';
 import MenuSelect from '../components/MenuSelect.vue';
 import SectionTitle from '../components/SectionTitle.vue';
@@ -35,6 +39,10 @@ const {
   isDirty,
   error,
   errorMessage,
+  isRead,
+  inputs,
+  changeInput,
+  needsEmailField,
   hasRequest,
   test,
   isTesting,
@@ -46,8 +54,38 @@ const {
   isSaving,
 } = useConnectorForm();
 
+const ORDER_PLACEHOLDER = '{{order_number}}';
+const BODY_EXAMPLE = `{ "order": "${ORDER_PLACEHOLDER}", "email": "${EMAIL_PLACEHOLDER}" }`;
+
 const isReady = ref(!props.connectorId);
 const email = ref('');
+// An example of each detail, for the test.
+const examples = ref({});
+const teams = ref([]);
+
+const methods = computed(() =>
+  METHODS.map(method => ({
+    value: method,
+    label: t(`AI_AGENT.CONNECTORS.METHODS.${method}`),
+  }))
+);
+const approvers = computed(() => [
+  { value: '', label: t('AI_AGENT.CONNECTORS.ONLY_ADMINS') },
+  ...teams.value.map(({ id, name }) => ({ value: id, label: name })),
+]);
+const canTest = computed(
+  () =>
+    hasRequest.value &&
+    email.value.trim() &&
+    inputs.value.every(({ name }) => examples.value[name]?.trim())
+);
+const runTest = () =>
+  test(
+    email.value,
+    Object.fromEntries(
+      inputs.value.map(({ name }) => [name, examples.value[name].trim()])
+    )
+  );
 
 const signIns = computed(() =>
   SIGN_INS.map(kind => ({
@@ -56,7 +94,9 @@ const signIns = computed(() =>
   }))
 );
 const emailFields = computed(() => [
-  { value: '', label: t('AI_AGENT.CONNECTORS.NO_EMAIL_FIELD') },
+  ...(needsEmailField.value
+    ? []
+    : [{ value: '', label: t('AI_AGENT.CONNECTORS.NO_EMAIL_FIELD') }]),
   ...fields.value.map(({ path }) => ({ value: path, label: path })),
   // A field picked earlier stays shown before the next test.
   ...(form.value.emailField &&
@@ -110,9 +150,10 @@ const confirmLeave = () => {
 };
 
 onMounted(async () => {
-  if (!props.connectorId) return;
   try {
     const { data } = await aiAgentAPI.connectors();
+    teams.value = data.teams;
+    if (!props.connectorId) return;
     const connector = data.connectors.find(
       ({ id }) => String(id) === props.connectorId
     );
@@ -180,23 +221,61 @@ onMounted(async () => {
           :placeholder="t('AI_AGENT.CONNECTORS.PLACEHOLDERS.PURPOSE')"
         />
       </div>
-      <div>
+      <div class="grid grid-cols-1 gap-4 sm:grid-cols-[11rem_1fr]">
+        <div>
+          <FieldLabel
+            icon="i-lucide-arrow-left-right"
+            :label="t('AI_AGENT.CONNECTORS.FIELDS.METHOD')"
+            :hint="t('AI_AGENT.CONNECTORS.HINTS.METHOD')"
+          />
+          <MenuSelect
+            v-model="form.method"
+            block
+            tall
+            name="method"
+            :options="methods"
+            :aria-label="t('AI_AGENT.CONNECTORS.FIELDS.METHOD')"
+          />
+        </div>
+        <div>
+          <FieldLabel
+            for="connector-address"
+            icon="i-lucide-globe"
+            :label="t('AI_AGENT.CONNECTORS.FIELDS.ADDRESS')"
+            :hint="
+              t('AI_AGENT.CONNECTORS.HINTS.ADDRESS', {
+                placeholder: EMAIL_PLACEHOLDER,
+                example: ORDER_PLACEHOLDER,
+              })
+            "
+          />
+          <Input
+            id="connector-address"
+            v-model="form.url"
+            :placeholder="`https://api.example.com/customers?email=${EMAIL_PLACEHOLDER}`"
+          />
+        </div>
+      </div>
+      <div v-if="!isRead">
         <FieldLabel
-          for="connector-address"
-          icon="i-lucide-globe"
-          :label="t('AI_AGENT.CONNECTORS.FIELDS.ADDRESS')"
-          :hint="
-            t('AI_AGENT.CONNECTORS.HINTS.ADDRESS', {
-              placeholder: EMAIL_PLACEHOLDER,
-            })
-          "
+          for="connector-body"
+          icon="i-lucide-braces"
+          :label="t('AI_AGENT.CONNECTORS.FIELDS.BODY')"
+          :hint="t('AI_AGENT.CONNECTORS.HINTS.BODY')"
         />
-        <Input
-          id="connector-address"
-          v-model="form.url"
-          :placeholder="`https://api.example.com/customers?email=${EMAIL_PLACEHOLDER}`"
+        <TextArea
+          id="connector-body"
+          v-model="form.body"
+          auto-height
+          min-height="4rem"
+          :placeholder="BODY_EXAMPLE"
         />
       </div>
+      <ConnectorInputs
+        v-if="inputs.length"
+        :inputs="inputs"
+        @change="changeInput"
+      />
       <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <div>
           <FieldLabel
@@ -245,17 +324,67 @@ onMounted(async () => {
       </div>
     </section>
 
-    <section class="flex flex-col gap-4">
+    <section v-if="!isRead" class="flex flex-col gap-4">
+      <SectionTitle
+        icon="i-lucide-circle-check"
+        :title="t('AI_AGENT.CONNECTORS.APPROVAL')"
+      />
+      <div class="sm:w-1/2">
+        <FieldLabel
+          icon="i-lucide-users"
+          :label="t('AI_AGENT.CONNECTORS.FIELDS.APPROVER')"
+          :hint="t('AI_AGENT.CONNECTORS.HINTS.APPROVER')"
+        />
+        <MenuSelect
+          v-model="form.approverTeamId"
+          block
+          tall
+          name="approver"
+          :options="approvers"
+          :aria-label="t('AI_AGENT.CONNECTORS.FIELDS.APPROVER')"
+        />
+      </div>
+      <div>
+        <FieldLabel
+          for="connector-done"
+          icon="i-lucide-send"
+          :label="t('AI_AGENT.CONNECTORS.FIELDS.DONE')"
+          :hint="t('AI_AGENT.CONNECTORS.HINTS.DONE')"
+        />
+        <TextArea
+          id="connector-done"
+          v-model="form.doneMessage"
+          auto-height
+          min-height="2.5rem"
+          :max-length="MAX_DONE_MESSAGE"
+          :placeholder="t('AI_AGENT.CONNECTORS.PLACEHOLDERS.DONE')"
+        />
+      </div>
+    </section>
+
+    <section v-else class="flex flex-col gap-4">
       <SectionTitle
         icon="i-lucide-flask-conical"
         :title="t('AI_AGENT.CONNECTORS.TEST')"
       />
       <form
-        class="flex items-end gap-3"
+        class="flex flex-wrap items-end gap-3"
         data-test="test-connector"
-        @submit.prevent="test(email)"
+        @submit.prevent="runTest"
       >
-        <div class="flex-1 min-w-0">
+        <div v-for="input in inputs" :key="input.name" class="w-40">
+          <FieldLabel
+            :for="`example-${input.name}`"
+            icon="i-lucide-text-cursor-input"
+            :label="inputLabel(input.name)"
+          />
+          <Input
+            :id="`example-${input.name}`"
+            v-model="examples[input.name]"
+            :type="input.kind === 'date' ? 'date' : 'text'"
+          />
+        </div>
+        <div class="flex-1 min-w-48">
           <FieldLabel
             for="test-email"
             icon="i-lucide-mail"
@@ -276,7 +405,7 @@ onMounted(async () => {
           variant="faded"
           color="slate"
           :is-loading="isTesting"
-          :disabled="!hasRequest || !email.trim()"
+          :disabled="!canTest"
         />
       </form>
       <p

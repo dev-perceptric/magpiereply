@@ -12,11 +12,19 @@ import type { ImportKind } from './sources.js';
 // with its own OAuth (shopify-auth.ts) and is read through the store's Admin API, with a client id and secret from the
 // environment. HubSpot is signed in to and read through Composio (composio.ts), which keeps its keys.
 
-export type Provider = 'stripe' | 'linear' | 'hubspot' | 'shopify' | 'notion' | 'intercom' | 'atlassian';
+export type Provider = 'stripe' | 'linear' | 'hubspot' | 'shopify' | 'notion' | 'intercom' | 'atlassian' | 'calcom';
+
+// Apps an admin connects by pasting a key from the app's own settings (lookups/key-apps.ts).
+export const KEY_PROVIDERS = ['calcom'] as const satisfies Provider[];
+export type KeyProvider = (typeof KEY_PROVIDERS)[number];
+
+export function isKeyProvider(provider: string): provider is KeyProvider {
+  return (KEY_PROVIDERS as readonly string[]).includes(provider);
+}
 
 export interface ProviderInfo {
   name: string;
-  // Null for Shopify, which has no MCP server for a store, and for apps read through Composio.
+  // Null for Shopify, which has no MCP server for a store, and for apps read through Composio or with a pasted key.
   mcpUrl: string | null;
   scope: string;
   // Set when the app has no self-registration and needs a client from its developer dashboard.
@@ -39,6 +47,7 @@ export const PROVIDERS: Record<Provider, ProviderInfo> = {
     clientFromEnv: { id: 'SHOPIFY_CLIENT_ID', secret: 'SHOPIFY_CLIENT_SECRET' },
     usedFor: ['lookups', 'imports'],
   },
+  calcom: { name: 'Cal.com', mcpUrl: null, scope: '', usedFor: ['lookups'] },
   notion: { name: 'Notion', mcpUrl: 'https://mcp.notion.com/mcp', scope: '', usedFor: ['imports'] },
   intercom: { name: 'Intercom', mcpUrl: 'https://mcp.intercom.com/mcp', scope: 'mcp', usedFor: ['imports'] },
   atlassian: {
@@ -274,6 +283,14 @@ export async function saveTokens(deps: AppsDeps, connectionId: number, tokens: T
   );
 }
 
+export async function connectWithKey(deps: AppsDeps, teamId: number, provider: KeyProvider, key: string): Promise<void> {
+  await deps.db.query(
+    `insert into agent.connections (team_id, provider, status, access_token_enc, connected_at) values ($1, $2, 'connected', $3, now())
+     on conflict (team_id, provider) do update set status = 'connected', error = null, access_token_enc = excluded.access_token_enc, connected_at = now()`,
+    [teamId, provider, encrypt(key, deps.encryptionKey)],
+  );
+}
+
 export interface ConnectOutcome {
   accountId: number | null;
   provider: Provider | null;
@@ -378,8 +395,8 @@ export async function connectionsForTurn(deps: AppsDeps, teamId: number): Promis
   const rows = await deps.db.query<{ provider: string }>("select provider from agent.connections where team_id = $1 and status = 'connected'", [teamId]);
   const result: TeamConnection[] = [];
   for (const { provider } of rows.rows) {
-    // Apps read through Composio are lookups (lookups/), so their keys never leave it.
-    if (!isProvider(provider) || !usedForLookups(provider) || PROVIDERS[provider].composioAuthConfig) continue;
+    // Apps read through Composio or with a pasted key are lookups (lookups/), so their keys never reach the brain.
+    if (!isProvider(provider) || !usedForLookups(provider) || PROVIDERS[provider].composioAuthConfig || isKeyProvider(provider)) continue;
     const access = await accessFor(deps, teamId, provider);
     if (!access) continue;
     const url = provider === 'shopify' ? shopifyAdminUrl(access.site!) : mcpUrlFor(provider);
@@ -447,12 +464,12 @@ async function refreshMcp(deps: AppsDeps, provider: Provider, refreshToken: stri
 }
 
 // The provider refused a key it gave earlier (during an import), so the team has to connect the app again.
-export async function markSignInLost(deps: AppsDeps, teamId: number, provider: Provider): Promise<void> {
+export async function markSignInLost(deps: AppsDeps, teamId: number, provider: Provider, message = 'The sign-in expired. Connect again.'): Promise<void> {
   const found = await deps.db.query<{ id: string }>("select id from agent.connections where team_id = $1 and provider = $2 and status = 'connected'", [
     teamId,
     provider,
   ]);
-  for (const row of found.rows) await markFailed(deps, Number(row.id), 'The sign-in expired. Connect again.');
+  for (const row of found.rows) await markFailed(deps, Number(row.id), message);
 }
 
 export async function markFailed(deps: AppsDeps, connectionId: number, error: string): Promise<void> {
@@ -463,6 +480,8 @@ export interface ConnectionRow {
   provider: Provider;
   name: string;
   available: boolean;
+  // Connected with a pasted key, so there is no sign-in page.
+  needs_key: boolean;
   status: 'not_connected' | 'pending' | 'connected' | 'failed';
   error: string | null;
   connectedAt: string | null;
@@ -484,6 +503,7 @@ export async function listConnections(deps: AppsDeps, teamId: number): Promise<C
       provider,
       name: PROVIDERS[provider].name,
       available: configured(deps, provider),
+      needs_key: isKeyProvider(provider),
       status: row?.status ?? 'not_connected',
       error: row?.error ?? null,
       connectedAt: row?.connected_at?.toISOString() ?? null,

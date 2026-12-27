@@ -37,6 +37,13 @@ export interface ToolAnswer {
 
 export const amountOf = (action: Pick<Action, 'amountMinor' | 'currency'>): string => formatAmount(action.amountMinor, action.currency);
 
+// What people call an action in notes.
+export function nameOf(action: Action): string {
+  return action.kind === 'stripe_refund' ? `refund #${action.id} (${amountOf(action)})` : `change #${action.id} (${action.details.change?.name ?? 'removed'})`;
+}
+
+export const titleOf = (action: Action): string => nameOf(action).replace(/^./, letter => letter.toUpperCase());
+
 export function dayOf(at: Date | number): string {
   const date = typeof at === 'number' ? new Date(at * 1000) : at;
   return date.toLocaleDateString('en-US', { timeZone: 'UTC', year: 'numeric', month: 'short', day: 'numeric' });
@@ -201,7 +208,7 @@ export async function answer(deps: AppsDeps, pass: ActionPass, said: 'yes' | 'no
   if (!settings.enabled || (await actionsPaused(db))) {
     return handOff(pass, `The customer said ${said} to a refund, and Magpie isn't handling refunds right now.`, 'Say a teammate will look into it.');
   }
-  const mine = (await actionsIn(db, pass.teamId, pass.conversationId)).filter(action => action.customerEmail === pass.email);
+  const mine = (await actionsIn(db, pass.teamId, pass.conversationId)).filter(action => action.kind === 'stripe_refund' && action.customerEmail === pass.email);
   // The oldest question first, so with two open refunds each answer goes to one.
   const waiting = mine.filter(action => action.status === 'awaiting_customer' && action.askedMessageId !== null && pass.messageId > action.askedMessageId).pop();
   if (waiting) {

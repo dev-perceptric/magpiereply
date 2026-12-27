@@ -1,12 +1,13 @@
 import type { AppsDeps } from '../apps.js';
 import { actionsPaused } from '../trust.js';
-import { amountOf, FIRST_REMINDER_MS, recheck } from './gate.js';
+import { makeChange, shownValues } from './change.js';
+import { amountOf, FIRST_REMINDER_MS, nameOf, recheck, titleOf } from './gate.js';
 import { formatAmount } from './money.js';
 import { findRefund, settleByHand, type Found } from './refund-check.js';
-import { actionsIn, findAction, move, refundSettings, UNFINISHED, WAITING, type Action, type ActionStatus, type NewMessage } from './store.js';
+import { actionsIn, approverTeamOf, findAction, move, refundSettings, UNFINISHED, WAITING, type Action, type ActionStatus, type NewMessage } from './store.js';
 import { readStripe, StripeReadError } from './stripe-read.js';
 
-// What a teammate can do with a refund from the card in the inbox. The app says who they are; whether they may is
+// What a teammate can do with a refund or a change from the card in the inbox. The app says who they are; whether they may is
 // decided here.
 
 export const DECISIONS = ['approve', 'reject', 'done', 'cancel', 'try_again'] as const;
@@ -55,8 +56,9 @@ function stripeUrl(action: Action): string {
 function toCard(action: Action, mayDecide: boolean) {
   return {
     id: action.id,
+    kind: action.kind,
     status: action.status,
-    amount: amountOf(action),
+    ...(action.kind === 'stripe_refund' ? { amount: amountOf(action), stripe_url: stripeUrl(action) } : { name: action.details.change?.name ?? null, values: shownValues(action) }),
     original: action.details.original ?? null,
     target: action.details.target ?? null,
     warnings: action.details.warnings ?? [],
@@ -64,7 +66,6 @@ function toCard(action: Action, mayDecide: boolean) {
     decided_by: action.decidedByName,
     customer_message: action.customerMessage,
     fingerprint: action.fingerprint,
-    stripe_url: stripeUrl(action),
     can_decide: mayDecide,
   };
 }
@@ -76,9 +77,8 @@ function isShown(action: Action, now: Date): boolean {
 }
 
 export async function cardsFor(deps: AppsDeps, teamId: number, conversationId: number, actor: Actor, now = new Date()): Promise<ActionCard[]> {
-  const { approverTeamId } = await refundSettings(deps.db, teamId);
-  const actions = await actionsIn(deps.db, teamId, conversationId);
-  return actions.filter(action => isShown(action, now)).map(action => toCard(action, canDecide(actor, approverTeamId)));
+  const actions = (await actionsIn(deps.db, teamId, conversationId)).filter(action => isShown(action, now));
+  return Promise.all(actions.map(async action => toCard(action, canDecide(actor, await approverTeamOf(deps.db, action)))));
 }
 
 const DECIDED: Partial<Record<ActionStatus, string>> = {
@@ -94,7 +94,7 @@ function tooLate(action: Action): DecisionError {
   const did = DECIDED[action.status];
   if (did && action.decidedByName) return new DecisionError(`${action.decidedByName} already ${did} this.`, 409);
   if (action.status === 'declined') return new DecisionError('The customer changed their mind, so this refund is off.', 409);
-  if (action.status === 'expired') return new DecisionError('This refund expired. Ask Magpie or the customer to start again.', 409);
+  if (action.status === 'expired') return new DecisionError('This expired. Ask Magpie or the customer to start again.', 409);
   return new DecisionError('This changed. Take another look.', 409);
 }
 
@@ -125,7 +125,7 @@ async function start(deps: AppsDeps, action: Action, request: DecisionRequest, n
       now,
       reason: result.reason,
       decidedBy,
-      tell: [{ audience: 'team', content: `Refund #${action.id} (${amountOf(action)}) stopped. ${result.reason} ${next}`, needsPerson: true }],
+      tell: [{ audience: 'team', content: `${titleOf(action)} stopped. ${result.reason} ${next}`, needsPerson: true }],
     });
   }
   return move(deps.db, action.id, {
@@ -139,7 +139,7 @@ async function start(deps: AppsDeps, action: Action, request: DecisionRequest, n
     tell: [
       {
         audience: 'team',
-        content: `${actor.name} approved refund #${action.id} (${amountOf(action)}).\nNext: make the refund in Stripe: ${stripeUrl(action)}\nMagpie checks Stripe and tells the customer once it's there.`,
+        content: `${actor.name} approved ${nameOf(action)}.\nNext: make the refund in Stripe: ${stripeUrl(action)}\nMagpie checks Stripe and tells the customer once it's there.`,
       },
     ],
   });
@@ -156,14 +156,14 @@ function notYet(action: Action, found: Found): DecisionError {
 export async function decide(deps: AppsDeps, teamId: number, request: DecisionRequest, now = new Date()): Promise<ActionCard> {
   const { db } = deps;
   const { actor, decision } = request;
-  const settings = await refundSettings(db, teamId);
-  if (!canDecide(actor, settings.approverTeamId)) throw new DecisionError('Only administrators and the refund team can decide on refunds.', 403);
   const action = await findAction(db, teamId, request.actionId);
-  if (!action || action.conversationId !== request.conversationId) throw new DecisionError("That refund isn't in this conversation.", 404);
+  if (!action || action.conversationId !== request.conversationId) throw new DecisionError("That isn't in this conversation.", 404);
+  const isRefund = action.kind === 'stripe_refund';
+  if (!canDecide(actor, await approverTeamOf(db, action))) throw new DecisionError('Only administrators and the team that approves this can decide.', 403);
 
   // Saying no always works. Everything that can lead to money or a message waits while refunds are paused.
-  if (decision !== 'reject' && (await actionsPaused(db))) throw new DecisionError('Refunds are paused right now.', 409);
-  if (['approve', 'try_again'].includes(decision) && !settings.enabled) throw new DecisionError('Refunds are turned off for this account.', 409);
+  if (decision !== 'reject' && (await actionsPaused(db))) throw new DecisionError(`${isRefund ? 'Refunds' : 'Changes'} are paused right now.`, 409);
+  if (isRefund && ['approve', 'try_again'].includes(decision) && !(await refundSettings(db, teamId)).enabled) throw new DecisionError('Refunds are turned off for this account.', 409);
   if (request.fingerprint !== action.fingerprint) throw new DecisionError('This changed. Take another look.', 409);
 
   const allowed: Record<Decision, ActionStatus[]> = { approve: WAITING, reject: WAITING, done: ['by_hand'], cancel: ['by_hand'], try_again: ['failed'] };
@@ -177,9 +177,11 @@ export async function decide(deps: AppsDeps, teamId: number, request: DecisionRe
 
 async function apply(deps: AppsDeps, action: Action, request: DecisionRequest, now: Date): Promise<Action | null> {
   const { actor, decision } = request;
-  const name = `refund #${action.id} (${amountOf(action)})`;
+  const name = nameOf(action);
   const note = (content: string): NewMessage[] => [{ audience: 'team', content, needsPerson: true }];
-  if (decision === 'approve' || decision === 'try_again') return start(deps, action, request, now);
+  if (decision === 'approve' || decision === 'try_again') {
+    return action.kind === 'stripe_refund' ? start(deps, action, request, now) : makeChange(deps, action, actor, request.customerMessage, now);
+  }
   if (decision === 'reject') {
     return move(deps.db, action.id, {
       from: WAITING,

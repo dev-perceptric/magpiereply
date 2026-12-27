@@ -1,9 +1,11 @@
-# AI agent → Connectors: a team's own APIs, read for one signed-in customer at a time. Administrators only.
+# AI agent → Connectors: a team's own APIs, used for one signed-in customer at a time. Administrators only.
 class Api::V1::Accounts::AiAgents::ConnectorsController < Api::V1::Accounts::AiAgents::BaseController
   AUTH_FIELDS = [:kind, :header, :value].freeze
+  INPUT_FIELDS = [:name, :kind, :ask].freeze
 
   def index
-    render json: { connectors: connectors_client.connectors(Current.account.id) }
+    teams = Current.account.teams.order(:name).map { |team| { id: team.id, name: team.name } }
+    render json: { connectors: connectors_client.connectors(Current.account.id), teams: teams }
   end
 
   def create
@@ -25,13 +27,16 @@ class Api::V1::Accounts::AiAgents::ConnectorsController < Api::V1::Accounts::AiA
   end
 
   def test
-    request = params.permit(:id, :url, :email, auth: AUTH_FIELDS)
+    request = params.permit(:id, :url, :email, auth: AUTH_FIELDS, inputs: [INPUT_FIELDS], values: {})
     render json: { fields: connectors_client.test_connector(Current.account.id, request.to_h) }
   end
 
   private
 
   def connector_params
-    params.permit(:name, :purpose, :url, :email_field, :enabled, auth: AUTH_FIELDS, fields: []).to_h
+    permitted = params.permit(:name, :purpose, :method, :url, :body, :done_message, :approver_team_id, :email_field, :enabled,
+                              auth: AUTH_FIELDS, inputs: [INPUT_FIELDS], fields: [])
+    Current.account.teams.find(permitted[:approver_team_id]) if permitted[:approver_team_id].present?
+    permitted.to_h
   end
 end

@@ -9,6 +9,13 @@ export const TOOLS = [
     stepTool: 'stripe',
   },
   {
+    name: 'stripe_billing',
+    icon: 'i-lucide-calendar-sync',
+    source: 'app',
+    app: 'stripe',
+    stepTool: 'stripe',
+  },
+  {
     name: 'propose_refund',
     icon: 'i-lucide-undo-2',
     source: 'app',

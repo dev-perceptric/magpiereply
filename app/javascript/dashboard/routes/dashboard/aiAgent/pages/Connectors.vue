@@ -9,6 +9,7 @@ import Dialog from 'dashboard/components-next/dialog/Dialog.vue';
 import { useAppConnections } from '../composables/useAppConnections';
 import { MAX_CONNECTORS } from '../constants/connectors';
 import AgentPageHeader from '../components/AgentPageHeader.vue';
+import AppKeyDialog from '../components/AppKeyDialog.vue';
 import AvailableApps from '../components/AvailableApps.vue';
 import ConnectedApps from '../components/ConnectedApps.vue';
 import CustomConnectors from '../components/CustomConnectors.vue';
@@ -28,9 +29,21 @@ const available = computed(() =>
 );
 
 const storeDialog = ref(null);
+const keyDialog = ref(null);
+const keyApp = ref(null);
 const start = app => {
-  if (app.provider === 'shopify') storeDialog.value?.open();
-  else connect(app.provider);
+  if (app.provider === 'shopify') {
+    storeDialog.value?.open();
+  } else if (app.needs_key) {
+    keyApp.value = app;
+    keyDialog.value?.open();
+  } else {
+    connect(app.provider);
+  }
+};
+const connectWithKey = async key => {
+  const isConnected = await connect(keyApp.value.provider, { api_key: key });
+  if (isConnected) keyDialog.value?.close();
 };
 
 // Disconnecting stops answers that use the app right away, so it asks first.
@@ -60,13 +73,9 @@ const loadConnectors = async () => {
 const toggle = async (connector, enabled) => {
   saving.value = connector.id;
   try {
-    const { data } = await aiAgentAPI.setConnectorEnabled(
-      connector.id,
-      enabled
-    );
-    connectors.value = connectors.value.map(item =>
-      item.id === connector.id ? data.connector : item
-    );
+    await aiAgentAPI.setConnectorEnabled(connector.id, enabled);
+    // Which connectors sound alike depends on the ones that are on.
+    await loadConnectors();
   } catch (error) {
     useAlert(errorMessage(error));
   } finally {
@@ -132,7 +141,13 @@ onMounted(() => {
     <ShopifyStoreDialog
       ref="storeDialog"
       :is-loading="busy === 'shopify'"
-      @confirm="connect('shopify', $event)"
+      @confirm="connect('shopify', { shop: $event })"
+    />
+    <AppKeyDialog
+      ref="keyDialog"
+      :app="keyApp"
+      :is-loading="Boolean(keyApp) && busy === keyApp.provider"
+      @confirm="connectWithKey"
     />
     <Dialog
       ref="disconnectDialog"

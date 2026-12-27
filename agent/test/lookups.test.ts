@@ -1,10 +1,10 @@
 import { afterAll, beforeEach, describe, expect, it } from 'vitest';
-import type { AppsDeps } from '../src/apps.js';
+import { connectionsForTurn, type AppsDeps } from '../src/apps.js';
 import { decrypt } from '../src/crypto.js';
 import type { Db } from '../src/db.js';
 import { createHttpApp } from '../src/http.js';
 import { fieldsOf, onlyForEmail, pick } from '../src/lookups/fields.js';
-import { lookupsForTurn, type TurnLookups } from '../src/lookups/index.js';
+import { lookupsForTurn, lookupTools, type TurnLookups } from '../src/lookups/index.js';
 import { createTestTeam, ENCRYPTION_KEY, freshDb, INTERNAL_KEY } from './helpers.js';
 
 const ACCOUNT_ID = 4;
@@ -72,11 +72,11 @@ async function call(method: string, path: string, body?: unknown, key = INTERNAL
   return { status: response.status, body: (await response.json().catch(() => null)) as any };
 }
 
-async function runTool(lookups: TurnLookups, tool: string, token = lookups.token) {
+async function runTool(lookups: TurnLookups, tool: string, token = lookups.token, details?: object) {
   const response = await app().request('/lookups/run', {
     method: 'POST',
     headers: { authorization: `Bearer ${token}`, 'content-type': 'application/json' },
-    body: JSON.stringify({ tool }),
+    body: JSON.stringify({ tool, details }),
   });
   return { status: response.status, body: (await response.json()) as any };
 }
@@ -144,7 +144,7 @@ describe('custom connectors', () => {
     expect((await test('https://intranet.example.com/?e={{verified_email}}')).body.error).toContain('public https site');
     expect((await test('http://api.acme.com/?e={{verified_email}}')).body.error).toContain('start with https');
     expect((await test('https://api.acme.com/customers')).body.error).toContain('{{verified_email}}');
-    expect((await test('https://{{verified_email}}/customers')).body.error).toContain('belongs in the path');
+    expect((await test('https://{{verified_email}}/customers')).body.error).toContain('belong in the path');
     expect(calls).toEqual([]);
 
     answer = () => new Response(null, { status: 302, headers: { location: 'https://evil.example.com/' } });
@@ -192,9 +192,20 @@ describe('custom connectors', () => {
     expect((await call('DELETE', `/connectors/${connector.id}`)).status).toBe(200);
   });
 
-  it('stops at ten', async () => {
-    for (let index = 0; index < 10; index += 1) await call('POST', '/connectors', loyalty);
-    expect(await call('POST', '/connectors', loyalty)).toMatchObject({ status: 422, body: { error: 'You can have 10 custom connectors.' } });
+  it('stops at thirty', async () => {
+    for (let index = 0; index < 30; index += 1) await call('POST', '/connectors', loyalty);
+    expect(await call('POST', '/connectors', loyalty)).toMatchObject({ status: 422, body: { error: 'You can have 30 custom connectors.' } });
+  });
+
+  it('points out connectors that sound alike, while both are on', async () => {
+    await call('POST', '/connectors', loyalty);
+    await call('POST', '/connectors', { ...loyalty, name: 'Loyalty tier', purpose: 'Points and tier' });
+    await call('POST', '/connectors', { ...loyalty, name: 'Warranty', purpose: 'When a product stops being covered' });
+    const twins = async () => (await call('GET', '/connectors')).body.connectors.map((row: { sounds_like: string | null }) => row.sounds_like);
+
+    expect(await twins()).toEqual(['Loyalty tier', 'Loyalty points', null]);
+    expect((await call('PATCH', '/connectors/2', { enabled: false })).body.connector.sounds_like).toBeNull();
+    expect(await twins()).toEqual([null, null, null]);
   });
 });
 
@@ -252,6 +263,136 @@ describe('lookups in a turn', () => {
     answer = () => json({ points: 1 });
     await runTool(lookups, 'lookup__loyalty_points_1');
     expect(await lastError()).toBeNull();
+  });
+});
+
+describe('lookups that take details', () => {
+  const order = {
+    ...loyalty,
+    name: 'Order status',
+    purpose: 'Where an order is.',
+    url: 'https://api.acme.com/orders/{{order_number}}',
+    inputs: [{ name: 'order_number', kind: 'text', ask: 'the order number, like A-1001' }],
+    fields: ['status'],
+    email_field: 'buyer.email',
+  };
+  const TOOL = 'lookup__order_status_1';
+  const lookUp = async (details?: object) => {
+    const lookups = (await lookupsForTurn(deps(), teamId, verified))!;
+    return (await runTool(lookups, TOOL, lookups.token, details)).body;
+  };
+
+  it('needs the email check, and a description of each placeholder', async () => {
+    const save = async (change: object) => (await call('POST', '/connectors', { ...order, ...change })).body.error;
+
+    expect(await save({ email_field: null })).toContain("Pick the field with the customer's email.");
+    expect(await save({ inputs: [] })).toBe('Describe {{order_number}}, so Magpie knows what to ask for.');
+    expect(await save({ url: 'https://api.acme.com/orders?email={{verified_email}}' })).toBe("{{order_number}} isn't in the address or the body.");
+    expect(await save({ url: 'https://api.acme.com/orders/{{Order number}}' })).toContain('Use small letters');
+    expect(await save({ url: 'https://{{order_number}}.acme.com/orders' })).toContain('belong in the path');
+    // Nobody can guess their way to a record with a date, so the email in the address is enough.
+    const byDay = { url: 'https://api.acme.com/visits?email={{verified_email}}&day={{day}}', inputs: [{ name: 'day', kind: 'date', ask: 'the day' }], email_field: null };
+    expect((await call('POST', '/connectors', { ...order, ...byDay })).status).toBe(201);
+  });
+
+  it('reads an order by its number, only when it carries the verified email', async () => {
+    await call('POST', '/connectors', order);
+    const [tool] = (await lookupsForTurn(deps(), teamId, verified))!.tools;
+    expect(tool!.input_schema).toEqual({ type: 'object', properties: { order_number: { type: 'string', description: 'the order number, like A-1001' } }, required: ['order_number'] });
+
+    answer = () => json({ status: 'Shipped', buyer: { email: DANA } });
+    expect(await lookUp({ order_number: ' A/1 001 ' })).toEqual({ result: '{"status":"Shipped"}' });
+    expect(calls[0]!.url).toBe('https://api.acme.com/orders/A%2F1%20001');
+
+    const notFound = { error: 'no_record', say: "Say you can't find that under their signed-in email, and ask them to check it." };
+    answer = () => json({ status: 'Shipped', buyer: { email: 'sam@example.com' } });
+    expect(await lookUp({ order_number: 'A-1002' })).toEqual(notFound);
+    answer = () => json({ status: 'Shipped' });
+    expect(await lookUp({ order_number: 'A-1003' })).toEqual(notFound);
+    answer = () => json({}, 404);
+    expect(await lookUp({ order_number: 'A-1004' })).toEqual(notFound);
+  });
+
+  it('asks for a detail that is missing or could change the address', async () => {
+    await call('POST', '/connectors', order);
+    for (const bad of [undefined, {}, { order_number: ' ' }, { order_number: '..' }, { order_number: 'a\nb' }, { order_number: 'x'.repeat(201) }]) {
+      expect(await lookUp(bad)).toEqual({ error: 'missing_detail', say: 'Ask the customer for this first: the order number, like A-1001.' });
+    }
+    expect(calls).toEqual([]);
+  });
+
+  it('is tested with an example, and stays off phone calls', async () => {
+    answer = () => json({ status: 'Shipped', buyer: { email: DANA } });
+    const test = { url: order.url, auth: order.auth, inputs: order.inputs, email: DANA };
+    expect((await call('POST', '/connectors/test', test)).body.error).toBe('Fill in an example for each detail.');
+    const { body } = await call('POST', '/connectors/test', { ...test, values: { order_number: '7' } });
+    expect(body.fields).toContainEqual({ path: 'buyer.email', sample: DANA, sensitive: false, matches_email: true });
+
+    await call('POST', '/connectors', order);
+    expect(await lookupTools(deps(), teamId, 'call')).toEqual([]);
+    expect(await lookupTools(deps(), teamId, 'staff')).toHaveLength(1);
+  });
+});
+
+describe('Cal.com with a key', () => {
+  const booking = (email: string) => ({ id: 1, title: 'Fitting', status: 'accepted', start: '2033-09-05T09:00:00Z', end: '2033-09-05T09:30:00Z', location: 'Studio', attendees: [{ name: 'D', email }] });
+  const types = [
+    { id: 7, title: 'Fitting', slug: 'fitting', lengthInMinutes: 30, bookingUrl: 'https://cal.com/acme/fitting', hidden: false },
+    { id: 8, title: 'Repair visit', slug: 'repair', lengthInMinutes: 60, bookingUrl: 'https://cal.com/acme/repair', hidden: false },
+    { id: 9, title: 'Staff only', slug: 'staff', hidden: true },
+  ];
+  let bookings: object[];
+  const connect = () => call('POST', '/apps/calcom/connect', { api_key: ' cal_live_1 ' });
+  const lookUp = async (tool: string, details?: object) => {
+    const lookups = (await lookupsForTurn(deps(), teamId, verified))!;
+    return (await runTool(lookups, tool, lookups.token, details)).body;
+  };
+
+  beforeEach(() => {
+    bookings = [booking('DANA@example.com'), booking('sam@example.com')];
+    answer = () => {
+      const { url } = calls.at(-1)!;
+      if (url.includes('/event-types')) return json({ status: 'success', data: types });
+      if (url.includes('/slots')) return json({ status: 'success', data: { '2033-09-05': [{ start: '2033-09-05T09:00:00.000Z' }, { start: '2033-09-05T10:30:00.000Z' }] } });
+      return json({ status: 'success', data: bookings });
+    };
+  });
+
+  it('tries the key before it saves it', async () => {
+    answer = () => json({}, 401);
+    expect(await connect()).toMatchObject({ status: 422, body: { error: 'Cal.com refused that key. Check it and try again.' } });
+    expect((await call('POST', '/apps/calcom/connect', { api_key: 'two words' })).status).toBe(422);
+    expect(await lookupsForTurn(deps(), teamId, verified)).toBeUndefined();
+  });
+
+  it("reads only the customer's own bookings, and never gives the key to the brain", async () => {
+    expect((await connect()).body).toEqual({ status: 'connected' });
+    expect(calls[0]).toMatchObject({ url: 'https://api.cal.com/v2/event-types', headers: { authorization: 'Bearer cal_live_1', 'cal-api-version': '2026-06-12' } });
+    expect(await connectionsForTurn(deps(), teamId)).toEqual([]);
+
+    const { result } = await lookUp('lookup__calcom_bookings');
+    expect(JSON.parse(result)).toEqual({ bookings: [{ title: 'Fitting', status: 'accepted', start: '2033-09-05T09:00:00Z', end: '2033-09-05T09:30:00Z', location: 'Studio' }] });
+    expect(new URL(calls.at(-1)!.url).searchParams.get('attendeeEmail')).toBe(DANA);
+    bookings = [booking('sam@example.com')];
+    expect(await lookUp('lookup__calcom_bookings')).toMatchObject({ error: 'no_record' });
+  });
+
+  it('finds open times for a meeting the team offers, and asks which one when it is unclear', async () => {
+    await connect();
+    const { result } = await lookUp('lookup__calcom_times', { meeting: 'fitting', from_day: '2033-09-05' });
+    expect(JSON.parse(result)).toEqual({ meeting: 'Fitting', minutes: 30, book_here: 'https://cal.com/acme/fitting', open_times_utc: { '2033-09-05': ['09:00', '10:30'] } });
+    expect(Object.fromEntries(new URL(calls.at(-1)!.url).searchParams)).toEqual({ eventTypeId: '7', start: '2033-09-05', end: '2033-09-11', timeZone: 'UTC' });
+
+    expect(await lookUp('lookup__calcom_times', { meeting: 'Staff only', from_day: '2033-09-05' })).toEqual({ error: 'missing_detail', say: 'Ask the customer which meeting they want: Fitting, Repair visit.' });
+    expect(await lookUp('lookup__calcom_times', { meeting: 'fitting', from_day: 'Monday' })).toEqual({ error: 'missing_detail', say: 'Ask the customer for this first: the first day that suits them. It must be a date.' });
+  });
+
+  it('asks the team to connect again when the key stops working', async () => {
+    await connect();
+    answer = () => json({}, 401);
+    expect(await lookUp('lookup__calcom_bookings')).toMatchObject({ error: 'lookup_failed' });
+    const row = (await call('GET', '/apps')).body.apps.find((shown: { provider: string }) => shown.provider === 'calcom');
+    expect(row).toMatchObject({ status: 'failed', needs_key: true, error: 'The key stopped working. Connect again with a new one.' });
   });
 });
 

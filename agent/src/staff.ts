@@ -117,7 +117,7 @@ export function staffRoutes(deps: InternalDeps): Hono {
         team_id: String(teamId),
         train: await trainForBrain(deps.db, teamId, 'live'),
         connections: appsDeps ? await connectionsForTurn(appsDeps, teamId) : [],
-        lookups: appsDeps ? await lookupsForTurn(appsDeps, teamId, { email, verified: true }) : undefined,
+        lookups: appsDeps ? await lookupsForTurn(appsDeps, teamId, { email, verified: true }, { use: 'staff' }) : undefined,
       });
       await addCost(deps.db, teamId, use.id, step.cost_usd);
       const { cost_usd: _, ...forApp } = step;

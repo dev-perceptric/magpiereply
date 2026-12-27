@@ -1,6 +1,7 @@
 import { flushPromises, mount } from '@vue/test-utils';
 import { withFullI18n } from 'test-i18n';
 import aiAgentAPI from 'dashboard/api/aiAgent';
+import MenuSelect from '../components/MenuSelect.vue';
 import Connector from '../pages/Connector.vue';
 
 withFullI18n();
@@ -31,7 +32,12 @@ const SAVED = {
   id: 3,
   name: 'Loyalty points',
   purpose: 'Balance and tier',
+  method: 'GET',
   url: URL,
+  inputs: [],
+  body: null,
+  done_message: null,
+  approver_team_id: null,
   auth: { kind: 'bearer', header: null, saved: true },
   fields: ['points'],
   email_field: 'email',
@@ -45,7 +51,9 @@ const ANSWER = [
 ];
 
 const mountPage = async (props = {}) => {
-  aiAgentAPI.connectors.mockResolvedValue({ data: { connectors: [SAVED] } });
+  aiAgentAPI.connectors.mockResolvedValue({
+    data: { connectors: [SAVED], teams: [{ id: 7, name: 'Billing' }] },
+  });
   const wrapper = mount(Connector, {
     props,
     global: {
@@ -104,8 +112,10 @@ describe('Custom connector page', () => {
     expect(aiAgentAPI.createConnector).toHaveBeenCalledWith({
       name: 'Loyalty points',
       purpose: 'Balance and tier',
+      method: 'GET',
       url: URL,
       auth: { kind: 'none' },
+      inputs: [],
       fields: ['email', 'points'],
       email_field: 'email',
       enabled: true,
@@ -124,6 +134,8 @@ describe('Custom connector page', () => {
       id: 3,
       url: URL,
       auth: { kind: 'bearer' },
+      inputs: [],
+      values: {},
       email: 'maya@example.com',
     });
     expect(isOn(wrapper, 'email')).toBe(false);
@@ -135,6 +147,85 @@ describe('Custom connector page', () => {
       3,
       expect.objectContaining({ name: 'Points', auth: { kind: 'bearer' } })
     );
+  });
+
+  it('asks for each detail in the address, and needs the email check then', async () => {
+    aiAgentAPI.createConnector.mockResolvedValue({
+      data: { connector: SAVED },
+    });
+    const wrapper = await mountPage();
+    const missing = () => wrapper.find('[data-test="missing"]').text();
+    await wrapper.find('#connector-name').setValue('Order status');
+    await wrapper.find('#connector-purpose').setValue('Where an order is');
+    await wrapper
+      .find('#connector-address')
+      .setValue('https://api.example.com/orders/{{order_number}}');
+    expect(missing()).toBe('A detail has no description');
+    await wrapper
+      .find('[data-test="input-order_number"] input')
+      .setValue('the order number');
+
+    await wrapper.find('#example-order_number').setValue('A-1');
+    await runTest(wrapper, [ANSWER[1]]);
+    expect(missing()).toBe("Pick the field with the customer's email");
+    await runTest(wrapper);
+    await button(wrapper, 'Save connector').trigger('click');
+    await flushPromises();
+
+    const inputs = [
+      { name: 'order_number', kind: 'text', ask: 'the order number' },
+    ];
+    expect(aiAgentAPI.testConnector).toHaveBeenCalledWith(
+      expect.objectContaining({ inputs, values: { order_number: 'A-1' } })
+    );
+    expect(aiAgentAPI.createConnector).toHaveBeenCalledWith(
+      expect.objectContaining({ inputs, email_field: 'email' })
+    );
+  });
+
+  it('saves a change with its message and approvers, and never tests it', async () => {
+    aiAgentAPI.createConnector.mockResolvedValue({
+      data: { connector: SAVED },
+    });
+    const wrapper = await mountPage();
+    const menu = name =>
+      wrapper
+        .findAllComponents(MenuSelect)
+        .find(item => item.props('name') === name);
+    menu('method').vm.$emit('update:modelValue', 'POST');
+    await flushPromises();
+    expect(wrapper.find('[data-test="test-connector"]').exists()).toBe(false);
+
+    await wrapper.find('#connector-name').setValue('Skip a box');
+    await wrapper.find('#connector-purpose').setValue('Skipping a delivery');
+    await wrapper
+      .find('#connector-address')
+      .setValue('https://api.example.com/skip');
+    await wrapper.find('#connector-body').setValue('{ "box": "{{box}}" }');
+    await wrapper
+      .find('[data-test="input-box"] input')
+      .setValue('the box number');
+    expect(wrapper.find('[data-test="missing"]').text()).toBe(
+      'Message for the customer missing'
+    );
+    await wrapper.find('#connector-done').setValue('Skipped.');
+    menu('approver').vm.$emit('update:modelValue', 7);
+    await flushPromises();
+    await button(wrapper, 'Save connector').trigger('click');
+    await flushPromises();
+
+    expect(aiAgentAPI.createConnector).toHaveBeenCalledWith({
+      name: 'Skip a box',
+      purpose: 'Skipping a delivery',
+      method: 'POST',
+      url: 'https://api.example.com/skip',
+      auth: { kind: 'none' },
+      inputs: [{ name: 'box', kind: 'text', ask: 'the box number' }],
+      enabled: true,
+      body: '{ "box": "{{box}}" }',
+      done_message: 'Skipped.',
+      approver_team_id: 7,
+    });
   });
 
   it('shows why a test failed', async () => {

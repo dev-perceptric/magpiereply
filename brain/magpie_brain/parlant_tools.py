@@ -101,6 +101,13 @@ async def list_recent_charges(context: p.ToolContext) -> p.ToolResult:
 
 
 @p.tool
+async def stripe_billing(context: p.ToolContext) -> p.ToolResult:
+    """The signed-in customer's subscriptions (plan, status, renewal or end date) and 10 latest invoices, each with a
+    link to view or pay it. Takes no input."""
+    return await _run(context, "stripe_billing", {})
+
+
+@p.tool
 async def propose_refund(context: p.ToolContext, charge_id: str) -> p.ToolResult:
     """Propose refunding a duplicate charge found in the customer's recent charges. Nothing is refunded yet."""
     return await _run(context, "propose_refund", {"charge_id": charge_id})
@@ -226,14 +233,24 @@ async def call_linear(
 
 
 @p.tool
-async def call_lookup(context: p.ToolContext, name: str) -> p.ToolResult:
-    """Look up the signed-in customer's own record by the lookup's name, from the list of lookups you were given."""
+async def call_lookup(
+    context: p.ToolContext,
+    name: str,
+    details: Annotated[
+        str, p.ToolParameterOptions(description="What the customer told you, as a JSON object, like {\"order_number\": \"A-1001\"}.")
+    ] = "{}",
+) -> p.ToolResult:
+    """Look up the signed-in customer's own record, or ask the team to make a change for them, by its name from the
+    list of lookups you were given."""
     turn = _turn_for(context)
     if turn is None:
         return _result(NO_TURN)
+    parsed = _parse_arguments(details)
+    if parsed is None:
+        return _refuse(turn, name, {"details": details[:200]}, {"error": "bad_arguments", "say": "Pass the details as a JSON object."})
     if not any(app.owns(name) for app in turn.team_tools if isinstance(app, LookupTools)):
-        return _refuse(turn, name, {}, NOT_ALLOWED)
-    return await _run(context, name, {})
+        return _refuse(turn, name, parsed, NOT_ALLOWED)
+    return await _run(context, name, parsed)
 
 
 async def linear_tool_list(turn: TurnContext) -> str:
@@ -255,18 +272,19 @@ async def linear_tool_list(turn: TurnContext) -> str:
 async def lookup_list(turn: TurnContext) -> str:
     """The lookups open to this customer and how to run them; empty when there are none."""
     lines = [
-        f"- {definition['name']}: {definition['description']}"
+        f"- {definition['name']}: {definition['description']}" + (f" Details: {json.dumps(schema)}" if (schema := definition["input_schema"]["properties"]) else "")
         for app in turn.team_tools
         if isinstance(app, LookupTools)
         for definition in await app.definitions()
     ]
-    return "\n".join(["Run one of these with call_lookup, passing its name:", *lines]) if lines else ""
+    return "\n".join(["Run one of these with call_lookup, passing its name and any details it needs:", *lines]) if lines else ""
 
 
 # Parlant fixes `consequential` when @p.tool runs and shares one registry keyed by name, so a team's switch needs a
 # second entry with its own name. The twin runs the same function, which records the Magpie name.
 PLAIN_TOOLS: dict[str, p.ToolEntry] = {
     "list_recent_charges": list_recent_charges,
+    "stripe_billing": stripe_billing,
     "propose_refund": propose_refund,
     "confirm_refund": confirm_refund,
     "shopify_orders": shopify_orders,
@@ -277,8 +295,8 @@ PLAIN_TOOLS: dict[str, p.ToolEntry] = {
     "call_lookup": call_lookup,
 }
 
-# A second check never stands between a customer and a person, so transfer_to_human has no twin. Lookups only read, so
-# teams can't ask for one there either.
+# A second check never stands between a customer and a person, so transfer_to_human has no twin. Lookups read, or wait
+# for a teammate's approval, so teams can't ask for one there either.
 CHECKED_TOOLS: dict[str, p.ToolEntry] = {
     name: p.tool(name=name + CHECKED_SUFFIX, consequential=True)(entry.function)
     for name, entry in PLAIN_TOOLS.items()
@@ -287,6 +305,7 @@ CHECKED_TOOLS: dict[str, p.ToolEntry] = {
 
 ALWAYS_ATTACHED = [
     "list_recent_charges",
+    "stripe_billing",
     "propose_refund",
     "confirm_refund",
     "shopify_orders",

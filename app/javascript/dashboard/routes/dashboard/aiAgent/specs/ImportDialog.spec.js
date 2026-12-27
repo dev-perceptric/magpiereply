@@ -159,10 +159,9 @@ describe('ImportDialog', () => {
     const wrapper = await mountDialog({ kind: 'shopify', source: null });
     await wrapper.find('input').setValue(' acme.myshopify.com ');
     await submit(wrapper);
-    expect(aiAgentAPI.connectApp).toHaveBeenCalledWith(
-      'shopify',
-      'acme.myshopify.com'
-    );
+    expect(aiAgentAPI.connectApp).toHaveBeenCalledWith('shopify', {
+      shop: 'acme.myshopify.com',
+    });
     expect(assign).toHaveBeenCalled();
     // Set before leaving, so the return to the Data page passes the import on to Content.
     expect(sessionStorage.getItem('magpie.importSignIn')).toBe('shopify');

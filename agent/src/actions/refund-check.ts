@@ -1,5 +1,5 @@
 import type { AppsDeps } from '../apps.js';
-import { amountOf } from './gate.js';
+import { titleOf } from './gate.js';
 import { move, type Action, type NewMessage } from './store.js';
 import { readStripe, type Refund } from './stripe-read.js';
 
@@ -41,7 +41,7 @@ export async function findRefund(deps: AppsDeps, action: Action): Promise<Found>
 export async function settleByHand(deps: AppsDeps, action: Action, found: Found, actor: string, now: Date): Promise<Action | null> {
   // Empty once the customer's details were cleared for a privacy request.
   const customer: NewMessage[] = action.customerMessage ? [{ audience: 'customer', content: action.customerMessage }] : [];
-  const name = `Refund #${action.id} (${amountOf(action)})`;
+  const name = titleOf(action);
   const after = (ms: number) => new Date(now.getTime() + ms);
   switch (found.kind) {
     case 'refunded':

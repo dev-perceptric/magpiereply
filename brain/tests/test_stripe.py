@@ -94,7 +94,8 @@ def test_disputed_and_partly_refunded_charges_are_left_to_people():
 class FakeStripeServer:
     """Stands in for fastmcp's Client on Stripe's MCP server, with a read tool that wants the account."""
 
-    def __init__(self, accounts, intents, required=("stripe_api_operation_id", "stripe_context", "livemode")):
+    def __init__(self, accounts, intents, required=("stripe_api_operation_id", "stripe_context", "livemode"), **lists):
+        self.lists = lists
         self.accounts, self.intents, self.required, self.reads = accounts, intents, list(required), []
 
     def __call__(self, transport):
@@ -118,7 +119,8 @@ class FakeStripeServer:
         else:
             self.reads.append(arguments)
             wanted = arguments["stripe_api_operation_id"]
-            answer = {"data": [{"id": "cus_1", "email": "[REDACTED]"}] if wanted == "GetCustomers" else self.intents}
+            rows = {"GetCustomers": [{"id": "cus_1", "email": "[REDACTED]"}], "GetPaymentIntents": self.intents, **self.lists}
+            answer = {"data": rows[wanted]}
         return SimpleNamespace(structured_content=answer, content=[])
 
 
@@ -158,3 +160,44 @@ async def test_a_sign_in_with_two_live_accounts_is_refused(monkeypatch):
     monkeypatch.setattr("magpie_brain.stripe.Client", FakeStripeServer([LIVE, {**LIVE, "stripe_context": "acct_2"}], []))
     with pytest.raises(LookupError, match="2 accounts"):
         await GatewayStripe("https://mcp.example.com", "key").charges_for("maya@example.com")
+
+
+DAY = 86_400
+
+
+async def test_subscriptions_and_invoices_are_read_for_the_customer(monkeypatch):
+    monthly = {"unit_amount": 2000, "currency": "usd", "nickname": "Pro", "recurring": {"interval": "month", "interval_count": 1}}
+    server = FakeStripeServer(
+        [LIVE],
+        [],
+        GetSubscriptions=[
+            {"status": "active", "start_date": DAY, "items": {"data": [{"quantity": 2, "price": monthly, "current_period_end": 40 * DAY}]}},
+            {"status": "active", "start_date": DAY, "cancel_at_period_end": True, "current_period_end": 40 * DAY, "items": {"data": []}},
+            {"status": "canceled", "ended_at": 20 * DAY, "cancel_at_period_end": True, "current_period_end": 40 * DAY, "items": {"data": []}},
+        ],
+        GetInvoices=[
+            {"status": "draft", "created": 41 * DAY, "total": 4000, "currency": "usd"},
+            {"number": "A-1", "status": "paid", "created": 10 * DAY, "total": 4000, "currency": "usd", "amount_remaining": 0},
+            {
+                "number": "A-2", "status": "open", "created": 30 * DAY, "total": 5000, "currency": "jpy", "amount_remaining": 5000,
+                "due_date": 45 * DAY, "hosted_invoice_url": "https://invoice.stripe.com/i/2", "lines": {"data": [{"description": "2 x Pro"}]},
+            },
+        ],
+    )
+    monkeypatch.setattr("magpie_brain.stripe.Client", server)
+
+    billing = await GatewayStripe("https://mcp.example.com", "key").billing_for("maya@example.com")
+
+    assert billing.subscriptions == [
+        {"status": "active", "items": ["2 x Pro 20.00 USD per month"], "started": "1970-01-02", "renews": "1970-02-10"},
+        {"status": "active", "started": "1970-01-02", "cancels_on": "1970-02-10"},
+        {"status": "canceled", "ended": "1970-01-21"},
+    ]
+    assert billing.invoices == [
+        {
+            "number": "A-2", "date": "1970-01-31", "status": "open", "total": "5000 JPY", "still_to_pay": "5000 JPY", "due": "1970-02-15",
+            "lines": ["2 x Pro"], "link": "https://invoice.stripe.com/i/2",
+        },
+        {"number": "A-1", "date": "1970-01-11", "status": "paid", "total": "40.00 USD"},
+    ]
+    assert [read["parameters"].get("customer") for read in server.reads] == [None, "cus_1", "cus_1"]

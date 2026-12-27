@@ -10,7 +10,7 @@ import {
   REFUND_STATUS,
 } from '../constants/refunds';
 
-// One refund Magpie proposed: both payments, what to look out for, and the decision.
+// One refund or change Magpie proposed: what it's about, what to look out for, and the decision.
 const props = defineProps({
   action: { type: Object, required: true },
   // The decision on its way, such as 'approve'.
@@ -30,18 +30,35 @@ const isWaiting = computed(() =>
     status.value
   )
 );
-const title = computed(() =>
-  t(`AI_AGENT.REFUNDS.STATUS.${status.value.toUpperCase()}`, {
+const isRefund = computed(() => props.action.kind === 'stripe_refund');
+const title = computed(() => {
+  const key = status.value.toUpperCase();
+  return isRefund.value
+    ? t(`AI_AGENT.REFUNDS.STATUS.${key}`, {
+        amount: props.action.amount,
+        name: props.action.decided_by,
+      })
+    : t(`AI_AGENT.CHANGES.STATUS.${key}`, {
+        change: props.action.name,
+        name: props.action.decided_by,
+      });
+});
+const paymentRow = (label, payment) => ({
+  label,
+  value: t('AI_AGENT.REFUNDS.PAYMENT', {
     amount: props.action.amount,
-    name: props.action.decided_by,
-  })
-);
-const payments = computed(() =>
-  [
-    { label: t('AI_AGENT.REFUNDS.ORIGINAL'), payment: props.action.original },
-    { label: t('AI_AGENT.REFUNDS.DUPLICATE'), payment: props.action.target },
-  ].filter(({ payment }) => payment)
-);
+    time: dateFormat(payment.created, PAYMENT_TIME),
+    description: payment.description,
+  }),
+});
+const rows = computed(() => {
+  const { original, target, values } = props.action;
+  if (!isRefund.value) return values;
+  return [
+    ...(original ? [paymentRow(t('AI_AGENT.REFUNDS.ORIGINAL'), original)] : []),
+    ...(target ? [paymentRow(t('AI_AGENT.REFUNDS.DUPLICATE'), target)] : []),
+  ];
+});
 const canApprove = computed(() => {
   const length = customerMessage.value.trim().length;
   return length > 0 && length <= MAX_REFUND_MESSAGE;
@@ -74,20 +91,12 @@ const approve = () =>
       {{ action.reason }}
     </p>
     <dl
-      v-if="isWaiting && payments.length"
+      v-if="isWaiting && rows.length"
       class="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 m-0 text-body-main"
     >
-      <template v-for="{ label, payment } in payments" :key="payment.id">
+      <template v-for="{ label, value } in rows" :key="label">
         <dt class="text-n-slate-11">{{ label }}</dt>
-        <dd class="m-0 text-n-slate-12 break-words">
-          {{
-            t('AI_AGENT.REFUNDS.PAYMENT', {
-              amount: action.amount,
-              time: dateFormat(payment.created, PAYMENT_TIME),
-              description: payment.description,
-            })
-          }}
-        </dd>
+        <dd class="m-0 text-n-slate-12 break-words">{{ value }}</dd>
       </template>
     </dl>
     <template v-if="isWaiting">
@@ -107,7 +116,11 @@ const approve = () =>
       <template v-if="isWaiting">
         <TextArea
           v-model="customerMessage"
-          :label="t('AI_AGENT.REFUNDS.MESSAGE')"
+          :label="
+            isRefund
+              ? t('AI_AGENT.REFUNDS.MESSAGE')
+              : t('AI_AGENT.CHANGES.MESSAGE')
+          "
           auto-height
           min-height="2.5rem"
           max-height="8rem"
@@ -124,7 +137,11 @@ const approve = () =>
             @click="decide('reject')"
           />
           <Button
-            :label="t('AI_AGENT.REFUNDS.APPROVE', { amount: action.amount })"
+            :label="
+              isRefund
+                ? t('AI_AGENT.REFUNDS.APPROVE', { amount: action.amount })
+                : t('AI_AGENT.CHANGES.APPROVE')
+            "
             color="teal"
             size="sm"
             :disabled="!canApprove || !!pending"

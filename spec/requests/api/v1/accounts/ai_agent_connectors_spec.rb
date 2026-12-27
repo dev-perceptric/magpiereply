@@ -32,6 +32,23 @@ RSpec.describe 'AI agent: connectors', type: :request do
     as(admin, :get, "#{base}/connectors")
 
     expect(response.parsed_body['connectors'].pluck('name')).to eq(['Loyalty points'])
+    expect(response.parsed_body['teams']).to eq([])
+  end
+
+  it "saves a change with the team that approves it, and never another account's team" do
+    team = create(:team, account: account)
+    change = {
+      name: 'Skip a box', purpose: 'Skipping a delivery', method: 'POST', url: 'https://api.example.com/boxes/{{box_number}}/skip',
+      auth: { kind: 'none' }, inputs: [{ name: 'box_number', kind: 'number', ask: 'the box number' }], body: '{"box": "{{box_number}}"}',
+      done_message: 'Skipped.', approver_team_id: team.id, enabled: true
+    }
+    created = stub_request(:post, "#{internal}/connectors").with(body: change).to_return(answer({ connector: connector }, status: 201))
+
+    as(admin, :post, "#{base}/connectors", change)
+    expect(response).to have_http_status(:created)
+    as(admin, :post, "#{base}/connectors", change.merge(approver_team_id: create(:team).id))
+    expect(response).to have_http_status(:not_found)
+    expect(created).to have_been_requested.once
   end
 
   it 'creates and updates a connector with only the fields the agent knows' do
@@ -57,7 +74,10 @@ RSpec.describe 'AI agent: connectors', type: :request do
   end
 
   it "tests an address and passes on the agent's reason when it fails" do
-    request = { url: attributes[:url], auth: { kind: 'none' }, email: 'maya@example.com' }
+    request = {
+      url: attributes[:url], auth: { kind: 'none' }, inputs: [{ name: 'card', kind: 'text', ask: 'the card number' }],
+      values: { card: '7' }, email: 'maya@example.com'
+    }
     refused = answer({ error: 'The API refused the key (401).' }, status: 422)
     stub_request(:post, "#{internal}/connectors/test").with(body: request).to_return(answer({ fields: [{ path: 'points' }] }), refused)
 

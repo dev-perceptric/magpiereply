@@ -200,6 +200,7 @@ function stepLabel(tool: BrainTurnResult['tools'][number]): string {
   if (tool.preview && tool.name === 'propose_refund') return `Would refund ${money(tool.would?.amount)} (preview)`;
   if (tool.preview && tool.name === 'send_verification_code') return 'Would email a sign-in code (preview)';
   if (tool.name === 'list_recent_charges') return 'Looked up recent charges';
+  if (tool.name === 'stripe_billing') return 'Looked up subscriptions and invoices';
   if (tool.name === 'transfer_to_human') return `Would hand off to ${String(tool.arguments.team ?? 'a person')}`;
   return `Used ${tool.name.replaceAll('_', ' ')}`;
 }

@@ -33,6 +33,7 @@ ESCALATION_HEADING = "When to hand off to a person"
 
 ToolName = Literal[
     "list_recent_charges",
+    "stripe_billing",
     "propose_refund",
     "confirm_refund",
     "shopify_orders",

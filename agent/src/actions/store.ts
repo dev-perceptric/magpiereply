@@ -1,5 +1,6 @@
 import { type PoolClient } from 'pg';
 import { inTransaction, type Db } from '../db.js';
+import type { ChangeRequest } from '../lookups/custom.js';
 
 // The record of every action. The status only ever changes through move(), which writes the history and the messages
 // that go with it in the same transaction.
@@ -20,12 +21,13 @@ export type ActionStatus =
 // Where each status can go. Anything missing here can't happen.
 export const MOVES: Record<ActionStatus, ActionStatus[]> = {
   awaiting_customer: ['awaiting_approval', 'by_hand', 'already_done', 'declined', 'rejected', 'expired', 'blocked'],
-  awaiting_approval: ['by_hand', 'already_done', 'declined', 'rejected', 'expired', 'blocked'],
+  // A refund is made by hand. A change in a team's own system is sent by us, so it goes straight to settling.
+  awaiting_approval: ['by_hand', 'settling', 'already_done', 'declined', 'rejected', 'expired', 'blocked'],
   by_hand: ['settling', 'succeeded', 'already_done', 'awaiting_approval', 'failed'],
   settling: ['succeeded', 'failed'],
   // The bank can send a refund back weeks later.
   succeeded: ['failed'],
-  failed: ['by_hand'],
+  failed: ['by_hand', 'settling', 'blocked'],
   already_done: [],
   declined: [],
   rejected: [],
@@ -49,16 +51,23 @@ export interface ActionDetails {
   customerId?: string | null;
   livemode?: boolean;
   warnings?: string[];
+  // For a change: the connector's name, what goes into it, and the request as it was when Magpie asked.
+  change?: { name: string; values: Array<[name: string, value: string]>; request: ChangeRequest };
 }
+
+export type ActionKind = 'stripe_refund' | 'connector_change';
 
 export interface Action {
   id: number;
+  kind: ActionKind;
   teamId: number;
   conversationId: number;
   targetId: string;
+  // Only a refund has these three.
   originalId: string;
   amountMinor: number;
   currency: string;
+  connectorId: number | null;
   customerEmail: string | null;
   details: ActionDetails;
   fingerprint: string;
@@ -86,19 +95,24 @@ export interface NewMessage {
 }
 
 export interface NewAction {
+  kind?: ActionKind;
+  status?: 'awaiting_customer' | 'awaiting_approval';
+  connectorId?: number;
   teamId: number;
   conversationId: number;
   runId: number | null;
   targetId: string;
-  originalId: string;
-  amountMinor: number;
-  currency: string;
+  originalId?: string;
+  amountMinor?: number;
+  currency?: string;
   customerEmail: string;
   details: ActionDetails;
   fingerprint: string;
   proposedMessageId: number;
   customerMessage: string;
   nextCheckAt: Date;
+  // Its number is only known once it's saved.
+  tell?: (action: Action) => NewMessage[];
 }
 
 type Queryable = Pick<PoolClient, 'query'>;
@@ -109,12 +123,14 @@ const num = (value: string | null): number | null => (value === null ? null : Nu
 function toAction(row: Row): Action {
   return {
     id: Number(row.id),
+    kind: row.kind,
     teamId: Number(row.team_id),
     conversationId: Number(row.conversation_id),
     targetId: row.target_id,
-    originalId: row.original_id,
-    amountMinor: Number(row.amount_minor),
-    currency: row.currency,
+    originalId: row.original_id ?? '',
+    amountMinor: Number(row.amount_minor ?? 0),
+    currency: row.currency ?? '',
+    connectorId: num(row.connector_id),
     customerEmail: row.customer_email,
     details: row.details,
     fingerprint: row.fingerprint,
@@ -154,15 +170,15 @@ export async function addMessages(client: Queryable, actionId: number, messages:
   }
 }
 
-// Saves a new action, or returns the one that already holds this payment.
+// Saves a new action, or returns the one that already holds this payment or change.
 export async function createAction(db: Db, action: NewAction, now: Date): Promise<{ action: Action; created: boolean }> {
+  const { kind = 'stripe_refund', status = 'awaiting_customer' } = action;
   const saved = await inTransaction(db, async client => {
     const result = await client.query<Row>(
       `insert into agent.actions (team_id, conversation_id, run_id, kind, target_id, original_id, amount_minor, currency, customer_email,
-         details, fingerprint, status, proposed_message_id, customer_message, status_since, next_check_at, created_at)
-       values ($1, $2, $3, 'stripe_refund', $4, $5, $6, $7, $8, $9, $10, 'awaiting_customer', $11, $12, $13, $14, $13)
-       on conflict (team_id, kind, target_id) where status in ('awaiting_customer', 'awaiting_approval', 'by_hand', 'settling', 'succeeded')
-       do nothing returning *`,
+         details, fingerprint, status, proposed_message_id, customer_message, status_since, next_check_at, created_at, connector_id)
+       values ($1, $2, $3, $15, $4, $5, $6, $7, $8, $9, $10, $16, $11, $12, $13, $14, $13, $17)
+       on conflict do nothing returning *`,
       [
         action.teamId,
         action.conversationId,
@@ -178,16 +194,20 @@ export async function createAction(db: Db, action: NewAction, now: Date): Promis
         action.customerMessage,
         now,
         action.nextCheckAt,
+        kind,
+        status,
+        action.connectorId ?? null,
       ],
     );
     if (!result.rows[0]) return null;
     const created = toAction(result.rows[0]);
-    await addEvent(client, created.id, null, 'awaiting_customer', 'Magpie', {}, now);
+    await addEvent(client, created.id, null, status, 'Magpie', {}, now);
+    await addMessages(client, created.id, action.tell?.(created) ?? [], now);
     return created;
   });
   if (saved) return { action: saved, created: true };
   const holding = await actionHolding(db, action.teamId, action.targetId);
-  if (!holding) throw new Error(`The action for payment ${action.targetId} ended while a new one was saved.`);
+  if (!holding) throw new Error(`The action for ${action.targetId} ended while a new one was saved.`);
   return { action: holding, created: false };
 }
 
@@ -254,9 +274,9 @@ export async function findAction(db: Db, teamId: number, actionId: number): Prom
   return result.rows[0] ? toAction(result.rows[0]) : null;
 }
 
-// The action that holds a payment, in any conversation.
+// The action that holds a payment or a change, in any conversation.
 export async function actionHolding(db: Db, teamId: number, targetId: string): Promise<Action | null> {
-  const result = await db.query<Row>('select * from agent.actions where team_id = $1 and target_id = $2 and status = any($3)', [teamId, targetId, HOLDS_PAYMENT]);
+  const result = await db.query<Row>('select * from agent.actions where team_id = $1 and target_id = $2 and status = any($3) order by id desc limit 1', [teamId, targetId, HOLDS_PAYMENT]);
   return result.rows[0] ? toAction(result.rows[0]) : null;
 }
 
@@ -272,9 +292,9 @@ export async function actionsIn(db: Db, teamId: number, conversationId: number):
   return result.rows.map(toAction);
 }
 
-// One customer's actions since a moment, for the limits that look back.
+// One customer's refunds since a moment, for the limits that look back.
 export async function actionsSince(db: Db, teamId: number, customerEmail: string, since: Date): Promise<Action[]> {
-  const result = await db.query<Row>('select * from agent.actions where team_id = $1 and customer_email = $2 and created_at >= $3 order by id desc', [
+  const result = await db.query<Row>("select * from agent.actions where team_id = $1 and customer_email = $2 and kind = 'stripe_refund' and created_at >= $3 order by id desc", [
     teamId,
     customerEmail,
     since,
@@ -368,6 +388,13 @@ export async function tryMessageAt(db: Db, messageId: number, at: Date | null): 
 export async function eventsOf(db: Db, actionId: number): Promise<Array<{ from: ActionStatus | null; to: ActionStatus; actor: string; detail: any; at: Date }>> {
   const result = await db.query<Row>('select from_status, to_status, actor, detail, created_at from agent.action_events where action_id = $1 order by id', [actionId]);
   return result.rows.map(row => ({ from: row.from_status, to: row.to_status, actor: row.actor, detail: row.detail, at: row.created_at }));
+}
+
+// The app team that decides on an action; null leaves it to administrators.
+export async function approverTeamOf(db: Db, action: Action): Promise<number | null> {
+  if (action.kind === 'stripe_refund') return (await refundSettings(db, action.teamId)).approverTeamId;
+  const result = await db.query<{ approver_team_id: string | null }>('select approver_team_id from agent.custom_connectors where id = $1', [action.connectorId]);
+  return num(result.rows[0]?.approver_team_id ?? null);
 }
 
 export interface RefundSettings {
