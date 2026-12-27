@@ -20,7 +20,8 @@ import {
   type Team,
   giveBack,
 } from '../repo.js';
-import { attachmentNames } from '../attachments.js';
+import { attachmentNames, filesToRead, messageText, readFiles, withFilesRead } from '../attachments.js';
+import { spokenLanguage, type Transcribe } from '../voice-notes.js';
 import { channelRules, type Audience, type ChannelRules, type Hours } from '../channel-rules.js';
 import { reasonOf, recordHandoff, type HandoffReason } from '../handoffs.js';
 import { clearQuietCheck, scheduleQuietCheck } from '../quiet.js';
@@ -53,6 +54,8 @@ export interface TurnDeps {
   apps?: Omit<AppsDeps, 'db' | 'encryptionKey'>;
   // The app can send email, so Magpie may offer customers a verification code.
   verificationEmails?: boolean;
+  // Writes out voice notes. Without it they go to a person.
+  transcribe?: Transcribe;
 }
 
 // What a turn record holds when the brain was never asked. Each path sets its outcome and what it did.
@@ -106,7 +109,8 @@ export async function handleTurn(deps: TurnDeps, job: { id: string; data: TurnJo
     const app = deps.appClientFor(decrypt(team.botTokenEnc, deps.encryptionKey));
 
     const loadStart = Date.now();
-    const messages = (await app.listMessages(team.accountId, job.data.conversationId)).slice(-HISTORY_LIMIT);
+    const loaded = (await app.listMessages(team.accountId, job.data.conversationId)).slice(-HISTORY_LIMIT);
+    const messages = await withFilesRead(deps.db, team.id, loaded);
     const lastCustomerMessage = [...messages].reverse().find(isCustomerMessage);
     await recordStep(deps.db, {
       runId,
@@ -211,8 +215,12 @@ async function answerWithBrain(
   await clearQuietCheck(deps.db, team.id, conversationId);
   const lastMessageId = newestId(fresh);
   const channel = conversation.meta.channel === EMAIL_CHANNEL ? 'email' : 'chat';
-  const customerMessage = fresh.flatMap(message => message.content || []).join('\n\n');
+  // What the customer wrote, and what was read in their files.
+  const wordsOf = () => fresh.flatMap(message => [message.content, ...(message.attachments ?? []).map(file => file.read)].filter(Boolean)).join('\n\n');
+  let customerMessage = wordsOf();
   const attached = attachmentNames(fresh);
+  const files = filesToRead(fresh, rules, Boolean(deps.transcribe));
+  let filesUsd = 0;
   const soFar = ctx.soFar ?? {};
   Object.assign(soFar, { channel, mode: auto ? 'auto' : 'draft', customerMessage } satisfies TurnSoFar);
   // One record per customer turn, written right after the state that marks the messages as handled, so a retry
@@ -228,6 +236,7 @@ async function answerWithBrain(
       customerMessage,
       ...SKIPPED_TURN,
       ...facts,
+      costUsd: (facts.costUsd ?? 0) + filesUsd,
     });
   // Opened before the state is saved, so a failed open retries the job. A chat left in Pending after a hand-off would
   // look like one given back to Magpie.
@@ -254,13 +263,13 @@ async function answerWithBrain(
     if (label) await applyLabels(deps, app, { ...ids, conversationId }, [NEEDS_HUMAN]);
   };
 
-  // Only a photo, a voice note or a file: nothing to read, so a person looks at it.
-  if (!customerMessage) {
+  // Only files, and none that Magpie can read: a person looks at them.
+  const handOverFiles = async () => {
     await recordStep(deps.db, { runId, name: 'skip', output: { reason: 'nothing_to_read', attached }, durationMs: 0 });
-    const note = `The customer sent ${attached ?? 'something without text'}. Magpie can't read it yet, so a person needs to look.`;
+    const note = `The customer sent ${attached ?? 'something without text'}. Magpie can't read it, so a person needs to look.`;
     await handOver('unreadable_file', note, { outcome: 'handed_off', handoff: true, labels: [NEEDS_HUMAN] });
-    return;
-  }
+  };
+  if (!customerMessage && files.length === 0) return handOverFiles();
 
   if ((await monthSpend(deps.db, team.id)) >= team.monthlyCapUsd) {
     await recordStep(deps.db, { runId, name: 'skip', output: { reason: 'monthly_limit', capUsd: team.monthlyCapUsd }, durationMs: 0 });
@@ -302,6 +311,21 @@ async function answerWithBrain(
     return;
   }
   state = { ...state, inHours: true };
+
+  if (files.length > 0) {
+    const readStart = Date.now();
+    const language = spokenLanguage(conversation.additional_attributes?.browser_language);
+    const chat = { teamId: team.id, accountId: team.accountId, conversationId, language, history: transcriptOf(messages) };
+    await readFiles({ db: deps.db, brain, app, transcribe: deps.transcribe }, chat, files, async costUsd => {
+      filesUsd += costUsd;
+      await addRunCost(deps.db, runId, costUsd);
+    });
+    customerMessage = wordsOf();
+    soFar.customerMessage = customerMessage;
+    const output = { files: files.length, read: files.filter(file => file.read).length, costUsd: filesUsd.toFixed(5) };
+    await recordStep(deps.db, { runId, name: 'read_files', output, durationMs: Date.now() - readStart });
+    if (!customerMessage) return handOverFiles();
+  }
   const connections = deps.apps ? await connectionsForTurn({ db: deps.db, encryptionKey: deps.encryptionKey, ...deps.apps }, team.id) : [];
   // A 6-digit code the customer typed back proves the email is theirs, for this conversation.
   const verification = await checkCode(deps.db, team.id, conversationId, fresh.map(message => message.content ?? ''));
@@ -362,7 +386,7 @@ async function answerWithBrain(
     can_verify_email: Boolean(deps.verificationEmails) && verify.codesSent < MAX_CODES_PER_CONVERSATION,
     verification,
     channel,
-    budget: capUsd === null ? null : { spent_usd: spentUsd.toFixed(5), cap_usd: capUsd.toFixed(2) },
+    budget: capUsd === null ? null : { spent_usd: (spentUsd + filesUsd).toFixed(5), cap_usd: capUsd.toFixed(2) },
   });
   soFar.engine = result.engine;
   if (appsDeps && actions && !result.handoff && result.stopped !== 'budget') {
@@ -733,15 +757,11 @@ export function draftNote(result: BrainTurnResult, runId: number, heldBack: stri
 }
 
 // The conversation as the customer saw it: customer messages and replies sent to them, oldest first. Private notes
-// (Magpie's own drafts included) and activity messages stay out. A file is named, so Magpie knows it was there.
+// (Magpie's own drafts included) and activity messages stay out. A file Magpie couldn't open is named.
 export function transcriptOf(messages: AppMessage[]): Array<{ role: 'customer' | 'agent'; content: string }> {
   return messages
     .filter(message => !message.private && (isCustomerMessage(message) || isOutgoing(message)))
-    .map(message => {
-      const attached = attachmentNames([message]);
-      const file = attached ? `[Attached: ${attached}. You can't open it.]` : '';
-      return { role: isCustomerMessage(message) ? ('customer' as const) : ('agent' as const), content: [message.content, file].filter(Boolean).join('\n') };
-    })
+    .map(message => ({ role: isCustomerMessage(message) ? ('customer' as const) : ('agent' as const), content: messageText(message) }))
     .filter(message => message.content);
 }
 

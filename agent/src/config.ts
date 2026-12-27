@@ -28,7 +28,7 @@ const ConfigSchema = z.object({
   // The reader (brain/magpie_reader): websites and files. Without it, Magpie knows only the help center.
   READER_URL: z.string().url().optional(),
   READER_API_KEY: z.string().min(20).optional(),
-  // Phone calls. Without the key, voice agents show as not set up.
+  // Phone calls and written-out voice notes. Without the key, voice agents show as not set up and voice notes go to a person.
   CARTESIA_API_KEY: z.string().min(20).optional(),
   // The accounts that may use voice: "all", or account ids like "1,42". Every call costs money, so it starts with none.
   VOICE_ACCOUNTS: z

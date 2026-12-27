@@ -81,6 +81,8 @@ export interface InternalDeps {
   enqueueAnswers?: (runId: number) => Promise<void>;
   // Tells the team's phone agents to pick up new answers. Missing on a server without voice.
   refreshVoice?: (teamId: number) => Promise<void>;
+  // Voice notes can be written out, so channels may turn that on.
+  canTranscribe?: boolean;
   // The team's apps (Stripe, Linear, HubSpot, Shopify); left out where they aren't needed.
   apps?: Omit<AppsDeps, 'db' | 'encryptionKey'>;
   // For the AI Agent tab's try-outs; without it, previews answer 503.
@@ -173,9 +175,10 @@ const InboxBody = ChannelRulesBody.extend({ mode: z.enum(['off', 'draft', 'auto'
   { message: 'Pick what to change.' },
 );
 
-async function accountJson(db: Db, state: { teamId: number; mode: string; inboxIds: number[] }) {
+async function accountJson(db: Db, canTranscribe: boolean, state: { teamId: number; mode: string; inboxIds: number[] }) {
   return {
     connected: true,
+    reads_voice_notes: canTranscribe,
     mode: state.mode,
     inbox_ids: state.inboxIds,
     inboxes: await listInboxes(db, state.teamId),
@@ -204,7 +207,7 @@ export function createInternalRoutes(deps: InternalDeps): Hono {
     if (!accountId.success) return c.json({ error: 'invalid account' }, 422);
     const state = await getAccountState(deps.db, accountId.data);
     if (!state) return c.json({ connected: false, mode: 'off', inbox_ids: [], inboxes: [] });
-    return c.json(await accountJson(deps.db, state));
+    return c.json(await accountJson(deps.db, Boolean(deps.canTranscribe), state));
   });
 
   // Stores the account's agent bot and gives back fresh webhook and panel addresses for the app to save.
@@ -244,7 +247,7 @@ export function createInternalRoutes(deps: InternalDeps): Hono {
     }
     await setAccountSettings(deps.db, state.teamId, { mode: body.data.mode, inboxIds: body.data.inbox_ids });
     const updated = await getAccountState(deps.db, accountId.data);
-    return c.json(await accountJson(deps.db, updated!));
+    return c.json(await accountJson(deps.db, Boolean(deps.canTranscribe), updated!));
   });
 
   // One channel's mode: Off, Draft or Auto. Auto stays behind the same replay-test gate as the whole account.

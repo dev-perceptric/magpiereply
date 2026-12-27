@@ -293,6 +293,7 @@ onMounted(async () => {
           :rules="rules[inbox.id]"
           :error="errors[inbox.id]"
           :is-saving="saving[inbox.id]"
+          :reads-voice-notes="agent?.reads_voice_notes"
           @change="changes => change(inbox, changes)"
         />
       </ul>

@@ -56,7 +56,7 @@ describe('a message without text', () => {
 
     expect(brain.requests).toHaveLength(0);
     expect(chat.status).toBe('open');
-    expect(chat.notes()).toEqual(["The customer sent a photo. Magpie can't read it yet, so a person needs to look."]);
+    expect(chat.notes()).toEqual(["The customer sent a photo. Magpie can't read it, so a person needs to look."]);
     expect(chat.labels).toEqual(['needs-human']);
     expect(await reasons()).toEqual(['unreadable_file']);
   });

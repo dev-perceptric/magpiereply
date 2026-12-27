@@ -22,6 +22,8 @@ const RULES = {
   hold_templates: false,
   ai_label: true,
   show_sources: false,
+  read_pictures: false,
+  read_voice_notes: false,
 };
 
 const mountRow = (rules = {}, inbox = {}) =>
@@ -130,5 +132,25 @@ describe('Channel options', () => {
     await openOptions(email);
     expect(email.find('[data-test="hold_templates"]').exists()).toBe(true);
     expect(email.find('[data-test="show_sources"]').exists()).toBe(false);
+  });
+
+  it('offers pictures in Draft too, and says what the AI will see', async () => {
+    const wrapper = mountRow({ mode: 'draft' });
+    await openOptions(wrapper);
+    await wrapper.find('[data-test="read_pictures"] button').trigger('click');
+    expect(changes(wrapper)).toEqual([{ read_pictures: true }]);
+    expect(wrapper.find('[data-test="pictures-warning"]').exists()).toBe(false);
+    await wrapper.setProps({
+      rules: { ...wrapper.props('rules'), read_pictures: true },
+    });
+    expect(wrapper.find('[data-test="pictures-warning"]').exists()).toBe(true);
+  });
+
+  it('offers voice notes only once speech to text is set up', async () => {
+    const wrapper = mountRow();
+    await openOptions(wrapper);
+    expect(wrapper.find('[data-test="read_voice_notes"]').exists()).toBe(false);
+    await wrapper.setProps({ readsVoiceNotes: true });
+    expect(wrapper.find('[data-test="read_voice_notes"]').exists()).toBe(true);
   });
 });

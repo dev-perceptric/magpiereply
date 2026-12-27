@@ -32,6 +32,7 @@ from .config import load_config
 from .detect import DetectRequest, detect_attributes
 from .engine import GradeRequest, ReplyRequest, grade_reply, run_reply
 from .knowledge import Article, KnowledgeStore, flashrank_reranker, voyage_embedder
+from .look import LookRequest, look_at
 from .quiet import QuietRequest, decide_quiet
 from .safety import presidio_mask
 from .stripe import FixtureStripe, GatewayStripe
@@ -98,6 +99,10 @@ def create_app() -> FastAPI:
     @api.post("/magpie/quiet", dependencies=[Depends(require_key)])
     async def post_quiet(body: QuietRequest) -> dict:
         return await decide_quiet(body, claude, config.review_model, mask)
+
+    @api.post("/magpie/look", dependencies=[Depends(require_key)])
+    async def post_look(body: LookRequest) -> dict:
+        return await look_at(body, claude, config.reply_model, mask)
 
     @api.post("/magpie/ask", dependencies=[Depends(require_key)])
     async def post_ask(body: AskRequest) -> dict:

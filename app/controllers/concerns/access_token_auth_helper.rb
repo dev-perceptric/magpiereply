@@ -15,7 +15,9 @@ module AccessTokenAuthHelper
     # The Magpie AI agent bot asks the app to email a customer their verification code.
     'api/v1/accounts/ai_agents/verification_emails' => ['create'],
     # And to put a finished phone call in the inbox.
-    'api/v1/accounts/ai_agents/voice_calls' => ['create']
+    'api/v1/accounts/ai_agents/voice_calls' => ['create'],
+    # To read a customer's picture or voice note, and to save what was said in the voice note.
+    'api/v1/accounts/ai_agents/attachments' => %w[show update]
   }.freeze
 
   def authenticate_by_access_token?

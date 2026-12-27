@@ -100,7 +100,7 @@ describe('the internal API for the settings page', () => {
     expect(await response.json()).toMatchObject({ connected: true, mode: 'draft', inbox_ids: [2, 5], inboxes: [{ inbox_id: 2, mode: 'draft', audience: 'everyone' }, { inbox_id: 5, mode: 'draft', audience: 'everyone' }] });
 
     const off = await app().request('/internal/accounts/4', call('PUT', { mode: 'off', inbox_ids: [] }));
-    expect(await off.json()).toEqual({ connected: true, mode: 'off', inbox_ids: [], inboxes: [] });
+    expect(await off.json()).toEqual({ connected: true, reads_voice_notes: false, mode: 'off', inbox_ids: [], inboxes: [] });
   });
 
   it("won't set Auto mode yet or settings for an account that isn't connected", async () => {

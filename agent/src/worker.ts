@@ -15,6 +15,7 @@ import { failStuckSets } from './jobs/stuck-sets.js';
 import { syncKnowledge } from './jobs/sync-knowledge.js';
 import { handleTurn } from './jobs/turn.js';
 import { putCallInInbox } from './jobs/voice-call.js';
+import { createTranscriber } from './voice-notes.js';
 import { purgeCalls } from './voice/store.js';
 import { sourcesDueForRead } from './sources.js';
 import { purgeChangeSets } from './drafting/store.js';
@@ -66,6 +67,7 @@ const db = createDb(config.DATABASE_URL);
 await migrate(db);
 const boss = await startQueue(config.DATABASE_URL);
 const brain = config.BRAIN_URL && config.BRAIN_API_KEY ? createBrainClient(config.BRAIN_URL, config.BRAIN_API_KEY) : undefined;
+const transcribe = config.CARTESIA_API_KEY ? createTranscriber(config.CARTESIA_API_KEY) : undefined;
 
 await boss.work<TurnJob>(TURN_QUEUE, { localConcurrency: 4 }, async jobs => {
   for (const job of jobs) {
@@ -77,6 +79,7 @@ await boss.work<TurnJob>(TURN_QUEUE, { localConcurrency: 4 }, async jobs => {
         brain,
         apps: { publicUrl: config.PUBLIC_URL, env: process.env },
         verificationEmails: config.VERIFICATION_EMAILS === 'on',
+        transcribe,
       },
       job,
     );

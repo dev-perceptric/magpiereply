@@ -102,6 +102,8 @@ export function chatApp(start: { messages: AppMessage[]; status?: string; meta?:
     // What was sent along with each reply.
     sources: [] as ShownSource[][],
     contact: { id: 9 } as AppContact,
+    // The files behind attachments, by attachment id. The app can't open any other.
+    files: {} as Record<number, { data: Uint8Array<ArrayBuffer>; type: string }>,
     meta: { sender: { id: 9, name: 'Maya', email: 'maya@example.com' }, channel: 'Channel::WebWidget', hmac_verified: true, ...start.meta },
     // Set to make the next call of that name fail once.
     failOnce: null as keyof AppClient | null,
@@ -143,6 +145,12 @@ export function chatApp(start: { messages: AppMessage[]; status?: string; meta?:
     setConversationLabels: async (_account, _conversation, labels) => void (chat.labels = labels),
     getContact: async () => chat.contact,
     getCompany: async () => ({ id: 1 }),
+    readAttachment: async (_account, id) => chat.files[id] ?? null,
+    saveTranscript: async (_account, id, text) => {
+      mayFail('saveTranscript');
+      const file = chat.messages.flatMap(message => message.attachments ?? []).find(attachment => attachment.id === id);
+      if (file) file.transcribed_text = text;
+    },
     listPortals: async () => [],
     listPublishedArticles: async () => [],
     listTeams: async () => [],
@@ -190,10 +198,13 @@ export function answeringBrain(result: Partial<BrainTurnReply> = {}, extra: Part
 // The parts of the app most tests never call.
 export const QUIET_APP = {
   resolveConversation: async () => undefined,
+  readAttachment: async () => null,
+  saveTranscript: async () => undefined,
 };
 
 export const NO_DRAFTING = {
   quiet: async () => Promise.reject(new Error('not used here')),
+  look: async () => Promise.reject(new Error('not used here')),
   ask: async () => Promise.reject(new Error('not used here')),
   draft: async () => Promise.reject(new Error('not used here')),
   build: async () => Promise.reject(new Error('not used here')),

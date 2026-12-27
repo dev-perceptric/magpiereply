@@ -29,6 +29,10 @@ export interface AppAttachment {
   data_url?: string | null;
   file_size?: number | null;
   extension?: string | null;
+  // What was said in a voice note, once it's written out.
+  transcribed_text?: string | null;
+  // What the file says, as Magpie reads it. Filled in by attachments.ts and never sent by the app.
+  read?: string;
 }
 
 export interface AppConversation {
@@ -112,6 +116,10 @@ export interface AppClient {
   // Moves a conversation to Open, so the team sees it. A bot on an inbox files new conversations as Pending.
   openConversation(accountId: number, conversationId: number): Promise<void>;
   resolveConversation(accountId: number, conversationId: number): Promise<void>;
+  // A customer's picture (shrunk to a JPEG) or voice note. Null when the app can't open it.
+  readAttachment(accountId: number, attachmentId: number): Promise<{ data: Uint8Array<ArrayBuffer>; type: string } | null>;
+  // Shows what was said under the voice note, for the team.
+  saveTranscript(accountId: number, attachmentId: number, text: string): Promise<void>;
   // Replaces the conversation's whole custom attribute hash, so pass the merged one.
   setConversationAttributes(accountId: number, conversationId: number, attributes: Record<string, unknown>): Promise<void>;
   // A reply the customer sees. Only ever called when a teammate clicks Send in the side panel.
@@ -136,6 +144,10 @@ export interface AppAdminClient {
   setInboxBot(accountId: number, inboxId: number, botId: number): Promise<void>;
   createDashboardApp(accountId: number, app: { title: string; url: string }): Promise<{ id: number }>;
 }
+
+// The file is gone, or isn't a picture or voice note Magpie can read.
+const UNREADABLE = [404, 422];
+const FILE_TIMEOUT_MS = 30_000;
 
 async function request<T>(baseUrl: string, token: string, method: string, path: string, body?: unknown): Promise<T> {
   const response = await fetch(new URL(path, baseUrl), {
@@ -166,6 +178,19 @@ export function createAppClient(baseUrl: string, botToken: string): AppClient & 
     async getCompany(accountId, companyId) {
       const data = await request<{ payload: AppCompany }>(baseUrl, botToken, 'GET', `/api/v1/accounts/${accountId}/companies/${companyId}`);
       return data.payload;
+    },
+    async readAttachment(accountId, attachmentId) {
+      const response = await fetch(new URL(`/api/v1/accounts/${accountId}/ai_agent/attachments/${attachmentId}`, baseUrl), {
+        headers: { api_access_token: botToken },
+        signal: AbortSignal.timeout(FILE_TIMEOUT_MS),
+      });
+      if (UNREADABLE.includes(response.status)) return null;
+      if (!response.ok) throw new AppApiError(`reading attachment ${attachmentId} failed with ${response.status}`, response.status);
+      const type = response.headers.get('content-type')?.split(';')[0] ?? '';
+      return { data: new Uint8Array(await response.arrayBuffer()), type };
+    },
+    async saveTranscript(accountId, attachmentId, text) {
+      await request(baseUrl, botToken, 'PUT', `/api/v1/accounts/${accountId}/ai_agent/attachments/${attachmentId}`, { transcribed_text: text });
     },
     async listTeams(accountId) {
       const teams = await request<Array<{ id: number; name: string }>>(baseUrl, botToken, 'GET', `/api/v1/accounts/${accountId}/teams`);

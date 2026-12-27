@@ -11,6 +11,7 @@ const props = defineProps({
   rules: { type: Object, default: () => ({}) },
   error: { type: String, default: '' },
   isSaving: { type: Boolean, default: false },
+  readsVoiceNotes: { type: Boolean, default: false },
 });
 
 const emit = defineEmits(['change']);
@@ -107,6 +108,7 @@ const isWebsite = computed(
       <ChannelOptions
         v-if="isOpen"
         :inbox="inbox"
+        :reads-voice-notes="readsVoiceNotes"
         :rules="rules"
         :is-saving="isSaving"
         @change="changes => emit('change', changes)"

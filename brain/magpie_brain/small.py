@@ -26,7 +26,7 @@ async def fenced_conversation(history: list[Message], limit: int, mask: Mask | N
 
 
 async def ask_small(
-    client: anthropic.AsyncAnthropic, model: str, *, system: str, tool: dict[str, Any], content: str, max_tokens: int = 400
+    client: anthropic.AsyncAnthropic, model: str, *, system: str, tool: dict[str, Any], content: str | list[dict[str, Any]], max_tokens: int = 400
 ) -> tuple[dict[str, Any], str]:
     """What Claude put in the tool, and what the call cost."""
     response = await client.messages.create(

@@ -1,4 +1,5 @@
 import { actionsIn, UNFINISHED } from '../actions/store.js';
+import { withFilesRead } from '../attachments.js';
 import type { BrainClient } from '../brain.js';
 import type { AppClient, AppConversation, AppMessage } from '../chatwoot.js';
 import { channelRules } from '../channel-rules.js';
@@ -85,7 +86,7 @@ async function decide(
     return { solved: false, reason: `Magpie reached this month's limit of $${team.monthlyCapUsd}, so it couldn't check.` };
   }
   try {
-    const { solved, reason, cost_usd } = await deps.brain.quiet({ history: transcriptOf(messages) });
+    const { solved, reason, cost_usd } = await deps.brain.quiet({ history: transcriptOf(await withFilesRead(deps.db, team.id, messages)) });
     await deps.db.query("insert into agent.usage (team_id, kind, cost_usd) values ($1, 'quiet', $2)", [team.id, Number(cost_usd)]);
     return { solved, reason: reason || (solved ? 'everything was answered.' : 'something may still be open.') };
   } catch (error) {

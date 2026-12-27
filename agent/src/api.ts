@@ -63,6 +63,7 @@ const app = createHttpApp({
         appClientFor: token => createAppClient(config.APP_URL, token),
         brain,
         voice,
+        canTranscribe: Boolean(config.CARTESIA_API_KEY),
       }
     : undefined,
   voice,

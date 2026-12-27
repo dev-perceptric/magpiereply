@@ -32,6 +32,9 @@ export const ChannelRulesBody = z
     ai_label: z.boolean(),
     // Website chat lists the pages an answer came from.
     show_sources: z.boolean(),
+    // Whether Magpie looks at pictures and listens to voice notes. Without them, those go to a person.
+    read_pictures: z.boolean(),
+    read_voice_notes: z.boolean(),
   })
   .partial();
 export type ChannelRules = Required<z.infer<typeof ChannelRulesBody>>;
@@ -51,6 +54,8 @@ export const DEFAULT_RULES: ChannelRules = {
   hold_templates: false,
   ai_label: false,
   show_sources: false,
+  read_pictures: false,
+  read_voice_notes: false,
 };
 
 export async function channelRules(db: Db, teamId: number, inboxId: number | null): Promise<ChannelRules> {

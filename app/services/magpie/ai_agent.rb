@@ -33,6 +33,7 @@ class Magpie::AiAgent
       enabled: remote['connected'] && remote['mode'] != 'off' && bot.present?,
       mode: remote['mode'],
       inbox_ids: remote['inbox_ids'] & inbox_ids,
+      reads_voice_notes: remote['reads_voice_notes'] == true,
       inboxes: Array(remote['inboxes']).select { |inbox| inbox_ids.include?(inbox['inbox_id']) }
     }
   end

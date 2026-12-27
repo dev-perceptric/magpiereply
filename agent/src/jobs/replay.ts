@@ -1,4 +1,5 @@
 import type { AppClient } from '../chatwoot.js';
+import { withFilesRead } from '../attachments.js';
 import type { BrainClient } from '../brain.js';
 import type { AppContact } from '../train/customer-data.js';
 import { decrypt } from '../crypto.js';
@@ -74,7 +75,7 @@ export async function runReplay(deps: ReplayDeps, evalRunId: number): Promise<vo
     let cost = 0;
     for (const past of await pastReplies(deps.db, team.id)) {
       const messages = (await app.listMessages(team.accountId, past.conversationId, past.cutoff + 1)).filter(message => message.id <= past.cutoff);
-      const history = historyOf(messages);
+      const history = historyOf(await withFilesRead(deps.db, team.id, messages));
       if (history.length === 0) continue;
       const conversation = await app.getConversation(team.accountId, past.conversationId);
       const senderId = conversation.meta.sender?.id;

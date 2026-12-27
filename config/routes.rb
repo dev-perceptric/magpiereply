@@ -263,6 +263,7 @@ Rails.application.routes.draw do
             resource :auto_setup, only: [:show, :create], controller: 'ai_agents/auto_setups'
             resources :mcp_keys, only: [:index, :create, :destroy], controller: 'ai_agents/mcp_keys'
             resources :voice_calls, only: [:create], controller: 'ai_agents/voice_calls'
+            resources :attachments, only: [:show, :update], controller: 'ai_agents/attachments'
             resource :voice, only: [:show], controller: 'ai_agents/voice/overviews' do
               get :options
               post :teach

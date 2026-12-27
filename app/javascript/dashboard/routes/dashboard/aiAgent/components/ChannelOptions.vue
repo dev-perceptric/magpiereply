@@ -12,6 +12,7 @@ const props = defineProps({
   inbox: { type: Object, required: true },
   rules: { type: Object, required: true },
   isSaving: { type: Boolean, default: false },
+  readsVoiceNotes: { type: Boolean, default: false },
 });
 const emit = defineEmits(['change']);
 const { t } = useI18n();
@@ -52,7 +53,8 @@ const checksQuiet = computed(() => props.rules.quiet_action === 'review');
 const quietValue = computed(() =>
   checksQuiet.value ? props.rules.quiet_minutes : QUIET_OFF
 );
-const switches = computed(() => [
+// How answers sent by Magpie look to the customer.
+const lookSwitches = computed(() => [
   { key: 'hold_templates', icon: 'i-lucide-message-circle-off' },
   ...(props.inbox.channel_type === 'Channel::WebWidget'
     ? [
@@ -60,6 +62,13 @@ const switches = computed(() => [
         { key: 'show_sources', icon: 'i-lucide-book-open' },
       ]
     : []),
+]);
+const switches = computed(() => [
+  { key: 'read_pictures', icon: 'i-lucide-image' },
+  ...(props.readsVoiceNotes
+    ? [{ key: 'read_voice_notes', icon: 'i-lucide-mic' }]
+    : []),
+  ...(isAuto.value ? lookSwitches.value : []),
 ]);
 
 const changeQuiet = minutes =>
@@ -162,26 +171,33 @@ const changeQuiet = minutes =>
         :is-saving="isSaving"
         @save="text => emit('change', { handoff_message: text })"
       />
-      <div
-        v-for="item in switches"
-        :key="item.key"
-        :data-test="item.key"
-        class="flex items-center justify-between gap-3"
-      >
-        <FieldLabel
-          class="!mb-0"
-          :icon="item.icon"
-          :label="t(`AI_AGENT.CHANNELS.OPTIONS.${item.key.toUpperCase()}`)"
-          :hint="t(`AI_AGENT.CHANNELS.OPTIONS.${item.key.toUpperCase()}_HINT`)"
-        />
-        <Switch
-          color="teal"
-          :model-value="rules[item.key]"
-          :disabled="isSaving"
-          :aria-label="t(`AI_AGENT.CHANNELS.OPTIONS.${item.key.toUpperCase()}`)"
-          @update:model-value="value => emit('change', { [item.key]: value })"
-        />
-      </div>
     </template>
+    <div
+      v-for="item in switches"
+      :key="item.key"
+      :data-test="item.key"
+      class="flex items-center justify-between gap-3"
+    >
+      <FieldLabel
+        class="!mb-0"
+        :icon="item.icon"
+        :label="t(`AI_AGENT.CHANNELS.OPTIONS.${item.key.toUpperCase()}`)"
+        :hint="t(`AI_AGENT.CHANNELS.OPTIONS.${item.key.toUpperCase()}_HINT`)"
+      />
+      <Switch
+        color="teal"
+        :model-value="rules[item.key]"
+        :disabled="isSaving"
+        :aria-label="t(`AI_AGENT.CHANNELS.OPTIONS.${item.key.toUpperCase()}`)"
+        @update:model-value="value => emit('change', { [item.key]: value })"
+      />
+    </div>
+    <p
+      v-if="rules.read_pictures"
+      data-test="pictures-warning"
+      class="text-body-main text-n-amber-11 text-pretty"
+    >
+      {{ t('AI_AGENT.CHANNELS.OPTIONS.PICTURES_WARNING') }}
+    </p>
   </div>
 </template>

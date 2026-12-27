@@ -203,7 +203,21 @@ export interface BrainQuietResult {
   cost_usd: string;
 }
 
+export interface BrainLookRequest {
+  // Base64, up to 3.
+  pictures: Array<{ media_type: string; data: string }>;
+  history: BrainTurnRequest['history'];
+}
+
+export interface BrainLookResult {
+  // One per picture, in the same order.
+  pictures: Array<{ shows: string; text: string }>;
+  cost_usd: string;
+}
+
 export interface BrainClient {
+  // What a customer's pictures show, and the words in them.
+  look(request: BrainLookRequest): Promise<BrainLookResult>;
   // A customer went quiet after Magpie's answer: is the chat solved?
   quiet(request: { history: BrainTurnRequest['history'] }): Promise<BrainQuietResult>;
   runTurn(request: BrainTurnRequest): Promise<BrainTurnReply>;
@@ -235,6 +249,7 @@ const BRAIN_TIMEOUT_MS = 60_000;
 
 // Detection is a small call that runs before the answer, so a hung one must not hold the customer up.
 export const DETECT_TIMEOUT_MS = 15_000;
+const LOOK_TIMEOUT_MS = 45_000;
 
 // A drafting call is one small model call; a build is four staged calls over a large corpus.
 export const ASK_TIMEOUT_MS = 50_000;
@@ -349,6 +364,9 @@ export function createBrainClient(baseUrl: string, apiKey: string): BrainClient 
         throw new BrainError(`brain detect failed with ${response.status}`, response.status);
       }
       return (await response.json()) as BrainDetectResult;
+    },
+    async look(request) {
+      return helper<BrainLookResult>('/magpie/look', request, LOOK_TIMEOUT_MS);
     },
     async quiet(request) {
       return helper<BrainQuietResult>('/magpie/quiet', request);

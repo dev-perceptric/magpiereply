@@ -165,12 +165,22 @@ Files: `repo.ts`, `train/escalation.ts`, `message_templates/hook_execution_servi
 
 ### Step 3: Pictures and voice notes
 
-- [ ] **Pictures:** up to 3 per turn, sent to Sonnet with the message. Larger ones are shrunk first.
-- [ ] **Voice notes:** written out, shown under the audio for staff, then answered like text. Up to 5 minutes each.
-- [ ] Other files still go to a person, with a note.
-- [ ] Fetch files only from the app's own storage, and check the real file type.
+- [x] **Pictures:** up to 3 per turn, sent to Sonnet with the message. Larger ones are shrunk first.
+- [x] **Voice notes:** written out, shown under the audio for staff, then answered like text. Up to 5 minutes each.
+- [x] Other files still go to a person, with a note.
+- [x] Fetch files only from the app's own storage, and check the real file type.
 
 **One honest risk:** card and phone numbers are hidden in text before Claude sees them, and that can't be done inside a picture. So pictures stay off until an admin turns them on, with that explained beside the switch.
+
+Built on December 27. What came out differently:
+
+- Sonnet looks at each picture once and writes down what it shows. The reply, the fact check, the rules and both engines read text, so they all get it, and later turns don't pay for the picture again.
+- What was read in a picture is masked like any other text. The picture itself still reaches the AI unmasked.
+- Voice notes are off until an admin turns them on too, and need `CARTESIA_API_KEY`. Cartesia assumes English when it isn't told the language, so Magpie passes the customer's browser language. Channels without one, like WhatsApp, may get other languages back in English.
+- A voice note over 5 minutes is written out for the team, and a person answers it.
+- Voice notes in a chat that's already with people aren't written out.
+
+**Cost:** a picture is about 1,500 tokens in and 200 out on Sonnet, so roughly half a cent. A minute of voice is counted as $0.003 (check: Cartesia's price page couldn't be opened from here). With 200 pictures and 200 one-minute voice notes per team a month, that's about $80 at Beta (50 teams) and $800 at Growth (500 teams), all of it inside each team's spending limit.
 
 ### Step 4: Magpie for staff
 
