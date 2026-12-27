@@ -9,6 +9,7 @@ import { failStuckRuns, recheckAnswers, runAnswers } from './jobs/answers.js';
 import { runDraft } from './jobs/draft.js';
 import { runQuestions } from './jobs/questions.js';
 import { runReplay } from './jobs/replay.js';
+import { learnFromChats } from './jobs/learn.js';
 import { sweepQuietChats } from './jobs/quiet-sweep.js';
 import { failStuckSetups, runSetup } from './jobs/setup.js';
 import { failStuckSets } from './jobs/stuck-sets.js';
@@ -42,6 +43,8 @@ import {
   REFRESH_QUEUE,
   REFRESH_SCHEDULE,
   QUESTIONS_QUEUE,
+  LEARN_QUEUE,
+  LEARN_SCHEDULE,
   QUIET_QUEUE,
   QUIET_SCHEDULE,
   REPLAY_QUEUE,
@@ -121,6 +124,8 @@ if (brain) {
   await boss.schedule(SYNC_QUEUE, SYNC_SCHEDULE);
   await boss.work(QUIET_QUEUE, () => sweepQuietChats({ db, encryptionKey: config.ENCRYPTION_KEY, appClientFor, brain }));
   await boss.schedule(QUIET_QUEUE, QUIET_SCHEDULE);
+  await boss.work(LEARN_QUEUE, () => learnFromChats(syncDeps));
+  await boss.schedule(LEARN_QUEUE, LEARN_SCHEDULE);
   await boss.work<ReplayJob>(REPLAY_QUEUE, async jobs => {
     for (const job of jobs) {
       await runReplay(

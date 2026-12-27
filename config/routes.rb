@@ -112,7 +112,6 @@ Rails.application.routes.draw do
               post :approve, on: :member
               post :dismiss, on: :member
             end
-            resources :message_reports, only: [:create]
             resources :bulk_actions, only: [:create]
             resources :copilot_threads, only: [:index, :create] do
               post :stop, on: :member
@@ -205,7 +204,8 @@ Rails.application.routes.draw do
             get 'imports/:kind/choices', to: 'ai_agents/imports#choices'
             resources :snippets, only: [:create, :update], controller: 'ai_agents/snippets'
             resources :portals, only: [:update], controller: 'ai_agents/portals', param: :slug
-            resources :gaps, only: [:index], controller: 'ai_agents/gaps' do
+            resources :gaps, only: [:index, :create], controller: 'ai_agents/gaps' do
+              post :suggest, on: :member
               post :dismiss, on: :member
             end
             resources :answers, only: [:index], controller: 'ai_agents/answers' do

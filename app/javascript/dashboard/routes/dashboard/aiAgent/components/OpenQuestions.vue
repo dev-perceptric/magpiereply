@@ -3,6 +3,7 @@ import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import Button from 'dashboard/components-next/button/Button.vue';
 import AnswerForm from './AnswerForm.vue';
+import AnswerSource from './AnswerSource.vue';
 import SectionTitle from './SectionTitle.vue';
 
 // What only the team can settle, one question at a time.
@@ -48,15 +49,35 @@ const question = computed(() => props.questions[0]);
               )
             }}
           </span>
+          <span
+            v-if="question.wrong"
+            class="flex items-center gap-1 text-n-amber-11"
+          >
+            <span class="i-lucide-triangle-alert size-3.5" aria-hidden="true" />
+            {{ t('AI_AGENT.ANSWERS.WRONG') }}
+          </span>
         </span>
         <h3 class="m-0 text-heading-2 text-n-slate-12 text-pretty break-words">
           {{ question.question }}
         </h3>
+        <span
+          v-if="question.chats.length"
+          class="flex flex-wrap gap-x-4 gap-y-1"
+        >
+          <AnswerSource
+            v-for="id in question.chats"
+            :key="id"
+            :source="{
+              conversation_id: id,
+              label: t('AI_AGENT.ANSWERS.CHAT', { id }),
+            }"
+          />
+        </span>
       </div>
       <AnswerForm
         :answer="question"
         :is-saving="isSaving"
-        @save="emit('save', question, $event)"
+        @save="(text, test) => emit('save', question, text, { test })"
       >
         <template #actions>
           <Button
@@ -64,7 +85,13 @@ const question = computed(() => props.questions[0]);
             variant="ghost"
             color="slate"
             size="sm"
-            :label="t('AI_AGENT.ANSWERS.SKIP')"
+            :label="
+              t(
+                question.wrong && question.answer
+                  ? 'AI_AGENT.ANSWERS.KEEP'
+                  : 'AI_AGENT.ANSWERS.SKIP'
+              )
+            "
             :disabled="isSaving"
             @click="emit('skip', question)"
           />

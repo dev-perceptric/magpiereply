@@ -183,6 +183,26 @@ describe('customers/redact', () => {
     expect((await db.query('select last_message_id from agent.conversations')).rows[0].last_message_id).toBe('55');
   });
 
+  it('removes questions only this customer asked, and what a teammate told them', async () => {
+    const other = 57;
+    await conversation(55);
+    await conversation(other);
+    const add = async (question: string, ids: number[]) => {
+      const { rows } = await db.query("insert into agent.answers (team_id, question, topic, kind, options) values ($1, $2, 'Topic', 'missing', $3) returning id", [
+        teamId,
+        question,
+        JSON.stringify(ids.map(id => ({ answer: `Told ${id}`, title: '', url: null, conversation_id: id }))),
+      ]);
+      await db.query('update agent.gaps set answer_id = $2 where conversation_id = any($1::bigint[])', [ids, rows[0].id]);
+    };
+    await add('Both?', [55, other]);
+    await add('Only 55?', [55]);
+    await db.query("update agent.gaps set answer_id = (select id from agent.answers where question = 'Both?') where conversation_id = $1", [other]);
+    await post('/accounts/1/shopify/customer-redact', { email: null, conversation_ids: [55] });
+    const left = (await db.query('select question, options from agent.answers')).rows;
+    expect(left).toEqual([{ question: 'Both?', options: [{ answer: 'Told 57', title: '', url: null, conversation_id: other }] }]);
+  });
+
   it('takes back a draft nobody sent yet', async () => {
     await conversation(55);
     await post('/accounts/1/shopify/customer-redact', { email: null, conversation_ids: [55] });

@@ -75,15 +75,13 @@ RSpec.describe 'AI agent: voice', type: :request do
     expect([fresh, twilio, assigned, stopped]).to all(have_been_requested.once)
   end
 
-  it "asks for one conversation's unanswered question and teaches the answer" do
-    asked = stub_request(:get, "#{internal}/gaps?conversation_id=55").to_return(answer({ gaps: [] }))
+  it 'teaches a phone agent an answer' do
     taught = stub_request(:post, "#{internal}/voice/teach").with(body: { title: 'Canada', body: 'Yes.', gap_id: 4, voice_agent_ids: [3] })
                                                            .to_return(status: 204)
 
-    as(admin, :get, "#{base}/gaps?conversation_id=55")
     as(admin, :post, "#{base}/voice/teach", { title: 'Canada', body: 'Yes.', gap_id: 4, voice_agent_ids: [3] })
     expect(response).to have_http_status(:no_content)
-    expect([asked, taught]).to all(have_been_requested)
+    expect(taught).to have_been_requested
   end
 
   describe 'POST /ai_agent/voice_calls' do

@@ -17,8 +17,7 @@ RSpec.describe 'AI Agent content API', type: :request do
     end
   end
 
-  [[:post, '/snippets'], [:put, '/snippets/4'], [:patch, '/sources/4'], [:put, '/portals/help'],
-   [:get, '/gaps'], [:post, '/gaps/2/dismiss']].each do |method, path|
+  [[:post, '/snippets'], [:put, '/snippets/4'], [:patch, '/sources/4'], [:put, '/portals/help']].each do |method, path|
     it "refuses #{method.upcase} #{path} for agents who are not administrators" do
       call(method, path, user: agent_user, params: { title: 'a', body: 'b', use_for_magpie: true })
       expect(response).to have_http_status(:unauthorized)
@@ -91,19 +90,5 @@ RSpec.describe 'AI Agent content API', type: :request do
     stub_request(:patch, "#{internal}/sources/4").to_return(status: 404, headers: json, body: { error: 'not found' }.to_json)
     call(:patch, '/sources/4', params: { use_for_magpie: true })
     expect(response).to have_http_status(:unprocessable_entity)
-  end
-
-  it 'lists knowledge gaps' do
-    gaps = [{ id: 2, conversation_id: 7, question: 'Refunds?', answer: 'Not sure', created_at: 'now' }]
-    stub_request(:get, "#{internal}/gaps").to_return(status: 200, headers: json, body: { gaps: gaps }.to_json)
-    call(:get, '/gaps')
-    expect(response.parsed_body).to eq('gaps' => gaps.map(&:deep_stringify_keys))
-  end
-
-  it 'dismisses a knowledge gap' do
-    stub = stub_request(:post, "#{internal}/gaps/2/dismiss").to_return(status: 204)
-    call(:post, '/gaps/2/dismiss')
-    expect(response).to have_http_status(:no_content)
-    expect(stub).to have_been_requested
   end
 end

@@ -7,7 +7,6 @@ import aiAgentAPI from 'dashboard/api/aiAgent';
 import Dialog from 'dashboard/components-next/dialog/Dialog.vue';
 import Input from 'dashboard/components-next/input/Input.vue';
 import ImportDialog from '../components/ImportDialog.vue';
-import Recommendations from '../components/Recommendations.vue';
 import SnippetEditor from '../components/SnippetEditor.vue';
 import SourcesTable from '../components/SourcesTable.vue';
 import {
@@ -17,7 +16,6 @@ import {
   takeImportSignIn,
 } from '../constants/imports';
 import { takeSetupReturn } from '../helpers/setupProgress';
-import { MAX_SNIPPET_TITLE } from '../constants/limits';
 import { FILE_TYPES, SOURCES_POLL_MS } from '../constants/sources';
 import AgentPageHeader from '../components/AgentPageHeader.vue';
 import SectionTitle from '../components/SectionTitle.vue';
@@ -30,7 +28,6 @@ const { reloadNeeds } = inject('aiAgent', {});
 
 const sources = ref([]);
 const portals = ref([]);
-const gaps = ref([]);
 let timer = null;
 
 const errorMessage = error =>
@@ -55,15 +52,6 @@ const loadSources = async () => {
     timer = setTimeout(loadSources, SOURCES_POLL_MS);
   }
   return true;
-};
-
-const loadGaps = async () => {
-  try {
-    const { data } = await aiAgentAPI.gaps();
-    gaps.value = data.gaps;
-  } catch (error) {
-    useAlert(errorMessage(error));
-  }
 };
 
 // Runs an API call, reports a failure, and says whether it worked.
@@ -107,20 +95,14 @@ const uploadFile = async event => {
   if (await attempt(() => aiAgentAPI.addFile(file))) await loadSources();
 };
 
-// Snippet: `editing` is { source, title, body, gapId } while the editor is open.
+// Snippet: `editing` is { source, title, body } while the editor is open.
 const editing = ref(null);
 const snippetError = ref('');
 const isSavingSnippet = ref(false);
 const openSnippetEditor = form => {
   snippetError.value = '';
-  editing.value = { source: null, title: '', body: '', gapId: null, ...form };
+  editing.value = { source: null, title: '', body: '', ...form };
 };
-const addFromGap = gap =>
-  openSnippetEditor({
-    title: gap.question.slice(0, MAX_SNIPPET_TITLE),
-    body: gap.answer ?? '',
-    gapId: gap.id,
-  });
 const editSnippet = source =>
   openSnippetEditor({
     source,
@@ -129,12 +111,12 @@ const editSnippet = source =>
   });
 
 const saveSnippet = async ({ title, body }) => {
-  const { source, gapId } = editing.value;
+  const { source } = editing.value;
   isSavingSnippet.value = true;
   snippetError.value = '';
   try {
     if (source) await aiAgentAPI.updateSnippet(source.id, { title, body });
-    else await aiAgentAPI.addSnippet({ title, body, gapId });
+    else await aiAgentAPI.addSnippet({ title, body });
   } catch (error) {
     snippetError.value = errorMessage(error);
     return;
@@ -142,12 +124,7 @@ const saveSnippet = async ({ title, body }) => {
     isSavingSnippet.value = false;
   }
   editing.value = null;
-  await Promise.all([loadSources(), gapId ? loadGaps() : null]);
-};
-
-const dismissGap = async gap => {
-  if (!(await attempt(() => aiAgentAPI.dismissGap(gap.id)))) return;
-  gaps.value = gaps.value.filter(item => item.id !== gap.id);
+  await loadSources();
 };
 
 // Import: `importing` is { kind, source } while the dialog is open.
@@ -251,7 +228,6 @@ const tiles = computed(() => [
 ]);
 
 onMounted(async () => {
-  loadGaps();
   const isSignInReturn = Boolean(kindForProvider(route.query.app));
   // Without the list there is no telling whether the import already exists.
   if (await loadSources()) await showSignInReturn();
@@ -320,13 +296,6 @@ onBeforeUnmount(stopPolling);
       </div>
     </section>
 
-    <Recommendations
-      v-if="gaps.length"
-      :gaps="gaps"
-      @add="addFromGap"
-      @dismiss="dismissGap"
-    />
-
     <SourcesTable
       :sources="sources"
       :portals="portals"
@@ -366,7 +335,7 @@ onBeforeUnmount(stopPolling);
 
     <SnippetEditor
       v-if="editing"
-      :key="editing.source?.id ?? editing.gapId ?? 'new'"
+      :key="editing.source?.id ?? 'new'"
       :initial-title="editing.title"
       :initial-body="editing.body"
       :is-edit="!!editing.source"

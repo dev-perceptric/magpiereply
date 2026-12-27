@@ -17,6 +17,7 @@ import {
 // composable
 import { useTrack } from 'dashboard/composables';
 import { useAdmin } from 'dashboard/composables/useAdmin';
+import { useConfig } from 'dashboard/composables/useConfig';
 import { useCampaignHistory } from 'dashboard/composables/useCampaignHistory';
 import { useKeyboardEvents } from 'dashboard/composables/useKeyboardEvents';
 import { useSnakeCase } from 'dashboard/composables/useTransformKeys';
@@ -93,6 +94,7 @@ export default {
   mixins: [inboxMixin],
   setup() {
     const { isAdmin } = useAdmin();
+    const { isMagpieAiEnabled } = useConfig();
     const conversationPanelRef = ref(null);
     const resizableEditorWrapperRef = ref(null);
     const replyBoxRef = ref(null);
@@ -180,6 +182,7 @@ export default {
       isReplyFolded,
       canSendPublicReply,
       isAdmin,
+      isMagpieAiEnabled,
       foldMotion: FOLD_MOTION,
       foldTransition: FOLD_TRANSITION,
       latestConversation,
@@ -679,7 +682,8 @@ export default {
         :last-message-id="lastMessageId"
       />
       <TrainingCard
-        v-if="isAdmin && !isReplyFolded"
+        v-if="isMagpieAiEnabled && !isReplyFolded"
+        :can-publish="isAdmin"
         :conversation-id="currentChat.id"
         :reply-count="teammateReplyCount"
       />

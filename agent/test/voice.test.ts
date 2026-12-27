@@ -2,7 +2,7 @@ import { createHmac } from 'node:crypto';
 import { saveRun, startRun } from '../src/answers/store.js';
 import { afterAll, beforeEach, describe, expect, it } from 'vitest';
 import type { AppClient, VoiceCallRecord } from '../src/chatwoot.js';
-import { listGaps } from '../src/content.js';
+import { gapsIn } from '../src/content.js';
 import type { Db } from '../src/db.js';
 import { createHttpApp } from '../src/http.js';
 import { putCallInInbox } from '../src/jobs/voice-call.js';
@@ -415,7 +415,7 @@ describe('after a call', () => {
     await putCallInInbox(deps, queued[0]!);
     await putCallInInbox(deps, queued[0]!);
     expect(records).toEqual([expect.objectContaining({ caller_name: 'Maya', needs_reply: true, message: { text: 'Please call back.', phone: '+14155550123' } })]);
-    expect(await listGaps(db, teamId, 77)).toEqual([expect.objectContaining({ question: 'Do you ship to Canada?', voiceAgentId: id })]);
+    expect(await gapsIn(db, teamId, 77)).toEqual([expect.objectContaining({ question: 'Do you ship to Canada?', voiceAgentId: id })]);
   });
 
   it('gives shared answers to live agents, without publishing other edits', async () => {

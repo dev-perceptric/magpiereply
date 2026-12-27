@@ -2,7 +2,7 @@ import { NO_DRAFTING, QUIET_APP } from './helpers.js';
 import { afterAll, beforeEach, describe, expect, it } from 'vitest';
 import type { AppClient } from '../src/chatwoot.js';
 import type { BrainClient, BrainTurnReply } from '../src/brain.js';
-import { answerGap, closeGap, listGaps, recordGap } from '../src/content.js';
+import { dismissGap, gapsIn, learnFromReply, recordGap } from '../src/content.js';
 import type { Db } from '../src/db.js';
 import { createHttpApp } from '../src/http.js';
 import { handleTurn } from '../src/jobs/turn.js';
@@ -76,55 +76,49 @@ describe('gaps from turns', () => {
   it('a handoff with no sources records the question once', async () => {
     await handleTurn(turnDeps({}, [{ id: 3, content: 'Can I pay with crypto?' }]), job('a'));
     await handleTurn(turnDeps({}, [{ id: 3, content: 'Can I pay with crypto?' }, { id: 4, content: 'Hello?' }]), job('b'));
-    expect(await listGaps(db, teamId)).toEqual([expect.objectContaining({ conversationId: 55, question: 'Can I pay with crypto?', answer: null })]);
+    expect(await gapsIn(db, teamId, 55)).toEqual([expect.objectContaining({ question: 'Can I pay with crypto?', answer: null })]);
   });
 
   it('a reply with no sources is a gap', async () => {
     await handleTurn(turnDeps({ reply: null, handoff: null }, [{ id: 3, content: 'Question one' }]), job('a'));
-    expect((await listGaps(db, teamId)).map(gap => gap.question)).toEqual(['Question one']);
+    expect((await gapsIn(db, teamId, 55)).map(gap => gap.question)).toEqual(['Question one']);
   });
 
   it('a reply that used a source is not a gap', async () => {
     const source = { id: 'a', title: 'Refunds', url: null };
     await handleTurn(turnDeps({ reply: 'Card only.', handoff: null, sources: [source] }, [{ id: 3, content: 'Refunds?' }]), job('a'));
-    expect(await listGaps(db, teamId)).toEqual([]);
+    expect(await gapsIn(db, teamId, 55)).toEqual([]);
   });
 
   it('a handoff that still cites a source is not a gap', async () => {
     const source = { id: 'a', title: 'Refunds', url: null };
     await handleTurn(turnDeps({ reply: 'Card only.', sources: [source] }, [{ id: 3, content: 'Refunds?' }]), job('a'));
-    expect(await listGaps(db, teamId)).toEqual([]);
+    expect(await gapsIn(db, teamId, 55)).toEqual([]);
   });
 });
 
 describe('gap functions', () => {
   it('cuts the question to 1,000 characters', async () => {
     await recordGap(db, teamId, { conversationId: 7, runId: 1, question: 'q'.repeat(1500) });
-    expect((await listGaps(db, teamId))[0]!.question).toHaveLength(1000);
+    expect((await gapsIn(db, teamId, 7))[0]!.question).toHaveLength(1000);
   });
 
   it('answers once, only while open', async () => {
     await recordGap(db, teamId, { conversationId: 7, runId: 1, question: 'Crypto?' });
-    await answerGap(db, teamId, 7, 'a'.repeat(6000));
-    await answerGap(db, teamId, 7, 'second');
-    expect((await listGaps(db, teamId))[0]!.answer).toHaveLength(5000);
+    await learnFromReply(db, teamId, 7, 'a'.repeat(6000), true);
+    await learnFromReply(db, teamId, 7, 'second', true);
+    expect((await gapsIn(db, teamId, 7))[0]!.answer).toHaveLength(5000);
   });
 
-  it('lists open gaps newest first, 50 at most', async () => {
-    for (let id = 1; id <= 55; id += 1) await recordGap(db, teamId, { conversationId: id, runId: 1, question: `q${id}` });
-    const gaps = await listGaps(db, teamId);
-    expect(gaps).toHaveLength(50);
-    expect(gaps[0]!.question).toBe('q55');
-  });
-
-  it('closes a gap of this team only', async () => {
+  it('dismisses a gap of this team and conversation only', async () => {
     await recordGap(db, teamId, { conversationId: 7, runId: 1, question: 'Crypto?' });
-    const id = (await listGaps(db, teamId))[0]!.id;
+    const id = (await gapsIn(db, teamId, 7))[0]!.id;
     const other = (await createTestTeam(db, { accountId: 2 })).teamId;
-    expect(await closeGap(db, other, id, 'dismissed')).toBe(false);
-    expect(await closeGap(db, teamId, id, 'dismissed')).toBe(true);
-    expect(await closeGap(db, teamId, id, 'dismissed')).toBe(false);
-    expect(await listGaps(db, teamId)).toEqual([]);
+    expect(await dismissGap(db, other, 7, id)).toBe(false);
+    expect(await dismissGap(db, teamId, 8, id)).toBe(false);
+    expect(await dismissGap(db, teamId, 7, id)).toBe(true);
+    expect(await dismissGap(db, teamId, 7, id)).toBe(false);
+    expect(await gapsIn(db, teamId, 7)).toEqual([]);
   });
 });
 
@@ -144,6 +138,6 @@ describe('the teammate reply', () => {
       inbox: { id: 3 },
     });
     await app.request(`/hooks/chatwoot/${hookId}`, { method: 'POST', body, headers: signedHeaders(secret, body) });
-    expect((await listGaps(db, teamId))[0]!.answer).toBe('Not yet, card only.');
+    expect((await gapsIn(db, teamId, 7))[0]!.answer).toBe('Not yet, card only.');
   });
 });

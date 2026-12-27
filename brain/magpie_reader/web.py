@@ -16,6 +16,10 @@ from urllib.parse import urlsplit
 # Below this much text a filtered page is mostly menus, so the unfiltered text is used instead.
 FIT_MIN_CHARS = 200
 MAX_DEPTH = 3
+# A slow site stops here with the pages it has, well before the agent service gives up waiting.
+MAX_CRAWL_SECONDS = 10 * 60
+# What Crawl4AI says when robots.txt doesn't allow a page.
+ROBOTS_ERROR = "robots.txt"
 # Matched against whole words of an address, in the languages most sites use.
 KEY_PAGE = re.compile(
     r"(?<![a-z])(help|faqs?|questions|support|contact|about|shipping|delivery|returns?|refunds?|exchanges?|warranty|guarantee|"
@@ -25,6 +29,10 @@ KEY_PAGE = re.compile(
 )
 # One page per product, post or tag. There can be thousands, and they rarely say how the business works.
 CATALOG_PAGE = re.compile(r"/(products?|collections?|categor(y|ies)|tags?|blogs?|news|posts?|authors?|search|cart|account|login)(/|$)")
+
+
+class CrawlBlocked(ValueError):
+    """The site's robots.txt asks robots to stay away from the address."""
 
 
 class UnsafeUrl(ValueError):
@@ -91,20 +99,32 @@ async def crawl_website(url: str, max_pages: int) -> list[dict[str, Any]]:
         markdown_generator=DefaultMarkdownGenerator(content_filter=PruningContentFilterLXML(), options={"ignore_links": True, "ignore_images": True}),
         cache_mode=CacheMode.BYPASS,
         check_robots_txt=True,
+        # Pages come one by one, so a big site's HTML isn't all in memory at once.
+        stream=True,
         page_timeout=30_000,
         verbose=False,
     )
-    async with AsyncWebCrawler(crawler_strategy=AsyncHTTPCrawlerStrategy(browser_config=HTTPCrawlerConfig())) as crawler:
-        results = await crawler.arun(url, config=config)
-
     pages: list[dict[str, Any]] = []
     seen: set[str] = set()
-    for result in results:
-        address = result.url.split("#")[0]
-        if address in seen or not result.success or (result.status_code or 0) >= 400:
-            continue
-        seen.add(address)
-        text = page_text(result)
-        if text:
-            pages.append({"url": address, "title": ((result.metadata or {}).get("title") or address).strip(), "markdown": text})
+    is_blocked = False
+    try:
+        async with (
+            asyncio.timeout(MAX_CRAWL_SECONDS),
+            AsyncWebCrawler(crawler_strategy=AsyncHTTPCrawlerStrategy(browser_config=HTTPCrawlerConfig())) as crawler,
+        ):
+            async for result in await crawler.arun(url, config=config):
+                is_blocked = is_blocked or ROBOTS_ERROR in (result.error_message or "").lower()
+                address = result.url.split("#")[0]
+                if address in seen or not result.success or (result.status_code or 0) >= 400:
+                    continue
+                seen.add(address)
+                text = page_text(result)
+                if text:
+                    pages.append({"url": address, "title": ((result.metadata or {}).get("title") or address).strip(), "markdown": text})
+    except TimeoutError:
+        # Key pages are read first, so what's missing is usually the catalog.
+        if not pages:
+            raise
+    if is_blocked and not pages:
+        raise CrawlBlocked("The site's robots.txt asks robots to stay out, so Magpie didn't read it. Allow this address there, then try again.")
     return pages

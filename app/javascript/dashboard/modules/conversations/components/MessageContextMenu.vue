@@ -15,7 +15,7 @@ import {
 import MenuItem from '../../../components/widgets/conversation/contextMenu/menuItem.vue';
 import { useTrack } from 'dashboard/composables';
 import NextButton from 'dashboard/components-next/button/Button.vue';
-import ReportCaptainMessageDialog from './ReportCaptainMessageDialog.vue';
+import aiAgentAPI from 'dashboard/api/aiAgent';
 
 export default {
   components: {
@@ -23,7 +23,6 @@ export default {
     MenuItem,
     ContextMenu,
     NextButton,
-    ReportCaptainMessageDialog,
   },
   props: {
     message: {
@@ -163,9 +162,17 @@ export default {
     closeDeleteModal() {
       this.showDeleteModal = false;
     },
-    openReportDialog() {
+    async reportWrongAnswer() {
       this.handleClose();
-      this.$refs.reportDialog?.open();
+      try {
+        await aiAgentAPI.reportWrongAnswer(this.conversationId, this.messageId);
+        useAlert(this.$t('CONVERSATION.CONTEXT_MENU.WRONG_ANSWER.SAVED'));
+      } catch (error) {
+        useAlert(
+          error?.response?.data?.error ||
+            this.$t('CONVERSATION.CONTEXT_MENU.WRONG_ANSWER.ERROR')
+        );
+      }
     },
   },
 };
@@ -267,15 +274,15 @@ export default {
           variant="icon"
           @click.stop="showCannedResponseModal"
         />
-        <hr v-if="enabledOptions['report']" />
+        <hr v-if="enabledOptions['wrongAnswer']" />
         <MenuItem
-          v-if="enabledOptions['report']"
+          v-if="enabledOptions['wrongAnswer']"
           :option="{
             icon: 'warning',
-            label: $t('CONVERSATION.CONTEXT_MENU.REPORT_MESSAGE.LABEL'),
+            label: $t('CONVERSATION.CONTEXT_MENU.WRONG_ANSWER.LABEL'),
           }"
           variant="icon"
-          @click.stop="openReportDialog"
+          @click.stop="reportWrongAnswer"
         />
         <hr v-if="enabledOptions['delete']" />
         <MenuItem
@@ -289,11 +296,6 @@ export default {
         />
       </div>
     </ContextMenu>
-    <ReportCaptainMessageDialog
-      v-if="enabledOptions['report']"
-      ref="reportDialog"
-      :message-id="messageId"
-    />
   </div>
 </template>
 

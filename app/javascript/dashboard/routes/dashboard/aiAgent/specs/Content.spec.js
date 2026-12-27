@@ -21,7 +21,6 @@ vi.mock('dashboard/composables', () => ({ useAlert: vi.fn() }));
 vi.mock('dashboard/api/aiAgent', () => ({
   default: {
     sources: vi.fn(),
-    gaps: vi.fn(),
     addWebsite: vi.fn(),
     addFile: vi.fn(),
     readSource: vi.fn(),
@@ -30,7 +29,6 @@ vi.mock('dashboard/api/aiAgent', () => ({
     updateSnippet: vi.fn(),
     setSourceUse: vi.fn(),
     setPortalUse: vi.fn(),
-    dismissGap: vi.fn(),
     importChoices: vi.fn(),
     addImport: vi.fn(),
     setImportSettings: vi.fn(),
@@ -58,18 +56,10 @@ const SOURCES = [
 const PORTALS = [
   { slug: 'docs', name: 'Docs', articles: 9, use_for_magpie: true },
 ];
-const GAP = {
-  id: 4,
-  conversation_id: 8,
-  question: 'Can I pay with crypto?',
-  answer: 'Card only.',
-};
-
-const mountPage = async ({ sources = SOURCES, gaps = [] } = {}) => {
+const mountPage = async ({ sources = SOURCES } = {}) => {
   aiAgentAPI.sources.mockResolvedValue({
     data: { sources, portals: PORTALS },
   });
-  aiAgentAPI.gaps.mockResolvedValue({ data: { gaps } });
   const wrapper = mount(Content, {
     attachTo: document.body,
     global: {
@@ -162,51 +152,6 @@ describe('AI Agent → Content', () => {
     expect(switchFor(wrapper, 'example.com').attributes('aria-checked')).toBe(
       'true'
     );
-  });
-
-  it('Add as snippet opens the editor filled from the gap and closes the gap on save', async () => {
-    aiAgentAPI.addSnippet.mockResolvedValue({ data: {} });
-    const wrapper = await mountPage({ gaps: [GAP] });
-    await buttonByText(wrapper, 'Add as snippet').trigger('click');
-    await flushPromises();
-    expect(wrapper.find('input[aria-label="Title"]').element.value).toBe(
-      'Can I pay with crypto?'
-    );
-    expect(wrapper.find('textarea').element.value).toBe('Card only.');
-    aiAgentAPI.gaps.mockResolvedValue({ data: { gaps: [] } });
-    await buttonByText(wrapper, 'Save snippet').trigger('click');
-    await flushPromises();
-    expect(aiAgentAPI.addSnippet).toHaveBeenCalledWith({
-      title: 'Can I pay with crypto?',
-      body: 'Card only.',
-      gapId: 4,
-    });
-    expect(wrapper.text()).not.toContain('Recommendations');
-  });
-
-  it('cuts a long question to 120 characters for the title', async () => {
-    const wrapper = await mountPage({
-      gaps: [{ ...GAP, question: 'q'.repeat(150) }],
-    });
-    await buttonByText(wrapper, 'Add as snippet').trigger('click');
-    await flushPromises();
-    expect(
-      wrapper.find('input[aria-label="Title"]').element.value
-    ).toHaveLength(120);
-  });
-
-  it('dismissing a recommendation removes it', async () => {
-    aiAgentAPI.dismissGap.mockResolvedValue({});
-    const wrapper = await mountPage({ gaps: [GAP] });
-    await buttonByText(wrapper, 'Dismiss').trigger('click');
-    await flushPromises();
-    expect(aiAgentAPI.dismissGap).toHaveBeenCalledWith(4);
-    expect(wrapper.text()).not.toContain('Can I pay with crypto?');
-  });
-
-  it('hides Recommendations when there are no gaps', async () => {
-    const wrapper = await mountPage();
-    expect(wrapper.text()).not.toContain('Recommendations');
   });
 
   it('filters the table by search text and by type', async () => {
@@ -426,7 +371,6 @@ describe('AI Agent → Content', () => {
       query = { app: 'notion', result: 'connected', message: 'ok' };
       sessionStorage.setItem('magpie.importSignIn', 'notion');
       aiAgentAPI.sources.mockRejectedValue({});
-      aiAgentAPI.gaps.mockResolvedValue({ data: { gaps: [] } });
       const wrapper = mount(Content, {
         attachTo: document.body,
         global: {

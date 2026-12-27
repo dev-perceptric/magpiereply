@@ -71,6 +71,7 @@ en:
       caps_invalid: 'Send a monthly limit and a conversation limit, each as a number. The conversation limit can be empty.'
       source_missing: 'That website or file was already removed.'
       contact_missing: "We couldn't find that contact."
+      not_magpies_answer: "Only Magpie's own answers can be marked wrong."
       question_missing: 'That question was already deleted.'
       release_missing: "That version doesn't exist."
       import_settings_invalid: 'Send the pages or spaces to import as a list.'

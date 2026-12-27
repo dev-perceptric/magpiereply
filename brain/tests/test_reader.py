@@ -4,7 +4,7 @@ from fastapi.testclient import TestClient
 from magpie_reader import web
 from magpie_reader.files import UnreadableFile, read_file, title_of
 from magpie_reader.main import create_app
-from magpie_reader.web import UnsafeUrl, check_public_url, clean_markdown, page_priority
+from magpie_reader.web import CrawlBlocked, UnsafeUrl, check_public_url, clean_markdown, page_priority
 
 KEY = "reader-key-for-the-tests-only"
 AUTH = {"authorization": f"Bearer {KEY}"}
@@ -79,6 +79,15 @@ def test_problems_the_team_can_fix_are_422_with_a_message():
     assert empty.status_code == 422 and "No pages" in empty.json()["detail"]
     unreadable = client().post("/read/file", files={"file": ("scan.pdf", b"%PDF")}, headers=AUTH)
     assert unreadable.status_code == 422 and unreadable.json()["detail"] == "No text was found in this file."
+
+
+def test_a_site_that_keeps_robots_out_says_so():
+    async def blocked(url, max_pages):
+        assert max_pages == 500
+        raise CrawlBlocked("The site's robots.txt asks robots to stay out.")
+
+    response = client(crawl=blocked).post("/read/website", json={"url": "https://example.com", "max_pages": 500}, headers=AUTH)
+    assert response.status_code == 422 and "robots.txt" in response.json()["detail"]
 
 
 def test_a_file_over_20_mb_is_refused():

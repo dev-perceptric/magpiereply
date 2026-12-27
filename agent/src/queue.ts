@@ -33,6 +33,10 @@ export const ACTIONS_SCHEDULE = '* * * * *';
 export const QUIET_QUEUE = 'sweep_quiet';
 export const QUIET_SCHEDULE = '*/2 * * * *';
 
+// Questions from chats the content didn't cover, for the Answers page.
+export const LEARN_QUEUE = 'learn_questions';
+export const LEARN_SCHEDULE = '*/10 * * * *';
+
 export const PURGE_TURNS_QUEUE = 'purge-turns';
 export const PURGE_TURNS_SCHEDULE = '47 3 * * *';
 
@@ -146,6 +150,7 @@ export async function startQueue(databaseUrl: string): Promise<PgBoss> {
   // The next minute picks up whatever a failed run left. A hundred slow Stripe reads take a few minutes.
   await boss.createQueue(ACTIONS_QUEUE, { policy: 'singleton', retryLimit: 0, expireInSeconds: 900 });
   // The next run picks up whatever this one leaves. Shorter than the 15 minutes a chat stays claimed.
+  await boss.createQueue(LEARN_QUEUE, { policy: 'singleton', retryLimit: 0, expireInSeconds: 900 });
   await boss.createQueue(QUIET_QUEUE, { policy: 'singleton', retryLimit: 0, expireInSeconds: 600 });
   await boss.createQueue(STUCK_SETS_QUEUE, { policy: 'singleton', retryLimit: 1, expireInSeconds: 60 });
   return boss;

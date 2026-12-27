@@ -12,7 +12,7 @@ const props = defineProps({
   // Live lookups have no answer to write.
   readonly: { type: Boolean, default: false },
 });
-// `save` carries (answer, text, done), and done closes the row.
+// `save` carries (answer, text, { test, done }), and done closes the row.
 const emit = defineEmits(['save']);
 
 const VISIBLE = 10;
@@ -93,7 +93,9 @@ const close = () => {
           class="mt-3"
           :answer="answer"
           :is-saving="isSaving"
-          @save="emit('save', answer, $event, close)"
+          @save="
+            (text, test) => emit('save', answer, text, { test, done: close })
+          "
         >
           <template #actions>
             <Button

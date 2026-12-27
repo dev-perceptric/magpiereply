@@ -340,13 +340,6 @@
         "ADD": "Add website",
         "HINT": "Up to 50 pages, read again every day."
       },
-      "RECOMMENDATIONS": {
-        "TITLE": "Recommendations ({count})",
-        "NO_REPLY": "No reply from your team yet",
-        "ADD": "Add as snippet",
-        "DISMISS": "Dismiss",
-        "SHOW_ALL": "Show all"
-      },
       "SOURCES": {
         "TITLE": "Content sources",
         "SEARCH": "Search sources",
@@ -403,6 +396,11 @@
       "ASKED": "Asked by {count} customer | Asked by {count} customers",
       "OPTIONS": "Suggested answers",
       "TEAMMATE": "Teammate’s reply",
+      "SUGGESTED_BY": "Suggested by {name}",
+      "CHAT": "Chat #{id}",
+      "WRONG": "Marked wrong",
+      "KEEP": "It’s right",
+      "KEEP_AS_TEST": "Test this question from now on",
       "ANSWER": "Answer",
       "SAVE": "Save answer",
       "SKIP": "Skip",
@@ -1949,7 +1947,9 @@
       "QUESTION": "Customer question",
       "ANSWER": "Answer",
       "SAVE": "Save answer",
+      "SUGGEST": "Suggest answer",
       "SAVED": "Answer saved. The AI can use it now.",
+      "SENT": "Thanks. An admin can approve it on the Answers page.",
       "DISMISS": "Dismiss"
     },
     "VOICE": {

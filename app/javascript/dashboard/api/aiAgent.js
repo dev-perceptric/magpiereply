@@ -183,7 +183,6 @@ class AiAgentAPI extends ApiClient {
     return axios.put(`${this.url}/portals/${slug}`, { use_for_magpie: use });
   }
 
-  // Every open one, or one conversation's.
   answers() {
     return axios.get(`${this.url}/answers`);
   }
@@ -195,8 +194,8 @@ class AiAgentAPI extends ApiClient {
     });
   }
 
-  answerQuestion(id, answer) {
-    return axios.post(`${this.url}/answers/${id}/answer`, { answer });
+  answerQuestion(id, answer, { test = false } = {}) {
+    return axios.post(`${this.url}/answers/${id}/answer`, { answer, test });
   }
 
   skipQuestion(id) {
@@ -209,8 +208,25 @@ class AiAgentAPI extends ApiClient {
     });
   }
 
-  dismissGap(id) {
-    return axios.post(`${this.url}/gaps/${id}/dismiss`);
+  dismissGap(conversationId, id) {
+    return axios.post(`${this.url}/gaps/${id}/dismiss`, {
+      conversation_id: conversationId,
+    });
+  }
+
+  suggestAnswer(conversationId, id, { question, answer }) {
+    return axios.post(`${this.url}/gaps/${id}/suggest`, {
+      conversation_id: conversationId,
+      question,
+      answer,
+    });
+  }
+
+  reportWrongAnswer(conversationId, messageId) {
+    return axios.post(`${this.url}/gaps`, {
+      conversation_id: conversationId,
+      message_id: messageId,
+    });
   }
 
   train() {

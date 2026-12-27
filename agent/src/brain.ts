@@ -196,6 +196,25 @@ export interface BrainAnswersResult {
   cost_usd: string;
 }
 
+export interface BrainLearnChat {
+  id: number;
+  history: BrainTurnRequest['history'];
+  // What Magpie said, when a teammate marked it wrong.
+  wrong_reply: string | null;
+}
+
+// A chat's question: one on the list (known_id), a new one (chats that ask the same share a group), or none.
+export interface BrainLearned {
+  id: number;
+  known_id: number | null;
+  group: string | null;
+  question?: string;
+  topic?: string;
+  live?: boolean;
+  money?: boolean;
+  team_answer: string;
+}
+
 export interface BrainQuietResult {
   // Whether the customer has what they came for. False goes to a person.
   solved: boolean;
@@ -252,6 +271,8 @@ export interface BrainClient {
   staffStep(request: BrainStaffRequest): Promise<BrainStaffStep>;
   // What a customer's pictures show, and the words in them.
   look(request: BrainLookRequest): Promise<BrainLookResult>;
+  // Joins missed questions that mean the same, with each other and with the team's list.
+  learn(request: { known: Array<{ id: number; question: string }>; chats: BrainLearnChat[] }): Promise<{ chats: BrainLearned[]; cost_usd: string }>;
   // A customer went quiet after Magpie's answer: is the chat solved?
   quiet(request: { history: BrainTurnRequest['history'] }): Promise<BrainQuietResult>;
   runTurn(request: BrainTurnRequest): Promise<BrainTurnReply>;
@@ -280,10 +301,13 @@ export class BrainError extends Error {
 
 // A reply with tool calls takes a few seconds; anything past a minute is treated as a failure and retried.
 const BRAIN_TIMEOUT_MS = 60_000;
+// The first read of a big website is thousands of pieces to embed.
+const KNOWLEDGE_TIMEOUT_MS = 5 * 60_000;
 
 // Detection is a small call that runs before the answer, so a hung one must not hold the customer up.
 export const DETECT_TIMEOUT_MS = 15_000;
 const LOOK_TIMEOUT_MS = 45_000;
+const LEARN_TIMEOUT_MS = 60_000;
 // A person is waiting at the reply box, and the web request in front of this gives up at about 14 seconds.
 const WRITE_TIMEOUT_MS = 13_000;
 const STAFF_TIMEOUT_MS = 60_000;
@@ -411,6 +435,9 @@ export function createBrainClient(baseUrl: string, apiKey: string): BrainClient 
     async staffStep(request) {
       return helper<BrainStaffStep>('/magpie/staff/step', request, STAFF_TIMEOUT_MS);
     },
+    async learn(request) {
+      return helper<{ chats: BrainLearned[]; cost_usd: string }>('/magpie/learn', request, LEARN_TIMEOUT_MS);
+    },
     async quiet(request) {
       return helper<BrainQuietResult>('/magpie/quiet', request);
     },
@@ -419,7 +446,7 @@ export function createBrainClient(baseUrl: string, apiKey: string): BrainClient 
         method: 'PUT',
         headers: { authorization: `Bearer ${apiKey}`, 'content-type': 'application/json' },
         body: JSON.stringify({ articles }),
-        signal: AbortSignal.timeout(BRAIN_TIMEOUT_MS),
+        signal: AbortSignal.timeout(KNOWLEDGE_TIMEOUT_MS),
       });
       if (!response.ok) {
         throw new BrainError(`brain knowledge update failed with ${response.status}`, response.status);

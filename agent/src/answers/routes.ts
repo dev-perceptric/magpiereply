@@ -4,6 +4,7 @@ import { listPortals } from '../content.js';
 import { aiUsage, limitMessage, reserveAiRequest } from '../drafting/limits.js';
 import { MAX_CONVERSATIONS, PastConversationBody } from '../drafting/routes.js';
 import type { InternalDeps } from '../internal.js';
+import { addQuestion, QUESTIONS_FULL } from '../questions.js';
 import { getAccountState } from '../repo.js';
 import { listSources } from '../sources.js';
 import { answerQuestion, failRun, latestRun, listAnswers, MAX_ANSWER, skipQuestion, startRun, type Answer } from './store.js';
@@ -15,12 +16,15 @@ const READING = "Magpie is still reading your content. Try again once it's ready
 const EMPTY = 'Add a website, a file or a help center first, or let Magpie read past conversations.';
 const NOT_READY = 'Magpie is not set up on this server.';
 const GONE = "That question isn't there anymore.";
+const TESTS_FULL = `The answer is saved. ${QUESTIONS_FULL.replace('questions', 'test questions')}`;
 const FULL = 'Your content already has 200 snippets. Delete one to add this answer.';
 
 const Id = z.coerce.number().int().positive();
 const RunBody = z.object({ conversations: z.array(PastConversationBody).max(MAX_CONVERSATIONS).default([]) });
 const AnswerBody = z.object({
   answer: z.string().trim().min(1, 'Add an answer.').max(MAX_ANSWER, `Keep the answer under ${MAX_ANSWER.toLocaleString('en')} characters.`),
+  // Also keep it as a test question, so the same mistake shows up in the next test.
+  test: z.boolean().default(false),
 });
 
 const answerJson = ({ sources, ...answer }: Answer) => ({ ...answer, sources: sources.map(({ title, url }) => ({ title, url })) });
@@ -33,9 +37,15 @@ export function answerRoutes(deps: InternalDeps): Hono {
     const accountId = Id.safeParse(c.req.param('accountId'));
     return accountId.success ? ((await getAccountState(db, accountId.data))?.teamId ?? null) : null;
   }
-  async function show(c: Context, teamId: number, status: 200 | 202 = 200) {
+  async function show(c: Context, teamId: number, status: 200 | 202 = 200, notice?: string) {
     const [run, answers] = await Promise.all([latestRun(db, teamId), listAnswers(db, teamId)]);
-    return c.json({ run: run && { status: run.status, error: run.error, created_at: run.createdAt.toISOString() }, answers: answers.map(answerJson) }, status);
+    return c.json({ run: run && { status: run.status, error: run.error, created_at: run.createdAt.toISOString() }, answers: answers.map(answerJson), notice }, status);
+  }
+
+  // Returns true when there was no room for it.
+  async function keepAsTest(teamId: number, answerId: number, expected: string): Promise<boolean> {
+    const answer = (await listAnswers(db, teamId)).find(item => item.id === answerId);
+    return answer !== undefined && (await addQuestion(db, teamId, { question: answer.question, expected })) === 'full';
   }
 
   app.get('/', async c => {
@@ -80,13 +90,14 @@ export function answerRoutes(deps: InternalDeps): Hono {
     if (teamId === null || !id.success) return c.json({ error: GONE }, 404);
     const body = AnswerBody.safeParse(await c.req.json().catch(() => null));
     if (!body.success) return c.json({ error: body.error.issues[0]!.message }, 422);
-    const saved = await answerQuestion(db, teamId, id.data, body.data.answer);
+    const saved = await answerQuestion(db, teamId, id.data, { text: body.data.answer });
     if (saved === 'gone') return c.json({ error: GONE }, 404);
     if (saved === 'full') return c.json({ error: FULL }, 409);
+    const testsFull = body.data.test && (await keepAsTest(teamId, id.data, body.data.answer));
     // Chat reads it from the content, phone agents from their next update. Both take a moment.
     await deps.enqueueSync(teamId);
     await deps.refreshVoice?.(teamId);
-    return show(c, teamId);
+    return show(c, teamId, 200, testsFull ? TESTS_FULL : undefined);
   });
 
   app.post('/:id/skip', async c => {

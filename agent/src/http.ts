@@ -2,7 +2,7 @@ import { Hono } from 'hono';
 import type { Db } from './db.js';
 import { decrypt, hashHookId, verifyWebhookSignature } from './crypto.js';
 import { findTeamByHookHash, isInboxEnabled, saveEvent } from './repo.js';
-import { answerGap } from './content.js';
+import { learnFromReply } from './content.js';
 import { markPersonReplied, markReopened, markResolved } from './trust.js';
 import { finishComposioConnect, finishConnect, mcpUrlFor, PROVIDERS, type AppsDeps, type ConnectOutcome, type Provider } from './apps.js';
 import { actionToolRoutes } from './actions/routes.js';
@@ -75,19 +75,22 @@ function isGivenToMagpie(event: MessageEvent): event is MessageEvent & { id: num
 
 // Outcomes for the AI agent page: a teammate replied, or the conversation was resolved or reopened. Returns true when
 // the event was one of these. Only conversations Magpie worked on are updated.
-async function recordOutcome(db: Db, teamId: number, event: MessageEvent): Promise<boolean> {
+async function recordOutcome(db: Db, team: { id: number; mode: string }, event: MessageEvent): Promise<boolean> {
   if (event.event === 'conversation_resolved' && typeof event.id === 'number') {
-    await markResolved(db, teamId, event.id);
+    await markResolved(db, team.id, event.id);
     return true;
   }
   if (event.event === 'conversation_opened' && typeof event.id === 'number') {
-    await markReopened(db, teamId, event.id);
+    await markReopened(db, team.id, event.id);
     return true;
   }
   const byPerson = event.message_type === 'outgoing' && event.private !== true && event.sender?.type === 'user';
   if (event.event === 'message_created' && byPerson && typeof event.conversation?.id === 'number') {
-    await markPersonReplied(db, teamId, event.conversation.id);
-    if (typeof event.content === 'string' && event.content.trim()) await answerGap(db, teamId, event.conversation.id, event.content);
+    await markPersonReplied(db, team.id, event.conversation.id);
+    if (typeof event.content === 'string' && event.content.trim()) {
+      const isMagpieOn = team.mode !== 'off' && event.inbox?.id !== undefined && (await isInboxEnabled(db, team.id, event.inbox.id));
+      await learnFromReply(db, team.id, event.conversation.id, event.content, isMagpieOn);
+    }
     return true;
   }
   return false;
@@ -127,7 +130,7 @@ export function createHttpApp(deps: HttpDeps): Hono {
     }
 
     if (event.account?.id !== team.accountId) return c.json({ error: 'wrong account' }, 403);
-    if (await recordOutcome(deps.db, team.id, event)) return c.json({ status: 'recorded' });
+    if (await recordOutcome(deps.db, team, event)) return c.json({ status: 'recorded' });
     if (isGivenToMagpie(event)) {
       await markReopened(deps.db, team.id, event.id);
       if (team.mode === 'off' || !(await isInboxEnabled(deps.db, team.id, event.inbox_id))) return c.json({ status: 'ignored' });

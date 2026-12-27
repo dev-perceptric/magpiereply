@@ -75,6 +75,20 @@ async function blankConversations(client: Queryable, teamId: number, ids: number
   await client.query(`update agent.action_messages set content = '', next_try_at = null where action_id in (${actions})`, scope);
   await client.query(`update agent.action_events set detail = '{}' where action_id in (${actions})`, scope);
   await client.query(`update agent.actions set customer_email = null, details = '{}', customer_message = '' where ${here}`, scope);
+  // An open question only these chats asked goes with them. An answer the team wrote is the team's.
+  await client.query(
+    `delete from agent.answers a where a.team_id = $1 and a.kind in ('missing', 'live', 'skipped') and a.answer = ''
+       and exists (select 1 from agent.gaps g where g.answer_id = a.id and g.conversation_id = any($2::bigint[]))
+       and not exists (select 1 from agent.gaps g where g.answer_id = a.id and g.conversation_id <> all($2::bigint[]))`,
+    scope,
+  );
+  await client.query(
+    `update agent.answers set options = (
+       select coalesce(jsonb_agg(o), '[]') from jsonb_array_elements(options) o
+        where o ->> 'conversation_id' is null or (o ->> 'conversation_id')::bigint <> all($2::bigint[]))
+     where team_id = $1 and exists (select 1 from jsonb_array_elements(options) o where (o ->> 'conversation_id')::bigint = any($2::bigint[]))`,
+    scope,
+  );
   await client.query(`delete from agent.gaps where ${here}`, scope);
   await client.query(`delete from agent.pictures_read where ${here}`, scope);
   await client.query(

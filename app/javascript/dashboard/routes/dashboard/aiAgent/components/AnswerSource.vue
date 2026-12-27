@@ -7,16 +7,21 @@ import { safeUrl } from '../helpers/safeUrl';
 
 // Where an answer came from: a page, or a conversation a teammate replied in. Opens in a new tab.
 const props = defineProps({
-  // { title, url, conversation_id? }
+  // { title, url, conversation_id?, label? }
   source: { type: Object, required: true },
 });
 const { t } = useI18n();
 const route = useRoute();
 
 const conversationId = computed(() => props.source.conversation_id);
-const label = computed(() =>
-  conversationId.value ? t('AI_AGENT.ANSWERS.TEAMMATE') : props.source.title
-);
+const label = computed(() => {
+  if (!conversationId.value) return props.source.title;
+  if (props.source.label) return props.source.label;
+  // A suggestion carries the name of who wrote it.
+  return props.source.title
+    ? t('AI_AGENT.ANSWERS.SUGGESTED_BY', { name: props.source.title })
+    : t('AI_AGENT.ANSWERS.TEAMMATE');
+});
 const href = computed(() =>
   conversationId.value
     ? frontendURL(

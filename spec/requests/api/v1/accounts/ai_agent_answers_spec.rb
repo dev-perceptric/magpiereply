@@ -53,8 +53,8 @@ RSpec.describe 'AI Agent answers', type: :request do
   end
 
   it 'saves an answer and skips a question' do
-    saved = agent_answers(:post, '/3/answer').with(body: { answer: 'Yes.' })
-    call(:post, '/3/answer', { answer: 'Yes.' })
+    saved = agent_answers(:post, '/3/answer').with(body: { answer: 'Yes.', test: true })
+    call(:post, '/3/answer', { answer: 'Yes.', test: true })
     expect(saved).to have_been_requested.once
     expect(response.parsed_body).to eq(answers)
 

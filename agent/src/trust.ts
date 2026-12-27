@@ -42,6 +42,14 @@ export async function monthSpend(db: Pick<Db, 'query'>, teamId: number, now: Dat
   return Number(result.rows[0]!.total);
 }
 
+// Work nobody is waiting on, and help for staff, stop here. The last part of the month's limit is left for customers.
+export const SHARE_BEFORE_CUSTOMERS = 0.8;
+
+export async function isNearCap(db: Pick<Db, 'query'>, teamId: number, now: Date = new Date()): Promise<boolean> {
+  const team = await db.query<{ monthly_cap_usd: string }>('select monthly_cap_usd from agent.teams where id = $1', [teamId]);
+  return (await monthSpend(db, teamId, now)) >= Number(team.rows[0]!.monthly_cap_usd) * SHARE_BEFORE_CUSTOMERS;
+}
+
 export async function addRunCost(db: Db, runId: number, costUsd: number): Promise<void> {
   await db.query('update agent.runs set cost_usd = cost_usd + $2 where id = $1', [runId, costUsd]);
 }

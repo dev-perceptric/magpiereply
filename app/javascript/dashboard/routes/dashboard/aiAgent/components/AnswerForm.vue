@@ -2,6 +2,7 @@
 import { ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import Button from 'dashboard/components-next/button/Button.vue';
+import Checkbox from 'dashboard/components-next/checkbox/Checkbox.vue';
 import TextArea from 'dashboard/components-next/textarea/TextArea.vue';
 import { MAX_ANSWER } from '../constants/limits';
 import AnswerSource from './AnswerSource.vue';
@@ -11,13 +12,16 @@ const props = defineProps({
   answer: { type: Object, required: true },
   isSaving: { type: Boolean, default: false },
 });
+// `save` carries the text, and whether to keep the question as a test too.
 const emit = defineEmits(['save']);
 const { t } = useI18n();
 
 const text = ref(props.answer.answer);
+// Something Magpie got wrong once is worth testing from now on.
+const isTest = ref(props.answer.wrong);
 const save = () => {
   const value = text.value.trim();
-  if (value) emit('save', value);
+  if (value) emit('save', value, isTest.value);
 };
 </script>
 
@@ -65,6 +69,13 @@ const save = () => {
       :max-length="MAX_ANSWER"
       auto-height
     />
+    <label
+      v-if="answer.wrong"
+      class="flex items-center gap-2 text-body-main text-n-slate-12 cursor-pointer w-fit"
+    >
+      <Checkbox v-model="isTest" />
+      {{ t('AI_AGENT.ANSWERS.KEEP_AS_TEST') }}
+    </label>
     <div class="flex items-center gap-2">
       <Button
         type="submit"

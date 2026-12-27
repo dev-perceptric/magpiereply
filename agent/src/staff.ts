@@ -6,15 +6,13 @@ import type { InternalDeps } from './internal.js';
 import { lookupsForTurn } from './lookups/index.js';
 import { getAccountState } from './repo.js';
 import { trainForBrain } from './train/for-brain.js';
-import { monthSpend, monthStartUtc } from './trust.js';
+import { isNearCap, monthStartUtc } from './trust.js';
 
 // Magpie's help for staff: the reply box buttons and Ask Magpie. The app sends the chat and runs its own tools as the
 // person who asks. Nothing they ask or read is kept here, only what it cost.
 
 // One press of a button or one question to Ask Magpie is one use, however many model calls it takes.
 export const STAFF_USES_PER_MONTH = 2000;
-// Staff help stops here, so the last part of the month's limit is left for answering customers.
-export const STAFF_SHARE_OF_CAP = 0.8;
 // 7_001 to 7_003 are taken (preview.ts, train/releases.ts, drafting/limits.ts).
 const STAFF_LOCK = 7_004;
 
@@ -54,8 +52,7 @@ export async function reserveStaffUse(db: Db, teamId: number, now: Date = new Da
       "select count(*)::int as n from agent.usage where team_id = $1 and kind = 'staff' and created_at >= $2",
       [teamId, monthStartUtc(now).toISOString()],
     );
-    const cap = await client.query<{ monthly_cap_usd: string }>('select monthly_cap_usd from agent.teams where id = $1', [teamId]);
-    const nearCap = (await monthSpend(client, teamId, now)) >= Number(cap.rows[0]!.monthly_cap_usd) * STAFF_SHARE_OF_CAP;
+    const nearCap = await isNearCap(client, teamId, now);
     if (used.rows[0]!.n >= STAFF_USES_PER_MONTH || nearCap) {
       await client.query('rollback');
       return { error: nearCap ? NEAR_CAP : USED_UP };

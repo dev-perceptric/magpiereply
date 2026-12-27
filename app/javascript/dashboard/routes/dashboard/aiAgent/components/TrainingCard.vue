@@ -7,14 +7,20 @@ import { useAlert } from 'dashboard/composables';
 import Button from 'dashboard/components-next/button/Button.vue';
 import TextArea from 'dashboard/components-next/textarea/TextArea.vue';
 import { useVoiceAgents } from '../composables/useVoiceAgents';
-import { MAX_SNIPPET_BODY, MAX_SNIPPET_TITLE } from '../constants/limits';
+import {
+  MAX_ANSWER,
+  MAX_SNIPPET_BODY,
+  MAX_SNIPPET_TITLE,
+} from '../constants/limits';
 
 // AI training: a question no agent could answer, with the teammate's reply as its answer. Saving it here
-// teaches the chosen agents, so the next customer who asks gets an answer.
+// teaches the chosen agents, so the next customer who asks gets an answer. Someone who isn't an admin suggests the
+// answer, and an admin approves it on the Answers page.
 const props = defineProps({
   conversationId: { type: Number, required: true },
   // Goes up with each reply. The answer is picked up from it a moment later.
   replyCount: { type: Number, default: 0 },
+  canPublish: { type: Boolean, default: false },
 });
 
 // The reply reaches the agent service by webhook, so it's asked for twice.
@@ -30,6 +36,9 @@ const answer = ref('');
 const isEdited = ref(false);
 const teaches = ref([CHAT]);
 const isSaving = ref(false);
+const maxAnswer = computed(() =>
+  props.canPublish ? MAX_SNIPPET_BODY : MAX_ANSWER
+);
 let timers = [];
 
 const targets = computed(() => [
@@ -63,7 +72,13 @@ const load = async () => {
     const { data } = await aiAgentAPI.gaps(id);
     if (id !== props.conversationId) return;
     // A question from a call has no reply to learn from, so its answer is written here.
-    show(data.gaps.find(item => item.answer || item.voice_agent_id));
+    show(
+      data.gaps.find(
+        item =>
+          (item.answer || item.voice_agent_id) &&
+          (props.canPublish || !item.suggested_by)
+      )
+    );
   } catch {
     // The inbox works the same without its AI training.
     show(null);
@@ -80,7 +95,7 @@ watch(
     stopAsking();
     show(null);
     load();
-    if (status.value === null) loadVoice();
+    if (props.canPublish && status.value === null) loadVoice();
   },
   { immediate: true }
 );
@@ -104,30 +119,40 @@ const canSave = computed(
     question.value.trim() &&
     question.value.length <= MAX_SNIPPET_TITLE &&
     answer.value.trim() &&
-    answer.value.length <= MAX_SNIPPET_BODY &&
+    answer.value.length <= maxAnswer.value &&
     teaches.value.length
 );
-const save = async () => {
-  if (!canSave.value || isSaving.value) return;
-  isSaving.value = true;
+const teach = async () => {
   const item = { title: question.value.trim(), body: answer.value.trim() };
   const voiceAgentIds = teaches.value.filter(value => value !== CHAT);
   const teachesChat = teaches.value.includes(CHAT);
   const gapId = gap.value.id;
+  // The last of the two closes the question, so it stays open if the first one fails.
+  if (voiceAgentIds.length) {
+    await voiceAgentsAPI.teach({
+      ...item,
+      voiceAgentIds,
+      gapId: teachesChat ? null : gapId,
+    });
+    // Tried again after a failure below, the phone agents don't get it twice.
+    teaches.value = teachesChat ? [CHAT] : [];
+  }
+  if (teachesChat) await aiAgentAPI.addSnippet({ ...item, gapId });
+};
+const suggest = () =>
+  aiAgentAPI.suggestAnswer(props.conversationId, gap.value.id, {
+    question: question.value.trim(),
+    answer: answer.value.trim(),
+  });
+const save = async () => {
+  if (!canSave.value || isSaving.value) return;
+  isSaving.value = true;
   try {
-    // The last of the two closes the question, so it stays open if the first one fails.
-    if (voiceAgentIds.length) {
-      await voiceAgentsAPI.teach({
-        ...item,
-        voiceAgentIds,
-        gapId: teachesChat ? null : gapId,
-      });
-      // Tried again after a failure below, the phone agents don't get it twice.
-      teaches.value = teachesChat ? [CHAT] : [];
-    }
-    if (teachesChat) await aiAgentAPI.addSnippet({ ...item, gapId });
+    await (props.canPublish ? teach() : suggest());
     show(null);
-    useAlert(t('AI_AGENT.TRAINING.SAVED'));
+    useAlert(
+      t(props.canPublish ? 'AI_AGENT.TRAINING.SAVED' : 'AI_AGENT.TRAINING.SENT')
+    );
   } catch (failure) {
     useAlert(failure?.response?.data?.error || t('AI_AGENT.TRAIN.ERROR'));
   } finally {
@@ -139,7 +164,7 @@ const dismiss = async () => {
   const { id } = gap.value;
   show(null);
   try {
-    await aiAgentAPI.dismissGap(id);
+    await aiAgentAPI.dismissGap(props.conversationId, id);
   } catch {
     useAlert(t('AI_AGENT.TRAIN.ERROR'));
   }
@@ -188,13 +213,13 @@ const dismiss = async () => {
       auto-height
       min-height="2.5rem"
       max-height="8rem"
-      :max-length="MAX_SNIPPET_BODY"
+      :max-length="maxAnswer"
       :aria-label="t('AI_AGENT.TRAINING.ANSWER')"
       :placeholder="t('AI_AGENT.TRAINING.ANSWER')"
       @update:model-value="isEdited = true"
     />
     <footer class="flex flex-wrap items-center gap-2">
-      <template v-if="targets.length > 1">
+      <template v-if="canPublish && targets.length > 1">
         <button
           v-for="target in targets"
           :key="target.value"
@@ -219,7 +244,9 @@ const dismiss = async () => {
         </button>
       </template>
       <Button
-        :label="t('AI_AGENT.TRAINING.SAVE')"
+        :label="
+          t(canPublish ? 'AI_AGENT.TRAINING.SAVE' : 'AI_AGENT.TRAINING.SUGGEST')
+        "
         color="teal"
         size="sm"
         class="ms-auto"

@@ -38,7 +38,10 @@ export function useAnswers() {
 
   let timer = null;
   let isGone = false;
+  // What to say in place of "Answer saved", when only part of it worked.
+  const notice = ref('');
   const show = ({ data }) => {
+    notice.value = data.notice ?? '';
     run.value = data.run;
     answers.value = data.answers;
   };
@@ -85,9 +88,11 @@ export function useAnswers() {
       isSaving.value = false;
     }
   };
-  const save = async (answer, text, done) => {
-    if (await settle(() => aiAgentAPI.answerQuestion(answer.id, text))) {
-      useAlert(t('AI_AGENT.ANSWERS.SAVED'));
+  const save = async (answer, text, { test = false, done } = {}) => {
+    notice.value = '';
+    const request = () => aiAgentAPI.answerQuestion(answer.id, text, { test });
+    if (await settle(request)) {
+      useAlert(notice.value || t('AI_AGENT.ANSWERS.SAVED'));
       done?.();
     }
   };

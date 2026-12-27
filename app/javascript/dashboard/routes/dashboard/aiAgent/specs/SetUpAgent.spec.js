@@ -72,6 +72,8 @@ const question = (over = {}) => ({
   answer: '',
   asked: 4,
   options: [],
+  wrong: false,
+  chats: [],
   source: null,
   ...over,
 });

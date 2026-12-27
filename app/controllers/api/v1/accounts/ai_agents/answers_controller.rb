@@ -16,7 +16,8 @@ class Api::V1::Accounts::AiAgents::AnswersController < Api::V1::Accounts::AiAgen
   def answer
     return refuse(:answer_invalid) unless params[:answer].is_a?(String)
 
-    render json: train_client.answer_question(Current.account.id, params[:id], params[:answer])
+    test = ActiveModel::Type::Boolean.new.cast(params[:test]) || false
+    render json: train_client.answer_question(Current.account.id, params[:id], params[:answer], test: test)
   end
 
   def skip

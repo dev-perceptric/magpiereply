@@ -207,11 +207,25 @@ Files: `agent/src/staff.ts`, `brain/magpie_brain/{staff,writing}.py`, `app/servi
 
 ### Step 5: Knowledge that fills its own gaps
 
-- [ ] **Group missed questions** that mean the same thing, and show how many customers asked. Put them on the Answers page, so there's one list to review.
-- [ ] Also learn from chats where a person answered, whether or not Magpie tried. Suggest an answer from the teammate's reply, with a link to it. A person always approves.
-- [ ] Let agents review suggestions from chats they can open. Publishing stays with admins.
-- [ ] **"Wrong answer" button** on Magpie's messages. It adds the question to the list and can become a test question.
-- [ ] Raise websites to 500 pages each, and name robots.txt when it blocks us.
+- [x] **Group missed questions** that mean the same thing, and show how many customers asked. Put them on the Answers page, so there's one list to review.
+- [x] Also learn from chats where a person answered, whether or not Magpie tried. Suggest an answer from the teammate's reply, with a link to it. A person always approves.
+- [x] Let agents review suggestions from chats they can open. Publishing stays with admins.
+- [x] **"Wrong answer" button** on Magpie's messages. It adds the question to the list and can become a test question.
+- [x] Raise websites to 500 pages each, and name robots.txt when it blocks us.
+
+**As built:**
+
+- Every 10 minutes a job reads chats that are due and asks Haiku for each chat's question. It joins the ones that mean the same, with each other and with what's already on the Answers page. A chat is due an hour after Magpie missed it or a teammate answered it, so the teammate has time to finish. One marked wrong is due right away.
+- Chats a teammate answered only count on channels where Magpie is on. Their own words aren't kept.
+- A new question is checked against the content first. If the content answers it, nobody is asked.
+- A teammate who isn't an admin sees the training card in chats they can open. They suggest an answer there, and it waits on the Answers page under their name.
+- "Wrong answer" is in the menu of Magpie's messages. The answer leaves the phone agents at once and goes back to the top of the list. Chat stops using a written answer when it's corrected. "It's right" puts it back.
+- Content's Recommendations list is gone, because the Answers page is now the one list.
+- When 100 questions wait for a person, new ones are left out until some are answered.
+- This work stops at 80% of the team's spending limit, like the help for staff.
+- Websites are read up to 500 pages, key pages first, for 10 minutes at most. Pages now come one at a time: 300 made-up pages took 33 seconds and 175 MB.
+
+**Cost:** about $0.0002 a chat for Haiku, plus about $0.01 for each new question that's checked against the content. That's about $7 a month at Beta and $70 at Growth, if each team has 200 such chats and 10 new questions a month. Embedding a 500-page website once is about 3 cents a team (Voyage, check).
 
 ### Step 6: Connectors that take details
 

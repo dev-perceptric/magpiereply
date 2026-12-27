@@ -37,14 +37,25 @@ export interface Answer {
   asked: number;
   money: boolean;
   ask: boolean;
+  // A teammate marked it wrong.
+  wrong: boolean;
+  // The newest chats that asked it.
+  chats: number[];
 }
 
 interface AnswerRow extends Omit<Answer, 'id'> {
   id: string;
 }
 
+const CHATS_SHOWN = 3;
+// A search leaves these in place: what a person settled, and questions that came from real chats.
+const KEPT = "(kind in ('answered', 'skipped') or wrong or exists (select 1 from agent.gaps g where g.answer_id = answers.id))";
+// The brain takes this many.
+const MAX_SETTLED = 200;
+
 // A person's answer is read from its snippet, so an edit in Content shows here too.
-const ANSWERS = `select a.id, a.question, a.topic, a.kind, coalesce(d.body, a.answer) as answer, a.sources, a.options, a.asked, a.money, a.ask
+const ANSWERS = `select a.id, a.question, a.topic, a.kind, coalesce(d.body, a.answer) as answer, a.sources, a.options, a.asked, a.money, a.ask, a.wrong,
+    array(select g.conversation_id::int from agent.gaps g where g.answer_id = a.id order by g.id desc limit ${CHATS_SHOWN}) as chats
   from agent.answers a left join agent.knowledge_documents d on d.source_id = a.snippet_id`;
 
 const toAnswer = (row: AnswerRow): Answer => ({ ...row, id: Number(row.id) });
@@ -86,7 +97,7 @@ export async function failRun(db: Db, runId: number, error: string): Promise<voi
 }
 
 // Marks the few most important open questions to ask about, up to MAX_ASKS at once.
-async function pickAsks(client: PoolClient, teamId: number): Promise<void> {
+export async function pickAsks(client: PoolClient, teamId: number): Promise<void> {
   await client.query(
     `update agent.answers set ask = true where id in (
        select id from agent.answers where team_id = $1 and kind in ('conflict', 'missing') and not ask
@@ -96,10 +107,10 @@ async function pickAsks(client: PoolClient, teamId: number): Promise<void> {
   );
 }
 
-// Swaps in what a run found. What a person answered or skipped stays.
+// Swaps in what a run found.
 export async function saveRun(db: Db, teamId: number, runId: number, found: BrainAnswer[]): Promise<void> {
   await inTransaction(db, async client => {
-    await client.query("delete from agent.answers where team_id = $1 and kind not in ('answered', 'skipped')", [teamId]);
+    await client.query(`delete from agent.answers where team_id = $1 and not ${KEPT}`, [teamId]);
     for (const row of found) {
       await client.query(
         `insert into agent.answers (team_id, question, topic, kind, answer, sources, options, asked, money)
@@ -113,14 +124,14 @@ export async function saveRun(db: Db, teamId: number, runId: number, found: Brai
   });
 }
 
-// Saves a second look at some questions. Where the content still doesn't say, a skipped one stays skipped, and one that
-// used to have an answer goes back to the team.
+// Saves a second look at some questions. Where the content still doesn't say, an open or skipped one stays as it is, and
+// one that used to have an answer goes back to the team.
 export async function saveRecheck(db: Db, teamId: number, checked: BrainAnswer[]): Promise<void> {
   await inTransaction(db, async client => {
     for (const row of checked) {
       await client.query(
         `update agent.answers set kind = $3, answer = $4, sources = $5, options = $6, ask = false, stale = false, updated_at = now()
-         where team_id = $1 and question = $2 and (kind = 'found' or (kind = 'skipped' and $3 = 'found'))`,
+         where team_id = $1 and question = $2 and not wrong and (kind = 'found' or (kind in ('skipped', 'missing', 'conflict') and $3 = 'found'))`,
         [teamId, row.question, row.kind, row.answer, JSON.stringify(row.sources), JSON.stringify(row.options)],
       );
     }
@@ -130,11 +141,19 @@ export async function saveRecheck(db: Db, teamId: number, checked: BrainAnswer[]
 
 type ToCheck = Array<{ question: string; topic: string }>;
 
-export async function skippedQuestions(db: Db, teamId: number): Promise<ToCheck> {
-  const result = await db.query<{ question: string; topic: string }>("select question, topic from agent.answers where team_id = $1 and kind = 'skipped' order by id limit $2", [
-    teamId,
-    MAX_RECHECK,
-  ]);
+// The questions a search doesn't have to find again.
+export async function settledQuestions(db: Db, teamId: number): Promise<string[]> {
+  const result = await db.query<{ question: string }>(`select question from agent.answers where team_id = $1 and ${KEPT} order by asked desc, id limit $2`, [teamId, MAX_SETTLED]);
+  return result.rows.map(row => row.question);
+}
+
+// Open and skipped questions the content may answer by now.
+export async function openQuestions(db: Db, teamId: number): Promise<ToCheck> {
+  const result = await db.query<{ question: string; topic: string }>(
+    `select question, topic from agent.answers
+     where team_id = $1 and ${KEPT} and not wrong and kind in ('skipped', 'missing', 'conflict') order by asked desc, id limit $2`,
+    [teamId, MAX_RECHECK],
+  );
   return result.rows;
 }
 
@@ -160,7 +179,7 @@ export async function markStale(db: Db, teamId: number, articles: BrainArticle[]
 }
 
 // Saves a person's answer as a snippet, so chat uses it too. Works for any question, so a wrong answer can be put right.
-export async function answerQuestion(db: Db, teamId: number, answerId: number, text: string): Promise<'saved' | 'gone' | 'full'> {
+export async function answerQuestion(db: Db, teamId: number, answerId: number, answer: { text: string; question?: string }): Promise<'saved' | 'gone' | 'full'> {
   return inTransaction(db, async client => {
     // Held until the snippet is saved, so pressing Save twice makes one.
     const found = await client.query<{ question: string; snippet_id: string | null }>('select question, snippet_id from agent.answers where team_id = $1 and id = $2 for update', [
@@ -169,25 +188,35 @@ export async function answerQuestion(db: Db, teamId: number, answerId: number, t
     ]);
     const row = found.rows[0];
     if (!row) return 'gone';
-    const snippet = { title: row.question.slice(0, MAX_SNIPPET_TITLE), body: text };
+    const snippet = { title: (answer.question ?? row.question).slice(0, MAX_SNIPPET_TITLE), body: answer.text };
     const saved = row.snippet_id === null ? await insertSnippet(client, teamId, snippet) : await rewriteSnippet(client, teamId, Number(row.snippet_id), snippet);
     if (saved === 'full') return 'full';
     if (!saved) return 'gone';
     await client.query(
-      `update agent.answers set kind = 'answered', answer = $2, sources = '[]', options = '[]', ask = false, stale = false, snippet_id = $3, updated_at = now()
+      `update agent.answers set kind = 'answered', answer = $2, sources = '[]', options = '[]', ask = false, stale = false, wrong = false, snippet_id = $3, updated_at = now()
        where id = $1`,
-      [answerId, text, saved.id],
+      [answerId, answer.text, saved.id],
     );
+    await closeChats(client, answerId, 'done');
     return 'saved';
   });
 }
 
+const closeChats = (client: PoolClient, answerId: number, status: 'done' | 'dismissed') =>
+  client.query("update agent.gaps set status = $2 where answer_id = $1 and status = 'open'", [answerId, status]);
+
+// Leaves a question for later. An answer that was marked wrong and turns out to be right goes back to how it was.
 export async function skipQuestion(db: Db, teamId: number, answerId: number): Promise<boolean> {
-  const result = await db.query(
-    "update agent.answers set kind = 'skipped', ask = false, updated_at = now() where team_id = $1 and id = $2 and kind in ('conflict', 'missing')",
-    [teamId, answerId],
-  );
-  return (result.rowCount ?? 0) > 0;
+  return inTransaction(db, async client => {
+    const result = await client.query(
+      `update agent.answers set ask = false, wrong = false, updated_at = now(),
+         kind = case when not wrong or answer = '' then 'skipped' when snippet_id is null then 'found' else 'answered' end
+       where team_id = $1 and id = $2 and kind in ('conflict', 'missing')`,
+      [teamId, answerId],
+    );
+    if (result.rowCount) await closeChats(client, answerId, 'dismissed');
+    return Boolean(result.rowCount);
+  });
 }
 
 // What every voice agent of the team may say. A snippet switched off in Content is left out.

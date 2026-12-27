@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { Hono, type Context } from 'hono';
 import { z } from 'zod';
-import { closeGap } from '../content.js';
+import { finishGap } from '../content.js';
 import type { Db } from '../db.js';
 import { aiTrainFor } from '../drafting/store.js';
 import { lookupTools } from '../lookups/index.js';
@@ -341,7 +341,7 @@ export function voiceRoutes(db: Db, voice: VoiceDeps | undefined): Hono {
       if (agent.draft.content.length >= MAX.content) return c.json({ error: `${agent.draft.name} already has ${MAX.content} content items.` }, 409);
     }
     for (const agent of agents) await teachAgent(team.deps, agent!, { id: randomUUID(), title: body.data.title, body: body.data.body });
-    if (body.data.gap_id) await closeGap(db, team.teamId, body.data.gap_id, 'done');
+    if (body.data.gap_id) await finishGap(db, team.teamId, body.data.gap_id);
     return c.body(null, 204);
   });
 

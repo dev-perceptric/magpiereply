@@ -70,12 +70,21 @@ class Magpie::TrainClient < Magpie::AgentClient
   end
 
   # Every open one, or only a conversation's, for the AI training card in the inbox.
-  def gaps(account_id, conversation_id: nil)
-    request(:get, "/internal/accounts/#{account_id}/gaps#{"?conversation_id=#{conversation_id.to_i}" if conversation_id.present?}")
+  # What Magpie missed in one conversation, and what a teammate does about it.
+  def gaps(account_id, conversation_id)
+    request(:get, conversation_gaps(account_id, conversation_id))
   end
 
-  def dismiss_gap(account_id, gap_id)
-    request(:post, "/internal/accounts/#{account_id}/gaps/#{gap_id.to_i}/dismiss")
+  def report_wrong_answer(account_id, conversation_id, question:, reply:)
+    request(:post, conversation_gaps(account_id, conversation_id), { question: question, reply: reply })
+  end
+
+  def suggest_answer(account_id, conversation_id, gap_id, suggestion)
+    request(:post, "#{conversation_gaps(account_id, conversation_id)}/#{gap_id.to_i}/suggest", suggestion)
+  end
+
+  def dismiss_gap(account_id, conversation_id, gap_id)
+    request(:post, "#{conversation_gaps(account_id, conversation_id)}/#{gap_id.to_i}/dismiss")
   end
 
   def answers(account_id)
@@ -86,8 +95,8 @@ class Magpie::TrainClient < Magpie::AgentClient
     request(:post, "/internal/accounts/#{account_id}/answers/runs", { conversations: conversations })
   end
 
-  def answer_question(account_id, id, answer)
-    request(:post, "/internal/accounts/#{account_id}/answers/#{id.to_i}/answer", { answer: answer }, keep_not_found: true)
+  def answer_question(account_id, id, answer, test: false)
+    request(:post, "/internal/accounts/#{account_id}/answers/#{id.to_i}/answer", { answer: answer, test: test }, keep_not_found: true)
   end
 
   def skip_question(account_id, id)
@@ -113,5 +122,11 @@ class Magpie::TrainClient < Magpie::AgentClient
 
   def run_questions(account_id)
     request(:post, "/internal/accounts/#{account_id}/questions/run")
+  end
+
+  private
+
+  def conversation_gaps(account_id, conversation_id)
+    "/internal/accounts/#{account_id}/conversations/#{conversation_id}/gaps"
   end
 end

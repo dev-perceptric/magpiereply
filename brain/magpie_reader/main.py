@@ -22,7 +22,7 @@ from pydantic import BaseModel, Field
 
 from .files import UnreadableFile, read_file
 from .html import html_to_markdown
-from .web import UnsafeUrl, check_public_url, crawl_website
+from .web import CrawlBlocked, UnsafeUrl, check_public_url, crawl_website
 
 MAX_FILE_BYTES = 20 * 1024 * 1024
 
@@ -37,7 +37,7 @@ MAX_HTML_CHARS = 2 * 1024 * 1024
 
 class WebsiteBody(BaseModel):
     url: str = Field(min_length=1, max_length=2000)
-    max_pages: int = Field(default=50, ge=1, le=100)
+    max_pages: int = Field(default=50, ge=1, le=500)
 
 
 class HtmlDocument(BaseModel):
@@ -74,10 +74,12 @@ def create_app(
             raise HTTPException(status_code=422, detail=str(error)) from error
         try:
             pages = await crawl(url, body.max_pages)
+        except CrawlBlocked as error:
+            raise HTTPException(status_code=422, detail=str(error)) from error
         except OSError as error:
             raise HTTPException(status_code=422, detail="That website couldn't be reached.") from error
         if not pages:
-            raise HTTPException(status_code=422, detail="No pages with text were found. Check the address, or that the site allows crawling.")
+            raise HTTPException(status_code=422, detail="No pages with text were found. Check the address.")
         return {"pages": pages}
 
     @api.post("/read/file", dependencies=[Depends(require_key)])

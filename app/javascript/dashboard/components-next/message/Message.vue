@@ -5,6 +5,7 @@ import { provideMessageContext } from './provider.js';
 import { isContactSide } from 'dashboard/store/modules/conversations/helpers';
 import { useTrack } from 'dashboard/composables';
 import { useMapGetter } from 'dashboard/composables/store';
+import { useConfig } from 'dashboard/composables/useConfig';
 import { emitter } from 'shared/helpers/mitt';
 import { useI18n } from 'vue-i18n';
 import { useRoute } from 'vue-router';
@@ -155,7 +156,7 @@ const { t } = useI18n();
 const route = useRoute();
 const inboxGetter = useMapGetter('inboxes/getInbox');
 const inbox = computed(() => inboxGetter.value(props.inboxId) || {});
-const isOnChatwootCloud = useMapGetter('globalConfig/isOnChatwootCloud');
+const { isMagpieAiEnabled } = useConfig();
 const { replaceInstallationName } = useBranding();
 const autoTranslate = useMapGetter('getAutoTranslate');
 const translationState = useMapGetter('getMessageTranslationState');
@@ -449,9 +450,12 @@ const contextMenuEnabledOptions = computed(() => {
       !props.private &&
       !isFailedOrProcessing &&
       !isMessageDeleted.value,
-    report:
-      isOnChatwootCloud.value &&
-      isCaptainMessage.value &&
+    wrongAnswer:
+      isMagpieAiEnabled &&
+      isOutgoing &&
+      hasText &&
+      !props.private &&
+      (props.sender?.type ?? props.senderType) === SENDER_TYPES.AGENT_BOT &&
       !isMessageDeleted.value,
   };
 });

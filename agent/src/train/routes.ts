@@ -7,17 +7,22 @@ import { findTeam, getAccountState } from '../repo.js';
 import { IMPORT_PROVIDER, importAppName, listConnections } from '../apps.js';
 import {
   addSnippet,
-  closeGap,
-  listGaps,
+  answerIdOf,
+  dismissGap,
+  finishGap,
+  gapsIn,
   listPortals,
   MAX_SNIPPET_BODY,
   MAX_SNIPPET_TITLE,
   MAX_SNIPPETS,
+  reportWrong,
   setPortalUse,
   setSourceUse,
+  suggestAnswer,
   updateSnippet,
   type Portal,
 } from '../content.js';
+import { answerQuestion, MAX_ANSWER } from '../answers/store.js';
 import { addQuestion, listQuestions, MAX_EXPECTED, MAX_QUESTION, QUESTIONS_FULL, removeQuestion, startQuestionRun, type TestQuestion } from '../questions.js';
 import { isImportKind, type KnowledgeSource } from '../sources.js';
 import { CUSTOMER_FIELDS, customerFacts, customerReads, companyOf, fieldDetailsOf } from './customer-data.js';
@@ -227,7 +232,15 @@ export function trainRoutes(deps: InternalDeps): Hono {
 
 const SnippetBody = z.object({ title: z.string(), body: z.string(), gap_id: z.number().int().positive().optional() });
 const UseBody = z.object({ use_for_magpie: z.boolean() });
+const SNIPPETS_FULL = `You can keep ${MAX_SNIPPETS} snippets. Delete one to add another.`;
 const EMPTY_SNIPPET = 'A snippet needs a title and some text.';
+
+const WrongBody = z.object({ question: z.string(), reply: z.string().min(1) });
+const SuggestBody = z.object({
+  question: z.string().trim().min(1, 'Add a question.').max(MAX_SNIPPET_TITLE, `Keep the question under ${MAX_SNIPPET_TITLE} characters.`),
+  answer: z.string().trim().min(1, 'Add an answer.').max(MAX_ANSWER, `Keep the answer under ${MAX_ANSWER.toLocaleString('en')} characters.`),
+  by: z.string().min(1).max(200),
+});
 
 // What the team gives Magpie to read, and the questions it could not answer. Mounted at /internal/accounts/:accountId.
 export function contentRoutes(deps: InternalDeps): Hono {
@@ -254,9 +267,19 @@ export function contentRoutes(deps: InternalDeps): Hono {
     if (!body.success) return c.json({ error: EMPTY_SNIPPET }, 422);
     const snippet = checkedSnippet(body.data);
     if (typeof snippet === 'string') return c.json({ error: snippet }, 422);
+    // A question already on the Answers page is answered there, so an older answer is replaced and not contradicted.
+    const answerId = body.data.gap_id ? await answerIdOf(deps.db, teamId, body.data.gap_id) : null;
+    if (answerId !== null) {
+      const saved = await answerQuestion(deps.db, teamId, answerId, { text: snippet.body, question: snippet.title });
+      if (saved === 'full') return c.json({ error: SNIPPETS_FULL }, 409);
+      if (saved === 'gone') return c.json({ error: 'not found' }, 404);
+      await deps.enqueueSync(teamId);
+      await deps.refreshVoice?.(teamId);
+      return c.body(null, 204);
+    }
     const source = await addSnippet(deps.db, teamId, snippet);
-    if (source === 'full') return c.json({ error: `You can keep ${MAX_SNIPPETS} snippets. Delete one to add another.` }, 409);
-    if (body.data.gap_id) await closeGap(deps.db, teamId, body.data.gap_id, 'done');
+    if (source === 'full') return c.json({ error: SNIPPETS_FULL }, 409);
+    if (body.data.gap_id) await finishGap(deps.db, teamId, body.data.gap_id);
     await deps.enqueueSync(teamId);
     return c.json({ source: sourceJson(source) }, 201);
   });
@@ -297,28 +320,44 @@ export function contentRoutes(deps: InternalDeps): Hono {
     return c.json({ portals: (await listPortals(deps.db, teamId)).map(portalJson) });
   });
 
-  content.get('/gaps', async c => {
+  // What Magpie missed in one conversation. The app checks that the person can open it.
+  content.get('/conversations/:conversationId/gaps', async c => {
     const teamId = await teamIdFor(c.req.param('accountId') ?? '');
-    if (teamId === null) return c.json({ gaps: [] });
-    const conversationId = AccountId.optional().safeParse(c.req.query('conversation_id'));
-    const gaps = await listGaps(deps.db, teamId, conversationId.data);
+    const conversationId = AccountId.safeParse(c.req.param('conversationId'));
+    if (teamId === null || !conversationId.success) return c.json({ gaps: [] });
+    const gaps = await gapsIn(deps.db, teamId, conversationId.data);
     return c.json({
-      gaps: gaps.map(gap => ({
-        id: gap.id,
-        conversation_id: gap.conversationId,
-        question: gap.question,
-        answer: gap.answer,
-        created_at: gap.createdAt,
-        voice_agent_id: gap.voiceAgentId,
-      })),
+      gaps: gaps.map(gap => ({ id: gap.id, question: gap.question, answer: gap.answer, suggested_by: gap.suggestedBy, voice_agent_id: gap.voiceAgentId })),
     });
   });
 
-  content.post('/gaps/:gapId/dismiss', async c => {
+  content.post('/conversations/:conversationId/gaps', async c => {
     const teamId = await teamIdFor(c.req.param('accountId') ?? '');
-    const gapId = AccountId.safeParse(c.req.param('gapId'));
-    if (teamId === null || !gapId.success || !(await closeGap(deps.db, teamId, gapId.data, 'dismissed'))) return c.json({ error: 'not found' }, 404);
+    const conversationId = AccountId.safeParse(c.req.param('conversationId'));
+    const body = WrongBody.safeParse(await c.req.json().catch(() => null));
+    if (teamId === null || !conversationId.success) return c.json({ error: 'not found' }, 404);
+    if (!body.success) return c.json({ error: 'invalid request' }, 422);
+    await reportWrong(deps.db, teamId, { conversationId: conversationId.data, ...body.data });
     return c.body(null, 204);
+  });
+
+  content.post('/conversations/:conversationId/gaps/:gapId/suggest', async c => {
+    const teamId = await teamIdFor(c.req.param('accountId') ?? '');
+    const conversationId = AccountId.safeParse(c.req.param('conversationId'));
+    const gapId = AccountId.safeParse(c.req.param('gapId'));
+    const body = SuggestBody.safeParse(await c.req.json().catch(() => null));
+    if (!body.success) return c.json({ error: body.error.issues[0]!.message }, 422);
+    if (teamId === null || !conversationId.success || !gapId.success) return c.json({ error: 'not found' }, 404);
+    const saved = await suggestAnswer(deps.db, teamId, gapId.data, { conversationId: conversationId.data, ...body.data });
+    return saved ? c.body(null, 204) : c.json({ error: 'not found' }, 404);
+  });
+
+  content.post('/conversations/:conversationId/gaps/:gapId/dismiss', async c => {
+    const teamId = await teamIdFor(c.req.param('accountId') ?? '');
+    const conversationId = AccountId.safeParse(c.req.param('conversationId'));
+    const gapId = AccountId.safeParse(c.req.param('gapId'));
+    if (teamId === null || !conversationId.success || !gapId.success) return c.json({ error: 'not found' }, 404);
+    return (await dismissGap(deps.db, teamId, conversationId.data, gapId.data)) ? c.body(null, 204) : c.json({ error: 'not found' }, 404);
   });
 
   return content;

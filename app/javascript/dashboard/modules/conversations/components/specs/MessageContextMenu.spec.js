@@ -1,8 +1,18 @@
-import { mount } from '@vue/test-utils';
+import { flushPromises, mount } from '@vue/test-utils';
 import { withFullI18n } from 'test-i18n';
+import { useAlert } from 'dashboard/composables';
+import aiAgentAPI from 'dashboard/api/aiAgent';
 import MessageContextMenu from '../MessageContextMenu.vue';
 
 withFullI18n();
+
+vi.mock('dashboard/api/aiAgent', () => ({
+  default: { reportWrongAnswer: vi.fn() },
+}));
+vi.mock('dashboard/composables', () => ({
+  useAlert: vi.fn(),
+  useTrack: vi.fn(),
+}));
 
 const mountMenu = enabledOptions =>
   mount(MessageContextMenu, {
@@ -26,7 +36,6 @@ const mountMenu = enabledOptions =>
       stubs: {
         ContextMenu: { template: '<div><slot /></div>' },
         AddCannedModal: true,
-        ReportCaptainMessageDialog: true,
         NextButton: true,
         FluentIcon: true,
       },
@@ -54,5 +63,23 @@ describe('MessageContextMenu', () => {
 
     expect(menuItem(wrapper, 'Forward email')).toBeUndefined();
     expect(menuItem(wrapper, 'Copy')).toBeDefined();
+  });
+
+  it('marks an answer wrong in one click, and says why when it cannot', async () => {
+    aiAgentAPI.reportWrongAnswer.mockResolvedValue({});
+    const wrapper = mountMenu({ wrongAnswer: true });
+    await menuItem(wrapper, 'Wrong answer').trigger('click');
+    await flushPromises();
+    expect(aiAgentAPI.reportWrongAnswer).toHaveBeenCalledWith(2, 1);
+    expect(useAlert).toHaveBeenLastCalledWith(
+      expect.stringContaining('Answers page')
+    );
+
+    aiAgentAPI.reportWrongAnswer.mockRejectedValue({
+      response: { data: { error: 'Not Magpie.' } },
+    });
+    await menuItem(wrapper, 'Wrong answer').trigger('click');
+    await flushPromises();
+    expect(useAlert).toHaveBeenLastCalledWith('Not Magpie.');
   });
 });

@@ -8,7 +8,12 @@ withFullI18n();
 
 vi.mock('dashboard/composables', () => ({ useAlert: vi.fn() }));
 vi.mock('dashboard/api/aiAgent', () => ({
-  default: { gaps: vi.fn(), addSnippet: vi.fn(), dismissGap: vi.fn() },
+  default: {
+    gaps: vi.fn(),
+    addSnippet: vi.fn(),
+    dismissGap: vi.fn(),
+    suggestAnswer: vi.fn(),
+  },
 }));
 vi.mock('dashboard/api/voiceAgents', () => ({
   default: { overview: vi.fn(), teach: vi.fn() },
@@ -19,12 +24,13 @@ const GAP = {
   question: 'Do you ship to Canada?',
   answer: 'Yes, in 5 days.',
   voice_agent_id: null,
+  suggested_by: null,
 };
 
 const mountCard = async (gaps, props = {}) => {
   aiAgentAPI.gaps.mockResolvedValue({ data: { gaps } });
   const wrapper = mount(TrainingCard, {
-    props: { conversationId: 7, ...props },
+    props: { conversationId: 7, canPublish: true, ...props },
     global: { directives: { tooltip: () => {} } },
   });
   await flushPromises();
@@ -94,6 +100,28 @@ describe('TrainingCard', () => {
     expect(voiceAgentsAPI.teach).toHaveBeenCalledTimes(1);
     expect(voiceAgentsAPI.teach.mock.calls[0][0].gapId).toBeNull();
     expect(aiAgentAPI.addSnippet).toHaveBeenCalledTimes(2);
+  });
+
+  it('lets a teammate who is not an admin suggest the answer', async () => {
+    const wrapper = await mountCard([GAP], { canPublish: false });
+    expect(voiceAgentsAPI.overview).not.toHaveBeenCalled();
+    await wrapper.find('textarea').setValue('Yes, in a week.');
+    await button(wrapper, 'Suggest answer').trigger('click');
+    await flushPromises();
+    expect(aiAgentAPI.suggestAnswer).toHaveBeenCalledWith(7, 4, {
+      question: GAP.question,
+      answer: 'Yes, in a week.',
+    });
+    expect(aiAgentAPI.addSnippet).not.toHaveBeenCalled();
+    expect(wrapper.find('section').exists()).toBe(false);
+  });
+
+  it('is done for teammates once someone suggested an answer', async () => {
+    const suggested = { ...GAP, suggested_by: 'Ana' };
+    const teammate = await mountCard([suggested], { canPublish: false });
+    expect(teammate.find('section').exists()).toBe(false);
+    const admin = await mountCard([suggested]);
+    expect(admin.find('section').exists()).toBe(true);
   });
 
   it('looks again after a reply, and keeps an answer being edited', async () => {

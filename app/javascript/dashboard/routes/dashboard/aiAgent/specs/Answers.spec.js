@@ -30,6 +30,8 @@ const answer = (id, kind, change = {}) => ({
   asked: 0,
   money: false,
   ask: false,
+  wrong: false,
+  chats: [],
   ...change,
 });
 const reply = (answers, run = { status: 'ready', error: null }) => ({
@@ -152,7 +154,8 @@ describe('Answers', () => {
     await flushPromises();
     expect(aiAgentAPI.answerQuestion).toHaveBeenCalledWith(
       1,
-      '30 days, unopened.'
+      '30 days, unopened.',
+      { test: false }
     );
     expect(ask().text()).toContain('Question 2');
     expect(ask().find('textarea').element.value).toBe('');
@@ -178,7 +181,9 @@ describe('Answers', () => {
     );
     await wrapper.find('form').trigger('submit');
     await flushPromises();
-    expect(aiAgentAPI.answerQuestion).toHaveBeenCalledWith(2, 'Yes.');
+    expect(aiAgentAPI.answerQuestion).toHaveBeenCalledWith(2, 'Yes.', {
+      test: false,
+    });
     expect(wrapper.find('form').exists()).toBe(false);
   });
 
@@ -196,6 +201,38 @@ describe('Answers', () => {
     await flushPromises();
     expect(alert).toHaveBeenCalledWith('Delete a snippet first.');
     expect(wrapper.find('textarea').element.value).toBe('Across the street.');
+  });
+
+  it('shows an answer marked wrong with its chats, and keeps it as a test', async () => {
+    const wrong = answer(5, 'missing', {
+      ...{ ask: true, wrong: true, answer: 'Shipping is free.', chats: [71] },
+      options: [
+        {
+          ...{ answer: 'It costs $5.', title: 'Ana', url: null },
+          conversation_id: 71,
+        },
+      ],
+    });
+    await mountPage(reply([wrong]));
+    expect(ask().text()).toContain('Marked wrong');
+    expect(ask().text()).toContain('Chat #71');
+    expect(ask().text()).toContain('Suggested by Ana');
+    expect(button('It’s right')).toBeDefined();
+    aiAgentAPI.answerQuestion.mockResolvedValue({
+      data: {
+        ...reply([{ ...wrong, kind: 'answered', ask: false }]).data,
+        notice: 'The answer is saved. You can keep 50 test questions.',
+      },
+    });
+    await ask().find('button[aria-pressed="false"]').trigger('click');
+    await ask().find('form').trigger('submit');
+    await flushPromises();
+    expect(aiAgentAPI.answerQuestion).toHaveBeenCalledWith(5, 'It costs $5.', {
+      test: true,
+    });
+    expect(alert).toHaveBeenCalledWith(
+      'The answer is saved. You can keep 50 test questions.'
+    );
   });
 
   it('says why a search failed or could not start', async () => {

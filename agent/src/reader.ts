@@ -24,7 +24,7 @@ export class ReaderError extends Error {
   }
 }
 
-// A 50-page website or a long PDF takes a few minutes.
+// A big website stops after 10 minutes with the pages it has. A long PDF takes a few minutes.
 const READER_TIMEOUT_MS = 15 * 60_000;
 
 async function pagesFrom(response: Response): Promise<ReaderPage[]> {

@@ -5,8 +5,8 @@ import { ImportError, SignInLostError, type ImportResult } from '../imports/type
 import { ReaderError, type ReaderClient } from '../reader.js';
 import { fileOf, findSource, isImportKind, saveRead, saveReadFailure, type ImportKind, type KnowledgeSource, type ReadPage } from '../sources.js';
 
-// Pages per website. Enough for a store's help and policy pages, small enough to read in a few minutes.
-export const WEBSITE_MAX_PAGES = 50;
+// Pages per website. The pages that answer customers are read first, so what a bigger site loses is part of its catalog or blog.
+export const WEBSITE_MAX_PAGES = 500;
 // A page or file with less text than this is almost always a menu or an empty page.
 const MIN_PAGE_CHARS = 80;
 

@@ -1,4 +1,4 @@
-import { failRun, saveRecheck, saveRun, listAnswers, skippedQuestions, staleQuestions } from '../answers/store.js';
+import { failRun, openQuestions, saveRecheck, saveRun, settledQuestions, staleQuestions } from '../answers/store.js';
 import type { Db } from '../db.js';
 import { saveAiCost } from '../drafting/limits.js';
 import type { PastConversation } from '../drafting/types.js';
@@ -9,8 +9,8 @@ import { syncTeam, type SyncDeps } from './sync-knowledge.js';
 
 export const ANSWERS_FAILED = "Magpie couldn't finish looking for answers. Try again in a few minutes.";
 
-// Finds what customers ask most and what the content says to each. Questions a person skipped get a second look,
-// because the website may answer them by now.
+// Finds what customers ask most and what the content says to each. Open and skipped questions get a second
+// look, because the website may answer them by now.
 // `isSynced` is for a setup, which sends the brain the newest content once, for this and the drafts.
 export async function runAnswers(deps: SyncDeps, runId: number, { isSynced = false } = {}): Promise<void> {
   const { db, brain } = deps;
@@ -27,19 +27,18 @@ export async function runAnswers(deps: SyncDeps, runId: number, { isSynced = fal
       if (!team) throw new Error(`team ${teamId} is gone`);
       await syncTeam(deps, team);
     }
-    const answered = (await listAnswers(db, teamId)).filter(answer => answer.kind === 'answered').map(answer => answer.question);
-    const skipped = await skippedQuestions(db, teamId);
+    const open = await openQuestions(db, teamId);
     const result = await brain.answers({
       team_id: String(teamId),
       conversations: run.input?.conversations ?? [],
-      settled: [...answered, ...skipped.map(item => item.question)],
+      settled: await settledQuestions(db, teamId),
     });
     let cost = Number(result.cost_usd);
     // The real cost goes on the reserved row before anything else can fail.
     if (run.usage_id !== null) await saveAiCost(db, Number(run.usage_id), cost);
     await saveRun(db, teamId, runId, result.questions);
-    if (skipped.length > 0) {
-      const again = await brain.answers({ team_id: String(teamId), conversations: [], settled: [], recheck: skipped });
+    if (open.length > 0) {
+      const again = await brain.answers({ team_id: String(teamId), conversations: [], settled: [], recheck: open });
       cost += Number(again.cost_usd);
       if (run.usage_id !== null) await saveAiCost(db, Number(run.usage_id), cost);
       await saveRecheck(db, teamId, again.questions);

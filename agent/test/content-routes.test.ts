@@ -1,5 +1,5 @@
 import { afterAll, beforeEach, describe, expect, it } from 'vitest';
-import { addSnippet, MAX_SNIPPETS, recordGap, listGaps, savePortals } from '../src/content.js';
+import { addSnippet, MAX_SNIPPETS, gapsIn, recordGap, savePortals } from '../src/content.js';
 import type { Db } from '../src/db.js';
 import { createTestTeam, freshDb, internalApp, internalCall } from './helpers.js';
 
@@ -37,10 +37,10 @@ describe('snippets', () => {
 
   it('POST /snippets with gap_id closes the gap', async () => {
     await recordGap(db, teamId, { conversationId: 7, runId: 1, question: 'Crypto?' });
-    const gapId = (await listGaps(db, teamId))[0]!.id;
+    const gapId = (await gapsIn(db, teamId, 7))[0]!.id;
     const res = await call('POST', '/snippets', { ...SNIPPET, gap_id: gapId });
     expect(res.status).toBe(201);
-    expect(await listGaps(db, teamId)).toEqual([]);
+    expect(await gapsIn(db, teamId, 7)).toEqual([]);
   });
 
   it('POST /snippets answers 422 with the limit sentences', async () => {
@@ -114,24 +114,24 @@ describe('sources and portals', () => {
 });
 
 describe('gaps', () => {
-  it('GET /gaps lists open gaps in snake case', async () => {
+  it("lists a conversation's gaps in snake case", async () => {
     await recordGap(db, teamId, { conversationId: 7, runId: 1, question: 'Crypto?' });
-    const { gaps } = await (await call('GET', '/gaps')).json();
-    expect(gaps).toEqual([{ id: expect.any(Number), conversation_id: 7, question: 'Crypto?', answer: null, created_at: expect.any(String), voice_agent_id: null }]);
+    const { gaps } = await (await call('GET', '/conversations/7/gaps')).json();
+    expect(gaps).toEqual([{ id: expect.any(Number), question: 'Crypto?', answer: null, suggested_by: null, voice_agent_id: null }]);
   });
 
-  it('POST /gaps/:id/dismiss hides it', async () => {
+  it('dismissing hides it', async () => {
     await recordGap(db, teamId, { conversationId: 7, runId: 1, question: 'Crypto?' });
-    const id = (await listGaps(db, teamId))[0]!.id;
-    expect((await call('POST', `/gaps/${id}/dismiss`)).status).toBe(204);
-    expect(await listGaps(db, teamId)).toEqual([]);
+    const id = (await gapsIn(db, teamId, 7))[0]!.id;
+    expect((await call('POST', `/conversations/7/gaps/${id}/dismiss`)).status).toBe(204);
+    expect(await gapsIn(db, teamId, 7)).toEqual([]);
   });
 
   it('a gap from another team answers 404', async () => {
     const other = (await createTestTeam(db, { accountId: 99 })).teamId;
     await recordGap(db, other, { conversationId: 7, runId: 1, question: 'Crypto?' });
-    const id = (await listGaps(db, other))[0]!.id;
-    expect((await call('POST', `/gaps/${id}/dismiss`)).status).toBe(404);
-    expect(await listGaps(db, other)).toHaveLength(1);
+    const id = (await gapsIn(db, other, 7))[0]!.id;
+    expect((await call('POST', `/conversations/7/gaps/${id}/dismiss`)).status).toBe(404);
+    expect(await gapsIn(db, other, 7)).toHaveLength(1);
   });
 });
