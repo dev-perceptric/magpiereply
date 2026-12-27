@@ -33,7 +33,7 @@ export function useChannelConfig() {
       Boolean(installationConfig.instagramAppId) &&
       isCloudFeatureEnabled(FEATURE_FLAGS.CHANNEL_INSTAGRAM),
     tiktok: () => Boolean(installationConfig.tiktokAppId),
-    gmail: () => Boolean(installationConfig.googleOAuthClientId),
+    gmail: () => Boolean(installationConfig.gmailInboxSignInEnabled),
     outlook: () => Boolean(globalConfig.value.azureAppId),
   };
 

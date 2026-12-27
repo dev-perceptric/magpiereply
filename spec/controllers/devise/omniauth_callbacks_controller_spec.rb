@@ -22,6 +22,23 @@ RSpec.describe 'DeviseOverrides::OmniauthCallbacksController', type: :request do
     allow(Account::SignUpEmailValidationService).to receive(:new).and_return(email_validation_service)
   end
 
+  describe 'sending someone to Google' do
+    it 'uses the keys saved in Super Admin' do
+      OmniAuth.config.test_mode = false
+      GlobalConfig.clear_cache
+      { 'GOOGLE_OAUTH_CLIENT_ID' => 'saved-id', 'GOOGLE_OAUTH_CLIENT_SECRET' => 'saved-secret' }.each do |name, value|
+        InstallationConfig.find_or_initialize_by(name: name).update!(value: value, locked: false)
+      end
+
+      post '/omniauth/google_oauth2'
+
+      expect(response).to redirect_to(%r{\Ahttps://accounts\.google\.com/.*client_id=saved-id})
+    ensure
+      OmniAuth.config.test_mode = true
+      GlobalConfig.clear_cache
+    end
+  end
+
   describe '#omniauth_sucess' do
     before do
       GlobalConfig.clear_cache
@@ -49,6 +66,22 @@ RSpec.describe 'DeviseOverrides::OmniauthCallbacksController', type: :request do
                                                              confirmed: nil
                                                            })
         expect(account_builder).to have_received(:perform)
+      end
+    end
+
+    it 'signs a new person straight in with their verified address, naming a personal one after them' do
+      with_modified_env ENABLE_ACCOUNT_SIGNUP: 'true', FRONTEND_URL: 'http://www.example.com' do
+        set_omniauth_config('new-person@gmail.com')
+        OmniAuth.config.mock_auth[:google_oauth2].info.email_verified = true
+        allow(email_validation_service).to receive(:perform).and_return(true)
+
+        get '/omniauth/google_oauth2/callback'
+        follow_redirect!
+
+        expect(response).to redirect_to(%r{/app/login\?email=.+&sso_auth_token=.+$})
+        user = User.from_email('new-person@gmail.com')
+        expect(user).to be_confirmed
+        expect(user.accounts.first.name).to eq('test')
       end
     end
 
@@ -150,7 +183,7 @@ RSpec.describe 'DeviseOverrides::OmniauthCallbacksController', type: :request do
 
           expect(Shopify::SignupService).to have_received(:new).with(hash_including(shopify_pending_install_token: pending_token))
           expect(shopify_signup_service).to have_received(:perform)
-          expect(response).to redirect_to(%r{/app/auth/password/edit\?config=default&reset_password_token=.+})
+          expect(response).to redirect_to(%r{/app/login\?email=.+&sso_auth_token=.+$})
         end
       end
 

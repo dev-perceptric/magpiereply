@@ -1,6 +1,13 @@
 require 'rails_helper'
 
 describe EmailHelper do
+  describe '#personal_email?' do
+    it 'tells a free mailbox from a company address' do
+      expect(helper.personal_email?('someone@Gmail.com')).to be(true)
+      expect(helper.personal_email?('someone@acme.inc')).to be(false)
+    end
+  end
+
   describe '#normalize_email_with_plus_addressing' do
     context 'when email is passed' do
       it 'normalise if plus addressing is present' do

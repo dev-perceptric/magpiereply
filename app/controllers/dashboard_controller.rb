@@ -49,7 +49,7 @@ class DashboardController < ActionController::Base
   end
 
   def set_global_config
-    @global_config = GlobalConfig.get(*GLOBAL_CONFIG_KEYS).merge(app_config)
+    @global_config = GlobalConfig.get(*GLOBAL_CONFIG_KEYS).merge(app_config, google_config)
   end
 
   def set_dashboard_scripts
@@ -104,6 +104,19 @@ class DashboardController < ActionController::Base
     return [] unless ChatwootApp.chatwoot_cloud?
 
     PlatformBanner.active.feature_announcement.order(created_at: :desc).as_json(only: %i[id title banner_message video_url updated_at])
+  end
+
+  def google_config
+    {
+      GOOGLE_OAUTH_CLIENT_ID: GlobalConfigService.google_login_keys[:client_id],
+      ENABLE_GMAIL_INBOX_SIGN_IN: gmail_inbox_sign_in?
+    }
+  end
+
+  # Reading a Gmail inbox needs Google's full review of our app, which signing in to MagpieReply doesn't.
+  def gmail_inbox_sign_in?
+    GlobalConfigService.load('GOOGLE_OAUTH_CLIENT_ID', '').present? &&
+      GlobalConfigService.load('ENABLE_GMAIL_INBOX_SIGN_IN', 'false').to_s == 'true'
   end
 
   def allowed_login_methods

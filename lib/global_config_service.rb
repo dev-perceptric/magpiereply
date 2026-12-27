@@ -15,6 +15,15 @@ class GlobalConfigService
     i.value
   end
 
+  # Both keys come from the same place: Super Admin when they're saved there, otherwise the environment,
+  # which the blank Super Admin rows every install starts with would hide.
+  def self.google_login_keys
+    saved = { client_id: load('GOOGLE_OAUTH_CLIENT_ID', nil), client_secret: load('GOOGLE_OAUTH_CLIENT_SECRET', nil) }
+    return saved if saved.values.all?(&:present?)
+
+    { client_id: ENV.fetch('GOOGLE_OAUTH_CLIENT_ID', nil), client_secret: ENV.fetch('GOOGLE_OAUTH_CLIENT_SECRET', nil) }
+  end
+
   def self.account_signup_enabled?
     load('ENABLE_ACCOUNT_SIGNUP', 'false').to_s != 'false'
   end

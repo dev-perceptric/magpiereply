@@ -1,4 +1,5 @@
 import Cookies from 'js-cookie';
+import { isCompanyEmail } from 'company-email-validator';
 import { DEFAULT_REDIRECT_URL } from 'dashboard/constants/globals';
 import { frontendURL } from 'dashboard/helper/URLHelper';
 
@@ -108,10 +109,13 @@ const capitalize = str =>
 
 export const getCredentialsFromEmail = email => {
   const [localPart, domain] = email.split('@');
-  const namePart = localPart.split('+')[0];
+  const fullName = capitalize(localPart.split('+')[0]);
+  // A personal address says nothing about the company, so the account isn't called "Gmail".
   return {
-    fullName: capitalize(namePart),
-    accountName: capitalize(domain.split('.')[0]),
+    fullName,
+    accountName: isCompanyEmail(email)
+      ? capitalize(domain.split('.')[0])
+      : fullName,
   };
 };
 

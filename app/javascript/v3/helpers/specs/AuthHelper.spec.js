@@ -347,6 +347,13 @@ describe('#URL Helpers', () => {
       });
     });
 
+    it('names the account after the person when the address is a personal one', () => {
+      expect(getCredentialsFromEmail('jane.doe@gmail.com')).toEqual({
+        fullName: 'Jane Doe',
+        accountName: 'Jane Doe',
+      });
+    });
+
     it('should split by dots and capitalize each word', () => {
       expect(getCredentialsFromEmail('john.doe@acme.co')).toEqual({
         fullName: 'John Doe',

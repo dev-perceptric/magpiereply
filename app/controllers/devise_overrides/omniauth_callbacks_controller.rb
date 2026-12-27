@@ -58,6 +58,9 @@ class DeviseOverrides::OmniauthCallbacksController < DeviseTokenAuth::OmniauthCa
 
     create_account_for_user
     set_random_password_if_oauth_user
+    # Google has already proved the address is theirs, so they go straight in. Forgot password sets one later.
+    return sign_in_user if @resource.confirmed?
+
     token = @resource.send(:set_reset_password_token)
     frontend_url = ENV.fetch('FRONTEND_URL', nil)
     redirect_to "#{frontend_url}/app/auth/password/edit?config=default&reset_password_token=#{token}"
@@ -134,9 +137,14 @@ class DeviseOverrides::OmniauthCallbacksController < DeviseTokenAuth::OmniauthCa
     false
   end
 
+  def account_name_for_user
+    email = auth_hash['info']['email']
+    personal_email?(email) ? auth_hash['info']['name'] : extract_domain_without_tld(email)
+  end
+
   def create_account_for_user
     attributes = {
-      account_name: extract_domain_without_tld(auth_hash['info']['email']),
+      account_name: account_name_for_user,
       user_full_name: auth_hash['info']['name'],
       email: auth_hash['info']['email'],
       locale: I18n.locale,

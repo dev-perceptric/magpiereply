@@ -18,6 +18,48 @@ describe '/app/login', type: :request do
     end
   end
 
+  context 'with Google keys' do
+    before { GlobalConfig.clear_cache }
+    after { GlobalConfig.clear_cache }
+
+    def save_config(name, value)
+      InstallationConfig.find_or_initialize_by(name: name).update!(value: value, locked: false)
+    end
+
+    it 'shows the Google button with keys saved in Super Admin, and keeps Gmail inboxes off' do
+      save_config('GOOGLE_OAUTH_CLIENT_ID', 'saved-id')
+      save_config('GOOGLE_OAUTH_CLIENT_SECRET', 'saved-secret')
+
+      with_modified_env FRONTEND_URL: 'https://app.example.com', GOOGLE_OAUTH_CALLBACK_URL: nil do
+        get '/app/login'
+      end
+
+      expect(response.body).to include("googleOAuthClientId: 'saved-id'")
+      expect(response.body).to include("googleOAuthCallbackUrl: 'https://app.example.com/omniauth/google_oauth2/callback'")
+      expect(response.body).to include('gmailInboxSignInEnabled: false')
+      expect(response.body).not_to include('saved-secret')
+    end
+
+    it 'offers Gmail inboxes once that is turned on' do
+      save_config('GOOGLE_OAUTH_CLIENT_ID', 'saved-id')
+      save_config('ENABLE_GMAIL_INBOX_SIGN_IN', true)
+
+      get '/app/login'
+
+      expect(response.body).to include('gmailInboxSignInEnabled: true')
+    end
+
+    it 'still reads keys from the environment when the Super Admin rows are blank' do
+      save_config('GOOGLE_OAUTH_CLIENT_ID', nil)
+      save_config('GOOGLE_OAUTH_CLIENT_SECRET', nil)
+
+      with_modified_env GOOGLE_OAUTH_CLIENT_ID: 'env-id', GOOGLE_OAUTH_CLIENT_SECRET: 'env-secret' do
+        get '/app/login'
+        expect(response.body).to include("googleOAuthClientId: 'env-id'")
+      end
+    end
+  end
+
   context 'with non-HTML format' do
     it 'returns not acceptable for JSON with error message' do
       get '/app/login', headers: { 'Accept' => 'application/json' }

@@ -19,7 +19,7 @@ const { inbox, address, checks, connectMailbox } = inject('setupWizard');
 const COPY = 'CHANNELS_PAGE.WIZARD.MAILBOX';
 // Set when this server has its own app there, so people sign in on Google's or Microsoft's page.
 const SIGN_INS = {
-  google: window.chatwootConfig?.googleOAuthClientId && googleClient,
+  google: window.chatwootConfig?.gmailInboxSignInEnabled && googleClient,
   microsoft: window.chatwootConfig?.azureAppId && microsoftClient,
 };
 const isLocked = name => name === 'microsoft' && !SIGN_INS.microsoft;

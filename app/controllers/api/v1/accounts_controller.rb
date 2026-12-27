@@ -1,5 +1,6 @@
 class Api::V1::AccountsController < Api::BaseController
   include AuthHelper
+  include EmailHelper
   include MfaEnforcementGuard
 
   skip_before_action :authenticate_user!, :set_current_user, :handle_with_exception,
@@ -83,7 +84,7 @@ class Api::V1::AccountsController < Api::BaseController
 
   def enqueue_branding_enrichment
     email = account_params[:email].presence || @user&.email
-    return if email.blank?
+    return if email.blank? || personal_email?(email)
 
     Account::BrandingEnrichmentJob.perform_later(@account.id, email)
     Redis::Alfred.set(format(Redis::Alfred::ACCOUNT_ONBOARDING_ENRICHMENT, account_id: @account.id), '1', ex: 30)

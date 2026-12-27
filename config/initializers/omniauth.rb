@@ -3,7 +3,8 @@
 OmniAuth.config.full_host = ENV.fetch('FRONTEND_URL', 'http://localhost:3000')
 
 Rails.application.config.middleware.use OmniAuth::Builder do
-  provider :google_oauth2, ENV.fetch('GOOGLE_OAUTH_CLIENT_ID', nil), ENV.fetch('GOOGLE_OAUTH_CLIENT_SECRET', nil), {
-    provider_ignores_state: true
+  # The keys are read on each request, so ones saved in Super Admin work without a restart.
+  provider :google_oauth2, provider_ignores_state: true, setup: lambda { |env|
+    env['omniauth.strategy'].options.merge!(GlobalConfigService.google_login_keys)
   }
 end

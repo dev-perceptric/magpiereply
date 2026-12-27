@@ -1,4 +1,14 @@
 module EmailHelper
+  PERSONAL_EMAIL_DOMAINS = %w[
+    gmail.com googlemail.com outlook.com hotmail.com live.com msn.com yahoo.com ymail.com icloud.com me.com mac.com
+    aol.com proton.me protonmail.com gmx.com gmx.net mail.com yandex.com
+  ].freeze
+
+  # An address from a free mailbox provider, whose domain says nothing about the person's company.
+  def personal_email?(email)
+    PERSONAL_EMAIL_DOMAINS.include?(email.split('@').last.to_s.downcase)
+  end
+
   def extract_domain_without_tld(email)
     domain = email.split('@').last
     domain.split('.').first
