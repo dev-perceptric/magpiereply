@@ -56,18 +56,16 @@ Rails.application.routes.draw do
         end
 
         scope module: :accounts do
-          if ChatwootApp.enterprise?
-            resources :monitors, only: [:index, :show, :create, :update, :destroy] do
-              collection do
-                post :preview
-                get 'preview/:token', action: :preview_status
-              end
-              member do
-                get :timeseries
-                get :conversations
-                post :retry_evaluations
-                post :resume
-              end
+          resources :monitors, only: [:index, :show, :create, :update, :destroy] do
+            collection do
+              post :preview
+              get 'preview/:token', action: :preview_status
+            end
+            member do
+              get :timeseries
+              get :conversations
+              post :retry_evaluations
+              post :resume
             end
           end
           namespace :actions do

@@ -1,11 +1,11 @@
 import { Hono } from 'hono';
 import { z } from 'zod';
-import type { BrainClient } from './brain.js';
+import type { BrainClient, BrainSorted, BrainSortRequest } from './brain.js';
 import type { InternalDeps } from './internal.js';
 import { getAccountState } from './repo.js';
 import { getFlag, isNearCap } from './trust.js';
 
-// Small jobs the app asks for in the background, one Claude call each. The app sends the chat and keeps the result;
+// Small jobs the app asks for around a chat, one Claude call each. The app sends the chat and keeps the result;
 // only the cost is saved here. They stop before the team's monthly limit, so the rest is left for customers.
 
 const HTTP_CONFLICT = 409;
@@ -20,6 +20,53 @@ const MemoriesBody = z.object({
   history: z.array(Message).min(1),
   known: z.array(z.object({ id: z.number().int().positive(), content: z.string().min(1).max(200) })).max(20),
 });
+
+const SortBody = z.object({
+  // Usually one. A new topic's preview and its first look back read up to 20.
+  chats: z
+    .array(
+      z.object({
+        id: z.number().int().positive(),
+        history: z.array(Message).min(1),
+        about: z.string().min(1).max(4_000).optional(),
+        new_messages: z.number().int().positive().optional(),
+      }),
+    )
+    .min(1)
+    .max(20),
+  labels: z.array(z.object({ title: z.string().min(1), description: z.string().nullable() })).max(200),
+  priority: z.boolean(),
+  questions: z.array(z.object({ text: z.string().min(1).max(500), newest_only: z.boolean() })).max(60),
+});
+const CHATS_AT_ONCE = 5;
+const COST_DECIMALS = 5;
+
+type SortedChat = Omit<BrainSorted, 'cost_usd'> & { id: number };
+
+// Answers the same questions for each chat. One that fails is left out, unless they all do.
+async function sortChats(
+  brain: BrainClient,
+  { chats, ...wanted }: z.infer<typeof SortBody>,
+): Promise<{ chats: SortedChat[]; cost_usd: string }> {
+  const sorted: SortedChat[] = [];
+  let cost = 0;
+  let failure: unknown;
+  for (let start = 0; start < chats.length; start += CHATS_AT_ONCE) {
+    const group = chats.slice(start, start + CHATS_AT_ONCE);
+    const results = await Promise.allSettled(group.map(({ id: _, ...chat }) => brain.sort({ ...chat, ...wanted } satisfies BrainSortRequest)));
+    results.forEach((result, index) => {
+      if (result.status === 'rejected') {
+        failure = result.reason;
+        return;
+      }
+      const { cost_usd: costUsd, ...answers } = result.value;
+      cost += Number(costUsd);
+      sorted.push({ id: group[index]!.id, ...answers });
+    });
+  }
+  if (sorted.length === 0) throw failure;
+  return { chats: sorted, cost_usd: cost.toFixed(COST_DECIMALS) };
+}
 
 export function chatHelperRoutes(deps: InternalDeps): Hono {
   const routes = new Hono();
@@ -50,6 +97,7 @@ export function chatHelperRoutes(deps: InternalDeps): Hono {
   }
 
   helper('/memories', 'memory', MemoriesBody, (brain, body) => brain.memories(body));
+  helper('/sort', 'sort', SortBody, sortChats);
 
   return routes;
 }

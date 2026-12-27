@@ -16,6 +16,7 @@ class AsyncDispatcher < BaseDispatcher
       HookListener.instance,
       InstallationWebhookListener.instance,
       MagpieBillingListener.instance,
+      MagpieCheckListener.instance,
       MagpieMemoryListener.instance,
       NotificationListener.instance,
       ParticipationListener.instance,

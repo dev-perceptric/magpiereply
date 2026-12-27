@@ -2,16 +2,15 @@ import { ref, computed, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useAlert } from 'dashboard/composables';
 import ConversationAPI from 'dashboard/api/conversations';
-import { useAccount } from 'dashboard/composables/useAccount';
-import { FEATURE_FLAGS } from 'dashboard/featureFlags';
+import { useCaptain } from 'dashboard/composables/useCaptain';
 import { MESSAGE_TYPE } from 'shared/constants/messages';
 
 const CLASSIFIED_MESSAGE_TYPES = [MESSAGE_TYPE.INCOMING, MESSAGE_TYPE.OUTGOING];
 
 /**
- * Captain Classifier suggestions for the current conversation, cached per
+ * Magpie's suggestions for the current conversation, cached per
  * transcript. The key covers the public customer and agent messages the
- * classifier reads (the latest one and how many were deleted), so activity
+ * suggestions read (the latest one and how many were deleted), so activity
  * messages from label or priority changes reuse the result while a new or
  * deleted message closes stale suggestions.
  * @param {'labels'|'priority'} type
@@ -19,10 +18,7 @@ const CLASSIFIED_MESSAGE_TYPES = [MESSAGE_TYPE.INCOMING, MESSAGE_TYPE.OUTGOING];
  */
 export function useConversationSuggestions(type, conversation) {
   const { t } = useI18n();
-  const { isCloudFeatureEnabled } = useAccount();
-  const isEnabled = computed(() =>
-    isCloudFeatureEnabled(FEATURE_FLAGS.CAPTAIN_CLASSIFIER)
-  );
+  const { captainTasksEnabled: isEnabled } = useCaptain();
   const results = ref({});
   const activeKey = ref(null);
 

@@ -132,6 +132,8 @@ class Conversation < ApplicationRecord
   has_many :attachments, through: :messages
   has_many :reporting_events, dependent: :destroy_async
   has_many :automation_rule_pending_executions, dependent: :delete_all
+  has_one :magpie_chat_check, dependent: :delete, class_name: 'Magpie::ChatCheck'
+  has_many :magpie_topic_matches, dependent: :delete_all, class_name: 'Magpie::TopicMatch'
 
   before_save :ensure_snooze_until_reset
   before_save :set_status_changed_at

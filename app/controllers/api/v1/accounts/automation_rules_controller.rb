@@ -6,7 +6,8 @@ class Api::V1::Accounts::AutomationRulesController < Api::V1::Accounts::BaseCont
   before_action :ensure_execution_delay_allowed, only: [:create, :update]
 
   def index
-    @automation_rules = Current.account.automation_rules
+    @automation_rules = Current.account.automation_rules.includes(:topic)
+    @automation_rules = @automation_rules.where(monitor_id: params[:monitor_id]) if params[:monitor_id].present?
   end
 
   def show; end
@@ -19,7 +20,7 @@ class Api::V1::Accounts::AutomationRulesController < Api::V1::Accounts::BaseCont
     @automation_rule.actions = actions
     @automation_rule.conditions = params[:conditions]
 
-    return render_could_not_create_error(@automation_rule.errors.messages) unless @automation_rule.valid?
+    return render_invalid_rule unless @automation_rule.valid?
 
     @automation_rule.save!
     blobs.each { |blob| @automation_rule.files.attach(blob) }
@@ -37,7 +38,7 @@ class Api::V1::Accounts::AutomationRulesController < Api::V1::Accounts::BaseCont
       blobs.each { |blob| @automation_rule.files.attach(blob) }
     rescue StandardError => e
       Rails.logger.error e
-      render_could_not_create_error(@automation_rule.errors.messages)
+      render_invalid_rule
     end
   end
 
@@ -59,7 +60,7 @@ class Api::V1::Accounts::AutomationRulesController < Api::V1::Accounts::BaseCont
   private
 
   def automation_rules_permit
-    permitted_attributes = [:name, :description, :event_name, :active]
+    permitted_attributes = [:name, :description, :event_name, :active, :monitor_id]
     permitted_attributes << :execution_delay if delayed_automations_enabled?
 
     params.permit(
@@ -67,6 +68,11 @@ class Api::V1::Accounts::AutomationRulesController < Api::V1::Accounts::BaseCont
       conditions: [:attribute_key, :filter_operator, :query_operator, :custom_attribute_type, { values: [] }],
       actions: [:action_name, { action_params: [] }]
     )
+  end
+
+  # The dashboard has its own words for a topic that's gone.
+  def render_invalid_rule
+    render_could_not_create_error(@automation_rule.errors[:monitor_id].first || @automation_rule.errors.messages)
   end
 
   def ensure_execution_delay_allowed

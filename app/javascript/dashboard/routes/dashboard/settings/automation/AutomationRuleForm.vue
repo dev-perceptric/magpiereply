@@ -2,7 +2,7 @@
 import { ref, computed, h, shallowRef, useTemplateRef, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useAccount } from 'dashboard/composables/useAccount';
-import { useConfig } from 'dashboard/composables/useConfig';
+import { useCaptain } from 'dashboard/composables/useCaptain';
 import { useOperators } from 'dashboard/components-next/filter/operators';
 import NextButton from 'dashboard/components-next/button/Button.vue';
 import SidePanel from 'dashboard/components-next/side-panel/SidePanel.vue';
@@ -87,8 +87,8 @@ const INPUT_TYPE_MAP = {
 };
 
 const { t } = useI18n();
-const { accountId, isCloudFeatureEnabled, isOnChatwootCloud } = useAccount();
-const { isEnterprise } = useConfig();
+const { accountId, isCloudFeatureEnabled } = useAccount();
+const { captainTasksEnabled } = useCaptain();
 const { operators } = useOperators();
 
 provideDropdownTeleport();
@@ -113,13 +113,9 @@ const allowsDelayedExecution = computed(() =>
 );
 const allowsMonitorEvents = computed(
   () =>
-    (isEnterprise || isOnChatwootCloud.value) &&
+    captainTasksEnabled.value &&
     isCloudFeatureEnabled(FEATURE_FLAGS.REPORTS) &&
-    isCloudFeatureEnabled(FEATURE_FLAGS.CONVERSATION_MONITORS) &&
     isCloudFeatureEnabled(FEATURE_FLAGS.AUTOMATIONS)
-);
-const allowsCaptainConditions = computed(() =>
-  isCloudFeatureEnabled(FEATURE_FLAGS.CAPTAIN_CLASSIFIER)
 );
 
 // The wait lives here rather than in the wait section so that switching between the two run
@@ -254,7 +250,7 @@ const filterTypes = computed(() => {
   // A type the account can no longer use stays while the rule still has it, so the saved row
   // renders, but it cannot be picked again.
   const isUnavailable = attr =>
-    attr.key === CAPTAIN_CONDITION.key && !allowsCaptainConditions.value;
+    attr.key === CAPTAIN_CONDITION.key && !captainTasksEnabled.value;
   const attributes = getTranslatedAttributes(
     props.automationTypes,
     event

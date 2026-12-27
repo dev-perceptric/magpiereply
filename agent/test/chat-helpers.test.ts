@@ -49,6 +49,37 @@ describe('what to remember after a chat', () => {
   });
 });
 
+describe('sorting chats', () => {
+  const chat = (id: number) => ({ id, history: [{ role: 'customer', content: `Chat ${id}` }] });
+  const WANTED = { labels: [{ title: 'billing', description: null }], priority: true, questions: [{ text: 'wants to cancel', newest_only: false }] };
+  const SORTED = { labels: ['billing'], priority: 'high' as const, yes: [0] };
+  const sortChats = (body: unknown, sort: BrainClient['sort']) =>
+    internalApp(db, { brain: answeringBrain({}, { sort }).brain }).request(`/internal/accounts/${ACCOUNT_ID}/chats/sort`, internalCall('POST', body));
+  const sortCosts = async () => (await db.query("select cost_usd from agent.usage where team_id = $1 and kind = 'sort'", [teamId])).rows;
+
+  it('answers for each chat, leaves out one that failed and saves the cost once', async () => {
+    const sort = vi.fn<BrainClient['sort']>(async request => {
+      if (request.history[0]!.content === 'Chat 2') throw new Error('timeout');
+      return { ...SORTED, cost_usd: '0.00020' };
+    });
+    const answer = await sortChats({ chats: [chat(1), chat(2), { ...chat(3), new_messages: 1, about: 'Plan: Pro' }], ...WANTED }, sort);
+    expect(await answer.json()).toEqual({
+      chats: [
+        { id: 1, ...SORTED },
+        { id: 3, ...SORTED },
+      ],
+    });
+    expect(sort).toHaveBeenCalledTimes(3);
+    expect(sort).toHaveBeenLastCalledWith({ history: chat(3).history, new_messages: 1, about: 'Plan: Pro', ...WANTED });
+    expect(await sortCosts()).toEqual([{ cost_usd: '0.00040' }]);
+  });
+
+  it('says when none of them could be read', async () => {
+    expect((await sortChats({ chats: [chat(1)], ...WANTED }, async () => Promise.reject(new Error('timeout')))).status).toBe(502);
+    expect(await sortCosts()).toEqual([]);
+  });
+});
+
 describe('reading memories in a later chat', () => {
   const contact: AppContact = { id: 9, email: 'Maya@example.com', magpie_memories: ['Uses the Pro plan'] };
 

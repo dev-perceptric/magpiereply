@@ -286,11 +286,20 @@ As built:
 
 One small Haiku call reads a chat and answers everything at once: labels, priority, automation conditions and topics. That costs far less than a call for each.
 
-- [ ] **Labels and priority** on new chats: suggest, or apply by itself, for each label.
-- [ ] **"Magpie checks" condition in automations,** such as "the customer wants to cancel". It replaces the OpenRouter version.
-- [ ] **Topics:** describe one in plain words, preview it on recent chats, and see it over time. Up to 20 a team, starting with the last 7 days.
-- [ ] Slack alerts and automations fire once per chat, and only on new matches.
-- [ ] Wait until a chat has been still for 2 minutes before checking, so ten quick messages cost one call.
+- [x] **Labels and priority** on new chats: suggest, or apply by itself, for each label.
+- [x] **"Magpie checks" condition in automations,** such as "the customer wants to cancel". It replaces the OpenRouter version.
+- [x] **Topics:** describe one in plain words, preview it on recent chats, and see it over time. Up to 20 a team, starting with the last 7 days.
+- [x] Slack alerts and automations fire once per chat, and only on new matches.
+- [x] Wait until a chat has been still for 2 minutes before checking, so ten quick messages cost one call.
+
+As built:
+
+- Two minutes after a chat goes still, one job reads the new messages and answers everything in one Haiku call. It replaces the OpenRouter code, which is gone.
+- Labels: the suggest button in a chat covers every label. Tick "Let Magpie add this label to new conversations" on a label and Magpie adds it by itself. Priority has one switch on the Labels page. Both start off, and Magpie never changes a priority a teammate set.
+- "Magpie checks" is a condition on every automation event except "conversation updated", which fires too often to ask each time. New messages and new chats wait for the two minutes. Opened and resolved chats, delayed rules and topic matches are checked right away. If Magpie can't check, the condition isn't met, so the rule doesn't run.
+- Topics are under Reports. A chat that matched stays matched. The first look and the preview never send alerts. A look back covers up to 30 days and the newest 2,000 chats.
+- Checking stops near the team's spending cap, and the topic's page says so.
+- Cost: about $0.0003 a call (an estimate from the prompt's length, check on the Spend page). A chat takes up to about 3 calls, so 1,000 chats cost about $0.90 a month, or $45 at Beta and $450 at Growth. That's below the $76 and $762 in the table, which counts separate calls. A first look at 2,000 chats costs about $0.60, once per topic.
 
 ### Step 10: Auto-translate
 

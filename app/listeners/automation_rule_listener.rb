@@ -28,9 +28,12 @@ class AutomationRuleListener < BaseListener
     rules = current_account_rules('message_created', account)
 
     rules.each do |rule|
-      conditions_match = ::AutomationRules::ConditionsFilterService.new(rule, message.conversation,
-                                                                        { message: message, changed_attributes: changed_attributes }).perform
-      execute_rule(rule, account, message.conversation, message: message) if conditions_match.present?
+      outcome = ::AutomationRules::ConditionsFilterService.new(rule, message.conversation,
+                                                               { message: message, changed_attributes: changed_attributes }).outcome
+      # Magpie reads the chat once it goes still, and runs the rule then.
+      next Magpie::CheckChatJob.wait_for(message.conversation) if outcome == :ask && !message.private
+
+      rule.fire(message.conversation, message: message) if outcome == true
     end
   end
 
@@ -50,9 +53,16 @@ class AutomationRuleListener < BaseListener
     return if rules.blank?
 
     rules.each do |rule|
-      conditions_match = ::AutomationRules::ConditionsFilterService.new(rule, conversation, { changed_attributes: changed_attributes }).perform
-      execute_rule(rule, account, conversation) if conditions_match.present?
+      conditions = ::AutomationRules::ConditionsFilterService.new(rule, conversation, { changed_attributes: changed_attributes })
+      run_conversation_rule(rule, conversation, conditions)
     end
+  end
+
+  def run_conversation_rule(rule, conversation, conditions)
+    # A new chat waits until it goes still, since its first message may not be there yet.
+    return Magpie::CheckChatJob.wait_for(conversation) if rule.event_name == 'conversation_created' && conditions.outcome == :ask
+
+    rule.fire(conversation) if conditions.perform
   end
 
   # A delayed conversation rule reads as "the conversation has been in this status for N minutes",
@@ -64,19 +74,6 @@ class AutomationRuleListener < BaseListener
     return rules unless event_name == 'conversation_created'
 
     rules + current_account_rules('conversation_updated', account).where.not(execution_delay: nil)
-  end
-
-  # Delayed rules record a pending execution instead of acting; the sweep re-checks and
-  # runs them at due time. Flag off means no arming and no immediate fallback — a delayed
-  # message silently becoming instant is worse than skipping.
-  def execute_rule(rule, account, conversation, message: nil)
-    if rule.execution_delay.present?
-      return unless account.feature_enabled?('delayed_automations')
-
-      AutomationRulePendingExecution.schedule(rule: rule, conversation: conversation, message: message)
-    else
-      ::AutomationRules::ActionService.new(rule, account, conversation).perform
-    end
   end
 
   def rule_present?(event_name, account)

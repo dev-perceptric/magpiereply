@@ -4,6 +4,7 @@ import { useAlert } from 'dashboard/composables';
 import validations, { getLabelTitleErrorMessage } from './validations';
 import { getRandomColor } from 'dashboard/helper/labelColor';
 import { useVuelidate } from '@vuelidate/core';
+import { useCaptain } from 'dashboard/composables/useCaptain';
 
 import NextButton from 'dashboard/components-next/button/Button.vue';
 
@@ -19,7 +20,8 @@ export default {
   },
   emits: ['close'],
   setup() {
-    return { v$: useVuelidate() };
+    const { captainTasksEnabled } = useCaptain();
+    return { v$: useVuelidate(), captainTasksEnabled };
   },
   data() {
     return {
@@ -27,6 +29,7 @@ export default {
       description: '',
       title: '',
       showOnSidebar: true,
+      magpieApplies: false,
     };
   },
   validations,
@@ -54,6 +57,7 @@ export default {
           description: this.description,
           title: this.title.toLowerCase(),
           show_on_sidebar: this.showOnSidebar,
+          magpie_applies: this.magpieApplies,
         });
         useAlert(this.$t('LABEL_MGMT.ADD.API.SUCCESS_MESSAGE'));
         this.onClose();
@@ -107,6 +111,17 @@ export default {
         <input v-model="showOnSidebar" type="checkbox" :value="true" />
         <label for="conversation_creation">
           {{ $t('LABEL_MGMT.FORM.SHOW_ON_SIDEBAR.LABEL') }}
+        </label>
+      </div>
+      <div v-if="captainTasksEnabled" class="flex items-center w-full gap-2">
+        <input
+          id="magpie-applies"
+          v-model="magpieApplies"
+          type="checkbox"
+          data-testid="label-magpie-applies"
+        />
+        <label for="magpie-applies">
+          {{ $t('LABEL_MGMT.FORM.MAGPIE_APPLIES.LABEL') }}
         </label>
       </div>
       <div class="flex items-center justify-end w-full gap-2 px-0 py-2">

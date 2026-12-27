@@ -3,6 +3,7 @@ class Magpie::ChatText
   MAX_MESSAGES = 60
   MAX_MESSAGE_UNITS = 2_000
   MAX_UNITS = 40_000
+  MAX_SORTED_MESSAGES = 20
 
   def self.title(conversation)
     I18n.t('magpie.staff.chat_title', number: conversation.display_id, name: conversation.contact.name.presence || I18n.t('magpie.staff.customer'))
@@ -29,6 +30,15 @@ class Magpie::ChatText
   # What the customer and the team wrote to each other.
   def history
     newest.reject(&:private).map { |message| { role: message.incoming? ? 'customer' : 'agent', content: said(message) } }
+  end
+
+  # For labels, priority, topics and automations. Nil when nothing was written yet.
+  def for_sorting(new_since: nil)
+    public_messages = newest.reject(&:private).last(MAX_SORTED_MESSAGES)
+    return if public_messages.empty?
+
+    { id: @conversation.id, history: history.last(MAX_SORTED_MESSAGES), about: Magpie::CustomerContext.new(conversation: @conversation).text,
+      new_messages: new_since && public_messages.count { |message| message.created_at >= new_since }.nonzero? }.compact
   end
 
   private

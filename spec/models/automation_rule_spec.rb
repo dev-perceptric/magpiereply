@@ -138,7 +138,7 @@ RSpec.describe AutomationRule do
     end
   end
 
-  describe 'Captain conditions' do
+  describe 'Magpie conditions' do
     let(:account) { create(:account) }
     let(:rule) do
       build(:automation_rule, account: account, conditions: [
@@ -147,119 +147,142 @@ RSpec.describe AutomationRule do
             ])
     end
 
-    it 'is allowed when the account has the Captain Classifier feature' do
-      account.enable_features!('captain_classifier')
+    around { |example| with_modified_env(MAGPIE_AGENT_URL: 'http://agent-api:8080', MAGPIE_AGENT_KEY: 'k' * 40) { example.run } }
 
+    before { account.enable_features!('captain_tasks') }
+
+    it 'is allowed while Magpie is available' do
       expect(rule).to be_valid
     end
 
-    it 'is rejected without the feature' do
+    it 'is rejected when Magpie is turned off for the account' do
+      account.disable_features!('captain_tasks')
       expect(rule).not_to be_valid
-      expect(rule.errors[:conditions]).to include('Captain conditions require the Captain Classifier feature.')
+      expect(rule.errors[:conditions]).to include("Magpie's checks aren't available for this account.")
     end
 
-    it 'is rejected with an operator Captain does not support' do
-      account.enable_features!('captain_classifier')
+    it 'is rejected with an operator Magpie does not support' do
       rule.conditions.first['filter_operator'] = 'contains'
 
       expect(rule).not_to be_valid
-      expect(rule.errors[:conditions]).to include('Captain conditions support only the detects and does_not_detect operators.')
+      expect(rule.errors[:conditions]).to include("Magpie's checks support only the detects and does_not_detect operators.")
     end
 
     it 'is rejected without a description of what to detect' do
-      account.enable_features!('captain_classifier')
       rule.conditions.first['values'] = ['']
 
       expect(rule).not_to be_valid
-      expect(rule.errors[:conditions]).to include('Captain conditions need exactly one description of what to detect.')
+      expect(rule.errors[:conditions]).to include("Magpie's checks need exactly one description of what to detect.")
     end
 
     it 'is rejected when the description is not given as a list' do
-      account.enable_features!('captain_classifier')
       rule.conditions.first['values'] = 'the customer wants a refund'
 
       expect(rule).not_to be_valid
-      expect(rule.errors[:conditions]).to include('Captain conditions need exactly one description of what to detect.')
+      expect(rule.errors[:conditions]).to include("Magpie's checks need exactly one description of what to detect.")
     end
 
     it 'is rejected with more than one description' do
-      account.enable_features!('captain_classifier')
       rule.conditions.first['values'] = ['the customer wants a refund', 'the customer is angry']
 
       expect(rule).not_to be_valid
-      expect(rule.errors[:conditions]).to include('Captain conditions need exactly one description of what to detect.')
+      expect(rule.errors[:conditions]).to include("Magpie's checks need exactly one description of what to detect.")
     end
 
     it 'is rejected when the description is not text' do
-      account.enable_features!('captain_classifier')
       rule.conditions.first['values'] = [42]
 
       expect(rule).not_to be_valid
-      expect(rule.errors[:conditions]).to include('Captain conditions need exactly one description of what to detect.')
+      expect(rule.errors[:conditions]).to include("Magpie's checks need exactly one description of what to detect.")
     end
 
     it 'accepts a description at the length limit' do
-      account.enable_features!('captain_classifier')
       rule.conditions.first['values'] = ['a' * 500]
 
       expect(rule).to be_valid
     end
 
     it 'is rejected with a description over the length limit' do
-      account.enable_features!('captain_classifier')
       rule.conditions.first['values'] = ['a' * 501]
 
       expect(rule).not_to be_valid
-      expect(rule.errors[:conditions]).to include('Captain condition descriptions can have at most 500 characters.')
+      expect(rule.errors[:conditions]).to include("Magpie's checks can have at most 500 characters.")
     end
 
-    context 'when the feature is revoked after the rule was saved' do
+    context 'when Magpie is turned off after the rule was saved' do
       let(:status_condition) do
         { 'attribute_key' => 'status', 'filter_operator' => 'equal_to', 'values' => ['open'], 'query_operator' => 'AND' }
       end
 
       before do
-        account.enable_features!('captain_classifier')
         rule.save!
-        account.disable_features!('captain_classifier')
+        account.disable_features!('captain_tasks')
       end
 
       it 'can still be deactivated' do
         expect(rule.update(active: false)).to be(true)
       end
 
-      it 'keeps its Captain condition while the rest of the rule changes' do
+      it 'keeps its Magpie condition while the rest of the rule changes' do
         rule.assign_attributes(name: 'Renamed', conditions: [status_condition, rule.conditions.first])
 
         expect(rule).to be_valid
       end
 
-      it 'can drop its Captain condition' do
+      it 'can drop its Magpie condition' do
         rule.conditions = [status_condition.merge('query_operator' => nil)]
 
         expect(rule).to be_valid
       end
 
-      it 'cannot change what Captain detects' do
+      it 'cannot change what Magpie detects' do
         rule.conditions = [rule.conditions.first.merge('values' => ['the customer is angry'])]
 
         expect(rule).not_to be_valid
-        expect(rule.errors[:conditions]).to include('Captain conditions require the Captain Classifier feature.')
+        expect(rule.errors[:conditions]).to include("Magpie's checks aren't available for this account.")
       end
 
-      it 'cannot gain another Captain condition' do
+      it 'cannot gain another Magpie condition' do
         rule.conditions = [rule.conditions.first.merge('query_operator' => 'OR'),
                            rule.conditions.first.merge('values' => ['the customer is angry'])]
 
         expect(rule).not_to be_valid
       end
 
-      it 'cannot gain a copy of its saved Captain condition' do
+      it 'cannot gain a copy of its saved Magpie condition' do
         rule.conditions = [rule.conditions.first.merge('query_operator' => 'OR'), rule.conditions.first]
 
         expect(rule).not_to be_valid
-        expect(rule.errors[:conditions]).to include('Captain conditions require the Captain Classifier feature.')
+        expect(rule.errors[:conditions]).to include("Magpie's checks aren't available for this account.")
       end
+    end
+  end
+
+  describe 'waiting for a topic' do
+    let(:account) { create(:account) }
+    let(:topic) { create(:magpie_topic, account: account) }
+    let(:rule) { build(:automation_rule, account: account, event_name: 'monitor_matched', conditions: [], monitor_id: topic.id) }
+
+    around { |example| with_modified_env(MAGPIE_AGENT_URL: 'http://agent-api:8080', MAGPIE_AGENT_KEY: 'k' * 40) { example.run } }
+
+    before { account.enable_features!('captain_tasks') }
+
+    it "takes one of the account's own topics that isn't paused" do
+      expect(rule).to be_valid
+      expect(rule.monitor_availability).to eq('available')
+      account.disable_features!('captain_tasks')
+      expect(rule.monitor_availability).to eq('unavailable')
+      rule.monitor_id = create(:magpie_topic).id
+      expect(rule).not_to be_valid
+    end
+
+    it 'can still be turned off once its topic is paused or deleted' do
+      rule.save!
+      topic.pause
+      expect(rule.reload.monitor_availability).to eq('paused')
+      topic.destroy!
+      expect(rule.reload.monitor_availability).to eq('deleted')
+      expect(rule.update(active: false)).to be(true)
     end
   end
 

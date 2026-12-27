@@ -120,9 +120,9 @@ describe('MonitorShow', () => {
       MonitorsAPI.timeseries.mockImplementation(async (id, params) => {
         const response = responseFor(params);
         response.data.monitor.processing = {
-          state: 'needs_attention',
+          state: 'live',
           errors: 1,
-          error_codes: ['provider_busy'],
+          error_codes: ['unavailable'],
         };
         return response;
       });
@@ -184,7 +184,7 @@ describe('MonitorShow', () => {
 
     it('shows a retry failure on the current monitor', async () => {
       MonitorsAPI.retry.mockRejectedValue({
-        response: { data: { error: 'monthly_limit' } },
+        response: { data: { error: 'spending_limit' } },
       });
       wrapper
         .findAllComponents({ name: 'Banner' })
@@ -193,7 +193,7 @@ describe('MonitorShow', () => {
       await flushPromises();
 
       expect(wrapper.find('[role="alert"]').text()).toBe(
-        'MONITORS.ERRORS.MONTHLY_LIMIT'
+        'MONITORS.ERRORS.SPENDING_LIMIT'
       );
       expect(MonitorsAPI.timeseries).toHaveBeenCalledTimes(1);
     });
@@ -235,7 +235,7 @@ describe('MonitorShow', () => {
         }
         expect(signal.aborted).toBe(true);
         const calls = MonitorsAPI.timeseries.mock.calls.length;
-        complete({ data: {}, response: { data: { error: 'monthly_limit' } } });
+        complete({ data: {}, response: { data: { error: 'spending_limit' } } });
         await flushPromises();
 
         expect(MonitorsAPI.timeseries).toHaveBeenCalledTimes(calls);
@@ -244,7 +244,7 @@ describe('MonitorShow', () => {
             .findAllComponents({ name: 'Banner' })
             .some(banner => banner.props('color') === 'blue')
         ).toBe(false);
-        expect(wrapper.text()).not.toContain('MONITORS.ERRORS.MONTHLY_LIMIT');
+        expect(wrapper.text()).not.toContain('MONITORS.ERRORS.SPENDING_LIMIT');
       }
     );
   });
@@ -583,23 +583,18 @@ describe('MonitorShow', () => {
     wrapper = shallowMount(MonitorShow, mountOptions);
     await flushPromises();
     MonitorsAPI.timeseries.mockRejectedValue({
-      response: { data: { error: 'provider_busy' } },
+      response: { data: { error: 'unavailable' } },
     });
     await state.refresh();
     await flushPromises();
 
     expect(wrapper.findComponent({ name: 'BarChart' }).exists()).toBe(true);
     expect(wrapper.find('[role="alert"]').text()).toBe(
-      'MONITORS.ERRORS.PROVIDER_BUSY'
+      'MONITORS.ERRORS.UNAVAILABLE'
     );
   });
 
-  it.each([
-    'not_configured',
-    'monthly_limit',
-    'provider_busy',
-    'unknown_error',
-  ])(
+  it.each(['not_configured', 'spending_limit', 'unavailable', 'unknown_error'])(
     'uses the English fallback for %s when the current locale has no monitor translations',
     async code => {
       state.i18n = createI18n({

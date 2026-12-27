@@ -30,6 +30,11 @@ class Magpie::AgentClient
     ENV.fetch('MAGPIE_AGENT_URL', '').present? && ENV.fetch('MAGPIE_AGENT_KEY', '').present?
   end
 
+  # Everything Magpie does for staff shares one switch per account (captain_tasks, on by default).
+  def self.available_to?(account)
+    configured? && account.feature_enabled?('captain_tasks')
+  end
+
   def state(account_id)
     request(:get, "/internal/accounts/#{account_id}")
   end

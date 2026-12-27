@@ -32,6 +32,8 @@
 en:
   hello: 'Hello world'
   magpie:
+    topics:
+      slack_alert: "*%{topic}*: <%{link}|%{title}>\n> %{said}"
     staff:
       unavailable: "Magpie's help isn't turned on here."
       unknown_operation: "Magpie can't do that to a draft."

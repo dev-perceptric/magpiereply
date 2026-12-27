@@ -3,6 +3,7 @@ import { h, ref, computed, onMounted, watch } from 'vue';
 import { provideSidebarContext, useSidebarResize } from './provider';
 import { useAccount } from 'dashboard/composables/useAccount';
 import { useConfig } from 'dashboard/composables/useConfig';
+import { useCaptain } from 'dashboard/composables/useCaptain';
 import { useKbd } from 'dashboard/composables/utils/useKbd';
 import { useUISettings } from 'dashboard/composables/useUISettings';
 import { useCommandBar } from '@chatwoot/jumpbar';
@@ -47,6 +48,7 @@ const emit = defineEmits([
 
 const { accountScopedRoute, isOnChatwootCloud, currentAccount } = useAccount();
 const { isEnterprise } = useConfig();
+const { captainTasksEnabled } = useCaptain();
 const store = useStore();
 
 // Calls run on the enterprise-only API (cloud runs enterprise); hide the entry
@@ -71,10 +73,8 @@ const isFeatureEnabledonAccount = useMapGetter(
 
 const isMonitorsAvailable = computed(
   () =>
-    (isOnChatwootCloud.value || isEnterprise) &&
-    [FEATURE_FLAGS.REPORTS, FEATURE_FLAGS.CONVERSATION_MONITORS].every(flag =>
-      isFeatureEnabledonAccount.value(accountId.value, flag)
-    )
+    captainTasksEnabled.value &&
+    isFeatureEnabledonAccount.value(accountId.value, FEATURE_FLAGS.REPORTS)
 );
 
 const { uiSettings } = useUISettings();

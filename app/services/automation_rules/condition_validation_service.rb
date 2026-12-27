@@ -34,9 +34,7 @@ class AutomationRules::ConditionValidationService
 
   def valid_condition?(condition)
     key = condition['attribute_key']
-    if key == Captain::AutomationConditionService::ATTRIBUTE_KEY
-      return Captain::AutomationConditionService::OPERATORS.include?(condition['filter_operator'])
-    end
+    return Magpie::AutomationChecks::OPERATORS.include?(condition['filter_operator']) if key == Magpie::AutomationChecks::ATTRIBUTE_KEY
 
     conversation_filter = @conversation_filters[key]
     contact_filter = @contact_filters[key]

@@ -16,7 +16,6 @@ import ReportHeader from '../components/ReportHeader.vue';
 import MonitorForm from './MonitorForm.vue';
 import MonitorListItem from './MonitorListItem.vue';
 import MonitorTemplateCard from './MonitorTemplateCard.vue';
-import MonitorUsageWarning from './MonitorUsageWarning.vue';
 import { MONITOR_TEMPLATES } from './monitorTemplates';
 import { useMonitorRefresh } from './useMonitorRefresh';
 
@@ -33,7 +32,6 @@ const canCreateAutomation = computed(
     isAdmin.value &&
     currentAccount.value &&
     isCloudFeatureEnabled(FEATURE_FLAGS.REPORTS) &&
-    isCloudFeatureEnabled(FEATURE_FLAGS.CONVERSATION_MONITORS) &&
     isCloudFeatureEnabled(FEATURE_FLAGS.AUTOMATIONS)
 );
 const { run, isPending } = useAbortableRequest();
@@ -175,7 +173,6 @@ watch(
             @click="openForm()"
           />
         </ReportHeader>
-        <MonitorUsageWarning :usage="meta.usage" />
         <p v-if="notice" role="status" class="mb-4 text-sm text-n-slate-11">
           {{ notice }}
         </p>

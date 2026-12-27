@@ -12,7 +12,7 @@ const DAY_MS = 86_400_000;
 const PREVIEW_KINDS = ['preview'];
 const DRAFTING_KINDS = ['build', 'ask', 'draft', 'answers', 'recheck', 'learn'];
 // Small jobs around a chat, such as checking one that went quiet, and Magpie's help for staff.
-const HELPER_KINDS = ['quiet', 'staff', 'memory'];
+const HELPER_KINDS = ['quiet', 'staff', 'memory', 'sort'];
 const COST_DECIMALS = 5;
 const CAP_DECIMALS = 2;
 

@@ -32,12 +32,6 @@ const meta = {
   permissions: ['administrator', 'report_manage'],
 };
 
-const monitorsMeta = {
-  ...meta,
-  featureFlag: FEATURE_FLAGS.CONVERSATION_MONITORS,
-  installationTypes: [INSTALLATION_TYPES.ENTERPRISE, INSTALLATION_TYPES.CLOUD],
-};
-
 const oldReportRoutes = [
   {
     path: 'agent',
@@ -122,7 +116,7 @@ export default {
     {
       path: frontendURL('accounts/:accountId/reports/monitors'),
       name: 'monitor_reports_index',
-      meta: monitorsMeta,
+      meta,
       component: MonitorsIndex,
     },
     {
@@ -132,7 +126,7 @@ export default {
         {
           path: 'monitors/:monitorId',
           name: 'monitor_reports_show',
-          meta: monitorsMeta,
+          meta,
           component: MonitorShow,
         },
         {

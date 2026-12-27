@@ -266,6 +266,20 @@ export interface BrainStaffStep {
   cost_usd: string;
 }
 
+export interface BrainSortRequest {
+  history: BrainTurnRequest['history'];
+  about?: string;
+  new_messages?: number;
+  labels: Array<{ title: string; description: string | null }>;
+  priority: boolean;
+  questions: Array<{ text: string; newest_only: boolean }>;
+}
+export interface BrainSorted {
+  labels: string[];
+  priority: 'urgent' | 'high' | 'medium' | 'low' | null;
+  yes: number[];
+  cost_usd: string;
+}
 export interface BrainMemoriesRequest {
   history: BrainTurnRequest['history'];
   known: Array<{ id: number; content: string }>;
@@ -280,6 +294,8 @@ export interface BrainClient {
   learn(request: { known: Array<{ id: number; question: string }>; chats: BrainLearnChat[] }): Promise<{ chats: BrainLearned[]; cost_usd: string }>;
   // What to remember about a customer after their chat. replaces is the id of the memory a fact takes the place of.
   memories(request: BrainMemoriesRequest): Promise<{ memories: Array<{ content: string; replaces: number | null }>; cost_usd: string }>;
+  // One chat's labels and priority, and the positions of the questions that apply to it.
+  sort(request: BrainSortRequest): Promise<BrainSorted>;
   // A customer went quiet after Magpie's answer: is the chat solved?
   quiet(request: { history: BrainTurnRequest['history'] }): Promise<BrainQuietResult>;
   runTurn(request: BrainTurnRequest): Promise<BrainTurnReply>;
@@ -447,6 +463,9 @@ export function createBrainClient(baseUrl: string, apiKey: string): BrainClient 
     },
     async memories(request) {
       return helper<{ memories: Array<{ content: string; replaces: number | null }>; cost_usd: string }>('/magpie/memories', request);
+    },
+    async sort(request) {
+      return helper<BrainSorted>('/magpie/sort', request);
     },
     async quiet(request) {
       return helper<BrainQuietResult>('/magpie/quiet', request);

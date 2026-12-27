@@ -21,7 +21,6 @@ import MonitorChartFilters from './MonitorChartFilters.vue';
 import MonitorDrilldown from './MonitorDrilldown.vue';
 import MonitorActionDialog from './MonitorActionDialog.vue';
 import MonitorSlackAlerts from './MonitorSlackAlerts.vue';
-import MonitorUsageWarning from './MonitorUsageWarning.vue';
 import { useMonitorRefresh } from './useMonitorRefresh';
 
 const DAY_IN_SECONDS = 86400;
@@ -59,7 +58,6 @@ const canManageAutomations = computed(
     isAdmin.value &&
     currentAccount.value &&
     isCloudFeatureEnabled(FEATURE_FLAGS.REPORTS) &&
-    isCloudFeatureEnabled(FEATURE_FLAGS.CONVERSATION_MONITORS) &&
     isCloudFeatureEnabled(FEATURE_FLAGS.AUTOMATIONS)
 );
 const linkedRuleActions = [
@@ -165,10 +163,7 @@ const statusText = computed(() => {
 });
 const canRetry = computed(
   () =>
-    isAdmin.value &&
-    monitor.value.processing.errors &&
-    !monitor.value.paused_at &&
-    !result.value.usage?.limit_reached
+    isAdmin.value && monitor.value.processing.errors && !monitor.value.paused_at
 );
 
 const fetchReport = async () => {
@@ -376,7 +371,6 @@ const duplicate = () =>
       />
     </div>
   </ReportHeader>
-  <MonitorUsageWarning :usage="result?.usage" />
   <div class="flex flex-col gap-4">
     <Banner v-if="error" color="ruby" role="alert">{{ error }}</Banner>
     <Banner v-if="notice" color="blue" role="status">{{ notice }}</Banner>

@@ -29,17 +29,17 @@
           "ERROR": "Event is required"
         },
         "MONITOR": {
-          "LABEL": "Monitor",
-          "PLACEHOLDER": "Select a live monitor",
-          "ERROR": "Select a live monitor",
-          "FETCH_FAILED": "Could not load monitors. Try again later.",
-          "API_UNAVAILABLE": "This monitor is no longer available. Select a live monitor and try again.",
-          "EMPTY": "No live monitors yet. Create or resume a monitor to use this event.",
-          "GO_TO_MONITORS": "Go to monitors",
+          "LABEL": "Topic",
+          "PLACEHOLDER": "Select a topic",
+          "ERROR": "Select a topic",
+          "FETCH_FAILED": "Could not load topics. Try again later.",
+          "API_UNAVAILABLE": "This topic is no longer active. Select another one and try again.",
+          "EMPTY": "No active topics yet. Create or resume one to use this event.",
+          "GO_TO_MONITORS": "Go to topics",
           "RETRY": "Retry",
-          "UNAVAILABLE": "Unavailable monitor",
-          "UNAVAILABLE_HELP": "This monitor is unavailable for automation. Select a live monitor to activate this rule.",
-          "HELP": "Runs once when the monitor first matches a conversation from new live activity. Historical scans do not trigger actions."
+          "UNAVAILABLE": "Unavailable topic",
+          "UNAVAILABLE_HELP": "This topic is paused or deleted. Select an active one to turn this rule on.",
+          "HELP": "Runs once, the first time a new conversation matches the topic. Older conversations don't set it off."
         },
         "RUN_TYPE": {
           "LABEL": "When should this rule run?",
@@ -105,9 +105,9 @@
         "DELAYED": "Runs after a wait"
       },
       "DELAY_BADGE": "Runs after {delay}",
-      "MONITOR_PAUSED": "Monitor paused",
-      "MONITOR_DELETED": "Monitor deleted",
-      "MONITOR_UNAVAILABLE": "Monitor feature unavailable",
+      "MONITOR_PAUSED": "Topic paused",
+      "MONITOR_DELETED": "Topic deleted",
+      "MONITOR_UNAVAILABLE": "Magpie is turned off",
       "DELAY_DISABLED_BANNER": "Delayed execution is turned off for this account, so the rules below that run after a wait are paused until it is turned back on.",
       "EMPTY_DESCRIPTION": "Let routine steps happen on their own, such as sending billing questions to the right team."
     },
@@ -201,7 +201,7 @@
       "MESSAGE_CREATED": "Message created",
       "CONVERSATION_RESOLVED": "Conversation resolved",
       "CONVERSATION_OPENED": "Conversation opened",
-      "MONITOR_MATCHED": "Monitor matched"
+      "MONITOR_MATCHED": "Topic matched"
     },
     "ACTIONS": {
       "ASSIGN_AGENT": "Assign to agent",
@@ -253,7 +253,7 @@
       "TEAM_NAME": "Team",
       "PRIORITY": "Priority",
       "LABELS": "Labels",
-      "CAPTAIN": "Captain"
+      "CAPTAIN": "Magpie checks"
     }
   }
 }

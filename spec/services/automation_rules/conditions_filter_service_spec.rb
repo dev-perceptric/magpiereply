@@ -83,148 +83,78 @@ RSpec.describe AutomationRules::ConditionsFilterService do
       end
     end
 
-    context 'when conditions include a Captain condition' do
-      let(:captain_condition) do
+    context 'with a "Magpie checks" condition' do
+      let(:url) { "http://agent-api:8080/internal/accounts/#{account.id}/chats/sort" }
+      let(:yes) { [0] }
+      let(:magpie_condition) do
         { 'values': ['the customer wants a refund'], 'attribute_key': 'captain_condition', 'query_operator': nil, 'filter_operator': 'detects' }
       end
-      let(:captain_answers) { { 1 => true } }
+      let(:filter) { described_class.new(rule, conversation, { message: message, changed_attributes: {} }) }
+
+      around { |example| with_modified_env(MAGPIE_AGENT_URL: 'http://agent-api:8080', MAGPIE_AGENT_KEY: 'k' * 40) { example.run } }
 
       before do
-        account.enable_features!('captain_classifier')
-        allow(Captain::AutomationConditionService).to receive(:new)
-          .and_return(instance_double(Captain::AutomationConditionService, perform: captain_answers))
+        account.enable_features!('captain_tasks')
+        stub_request(:post, url).to_return(status: 200, headers: { 'Content-Type' => 'application/json' },
+                                           body: { chats: [{ id: conversation.id, labels: [], priority: nil, yes: yes }] }.to_json)
       end
 
-      it 'passes the rule conditions and the message to Captain' do
-        rule.update!(conditions: [captain_condition])
-
-        described_class.new(rule, conversation, { message: message, changed_attributes: {} }).perform
-
-        expect(Captain::AutomationConditionService).to have_received(:new)
-          .with(conditions: rule.conditions, conversation: conversation, message: message)
+      def status_is(status, joined_by)
+        { 'values': [status], 'attribute_key': 'status', 'query_operator': joined_by, 'filter_operator': 'equal_to' }
       end
 
-      it 'does not ask Captain when another condition already rules the match out' do
-        rule.update!(conditions: [
-                       { 'values': ['resolved'], 'attribute_key': 'status', 'query_operator': 'AND', 'filter_operator': 'equal_to' },
-                       captain_condition
-                     ])
-
-        expect(described_class.new(rule, conversation, { changed_attributes: {} }).perform).to be(false)
-        expect(Captain::AutomationConditionService).not_to have_received(:new)
+      it 'asks about what the message says' do
+        rule.update!(conditions: [magpie_condition])
+        expect(filter.outcome).to eq(:ask)
+        expect(filter.perform).to be(true)
+        expect(a_request(:post, url).with do |request|
+          body = JSON.parse(request.body)
+          body['questions'] == [{ 'text' => 'the customer wants a refund', 'newest_only' => true }] &&
+            body['chats'].first['history'] == [{ 'role' => 'customer', 'content' => 'test text' }]
+        end).to have_been_made.once
       end
 
-      it 'does not ask Captain when another condition already decides the match' do
-        rule.update!(conditions: [
-                       { 'values': ['open'], 'attribute_key': 'status', 'query_operator': 'OR', 'filter_operator': 'equal_to' },
-                       captain_condition
-                     ])
-
-        expect(described_class.new(rule, conversation, { changed_attributes: {} }).perform).to be(true)
-        expect(Captain::AutomationConditionService).not_to have_received(:new)
+      it "doesn't ask when the other conditions already decide" do
+        rule.update!(conditions: [status_is('resolved', 'AND'), magpie_condition])
+        expect(filter.outcome).to be(false)
+        rule.update!(conditions: [status_is('open', 'OR'), magpie_condition])
+        expect(described_class.new(rule, conversation, { message: message }).outcome).to be(true)
+        expect(a_request(:post, url)).not_to have_been_made
       end
 
-      it 'does not ask Captain about an agent reply when the rule is for customer messages' do
-        message.update!(message_type: :outgoing)
-        rule.update!(conditions: [
-                       { 'values': ['incoming'], 'attribute_key': 'message_type', 'query_operator': 'AND', 'filter_operator': 'equal_to' },
-                       captain_condition
-                     ])
-
-        expect(described_class.new(rule, conversation, { message: message, changed_attributes: {} }).perform).to be(false)
-        expect(Captain::AutomationConditionService).not_to have_received(:new)
+      it 'uses the answers it is given' do
+        rule.update!(conditions: [status_is('open', 'AND'), magpie_condition])
+        expect(filter.perform({ 1 => true })).to be(true)
+        expect(filter.perform({ 1 => false })).to be(false)
+        expect(a_request(:post, url)).not_to have_been_made
       end
 
-      it 'combines a detected condition with the other conditions using AND' do
-        rule.update!(conditions: [
-                       { 'values': ['open'], 'attribute_key': 'status', 'query_operator': 'AND', 'filter_operator': 'equal_to' },
-                       captain_condition
-                     ])
+      context 'when Magpie says no' do
+        let(:yes) { [] }
 
-        expect(described_class.new(rule, conversation, { changed_attributes: {} }).perform).to be(true)
+        it 'only matches a rule about its absence' do
+          rule.update!(conditions: [magpie_condition])
+          expect(filter.perform).to be(false)
+          rule.update!(conditions: [magpie_condition.merge('filter_operator': 'does_not_detect')])
+          expect(described_class.new(rule, conversation, { message: message }).perform).to be(true)
+        end
       end
 
-      it 'does not match when Captain does not detect the condition' do
-        rule.update!(conditions: [
-                       { 'values': ['open'], 'attribute_key': 'status', 'query_operator': 'AND', 'filter_operator': 'equal_to' },
-                       captain_condition
-                     ])
-        captain_answers[1] = false
-
-        expect(described_class.new(rule, conversation, { changed_attributes: {} }).perform).to be(false)
+      it "isn't met when Magpie can't check, whichever way it's written" do
+        stub_request(:post, url).to_return(status: 502, headers: { 'Content-Type' => 'application/json' }, body: { error: 'failed' }.to_json)
+        rule.update!(conditions: [magpie_condition.merge('filter_operator': 'does_not_detect')])
+        expect(filter.perform).to be(false)
       end
 
-      it 'lets a detected condition satisfy an OR chain on its own' do
-        rule.update!(conditions: [
-                       { 'values': ['resolved'], 'attribute_key': 'status', 'query_operator': 'OR', 'filter_operator': 'equal_to' },
-                       captain_condition
-                     ])
-
-        expect(described_class.new(rule, conversation, { changed_attributes: {} }).perform).to be(true)
-      end
-    end
-
-    context 'when Captain cannot judge a Captain condition' do
-      let(:endpoint) { 'https://openrouter.example/v1/systemone' }
-      let(:captain_condition) do
-        { 'values': ['the customer wants a refund'], 'attribute_key': 'captain_condition', 'query_operator': nil, 'filter_operator': 'detects' }
-      end
-
-      before do
-        account.enable_features!('captain_classifier')
-        allow(GlobalConfigService).to receive(:load).and_call_original
-        allow(GlobalConfigService).to receive(:load).with('CAPTAIN_OPENROUTER_DECISION_MODEL_ENDPOINT', nil).and_return('https://openrouter.example')
-        allow(GlobalConfigService).to receive(:load).with('CAPTAIN_OPENROUTER_API_KEY', nil).and_return('secret-key')
-        stub_request(:post, endpoint).to_return(status: 200, body: { answers: { '0' => { 'noul' => 0.9 }, '1' => { 'noul' => 0.9 } } }.to_json,
-                                                headers: { 'Content-Type' => 'application/json' })
-      end
-
-      it 'matches through another condition without needing Captain, even while Captain is failing' do
-        stub_request(:post, endpoint).to_return(status: 500, body: 'upstream error')
-        rule.update!(conditions: [
-                       { 'values': ['open'], 'attribute_key': 'status', 'query_operator': 'OR', 'filter_operator': 'equal_to' },
-                       captain_condition
-                     ])
-
-        expect(described_class.new(rule, conversation, { message: message, changed_attributes: {} }).perform).to be(true)
-        expect(a_request(:post, endpoint)).not_to have_been_made
-      end
-
-      it 'does not match when the rule depends on Captain and the request fails' do
-        stub_request(:post, endpoint).to_return(status: 500, body: 'upstream error')
-        rule.update!(conditions: [captain_condition])
-
-        expect(described_class.new(rule, conversation, { message: message, changed_attributes: {} }).perform).to be(false)
-        expect(a_request(:post, endpoint)).to have_been_made.once
-      end
-
-      it 'does not match a private note and never sends it to Captain' do
-        rule.update!(conditions: [captain_condition])
+      it 'never sends a private note, and stops while Magpie is turned off' do
+        rule.update!(conditions: [magpie_condition])
         message.update!(private: true)
-
-        expect(described_class.new(rule, conversation, { message: message, changed_attributes: {} }).perform).to be(false)
-        expect(a_request(:post, endpoint)).not_to have_been_made
-      end
-
-      it 'still lets the other conditions of the rule decide for a private note' do
-        rule.update!(conditions: [
-                       { 'values': [true], 'attribute_key': 'private_note', 'query_operator': 'OR', 'filter_operator': 'equal_to' },
-                       captain_condition
-                     ])
-        message.update!(private: true)
-
-        expect(described_class.new(rule, conversation, { message: message, changed_attributes: {} }).perform).to be(true)
-        expect(a_request(:post, endpoint)).not_to have_been_made
-      end
-
-      it 'pauses the Captain condition when the feature is revoked, keeping the rule active' do
-        rule.update!(conditions: [captain_condition])
-        account.disable_features!('captain_classifier')
-
-        expect(described_class.new(rule, conversation, { message: message, changed_attributes: {} }).perform).to be(false)
-        expect(a_request(:post, endpoint)).not_to have_been_made
-        expect(rule.reload).to be_active
-        expect(rule.authorization_error_count).to eq(0)
+        expect(filter.perform).to be(false)
+        message.update!(private: false)
+        account.disable_features!('captain_tasks')
+        expect(described_class.new(rule, conversation, { message: message }).perform).to be(false)
+        expect(a_request(:post, url)).not_to have_been_made
+        expect(rule.reload.authorization_error_count).to eq(0)
       end
     end
 

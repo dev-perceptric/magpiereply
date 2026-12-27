@@ -39,6 +39,9 @@
       "SHOW_ON_SIDEBAR": {
         "LABEL": "Show label on sidebar"
       },
+      "MAGPIE_APPLIES": {
+        "LABEL": "Let Magpie add this label to new conversations"
+      },
       "EDIT": "Edit",
       "CREATE": "Create",
       "DELETE": "Delete",
@@ -71,6 +74,10 @@
         "YES": "Yes, delete ",
         "NO": "No, keep "
       }
+    },
+    "PRIORITY": {
+      "SWITCH": "Let Magpie set the priority of new conversations",
+      "ERROR": "Couldn't save that. Please try again."
     }
   }
 }

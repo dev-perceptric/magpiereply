@@ -6,7 +6,7 @@ import {
   CAPTAIN_OPERATOR_TYPES,
 } from './operators';
 
-// Free-text condition judged by Captain when the rule runs; offered on every event.
+// Free-text condition Magpie checks; offered on every event except updates, which fire too often to ask each time.
 export const CAPTAIN_CONDITION = {
   key: 'captain_condition',
   name: 'CAPTAIN',
@@ -303,7 +303,6 @@ export const AUTOMATIONS = {
   },
   conversation_updated: {
     conditions: [
-      CAPTAIN_CONDITION,
       {
         key: 'status',
         name: 'STATUS',

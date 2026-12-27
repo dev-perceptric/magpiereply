@@ -143,7 +143,7 @@ describe('MonitorForm preview cooldown', () => {
 
   it('displays provider capacity failures', async () => {
     MonitorsAPI.previewStatus.mockResolvedValue({
-      data: { status: 'error', error: 'provider_busy' },
+      data: { status: 'error', error: 'unavailable' },
     });
     await wrapper.find('textarea').setValue('Refunds');
     wrapper.findComponent({ name: 'Button' }).vm.$emit('click');
@@ -151,7 +151,7 @@ describe('MonitorForm preview cooldown', () => {
     await vi.advanceTimersByTimeAsync(2000);
 
     expect(wrapper.find('[role="alert"]').text()).toBe(
-      'MONITORS.ERRORS.PROVIDER_BUSY'
+      'MONITORS.ERRORS.UNAVAILABLE'
     );
   });
 

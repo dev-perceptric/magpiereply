@@ -7,10 +7,12 @@ import {
   usePageCommands,
   recordCommands,
 } from 'dashboard/modules/command-bar/composables/usePageCommands';
+import { useCaptain } from 'dashboard/composables/useCaptain';
 import { picoSearch } from '@chatwoot/pico-search';
 
 import AddLabel from './AddLabel.vue';
 import EditLabel from './EditLabel.vue';
+import PrioritySwitch from './PrioritySwitch.vue';
 import BaseSettingsHeader from '../components/BaseSettingsHeader.vue';
 import SettingsLayout from '../SettingsLayout.vue';
 import Button from 'dashboard/components-next/button/Button.vue';
@@ -23,6 +25,7 @@ import {
 const getters = useStoreGetters();
 const store = useStore();
 const { t } = useI18n();
+const { captainTasksEnabled } = useCaptain();
 
 const loading = ref({});
 const showAddPopup = ref(false);
@@ -155,6 +158,7 @@ usePageCommands(() => [
       </BaseSettingsHeader>
     </template>
     <template #body>
+      <PrioritySwitch v-if="captainTasksEnabled" />
       <BaseTable
         :headers="tableHeaders"
         :items="filteredRecords"

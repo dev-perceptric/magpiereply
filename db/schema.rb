@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.1].define(version: 2026_12_27_033657) do
+ActiveRecord::Schema[7.1].define(version: 2026_12_27_035100) do
   # These extensions should be enabled to support this database
   enable_extension "pg_stat_statements"
   enable_extension "pg_trgm"
@@ -1464,6 +1464,7 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_27_033657) do
     t.bigint "account_id"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.boolean "magpie_applies", default: false, null: false
     t.index ["account_id"], name: "index_labels_on_account_id"
     t.index ["title", "account_id"], name: "index_labels_on_title_and_account_id", unique: true
   end
@@ -1498,6 +1499,16 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_27_033657) do
     t.index ["account_id"], name: "index_macros_on_account_id"
   end
 
+  create_table "magpie_chat_checks", force: :cascade do |t|
+    t.bigint "account_id", null: false
+    t.bigint "conversation_id", null: false
+    t.bigint "last_message_id"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id"], name: "index_magpie_chat_checks_on_account_id"
+    t.index ["conversation_id"], name: "index_magpie_chat_checks_on_conversation_id", unique: true
+  end
+
   create_table "magpie_memories", force: :cascade do |t|
     t.bigint "account_id", null: false
     t.bigint "contact_id", null: false
@@ -1506,6 +1517,33 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_27_033657) do
     t.datetime "updated_at", null: false
     t.index ["account_id"], name: "index_magpie_memories_on_account_id"
     t.index ["contact_id"], name: "index_magpie_memories_on_contact_id"
+  end
+
+  create_table "magpie_topic_matches", force: :cascade do |t|
+    t.bigint "topic_id", null: false
+    t.bigint "conversation_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["conversation_id"], name: "index_magpie_topic_matches_on_conversation_id"
+    t.index ["topic_id", "conversation_id"], name: "index_magpie_topic_matches_on_topic_id_and_conversation_id", unique: true
+  end
+
+  create_table "magpie_topics", force: :cascade do |t|
+    t.bigint "account_id", null: false
+    t.string "name", null: false
+    t.string "condition", null: false
+    t.string "icon", null: false
+    t.string "icon_color", null: false
+    t.string "slack_channel_id"
+    t.datetime "paused_at"
+    t.integer "version", default: 0, null: false
+    t.datetime "covered_from", null: false
+    t.datetime "looked_back_at"
+    t.jsonb "gaps", default: [], null: false
+    t.string "error_code"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id"], name: "index_magpie_topics_on_account_id"
   end
 
   create_table "mentions", force: :cascade do |t|

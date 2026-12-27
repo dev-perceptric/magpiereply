@@ -31,13 +31,15 @@ class AutomationRule < ApplicationRecord
   DELAYED_CONVERSATION_ATTRIBUTES = %w[status inbox_id].freeze
 
   belongs_to :account
+  # The topic a monitor_matched rule waits for.
+  belongs_to :topic, class_name: 'Magpie::Topic', foreign_key: :monitor_id, optional: true, inverse_of: :automation_rules
   has_many :pending_executions, class_name: 'AutomationRulePendingExecution', dependent: :delete_all
   has_many_attached :files
 
   validate :json_conditions_format
-  validate :captain_conditions_feature
-  validate :captain_conditions_operator
-  validate :captain_conditions_description
+  validate :magpie_conditions_feature
+  validate :magpie_conditions_operator
+  validate :magpie_conditions_description
   validate :json_actions_format
   validate :query_operator_presence
   validate :query_operator_value
@@ -45,6 +47,7 @@ class AutomationRule < ApplicationRecord
   validates :execution_delay, numericality: { only_integer: true, in: EXECUTION_DELAY_RANGE }, allow_nil: true
   validate :execution_delay_supported_conditions
   validate :execution_delay_supported_event
+  validate :topic_available, if: -> { event_name == 'monitor_matched' && (monitor_id_changed? || event_name_changed?) }
 
   after_update_commit :reauthorized!, if: -> { saved_change_to_conditions? }
   # Discard rows armed under the old definition; they re-arm on the next matching event.
@@ -62,6 +65,28 @@ class AutomationRule < ApplicationRecord
        remove_assigned_team send_webhook_event mute_conversation send_attachment change_status resolve_conversation
        open_conversation pending_conversation snooze_conversation change_priority send_email_transcript
        add_private_note].freeze
+  end
+
+  # Delayed rules record a pending execution instead of acting; the sweep re-checks and
+  # runs them at due time. Flag off means no arming and no immediate fallback — a delayed
+  # message silently becoming instant is worse than skipping.
+  def fire(conversation, message: nil)
+    if execution_delay.present?
+      return unless account.feature_enabled?('delayed_automations')
+
+      AutomationRulePendingExecution.schedule(rule: self, conversation: conversation, message: message)
+    else
+      ::AutomationRules::ActionService.new(self, account, conversation).perform
+    end
+  end
+
+  # What the rule's row says when its topic can't set it off.
+  def monitor_availability
+    return unless event_name == 'monitor_matched'
+    return 'deleted' if topic.nil?
+    return 'unavailable' unless Magpie::AgentClient.available_to?(account)
+
+    topic.paused_at ? 'paused' : 'available'
   end
 
   def file_base_data
@@ -89,44 +114,48 @@ class AutomationRule < ApplicationRecord
     errors.add(:conditions, "Automation conditions #{conditions.join(',')} not supported.") if conditions.any?
   end
 
-  def captain_conditions(rule_conditions = conditions)
-    rule_conditions.select { |obj| obj['attribute_key'] == Captain::AutomationConditionService::ATTRIBUTE_KEY }
+  def magpie_conditions(rule_conditions = conditions)
+    rule_conditions.select { |obj| obj['attribute_key'] == Magpie::AutomationChecks::ATTRIBUTE_KEY }
   end
 
-  def captain_judgments(rule_conditions)
-    captain_conditions(rule_conditions).map { |obj| [obj['filter_operator'], obj['values']] }
+  def magpie_judgments(rule_conditions)
+    magpie_conditions(rule_conditions).map { |obj| [obj['filter_operator'], obj['values']] }
   end
 
-  # Only adding or changing a Captain condition needs the feature, so a rule saved before the
+  def topic_available
+    errors.add(:monitor_id, 'monitor_not_available') unless account.magpie_topics.active.exists?(id: monitor_id)
+  end
+
+  # Only adding or changing a Magpie condition needs the feature, so a rule saved before the
   # feature was revoked can still be deactivated, edited or cleaned up.
-  def captain_conditions_feature
-    return if account.feature_enabled?(Captain::AutomationConditionService::FEATURE)
+  def magpie_conditions_feature
+    return if Magpie::AgentClient.available_to?(account)
 
-    saved = new_record? ? {} : captain_judgments(conditions_was).tally
-    return if captain_judgments(conditions).tally.all? { |judgment, count| count <= saved.fetch(judgment, 0) }
+    saved = new_record? ? {} : magpie_judgments(conditions_was).tally
+    return if magpie_judgments(conditions).tally.all? { |judgment, count| count <= saved.fetch(judgment, 0) }
 
-    errors.add(:conditions, 'Captain conditions require the Captain Classifier feature.')
+    errors.add(:conditions, "Magpie's checks aren't available for this account.")
   end
 
-  def captain_conditions_operator
-    return if captain_conditions.all? { |obj| Captain::AutomationConditionService::OPERATORS.include?(obj['filter_operator']) }
+  def magpie_conditions_operator
+    return if magpie_conditions.all? { |obj| Magpie::AutomationChecks::OPERATORS.include?(obj['filter_operator']) }
 
-    errors.add(:conditions, 'Captain conditions support only the detects and does_not_detect operators.')
+    errors.add(:conditions, "Magpie's checks support only the detects and does_not_detect operators.")
   end
 
-  def captain_conditions_description
-    values = captain_conditions.pluck('values')
-    limit = Captain::AutomationConditionService::MAX_DESCRIPTION_LENGTH
+  def magpie_conditions_description
+    values = magpie_conditions.pluck('values')
+    limit = Magpie::AutomationChecks::MAX_DESCRIPTION_LENGTH
 
-    unless values.all? { |value| captain_description?(value) }
-      return errors.add(:conditions, 'Captain conditions need exactly one description of what to detect.')
+    unless values.all? { |value| magpie_description?(value) }
+      return errors.add(:conditions, "Magpie's checks need exactly one description of what to detect.")
     end
     return if values.all? { |value| value.first.length <= limit }
 
-    errors.add(:conditions, "Captain condition descriptions can have at most #{limit} characters.")
+    errors.add(:conditions, "Magpie's checks can have at most #{limit} characters.")
   end
 
-  def captain_description?(value)
+  def magpie_description?(value)
     value.is_a?(Array) && value.size == 1 && value.first.is_a?(String) && value.first.present?
   end
 

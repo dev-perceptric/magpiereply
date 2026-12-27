@@ -1,4 +1,4 @@
-import { nextTick, reactive, ref } from 'vue';
+import { computed, nextTick, reactive, ref } from 'vue';
 import { flushPromises, shallowMount } from '@vue/test-utils';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import AutomationRuleForm from './AutomationRuleForm.vue';
@@ -15,24 +15,25 @@ vi.mock('vue-i18n', () => ({
 const featureState = vi.hoisted(() => ({
   enabled: new Set([
     'reports',
-    'conversation_monitors',
     'automations',
     'delayed_automations',
-    'captain_classifier',
+    'captain_tasks',
   ]),
-  cloud: { value: true },
 }));
 
 vi.mock('dashboard/composables/useAccount', () => ({
   useAccount: () => ({
     accountId: ref(1),
     isCloudFeatureEnabled: feature => featureState.enabled.has(feature),
-    isOnChatwootCloud: featureState.cloud,
   }),
 }));
 
-vi.mock('dashboard/composables/useConfig', () => ({
-  useConfig: () => ({ isEnterprise: false }),
+vi.mock('dashboard/composables/useCaptain', () => ({
+  useCaptain: () => ({
+    captainTasksEnabled: computed(() =>
+      featureState.enabled.has('captain_tasks')
+    ),
+  }),
 }));
 
 vi.mock('dashboard/api/monitors', () => ({
@@ -182,12 +183,10 @@ describe('AutomationRuleForm', () => {
     vi.clearAllMocks();
     featureState.enabled = new Set([
       'reports',
-      'conversation_monitors',
       'automations',
       'delayed_automations',
-      'captain_classifier',
+      'captain_tasks',
     ]);
-    featureState.cloud.value = true;
     MonitorsAPI.get.mockResolvedValue({
       data: { payload: [{ id: 7, name: 'Refunds' }], meta: { total_count: 1 } },
     });
@@ -206,7 +205,7 @@ describe('AutomationRuleForm', () => {
     expect(panelOpen).toHaveBeenCalled();
   });
 
-  it('offers the Captain condition when the account has the classifier feature', () => {
+  it('offers the Magpie condition when Magpie is on', () => {
     const wrapper = mountComponent({
       mode: 'create',
       automation: buildAutomation(),
@@ -224,8 +223,8 @@ describe('AutomationRuleForm', () => {
     expect(filterTypes[0].inputType).toBe('longText');
   });
 
-  it('hides the Captain condition without the classifier feature', () => {
-    featureState.enabled.delete('captain_classifier');
+  it('hides the Magpie condition when Magpie is off', () => {
+    featureState.enabled.delete('captain_tasks');
     const wrapper = mountComponent({
       mode: 'create',
       automation: buildAutomation(),
@@ -239,8 +238,8 @@ describe('AutomationRuleForm', () => {
     expect(keys).toEqual(['status']);
   });
 
-  it('keeps a saved Captain condition renderable but not selectable without the classifier feature', () => {
-    featureState.enabled.delete('captain_classifier');
+  it('keeps a saved Magpie condition renderable but not selectable when Magpie is off', () => {
+    featureState.enabled.delete('captain_tasks');
     const automation = buildAutomation();
     automation.conditions = [
       {
@@ -346,8 +345,8 @@ describe('AutomationRuleForm', () => {
     expect(MonitorsAPI.get).not.toHaveBeenCalled();
   });
 
-  it('hides the monitor event on a community installation', async () => {
-    featureState.cloud.value = false;
+  it('hides the topic event when Magpie is off', async () => {
+    featureState.enabled.delete('captain_tasks');
     const wrapper = mountComponent({
       mode: 'create',
       automation: buildAutomation(),

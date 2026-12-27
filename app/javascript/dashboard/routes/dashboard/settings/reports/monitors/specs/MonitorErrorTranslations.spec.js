@@ -39,7 +39,7 @@ describe('monitor error translations with an untranslated locale', () => {
   let wrapper;
   afterEach(() => wrapper?.unmount());
 
-  it.each(['not_configured', 'monthly_limit', 'unknown_error'])(
+  it.each(['not_configured', 'spending_limit', 'unknown_error'])(
     'uses the English preview error or fallback for %s',
     async code => {
       MonitorsAPI.preview.mockRejectedValue({
@@ -58,7 +58,7 @@ describe('monitor error translations with an untranslated locale', () => {
     }
   );
 
-  it.each(['monitor_limit', 'monthly_limit', 'unknown_error'])(
+  it.each(['monitor_limit', 'spending_limit', 'unknown_error'])(
     'uses the English creation error or fallback for %s',
     async code => {
       MonitorsAPI.create.mockRejectedValue({

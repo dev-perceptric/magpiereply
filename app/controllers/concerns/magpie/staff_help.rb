@@ -18,7 +18,7 @@ module Magpie::StaffHelp
   private
 
   def ensure_staff_help
-    return if Magpie::AgentClient.configured? && Current.account.feature_enabled?('captain_tasks')
+    return if Magpie::AgentClient.available_to?(Current.account)
 
     render json: { error: I18n.t('magpie.staff.unavailable') }, status: :unprocessable_entity
   end

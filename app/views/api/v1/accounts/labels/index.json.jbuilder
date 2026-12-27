@@ -5,5 +5,6 @@ json.payload do
     json.description label.description
     json.color label.color
     json.show_on_sidebar label.show_on_sidebar
+    json.magpie_applies label.magpie_applies
   end
 end

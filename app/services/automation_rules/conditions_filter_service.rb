@@ -22,22 +22,26 @@ class AutomationRules::ConditionsFilterService < FilterService
     @changed_attributes = options[:changed_attributes]
   end
 
-  # Captain is asked only when its answer can change the outcome. AND and OR never negate a condition,
-  # so a rule that gives the same result with every Captain condition unmet and met gives that result
-  # whatever Captain would answer.
-  def perform
-    return false unless rule_valid?
-    return matches?({}) if captain_indexes.empty?
-
-    unmet_result = matches?(captain_indexes.index_with(false))
-    return unmet_result if unmet_result == matches?(captain_indexes.index_with(true))
-
-    matches?(Captain::AutomationConditionService.new(
-      conditions: @rule.conditions, conversation: @conversation, message: @options[:message]
-    ).perform)
+  # Magpie is asked only when its answer can change the outcome. AND and OR never negate a condition,
+  # so a rule that gives the same result with every Magpie condition unmet and met gives that result
+  # whatever Magpie would answer. Without answers, it is asked right away.
+  def perform(answers = nil)
+    result = answers ? matches?(answers) : outcome
+    result == :ask ? matches?(magpie_checks.ask(@conversation, message: @options[:message])) : result
   rescue StandardError => e
-    Rails.logger.error "Error in AutomationRules::ConditionsFilterService: #{e.message}"
-    Rails.logger.info "AutomationRules::ConditionsFilterService failed while processing rule #{@rule.id} for conversation #{@conversation.id}"
+    log_failure(e)
+    false
+  end
+
+  # true or false, or :ask when it depends on what Magpie says.
+  def outcome
+    return false unless rule_valid?
+    return matches?({}) if magpie_checks.indexes.empty?
+
+    unmet_result = matches?(magpie_checks.indexes.index_with(false))
+    unmet_result == matches?(magpie_checks.indexes.index_with(true)) ? unmet_result : :ask
+  rescue StandardError => e
+    log_failure(e)
     false
   end
 
@@ -63,8 +67,8 @@ class AutomationRules::ConditionsFilterService < FilterService
     contact_filter = @contact_filters[query_hash['attribute_key']]
     message_filter = @message_filters[query_hash['attribute_key']]
 
-    if query_hash['attribute_key'] == Captain::AutomationConditionService::ATTRIBUTE_KEY
-      @query_string += captain_query_string(query_hash, current_index)
+    if query_hash['attribute_key'] == Magpie::AutomationChecks::ATTRIBUTE_KEY
+      @query_string += magpie_query_string(query_hash, current_index)
     elsif conversation_filter
       @query_string += conversation_query_string('conversations', conversation_filter, query_hash.with_indifferent_access, current_index)
     elsif contact_filter
@@ -108,9 +112,9 @@ class AutomationRules::ConditionsFilterService < FilterService
     end
   end
 
-  # Captain's answer is bound as a boolean so it takes part in the AND/OR chain like any SQL condition.
-  def captain_query_string(query_hash, current_index)
-    @filter_values["value_#{current_index}"] = @captain_answers[current_index]
+  # Magpie's answer is bound as a boolean so it takes part in the AND/OR chain like any SQL condition.
+  def magpie_query_string(query_hash, current_index)
+    @filter_values["value_#{current_index}"] = @magpie_answers[current_index]
     " :value_#{current_index} #{query_hash['query_operator']} "
   end
 
@@ -170,14 +174,17 @@ class AutomationRules::ConditionsFilterService < FilterService
 
   private
 
-  def captain_indexes
-    @captain_indexes ||= @rule.conditions.each_index.select do |index|
-      @rule.conditions[index]['attribute_key'] == Captain::AutomationConditionService::ATTRIBUTE_KEY
-    end
+  def log_failure(error)
+    Rails.logger.error "Error in AutomationRules::ConditionsFilterService: #{error.message}"
+    Rails.logger.info "AutomationRules::ConditionsFilterService failed while processing rule #{@rule.id} for conversation #{@conversation.id}"
   end
 
-  def matches?(captain_answers)
-    @captain_answers = captain_answers
+  def magpie_checks
+    @magpie_checks ||= Magpie::AutomationChecks.new(@rule)
+  end
+
+  def matches?(magpie_answers)
+    @magpie_answers = magpie_answers
     @query_string = ''
     @filter_values = {}
     @attribute_changed_query_filter = []
