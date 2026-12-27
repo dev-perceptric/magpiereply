@@ -215,7 +215,41 @@ export interface BrainLookResult {
   cost_usd: string;
 }
 
+// The reply box helpers. text is the teammate's draft, for a rewrite; change asks to change the last result.
+export interface BrainWriteRequest {
+  team_id: string;
+  operation: string;
+  text: string;
+  history: BrainTurnRequest['history'];
+  change: { result: string; request: string } | null;
+  train: BrainTrain;
+  language: string;
+  channel: 'chat' | 'email';
+}
+
+// One model call of an Ask Magpie answer. The app sent all of it but the train settings, connections and lookups.
+export interface BrainStaffRequest {
+  team_id: string;
+  train: BrainTrain;
+  connections: NonNullable<BrainTurnRequest['connections']>;
+  lookups?: TurnLookups;
+  [fromApp: string]: unknown;
+}
+
+// Either an answer, or calls for the app to run before the next step.
+export interface BrainStaffStep {
+  answer: string | null;
+  is_reply: boolean;
+  sources: Array<{ title: string; url: string }>;
+  assistant: unknown[];
+  done: Array<{ id: string; name: string; output: unknown }>;
+  calls: Array<{ id: string; name: string; input: Record<string, unknown> }>;
+  cost_usd: string;
+}
+
 export interface BrainClient {
+  write(request: BrainWriteRequest): Promise<{ text: string; cost_usd: string }>;
+  staffStep(request: BrainStaffRequest): Promise<BrainStaffStep>;
   // What a customer's pictures show, and the words in them.
   look(request: BrainLookRequest): Promise<BrainLookResult>;
   // A customer went quiet after Magpie's answer: is the chat solved?
@@ -250,6 +284,9 @@ const BRAIN_TIMEOUT_MS = 60_000;
 // Detection is a small call that runs before the answer, so a hung one must not hold the customer up.
 export const DETECT_TIMEOUT_MS = 15_000;
 const LOOK_TIMEOUT_MS = 45_000;
+// A person is waiting at the reply box, and the web request in front of this gives up at about 14 seconds.
+const WRITE_TIMEOUT_MS = 13_000;
+const STAFF_TIMEOUT_MS = 60_000;
 
 // A drafting call is one small model call; a build is four staged calls over a large corpus.
 export const ASK_TIMEOUT_MS = 50_000;
@@ -367,6 +404,12 @@ export function createBrainClient(baseUrl: string, apiKey: string): BrainClient 
     },
     async look(request) {
       return helper<BrainLookResult>('/magpie/look', request, LOOK_TIMEOUT_MS);
+    },
+    async write(request) {
+      return helper<{ text: string; cost_usd: string }>('/magpie/write', request, WRITE_TIMEOUT_MS);
+    },
+    async staffStep(request) {
+      return helper<BrainStaffStep>('/magpie/staff/step', request, STAFF_TIMEOUT_MS);
     },
     async quiet(request) {
       return helper<BrainQuietResult>('/magpie/quiet', request);

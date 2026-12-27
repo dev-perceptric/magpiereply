@@ -356,32 +356,6 @@ RSpec.describe Captain::BaseTaskService do
       end
     end
 
-    it 'uses account OpenAI hook for editor task services' do
-      create(:integrations_hook, account: account, app_id: 'openai', status: 'enabled', settings: { 'api_key' => 'hook-key' })
-      user = create(:user, account: account)
-      follow_up_context = {
-        'event_name' => 'professional',
-        'original_context' => 'Original text',
-        'last_response' => 'Last response'
-      }
-
-      editor_services = [
-        Captain::RewriteService.new(account: account, content: 'Text', operation: 'improve', conversation_display_id: conversation.display_id),
-        Captain::SummaryService.new(account: account, conversation_display_id: conversation.display_id),
-        Captain::ReplySuggestionService.new(account: account, conversation_display_id: conversation.display_id, user: user),
-        Captain::FollowUpService.new(
-          account: account,
-          follow_up_context: follow_up_context,
-          user_message: 'Make it shorter',
-          conversation_display_id: conversation.display_id
-        )
-      ]
-
-      editor_services.each do |editor_service|
-        expect(editor_service.send(:api_key)).to eq('hook-key')
-      end
-    end
-
     context 'when openai hook is not configured' do
       it 'uses system api key' do
         expect(service.send(:api_key)).to eq('test-key')
@@ -406,39 +380,6 @@ RSpec.describe Captain::BaseTaskService do
       allow(Rails.root).to receive(:join).with('lib/integrations/openai/openai_prompts', 'test.liquid').and_return(prompt_path)
 
       expect(service.send(:prompt_from_file, 'test')).to eq('Test prompt content')
-    end
-  end
-
-  describe '#extract_original_context' do
-    it 'returns the most recent user message' do
-      messages = [
-        { role: 'user', content: 'First question' },
-        { role: 'assistant', content: 'First response' },
-        { role: 'user', content: 'Follow-up question' }
-      ]
-
-      result = service.send(:extract_original_context, messages)
-      expect(result).to eq('Follow-up question')
-    end
-
-    it 'returns nil when no user messages exist' do
-      messages = [
-        { role: 'system', content: 'System prompt' },
-        { role: 'assistant', content: 'Response' }
-      ]
-
-      result = service.send(:extract_original_context, messages)
-      expect(result).to be_nil
-    end
-
-    it 'returns the only user message when there is just one' do
-      messages = [
-        { role: 'system', content: 'System prompt' },
-        { role: 'user', content: 'Single question' }
-      ]
-
-      result = service.send(:extract_original_context, messages)
-      expect(result).to eq('Single question')
     end
   end
 end

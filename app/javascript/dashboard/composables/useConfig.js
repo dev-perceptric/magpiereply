@@ -30,6 +30,12 @@ export function useConfig() {
   const isEnterprise = config.isEnterprise === 'true';
 
   /**
+   * Whether this server has Magpie AI set up, so its buttons have something behind them.
+   * @type {boolean}
+   */
+  const isMagpieAiEnabled = config.magpieAiEnabled === 'true';
+
+  /**
    * The name of the enterprise plan, if applicable.
    * Returns "community" or "enterprise"
    * @type {string|undefined}
@@ -53,6 +59,7 @@ export function useConfig() {
     vapidPublicKey,
     enabledLanguages,
     isEnterprise,
+    isMagpieAiEnabled,
     enterprisePlanName,
     inboxEventsEnabled,
     searchTimeRangeLimitDays,

@@ -37,6 +37,7 @@ import { overviewFor } from './overview.js';
 import { sessionRoutes } from './sessions.js';
 import { draftingRoutes } from './drafting/routes.js';
 import { spendRoutes } from './spend.js';
+import { staffRoutes } from './staff.js';
 import { shopifyPrivacyRoutes } from './shopify-privacy.js';
 import { deploySummaryFor, setupFor } from './setup.js';
 import { isUseKind, itemStats, STATS_DAYS } from './uses.js';
@@ -624,6 +625,7 @@ export function createInternalRoutes(deps: InternalDeps): Hono {
   internal.route('/accounts/:accountId/sessions', sessionRoutes(deps));
   internal.route('/accounts/:accountId/ai', draftingRoutes(deps));
   internal.route('/accounts/:accountId/spend', spendRoutes(deps));
+  internal.route('/accounts/:accountId/staff', staffRoutes(deps));
   internal.route('/accounts/:accountId', contentRoutes(deps));
   internal.route('/accounts/:accountId', questionRoutes(deps));
 

@@ -1,5 +1,5 @@
 <script setup>
-import { ref, computed, onMounted, watch } from 'vue';
+import { ref, computed, watch } from 'vue';
 import { useRoute } from 'vue-router';
 import { useAlert } from 'dashboard/composables';
 import { useEmitter } from 'dashboard/composables/emitter';
@@ -7,10 +7,9 @@ import { useStore } from 'dashboard/composables/store';
 import Copilot from 'dashboard/components-next/copilot/Copilot.vue';
 import { useMapGetter } from 'dashboard/composables/store';
 import { useUISettings } from 'dashboard/composables/useUISettings';
-import { useConfig } from 'dashboard/composables/useConfig';
+import { useCaptain } from 'dashboard/composables/useCaptain';
 import { useWindowSize } from '@vueuse/core';
 import { vOnClickOutside } from '@vueuse/components';
-import { FEATURE_FLAGS } from 'dashboard/featureFlags';
 import wootConstants from 'dashboard/constants/globals';
 import { MESSAGE_TYPE } from 'shared/constants/messages';
 import CopilotThreadsAPI from 'dashboard/api/captain/copilotThreads';
@@ -19,13 +18,10 @@ import { BUS_EVENTS } from 'shared/constants/busEvents';
 const store = useStore();
 const route = useRoute();
 const { uiSettings, updateUISettings } = useUISettings();
-const { isEnterprise } = useConfig();
+const { captainTasksEnabled } = useCaptain();
 const { width: windowWidth } = useWindowSize();
 
 const currentUser = useMapGetter('getCurrentUser');
-const assistants = useMapGetter('captainAssistants/getRecords');
-const uiFlags = useMapGetter('captainAssistants/getUIFlags');
-const inboxAssistant = useMapGetter('getCopilotAssistant');
 const currentChat = useMapGetter('getSelectedChat');
 const lastPublicMessage = useMapGetter('getLastEmailInSelectedChat');
 
@@ -39,8 +35,8 @@ const isSmallScreen = computed(
 
 const selectedCopilotThreadId = ref(null);
 const isLoadingSelectedThread = ref(false);
-// The conversation the open thread last answered about. A workflow thread stays open across conversations, so its
-// suggested reply can only be used in the conversation it was written for.
+// The conversation the open thread last answered about. A thread stays open across conversations, because its answers
+// and cards link to them, so a suggested reply can only be used in the conversation it was written for.
 const threadConversationId = ref(null);
 const canUseReply = computed(
   () => threadConversationId.value === currentChat.value?.id
@@ -58,45 +54,9 @@ const messages = computed(() =>
 );
 
 const currentAccountId = useMapGetter('getCurrentAccountId');
-const isFeatureEnabledonAccount = useMapGetter(
-  'accounts/isFeatureEnabledonAccount'
-);
-const isCopilotAvailable = computed(
-  () =>
-    isEnterprise &&
-    isFeatureEnabledonAccount.value(
-      currentAccountId.value,
-      FEATURE_FLAGS.CAPTAIN
-    )
-);
 
-const selectedAssistantId = ref(null);
-const selectedThread = computed(() =>
-  threads.value.find(thread => thread.id === selectedCopilotThreadId.value)
-);
-
-const activeAssistant = computed(() => {
-  if (selectedThread.value?.assistant) return selectedThread.value.assistant;
-
-  const preferredId = uiSettings.value.preferred_captain_assistant_id;
-
-  // If the user has selected a specific assistant, it takes first preference for Copilot.
-  if (preferredId) {
-    const preferredAssistant = assistants.value.find(a => a.id === preferredId);
-    // Return the preferred assistant if found, otherwise continue to next cases
-    if (preferredAssistant) return preferredAssistant;
-  }
-
-  // If the above is not available, the assistant connected to the inbox takes preference.
-  if (inboxAssistant.value) {
-    const inboxMatchedAssistant = assistants.value.find(
-      a => a.id === inboxAssistant.value.id
-    );
-    if (inboxMatchedAssistant) return inboxMatchedAssistant;
-  }
-  // If neither of the above is available, the first assistant in the account takes preference.
-  return assistants.value[0];
-});
+// The panel lists the assistants an account has. Here there is one.
+const MAGPIE = { id: 0, name: 'Magpie' };
 
 const closeCopilotPanel = () => {
   if (isSmallScreen.value && uiSettings.value?.is_copilot_panel_open) {
@@ -107,20 +67,9 @@ const closeCopilotPanel = () => {
   }
 };
 
-const setAssistant = async assistant => {
-  selectedAssistantId.value = assistant.id;
-  await updateUISettings({
-    preferred_captain_assistant_id: assistant.id,
-  });
-};
-
 const shouldShowCopilotPanel = computed(() => {
   const { is_copilot_panel_open: isCopilotPanelOpen } = uiSettings.value;
-  return (
-    isCopilotAvailable.value &&
-    isCopilotPanelOpen &&
-    !uiFlags.value.fetchingList
-  );
+  return captainTasksEnabled.value && isCopilotPanelOpen;
 });
 
 // Expanded, the panel covers the conversation area. It opens at its normal width every time. It stays below the
@@ -138,28 +87,12 @@ watch(
   }
 );
 
-const isWorkflowsEnabled = computed(() =>
-  isFeatureEnabledonAccount.value(
-    currentAccountId.value,
-    FEATURE_FLAGS.COPILOT_WORKFLOWS
-  )
-);
-
 const handleReset = () => {
   selectionVersion += 1;
   selectedCopilotThreadId.value = null;
   threadConversationId.value = null;
   isLoadingSelectedThread.value = false;
 };
-
-// A workflow thread works across conversations, and its answers and approval cards link to them, so opening one
-// keeps the thread. Otherwise a thread is about the conversation it was started in.
-watch(
-  () => currentChat.value?.id,
-  () => {
-    if (!isWorkflowsEnabled.value) handleReset();
-  }
-);
 
 // Events sent while the cable was down are lost, so the open thread is read again from the server.
 useEmitter(BUS_EVENTS.WEBSOCKET_RECONNECT, () => {
@@ -237,7 +170,7 @@ const selectThread = async thread => {
 };
 
 watch(
-  [currentAccountId, isCopilotAvailable],
+  [currentAccountId, captainTasksEnabled],
   ([, isAvailable]) => {
     accountVersion += 1;
     selectionVersion += 1;
@@ -256,14 +189,11 @@ const sendMessage = async payload => {
   if (isLoadingSelectedThread.value) return false;
 
   const message = typeof payload === 'string' ? payload : payload.message;
-  const requestType =
-    typeof payload === 'string' ? undefined : payload.requestType;
 
   try {
     if (selectedCopilotThreadId.value) {
       const conversationId = currentChat.value?.id;
       await store.dispatch('copilotMessages/create', {
-        assistant_id: activeAssistant.value.id,
         conversation_id: conversationId,
         threadId: selectedCopilotThreadId.value,
         message,
@@ -274,10 +204,8 @@ const sendMessage = async payload => {
       const accountId = currentAccountId.value;
       const conversationId = currentChat.value?.id;
       const response = await store.dispatch('copilotThreads/create', {
-        assistant_id: activeAssistant.value.id,
         conversation_id: conversationId,
         message,
-        ...(requestType && { request_type: requestType }),
       });
       if (
         currentVersion !== accountVersion ||
@@ -285,13 +213,8 @@ const sendMessage = async payload => {
       ) {
         return true;
       }
-      if (
-        isWorkflowsEnabled.value ||
-        currentChat.value?.id === conversationId
-      ) {
-        selectedCopilotThreadId.value = response.id;
-        threadConversationId.value = conversationId;
-      }
+      selectedCopilotThreadId.value = response.id;
+      threadConversationId.value = conversationId;
       if (!threads.value.some(thread => thread.id === response.id)) {
         threads.value.unshift(response);
       }
@@ -310,12 +233,6 @@ const stopCopilot = async () => {
     useAlert(error.message);
   }
 };
-
-onMounted(() => {
-  if (isEnterprise) {
-    store.dispatch('captainAssistants/get');
-  }
-});
 </script>
 
 <template>
@@ -336,8 +253,8 @@ onMounted(() => {
     <Copilot
       :messages="messages"
       :support-agent="currentUser"
-      :assistants="assistants"
-      :active-assistant="activeAssistant"
+      :assistants="[MAGPIE]"
+      :active-assistant="MAGPIE"
       :threads="threads"
       :selected-thread-id="selectedCopilotThreadId"
       :has-more-threads="hasMoreThreads"
@@ -346,11 +263,9 @@ onMounted(() => {
       :can-suggest-reply="canSuggestReply"
       :can-use-reply="canUseReply"
       :is-expanded="isExpanded"
-      :can-show-avatar="isWorkflowsEnabled"
       :on-send-message="sendMessage"
-      :can-stop="isWorkflowsEnabled"
+      can-stop
       :on-stop="stopCopilot"
-      @set-assistant="setAssistant"
       @select-thread="selectThread"
       @load-more-threads="loadThreads(historyPage + 1)"
       @reset="handleReset"

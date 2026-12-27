@@ -18,6 +18,7 @@ class Shopify::CustomerPrivacyJob < Shopify::PrivacyJob
 
   # Deletes before it emails, so a problem with email never holds a deletion up.
   def redact
+    @account.magpie_staff_threads.find_each { |thread| thread.destroy! if thread.about_any?(conversation_ids) }
     agent&.redact_shopify_customer(@account.id, email: email, conversation_ids: conversation_ids)
     mailer.customer_deletion(name, @shop, contacts.map(&:id))&.deliver_now
   end

@@ -308,7 +308,7 @@
         "GRAMMAR": "Fix grammar & spelling",
         "SUGGESTION": "Suggest a reply",
         "SUMMARIZE": "Summarize the conversation",
-        "ASK_COPILOT": "Ask Copilot"
+        "ASK_COPILOT": "Ask Magpie"
       },
       "ASSISTANCE_MODAL": {
         "DRAFT_TITLE": "Draft content",
@@ -745,15 +745,15 @@
       "EMPTY_LIST": "No assistants found, please create one to get started"
     },
     "COPILOT": {
-      "TITLE": "Copilot",
-      "AVATAR_LABEL": "Captain",
+      "TITLE": "Ask Magpie",
+      "AVATAR_LABEL": "Magpie",
       "TRY_THESE_PROMPTS": "Try these prompts",
-      "PANEL_TITLE": "Get started with Copilot",
-      "KICK_OFF_MESSAGE": "Need a quick summary, want to check past conversations, or draft a better reply? Copilot’s here to speed things up.",
-      "SEND_MESSAGE": "Send message...",
-      "STOP": "Stop Copilot",
+      "PANEL_TITLE": "Ask Magpie anything about your chats",
+      "KICK_OFF_MESSAGE": "Get a summary, find earlier chats, or get a reply to start from. Magpie sees only what you can see, and changes something only after you approve it.",
+      "SEND_MESSAGE": "Ask a question...",
+      "STOP": "Stop Magpie",
       "EMPTY_MESSAGE": "There was an error generating the response. Please try again.",
-      "LOADER": "Copilot is thinking",
+      "LOADER": "Magpie is thinking",
       "YOU": "You",
       "USE": "Use this",
       "RESET": "Reset",
@@ -761,32 +761,33 @@
       "HISTORY": "Past chats",
       "EXPAND": "Expand",
       "SHRINK": "Shrink",
-      "NO_HISTORY": "Your past Copilot chats will appear here.",
+      "NO_HISTORY": "Your past chats with Magpie will show up here.",
       "LOAD_MORE": "Load more chats",
       "LOADING_CHAT": "Loading chat...",
       "LOADING_HISTORY": "Loading past chats...",
       "SHOW_STEPS": "Show steps",
+      "SOURCES": "Based on",
       "SELECT_ASSISTANT": "Select assistant",
       "PROMPTS": {
         "SUMMARIZE": {
-          "LABEL": "Summarize this conversation",
-          "CONTENT": "Summarize the key points discussed between the customer and the support agent, including the customer's concerns, questions, and the solutions or responses provided by the support agent"
+          "LABEL": "Summarize this chat",
+          "CONTENT": "Summarize this chat: what the customer wants, what we answered or promised, and what's still open."
         },
         "SUGGEST": {
           "LABEL": "Suggest an answer",
-          "CONTENT": "Analyze the customer's inquiry, and draft a response that effectively addresses their concerns or questions. Ensure the reply is clear, concise, and provides helpful information."
+          "CONTENT": "Write a reply to the customer's last message, based on our help content."
         },
-        "RATE": {
-          "LABEL": "Rate this conversation",
-          "CONTENT": "Review the conversation to see how well it meets the customer's needs. Share a rating out of 5 based on tone, clarity, and effectiveness."
+        "ASKED_BEFORE": {
+          "LABEL": "What has this customer asked before?",
+          "CONTENT": "What has this customer asked us before, and how did it end each time?"
         },
         "HIGH_PRIORITY": {
-          "LABEL": "High priority conversations",
-          "CONTENT": "Give me a summary of all high priority open conversations. Include the conversation ID, customer name (if available), last message content, and assigned agent. Group by status if relevant."
+          "LABEL": "High priority chats",
+          "CONTENT": "List the open chats with high or urgent priority: the customer, what they want, and who has each one."
         },
-        "LIST_CONTACTS": {
-          "LABEL": "List contacts",
-          "CONTENT": "Show me the list of top 10 contacts. Include name, email or phone number (if available), last seen time, tags (if any)."
+        "WAITING": {
+          "LABEL": "Who has waited longest?",
+          "CONTENT": "Which customers have waited longest for a reply, and what does each one need?"
         }
       },
       "APPROVAL": {
@@ -840,7 +841,7 @@
           "REJECTED": "Rejected",
           "EXPIRED": "Expired"
         },
-        "EXPIRED_HINT": "Ask Copilot to propose it again.",
+        "EXPIRED_HINT": "Ask Magpie to propose it again.",
         "PROGRESS": "Applying {done} of {total}",
         "APPLIED": "Applied to {count}",
         "APPLIED_OF": "Applied to {applied} of {total}",

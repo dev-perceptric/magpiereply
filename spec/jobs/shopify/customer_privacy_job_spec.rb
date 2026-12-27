@@ -73,6 +73,18 @@ RSpec.describe Shopify::CustomerPrivacyJob do
       expect(mails.last.body.to_s).to include('191167').and include("didn't find")
     end
 
+    it 'deletes the Ask Magpie threads that read their chats' do
+      person = create(:user, account: account)
+      about, other = [conversation.display_id, conversation.display_id + 100].map do |number|
+        thread = Magpie::StaffThread.create!(account: account, user: person, title: 'Orders')
+        thread.messages.create!(message_type: :assistant, message: { content: 'They ordered a mug.', chats: [number] })
+        thread
+      end
+      stub_agent('customer-redact', { conversation_ids: [] })
+      perform('customers/redact')
+      expect(Magpie::StaffThread.where(id: [about.id, other.id])).to contain_exactly(other)
+    end
+
     it 'does not touch another account with the same customer' do
       elsewhere = create(:contact, email: 'kim@example.com')
       stub_agent('customer-redact', { conversation_ids: [] })

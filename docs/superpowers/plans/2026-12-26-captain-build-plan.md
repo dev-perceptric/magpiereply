@@ -180,17 +180,30 @@ Built on December 27. What came out differently:
 - A voice note over 5 minutes is written out for the team, and a person answers it.
 - Voice notes in a chat that's already with people aren't written out.
 
-**Cost:** a picture is about 1,500 tokens in and 200 out on Sonnet, so roughly half a cent. A minute of voice is counted as $0.003 (check: Cartesia's price page couldn't be opened from here). With 200 pictures and 200 one-minute voice notes per team a month, that's about $80 at Beta (50 teams) and $800 at Growth (500 teams), all of it inside each team's spending limit.
+**Cost:** the table in section 7 still holds. A picture is now read once, at roughly half a cent, which is about half of what the table counts. A minute of voice counts as $0.006 toward the spending limits (check: Cartesia's price page couldn't be opened from here).
 
 ### Step 4: Magpie for staff
 
-- [ ] **Move the reply box buttons to Claude.** Rewrites and summaries use Haiku. "Suggest a reply" uses Magpie's knowledge, guidance and tone. Hide the buttons when AI isn't set up.
-- [ ] **Ask Magpie panel** beside a chat: summarize, suggest an answer, what has this customer asked before, look it up in connected apps. Every answer shows its sources.
-- [ ] **Ask across chats:** "Which of my chats are waiting for a reply?" Each search goes through Rails as that person, so they only see what they already can.
-- [ ] **Changes after approval:** labels, assignee, status, priority, private notes and replies. A card lists exactly what will change. It expires after 5 minutes and covers up to 25 chats. Rails makes the change with that person's own permissions.
-- [ ] Text inside customer messages can't trigger a change, because only a person's click does.
+- [x] **Move the reply box buttons to Claude.** Rewrites and summaries use Haiku. "Suggest a reply" uses Magpie's knowledge, guidance and tone. Hide the buttons when AI isn't set up.
+- [x] **Ask Magpie panel** beside a chat: summarize, suggest an answer, what has this customer asked before, look it up in connected apps. Every answer shows its sources.
+- [x] **Ask across chats:** "Which of my chats are waiting for a reply?" Each search goes through Rails as that person, so they only see what they already can.
+- [x] **Changes after approval:** labels, assignee, status, priority, private notes and replies. A card lists exactly what will change. It expires after 5 minutes and covers up to 25 chats. Rails makes the change with that person's own permissions.
+- [x] Text inside customer messages can't trigger a change, because only a person's click does.
 
-Files: new `agent/src/staff/`, new `brain/magpie_brain/staff.py`, `lib/captain/*_service.rb`, `CopilotContainer.vue`, `components-next/copilot/`.
+**As built:**
+
+- The buttons and the panel show when the server has Magpie set up and the account's `captain_tasks` switch is on (it's on by default). Nothing runs until someone presses a button or asks.
+- Ask Magpie runs in a background job, one Claude call at a time and 8 at most. Rails finds and reads chats, and prepares changes, as the person who asked. The brain searches help content and reads connected apps. Refunds aren't offered here.
+- A suggested reply is one Claude call. It isn't fact-checked like Magpie's own replies, because a person reads it before it's sent.
+- A question about a customer looks them up by the email on the chat, even when they haven't signed in. The panel tells the teammate when that email isn't checked.
+- An answer can only link to pages and chats Magpie really opened. Other links are taken out.
+- **Fair-use limit:** 2,000 uses a month for each team, where a button press or a whole question is one use. Staff help also stops at 80% of the team's spending limit, so the rest is left for customers.
+- Threads are private to the person. They're deleted 180 days after the last question, and when Shopify asks us to delete that customer's data.
+- Each chat is marked before an approved change touches it, so a job that restarts never sends a reply twice. A chat it can't change is listed on the card.
+
+**Cost:** still about $0.008 a use on average: roughly 1.5 cents for a question, under a cent for a suggested reply and far less than that for a rewrite. The limit caps the count, and the spending limit caps the dollars.
+
+Files: `agent/src/staff.ts`, `brain/magpie_brain/{staff,writing}.py`, `app/services/magpie/staff_*.rb`, `app/models/magpie/`, `CopilotContainer.vue`, `components-next/copilot/`.
 
 ### Step 5: Knowledge that fills its own gaps
 

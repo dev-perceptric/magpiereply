@@ -17,7 +17,7 @@ export function useCaptain() {
   const store = useStore();
   const { t } = useI18n();
   const { isCloudFeatureEnabled, currentAccount } = useAccount();
-  const { isEnterprise } = useConfig();
+  const { isEnterprise, isMagpieAiEnabled } = useConfig();
   const uiFlags = useMapGetter('accounts/getUIFlags');
   const currentChat = useMapGetter('getSelectedChat');
   const replyMode = useMapGetter('draftMessages/getReplyEditorMode');
@@ -32,8 +32,11 @@ export function useCaptain() {
     return isCloudFeatureEnabled(FEATURE_FLAGS.CAPTAIN);
   });
 
+  // Magpie's help for staff: the reply box buttons and Ask Magpie.
   const captainTasksEnabled = computed(() => {
-    return isCloudFeatureEnabled(FEATURE_FLAGS.CAPTAIN_TASKS);
+    return (
+      isMagpieAiEnabled && isCloudFeatureEnabled(FEATURE_FLAGS.CAPTAIN_TASKS)
+    );
   });
 
   // === Limits (Enterprise) ===

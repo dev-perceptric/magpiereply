@@ -32,6 +32,26 @@
 en:
   hello: 'Hello world'
   magpie:
+    staff:
+      unavailable: "Magpie's help isn't turned on here."
+      unknown_operation: "Magpie can't do that to a draft."
+      busy: 'Magpie is still answering. Wait for it, or press Stop.'
+      failed: "Magpie couldn't finish that. Try again in a minute."
+      chat_title: 'Chat %{number} with %{name}'
+      customer: 'a customer'
+      steps:
+        find_chats: 'Looked through chats'
+        read_chat: 'Read a chat'
+        propose_change: 'Prepared a change'
+        search_help_content: 'Searched your help content'
+        app: 'Looked it up in a connected app'
+      change:
+        rejected: "Okay, I didn't change anything."
+        too_late: 'This change was already decided or ran out of time. Ask again to get a new one.'
+        done:
+          one: 'Done. The chat is updated.'
+          other: 'Done. All %{count} chats are updated.'
+        partly_done: 'I updated %{applied} of %{total} chats. The others are listed on the card, so open them to finish by hand.'
     billing:
       locked: 'Your trial has ended. An administrator can choose a plan in Settings → Billing.'
       stripe_error: 'Billing is unreachable right now. Try again in a minute.'

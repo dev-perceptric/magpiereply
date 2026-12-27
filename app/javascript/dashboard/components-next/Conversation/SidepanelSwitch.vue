@@ -3,20 +3,12 @@ import Button from 'dashboard/components-next/button/Button.vue';
 import ButtonGroup from 'dashboard/components-next/buttonGroup/ButtonGroup.vue';
 import { useUISettings } from 'dashboard/composables/useUISettings';
 import { computed } from 'vue';
-import { FEATURE_FLAGS } from 'dashboard/featureFlags';
-import { useMapGetter } from 'dashboard/composables/store';
+import { useCaptain } from 'dashboard/composables/useCaptain';
 import { useKeyboardEvents } from 'dashboard/composables/useKeyboardEvents';
 
 const { updateUISettings } = useUISettings();
 
-const currentAccountId = useMapGetter('getCurrentAccountId');
-const isFeatureEnabledonAccount = useMapGetter(
-  'accounts/isFeatureEnabledonAccount'
-);
-
-const showCopilotTab = computed(() =>
-  isFeatureEnabledonAccount.value(currentAccountId.value, FEATURE_FLAGS.CAPTAIN)
-);
+const { captainTasksEnabled } = useCaptain();
 
 const { uiSettings } = useUISettings();
 const isContactSidebarOpen = computed(
@@ -65,7 +57,7 @@ useKeyboardEvents(keyboardEvents);
       @click="handleConversationSidebarToggle"
     />
     <Button
-      v-if="showCopilotTab"
+      v-if="captainTasksEnabled"
       v-tooltip.bottom="$t('CONVERSATION.SIDEBAR.COPILOT')"
       ghost
       slate
@@ -75,7 +67,7 @@ useKeyboardEvents(keyboardEvents);
         'bg-n-alpha-2 !text-n-blue-9 active:!brightness-105 active:shadow-sm':
           isCopilotPanelOpen,
       }"
-      icon="i-woot-captain"
+      icon="i-lucide-sparkles"
       @click="handleCopilotSidebarToggle"
     />
   </ButtonGroup>

@@ -53,6 +53,7 @@ describe('useCaptain', () => {
     });
     useConfig.mockReturnValue({
       isEnterprise: false,
+      isMagpieAiEnabled: true,
     });
   });
 
@@ -64,6 +65,14 @@ describe('useCaptain', () => {
     expect(captainTasksEnabled.value).toBe(true);
     expect(currentChat.value).toEqual({ id: '123' });
     expect(draftMessage.value).toBe('Draft message');
+  });
+
+  it('hides the AI buttons when the server has no Magpie AI', () => {
+    useConfig.mockReturnValue({
+      isEnterprise: false,
+      isMagpieAiEnabled: false,
+    });
+    expect(useCaptain().captainTasksEnabled.value).toBe(false);
   });
 
   it('rewrites content', async () => {

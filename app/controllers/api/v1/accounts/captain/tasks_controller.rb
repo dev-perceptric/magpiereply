@@ -1,72 +1,52 @@
+# The reply box's AI buttons. The route keeps its upstream name.
 class Api::V1::Accounts::Captain::TasksController < Api::V1::Accounts::BaseController
+  include Magpie::StaffHelp
+
   before_action :check_authorization
-  before_action :authorize_conversation
+  before_action :load_conversation
+  before_action :check_operation, only: [:rewrite, :follow_up]
 
   def rewrite
-    result = Captain::RewriteService.new(
-      account: Current.account,
-      content: params[:content],
-      operation: params[:operation],
-      conversation_display_id: params[:conversation_display_id]
-    ).perform
-
-    render_result(result)
+    render json: help.write(params[:operation], text: params[:content])
   end
 
   def summarize
-    result = Captain::SummaryService.new(
-      account: Current.account,
-      conversation_display_id: params[:conversation_display_id]
-    ).perform
-
-    render_result(result)
+    render json: help.write('summarize')
   end
 
   def reply_suggestion
-    result = Captain::ReplySuggestionService.new(
-      account: Current.account,
-      conversation_display_id: params[:conversation_display_id],
-      user: Current.user
-    ).perform
-
-    render_result(result)
+    render json: help.write('reply_suggestion')
   end
 
   def follow_up
-    result = Captain::FollowUpService.new(
-      account: Current.account,
-      follow_up_context: params[:follow_up_context]&.to_unsafe_h,
-      user_message: params[:message],
-      conversation_display_id: params[:conversation_display_id]
-    ).perform
-
-    render_result(result)
+    change = { result: params.dig(:follow_up_context, :last_response).to_s, request: params[:message].to_s }
+    render json: help.write(operation, change: change)
   end
 
   private
 
-  def authorize_conversation
-    return if params[:conversation_display_id].blank? && %w[rewrite follow_up].include?(action_name)
-
-    conversation = Current.account.conversations.find_by!(display_id: params[:conversation_display_id])
-    authorize conversation, :show?
+  def help
+    Magpie::WritingHelp.new(account: Current.account, user: Current.user, conversation: @conversation)
   end
 
-  def render_result(result)
-    if result.nil?
-      render json: { message: nil }
-    elsif result[:error]
-      render json: { error: result[:error] }, status: :unprocessable_content
-    else
-      response_data = { message: result[:message] }
-      response_data[:follow_up_context] = result[:follow_up_context] if result[:follow_up_context]
-      render json: response_data
-    end
+  def operation
+    action_name == 'follow_up' ? params.dig(:follow_up_context, :event_name) : params[:operation]
+  end
+
+  def check_operation
+    return if Magpie::WritingHelp::OPERATIONS.include?(operation)
+
+    render json: { error: I18n.t('magpie.staff.unknown_operation') }, status: :unprocessable_entity
+  end
+
+  def load_conversation
+    return if params[:conversation_display_id].blank? && %w[rewrite follow_up].include?(action_name)
+
+    @conversation = Current.account.conversations.find_by!(display_id: params[:conversation_display_id])
+    authorize @conversation, :show?
   end
 
   def check_authorization
     authorize(:'captain/tasks')
   end
 end
-
-Api::V1::Accounts::Captain::TasksController.prepend_mod_with('Api::V1::Accounts::Captain::TasksController')

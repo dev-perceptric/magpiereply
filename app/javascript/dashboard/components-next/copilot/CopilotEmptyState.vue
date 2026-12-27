@@ -32,8 +32,8 @@ const routePromptMap = {
       requestType: 'reply_suggestion',
     },
     {
-      label: 'CAPTAIN.COPILOT.PROMPTS.RATE.LABEL',
-      prompt: 'CAPTAIN.COPILOT.PROMPTS.RATE.CONTENT',
+      label: 'CAPTAIN.COPILOT.PROMPTS.ASKED_BEFORE.LABEL',
+      prompt: 'CAPTAIN.COPILOT.PROMPTS.ASKED_BEFORE.CONTENT',
     },
   ],
   dashboard: [
@@ -42,8 +42,8 @@ const routePromptMap = {
       prompt: 'CAPTAIN.COPILOT.PROMPTS.HIGH_PRIORITY.CONTENT',
     },
     {
-      label: 'CAPTAIN.COPILOT.PROMPTS.LIST_CONTACTS.LABEL',
-      prompt: 'CAPTAIN.COPILOT.PROMPTS.LIST_CONTACTS.CONTENT',
+      label: 'CAPTAIN.COPILOT.PROMPTS.WAITING.LABEL',
+      prompt: 'CAPTAIN.COPILOT.PROMPTS.WAITING.CONTENT',
     },
   ],
 };
@@ -84,7 +84,7 @@ const handleSuggestion = opt => {
       :class="{ 'items-center text-center': $slots.logo }"
     >
       <slot name="logo">
-        <Icon icon="i-woot-captain" class="text-n-slate-9 text-4xl" />
+        <Icon icon="i-lucide-sparkles" class="text-n-slate-9 text-4xl" />
       </slot>
       <div class="space-y-1">
         <h3 class="text-base font-medium text-n-slate-12 leading-8">

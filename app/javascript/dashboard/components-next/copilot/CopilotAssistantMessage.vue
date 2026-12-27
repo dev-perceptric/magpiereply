@@ -123,6 +123,20 @@ const useCopilotResponse = () => {
         />
       </template>
     </div>
+    <p v-if="message.sources?.length" class="m-0 text-n-slate-11">
+      {{ $t('CAPTAIN.COPILOT.SOURCES') }}
+      <a
+        v-for="source in message.sources"
+        :key="source.url"
+        :href="source.url"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="me-2 text-n-blue-11 hover:underline"
+        @click="openConversation"
+      >
+        {{ source.title }}
+      </a>
+    </p>
     <div class="flex flex-row mt-1">
       <Button
         v-if="showUseButton"

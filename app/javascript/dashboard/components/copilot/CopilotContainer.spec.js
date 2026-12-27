@@ -20,9 +20,13 @@ vi.mock('dashboard/composables', () => ({ useAlert: vi.fn() }));
 vi.mock('dashboard/api/captain/copilotThreads', () => ({
   default: { get: testState.getThreads },
 }));
-vi.mock('dashboard/composables/useConfig', () => ({
-  useConfig: () => ({ isEnterprise: true }),
-}));
+vi.mock('dashboard/composables/useCaptain', async () => {
+  const { ref: createRef } = await import('vue');
+  testState.isAvailable = createRef(true);
+  return {
+    useCaptain: () => ({ captainTasksEnabled: testState.isAvailable }),
+  };
+});
 vi.mock('dashboard/composables/useUISettings', async () => {
   const { ref: createRef } = await import('vue');
   return {
@@ -39,15 +43,9 @@ vi.mock('dashboard/composables/store', async () => {
   const { ref: createRef } = await import('vue');
   const refs = {
     getCurrentUser: createRef({ id: 1 }),
-    'captainAssistants/getRecords': createRef([{ id: 7 }]),
-    'captainAssistants/getUIFlags': createRef({ fetchingList: false }),
-    getCopilotAssistant: createRef(null),
     getSelectedChat: createRef({ id: 1 }),
     getLastEmailInSelectedChat: createRef({ message_type: 0 }),
     getCurrentAccountId: createRef(1),
-    'accounts/isFeatureEnabledonAccount': createRef(
-      (accountId, flag) => flag === 'captain_integration'
-    ),
   };
   testState.refs = refs;
 
@@ -79,6 +77,7 @@ const mountComponent = () =>
             'isLoadingThreads',
             'isLoadingSelectedThread',
             'isExpanded',
+            'canUseReply',
           ],
           emits: [
             'reset',
@@ -104,14 +103,11 @@ describe('CopilotContainer', () => {
     testState.route.path = '/app/accounts/1/conversations/1';
     testState.refs.getSelectedChat.value = { id: 1 };
     testState.refs.getCurrentAccountId.value = 1;
-    testState.refs['accounts/isFeatureEnabledonAccount'].value = (
-      accountId,
-      flag
-    ) => flag === 'captain_integration';
+    testState.isAvailable.value = true;
   });
 
   it('does not load history when Copilot is unavailable', async () => {
-    testState.refs['accounts/isFeatureEnabledonAccount'].value = () => false;
+    testState.isAvailable.value = false;
 
     mountComponent();
     await flushPromises();
@@ -191,7 +187,7 @@ describe('CopilotContainer', () => {
     ]);
   });
 
-  it('clears the selected thread when the conversation changes', async () => {
+  it('keeps the thread in another conversation, but not its suggested reply', async () => {
     testState.dispatch.mockImplementation(action =>
       action === 'copilotThreads/create'
         ? Promise.resolve({ id: 99 })
@@ -205,32 +201,12 @@ describe('CopilotContainer', () => {
     expect(result).toBe(true);
     expect(copilot.props('messages')).toEqual([{ id: 99 }]);
 
+    expect(copilot.props('canUseReply')).toBe(true);
     testState.refs.getSelectedChat.value = { id: 2 };
     await nextTick();
 
-    expect(copilot.props('messages')).toEqual([]);
-  });
-
-  it('ignores a thread created for a conversation that is no longer selected', async () => {
-    let resolveRequest;
-    testState.dispatch.mockImplementation(action => {
-      if (action !== 'copilotThreads/create') return Promise.resolve();
-      return new Promise(resolve => {
-        resolveRequest = resolve;
-      });
-    });
-    const wrapper = mountComponent();
-    const copilot = wrapper.findComponent({ name: 'Copilot' });
-
-    const sendPromise = copilot.props('onSendMessage')('Draft a reply');
-    await nextTick();
-    testState.refs.getSelectedChat.value = { id: 2 };
-    await nextTick();
-    resolveRequest({ id: 99 });
-
-    expect(await sendPromise).toBe(true);
-
-    expect(copilot.props('messages')).toEqual([]);
+    expect(copilot.props('messages')).toEqual([{ id: 99 }]);
+    expect(copilot.props('canUseReply')).toBe(false);
   });
 
   it('ignores a thread created for an account that is no longer selected', async () => {

@@ -10,7 +10,7 @@ const TIMEOUT_MS = 60_000;
 export const MAX_VOICE_NOTE_SECONDS = 300;
 // An estimate for the spending limits: Cartesia bills credits, and what a credit costs depends on the plan. Check it
 // against the plan's price.
-const USD_PER_MINUTE = 0.003;
+const USD_PER_MINUTE = 0.006;
 const SECONDS_PER_MINUTE = 60;
 
 export type Transcribe = (audio: { data: Uint8Array<ArrayBuffer>; type: string }, language: string | null) => Promise<{ text: string; seconds: number }>;

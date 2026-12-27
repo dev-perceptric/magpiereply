@@ -10,6 +10,8 @@ Routes (all need "Authorization: Bearer <BRAIN_API_KEY>" except health):
 - POST /magpie/grade                  replay tests: Magpie's reply now against the one a teammate sent
 - POST /magpie/detect                tags a conversation with the team's attributes (one small call)
 - POST /magpie/quiet                 whether a chat whose customer went quiet is solved (one small call)
+- POST /magpie/write                 the reply box helpers: rewrite, summarize, suggest a reply, or change the last result
+- POST /magpie/staff/step            Ask Magpie: one model call of an answer for a teammate
 - POST /magpie/ask                   Ask AI: a person's words (and maybe a turn) in; proposed changes to their setup out
 - POST /magpie/build                Build my agent: knowledge and past conversations in; a first setup as proposed changes out
 - POST /magpie/answers              Answers: what customers ask most, and what the team's content says to each question
@@ -35,7 +37,9 @@ from .knowledge import Article, KnowledgeStore, flashrank_reranker, voyage_embed
 from .look import LookRequest, look_at
 from .quiet import QuietRequest, decide_quiet
 from .safety import presidio_mask
+from .staff import StaffRequest, staff_step
 from .stripe import FixtureStripe, GatewayStripe
+from .writing import WriteRequest, write_text
 
 FIXTURE_PATH = Path(__file__).resolve().parent.parent / "trial" / "stripe_fixture.json"
 
@@ -103,6 +107,14 @@ def create_app() -> FastAPI:
     @api.post("/magpie/look", dependencies=[Depends(require_key)])
     async def post_look(body: LookRequest) -> dict:
         return await look_at(body, claude, config.reply_model, mask)
+
+    @api.post("/magpie/write", dependencies=[Depends(require_key)])
+    async def post_write(body: WriteRequest) -> dict:
+        return await write_text(body, knowledge, claude, config.reply_model, config.review_model, mask)
+
+    @api.post("/magpie/staff/step", dependencies=[Depends(require_key)])
+    async def post_staff_step(body: StaffRequest) -> dict:
+        return await staff_step(body, knowledge, claude, config.reply_model, mask)
 
     @api.post("/magpie/ask", dependencies=[Depends(require_key)])
     async def post_ask(body: AskRequest) -> dict:

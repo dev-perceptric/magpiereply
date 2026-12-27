@@ -11,8 +11,8 @@ const TOP_CONVERSATIONS = 10;
 const DAY_MS = 86_400_000;
 const PREVIEW_KINDS = ['preview'];
 const DRAFTING_KINDS = ['build', 'ask', 'draft', 'answers', 'recheck'];
-// Small jobs around a chat, such as checking one that went quiet.
-const HELPER_KINDS = ['quiet'];
+// Small jobs around a chat, such as checking one that went quiet, and Magpie's help for staff.
+const HELPER_KINDS = ['quiet', 'staff'];
 const COST_DECIMALS = 5;
 const CAP_DECIMALS = 2;
 

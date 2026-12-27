@@ -341,7 +341,7 @@
       "IMAGE_UPLOAD_SUCCESS": "Image uploaded successfully",
       "START_AUDIO_RECORDING": "Start audio recording",
       "STOP_AUDIO_RECORDING": "Stop audio recording",
-      "COPILOT_THINKING": "Copilot is thinking",
+      "COPILOT_THINKING": "Magpie is thinking",
       "EMAIL_HEAD": {
         "TO": "To",
         "CC": {
@@ -434,7 +434,7 @@
     },
     "SIDEBAR": {
       "CONTACT": "Contact",
-      "COPILOT": "Copilot"
+      "COPILOT": "Ask Magpie"
     },
     "VOICE_WIDGET": {
       "INCOMING_CALL": "Incoming call",

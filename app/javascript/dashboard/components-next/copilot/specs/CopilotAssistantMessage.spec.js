@@ -23,6 +23,25 @@ const mountMessage = () =>
     global: { plugins: [[VueDOMPurifyHTML, domPurifyConfig]] },
   });
 
+describe('CopilotAssistantMessage sources', () => {
+  it('names what a suggested reply is based on', () => {
+    const wrapper = shallowMount(CopilotAssistantMessage, {
+      props: {
+        message: {
+          content: 'Yes, in 5 days.',
+          sources: [{ title: 'Shipping', url: 'https://help.test/shipping' }],
+        },
+      },
+      global: {
+        plugins: [[VueDOMPurifyHTML, domPurifyConfig]],
+        mocks: { $t: key => key },
+      },
+    });
+    const link = wrapper.get('a[href="https://help.test/shipping"]');
+    expect(link.text()).toBe('Shipping');
+  });
+});
+
 describe('CopilotAssistantMessage conversation links', () => {
   it('opens a sanitized table link in the current dashboard', () => {
     const wrapper = mountMessage();

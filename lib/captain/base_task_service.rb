@@ -47,13 +47,9 @@ class Captain::BaseTaskService
     instrumentation_params = build_instrumentation_params(model, messages, feature: feature)
     instrumentation_method = tools.any? ? :instrument_tool_session : :instrument_llm_call
 
-    response = send(instrumentation_method, instrumentation_params) do
+    send(instrumentation_method, instrumentation_params) do
       execute_ruby_llm_request(model: model, messages: messages, schema: schema, tools: tools, feature: feature)
     end
-
-    return response unless build_follow_up_context? && response[:message].present?
-
-    response.merge(follow_up_context: build_follow_up_context(messages, response))
   end
 
   def resolved_model(model:, feature:)
@@ -215,28 +211,6 @@ class Captain::BaseTaskService
 
   def prompt_from_file(file_name)
     Rails.root.join('lib/integrations/openai/openai_prompts', "#{file_name}.liquid").read
-  end
-
-  # Follow-up context for client-side refinement
-  def build_follow_up_context?
-    # FollowUpService should return its own updated context
-    !is_a?(Captain::FollowUpService)
-  end
-
-  def build_follow_up_context(messages, response)
-    {
-      event_name: event_name,
-      original_context: extract_original_context(messages),
-      last_response: response[:message],
-      conversation_history: [],
-      channel_type: conversation&.inbox&.channel_type
-    }
-  end
-
-  def extract_original_context(messages)
-    # Get the most recent user message for follow-up context
-    user_msg = messages.reverse.find { |m| m[:role] == 'user' }
-    user_msg ? user_msg[:content] : nil
   end
 end
 Captain::BaseTaskService.prepend_mod_with('Captain::BaseTaskService')
