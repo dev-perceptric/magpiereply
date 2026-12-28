@@ -3,8 +3,8 @@ import { compare, cta, faq, hero, pair, section, split, stage, stateTag } from '
 import * as V from '../../visuals.mjs';
 import { billing, scrollable } from './_visuals.mjs';
 
-const EARLY = stateTag('beta');
 const COMING = stateTag('soon');
+const ON_REQUEST = stateTag('ask');
 
 // One plan card. Plans differ only by how much Magpie does; price is { monthly, yearly } for the period switch.
 function plan({ name, text, price, uses, hot = false }) {
@@ -23,8 +23,8 @@ const periodSwitch = '<div class="toggle" data-period-switch role="group" aria-l
 
 const fine = `<div class="fine small">
   <p>Need more than 3,000 AI conversations a month? <a class="accent" href="mailto:hello@magpiereply.com?subject=More%20AI%20conversations">Talk to us</a>.</p>
-  <p data-period-note="monthly">Prices are per month, billed monthly. Early access prices.</p>
-  <p data-period-note="yearly" hidden>Billed once a year: $528 for Starter, $1,608 for Growth or $4,308 for Business. Early access prices.</p>
+  <p data-period-note="monthly">Prices are per month, billed monthly.</p>
+  <p data-period-note="yearly" hidden>Billed once a year: $528 for Starter, $1,608 for Growth or $4,308 for Business.</p>
   <p>An AI conversation is one where Magpie sends at least one answer itself. It counts once and covers everything Magpie answers there for 7 days. Conversations your team answers are free and unlimited.</p>
 </div>`;
 
@@ -70,13 +70,13 @@ export default {
     scrollable(compare({
       id: 'compare',
       title: 'What each plan <em>includes</em>',
-      lead: 'The features are the same on every plan. Magpie is in early access, and features marked Coming turn on for everyone when they ship.',
+      lead: 'The features are the same on every plan. Anything marked Coming turns on for everyone when it ships.',
       head: ['Feature', 'Starter', 'Growth', 'Business'],
       us: 2,
       rows: [
         { group: 'What changes with your plan' },
         row('AI conversations a month', '300', '1,000', '3,000'),
-        row(`Magpie's help for staff, uses a month ${EARLY}`, '300', '1,000', '3,000'),
+        row("Magpie's help for staff, uses a month", '300', '1,000', '3,000'),
         { group: 'Inbox' },
         inEvery('Teammates', 'Unlimited'),
         inEvery('Every channel in one inbox', YES),
@@ -85,23 +85,23 @@ export default {
         inEvery('Reports', YES),
         inEvery('API and webhooks', YES),
         { group: 'Magpie' },
-        inEvery('Answers from your knowledge, with sources', EARLY),
-        inEvery('Draft and Auto modes', EARLY),
-        inEvery('Handoff notes for your team', EARLY),
-        inEvery('Memories about returning customers', EARLY),
-        inEvery('Auto-translate', EARLY),
-        inEvery('Voice agent, turned on by request', EARLY),
+        inEvery('Answers from your knowledge, with sources', YES),
+        inEvery('Draft and Auto modes', YES),
+        inEvery('Handoff notes for your team', YES),
+        inEvery('Memories about returning customers', YES),
+        inEvery('Auto-translate', YES),
+        inEvery('Voice agent', ON_REQUEST),
         inEvery('Investigate for hard tickets', COMING),
         { group: 'Apps and actions' },
-        inEvery('Read-only lookups in your apps', EARLY),
-        inEvery('Changes in your own tools, after your approval', EARLY),
-        inEvery('Procedures', EARLY),
-        inEvery('Custom tools from your own API', EARLY),
+        inEvery('Read-only lookups in your apps', YES),
+        inEvery('Changes in your own tools, after your approval', YES),
+        inEvery('Procedures', YES),
+        inEvery('Custom tools from your own API', YES),
         { group: 'Quality and safety' },
-        inEvery('Replay tests before going live', EARLY),
-        inEvery('Spending caps', EARLY),
-        inEvery('Kill switches', EARLY),
-        inEvery('Labels, priority and topics found by Magpie', EARLY),
+        inEvery('Replay tests before going live', YES),
+        inEvery('Spending caps', YES),
+        inEvery('Kill switches', YES),
+        inEvery('Labels, priority and topics found by Magpie', YES),
         inEvery('Quality scores for every chat', COMING),
         { group: 'Support' },
         inEvery('Email support', YES),
@@ -114,7 +114,7 @@ export default {
         ['What happens when we reach our AI conversations?', 'Your price stays the same. Admins get an email at 80% and at 100%. Then Magpie hands new conversations to your team, and the inbox keeps working. A conversation Magpie already started answering keeps going. You can move up a plan any time or wait for the next month.'],
         ['Do more teammates cost more?', 'No. Invite as many people as you like, on any plan.'],
         ['How does yearly billing work?', 'You pay once a year and save 10%. Your AI conversations still come back every month.'],
-        ['Can we try it first?', `Yes. <a href="${LINKS.SIGNUP}">Sign up</a> and start with your own inbox. Magpie is free while we're in early access, and we'll tell you before anything is charged.`],
+        ['Can we try it first?', `Yes. <a href="${LINKS.SIGNUP}">Sign up</a> and start with your own inbox. Magpie is free for now, and we'll tell you before anything is charged.`],
         ['Can we cancel any time?', 'Monthly plans can be canceled any time. Yearly plans run to the end of the term.'],
         ['Which AI model does Magpie use?', 'Claude, by Anthropic.'],
       ],

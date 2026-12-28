@@ -57,7 +57,6 @@ export default {
     }),
     split({
       id: 'magpie',
-      state: 'beta',
       title: 'See what Magpie <em>solved by itself</em>',
       lead: 'See drafts sent, edited and discarded, chats Magpie solved alone, and chats it handed off.',
       ticks: [

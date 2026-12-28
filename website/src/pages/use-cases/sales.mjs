@@ -110,7 +110,6 @@ export default useCasePage({
     }),
     split({
       flip: true,
-      state: 'beta',
       title: 'Collect the details <em>your sales team needs</em>',
       lead: 'Write down the two or three things your team always asks. Magpie asks them in the chat, then hands over the answers, so the first call starts further along.',
       ticks: [

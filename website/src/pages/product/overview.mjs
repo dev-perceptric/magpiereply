@@ -35,7 +35,6 @@ export default {
     }),
     split({
       id: 'setup',
-      state: 'beta',
       title: 'Magpie drafts <em>its own setup</em>',
       lead: "You don't have to write a long prompt. Magpie reads your content and drafts its own tone, answers and steps, and you review what it wrote.",
       ticks: [

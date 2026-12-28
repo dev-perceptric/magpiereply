@@ -25,7 +25,6 @@ export default {
     hero({
       layout: 'split',
       crumbs: [['Home', '/'], ['Product'], ['Magpie', '/ai-agent/'], ['MCP']],
-      state: 'beta',
       title: "Update Magpie's training <em>from another AI app</em>",
       lead: 'MCP is a standard way for AI apps to connect to other tools. Connect yours to MagpieReply, tell it what changed in your business, and it drafts the update for you.',
       ctas: [['Get started', LINKS.SIGNUP], ['Read about security', '/security/', 'link']],

@@ -30,7 +30,6 @@ export default {
     hero({
       layout: 'split',
       crumbs: [['Home', '/'], ['Product'], ['Magpie', '/ai-agent/'], ['Draft and Auto']],
-      state: 'beta',
       title: 'Choose if your team approves replies <em>or Magpie sends them</em>',
       lead: 'In Draft mode, Magpie writes and your team sends. When a replay test shows it answers like your team, switch that inbox to Auto.',
       note: ['Draft mode first', 'Auto per inbox', 'Spending cap'],

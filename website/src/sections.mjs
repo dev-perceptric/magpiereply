@@ -9,7 +9,7 @@ export const buttons = list => (list && list.length ? `<div class="actions">${li
 
 export const DEFAULT_CTAS = [['Get started', LINKS.SIGNUP], ['Try the demo', LINKS.DEMO, 'link']];
 
-export const stateTag = state => (state ? `<span class="state ${state}">${{ live: 'Live', beta: 'Early access', soon: 'Coming' }[state]}</span>` : '');
+export const stateTag = state => (state ? `<span class="state ${state}">${{ live: 'Live', ask: 'On request', soon: 'Coming' }[state]}</span>` : '');
 
 const FEATHERS = '<canvas data-f="light" aria-hidden="true"></canvas>';
 const PANEL_FEATHERS = '<canvas data-f="panel" aria-hidden="true"></canvas>';
@@ -122,7 +122,7 @@ const FIRST_STEPS = [
 ];
 
 // cta({ title, lead, ctas, small, steps }): the closing call to action on a mint panel. steps: [[icon, title, text]], or [] for none.
-export function cta({ title = 'Try Magpie <em>with your own content</em>', lead = "Add your website, ask Magpie a few of your customers' questions, and see how it answers.", ctas = [['Get started', LINKS.SIGNUP], ['Book a demo', LINKS.CONTACT, 'link']], small = 'Magpie is free during early access.', steps: first = FIRST_STEPS } = {}) {
+export function cta({ title = 'Try Magpie <em>with your own content</em>', lead = "Add your website, ask Magpie a few of your customers' questions, and see how it answers.", ctas = [['Get started', LINKS.SIGNUP], ['Book a demo', LINKS.CONTACT, 'link']], small = 'Magpie is free for now.', steps: first = FIRST_STEPS } = {}) {
   const list = first.map(([name, heading, text], index) => `<li>${tile(name)}<div><b>${index + 1}. ${heading}</b><p>${text}</p></div></li>`).join('');
   return `<section class="row ending"><div class="frame"><div class="end-card"><canvas data-f="closing" aria-hidden="true"></canvas><div class="end-copy">${figure('shops')}<h2 class="giant">${title}</h2><p class="lead">${lead}</p>${buttons(ctas)}<p class="small">${small}</p></div>${list ? `<ol class="end-steps">${list}</ol>` : ''}</div></div></section>`;
 }

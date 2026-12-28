@@ -61,7 +61,7 @@ export default useCasePage({
     { icon: 'heart', title: 'Answers members', text: 'Explains freezes, guest passes, class changes and opening hours from your policies, even when the front desk is closed.', asks: ['Can I freeze my membership?', 'Are you open on Sunday?'] },
     { icon: 'hand', title: 'Passes personal questions to your team', text: 'Injuries, complaints and refunds go to a person, with a short summary of the chat.', asks: ['I hurt my knee.', "I'd like to cancel."] },
   ],
-  answers: [['Which class is for beginners?', 'globe', 'Your website'], ['Can I freeze my membership?', 'book', 'Help center'], ['Can I bring a friend?', 'book', 'Help center'], ['Are you open on Sunday?', 'globe', 'Opening hours page'], ['Why was I charged twice?', 'stripe', 'Stripe', 'beta']],
+  answers: [['Which class is for beginners?', 'globe', 'Your website'], ['Can I freeze my membership?', 'book', 'Help center'], ['Can I bring a friend?', 'book', 'Help center'], ['Are you open on Sunday?', 'globe', 'Opening hours page'], ['Why was I charged twice?', 'stripe', 'Stripe']],
   team: [['heart', 'Health and injury questions', "Magpie doesn't give health advice."], ['clock', 'Booking or moving a class', 'Magpie explains how and shares your booking page.'], ['dollar', 'Refunds and cancellations', 'Your team decides, with the details in front of them.'], ['user', 'Personal requests', 'Your team can reply in the same chat.']],
   stories: [
     {

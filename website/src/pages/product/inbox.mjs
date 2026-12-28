@@ -136,7 +136,7 @@ export default {
     }),
     features({
       title: 'Magpie helps <em>your team too</em>',
-      lead: 'On every plan, in early access.',
+      lead: 'Included in every plan.',
       items: [
         { icon: 'pen', title: 'Help in the reply box', text: 'Improve what you wrote, or ask Magpie to suggest a reply from your content.' },
         { icon: 'file', title: 'Summaries', text: 'Catch up on a long conversation in one click.' },

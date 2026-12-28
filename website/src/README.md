@@ -82,7 +82,7 @@ Motion is part of the look: sections rise into view once, and the lines inside a
 
 ## Voice
 
-The voice agent is switched on for chosen accounts only (`docs/voice.md`), so every mention has the `beta` tag, no price, and a link to write to us.
+The voice agent is switched on for chosen accounts only (`docs/voice.md`), so every mention has the `ask` tag, no price, and a link to write to us.
 
 ## Rules for visuals
 
@@ -95,5 +95,5 @@ The voice agent is switched on for chosen accounts only (`docs/voice.md`), so ev
 - Two screens together: `pair(a, b)` stacks them with an offset; `duo(a, b)` puts them side by side with the second overlapping. Put the phone first in a `duo`, so the card stays readable on top of it.
 - Content in screens must be true to the product: what Magpie does today (see `docs/ai-agent-plan.md` and the phase docs), real limits (5 websites of 50 pages, 50 files up to 20 MB, Auto after a replay test of 10+ replies at 90%, refunds proposed only, $50 approval line, 2 auto replies then a person). The demo companies are Tidewell Coffee (online store) and Ledgerly (B2B software).
 - Headings may wrap one phrase in `<em>`; it turns green in the main heading and stays plain in the others.
-- Tag features with `state`: `live` (works today), `beta` (Early access: Magpie phases 1 to 3), `soon` (Coming).
+- Tag features with `state`: `live` (works today), `ask` (On request: voice), `soon` (Coming). Features that simply work need no tag.
 - Copy follows the site's voice: plain words, short sentences, no hype.

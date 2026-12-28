@@ -61,7 +61,7 @@ export default useCasePage({
     { icon: 'cart', title: 'Answers questions after an order', text: "Explains shipping times, returns and exchanges from your policies. If you connect Stripe, it can also explain the shopper's own charges.", asks: ['How do I return this?', 'Was I charged twice?'] },
     { icon: 'hand', title: 'Passes problems to your team', text: 'When a shopper is upset, asks for a person or wants a refund, your team gets the whole chat and a short summary.', asks: ['My order is late again.', "I'd like my money back."] },
   ],
-  answers: [['Does this jacket run small?', 'globe', 'Product page'], ['Do you ship to Canada?', 'book', 'Help center'], ['How long do I have to return it?', 'file', 'Returns policy'], ['Do you have gift wrapping?', 'globe', 'Your website'], ['Was I charged twice?', 'stripe', 'Stripe', 'beta']],
+  answers: [['Does this jacket run small?', 'globe', 'Product page'], ['Do you ship to Canada?', 'book', 'Help center'], ['How long do I have to return it?', 'file', 'Returns policy'], ['Do you have gift wrapping?', 'globe', 'Your website'], ['Was I charged twice?', 'stripe', 'Stripe']],
   team: [['dollar', 'Refunds and exchanges', 'Magpie explains your policy, and your team makes the decision.'], ['clock', 'Late or lost orders', "Magpie can't track orders yet. Shopify is on the way."], ['heart', 'Upset customers', 'They reach a person who has already seen the chat.'], ['search', "Questions your content doesn't cover", 'Magpie asks your team when it has no answer.']],
   stories: [
     {

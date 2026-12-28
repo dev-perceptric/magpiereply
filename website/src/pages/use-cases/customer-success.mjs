@@ -58,7 +58,7 @@ export default useCasePage({
     { icon: 'book', title: 'Answers how-to questions', text: 'Explains features from your docs at any hour, so your team has more time for the accounts that need them.', asks: ['Where do I export a report?', 'Can guests see invoices?'] },
     { icon: 'star', title: 'Sends key accounts to a person', text: 'You choose which customers and topics always go to your team, such as renewals and cancellations.', asks: ['Can we talk about seats?', 'We want to cancel.'] },
   ],
-  answers: [['How do I add a teammate?', 'book', 'Help center'], ['How do I import my data?', 'globe', 'Docs site'], ['What does a guest see?', 'book', 'Help center'], ['Where do I start?', 'file', 'Onboarding guide'], ['Is this bug being fixed?', 'linear', 'Linear', 'beta']],
+  answers: [['How do I add a teammate?', 'book', 'Help center'], ['How do I import my data?', 'globe', 'Docs site'], ['What does a guest see?', 'book', 'Help center'], ['Where do I start?', 'file', 'Onboarding guide'], ['Is this bug being fixed?', 'linear', 'Linear']],
   team: [['swap', 'Renewals and plan changes', "Magpie can't change a plan, so your team takes these."], ['user', 'Customers who want to leave', 'They get a real conversation with a person.'], ['star', 'Accounts you choose', 'For example, everyone on your Enterprise plan.'], ['search', "Questions your guides don't cover", 'You also see which guide is missing.']],
   stories: [
     {

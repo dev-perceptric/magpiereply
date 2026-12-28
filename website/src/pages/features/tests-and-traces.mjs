@@ -29,7 +29,6 @@ export default {
     hero({
       layout: 'split',
       crumbs: [['Home', '/'], ['Product'], ['Magpie', '/ai-agent/'], ['Tests and Traces']],
-      state: 'beta',
       title: 'Test Magpie on past conversations <em>before it goes live</em>',
       lead: 'Replay tests show how Magpie would have answered real conversations. Traces show what it read, looked up and checked for every reply, with the time and cost.',
       note: ['Graded on real chats', 'Every step shown', 'Cost per reply'],

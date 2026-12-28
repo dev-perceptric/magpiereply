@@ -64,7 +64,7 @@ export default useCasePage({
     { icon: 'clock', title: 'Answers account and transfer questions', text: "Explains transfer times, declined cards and account steps from your help center. It also says when it can't answer.", asks: ['Why is my transfer pending?', 'Why was my card declined?'] },
     { icon: 'shield', title: 'Sends sensitive cases to people', text: 'Fraud reports, disputes and requests to change an account go to your team, with a record of what was said.', asks: ["I didn't make this payment.", 'Please raise my limit.'] },
   ],
-  answers: [['Do you charge for transfers?', 'globe', 'Fees page'], ['When will my transfer arrive?', 'book', 'Help center'], ['Why was my card declined?', 'book', 'Help center'], ['What do I need to open an account?', 'file', 'Account guide'], ['What is this $12 charge?', 'stripe', 'Stripe', 'beta']],
+  answers: [['Do you charge for transfers?', 'globe', 'Fees page'], ['When will my transfer arrive?', 'book', 'Help center'], ['Why was my card declined?', 'book', 'Help center'], ['What do I need to open an account?', 'file', 'Account guide'], ['What is this $12 charge?', 'stripe', 'Stripe']],
   team: [['shield', 'Fraud and disputes', 'A person takes these from the start.'], ['swap', 'Moving money', "Magpie can't send, refund or cancel a payment in Stripe."], ['user', 'Account changes', 'Your team changes limits, names and addresses.'], ['chart', 'Money advice', "You can set a rule that sends these chats to a person."]],
   stories: [
     {
@@ -172,7 +172,6 @@ export default useCasePage({
       cards: [
         {
           title: 'Payment questions answered with facts',
-          state: 'beta',
           text: "Connect Stripe and Magpie reads the verified customer's own charges to explain them, with their date and amount, and flags double payments. It never changes anything: refunds and disputes go straight to your team.",
           screen: V.stripeCharges({ customer: 'alex@example.com', rows: [['Premium plan', 'Nov 1, 09:00', '$12.00', 'Paid', false], ['Premium plan', 'Nov 1, 09:00', '$12.00', 'Duplicate', true], ['Premium plan', 'Oct 1, 09:00', '$12.00', 'Paid', false]] }),
         },

@@ -17,7 +17,6 @@ export default {
     hero({
       layout: 'split',
       crumbs: [['Home', '/'], ['Product'], ['Magpie', '/ai-agent/'], ['Knowledge']],
-      state: 'beta',
       title: 'Train Magpie on <em>your website, articles and files</em>',
       lead: 'Point Magpie at your help center, websites and files. It reads them in minutes, keeps up as they change, and answers with the article it used.',
       note: ['Help center', 'Websites', 'Files'],

@@ -28,7 +28,6 @@ export default {
     hero({
       layout: 'split',
       crumbs: [['Home', '/'], ['Product'], ['Magpie', '/ai-agent/'], ['Fact check']],
-      state: 'beta',
       title: 'Magpie checks every reply <em>against your sources</em>',
       lead: "A second model reads each reply against the sources it used. Claims it can't find are flagged, private data is hidden, and tricks never get an automatic answer.",
       note: ['Sources listed', 'Claims checked', 'Tricks held'],

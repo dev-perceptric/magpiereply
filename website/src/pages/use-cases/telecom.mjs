@@ -58,7 +58,7 @@ export default useCasePage({
     { icon: 'wifi', title: 'Guides customers through common fixes', text: 'Takes the steps from your router and phone guides, and goes through them with the customer one at a time.', asks: ['My router has a red light.', 'How do I change my password?'] },
     { icon: 'hand', title: 'Sends other cases to the right team', text: 'Outages, house moves and cancellations go to a person, with the address and the steps already tried.', asks: ['No signal in Eastfield.', "I'm moving house in May."] },
   ],
-  answers: [['Which plan suits three people?', 'globe', 'Plans page'], ['What does a red light mean?', 'book', 'Help center'], ['How do I set up my router?', 'file', 'Router guide'], ['What is a part-month charge?', 'book', 'Billing guide'], ['What did I pay in December?', 'stripe', 'Stripe', 'beta']],
+  answers: [['Which plan suits three people?', 'globe', 'Plans page'], ['What does a red light mean?', 'book', 'Help center'], ['How do I set up my router?', 'file', 'Router guide'], ['What is a part-month charge?', 'book', 'Billing guide'], ['What did I pay in December?', 'stripe', 'Stripe']],
   team: [['wifi', 'Outages', "Magpie can't see your network, so your team checks these."], ['swap', 'Plan changes and house moves', 'Your team makes the change after Magpie collects the details.'], ['dollar', 'Refunds and credits', 'Your team decides, with the bill question explained.'], ['user', 'Customers who want to leave', 'They get a person straight away.']],
   stories: [
     {

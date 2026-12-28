@@ -51,7 +51,7 @@ export default useCasePage({
     { icon: 'search', title: "Checks the customer's own records", text: 'With Stripe or Linear connected, it can look up a charge or a known bug for the person who is asking.', asks: ['Was I charged twice?', 'Is this bug being fixed?'] },
     { icon: 'users', title: 'Hands over to your team', text: 'When a customer needs a person, your teammate gets the chat with a summary, so the customer only explains it once.', asks: ['I want to talk to a manager.', "This still doesn't work."] },
   ],
-  answers: [['Where do I find my invoice?', 'book', 'Help center'], ['How do I return an unopened bag?', 'file', 'Returns policy'], ['Can I change my delivery day?', 'book', 'Help center'], ['Was I charged twice?', 'stripe', 'Stripe', 'beta'], ['Is this bug being fixed?', 'linear', 'Linear', 'beta']],
+  answers: [['Where do I find my invoice?', 'book', 'Help center'], ['How do I return an unopened bag?', 'file', 'Returns policy'], ['Can I change my delivery day?', 'book', 'Help center'], ['Was I charged twice?', 'stripe', 'Stripe'], ['Is this bug being fixed?', 'linear', 'Linear']],
   team: [['dollar', 'Refunds', 'Your team approves them, with the charge already found.'], ['heart', 'Upset customers', 'They reach a person who has already seen the chat.'], ['lock', 'Account changes', "Magpie can read some records, and it can't change them."], ['search', "Questions your content doesn't cover", 'You also see which article is missing.']],
   stories: SUPPORT_STORIES,
   body: [

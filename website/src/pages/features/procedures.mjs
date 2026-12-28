@@ -24,7 +24,6 @@ export default {
     hero({
       layout: 'split',
       crumbs: [['Home', '/'], ['Product'], ['Magpie', '/ai-agent/'], ['Procedures']],
-      state: 'beta',
       title: 'Give Magpie steps to follow <em>for common tasks</em>',
       lead: "Some questions need more than an answer. Tell Magpie what to ask, what to look up and who to pass it to, in the same words you'd use with a new teammate.",
       ctas: [['Get started', LINKS.SIGNUP], ['Try the demo', LINKS.DEMO, 'link']],

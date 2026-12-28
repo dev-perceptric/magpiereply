@@ -28,7 +28,7 @@ export default useCasePage({
     { icon: 'book', title: 'Helps users with your product', text: 'Turns your docs into short steps, inside your app or by email, and shows which article each answer came from.', asks: ['How do I invite my team?', 'Where do I import invoices?'] },
     { icon: 'bug', title: 'Checks bugs and charges', text: 'With Linear connected, it tells users if a bug is known. With Stripe connected, it explains the charges on their account.', asks: ['Export stopped working.', 'Why were we billed twice?'] },
   ],
-  answers: [['Do you support SSO?', 'book', 'Help center'], ['How do I invite my team?', 'globe', 'Docs site'], ['What does the Team plan include?', 'globe', 'Pricing page'], ['Is this export bug known?', 'linear', 'Linear', 'beta'], ['Why were we charged $49 twice?', 'stripe', 'Stripe', 'beta']],
+  answers: [['Do you support SSO?', 'book', 'Help center'], ['How do I invite my team?', 'globe', 'Docs site'], ['What does the Team plan include?', 'globe', 'Pricing page'], ['Is this export bug known?', 'linear', 'Linear'], ['Why were we charged $49 twice?', 'stripe', 'Stripe']],
   team: [['dollar', 'Refunds, invoices and contracts', 'Billing gets the chat with the account details.'], ['bug', 'New bugs', "If Linear has no matching issue, your team gets the user's report."], ['users', 'Demos and larger deals', 'Sales gets what the buyer asked and what they need.'], ['search', "Questions your docs don't cover", 'You also see which article is missing.']],
   stories: [
     {
@@ -127,7 +127,7 @@ export default useCasePage({
     ['Can customers see our internal Linear comments?', 'No. Magpie tells customers whether a bug is known or fixed, in plain words. It never shares issue links, ids, teammate names or internal comments.'],
     ['How does Magpie know who the user is?', 'A signed identity check in the chat widget, the sender address on email, or a 6-digit email code. The email is filled in by code, never typed by the AI.'],
     ['Can enterprise accounts be handled differently?', 'Yes. Store the plan as a custom field and use a rule to send those chats to a team, or to keep Magpie in Draft mode for them.'],
-    ['Does it work with Jira or GitHub?', 'Jira and GitHub are on the way. Linear works today, in early access.'],
+    ['Does it work with Jira or GitHub?', 'Jira and GitHub are on the way. Linear works today.'],
   ],
   close: { title: 'Try Magpie <em>with your own docs</em>', lead: 'Add your docs site, ask Magpie the questions your users ask, and check its answers before customers see them.' },
 });

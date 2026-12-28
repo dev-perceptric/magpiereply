@@ -60,7 +60,7 @@ export default useCasePage({
     { icon: 'store', title: 'Answers sellers', text: 'Explains fees, listings and payout days from your seller help center, so new sellers can get started.', asks: ['What does it cost to sell?', 'When do I get paid?'] },
     { icon: 'shield', title: 'Sends disputes to your team', text: 'Disputes, safety reports and payout problems go to the right team, with a summary and a priority.', asks: ['The item is a fake.', 'My payout is short.'] },
   ],
-  answers: [['What if my order never arrives?', 'book', 'Buyer help center'], ['How do I return something?', 'book', 'Buyer help center'], ['What does it cost to sell?', 'book', 'Seller help center'], ['When do payouts go out?', 'book', 'Seller help center'], ['Was I charged twice?', 'stripe', 'Stripe', 'beta']],
+  answers: [['What if my order never arrives?', 'book', 'Buyer help center'], ['How do I return something?', 'book', 'Buyer help center'], ['What does it cost to sell?', 'book', 'Seller help center'], ['When do payouts go out?', 'book', 'Seller help center'], ['Was I charged twice?', 'stripe', 'Stripe']],
   team: [['shield', 'Disputes and safety reports', 'Trust and Safety gets the chat right away.'], ['dollar', 'Problems with one payout', "Magpie can't see payouts, so your team checks these."], ['lock', "Another person's details", 'Magpie refuses these requests and flags them.'], ['heart', 'Upset buyers or sellers', 'They reach a person who has already seen the chat.']],
   stories: [
     {

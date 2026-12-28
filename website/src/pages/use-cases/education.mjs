@@ -61,7 +61,7 @@ export default useCasePage({
     { icon: 'clock', title: 'Answers application and deadline questions', text: 'Gives dates, steps and required documents from your website and handbook, including evenings and weekends.', asks: ['When does enrollment close?', 'Do I need a reference letter?'] },
     { icon: 'building', title: 'Sends personal cases to the right office', text: 'Admissions, billing and student services each get their own questions, with a summary of the chat.', asks: ['Can I start in the fall instead?', 'Can I pay monthly?'] },
   ],
-  answers: [['Can I study part time?', 'globe', 'Course page'], ['When does enrollment close?', 'globe', 'Key dates page'], ['Do I need a reference letter?', 'book', 'Help center'], ['How do I hand in late work?', 'file', 'Student handbook'], ['What is this tuition charge?', 'stripe', 'Stripe', 'beta']],
+  answers: [['Can I study part time?', 'globe', 'Course page'], ['When does enrollment close?', 'globe', 'Key dates page'], ['Do I need a reference letter?', 'book', 'Help center'], ['How do I hand in late work?', 'file', 'Student handbook'], ['What is this tuition charge?', 'stripe', 'Stripe']],
   team: [['cap', 'Admissions decisions', 'A person answers anything about one application.'], ['dollar', 'Payment plans and refunds', 'Billing gets the request with the student\'s details.'], ['lock', 'Grades and records', "Magpie doesn't connect to student records."], ['heart', 'Personal problems', 'Your team can take these straight away.']],
   stories: [
     {

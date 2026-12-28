@@ -19,7 +19,7 @@ const AGENTS = [
   { name: 'Support agent', tone: 'green', figure: 'parcel', href: '/use-cases/support/', text: 'Answers order, billing and account questions on chat, email, WhatsApp and more.', question: 'Can I change my delivery day?', answer: 'Yes. Go to Account, Deliveries and pick a new day.' },
   { name: 'Sales agent', tone: 'amber', figure: 'till', href: '/use-cases/sales/', text: 'Answers product and price questions, then passes people who are ready to buy to your team.', question: 'Do you have a good decaf?', answer: "Yes, try Night Shift. It's $18 a bag." },
   { name: 'Onboarding agent', tone: 'violet', figure: 'signpost', href: '/use-cases/customer-success/', text: 'Walks new customers through setup, using the steps in your own help articles.', question: 'How do I add a teammate?', answer: 'Open Settings, choose Team, then press Invite.' },
-  { name: 'Voice agent', tone: 'indigo', figure: 'handset', href: '/voice/', state: 'beta', text: 'Answers your phone, takes messages and passes callers to the right person.', question: 'Are you open on Sunday?', answer: 'Yes, from 10 to 4. Would you like directions?' },
+  { name: 'Voice agent', tone: 'indigo', figure: 'handset', href: '/voice/', state: 'ask', text: 'Answers your phone, takes messages and passes callers to the right person.', question: 'Are you open on Sunday?', answer: 'Yes, from 10 to 4. Would you like directions?' },
 ];
 const agentCard = (agent, i) => `<a class="job ${agent.tone}${i ? '' : ' on'}" href="${agent.href}"><div class="booth" aria-hidden="true">${figure(agent.figure)}<p class="q">${agent.question}</p><p class="a">${agent.answer}</p></div><h3><span class="link">${agent.name}</span>${stateTag(agent.state)}</h3><p class="sub">${agent.text}</p></a>`;
 
@@ -49,7 +49,7 @@ const STEPS = [
     ],
     right: [
       mini('undo', 'Past conversations', `<p class="big">27 of 28</p>${text("answers were as good as your team's.")}<p class="meter"><i style="width:86%"></i><i style="width:10%"></i></p>`),
-      mini('call', 'Test call', `${text('Call your voice agent and hear how it sounds before you publish.')}<p class="play">${icon('mic')}Start test call</p>`, note('Early access')),
+      mini('call', 'Test call', `${text('Call your voice agent and hear how it sounds before you publish.')}<p class="play">${icon('mic')}Start test call</p>`, note('On request')),
     ],
   },
   {

@@ -12,7 +12,7 @@ const isApp = name => ['stripe', 'linear', 'shopify', 'hubspot', 'slack', 'googl
 const markOf = name => (isApp(name) ? logo(name) : icon(name));
 
 // Where Magpie can look. The last two are on the way.
-const PLACES = [['globe', 'Website'], ['book', 'Help center'], ['file', 'Files'], ['list', 'Procedures', 'Early access'], ['stripe', 'Stripe', 'Early access'], ['linear', 'Linear', 'Early access'], ['shopify', 'Shopify', 'Coming'], ['hubspot', 'HubSpot', 'Coming']];
+const PLACES = [['globe', 'Website'], ['book', 'Help center'], ['file', 'Files'], ['list', 'Procedures'], ['stripe', 'Stripe'], ['linear', 'Linear'], ['shopify', 'Shopify', 'Coming'], ['hubspot', 'HubSpot', 'Coming']];
 const PLACE_NAMES = { globe: 'your website', book: 'your help center', file: 'your files', list: 'your procedure', stripe: 'Stripe', linear: 'Linear' };
 const VIA = { chat: 'in the website chat', email: 'by email', whatsapp: 'on WhatsApp', instagram: 'on Instagram', messenger: 'on Messenger', sms: 'by SMS', telegram: 'on Telegram' };
 
@@ -107,7 +107,7 @@ const slackLine = (face, name, text, tag = '') => `<div class="fl-slack">${face}
 
 const APPS = [
   {
-    app: 'stripe', name: 'Stripe', state: 'beta', title: 'Look up a payment in Stripe',
+    app: 'stripe', name: 'Stripe', title: 'Look up a payment in Stripe',
     points: ['Explains each charge, with its date and amount', 'Finds double payments and tells your team', 'Only opens the records of the customer who is writing'],
     customer: ['Maya Chen', 'whatsapp'], q: 'Was I charged twice for order #4821?',
     screen: V.stripeCharges({ rows: [['Order #4821', 'Nov 12, 10:02', '$86.00', 'Paid', false], ['Order #4821', 'Nov 12, 10:02', 'Hold', 'Released', true]] }),
@@ -115,7 +115,7 @@ const APPS = [
     steps: ['<b>Maya asks about a payment.</b> The question comes in on WhatsApp.', "<b>Magpie opens Maya's charges in Stripe.</b> It can read them, and it can't change them.", '<b>Magpie explains what it found.</b> Refunds stay with your team.'],
   },
   {
-    app: 'linear', name: 'Linear', state: 'beta', title: 'Check a bug in Linear',
+    app: 'linear', name: 'Linear', title: 'Check a bug in Linear',
     points: ['Finds the matching issue from a plain description', 'Tells the customer if a fix is planned', 'Keeps issue links and internal comments private'],
     customer: ['Alex Kim', 'chat'], q: 'The CSV export stops halfway. Is it just me?',
     screen: V.linearIssue(),

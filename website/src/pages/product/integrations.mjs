@@ -9,10 +9,10 @@ const CTAS = [['Get started', LINKS.SIGNUP], ['Browse apps', '#directory', 'link
 
 // The apps directory: what Magpie can look up today, and what comes next.
 const DIRECTORY = [
-  ['Payments', [['Stripe', 'stripe', 'Finds recent charges and double payments for the customer who is asking.', 'beta'], ['PayPal', '', 'Checks payments and refund status on PayPal orders.'], ['Square', '', 'Looks up Square payments and receipts.'], ['Chargebee', '', 'Reads plans, invoices and renewal dates.'], ['Paddle', '', 'Checks subscriptions and transactions sold through Paddle.']]],
+  ['Payments', [['Stripe', 'stripe', 'Finds recent charges and double payments for the customer who is asking.', 'live'], ['PayPal', '', 'Checks payments and refund status on PayPal orders.'], ['Square', '', 'Looks up Square payments and receipts.'], ['Chargebee', '', 'Reads plans, invoices and renewal dates.'], ['Paddle', '', 'Checks subscriptions and transactions sold through Paddle.']]],
   ['Stores', [['Shopify', 'shopify', 'Finds orders, shipping status and returns for the shopper.'], ['Recharge', '', 'Reads subscription orders for the shopper.'], ['ShipStation', '', 'Gets tracking links and shipment status.']]],
   ['CRM', [['HubSpot', 'hubspot', 'Shows the account, owner and open deals next to the ticket.'], ['Attio', '', 'Reads company and person records.'], ['Pipedrive', '', "Shows deals and owners for the customer's company."], ['Omniscient', '', 'Brings in account facts and deals. Built by the same team.']]],
-  ['Engineering', [['Linear', 'linear', 'Checks whether a reported bug is known or already fixed.', 'beta'], ['GitHub', 'github', 'Checks recent releases for the version a customer mentions.'], ['GitLab', '', 'Checks recent deploys when a bug report comes in.'], ['Jira', '', 'Checks whether a reported bug has a matching Jira issue.'], ['Sentry', '', 'Looks for errors that match what the customer saw.'], ['Datadog', '', 'Checks service health when many people report the same problem.'], ['Vercel', '', 'Checks recent deploys when a bug report comes in.']]],
+  ['Engineering', [['Linear', 'linear', 'Checks whether a reported bug is known or already fixed.', 'live'], ['GitHub', 'github', 'Checks recent releases for the version a customer mentions.'], ['GitLab', '', 'Checks recent deploys when a bug report comes in.'], ['Jira', '', 'Checks whether a reported bug has a matching Jira issue.'], ['Sentry', '', 'Looks for errors that match what the customer saw.'], ['Datadog', '', 'Checks service health when many people report the same problem.'], ['Vercel', '', 'Checks recent deploys when a bug report comes in.']]],
   ['Docs and data', [['Confluence', '', 'Reads internal docs so answers match how your product works.'], ['Notion', '', 'Reads your Notion pages as knowledge.'], ['Box', '', 'Reads files you share with the agent as knowledge.'], ['Supabase', '', 'Reads account rows you allow, like plan or usage.'], ['Airtable', '', 'Looks up rows in a base you choose.'], ['PostHog', '', 'Checks what a user did in your product before writing in.']]],
 ];
 
@@ -87,7 +87,7 @@ export default {
     section({
       id: 'directory',
       title: 'Every app <em>Magpie can use</em>',
-      lead: 'Magpie reaches each app through MCP, an open standard for giving AI safe access to other apps. Stripe and Linear are in early access. The rest of this list is on the way. You can also add your own API, a Cal.com calendar or your status page.',
+      lead: 'Magpie reaches each app through MCP, an open standard for giving AI safe access to other apps. Stripe and Linear work today. The rest of this list is on the way. You can also add your own API, a Cal.com calendar or your status page.',
       inner: directory,
     }),
     links({
@@ -102,7 +102,7 @@ export default {
       title: 'Questions about <em>apps</em>',
       items: [
         ['Can Magpie change anything in my apps?', "Not in Stripe or Linear: there it only gets tools marked as read-only. If you connect your own API, Magpie can ask for a change, like a new delivery address. An admin sees exactly what will be sent and approves it first."],
-        ['Which apps work today?', 'For Magpie, in early access: Stripe, Linear, Cal.com, status pages and your own API. Slack, Dialogflow, Google Translate, dashboard apps and webhooks come with the inbox. HubSpot and Shopify are next, and the rest of the list is on the way.'],
+        ['Which apps work today?', 'For Magpie: Stripe, Linear, Cal.com, status pages and your own API. Slack, Dialogflow, Google Translate, dashboard apps and webhooks come with the inbox. HubSpot and Shopify are next, and the rest of the list is on the way.'],
         ['How does Magpie know which customer it is?', "The customer's verified email is filled in by code, never typed by the AI. Visitors who aren't signed in can prove who they are with a 6-digit email code."],
         ['Can I disconnect an app?', 'Any time, from Settings, AI agent, Apps. Disconnecting removes the stored keys right away.'],
       ],

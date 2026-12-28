@@ -62,7 +62,7 @@ export default {
     }),
     section({
       title: "Actions that need <em>your team's approval</em>",
-      lead: 'If you connect your own API, Magpie can ask for a change there. It never sends one by itself. In early access.',
+      lead: 'If you connect your own API, Magpie can ask for a change there. It never sends one by itself.',
       inner: `<ul class="ticks"><li><span><b>An admin approves each change,</b> or a team you choose</span></li><li><span><b>You see exactly what will be sent</b> before you approve</span></li><li><span><b>Each approved change is sent once,</b> and a request nobody approves ends after 3 days</span></li></ul>`,
     }),
     split({
