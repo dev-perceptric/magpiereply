@@ -61,6 +61,7 @@ const credits = overrides => ({
 const billing = overrides => ({
   state: 'trialing',
   trial_ends_at: Math.floor(Date.now() / 1000) + 5 * 24 * 60 * 60,
+  first_charge_at: null,
   plan: 'starter',
   interval: 'month',
   subscription_status: null,
@@ -118,6 +119,36 @@ describe('Settings → Billing', () => {
       'BILLING_SETTINGS.USAGE.LIMIT_REACHED'
     );
     expect(buttonWithText(wrapper, 'BILLING_SETTINGS.MANAGE')).toBeUndefined();
+  });
+
+  it('says when the first payment is due, only while there are free days to keep', async () => {
+    const wrapper = await mountPage(billing({ first_charge_at: 1800000000 }));
+    expect(wrapper.text()).toContain('BILLING_SETTINGS.PLANS.FREE_UNTIL');
+
+    const locked = await mountPage(
+      billing({ state: 'locked', first_charge_at: null })
+    );
+    expect(locked.text()).not.toContain('BILLING_SETTINGS.PLANS.FREE_UNTIL');
+  });
+
+  it('shows a plan picked during the trial with its first payment', async () => {
+    const wrapper = await mountPage(
+      billing({
+        state: 'subscribed',
+        subscription_status: 'trialing',
+        first_charge_at: null,
+        current_period_end: 1800000000,
+        has_customer: true,
+      })
+    );
+
+    expect(wrapper.text()).toContain('BILLING_SETTINGS.STATUS.FIRST_PAYMENT');
+    expect(wrapper.text()).not.toContain('BILLING_SETTINGS.STATUS.RENEWS');
+    expect(wrapper.text()).not.toContain('BILLING_SETTINGS.PLANS.FREE_UNTIL');
+    expect(buttonWithText(wrapper, 'PLANS.CURRENT_PLAN')).toBeDefined();
+    expect(wrapper.find('.switch-dialog').attributes('description')).toBe(
+      'BILLING_SETTINGS.SWITCH_DIALOG.DESCRIPTION_BEFORE_FIRST_PAYMENT'
+    );
   });
 
   it('shows yearly prices per month', async () => {

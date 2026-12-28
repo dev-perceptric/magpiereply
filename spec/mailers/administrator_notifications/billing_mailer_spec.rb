@@ -39,6 +39,6 @@ RSpec.describe AdministratorNotifications::BillingMailer do
   it 'asks a team on a trial to choose a plan' do
     billing.update!(subscription_status: 'canceled', trial_ends_at: 5.days.from_now)
 
-    expect(mail(100).body.encoded).to include('used all 300', 'choose a plan', 'free trial')
+    expect(mail(100).body.encoded).to include('used all 300', 'choose a plan', 'bigger than Starter', 'free trial')
   end
 end

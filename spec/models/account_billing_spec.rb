@@ -28,7 +28,7 @@ RSpec.describe AccountBilling do
   end
 
   it 'stays open on an active, trialing or past due subscription' do
-    %w[active past_due].each do |status|
+    %w[active trialing past_due].each do |status|
       billing = billing_with(trial_ends_at: 1.day.ago, **subscription(subscription_status: status))
 
       expect(billing).not_to be_locked
@@ -98,6 +98,74 @@ RSpec.describe AccountBilling do
     expect { billing.update!(trial_ends_at: 5.days.from_now) }.to have_enqueued_job(Magpie::Billing::SyncAgentPlanJob)
     expect { billing.update!(**subscription) }.to have_enqueued_job(Magpie::Billing::SyncAgentPlanJob).with(account)
     expect(billing).to have_attributes(usage_notice_percent: nil, usage_notice_at: nil)
+  end
+
+  describe 'the first payment' do
+    it 'waits for the end of the trial, and at least 49 hours' do
+      freeze_time do
+        billing = billing_with(trial_ends_at: 5.days.from_now)
+        expect(billing.first_charge_at).to eq(5.days.from_now)
+
+        billing.update!(trial_ends_at: 1.hour.from_now)
+        expect(billing.first_charge_at).to eq(49.hours.from_now)
+      end
+    end
+
+    it 'is due right away once the trial is over, or after an earlier subscription' do
+      billing = billing_with(trial_ends_at: 1.minute.ago)
+      expect(billing.first_charge_at).to be_nil
+
+      billing.update!(trial_ends_at: 5.days.from_now, **subscription(subscription_status: 'trialing'))
+      expect(billing.first_charge_at).to be_nil
+      billing.update!(subscription_status: 'canceled')
+      expect(billing.first_charge_at).to be_nil
+    end
+  end
+
+  describe 'a plan picked during the trial' do
+    let(:billing) { billing_with(trial_ends_at: 9.days.from_now, created_at: 5.days.ago) }
+
+    def pick(plan)
+      billing.update!(**subscription(plan: plan, subscription_status: 'trialing', current_period_start: Time.current,
+                                     current_period_end: 9.days.from_now))
+    end
+
+    def use(amount)
+      billing.use_credits(conversation_id: create(:conversation, account: account).id, kind: 'call', amount: amount)
+    end
+
+    it "opens the plan's limits, less the credits the trial used" do
+      travel_to(1.day.ago) { use(300) }
+      expect(billing).to be_out_of_credits
+
+      pick('growth')
+
+      expect(billing).to have_attributes(state: 'subscribed', locked?: false, credit_limit: 1000, credits_used: 300, credits_left: 700,
+                                         calls_limited_between: [nil, nil])
+      expect(billing.usage_period_end).to eq(billing.current_period_end)
+    end
+
+    it 'does not give the same 300 credits twice, and starts a new month with the first payment' do
+      travel_to(1.day.ago) { use(300) }
+      pick('starter')
+      expect(billing.credits_left).to eq(0)
+
+      travel(9.days + 1.minute) do
+        billing.update!(subscription_status: 'active', current_period_start: 1.minute.ago, current_period_end: 1.month.from_now)
+        expect(billing).to have_attributes(credits_used: 0, credits_left: 300)
+      end
+    end
+
+    it 'locks when it is canceled as the free days end, and stays open while the card is tried again' do
+      pick('growth')
+
+      travel(9.days + 1.minute) do
+        billing.update!(subscription_status: 'past_due')
+        expect(billing).not_to be_locked
+        billing.update!(subscription_status: 'canceled')
+        expect(billing).to be_locked
+      end
+    end
   end
 
   describe 'using credits' do

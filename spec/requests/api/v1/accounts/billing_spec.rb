@@ -81,6 +81,77 @@ RSpec.describe 'Settings: Billing', type: :request do
     end).to have_been_requested.twice
   end
 
+  describe 'when the first payment is due' do
+    let(:sent_trial_ends) { [] }
+
+    before do
+      stub_prices
+      account.billing.update!(stripe_customer_id: 'cus_1')
+      stub_request(:post, 'https://api.stripe.com/v1/checkout/sessions').to_return do |request|
+        sent_trial_ends << Rack::Utils.parse_nested_query(request.body)['subscription_data']['trial_end']
+        { status: 200, headers: json_headers, body: { object: 'checkout.session', url: 'https://checkout.stripe.com/c/1' }.to_json }
+      end
+    end
+
+    # What the Billing page shows, and what Checkout asks Stripe for.
+    def first_charge
+      with_modified_env(**billing_env) do
+        get path, headers: admin.create_new_auth_token, as: :json
+        shown = response.parsed_body['first_charge_at']
+        post "#{path}/checkout", params: { plan: 'growth', interval: 'month' }, headers: admin.create_new_auth_token, as: :json
+        [shown, sent_trial_ends.last&.to_i]
+      end
+    end
+
+    it 'keeps the rest of the trial' do
+      account.billing.update!(trial_ends_at: 5.days.from_now)
+
+      expect(first_charge).to eq([account.billing.trial_ends_at.to_i] * 2)
+    end
+
+    it 'waits 49 hours in the last two days of the trial' do
+      account.billing.update!(trial_ends_at: 1.hour.from_now)
+
+      expect(first_charge).to all(be_within(10).of(49.hours.from_now.to_i))
+    end
+
+    it 'charges right away after the trial, or after an earlier subscription' do
+      account.billing.update!(trial_ends_at: 1.minute.ago)
+      expect(first_charge).to eq([nil, nil])
+
+      account.billing.update!(trial_ends_at: 5.days.from_now, stripe_subscription_id: 'sub_1', subscription_status: 'canceled')
+      expect(first_charge).to eq([nil, nil])
+    end
+  end
+
+  it 'refuses a second subscription during the free days' do
+    subscribe
+    account.billing.update!(subscription_status: 'trialing')
+
+    with_modified_env(**billing_env) do
+      post "#{path}/checkout", params: { plan: 'growth', interval: 'month' }, headers: admin.create_new_auth_token, as: :json
+    end
+
+    expect(response).to have_http_status(:unprocessable_entity)
+  end
+
+  it 'keeps the free days when the plan changes before the first payment' do
+    subscribe
+    stub_prices
+    trial_end = 5.days.from_now.to_i
+    before = JSON.parse(subscription_body('magpiereply_starter_monthly')).merge(status: 'trialing', trial_end: trial_end).to_json
+    stub_request(:get, 'https://api.stripe.com/v1/subscriptions/sub_1').to_return(status: 200, headers: json_headers, body: before)
+    update = stub_request(:post, 'https://api.stripe.com/v1/subscriptions/sub_1')
+             .to_return(status: 200, headers: json_headers, body: { id: 'sub_1', object: 'subscription' }.to_json)
+
+    with_modified_env(**billing_env) do
+      patch path, params: { plan: 'starter', interval: 'year' }, headers: admin.create_new_auth_token, as: :json
+    end
+
+    expect(response).to have_http_status(:success)
+    expect(update.with { |request| Rack::Utils.parse_nested_query(request.body)['trial_end'] == trial_end.to_s }).to have_been_requested
+  end
+
   it 'refuses an unknown plan' do
     with_modified_env(**billing_env) do
       post "#{path}/checkout", params: { plan: 'scale', interval: 'month' }, headers: admin.create_new_auth_token, as: :json
@@ -107,7 +178,8 @@ RSpec.describe 'Settings: Billing', type: :request do
     expect(response.parsed_body).to include('plan' => 'growth', 'state' => 'subscribed')
     expect(response.parsed_body['credits']).to include('limit' => 1000)
     expect(update.with do |request|
-      Rack::Utils.parse_nested_query(request.body)['items'] == { '0' => { 'id' => 'si_plan', 'price' => 'price_magpiereply_growth_monthly' } }
+      sent = Rack::Utils.parse_nested_query(request.body)
+      sent['items'] == { '0' => { 'id' => 'si_plan', 'price' => 'price_magpiereply_growth_monthly' } } && !sent.key?('trial_end')
     end).to have_been_requested
   end
 
@@ -126,7 +198,7 @@ RSpec.describe 'Settings: Billing', type: :request do
     expect(checkout.with do |request|
       sent = Rack::Utils.parse_nested_query(request.body)
       sent.values_at('mode', 'client_reference_id') == ['payment', account.id.to_s] &&
-        sent['line_items']['0']['price'] == 'price_magpiereply_credits_100'
+        sent['line_items']['0']['price'] == 'price_magpiereply_credits_100' && !sent.key?('subscription_data')
     end).to have_been_requested.once
   end
 

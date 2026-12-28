@@ -1,5 +1,6 @@
 json.state @billing.state
 json.trial_ends_at @billing.trial_ends_at&.to_i
+json.first_charge_at @billing.first_charge_at&.to_i
 json.plan @billing.effective_plan
 json.interval @billing.effective_interval
 json.subscription_status @billing.subscription_status

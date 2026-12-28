@@ -38,6 +38,10 @@ const switchDialogRef = ref(null);
 
 const state = computed(() => billing.value?.state);
 const isSubscribed = computed(() => state.value === 'subscribed');
+// They picked a plan during the trial, and Stripe takes the first payment when the free days end.
+const isBeforeFirstPayment = computed(
+  () => isSubscribed.value && billing.value.subscription_status === 'trialing'
+);
 const isExempt = computed(() => state.value === 'exempt');
 
 const formatDate = seconds =>
@@ -73,7 +77,8 @@ const statusMessage = computed(() => {
       date: formatDate(value.current_period_end),
     });
   }
-  return t('BILLING_SETTINGS.STATUS.RENEWS', {
+  const key = isBeforeFirstPayment.value ? 'FIRST_PAYMENT' : 'RENEWS';
+  return t(`BILLING_SETTINGS.STATUS.${key}`, {
     plan: planLabel(value.plan),
     interval: t(`BILLING_SETTINGS.INTERVAL.${value.interval.toUpperCase()}`),
     date: formatDate(value.current_period_end),
@@ -184,6 +189,14 @@ const choosePlan = name => {
   planToSwitch.value = name;
   switchDialogRef.value?.open();
 };
+
+const switchDescription = computed(() =>
+  isBeforeFirstPayment.value
+    ? t('BILLING_SETTINGS.SWITCH_DIALOG.DESCRIPTION_BEFORE_FIRST_PAYMENT', {
+        date: formatDate(billing.value.current_period_end),
+      })
+    : t('BILLING_SETTINGS.SWITCH_DIALOG.DESCRIPTION')
+);
 
 const confirmSwitch = async () => {
   const plan = planToSwitch.value;
@@ -373,6 +386,13 @@ onMounted(async () => {
               />
             </div>
           </div>
+          <p v-if="billing.first_charge_at" class="m-0 text-sm text-n-slate-12">
+            {{
+              t('BILLING_SETTINGS.PLANS.FREE_UNTIL', {
+                date: formatDate(billing.first_charge_at),
+              })
+            }}
+          </p>
           <div class="grid grid-cols-1 gap-4 md:grid-cols-3">
             <PlanCard
               v-for="plan in billing.plans"
@@ -396,7 +416,7 @@ onMounted(async () => {
         ref="switchDialogRef"
         type="alert"
         :title="t('BILLING_SETTINGS.SWITCH_DIALOG.TITLE')"
-        :description="t('BILLING_SETTINGS.SWITCH_DIALOG.DESCRIPTION')"
+        :description="switchDescription"
         :confirm-button-label="t('BILLING_SETTINGS.SWITCH_DIALOG.CONFIRM')"
         @confirm="confirmSwitch"
       />

@@ -28,6 +28,14 @@ RSpec.describe Magpie::Billing::SubscriptionSync do
     )
   end
 
+  it "opens the plan while Stripe waits for the first payment, and keeps the trial's use" do
+    stub_subscription(status: 'trialing')
+
+    billing = with_modified_env(**billing_env) { described_class.new.sync('sub_1') }
+
+    expect(billing).to have_attributes(state: 'subscribed', plan: 'growth', credit_limit: 1000, usage_period_start: billing.created_at)
+  end
+
   it 'finds the account by Stripe customer when the subscription has no account id' do
     account.billing.update!(stripe_customer_id: 'cus_1')
     stub_subscription(status: 'canceled', metadata: {})

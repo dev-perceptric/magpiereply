@@ -11,7 +11,7 @@
 {% endif %}
 
 {% if meta.trialing %}
-<p>You're on a free trial. To give Magpie more credits now, <a href="{{ action_url }}">choose a plan</a>.</p>
+<p>You're on a free trial. To give Magpie more credits now, <a href="{{ action_url }}">choose a plan</a> bigger than Starter.</p>
 {% elsif meta.largest_plan %}
 <p>You get {{ meta.limit }} more on {{ meta.resets_on }}. If you need more before then, <a href="{{ action_url }}">buy extra credits</a>.</p>
 {% else %}

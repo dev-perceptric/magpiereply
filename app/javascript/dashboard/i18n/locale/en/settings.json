@@ -599,7 +599,7 @@
     "LOADING": "Loading billing...",
     "UNAVAILABLE": "Billing isn't set up on this installation.",
     "ERROR": "Something went wrong. Try again in a minute.",
-    "CHECKOUT_WAITING": "Thanks! Your payment went through. Turning on your plan...",
+    "CHECKOUT_WAITING": "Thanks! Turning on your plan...",
     "CREDITS_WAITING": "Thanks! Your credits show up here as soon as the payment clears, usually in a few seconds.",
     "MANAGE": "Invoices and payment",
     "CURRENT": {
@@ -610,6 +610,7 @@
       "LOCKED": "Your trial has ended. Choose a plan to open your account again. Customer messages are still being saved.",
       "EXEMPT": "Your account is on a custom plan. To change it, write to hello{'@'}magpiereply.com.",
       "RENEWS": "{plan}, billed {interval}. Renews on {date}.",
+      "FIRST_PAYMENT": "{plan}, billed {interval}. Your first payment is on {date}.",
       "CANCELS": "{plan} ends on {date} and won't renew. Choose a plan in the billing portal to keep it.",
       "PAST_DUE": "Your last payment didn't go through. Update your card in Invoices and payment to keep your plan."
     },
@@ -629,7 +630,7 @@
       "EXTRA_LEFT": "{count} left. They're used after your monthly credits and carry over until you need them.",
       "EXTRA_OFFER": "Paid once. They're used after your monthly credits and carry over until you need them.",
       "BUY": "Buy {count} for {price}",
-      "LIMIT_REACHED_TRIAL": "You've used all your trial credits. Magpie passes new conversations to your team, and voice agents take messages. Choose a plan to turn answers back on now.",
+      "LIMIT_REACHED_TRIAL": "You've used all your trial credits. Magpie passes new conversations to your team, and voice agents take messages. Choose Growth or Business to turn answers back on now.",
       "LIMIT_REACHED": "You've used all your credits. Magpie passes new conversations to your team, and voice agents take messages. Buy extra credits or move to a bigger plan to turn answers back on now."
     },
     "PLANS": {
@@ -647,11 +648,13 @@
       "SWITCH": "Switch to {plan}",
       "CURRENT_PLAN": "Your plan",
       "SWITCHED": "You're now on {plan}.",
+      "FREE_UNTIL": "You won't be charged until {date}.",
       "FOOTNOTE": "One price a month in US dollars. Nothing is added unless you buy extra credits yourself. Need more than 3,000 credits every month? Write to hello{'@'}magpiereply.com."
     },
     "SWITCH_DIALOG": {
       "TITLE": "Switch plans?",
       "DESCRIPTION": "Your next invoice goes up or down by the difference for the rest of this billing period. Moving to yearly is charged right away. The new plan's credits apply now.",
+      "DESCRIPTION_BEFORE_FIRST_PAYMENT": "You won't be charged until {date}, and you'll pay the new plan's price then. The new plan's credits apply now.",
       "CONFIRM": "Switch plan"
     },
     "TRIAL_BANNER": {

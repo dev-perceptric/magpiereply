@@ -17,7 +17,8 @@ class Magpie::Billing::Checkout
         customer: customer_id,
         client_reference_id: @account.id.to_s,
         line_items: [{ price: @prices.plan(plan, interval), quantity: 1 }],
-        subscription_data: { metadata: { account_id: @account.id.to_s } },
+        # An early choice keeps the rest of the free trial: Stripe takes the first payment when it ends.
+        subscription_data: { metadata: { account_id: @account.id.to_s }, trial_end: @account.billing.first_charge_at&.to_i }.compact,
         allow_promotion_codes: true,
         billing_address_collection: 'auto',
         success_url: "#{return_url}?checkout=success",

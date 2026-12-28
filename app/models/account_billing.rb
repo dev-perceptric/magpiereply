@@ -32,6 +32,9 @@ class AccountBilling < ApplicationRecord
   # Stripe subscription statuses that keep the app open. past_due stays open while Stripe retries the card.
   OPEN_STATUSES = %w[active trialing past_due].freeze
 
+  # Stripe wants a trial's end at least 48 hours after Checkout opens, so a plan picked later than that gets a little longer.
+  MIN_FREE_TIME = 49.hours
+
   belongs_to :account
 
   validates :account_id, uniqueness: true
@@ -50,6 +53,19 @@ class AccountBilling < ApplicationRecord
 
   def trialing?
     !subscribed? && trial_ends_at.present? && trial_ends_at.future?
+  end
+
+  # The team picked a plan during its trial, and Stripe takes the first payment when the free days end.
+  def before_first_charge?
+    subscribed? && subscription_status == 'trialing'
+  end
+
+  # When the first payment would be due if the team picked a plan now. nil means right away: the trial is over, or this
+  # wouldn't be the team's first subscription.
+  def first_charge_at
+    return if stripe_subscription_id.present? || !trialing?
+
+    [trial_ends_at, MIN_FREE_TIME.from_now].max
   end
 
   # A locked account keeps receiving customer messages, but people can't use the app and bots stop until an
@@ -128,13 +144,15 @@ class AccountBilling < ApplicationRecord
   end
 
   # Credits start again every month, counted from the day the subscription's period (or the trial) began. A
-  # yearly plan starts again every month too.
+  # yearly plan starts again every month too. Until the first payment, the plan's credits include what the trial used,
+  # so picking a plan early never gives the same credits twice.
   def usage_period_start
     usage_anchor.advance(months: months_since_anchor)
   end
 
   def usage_period_end
-    usage_anchor.advance(months: months_since_anchor + 1)
+    month_end = usage_anchor.advance(months: months_since_anchor + 1)
+    before_first_charge? ? [month_end, current_period_end].compact.min : month_end
   end
 
   private
@@ -152,7 +170,7 @@ class AccountBilling < ApplicationRecord
   end
 
   def usage_anchor
-    (current_period_start if subscribed?) || created_at
+    (current_period_start if subscribed? && !before_first_charge?) || created_at
   end
 
   def months_since_anchor
