@@ -93,7 +93,7 @@ If you want to draw flows and design an agent from the ground up, ours will frus
 - Growth: $149/month, 1,000 AI conversations
 - Business: $399/month, 3,000 AI conversations
 - Unlimited teammates and every feature on all three
-- Free during early access
+- 14-day free trial of Starter, no card needed
 
 ### 2. Chatbase
 
@@ -296,7 +296,7 @@ It's pay as you go, from about 7 cents a minute, with no subscription. The price
 
 | Tool | Building style | Who can maintain it | Starts at | Try it free |
 |---|---|---|---|---|
-| MagpieReply | Feed and approve | Whoever writes your help articles | $49/month | Free in early access |
+| MagpieReply | Feed and approve | Whoever writes your help articles | $49/month | 14-day trial |
 | Chatbase | Feed, then write | Anyone careful | $32/month | 7-day trial |
 | Botpress | Builder with rules | Someone who likes building | $0, then $150/month | Free plan |
 | Voiceflow | Draw and write | A named owner on the team | Not public | Free trial |

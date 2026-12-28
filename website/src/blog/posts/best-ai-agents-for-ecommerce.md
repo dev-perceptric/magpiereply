@@ -76,7 +76,7 @@ We keep the [online stores page](/online-stores/) up to date, so you can see whe
 - Growth: $149/month, 1,000 AI conversations
 - Business: $399/month, 3,000 AI conversations
 - Unlimited teammates and every feature on all three
-- Free during early access
+- 14-day free trial of Starter, no card needed
 
 ### 2. Gorgias
 

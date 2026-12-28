@@ -100,7 +100,7 @@ What you'd give up: Help Scout has had years to polish its [shared inbox](/inbox
 - Growth: $149/month, 1,000 AI conversations
 - Business: $399/month, 3,000 AI conversations
 - Unlimited teammates and every feature on all three
-- Magpie is free during early access
+- 14-day free trial of Starter, no card needed
 
 ### 2. Intercom
 
@@ -270,7 +270,7 @@ They're also the most expensive here, at $1.50 per resolution if you commit. Our
 | Tool | The AI agent | Starts at | How AI is charged | Free option |
 |---|---|---|---|---|
 | Help Scout | Scout | $25/user/month | $0.75 per resolution | Free plan |
-| MagpieReply | Magpie | $49/month, unlimited seats | Included, no extra charges | Free in early access |
+| MagpieReply | Magpie | $49/month, unlimited seats | Included, no extra charges | 14-day trial |
 | Intercom | Fin | $19/seat/month | $0.99 per outcome | 14-day trial |
 | Hiver | Frontline Agent | $25/user/month | $0.80 per resolution | 7-day trial |
 | Crisp | Hugo | $45/month, 4 seats | Monthly credits | Free plan |

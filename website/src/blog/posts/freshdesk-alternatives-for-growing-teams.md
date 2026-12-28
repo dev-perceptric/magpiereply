@@ -103,7 +103,7 @@ A team leaving Freshdesk often wants SLA policies, a customer portal and a deep 
 - Growth: $149/month, 1,000 AI conversations
 - Business: $399/month, 3,000 AI conversations
 - Unlimited teammates and every feature on all three
-- Magpie is free during early access
+- 14-day free trial of Starter, no card needed
 
 ### 2. LiveAgent
 
@@ -295,7 +295,7 @@ So nothing moves. Your tickets, views and reports stay where they are, and the A
 
 | Tool | Best for | Starts at | How AI is charged | Free option |
 |---|---|---|---|---|
-| MagpieReply | High AI volume | $49/month, unlimited seats | Included, no extra charges | Free in early access |
+| MagpieReply | High AI volume | $49/month, unlimited seats | Included, no extra charges | 14-day trial |
 | LiveAgent | SLAs on a budget | $15/agent/month | Your own AI account | 30-day trial |
 | Zendesk | Large teams later | $19/agent/month | $1.50 or $2.00 per resolution | 14-day trial |
 | Zoho Desk | Low seat price | around $14/user/month | Varies by plan | Free for 3 users |

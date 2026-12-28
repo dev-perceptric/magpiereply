@@ -150,7 +150,7 @@ There are no extra charges. At the limit, Magpie hands new conversations to your
 
 The downside is the one described above: if Magpie answers and then hands the customer to your team, the conversation still counts. We think that's fair, because nobody has to argue about what "solved" means. And in a month when you use only part of the plan, each conversation works out more expensive. If you'd rather pay only for solved conversations, Help Scout and Fin are the ones to look at.
 
-These are early access prices, and Magpie is free while early access lasts.
+These are early access prices. New accounts get 14 days of Starter free, with no card, so you can count your own conversations before you pay.
 
 ::magpie See the whole price list | Three plans, one price a month, and your team's own conversations are free. | /pricing/ | See pricing
 

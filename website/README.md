@@ -71,7 +71,7 @@ Features carry a state tag that matches the build plan in `docs/ai-agent-plan.md
 - `beta`, "Early access": phases 1 to 3 of Magpie AI
 - `soon`, "Coming": phases 4 to 9
 
-When a phase ships, change its tags in the page files and rebuild. When billing is switched on (`docs/billing.md`), change the "Can we try it first?" answer on `/pricing/` to describe the 14-day trial.
+When a phase ships, change its tags in the page files and rebuild. The 14-day trial is described in the pricing questions, the closing on most pages (`sections.mjs`), the comparison pages and many blog posts, so change them all if the trial changes (`docs/billing.md`).
 
 The homepage's price calculator repeats the plan prices (`PLANS` in `assets/home.js`), and the plan prices are in the comparison pages, `/ai-agent/` and many blog posts too, so change them there when `/pricing/` changes.
 

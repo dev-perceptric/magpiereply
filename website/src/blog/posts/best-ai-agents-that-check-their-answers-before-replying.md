@@ -80,7 +80,7 @@ Now the limits. The check compares a reply with your content. If your content is
 - Growth: $149/month, 1,000 AI conversations
 - Business: $399/month, 3,000 AI conversations
 - Unlimited teammates and every feature on all three
-- Free during early access
+- 14-day free trial of Starter, no card needed
 
 The [fact check page](/features/fact-check/) shows what your team sees when a claim fails.
 

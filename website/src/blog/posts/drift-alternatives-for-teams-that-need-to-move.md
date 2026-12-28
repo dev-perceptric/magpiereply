@@ -7,7 +7,7 @@ topic: 38
 group: Live chat and chatbots
 published: 2026-12-26T13:05-05:00
 checked: 2026-12-26
-updated: 2026-12-27
+updated: 2026-12-28
 ---
 Drift is closing. Salesloft's [sunset FAQ](https://help.salesloft.com/s/article/Drift-Sunset-FAQ) says it retires on January 31, 2027, or on the day your contract ends if that comes first. After that, the chat widget on your website stops working.
 
@@ -86,7 +86,7 @@ It doesn't book meetings. If that was the reason you had Drift, go with Qualifie
 - Growth: $149/month, 1,000 AI conversations
 - Business: $399/month, 3,000 AI conversations
 - Unlimited teammates and every feature on all three
-- Free during early access
+- 14-day free trial of Starter, no card needed
 
 ### 2. Qualified
 

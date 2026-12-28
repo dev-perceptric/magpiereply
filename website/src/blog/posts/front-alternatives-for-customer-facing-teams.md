@@ -102,7 +102,7 @@ It isn't a full swap for Front, though. It's an inbox for the addresses and numb
 - Growth: $149/month, 1,000 AI conversations
 - Business: $399/month, 3,000 AI conversations
 - Unlimited teammates and every feature on all three
-- Magpie is free during early access
+- 14-day free trial of Starter, no card needed
 
 ### 2. Missive
 
@@ -292,7 +292,7 @@ Its price covers a set number of users. Team is $499 for five, and extra people 
 
 | Tool | Best for | Starts at | How AI is charged | Free option |
 |---|---|---|---|---|
-| MagpieReply | Repeat questions | $49/month, unlimited seats | Included, no extra charges | Free in early access |
+| MagpieReply | Repeat questions | $49/month, unlimited seats | Included, no extra charges | 14-day trial |
 | Missive | Team email | $14/user/month | Writing help only | 30-day trial |
 | Hiver | Gmail teams | $25/user/month | $0.80 per resolution | 7-day trial |
 | Help Scout | Support teams | $25/user/month | $0.75 per resolution | Free plan |

@@ -86,7 +86,7 @@ These are the ones I'd look at for a small or mid-size store. We read their own 
 | Tidio | Yes, on the Growth plan | Growth from $63/month, billed yearly | Chat is your main channel |
 | Gorgias | Yes, on every plan, with AI actions from Basic up | From $40/month, or $90 for Basic | Order questions fill your inbox |
 | Re:amaze | Yes, staff can refund and cancel inside a conversation | From $29 per person a month | Several people answer together |
-| MagpieReply | No, not yet | From $49/month, free in early access | Most questions are about products and policies |
+| MagpieReply | No, not yet | From $49/month, after a 14-day trial | Most questions are about products and policies |
 
 **Shopify Inbox** is the obvious first stop. It's Shopify's own chat app, and it now has [an AI agent](https://help.shopify.com/en/manual/inbox/assigning-your-ai-staff-member) that answers product and policy questions and can check orders. It's made for chat on your store's website, though, so your email still lives somewhere else. That makes it a good start, and maybe not the finish.
 

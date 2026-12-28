@@ -174,7 +174,7 @@ A few things don't fit in the table, and you should think about them anyway.
 
 You've seen the total above. Here's how it's built. Starter is $49 a month with 300 AI conversations, Growth is $149 with 1,000, and Business is $399 with 3,000. Every plan has unlimited teammates and the same features, and there are no extra charges. A conversation counts when Magpie sends at least one answer, and that covers everything it answers there for 7 days. Conversations your team handles alone are free.
 
-Two things to know before you put it in your spreadsheet. A conversation Magpie has answered counts even if it ends up with your team, because we don't charge by resolution. And these are early access prices. Magpie is free at the moment, and we'll tell you before anything is charged.
+Two things to know before you put it in your spreadsheet. A conversation Magpie has answered counts even if it ends up with your team, because we don't charge by resolution. And these are early access prices. New accounts get 14 days of Starter free, with no card, and you only pay if you pick a plan. If you pick one early, the first payment waits until your free days end.
 
 For the meal kit company, 800 AI conversations is past Starter's 300, so Growth at $149 is the one. If a busy month goes past 1,000, the bill stays the same. Magpie hands new conversations to the team until the next month, or the company moves up to Business.
 

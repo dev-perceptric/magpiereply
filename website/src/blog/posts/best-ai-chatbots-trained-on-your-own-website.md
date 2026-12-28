@@ -90,7 +90,7 @@ Now the line we promised. Fifty pages is fifty pages. If you run a large catalog
 - Growth: $149/month, 1,000 AI conversations
 - Business: $399/month, 3,000 AI conversations
 - Unlimited teammates and every feature on all three
-- Free during early access
+- 14-day free trial of Starter, no card needed
 
 If you want to know what it does with your pages, start with [how Magpie learns](/features/knowledge/), then [what it does with a question](/ai-agent/).
 
@@ -274,7 +274,7 @@ In return you get free live chat with no seat limit to worry about, and free AI 
 
 | Tool | How much it reads | Automatic updates | Starts at | Free option |
 |---|---|---|---|---|
-| MagpieReply | 50 pages, plus articles and files | Daily | $49/month | Free in early access |
+| MagpieReply | 50 pages, plus articles and files | Daily | $49/month | 14-day trial |
 | SiteGPT | 1,000+ pages of 2,500 characters | From the $129 plan | $59/month | 7-day trial, with a card |
 | Chatbase | 40 MB per agent | Ask | $32/month | 7-day trial |
 | My AskAI | 3 or 10 websites, plus tickets | Ask | $199/month | 30-day trial |

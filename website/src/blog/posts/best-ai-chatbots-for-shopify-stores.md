@@ -79,7 +79,7 @@ You add it with a snippet rather than an app. It also puts your email, WhatsApp 
 - Growth: $149/month, 1,000 AI conversations
 - Business: $399/month, 3,000 AI conversations
 - Unlimited teammates and every feature on all three
-- Free during early access
+- 14-day free trial of Starter, no card needed
 
 ### 2. Shopify Inbox
 
@@ -271,7 +271,7 @@ For the price column we used one owner, 150 chats a month, and 60 of them solved
 
 | Tool | Sees Shopify orders | Recommends products | About what you'd pay | Free option |
 |---|---|---|---|---|
-| MagpieReply | No, coming | Answers from your pages | $49 | Free in early access |
+| MagpieReply | No, coming | Answers from your pages | $49 | 14-day trial |
 | Shopify Inbox | Yes, when the customer signs in | Answers questions and adds to cart | $0 | Free |
 | Tidio | Yes | Yes | More than $63, before add-ons | Free plan |
 | LiveChat (Text) | Yes, once connected | Yes | $68.50 | 14-day trial |

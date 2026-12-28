@@ -70,14 +70,14 @@ You also get the inbox around it, with email, WhatsApp, Instagram and Messenger 
 **Cons:**
 - In early access, with a short list of integrations
 - Can't look up orders or book anything
-- Costs $49 once early access ends, and tawk.to doesn't
+- Costs $49 a month after a 14-day trial, and tawk.to doesn't
 
 **Pricing:**
 - Starter: $49/month, 300 AI conversations
 - Growth: $149/month, 1,000 AI conversations
 - Business: $399/month, 3,000 AI conversations
 - Unlimited teammates and every feature on all three
-- Free during early access
+- 14-day free trial of Starter, no card needed
 
 ### 2. Crisp
 
@@ -293,7 +293,7 @@ We left out Tidio, Smartsupp, Chatwoot and Chatbase because their pages don't sa
 
 | Tool | Best for | Starts at | How AI is charged | Free option |
 |---|---|---|---|---|
-| MagpieReply | Checked replies | $49/month, unlimited seats | 300 included, no extra charges | Free in early access |
+| MagpieReply | Checked replies | $49/month, unlimited seats | 300 included, no extra charges | 14-day trial |
 | Crisp | Flat price, many channels | $45/month, 4 seats | Monthly credits | Free plan, no AI |
 | Tidio | Shopify stores | $33/month | Shared conversation limit | Free plan, 50 AI chats once |
 | Smartsupp | Low cost | $17/month | Add-on from $19/month | Free plan |

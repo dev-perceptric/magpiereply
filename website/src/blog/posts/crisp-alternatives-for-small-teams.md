@@ -109,7 +109,7 @@ There's no ticket portal for customers. In our [shared inbox](/inbox/), a conver
 - Growth: $149/month, 1,000 AI conversations
 - Business: $399/month, 3,000 AI conversations
 - Unlimited teammates and every feature on all three
-- Magpie is free during early access
+- 14-day free trial of Starter, no card needed
 
 ### 2. tawk.to
 
@@ -274,7 +274,7 @@ The AI agent costs extra, from $19. That makes $44, and it's still less than Cri
 | Tool | Best for | Starts at | Tickets | How AI is charged | Free option |
 |---|---|---|---|---|---|
 | Crisp | 4 to 10 people | $45/month, 4 seats | $295 plan | Monthly credits | Free plan |
-| MagpieReply | AI and all channels on one plan | $49/month, unlimited seats | Inbox only, no portal | Included, no extra charges | Free in early access |
+| MagpieReply | AI and all channels on one plan | $49/month, unlimited seats | Inbox only, no portal | Included, no extra charges | 14-day trial |
 | tawk.to | No budget | $0 | Yes, free | From $29/month | Free forever |
 | LiveAgent | Long cases | $15/agent/month | Every plan | Your own AI account | 30-day trial |
 | Help Scout | Email teams | $25/user/month | Shared inbox | $0.75 per resolution | Free plan |

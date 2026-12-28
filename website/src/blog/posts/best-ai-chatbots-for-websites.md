@@ -76,7 +76,7 @@ It isn't the biggest toolbox on this list. It runs on Claude, so there's no list
 - Growth: $149/month, 1,000 AI conversations
 - Business: $399/month, 3,000 AI conversations
 - Unlimited teammates and every feature on all three
-- Free during early access
+- 14-day free trial of Starter, no card needed
 
 ### 2. Chatbase
 
@@ -267,7 +267,7 @@ There's no price on the page. Agencies pay by usage and can start with a free tr
 
 | Tool | Learns from | Starts at | What you pay for | Free option |
 |---|---|---|---|---|
-| MagpieReply | Website (50 pages), help articles, files | $49/month | Conversations | Free in early access |
+| MagpieReply | Website (50 pages), help articles, files | $49/month | Conversations | 14-day trial |
 | Chatbase | Website and files, up to 40 MB | $32/month | Message credits | 7-day trial |
 | SiteGPT | Website, files, YouTube, Notion, Drive | $39/month | Messages | 7-day trial, card needed |
 | tawk.to | Knowledge base and FAQs you write | $0 | AI beyond low volume | Free plan |

@@ -81,7 +81,7 @@ There's one big gap. MagpieReply doesn't show Shopify or WooCommerce orders next
 - Growth: $149/month, 1,000 AI conversations
 - Business: $399/month, 3,000 AI conversations
 - Unlimited teammates and every feature on all three
-- Magpie is free during early access
+- 14-day free trial of Starter, no card needed
 
 ### 2. Gorgias
 
@@ -317,7 +317,7 @@ We left AI costs out, except where a plan includes some. Seat prices are the yea
 
 | Tool | Store platforms | Order actions in the inbox | Starts at | Free option |
 |---|---|---|---|---|
-| MagpieReply | None yet | No | $49/month | Free in early access |
+| MagpieReply | None yet | No | $49/month | 14-day trial |
 | Gorgias | Shopify, WooCommerce, Magento (Pro) | Yes | $40/month | Free trial |
 | Re:amaze | Shopify, ask about others | Yes | $29/person | 14-day trial |
 | Zendesk | Through apps | Depends on the app | $55/agent with chat | 14-day trial |

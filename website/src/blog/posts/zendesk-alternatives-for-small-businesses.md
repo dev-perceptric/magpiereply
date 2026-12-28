@@ -110,7 +110,7 @@ For five people, Growth at $149 covers everybody and 1,000 AI conversations. The
 - Growth: $149/month, 1,000 AI conversations
 - Business: $399/month, 3,000 AI conversations
 - Unlimited teammates and every feature on all three
-- Magpie is free during early access
+- 14-day free trial of Starter, no card needed
 
 ### 2. Help Scout
 
@@ -329,7 +329,7 @@ It's simpler than everything above. If you have complicated reporting in Zendesk
 
 | Tool | Best for | Starts at | How AI is charged | Free option |
 |---|---|---|---|---|
-| MagpieReply | AI-first small teams | $49/month, unlimited seats | Included, no extra charges | Free in early access |
+| MagpieReply | AI-first small teams | $49/month, unlimited seats | Included, no extra charges | 14-day trial |
 | Help Scout | Personal email support | $25/user/month | $0.75 per resolution | Free plan |
 | Freshdesk | Classic ticketing | $19/agent/month | $49 per 100 sessions | 14-day trial |
 | Zoho Desk | Tight budgets | around $7/user/month | Varies by plan | Free for 3 users |

@@ -78,7 +78,7 @@ It's a young product, still in early access. The list of integrations is short, 
 - Growth: $149/month, 1,000 AI conversations
 - Business: $399/month, 3,000 AI conversations
 - Unlimited teammates and every feature on all three
-- Magpie is free during early access
+- 14-day free trial of Starter, no card needed
 
 ### 2. Intercom
 
@@ -317,7 +317,7 @@ Two warnings about this table. It moves a lot with volume: at 30 AI chats a mont
 
 | Tool | How AI is charged | What happens when AI can't answer | Free option |
 |---|---|---|---|
-| MagpieReply | Per conversation | Goes to a person with a written note | Free in early access |
+| MagpieReply | Per conversation | Goes to a person with a written note | 14-day trial |
 | Intercom | Per outcome | Same inbox, same thread | 14-day trial |
 | Tidio | Shared conversation limit | Your team takes over the same chat | Free plan |
 | Crisp | Monthly credits | Moves to the shared inbox | Free plan, no AI |

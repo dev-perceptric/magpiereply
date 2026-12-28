@@ -84,7 +84,7 @@ The inbox also shows you when the 24-hour window is up. What it doesn't have is 
 - Growth: $149/month, 1,000 AI conversations
 - Business: $399/month, 3,000 AI conversations
 - Unlimited teammates and every feature on all three
-- Free during early access
+- 14-day free trial of Starter, no card needed
 
 ### 2. respond.io
 

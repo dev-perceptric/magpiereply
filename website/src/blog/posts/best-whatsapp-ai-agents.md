@@ -89,7 +89,7 @@ It's a narrow tool next to SleekFlow and respond.io. It doesn't book, sell from 
 - Growth: $149/month, 1,000 AI conversations
 - Business: $399/month, 3,000 AI conversations
 - Unlimited teammates and every feature on all three
-- Free during early access
+- 14-day free trial of Starter, no card needed
 
 ### 2. SleekFlow
 
@@ -284,7 +284,7 @@ Prices below are for 500 AI conversations a month with four messages each, befor
 
 | Tool | Monthly cost for our example | Can it act in the chat? | WhatsApp broadcasts | Free option |
 |---|---|---|---|---|
-| MagpieReply | $149 (Growth, up to 1,000) | No, passes to a person | No | Free in early access |
+| MagpieReply | $149 (Growth, up to 1,000) | No, passes to a person | No | 14-day trial |
 | SleekFlow | $109 on Pro, if that's 500 contacts or fewer | Yes, uses credits | Yes | 7 days |
 | respond.io | From $159, plus credits if you go over | Yes, books and updates records | Yes | 7 days |
 | Wati | From $64, depends on credits | Yes | Yes | 7 days |

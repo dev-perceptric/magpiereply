@@ -6,6 +6,7 @@ kind: best
 topic: 4
 group: AI agents
 published: 2026-12-28T10:40-05:00
+updated: 2026-12-28
 checked: 2026-12-26
 ---
 "AI sales agent" can mean almost anything right now. On one website it's a robot that emails strangers. On the next it's a chat window that tells a buyer whether you ship to Canada. Both companies call it a sales agent, and both will happily take your call.
@@ -78,7 +79,7 @@ It won't put a meeting in your calendar, so if that's the job, start with Qualif
 - Growth: $149/month, 1,000 AI conversations
 - Business: $399/month, 3,000 AI conversations
 - Unlimited teammates and every feature on all three
-- Magpie is free during early access
+- 14-day free trial of Starter, no card needed
 
 ### 2. Qualified
 
@@ -294,7 +295,7 @@ It's also [the company Salesloft suggests to Drift customers](/blog/drift-altern
 
 | Tool | Where it works | Books meetings | Starts at | Try it free |
 |---|---|---|---|---|
-| MagpieReply | Website, email, messaging apps | No | $49/month | Free in early access |
+| MagpieReply | Website, email, messaging apps | No | $49/month | 14-day trial |
 | Qualified | Website, email | Yes | Contact sales | Not listed |
 | respond.io | Messaging apps, web chat, email | Yes, from Growth | $159/month with AI | 7 days |
 | Agentforce | Web, phone, apps | Yes | $0, then $0.10 per action or $2 per conversation | Free start |

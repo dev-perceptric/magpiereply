@@ -6,6 +6,7 @@ kind: best
 topic: 5
 group: AI agents
 published: 2026-12-28T18:00-05:00
+updated: 2026-12-28
 checked: 2026-12-26
 ---
 Here's an ordinary support email:
@@ -81,7 +82,7 @@ The invoice is where it stops. Magpie can look at payments in Stripe, but it can
 - Growth: $149/month, 1,000 AI conversations
 - Business: $399/month, 3,000 AI conversations
 - Unlimited teammates and every feature on all three
-- Free during early access
+- 14-day free trial of Starter, no card needed
 
 You can see the email side in more detail on our [email page](/channels/email/).
 

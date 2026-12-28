@@ -7,7 +7,7 @@ topic: 2
 group: AI agents
 published: 2026-12-26T20:10-05:00
 checked: 2026-12-26
-updated: 2026-12-27
+updated: 2026-12-28
 ---
 In a small business, "the support team" is usually whoever is closest to the laptop. Nobody was hired for it. It gets done between other jobs, which is why the same question about opening hours sits unread until four in the afternoon.
 
@@ -76,7 +76,7 @@ For the pottery studio, the Starter plan covers all of it: the whole team, every
 - Growth: $149/month, 1,000 AI conversations
 - Business: $399/month, 3,000 AI conversations
 - Unlimited teammates and every feature on all three
-- Free during early access
+- 14-day free trial of Starter, no card needed
 
 **The studio pays:** $49 a month
 
@@ -288,7 +288,7 @@ Same studio in every row: three people, 200 conversations a month, 100 of them a
 
 | Tool | Monthly bill | Per-seat pricing? | Free plan or trial |
 |---|---|---|---|
-| MagpieReply | $49 | No | Free in early access |
+| MagpieReply | $49 | No | 14-day trial |
 | Crisp | $95 | No | Free plan |
 | Help Scout | Up to $150 | Yes | Free plan |
 | LiveAgent | About $56 | Yes | 30-day trial |

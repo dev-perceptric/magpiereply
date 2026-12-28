@@ -122,6 +122,6 @@ export default {
         { href: '/industries/home-services/', icon: 'wrench', title: 'Home services', text: 'New jobs, prices and urgent problems.' },
       ],
     }),
-    cta({ title: 'Try a voice agent <em>on your phone line</em>', lead: 'Set one up from the chat agent you already have, and call it yourself before any customer does.', ctas: CTAS, small: 'MagpieReply is free for now.', steps: [['wave', 'Set it up', 'Pick a voice and check what it knows about your business.'], ['mic', 'Make a test call', 'Ask what your callers usually ask. Test calls are free.'], ['call', 'Connect a number', 'Publish the agent, and it starts answering that number.']] }),
+    cta({ title: 'Try a voice agent <em>on your phone line</em>', lead: 'Set one up from the chat agent you already have, and call it yourself before any customer does.', ctas: CTAS, small: 'Free for 14 days. No card needed.', steps: [['wave', 'Set it up', 'Pick a voice and check what it knows about your business.'], ['mic', 'Make a test call', 'Ask what your callers usually ask. Test calls are free.'], ['call', 'Connect a number', 'Publish the agent, and it starts answering that number.']] }),
   ],
 };

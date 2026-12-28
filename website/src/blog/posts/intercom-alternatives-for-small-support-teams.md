@@ -6,6 +6,7 @@ kind: alternatives
 topic: 30
 group: Help desk and shared inbox
 published: 2026-12-28T08:10-05:00
+updated: 2026-12-28
 checked: 2026-12-26
 ---
 Hardly anyone leaves Intercom because it's bad. They leave after opening the invoice.
@@ -111,7 +112,7 @@ Fin is ahead of us in a few places. It can finish a task in another system by it
 - Growth: $149/month, 1,000 AI conversations
 - Business: $399/month, 3,000 AI conversations
 - Unlimited teammates and every feature on all three
-- Magpie is free during early access
+- 14-day free trial of Starter, no card needed
 
 ### 2. Help Scout
 
@@ -308,7 +309,7 @@ There are good reasons to pick it. Phone, SLAs, a help center in 40+ languages a
 
 | Tool | Best for | Starts at | How AI is charged | Free option |
 |---|---|---|---|---|
-| MagpieReply | High AI volume | $49/month, unlimited seats | Included, no extra charges | Free in early access |
+| MagpieReply | High AI volume | $49/month, unlimited seats | Included, no extra charges | 14-day trial |
 | Help Scout | Simple email and chat | $25/user/month | $0.75 per resolution | Free plan |
 | Crisp | Growing headcount | $45/month, 4 seats | Monthly credits | Free plan |
 | Chatwoot | Open source | $19/agent/month | Credits | Free plan, chat only |

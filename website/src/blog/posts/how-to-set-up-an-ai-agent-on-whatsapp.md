@@ -136,7 +136,7 @@ Say Vale Bikes has 600 WhatsApp conversations a month, all with customers in Bra
 | Per message: Meta Business Agent, 4 to 5 cents | 1,200 × $0.04 to $0.05 | $48 to $60 |
 | Per outcome: Intercom's Fin, at $0.99 | 400 solved × $0.99 | $396, plus seats |
 
-They aren't quite the same product. Our price is higher than Meta's, and it includes a team inbox with unlimited teammates and all your other channels. Meta's price covers the AI only, and its messages don't get a free 1,000, although your team's 600 replies would then all fit inside theirs. MagpieReply is also free during early access, so $149 is the price once that ends.
+They aren't quite the same product. Our price is higher than Meta's, and it includes a team inbox with unlimited teammates and all your other channels. Meta's price covers the AI only, and its messages don't get a free 1,000, although your team's 600 replies would then all fit inside theirs. MagpieReply also has a 14-day free trial of Starter, which comes with 300 credits. That's enough for about the first two weeks of this example.
 
 Do this with your own numbers before you sign anything. The delivery fee is almost never the problem. How the AI is charged nearly always decides the total.
 

@@ -155,7 +155,7 @@ We make it, so here's the short version of who it's for. MagpieReply suits a sma
 
 It's the wrong choice if you want to keep Zendesk, if you need the agent to refund orders or book appointments, or if you want a long list of integrations and customer stories. Magpie is in early access and doesn't have those yet. If the luggage brand above decided that Zendesk has to stay, I'd send them to Fin, eesel or My AskAI first.
 
-::magpie Bring your 25 questions | Add your website and see how Magpie does on your own trial list. It's free during early access. | /ai-agent/ | Try the AI agent
+::magpie Bring your 25 questions | Add your website and see how Magpie does on your own trial list. You get 14 days free, with no card. | /ai-agent/ | Try the AI agent
 
 ## Conclusion
 

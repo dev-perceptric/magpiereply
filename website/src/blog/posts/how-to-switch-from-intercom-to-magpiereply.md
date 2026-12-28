@@ -189,7 +189,7 @@ On email, no. On your website they'll see a different chat bubble, and logged-in
 No. Magpie works inside MagpieReply's own inbox. If you want a different AI on top of Intercom, look at our list of [Fin AI agent alternatives](/blog/fin-ai-agent-alternatives/).
 
 ### What does it cost to switch?
-There's no import fee. MagpieReply is free during early access, then from $49 a month. The hidden cost is paying for Intercom during the overlap, so plan for about a month of it.
+There's no import fee. MagpieReply is free for 14 days, then from $49 a month. The hidden cost is paying for Intercom during the overlap, so plan for about a month of it.
 
 ### How long does the import take?
 It depends on how many conversations you have. It runs in the background, and you can keep setting up the rest while you wait.

@@ -81,7 +81,7 @@ export default {
         ['Is MagpieReply cheaper than Zendesk?', "It depends on your team and your volume. Zendesk's pricing page lists $1.50 per committed automated resolution beyond the ones included, plus a price per agent. MagpieReply Growth is $149 a month with 1,000 AI conversations and unlimited teammates. For one or two agents who don't need AI answers, Zendesk's $19 plan costs less than ours."],
         ['Can we keep our Zendesk help center?', 'Yes, while you move. Add it in Settings, AI agent, Knowledge as a website, and Magpie reads it again every day.'],
         ['Can we bring our support email?', 'Yes. Sign in with Google or Microsoft, connect any mail server, or forward your support address to a MagpieReply inbox.'],
-        ['Can we try it before we switch?', `Yes. Magpie is free for now. <a href="${LINKS.SIGNUP}">Sign up</a>, connect one channel and run a replay test.`],
+        ['Can we try it before we switch?', `Yes. You get 14 days free, with no card. <a href="${LINKS.SIGNUP}">Sign up</a>, connect one channel and run a replay test.`],
       ],
     }),
     cta({

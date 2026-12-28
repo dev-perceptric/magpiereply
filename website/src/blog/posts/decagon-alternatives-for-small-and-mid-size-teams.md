@@ -77,11 +77,11 @@ The part we care about most is the check before sending. A second model compares
 **Pros:**
 - Inbox and AI agent in one price
 - Test it against replies your team already sent
-- Sign up yourself, and it's free during early access
+- Sign up yourself, with 14 days free and no card
 
 **Cons:**
 - Doesn't take action in other systems
-- Phone agent is in early access, with no public price
+- Phone agent is in early access
 - No enterprise track record to show your board
 
 **Pricing:**
@@ -304,7 +304,7 @@ It's last because it shares Decagon's main problem for this audience: we didn't 
 | Tool | Team size it suits | Starts at | Help desk included | Try it yourself |
 |---|---|---|---|---|
 | Decagon | Enterprise | Not public | Not stated | No |
-| MagpieReply | 2 to 10 | $49/month | Yes | Yes, free in early access |
+| MagpieReply | 2 to 10 | $49/month | Yes | Yes, 14-day trial |
 | Fin | 5 to 50+ | $49/month minimum | Yes, with Intercom | Yes, 14 days |
 | My AskAI | 5 to 30 | $199/month | No | Yes, 30 days |
 | eesel AI | 10 to 50 | $299/month | No | Yes, 7 days |

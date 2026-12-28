@@ -101,7 +101,7 @@ What you should weigh against the price: we're in early access. These are early 
 - Growth: $149/month ($134 on yearly billing), 1,000 AI conversations
 - Business: $399/month ($359 on yearly billing), 3,000 AI conversations
 - Unlimited teammates and every feature on all three
-- Free during early access
+- 14-day free trial of Starter, no card needed
 
 Everything's on the [pricing page](/pricing/), including what counts as a conversation.
 

@@ -6,6 +6,7 @@ kind: guide
 topic: 46
 group: Set up an AI agent
 published: 2026-12-26T15:35-05:00
+updated: 2026-12-28
 checked: 2026-12-26
 ---
 Most AI agents can be switched on in an afternoon. You paste in your website address, the tool reads it, and a few minutes later something is answering questions about your business. It feels great.
@@ -157,7 +158,7 @@ Nothing reaches a customer at that point. You try it in Preview, ask for changes
 
 Two honest limits. Magpie is in early access, and it can't check a booking calendar or change an order, so the tent company would still answer "Is June 14 free?" themselves. Magpie would hand it over with the date and guest count in the note.
 
-::magpie Set up your first agent | Add your website and see the setup Magpie drafts from it. It's free during early access. | /ai-agent/ | See how Magpie works
+::magpie Set up your first agent | Add your website and see the setup Magpie drafts from it. You get 14 days free, with no card. | /ai-agent/ | See how Magpie works
 
 ## Conclusion
 

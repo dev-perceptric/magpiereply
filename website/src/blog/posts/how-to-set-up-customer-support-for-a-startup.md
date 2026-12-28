@@ -150,7 +150,7 @@ If you're at the first stage, you don't need us yet. Use Gmail and a spreadsheet
 
 From about 50 customers it gets interesting. MagpieReply puts email, chat, WhatsApp and social messages in one inbox, and comes with a help center on your own domain. When you're ready, turn on Magpie, the AI agent, in Draft mode: it writes answers from your help pages, and one of you presses send. You still see everything, and you type a lot less.
 
-Starter is $49 a month with unlimited teammates and 300 AI conversations, and Magpie is free during early access. We're a startup too, so some features are still on the way. You'd be one of our Martas.
+Starter is $49 a month with unlimited teammates and 300 AI conversations, and the first 14 days are free, with no card. We're a startup too, so some features are still on the way. You'd be one of our Martas.
 
 ::magpie Support for a very small team | Every channel in one inbox, with an AI agent that drafts from your own help pages. | /use-cases/support/ | See how it works
 

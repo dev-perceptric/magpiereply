@@ -166,7 +166,7 @@ You can use all four methods in MagpieReply. Write the answer once in the built-
 
 Magpie, the AI agent, reads the same article and uses it to answer the thirty different versions, on chat, email, WhatsApp and social messages. It reads your help center again every 15 minutes, so when you change $5 to $6, it catches up quickly. If a question isn't covered, it doesn't guess. It passes the chat to your team with a note.
 
-It can read, and it can't do. So it'll explain how to freeze a membership, and a person still has to freeze it. Magpie is in early access, and it's free for now.
+It can read, and it can't do. So it'll explain how to freeze a membership, and a person still has to freeze it. Magpie is in early access. You can try it free for 14 days, with no card.
 
 ::magpie Start with your most-asked question | Write one article, ask Magpie about it five different ways, and see what it says. | /use-cases/support/ | See Magpie for support
 

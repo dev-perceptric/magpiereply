@@ -87,7 +87,7 @@ Fin is ahead in a few places. It can complete tasks in other systems, while Magp
 - Growth: $149/month, 1,000 AI conversations
 - Business: $399/month, 3,000 AI conversations
 - Unlimited teammates and every feature on all three
-- Free during early access
+- 14-day free trial of Starter, no card needed
 
 ### 2. My AskAI
 
@@ -326,7 +326,7 @@ The units don't match perfectly, and no two tools will solve the same number. Bu
 
 | Tool | Best for | Works on your current help desk | How AI is charged | Trial |
 |---|---|---|---|---|
-| MagpieReply | Flat price | No | Included, no extra charges | Free in early access |
+| MagpieReply | Flat price | No | Included, no extra charges | 14-day trial |
 | My AskAI | Swapping only the AI | Yes | From $199/month | 30 days |
 | eesel AI | Support plus Slack | Yes | From $299/month | 7 days |
 | Help Scout | Capped spending | No | $0.75 per resolution | Free plan |

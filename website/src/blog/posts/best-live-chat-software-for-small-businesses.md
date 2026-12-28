@@ -80,7 +80,7 @@ Where it stops: it's in early access and the list of integrations is short. Magp
 - Growth: $149/month, 1,000 AI conversations
 - Business: $399/month, 3,000 AI conversations
 - Unlimited teammates and every feature on all three
-- Magpie is free during early access
+- 14-day free trial of Starter, no card needed
 
 ### 2. tawk.to
 
@@ -288,7 +288,7 @@ If you've raised less than $10M and have 15 people or fewer, check the startup p
 
 | Tool | Best for | Starts at | How AI is charged | Free option |
 |---|---|---|---|---|
-| MagpieReply | Checked AI replies | $49/month, unlimited seats | 300 included, no extra charges | Free in early access |
+| MagpieReply | Checked AI replies | $49/month, unlimited seats | 300 included, no extra charges | 14-day trial |
 | tawk.to | Free chat | $0 | From $29/month | Free forever |
 | Tidio | Shopify stores | $33/month | Shares the conversation limit | Free plan |
 | Crisp | Flat pricing | $45/month, 4 seats | Monthly credits | Free plan |

@@ -81,7 +81,7 @@ It can't book the technician, though. Magpie answers and hands over. It doesn't 
 - Growth: $149/month, 1,000 AI conversations
 - Business: $399/month, 3,000 AI conversations
 - Unlimited teammates and every feature on all three
-- Magpie is free during early access
+- 14-day free trial of Starter, no card needed
 
 ### 2. Help Scout
 
@@ -286,7 +286,7 @@ There's a startup offer as well. Ask about it before you pay.
 
 | Tool | Best for | Plan | Cost for 4 | How AI is charged | Free plan |
 |---|---|---|---|---|---|
-| MagpieReply | Repeated questions | Starter | $49 | 300 conversations included | Free in early access |
+| MagpieReply | Repeated questions | Starter | $49 | 300 conversations included | 14-day trial |
 | Help Scout | Easy to adopt | Standard | $100 | $0.75 per resolution | Yes, small |
 | Zoho Desk | Lowest budget | Standard | about $56 | Depends on plan | Yes, 3 users |
 | Freshdesk | Classic ticketing | Growth | $76 | $49 per 100 sessions | No |

@@ -76,7 +76,7 @@ You also skip the step where the bot and the inbox are two different purchases. 
 - Growth: $149/month, 1,000 AI conversations
 - Business: $399/month, 3,000 AI conversations
 - Unlimited teammates and every feature on all three
-- Free during early access
+- 14-day free trial of Starter, no card needed
 
 ### 2. SiteGPT
 
@@ -265,7 +265,7 @@ Compared with Chatbase, the balance is flipped. The inbox is mature and full of 
 | Tool | Team inbox from | How AI is charged | Phone | Free option |
 |---|---|---|---|---|
 | Chatbase | $120/month | Message credits | Yes, from Basic | 7-day trial |
-| MagpieReply | $49/month | Per conversation, 300 included | Early access | Free in early access |
+| MagpieReply | $49/month | Per conversation, 300 included | Early access | 14-day trial |
 | SiteGPT | Live takeover from $79/month | Per message | Not listed | 7-day trial, card needed |
 | Fin | $19/seat/month with Intercom | $0.99 per outcome | Yes, $1.99 per outcome | 14-day trial |
 | Crisp | $45/month | Monthly credits | Listed as a channel | Free plan |
@@ -298,7 +298,7 @@ If you never wanted a bot-building hobby and only wanted fewer repeat questions,
 Yes, from the Basic plan, which includes a help desk, voice and human handoff. On Hobby you get a bot without an inbox, so it suits simple questions on a website better than support.
 
 ### What is the best free Chatbase alternative?
-Botpress has a free plan with 100 conversations a month. Tidio gives you 50 AI conversations once. MagpieReply is free while it's in early access.
+Botpress has a free plan with 100 conversations a month. Tidio gives you 50 AI conversations once. MagpieReply has a 14-day free trial, with no card.
 
 ### How many messages do you get with Chatbase?
 Plans include 700, 4,000 or 15,000 message credits a month. How many replies that makes depends on the AI model and on actions, so a credit isn't always one message.

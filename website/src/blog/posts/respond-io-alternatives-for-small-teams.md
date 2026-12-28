@@ -76,7 +76,7 @@ Here's what it won't do. It has no WhatsApp broadcasts: campaigns work on websit
 - Growth: $149/month, 1,000 AI conversations
 - Business: $399/month, 3,000 AI conversations
 - Unlimited teammates and every feature on all three
-- Free during early access. Meta's WhatsApp fees are separate
+- 14-day free trial of Starter, no card needed. Meta's WhatsApp fees are separate
 
 ### 2. SleekFlow
 
@@ -305,7 +305,7 @@ Before you move a WhatsApp number, ask the new company how it's done and how lon
 ## FAQ
 
 ### Is there a free respond.io alternative?
-Tidio has a free plan with 50 human conversations a month, and MagpieReply is free while it's in early access. If you have a server and someone to look after it, Chatwoot can be self-hosted.
+Tidio has a free plan with 50 human conversations a month, and MagpieReply has a 14-day free trial. If you have a server and someone to look after it, Chatwoot can be self-hosted.
 
 ### What is the cheapest respond.io alternative with AI?
 For a very small shop, Tidio at $33 a month, as long as 50 conversations is enough. For more volume, MagpieReply at $49 or Wati at $64.

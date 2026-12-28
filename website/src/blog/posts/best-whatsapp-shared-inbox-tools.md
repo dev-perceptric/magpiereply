@@ -311,7 +311,7 @@ For plain WhatsApp support it's the most expensive route on this page. You need 
 
 | Tool | Five people cost | WhatsApp broadcasts | AI replies | Free trial |
 |---|---|---|---|---|
-| MagpieReply | $49/month | No | Every plan | Free in early access |
+| MagpieReply | $49/month | No | Every plan | 14-day trial |
 | respond.io | $79/month | From Growth | From Growth | 7 days |
 | SleekFlow | $79/month | From Pro | From Pro | 7 days |
 | Wati | $135/month | Every plan | Every plan, with credits | 7 days |

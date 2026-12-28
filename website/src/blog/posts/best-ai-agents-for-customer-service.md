@@ -7,7 +7,7 @@ topic: 1
 group: AI agents
 published: 2026-12-26T10:30-05:00
 checked: 2026-12-26
-updated: 2026-12-27
+updated: 2026-12-28
 ---
 Somebody at your company has probably asked why you don't have an AI agent yet. Maybe it was your CEO, back from a conference. Now it's your job to have an opinion by Friday.
 
@@ -68,7 +68,7 @@ Here's what it can't do. Magpie won't cancel an order, send a refund or change a
 - Every reply is checked against your content
 - Inbox and AI agent in one price
 - One price a month, with no extra charges
-- Free during early access
+- 14-day free trial of Starter, no card needed
 
 **Cons:**
 - Can't take actions in other apps

@@ -154,7 +154,7 @@ Magpie, the AI agent in MagpieReply, answers on website chat, email, WhatsApp an
 
 We'd suggest starting in Draft mode during the day, so you can read what it writes. At night, drafts don't help, because there's nobody to press send. So the night only starts to work once you trust a channel enough to turn on Auto. Give it a few weeks.
 
-The 96 messages from our example would fit in the Starter plan's 300 AI conversations a month, at $49. Magpie is free during early access. The voice agent, which answers calls and can put urgent ones through to a number you choose, is in early access as well and doesn't have a price yet.
+The 96 messages from our example would fit in the Starter plan's 300 AI conversations a month, at $49. You can try it free for 14 days, with no card. The voice agent, which answers calls and can put urgent ones through to a number you choose, is in early access. It's part of every plan, and each minute on the phone uses one of the same 300 credits.
 
 ::magpie Answer at night from your own pages | Magpie takes the routine questions and leaves your team a note for the rest. | /use-cases/support/ | See how nights work
 

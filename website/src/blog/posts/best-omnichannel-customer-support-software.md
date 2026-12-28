@@ -80,7 +80,7 @@ The phone is covered too. Our [voice agent](/voice/) answers your number and pas
 - Business: $399/month, 3,000 credits
 - 1 credit is 1 AI conversation or 1 call minute
 - Unlimited teammates and every feature on all three
-- Magpie is free during early access
+- 14-day free trial of Starter, no card needed
 
 ### 2. respond.io
 
@@ -319,7 +319,7 @@ And this is how the AI is charged:
 
 | Tool | How AI is charged | Free plan or trial |
 |---|---|---|
-| MagpieReply | 300 included, no extra charges | Free in early access |
+| MagpieReply | 300 included, no extra charges | 14-day trial |
 | respond.io | Credits, from Growth | 7-day trial |
 | Crisp | Monthly credit in dollars | Free plan |
 | Trengo | €0.25 surcharge on WhatsApp and SMS conversations | Trial |

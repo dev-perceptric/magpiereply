@@ -165,7 +165,7 @@ For a team of five with 40 articles, a realistic plan looks like this:
 | Weeks 3 to 5 | Finish old tickets in Zendesk | As they come |
 | Week 6 | Cancel | An hour |
 
-You'll pay for both for about a month. While MagpieReply is in early access, our side of that is free.
+You'll pay for both for about a month. Our side of that is free for the first 14 days.
 
 ::magpie Compare Zendesk and MagpieReply | Prices, features and the places where Zendesk is still ahead. | /compare/zendesk/ | See the comparison
 

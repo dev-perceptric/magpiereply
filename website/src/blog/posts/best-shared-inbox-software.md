@@ -81,7 +81,7 @@ What you won't find is a long app directory. We're in early access, there's no C
 - Growth: $149/month, 1,000 AI conversations
 - Business: $399/month, 3,000 AI conversations
 - Unlimited teammates and every feature on all three
-- Magpie is free during early access
+- 14-day free trial of Starter, no card needed
 
 ### 2. Missive
 
@@ -286,7 +286,7 @@ Prices per user are hard to compare in your head, so here's what a team of five 
 
 | Tool | Best for | Plan for 5 people | Monthly cost for 5 | Free option |
 |---|---|---|---|---|
-| MagpieReply | Several channels plus AI drafts | Starter | $49 | Free in early access |
+| MagpieReply | Several channels plus AI drafts | Starter | $49 | 14-day trial |
 | Missive | Teams that live in email | Productive | $120 | 30-day trial |
 | Front | Several departments | Starter (one channel) | $125 | 14-day trial |
 | Help Scout | First step out of Gmail | Standard | $125 | Free plan |

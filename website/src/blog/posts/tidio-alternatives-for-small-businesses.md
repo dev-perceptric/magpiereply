@@ -116,7 +116,7 @@ On Starter you get 300 AI conversations and unlimited teammates for $49. What yo
 - Growth: $149/month, 1,000 AI conversations
 - Business: $399/month, 3,000 AI conversations
 - Unlimited teammates and every feature on all three
-- Magpie is free during early access
+- 14-day free trial of Starter, no card needed
 
 ### 2. tawk.to
 
@@ -302,7 +302,7 @@ Tidio is still ahead if you want email, Instagram and WhatsApp in the same inbox
 | Tool | Best for | Starts at | Conversation limit | Free option |
 |---|---|---|---|---|
 | Tidio | Small Shopify stores | $33/month | 50, AI and human together | Free plan |
-| MagpieReply | Service businesses | $49/month, unlimited seats | 300 with AI, your own are free | Free in early access |
+| MagpieReply | Service businesses | $49/month, unlimited seats | 300 with AI, your own are free | 14-day trial |
 | tawk.to | Free chat | $0 | None listed | Free forever |
 | Crisp | Bigger teams | $45/month, 4 seats | Unlimited, AI on credits | Free plan |
 | Smartsupp | Small shops | $17/month | Unlimited, fair use | Free plan |
