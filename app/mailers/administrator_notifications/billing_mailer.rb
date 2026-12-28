@@ -15,4 +15,21 @@ class AdministratorNotifications::BillingMailer < AdministratorNotifications::Ba
 
     send_notification(subject, action_url: settings_url('billing'), meta: meta)
   end
+
+  def trial_ending(billing)
+    days_left = ((billing.trial_ends_at - Time.current) / 1.day).ceil.clamp(1..)
+    subject = I18n.t('magpie.billing.trial_email.ending', count: days_left)
+
+    send_notification(subject, action_url: settings_url('billing'), meta: trial_meta(billing))
+  end
+
+  def trial_ended(billing)
+    send_notification(I18n.t('magpie.billing.trial_email.ended'), action_url: settings_url('billing'), meta: trial_meta(billing))
+  end
+
+  private
+
+  def trial_meta(billing)
+    { 'account_name' => billing.account.name, 'ends_on' => I18n.l(billing.trial_ends_at.to_date, format: :long) }
+  end
 end

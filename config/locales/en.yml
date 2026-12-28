@@ -64,6 +64,11 @@ en:
       usage_email:
         warning: "You've used 80% of your credits"
         reached: "You've used all your credits"
+      trial_email:
+        ending:
+          one: 'Your MagpieReply trial ends in %{count} day'
+          other: 'Your MagpieReply trial ends in %{count} days'
+        ended: 'Your MagpieReply trial has ended'
     ai_agent:
       label_description: 'Magpie adds this label when one of its policies applies.'
       bot_description: 'Drafts replies from your help center, websites and files for your team to send.'

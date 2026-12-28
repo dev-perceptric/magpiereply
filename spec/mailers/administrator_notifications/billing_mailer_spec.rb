@@ -41,4 +41,27 @@ RSpec.describe AdministratorNotifications::BillingMailer do
 
     expect(mail(100).body.encoded).to include('used all 300', 'choose a plan', 'bigger than Starter', 'free trial')
   end
+
+  describe 'trial emails' do
+    let(:billing) { AccountBilling.create!(account: account, trial_ends_at: 3.days.from_now - 20.minutes) }
+
+    it 'says when the trial ends, and that choosing early keeps the free days' do
+      message = described_class.with(account: account).trial_ending(billing)
+
+      expect(message.to).to eq([admin.email])
+      expect(message.subject).to eq('Your MagpieReply trial ends in 3 days')
+      expect(message.body.encoded).to include('Acme', I18n.l(billing.trial_ends_at.to_date, format: :long), 'keep your free days',
+                                              "/app/accounts/#{account.id}/settings/billing")
+      billing.update!(trial_ends_at: 5.hours.from_now)
+      expect(described_class.with(account: account).trial_ending(billing).subject).to eq('Your MagpieReply trial ends in 1 day')
+    end
+
+    it 'says the trial has ended and how to open the account again' do
+      billing.update!(trial_ends_at: 1.hour.ago)
+      message = described_class.with(account: account).trial_ended(billing)
+
+      expect(message.subject).to eq('Your MagpieReply trial has ended')
+      expect(message.body.encoded).to include('Acme', 'locked', 'still arrive', "/app/accounts/#{account.id}/settings/billing")
+    end
+  end
 end

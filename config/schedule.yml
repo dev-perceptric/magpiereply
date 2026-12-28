@@ -95,6 +95,13 @@ magpie_waiting_customers_job:
   class: 'Magpie::WaitingCustomersJob'
   queue: scheduled_jobs
 
+# executed hourly
+# emails administrators before their free trial ends, and when it has ended
+magpie_billing_trial_notices_job:
+  cron: '20 * * * *'
+  class: 'Magpie::Billing::TrialNoticesJob'
+  queue: scheduled_jobs
+
 # executed daily at 0215 UTC
 # deletes Ask Magpie chats nobody has used for 180 days
 magpie_remove_old_staff_threads_job:

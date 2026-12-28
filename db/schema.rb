@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.1].define(version: 2026_12_28_090000) do
+ActiveRecord::Schema[7.1].define(version: 2026_12_28_102517) do
   # These extensions should be enabled to support this database
   enable_extension "pg_stat_statements"
   enable_extension "pg_trgm"
@@ -45,6 +45,8 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_28_090000) do
     t.integer "usage_notice_percent"
     t.datetime "usage_notice_at"
     t.integer "bought_credits", default: 0, null: false
+    t.datetime "trial_ending_notice_at"
+    t.datetime "trial_ended_notice_at"
     t.index ["account_id"], name: "index_account_billings_on_account_id", unique: true
     t.index ["stripe_customer_id"], name: "index_account_billings_on_stripe_customer_id", unique: true
   end

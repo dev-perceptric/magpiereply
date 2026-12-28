@@ -11,6 +11,8 @@
 #  interval               :string
 #  plan                   :string
 #  subscription_status    :string
+#  trial_ended_notice_at  :datetime
+#  trial_ending_notice_at :datetime
 #  trial_ends_at          :datetime
 #  usage_notice_at        :datetime
 #  usage_notice_percent   :integer
@@ -45,6 +47,8 @@ class AccountBilling < ApplicationRecord
 
   # A new plan, or more credits, has its own limit to warn about.
   before_update :forget_usage_notice, if: -> { plan_changed? || added?(bought_credits_change) }
+  # A longer trial has a new end to write about. Saving the same day again in Super Admin doesn't.
+  before_update :forget_trial_notices, if: :trial_extended?
   after_commit :sync_agent_plan, on: [:create, :update], if: :agent_plan_changed?
 
   def subscribed?
@@ -183,6 +187,15 @@ class AccountBilling < ApplicationRecord
   def forget_usage_notice
     self.usage_notice_percent = nil
     self.usage_notice_at = nil
+  end
+
+  def trial_extended?
+    trial_ends_at_changed? && trial_ends_at.present? && (trial_ends_at_was.nil? || trial_ends_at.to_date > trial_ends_at_was.to_date)
+  end
+
+  def forget_trial_notices
+    self.trial_ending_notice_at = nil
+    self.trial_ended_notice_at = nil
   end
 
   def agent_plan_changed?
