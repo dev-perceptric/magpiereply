@@ -1,6 +1,8 @@
 require 'rails_helper'
 
 RSpec.describe Magpie::VoiceCallRecorder do
+  include ActiveJob::TestHelper
+
   let(:account) { create(:account) }
   let(:bot) { create(:agent_bot, account: account, name: 'Magpie AI') }
   let(:call) do
@@ -26,9 +28,26 @@ RSpec.describe Magpie::VoiceCallRecorder do
     expect(conversation.reload).to be_open
   end
 
-  it 'counts as one AI conversation' do
-    messages = record.messages.where(private: false).order(:id)
-    expect(messages.map { |message| message.content_attributes['magpie_answer'] }).to eq([true, nil])
+  it 'uses one credit a minute, rounded up, once' do
+    with_modified_env(BILLING_STRIPE_SECRET_KEY: 'sk_test_magpie') do
+      conversation = record
+      perform_enqueued_jobs(only: [EventDispatcherJob]) { record }
+
+      expect(AiConversationUsage.where(conversation: conversation).pluck(:kind, :credits)).to eq([['call', 2]])
+    end
+  end
+
+  it 'finishes a call past the last credit for free, and tells the agent service' do
+    stub_const('Magpie::Billing::Plans::PLANS', { 'starter' => { credits: 5, staff_uses: 5, ai_budget_usd: 40 } })
+    with_modified_env(BILLING_STRIPE_SECRET_KEY: 'sk_test_magpie') do
+      expect { record(seconds: 600) }.to have_enqueued_job(Magpie::Billing::SyncAgentPlanJob).with(account)
+      expect(account.billing.credits_used).to eq(5)
+      expect { record(call_id: 13, seconds: 600) }.not_to have_enqueued_job(Magpie::Billing::SyncAgentPlanJob)
+    end
+  end
+
+  it 'uses no credits when billing is off' do
+    expect { record }.not_to change(AiConversationUsage, :count)
   end
 
   it 'adds the same call once, and keeps one inbox and one contact for later calls' do

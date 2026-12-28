@@ -298,7 +298,7 @@
           "WENT_QUIET": "The customer went quiet and it wasn't solved",
           "REPLY_LIMIT": "It reached the reply limit",
           "SPENDING_LIMIT": "It reached a spending limit",
-          "PLAN_LIMIT": "Your plan's AI conversations were used up",
+          "PLAN_LIMIT": "Your credits were used up",
           "ASKED_FOR_PERSON": "The customer asked for a person",
           "UPSET_OR_LEGAL": "An upset customer or a legal question",
           "OTHER": "Something else"
@@ -312,7 +312,7 @@
           "WENT_QUIET": "Change the quiet check",
           "REPLY_LIMIT": "Raise the reply limit",
           "SPENDING_LIMIT": "Raise the limit",
-          "PLAN_LIMIT": "See bigger plans"
+          "PLAN_LIMIT": "Get more credits"
         }
       },
       "RATINGS": {
@@ -1701,7 +1701,7 @@
         "handed_off": "Handed off",
         "rule_hand_off": "Handed off by a rule",
         "monthly_limit": "Monthly limit reached",
-        "plan_limit": "Plan's AI conversations used up",
+        "plan_limit": "Credits used up",
         "conversation_cap": "Conversation limit reached",
         "budget_stop": "Stopped at the limit",
         "no_reply": "No reply",
@@ -2031,7 +2031,9 @@
         "AFTER_HOURS": "After hours",
         "OTHER": "Other"
       },
-      "DELETE_BODY": "Its phone numbers stop answering right away. Past calls stay in the inbox."
+      "DELETE_BODY": "Its phone numbers stop answering right away. Past calls stay in the inbox.",
+      "OUT_OF_CREDITS": "Your credits are used up, so voice agents only take messages and put callers through to your team.",
+      "GET_CREDITS": "Get more credits"
     },
     "PLAYGROUND": {
       "LIVE": "Live",

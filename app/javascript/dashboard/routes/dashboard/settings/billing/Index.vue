@@ -5,6 +5,7 @@ import { useI18n } from 'vue-i18n';
 import { useAlert } from 'dashboard/composables';
 import { useStore } from 'dashboard/composables/store';
 import billingAPI from 'dashboard/api/billing';
+import { formatCurrencyAmount } from 'dashboard/constants/billing';
 
 import SettingsLayout from '../SettingsLayout.vue';
 import BaseSettingsHeader from '../components/BaseSettingsHeader.vue';
@@ -17,6 +18,7 @@ import Dialog from 'dashboard/components-next/dialog/Dialog.vue';
 
 // After Checkout, Stripe's webhook can land a few seconds after the person comes back.
 const CHECKOUT_POLL_ATTEMPTS = 10;
+const CREDITS_POLL_ATTEMPTS = 3;
 const CHECKOUT_POLL_INTERVAL_MS = 2000;
 const DAY_IN_MS = 24 * 60 * 60 * 1000;
 
@@ -30,6 +32,7 @@ const billing = ref(null);
 const interval = ref('month');
 const pendingAction = ref('');
 const isWaitingForCheckout = ref(false);
+const isWaitingForCredits = ref(false);
 const planToSwitch = ref(null);
 const switchDialogRef = ref(null);
 
@@ -89,6 +92,11 @@ const applyBilling = data => {
   if (data.state === 'subscribed') interval.value = data.interval;
 };
 
+const wait = milliseconds =>
+  new Promise(resolve => {
+    setTimeout(resolve, milliseconds);
+  });
+
 const load = async () => {
   const { data } = await billingAPI.show();
   applyBilling(data);
@@ -102,6 +110,22 @@ const refreshAccount = () =>
     store.dispatch('setUser'),
   ]);
 
+// Credits can arrive before or after the person comes back, so this only looks again for a while.
+const waitForCredits = async () => {
+  const { credits: before } = await load();
+  isWaitingForCredits.value = true;
+  isLoading.value = false;
+  for (let attempt = 0; attempt < CREDITS_POLL_ATTEMPTS; attempt += 1) {
+    // eslint-disable-next-line no-await-in-loop
+    await wait(CHECKOUT_POLL_INTERVAL_MS);
+    // eslint-disable-next-line no-await-in-loop
+    const { credits: now } = await load();
+    if (now.bought > before.bought) break;
+  }
+  isWaitingForCredits.value = false;
+  router.replace({ query: {} });
+};
+
 const waitForCheckout = async () => {
   isWaitingForCheckout.value = true;
   for (let attempt = 0; attempt < CHECKOUT_POLL_ATTEMPTS; attempt += 1) {
@@ -109,9 +133,7 @@ const waitForCheckout = async () => {
     const data = await load();
     if (data.state === 'subscribed') break;
     // eslint-disable-next-line no-await-in-loop
-    await new Promise(resolve => {
-      setTimeout(resolve, CHECKOUT_POLL_INTERVAL_MS);
-    });
+    await wait(CHECKOUT_POLL_INTERVAL_MS);
   }
   isWaitingForCheckout.value = false;
   await refreshAccount();
@@ -122,13 +144,11 @@ const goTo = url => {
   window.location.assign(url);
 };
 
-const startCheckout = async plan => {
-  pendingAction.value = plan;
+// Asks for a page on Stripe and goes there.
+const openStripe = async (action, request) => {
+  pendingAction.value = action;
   try {
-    const { data } = await billingAPI.checkout({
-      plan,
-      interval: interval.value,
-    });
+    const { data } = await request();
     goTo(data.url);
   } catch (error) {
     useAlert(errorMessage(error));
@@ -136,16 +156,12 @@ const startCheckout = async plan => {
   }
 };
 
-const openPortal = async () => {
-  pendingAction.value = 'portal';
-  try {
-    const { data } = await billingAPI.portal();
-    goTo(data.url);
-  } catch (error) {
-    useAlert(errorMessage(error));
-    pendingAction.value = '';
-  }
-};
+const startCheckout = plan =>
+  openStripe(plan, () =>
+    billingAPI.checkout({ plan, interval: interval.value })
+  );
+const openPortal = () => openStripe('portal', () => billingAPI.portal());
+const buyCredits = () => openStripe('credits', () => billingAPI.buyCredits());
 
 const isCurrentPlan = name =>
   isSubscribed.value &&
@@ -187,26 +203,49 @@ const confirmSwitch = async () => {
   }
 };
 
-const aiConversations = computed(() => billing.value.ai_conversations);
+const credits = computed(() => billing.value.credits);
+const isUnlimited = computed(() => credits.value.limit === null);
+const totalCredits = computed(() =>
+  isUnlimited.value ? null : credits.value.used + credits.value.left
+);
+const isOutOfCredits = computed(() => credits.value.left === 0);
 
-const isLimitReached = computed(
-  () =>
-    aiConversations.value.limit !== null &&
-    aiConversations.value.used >= aiConversations.value.limit
+const creditsBreakdown = computed(() =>
+  [
+    ['CHATS', credits.value.chats],
+    ['CALL_MINUTES', credits.value.call_minutes],
+  ]
+    .map(([key, count]) =>
+      t(
+        `BILLING_SETTINGS.USAGE.${key}`,
+        { count: count.toLocaleString() },
+        count
+      )
+    )
+    .join(' · ')
 );
 
-const aiConversationsNote = computed(() =>
-  isExempt.value
-    ? t('BILLING_SETTINGS.USAGE.AI_NOTE')
-    : t('BILLING_SETTINGS.USAGE.AI_NOTE_RESETS', {
-        date: formatDate(aiConversations.value.resets_at),
+const extraCreditsNote = computed(() =>
+  credits.value.bought > 0
+    ? t('BILLING_SETTINGS.USAGE.EXTRA_LEFT', {
+        count: credits.value.bought.toLocaleString(),
       })
+    : t('BILLING_SETTINGS.USAGE.EXTRA_OFFER')
 );
+const buyLabel = computed(() => {
+  const { credits: count, price } = billing.value.credit_pack;
+  return t('BILLING_SETTINGS.USAGE.BUY', {
+    count,
+    price: formatCurrencyAmount(price, 'usd', { maximumFractionDigits: 0 }),
+  });
+});
 
 onMounted(async () => {
   try {
     if (route.query.checkout === 'success') {
       await waitForCheckout();
+    } else if (route.query.checkout === 'credits') {
+      await waitForCredits();
     } else {
       await load();
     }
@@ -236,14 +275,21 @@ onMounted(async () => {
         <Banner v-if="isWaitingForCheckout" color="blue">
           {{ t('BILLING_SETTINGS.CHECKOUT_WAITING') }}
         </Banner>
+        <Banner v-else-if="isWaitingForCredits" color="blue">
+          {{ t('BILLING_SETTINGS.CREDITS_WAITING') }}
+        </Banner>
         <Banner v-else-if="state === 'locked'" color="ruby">
           {{ statusMessage }}
         </Banner>
         <Banner v-if="isPastDue" color="amber">
           {{ t('BILLING_SETTINGS.STATUS.PAST_DUE') }}
         </Banner>
-        <Banner v-if="isLimitReached && state !== 'locked'" color="amber">
-          {{ t('BILLING_SETTINGS.USAGE.LIMIT_REACHED') }}
+        <Banner v-if="isOutOfCredits && state !== 'locked'" color="amber">
+          {{
+            isSubscribed
+              ? t('BILLING_SETTINGS.USAGE.LIMIT_REACHED')
+              : t('BILLING_SETTINGS.USAGE.LIMIT_REACHED_TRIAL')
+          }}
         </Banner>
 
         <BillingCard
@@ -262,13 +308,46 @@ onMounted(async () => {
           </template>
           <div class="px-5">
             <BillingMeter
-              :title="t('BILLING_SETTINGS.USAGE.AI_CONVERSATIONS')"
-              :consumed="aiConversations.used"
-              :total-count="aiConversations.limit"
+              :title="t('BILLING_SETTINGS.USAGE.CREDITS')"
+              :consumed="credits.used"
+              :total-count="totalCredits"
             />
-            <p class="mt-2 mb-0 text-xs text-n-slate-11">
-              {{ aiConversationsNote }}
+            <p class="mt-2 mb-0 text-sm text-n-slate-12">
+              {{ creditsBreakdown }}
             </p>
+            <p class="mt-1 mb-0 text-xs text-n-slate-11 text-pretty">
+              {{ t('BILLING_SETTINGS.USAGE.NOTE') }}
+              <template v-if="isSubscribed">
+                {{
+                  t('BILLING_SETTINGS.USAGE.RESETS', {
+                    count: credits.limit.toLocaleString(),
+                    date: formatDate(credits.resets_at),
+                  })
+                }}
+              </template>
+            </p>
+          </div>
+          <div
+            v-if="isSubscribed"
+            class="flex items-center justify-between gap-4 px-5 pt-5 border-t border-n-weak"
+          >
+            <div>
+              <p class="m-0 text-sm font-medium text-n-slate-12">
+                {{ t('BILLING_SETTINGS.USAGE.EXTRA_TITLE') }}
+              </p>
+              <p class="mt-1 mb-0 text-xs text-n-slate-11 text-pretty">
+                {{ extraCreditsNote }}
+              </p>
+            </div>
+            <Button
+              :label="buyLabel"
+              variant="outline"
+              color="slate"
+              class="shrink-0"
+              :is-loading="pendingAction === 'credits'"
+              :disabled="Boolean(pendingAction)"
+              @click="buyCredits"
+            />
           </div>
         </BillingCard>
 

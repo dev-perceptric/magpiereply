@@ -92,6 +92,21 @@ describe('Agents', () => {
     });
   });
 
+  it('says when calls only take messages, with a way to more credits', async () => {
+    voiceAgentsAPI.overview.mockResolvedValue({
+      data: {
+        status: 'ready',
+        limited: true,
+        agents: [voiceAgent()],
+        numbers: [],
+      },
+    });
+    const wrapper = await open(Agents);
+    expect(wrapper.text()).toContain('voice agents only take messages');
+    await button(wrapper, 'Get more credits').trigger('click');
+    expect(push).toHaveBeenCalledWith({ name: 'billing_settings_index' });
+  });
+
   it('shows nothing about voice where it is off', async () => {
     overview('not_enabled');
     const wrapper = await open(Agents);

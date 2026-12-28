@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.1].define(version: 2026_12_27_190000) do
+ActiveRecord::Schema[7.1].define(version: 2026_12_28_090000) do
   # These extensions should be enabled to support this database
   enable_extension "pg_stat_statements"
   enable_extension "pg_trgm"
@@ -44,6 +44,7 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_27_190000) do
     t.datetime "updated_at", null: false
     t.integer "usage_notice_percent"
     t.datetime "usage_notice_at"
+    t.integer "bought_credits", default: 0, null: false
     t.index ["account_id"], name: "index_account_billings_on_account_id", unique: true
     t.index ["stripe_customer_id"], name: "index_account_billings_on_stripe_customer_id", unique: true
   end
@@ -206,6 +207,9 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_27_190000) do
     t.bigint "conversation_id", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.string "kind", default: "chat", null: false
+    t.integer "credits", default: 1, null: false
+    t.integer "bought_credits", default: 0, null: false
     t.index ["account_id", "created_at"], name: "index_ai_conversation_usages_on_account_id_and_created_at"
     t.index ["conversation_id", "created_at"], name: "index_ai_conversation_usages_on_conversation_id_and_created_at"
   end
@@ -1200,6 +1204,16 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_27_190000) do
     t.datetime "updated_at", null: false
     t.index ["copilot_run_id", "call_id"], name: "index_copilot_tool_calls_on_copilot_run_id_and_call_id", unique: true
     t.index ["status"], name: "index_copilot_tool_calls_running", where: "((status)::text = 'running'::text)"
+  end
+
+  create_table "credit_purchases", force: :cascade do |t|
+    t.bigint "account_id", null: false
+    t.string "stripe_checkout_session_id", null: false
+    t.integer "credits", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id"], name: "index_credit_purchases_on_account_id"
+    t.index ["stripe_checkout_session_id"], name: "index_credit_purchases_on_stripe_checkout_session_id", unique: true
   end
 
   create_table "csat_survey_responses", force: :cascade do |t|

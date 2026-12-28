@@ -283,10 +283,10 @@ async function answerWithBrain(
     return;
   }
 
-  // The plan's AI conversations for this month are used up. Drafts don't count, so they go on.
+  // The team's credits are used up. Drafts don't count, so they go on.
   if (auto && conversation.meta.plan_covers === false) {
     await recordStep(deps.db, { runId, name: 'skip', output: { reason: 'plan_limit' }, durationMs: 0 });
-    const note = "Your plan's AI conversations for this month are used up, so a person needs to answer. An admin can move to a bigger plan in Billing.";
+    const note = "Your credits are used up, so a person needs to answer. An admin can get more in Billing.";
     await handOver('plan_limit', note, { outcome: 'plan_limit', handoff: true, labels: [NEEDS_HUMAN] });
     return;
   }

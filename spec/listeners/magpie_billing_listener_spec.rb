@@ -40,7 +40,7 @@ RSpec.describe MagpieBillingListener do
   end
 
   it 'emails administrators once at 80% and once at 100% of the month' do
-    stub_const('Magpie::Billing::Plans::PLANS', { 'starter' => { ai_conversations: 5 } })
+    stub_const('Magpie::Billing::Plans::PLANS', { 'starter' => { credits: 5, staff_uses: 5, ai_budget_usd: 40 } })
     mailer = AdministratorNotifications::BillingMailer
     chats = create_list(:conversation, 6, account: account, inbox: inbox)
     percents = chats.map do |chat|

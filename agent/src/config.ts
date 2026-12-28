@@ -30,7 +30,8 @@ const ConfigSchema = z.object({
   READER_API_KEY: z.string().min(20).optional(),
   // Phone calls and written-out voice notes. Without the key, voice agents show as not set up and voice notes go to a person.
   CARTESIA_API_KEY: z.string().min(20).optional(),
-  // The accounts that may use voice: "all", or account ids like "1,42". Every call costs money, so it starts with none.
+  // Every account with a plan has voice, because its credits cover the calls. These accounts get it without one: "all",
+  // or ids like "1,42". Nothing limits their calls, so it starts with none.
   VOICE_ACCOUNTS: z
     .string()
     .regex(/^(all|\d+(\s*,\s*\d+)*)?$/, 'must be "all" or account ids like "1,42"')

@@ -298,6 +298,15 @@ RSpec.describe 'Super Admin accounts API', type: :request do
       expect(billed_account.billing.trial_ends_at.to_date).to eq(Date.new(2027, 1, 31))
     end
 
+    it 'gives extra credits, and keeps them when only the trial changes' do
+      sign_in(super_admin, scope: :super_admin)
+
+      patch "/super_admin/accounts/#{billed_account.id}/billing", params: { billing: { bought_credits: '200' } }
+      patch "/super_admin/accounts/#{billed_account.id}/billing", params: { billing: { trial_ends_at: '2027-01-31' } }
+
+      expect(billed_account.billing.reload.bought_credits).to eq(200)
+    end
+
     it 'shows the billing card on the account page' do
       sign_in(super_admin, scope: :super_admin)
 

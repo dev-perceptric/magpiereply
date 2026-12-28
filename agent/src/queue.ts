@@ -65,6 +65,9 @@ export const RECHECK_QUEUE = 'recheck_answers';
 
 // New answers on their way to a team's phone agents. The API runs these, because only it has the voice provider's key.
 export const VOICE_REFRESH_QUEUE = 'voice_refresh';
+// Starts and stops limiting calls when a team's credits run out or come back.
+export const VOICE_LIMITS_QUEUE = 'voice_limits';
+export const VOICE_LIMITS_SCHEDULE = '* * * * *';
 // A person often answers a few questions in a row, so they go together.
 const VOICE_REFRESH_DELAY_SECONDS = 10;
 
@@ -146,6 +149,8 @@ export async function startQueue(databaseUrl: string): Promise<PgBoss> {
   await boss.createQueue(ANSWERS_QUEUE, { policy: 'standard', retryLimit: 0, expireInSeconds: ANSWERS_EXPIRE_SECONDS });
   await boss.createQueue(RECHECK_QUEUE, { policy: 'stately', retryLimit: 1, retryDelay: 60, expireInSeconds: ANSWERS_EXPIRE_SECONDS });
   await boss.createQueue(VOICE_REFRESH_QUEUE, { policy: 'stately', retryLimit: 3, retryDelay: 30, retryBackoff: true, expireInSeconds: 300 });
+  // The next minute picks up whatever this one leaves.
+  await boss.createQueue(VOICE_LIMITS_QUEUE, { policy: 'singleton', retryLimit: 0, expireInSeconds: 600 });
   await boss.createQueue(VOICE_CALL_QUEUE, { policy: 'stately', retryLimit: 7, retryDelay: 15, retryBackoff: true, expireInSeconds: 120 });
   // The next minute picks up whatever a failed run left. A hundred slow Stripe reads take a few minutes.
   await boss.createQueue(ACTIONS_QUEUE, { policy: 'singleton', retryLimit: 0, expireInSeconds: 900 });

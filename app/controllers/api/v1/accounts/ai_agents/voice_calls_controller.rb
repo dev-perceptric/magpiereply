@@ -1,5 +1,7 @@
 # The agent service adds a finished phone call to the inbox. Only the account's own Magpie bot may.
 class Api::V1::Accounts::AiAgents::VoiceCallsController < Api::V1::Accounts::BaseController
+  # Customer messages are saved while an account is locked, and so are the ones callers leave.
+  skip_before_action :check_billing_lock
   before_action :ensure_magpie_bot
 
   def create

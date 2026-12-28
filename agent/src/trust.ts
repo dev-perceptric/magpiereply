@@ -74,12 +74,21 @@ export async function setCaps(
 export interface TeamPlan {
   budgetUsd: number | null;
   staffUses: number | null;
+  // Every plan has voice. Calls are limited from one time until another, because credits come back on their own.
+  voice?: boolean;
+  callsLimitedFrom?: string | null;
+  callsLimitedUntil?: string | null;
 }
 
 export async function planBudget(db: Db, teamId: number): Promise<number | null> {
   const result = await db.query<{ plan_budget_usd: string | null }>('select plan_budget_usd from agent.teams where id = $1', [teamId]);
   const budget = result.rows[0]?.plan_budget_usd ?? null;
   return budget === null ? null : Number(budget);
+}
+
+export async function planHasVoice(db: Db, teamId: number): Promise<boolean> {
+  const result = await db.query<{ plan_voice: boolean }>('select plan_voice from agent.teams where id = $1', [teamId]);
+  return result.rows[0]?.plan_voice ?? false;
 }
 
 const DEFAULT_CAP_USD = 50;
@@ -94,9 +103,9 @@ export async function setPlan(db: Db, teamId: number, plan: TeamPlan): Promise<v
          when $2::numeric is null then monthly_cap_usd
          when monthly_cap_usd < coalesce(plan_budget_usd, $4) then least(monthly_cap_usd, $2)
          else $2 end,
-       plan_budget_usd = $2, plan_staff_uses = $3, updated_at = now()
+       plan_budget_usd = $2, plan_staff_uses = $3, plan_voice = $5, calls_limited_from = $6, calls_limited_until = $7, updated_at = now()
      where id = $1`,
-    [teamId, plan.budgetUsd, plan.staffUses, DEFAULT_CAP_USD],
+    [teamId, plan.budgetUsd, plan.staffUses, DEFAULT_CAP_USD, plan.voice ?? false, plan.callsLimitedFrom ?? null, plan.callsLimitedUntil ?? null],
   );
 }
 

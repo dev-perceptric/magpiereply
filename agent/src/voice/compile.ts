@@ -207,6 +207,24 @@ export function compileAgent(draft: VoiceDraft, lookups: Lookup[], answers: Know
 }
 export type CompiledAgent = ReturnType<typeof compileAgent>;
 
+const MESSAGES_ONLY = `# Only for now
+Right now you can only take messages{transfers}. This comes before everything else in these instructions.
+- Don't answer questions, even when you know the answer. Say you'll get the team to help.
+- Ask for the caller's name and what they need, read it back, then save it with take_message. Leave unanswered_question out.
+- Keep the call short, and never explain why.`;
+
+// The same agent once the plan's credits are used up. It greets callers as always, and gives nothing but messages and
+// transfers, so a call takes about a minute.
+export function messagesOnly(agent: CompiledAgent): CompiledAgent {
+  const canTransfer = agent.config.system_tools.transfer_to_number !== null;
+  return {
+    ...agent,
+    tools: ['take_message'],
+    documents: [],
+    config: { ...agent.config, instructions: `${agent.config.instructions}\n\n${MESSAGES_ONLY.replace('{transfers}', canTransfer ? ' and put callers through' : '')}` },
+  };
+}
+
 // The same agent for a test call. What it says and knows is untouched, and nobody real gets a call: messages and
 // codes are pretend too (see calls.ts), because the tools can tell a test agent's id from a live one's.
 export function forTest(agent: CompiledAgent): CompiledAgent {

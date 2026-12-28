@@ -44,13 +44,15 @@ RSpec.describe 'Settings: Billing', type: :request do
     expect(response).to have_http_status(:unauthorized)
   end
 
-  it 'shows the trial, its AI conversations and the plans to choose from' do
+  it 'shows the trial, its credits and the plans to choose from' do
     with_modified_env(**billing_env) { get path, headers: admin.create_new_auth_token, as: :json }
 
     body = response.parsed_body
     expect(body).to include('state' => 'trialing', 'plan' => 'starter', 'interval' => 'month')
-    expect(body['ai_conversations']).to eq('limit' => 300, 'used' => 0, 'resets_at' => account.billing.usage_period_end.to_i)
-    expect(body['plans'].pluck('name', 'ai_conversations', 'staff_uses')).to eq(
+    expect(body['credits']).to eq('limit' => 300, 'used' => 0, 'left' => 300, 'bought' => 0, 'chats' => 0, 'call_minutes' => 0,
+                                  'resets_at' => account.billing.usage_period_end.to_i)
+    expect(body['credit_pack']).to eq('credits' => 100, 'price' => 20)
+    expect(body['plans'].pluck('name', 'credits', 'staff_uses')).to eq(
       [['starter', 300, 300], ['growth', 1000, 1000], ['business', 3000, 3000]]
     )
   end
@@ -103,10 +105,29 @@ RSpec.describe 'Settings: Billing', type: :request do
 
     expect(response).to have_http_status(:success)
     expect(response.parsed_body).to include('plan' => 'growth', 'state' => 'subscribed')
-    expect(response.parsed_body['ai_conversations']).to include('limit' => 1000)
+    expect(response.parsed_body['credits']).to include('limit' => 1000)
     expect(update.with do |request|
       Rack::Utils.parse_nested_query(request.body)['items'] == { '0' => { 'id' => 'si_plan', 'price' => 'price_magpiereply_growth_monthly' } }
     end).to have_been_requested
+  end
+
+  it 'starts a single payment for extra credits, for a team with a plan' do
+    stub_prices
+    checkout = stub_request(:post, 'https://api.stripe.com/v1/checkout/sessions')
+               .to_return(status: 200, headers: json_headers, body: { object: 'checkout.session', url: 'https://checkout.stripe.com/c/2' }.to_json)
+    buy = -> { with_modified_env(**billing_env) { post "#{path}/credits", headers: admin.create_new_auth_token, as: :json } }
+
+    buy.call
+    expect(response).to have_http_status(:unprocessable_entity)
+
+    subscribe
+    buy.call
+    expect(response.parsed_body).to eq('url' => 'https://checkout.stripe.com/c/2')
+    expect(checkout.with do |request|
+      sent = Rack::Utils.parse_nested_query(request.body)
+      sent.values_at('mode', 'client_reference_id') == ['payment', account.id.to_s] &&
+        sent['line_items']['0']['price'] == 'price_magpiereply_credits_100'
+    end).to have_been_requested.once
   end
 
   it 'opens the billing portal for an account with a Stripe customer' do

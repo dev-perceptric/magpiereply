@@ -59,6 +59,14 @@ export async function createAgent(db: Db, teamId: number, draft: VoiceDraft): Pr
   return toAgent(result.rows[0]!);
 }
 
+// True for a team t whose calls are limited now (agent.teams.calls_limited_from).
+export const LIMITED = '(t.calls_limited_from <= now() and (t.calls_limited_until is null or t.calls_limited_until > now())) is true';
+
+export async function callsLimited(db: Db, teamId: number): Promise<boolean> {
+  const result = await db.query<{ limited: boolean }>(`select ${LIMITED} as limited from agent.teams t where t.id = $1`, [teamId]);
+  return result.rows[0]?.limited ?? false;
+}
+
 // Returns null when someone else saved after this draft was loaded. Times are compared to the millisecond, which is
 // as much of one as the dashboard gets.
 export async function saveDraft(db: Db, agent: VoiceAgent, draft: VoiceDraft, loadedAt: string): Promise<VoiceAgent | null> {

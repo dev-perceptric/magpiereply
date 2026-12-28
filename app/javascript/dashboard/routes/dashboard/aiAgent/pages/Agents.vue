@@ -5,6 +5,7 @@ import { useRouter } from 'vue-router';
 import aiAgentAPI from 'dashboard/api/aiAgent';
 import voiceAgentsAPI from 'dashboard/api/voiceAgents';
 import { useAlert } from 'dashboard/composables';
+import Banner from 'dashboard/components-next/banner/Banner.vue';
 import Button from 'dashboard/components-next/button/Button.vue';
 import Dialog from 'dashboard/components-next/dialog/Dialog.vue';
 import Input from 'dashboard/components-next/input/Input.vue';
@@ -17,7 +18,7 @@ import { VOICE_JOBS } from '../constants/voice';
 
 const { t } = useI18n();
 const router = useRouter();
-const { status, agents, load } = useVoiceAgents();
+const { status, agents, limited, load } = useVoiceAgents();
 const chat = ref(null);
 
 const loadChat = async () => {
@@ -143,10 +144,7 @@ const confirmDelete = async () => {
           class="grid place-content-center size-9 shrink-0 rounded-lg bg-n-teal-3 text-n-teal-11"
           aria-hidden="true"
         >
-          <span
-            :class="PAGE_ICONS.ai_agent_agents"
-            class="size-[1.125rem]"
-          />
+          <span :class="PAGE_ICONS.ai_agent_agents" class="size-[1.125rem]" />
         </span>
         <h1 class="flex-1 m-0 text-heading-1 text-n-slate-12">
           {{ t('AI_AGENT.AGENTS.TITLE') }}
@@ -161,6 +159,15 @@ const confirmDelete = async () => {
           @click="add"
         />
       </header>
+
+      <Banner
+        v-if="limited && agents.length"
+        color="amber"
+        :action-label="t('AI_AGENT.AGENTS.GET_CREDITS')"
+        @action="router.push({ name: 'billing_settings_index' })"
+      >
+        {{ t('AI_AGENT.AGENTS.OUT_OF_CREDITS') }}
+      </Banner>
 
       <InlineEditor
         v-if="isAdding"

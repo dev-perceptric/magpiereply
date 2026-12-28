@@ -9,6 +9,7 @@ module AccountBillable
   included do
     has_one :billing, class_name: 'AccountBilling', dependent: :destroy
     has_many :ai_conversation_usages, dependent: :delete_all
+    has_many :credit_purchases, dependent: :delete_all
 
     after_create_commit :start_billing_trial
   end

@@ -21,6 +21,7 @@ vi.mock('dashboard/api/billing', () => ({
     show: vi.fn(),
     checkout: vi.fn(),
     portal: vi.fn(),
+    buyCredits: vi.fn(),
     update: vi.fn(),
   },
 }));
@@ -28,23 +29,34 @@ vi.mock('dashboard/api/billing', () => ({
 const plans = [
   {
     name: 'starter',
-    ai_conversations: 300,
+    credits: 300,
     staff_uses: 300,
     price: { month: 49, year: 528 },
   },
   {
     name: 'growth',
-    ai_conversations: 1000,
+    credits: 1000,
     staff_uses: 1000,
     price: { month: 149, year: 1608 },
   },
   {
     name: 'business',
-    ai_conversations: 3000,
+    credits: 3000,
     staff_uses: 3000,
     price: { month: 399, year: 4308 },
   },
 ];
+
+const credits = overrides => ({
+  limit: 300,
+  used: 12,
+  left: 288,
+  bought: 0,
+  chats: 7,
+  call_minutes: 5,
+  resets_at: 1800000000,
+  ...overrides,
+});
 
 const billing = overrides => ({
   state: 'trialing',
@@ -55,7 +67,8 @@ const billing = overrides => ({
   current_period_end: null,
   cancel_at_period_end: false,
   has_customer: false,
-  ai_conversations: { limit: 300, used: 12, resets_at: 1800000000 },
+  credits: credits(),
+  credit_pack: { credits: 100, price: 20 },
   plans,
   ...overrides,
 });
@@ -176,21 +189,68 @@ describe('Settings → Billing', () => {
     expect(useAlert).toHaveBeenCalledWith('BILLING_SETTINGS.PLANS.SWITCHED');
   });
 
-  it("says when the month's AI conversations are used up", async () => {
+  it('says when the credits are used up', async () => {
     const wrapper = await mountPage(
       billing({
-        ai_conversations: { limit: 300, used: 301, resets_at: 1800000000 },
+        credits: credits({ used: 300, left: 0 }),
       })
     );
 
-    expect(wrapper.text()).toContain('BILLING_SETTINGS.USAGE.LIMIT_REACHED');
+    expect(wrapper.text()).toContain(
+      'BILLING_SETTINGS.USAGE.LIMIT_REACHED_TRIAL'
+    );
+    // The trial ends before its credits would come back.
+    expect(wrapper.text()).not.toContain('BILLING_SETTINGS.USAGE.RESETS');
+  });
+
+  it('sells extra credits to a team with a plan, and counts the ones it has', async () => {
+    const trial = await mountPage(billing());
+    expect(buttonWithText(trial, 'BILLING_SETTINGS.USAGE.BUY')).toBeUndefined();
+
+    billingAPI.buyCredits.mockResolvedValue({
+      data: { url: 'https://checkout.stripe.com/c/2' },
+    });
+    const wrapper = await mountPage(
+      billing({
+        state: 'subscribed',
+        credits: credits({ used: 310, left: 90, bought: 90 }),
+      })
+    );
+    expect(wrapper.text()).toContain('310 / 400');
+    expect(wrapper.text()).toContain('BILLING_SETTINGS.USAGE.EXTRA_LEFT');
+    await buttonWithText(wrapper, 'BILLING_SETTINGS.USAGE.BUY').trigger(
+      'click'
+    );
+    await flushPromises();
+    expect(assign).toHaveBeenCalledWith('https://checkout.stripe.com/c/2');
+  });
+
+  it('looks for new credits after the payment', async () => {
+    vi.useFakeTimers();
+    query = { checkout: 'credits' };
+    billingAPI.show.mockResolvedValueOnce({
+      data: billing({ state: 'subscribed' }),
+    });
+    const paid = billing({
+      state: 'subscribed',
+      credits: credits({ left: 388, bought: 100 }),
+    });
+    const wrapper = await mountPage(paid);
+    expect(wrapper.text()).toContain('BILLING_SETTINGS.CREDITS_WAITING');
+
+    await vi.advanceTimersByTimeAsync(2000);
+    expect(wrapper.text()).toContain('12 / 400');
+    expect(wrapper.text()).not.toContain('CREDITS_WAITING');
+    expect(billingAPI.show).toHaveBeenCalledTimes(2);
+    expect(replace).toHaveBeenCalledWith({ query: {} });
+    vi.useRealTimers();
   });
 
   it('shows a free account its use without a limit or plans', async () => {
     const wrapper = await mountPage(
       billing({
         state: 'exempt',
-        ai_conversations: { limit: null, used: 4200, resets_at: 1800000000 },
+        credits: credits({ limit: null, used: 4200, left: null }),
       })
     );
 

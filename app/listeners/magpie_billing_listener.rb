@@ -1,12 +1,9 @@
-# Counts AI conversations: the ones Magpie answered itself. Magpie marks its answers (agent/src/chatwoot.ts), so handing
-# over, closing a quiet chat and drafts a teammate sends don't count.
+# Uses a credit for each AI conversation: one Magpie answered itself. Magpie marks its answers (agent/src/chatwoot.ts), so handing
+# over, closing a quiet chat and drafts a teammate sends don't count. Phone calls are counted by Magpie::VoiceCallRecorder.
 class MagpieBillingListener < BaseListener
   def message_created(event)
     message = extract_message_and_account(event)[0]
-    billing = message.account.billing if Magpie::Billing.enabled?
-    return unless billing && magpie_answer?(message)
-
-    Magpie::Billing::UsageNotice.new(billing).perform if AiConversationUsage.record(message)
+    Magpie::Billing::CreditMeter.new(message.account).count_answer(message) if Magpie::Billing.enabled? && magpie_answer?(message)
   end
 
   private

@@ -6,6 +6,7 @@ import type { Db } from '../db.js';
 import { aiTrainFor } from '../drafting/store.js';
 import { lookupTools } from '../lookups/index.js';
 import { getAccountState } from '../repo.js';
+import { planHasVoice } from '../trust.js';
 import { openCall } from './calls.js';
 import { CartesiaError } from './cartesia.js';
 import { EMOTIONS, LANGUAGES, LIMITS, MAX, MAX_LANGUAGES, MODELS, REGIONS } from './options.js';
@@ -15,6 +16,7 @@ import { fromChat } from './from-chat.js';
 import { JOBS, newDraft, VoiceDraft, type Job } from './settings.js';
 import {
   addNumber,
+  callsLimited,
   createAgent,
   findAgent,
   findCall,
@@ -100,9 +102,10 @@ const callJson = (call: VoiceCall) => ({
 
 const firstProblem = (error: z.ZodError): string => error.issues[0]?.message ?? 'Something in the form isn’t right.';
 
-function statusFor(voice: VoiceDeps | undefined, accountId: number): 'ready' | 'not_set_up' | 'not_enabled' {
+async function statusFor(voice: VoiceDeps | undefined, accountId: number, teamId: number | undefined): Promise<'ready' | 'not_set_up' | 'not_enabled'> {
   if (!voice) return 'not_set_up';
-  return voice.accounts === 'all' || voice.accounts.includes(accountId) ? 'ready' : 'not_enabled';
+  const allowed = voice.accounts === 'all' || voice.accounts.includes(accountId) || (teamId !== undefined && (await planHasVoice(voice.db, teamId)));
+  return allowed ? 'ready' : 'not_enabled';
 }
 
 export function voiceRoutes(db: Db, voice: VoiceDeps | undefined): Hono {
@@ -111,9 +114,10 @@ export function voiceRoutes(db: Db, voice: VoiceDeps | undefined): Hono {
   // The team, when this account may use voice. Every route but the first needs one.
   async function teamFor(c: Context): Promise<{ deps: VoiceDeps; teamId: number; accountId: number } | null> {
     const accountId = Id.safeParse(c.req.param('accountId'));
-    if (!accountId.success || statusFor(voice, accountId.data) !== 'ready') return null;
+    if (!accountId.success) return null;
     const teamId = (await getAccountState(db, accountId.data))?.teamId;
-    return teamId === undefined ? null : { deps: voice!, teamId, accountId: accountId.data };
+    if (teamId === undefined || (await statusFor(voice, accountId.data, teamId)) !== 'ready') return null;
+    return { deps: voice!, teamId, accountId: accountId.data };
   }
   async function agentFor(c: Context): Promise<{ deps: VoiceDeps; teamId: number; agent: VoiceAgent } | null> {
     const team = await teamFor(c);
@@ -131,11 +135,16 @@ export function voiceRoutes(db: Db, voice: VoiceDeps | undefined): Hono {
 
   app.get('/', async c => {
     const accountId = Id.safeParse(c.req.param('accountId'));
-    const status = accountId.success ? statusFor(voice, accountId.data) : 'not_enabled';
     const teamId = accountId.success ? (await getAccountState(db, accountId.data))?.teamId : undefined;
-    if (status !== 'ready' || teamId === undefined) return c.json({ status, agents: [], numbers: [] });
-    const [agents, numbers, usage] = await Promise.all([listAgents(db, teamId), listNumbers(db, teamId), monthUsage(db, teamId, MAX_TEST_SECONDS)]);
-    return c.json({ status, agents: agents.map(agent => agentJson(agent, usage.get(agent.id) ?? NO_USAGE, numbers)), numbers: numbers.map(numberJson) });
+    const status = accountId.success ? await statusFor(voice, accountId.data, teamId) : 'not_enabled';
+    if (status !== 'ready' || teamId === undefined) return c.json({ status, limited: false, agents: [], numbers: [] });
+    const [agents, numbers, usage, limited] = await Promise.all([
+      listAgents(db, teamId),
+      listNumbers(db, teamId),
+      monthUsage(db, teamId, MAX_TEST_SECONDS),
+      callsLimited(db, teamId),
+    ]);
+    return c.json({ status, limited, agents: agents.map(agent => agentJson(agent, usage.get(agent.id) ?? NO_USAGE, numbers)), numbers: numbers.map(numberJson) });
   });
 
   // The lists the editor offers, and every voice with a link to hear it.

@@ -1,4 +1,4 @@
-# Emails administrators once when a team has used 80% of the month's AI conversations, and once at 100%.
+# Emails administrators once when a team has used 80% of its credits, and once at 100%. Credits it bought count too.
 class Magpie::Billing::UsageNotice
   WARNING_PERCENT = 80
   LIMIT_PERCENT = 100
@@ -8,19 +8,20 @@ class Magpie::Billing::UsageNotice
   end
 
   def perform
-    return if @billing.ai_conversation_limit.nil?
+    return if @billing.credit_limit.nil?
 
     percent = reached_percent
     return unless percent && claim(percent)
 
-    AdministratorNotifications::BillingMailer.with(account: @billing.account).ai_conversations_used(@billing, percent).deliver_later
+    AdministratorNotifications::BillingMailer.with(account: @billing.account).credits_used(@billing, percent).deliver_later
   end
 
   private
 
   def reached_percent
-    used = @billing.ai_conversations_used * 100
-    [LIMIT_PERCENT, WARNING_PERCENT].find { |percent| used >= @billing.ai_conversation_limit * percent }
+    used = @billing.credits_used
+    total = used + @billing.credits_left
+    [LIMIT_PERCENT, WARNING_PERCENT].find { |percent| used * 100 >= total * percent }
   end
 
   # The lock lets one of several answers sent at the same moment send the email.

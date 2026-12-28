@@ -55,8 +55,8 @@ const monthlyPrice = computed(() => {
       <li>{{ t('BILLING_SETTINGS.PLANS.TEAMMATES') }}</li>
       <li>
         {{
-          t('BILLING_SETTINGS.PLANS.AI_CONVERSATIONS', {
-            count: plan.ai_conversations.toLocaleString(),
+          t('BILLING_SETTINGS.PLANS.CREDITS', {
+            count: plan.credits.toLocaleString(),
           })
         }}
       </li>

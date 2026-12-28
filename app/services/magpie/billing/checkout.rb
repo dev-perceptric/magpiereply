@@ -1,6 +1,8 @@
-# Starts Stripe Checkout for an account's first subscription and returns the page to send the administrator to.
-# Plan changes after that go through Magpie::Billing::SubscriptionChange.
+# Starts Stripe Checkout and returns the page to send the administrator to: for an account's first subscription, or for
+# extra credits. Plan changes go through Magpie::Billing::SubscriptionChange.
 class Magpie::Billing::Checkout
+  MAX_PACKS = 50
+
   def initialize(account:, user:, client: Magpie::Billing.client)
     @account = account
     @user = user
@@ -19,6 +21,22 @@ class Magpie::Billing::Checkout
         allow_promotion_codes: true,
         billing_address_collection: 'auto',
         success_url: "#{return_url}?checkout=success",
+        cancel_url: return_url
+      }
+    )
+    session.url
+  end
+
+  # A single payment. The team picks how many packs on Stripe's page, and the invoice joins the others in the portal.
+  def credits_url(return_url:)
+    session = @client.v1.checkout.sessions.create(
+      {
+        mode: 'payment',
+        customer: customer_id,
+        client_reference_id: @account.id.to_s,
+        line_items: [{ price: @prices.credit_pack, quantity: 1, adjustable_quantity: { enabled: true, minimum: 1, maximum: MAX_PACKS } }],
+        invoice_creation: { enabled: true },
+        success_url: "#{return_url}?checkout=credits",
         cancel_url: return_url
       }
     )

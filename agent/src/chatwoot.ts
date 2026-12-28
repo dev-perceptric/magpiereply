@@ -55,7 +55,7 @@ export interface AppConversation {
     assignee_type?: string | null;
     // Whether the channel is inside its business hours, or null when it has none.
     inbox_open?: boolean | null;
-    // False when the plan's AI conversations are used up and this one isn't covered yet.
+    // False when the team's credits are used up and this conversation isn't covered yet.
     plan_covers?: boolean;
     hmac_verified?: boolean | null;
   };

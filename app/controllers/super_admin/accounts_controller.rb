@@ -62,13 +62,9 @@ class SuperAdmin::AccountsController < SuperAdmin::ApplicationController
     # rubocop:enable Rails/I18nLocaleTexts
   end
 
-  # MagpieReply Cloud billing exceptions: a longer trial or a free account (docs/billing.md).
+  # MagpieReply Cloud billing exceptions: a longer trial, a free account or a gift of credits (docs/billing.md).
   def billing
-    billing_params = params.require(:billing).permit(:trial_ends_at, :exempt)
-    requested_resource.billing.update!(
-      trial_ends_at: billing_params[:trial_ends_at].presence&.then { |date| Time.zone.parse(date).end_of_day },
-      exempt: ActiveModel::Type::Boolean.new.cast(billing_params[:exempt]) || false
-    )
+    requested_resource.billing.update!(billing_attributes)
     redirect_back(fallback_location: [namespace, requested_resource], notice: I18n.t('super_admin.accounts.billing.saved'))
   end
 
@@ -89,6 +85,16 @@ class SuperAdmin::AccountsController < SuperAdmin::ApplicationController
   end
 
   private
+
+  def billing_attributes
+    billing_params = params.require(:billing).permit(:trial_ends_at, :exempt, :bought_credits)
+    attributes = {
+      trial_ends_at: billing_params[:trial_ends_at].presence&.then { |date| Time.zone.parse(date).end_of_day },
+      exempt: ActiveModel::Type::Boolean.new.cast(billing_params[:exempt]) || false
+    }
+    attributes[:bought_credits] = billing_params[:bought_credits] if billing_params[:bought_credits].present?
+    attributes
+  end
 
   def validate_suspension_metadata
     return unless suspension_metadata_required?

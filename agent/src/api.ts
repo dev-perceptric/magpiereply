@@ -5,9 +5,10 @@ import { createAppClient } from './chatwoot.js';
 import { createBrainClient } from './brain.js';
 import { createHttpApp } from './http.js';
 import { createCartesiaClient } from './voice/cartesia.js';
+import { sweepCallLimits } from './voice/limits.js';
 import { refreshAnswers, type VoiceDeps } from './voice/publisher.js';
 import { createVoiceLibrary } from './voice/voices.js';
-import { enqueueAnswers, enqueueDraft, enqueueQuestions, enqueueRead, enqueueReplay, enqueueSetup, enqueueSync, enqueueTurn, enqueueVoiceCall, enqueueVoiceRefresh, startQueue, VOICE_REFRESH_QUEUE, type TeamJob } from './queue.js';
+import { enqueueAnswers, enqueueDraft, enqueueQuestions, enqueueRead, enqueueReplay, enqueueSetup, enqueueSync, enqueueTurn, enqueueVoiceCall, enqueueVoiceRefresh, startQueue, VOICE_LIMITS_QUEUE, VOICE_LIMITS_SCHEDULE, VOICE_REFRESH_QUEUE, type TeamJob } from './queue.js';
 
 const config = loadConfig();
 const db = createDb(config.DATABASE_URL);
@@ -33,6 +34,8 @@ if (voice) {
   await boss.work<TeamJob>(VOICE_REFRESH_QUEUE, async jobs => {
     for (const job of jobs) await refreshAnswers(voice, job.data.teamId);
   });
+  await boss.work(VOICE_LIMITS_QUEUE, () => sweepCallLimits(voice));
+  await boss.schedule(VOICE_LIMITS_QUEUE, VOICE_LIMITS_SCHEDULE);
 }
 
 const app = createHttpApp({

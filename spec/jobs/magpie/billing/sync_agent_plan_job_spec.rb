@@ -15,7 +15,16 @@ RSpec.describe Magpie::Billing::SyncAgentPlanJob do
 
     with_modified_env(**env) { described_class.perform_now(account) }
 
-    expect(request.with(body: { ai_budget_usd: 120, staff_uses: 1000 })).to have_been_requested
+    plan = { ai_budget_usd: 120, staff_uses: 1000, voice: true, calls_limited_from: nil, calls_limited_until: nil }
+    expect(request.with(body: plan)).to have_been_requested
+  end
+
+  it 'says when calls are limited on a trial' do
+    request = stub_plan
+    with_modified_env(**env) { described_class.perform_now(account) }
+
+    limited_from = account.billing.trial_ends_at.iso8601
+    expect(request.with(body: hash_including(calls_limited_from: limited_from, calls_limited_until: nil))).to have_been_requested
   end
 
   it 'sends no limits for a free account, or when billing is off' do
@@ -24,7 +33,9 @@ RSpec.describe Magpie::Billing::SyncAgentPlanJob do
     account.billing.update!(exempt: true)
     with_modified_env(**env) { described_class.perform_now(account) }
 
-    expect(request.with(body: { ai_budget_usd: nil, staff_uses: nil })).to have_been_requested.twice
+    no_limits = { ai_budget_usd: nil, staff_uses: nil, calls_limited_from: nil, calls_limited_until: nil }
+    expect(request.with(body: { **no_limits, voice: false })).to have_been_requested.once
+    expect(request.with(body: { **no_limits, voice: true })).to have_been_requested.once
   end
 
   it 'gives up quietly for a team that has not turned Magpie on' do

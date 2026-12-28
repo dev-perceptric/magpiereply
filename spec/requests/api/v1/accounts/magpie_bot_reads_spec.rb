@@ -28,7 +28,7 @@ RSpec.describe 'Magpie bot reads', type: :request do
     env = { BILLING_STRIPE_SECRET_KEY: 'sk_test_magpie' }
     expect(read("conversations/#{conversation.display_id}")['meta']['plan_covers']).to be(true)
 
-    stub_const('Magpie::Billing::Plans::PLANS', { 'starter' => { ai_conversations: 1 } })
+    stub_const('Magpie::Billing::Plans::PLANS', { 'starter' => { credits: 1 } })
     AccountBilling.create!(account: account, trial_ends_at: 3.days.from_now)
     AiConversationUsage.create!(account: account, conversation: create(:conversation, account: account))
     with_modified_env(**env) { expect(read("conversations/#{conversation.display_id}")['meta']['plan_covers']).to be(false) }

@@ -7,9 +7,9 @@ import { decrypt, encrypt } from '../crypto.js';
 import { inTransaction, type Db } from '../db.js';
 import { lookupTools } from '../lookups/index.js';
 import { CartesiaError, isGone, type AgentBody, type CartesiaClient, type Removable } from './cartesia.js';
-import { compileAgent, forTest, type CompiledAgent } from './compile.js';
+import { compileAgent, forTest, messagesOnly, type CompiledAgent } from './compile.js';
 import type { VoiceDraft } from './settings.js';
-import { findAgent, listAgents, listNumbers, removeLater, setNumberAgent, type VoiceAgent } from './store.js';
+import { callsLimited, findAgent, listAgents, listNumbers, removeLater, setNumberAgent, type VoiceAgent } from './store.js';
 import { cartesiaTool, type ToolName } from './tools.js';
 import type { Voice } from './voices.js';
 
@@ -21,7 +21,7 @@ export interface VoiceDeps {
   publicUrl: string;
   client: CartesiaClient;
   voices: () => Promise<Voice[]>;
-  // The accounts that may use voice. Every call costs money, so it's opened one account at a time.
+  // Accounts that may use voice without a plan. Every call costs money, and nothing limits theirs.
   accounts: 'all' | number[];
   apps?: AppsDeps;
   appClientFor?: (botToken: string) => AppClient;
@@ -144,7 +144,8 @@ const COLUMNS = { live: 'cartesia_agent_id', test: 'cartesia_test_id' } as const
 async function push(deps: VoiceDeps, agent: VoiceAgent, draft: VoiceDraft, copy: keyof typeof COLUMNS): Promise<string> {
   const lookups = deps.apps ? await lookupTools(deps.apps, agent.teamId, 'call') : [];
   const compiled = compileAgent(draft, lookups, draft.shared_answers ? await sharedAnswers(deps.db, agent.teamId) : []);
-  const { body, objects } = await bodyFor(deps, agent.id, copy === 'test' ? forTest(compiled) : compiled);
+  const limited = copy === 'live' && (await callsLimited(deps.db, agent.teamId));
+  const { body, objects } = await bodyFor(deps, agent.id, copy === 'test' ? forTest(compiled) : limited ? messagesOnly(compiled) : compiled);
   const column = COLUMNS[copy];
   const row = (await deps.db.query<{ id: string | null }>(`select ${column} as id from agent.voice_agents where id = $1`, [agent.id])).rows[0];
   if (!row) throw new CartesiaError('That agent was deleted.', 404);
@@ -167,8 +168,10 @@ async function push(deps: VoiceDeps, agent: VoiceAgent, draft: VoiceDraft, copy:
       }
     }
   }
-  // The live copy says what the agent needs. Documents only an old version used can go.
-  if (copy === 'live') {
+  if (copy === 'live') await deps.db.query('update agent.voice_agents set limited = $2 where id = $1', [agent.id, limited]);
+  // The live copy says what the agent needs. Documents only an old version used can go. A limited agent uses none, and
+  // needs them again soon.
+  if (copy === 'live' && !limited) {
     for (const old of objects.unused()) {
       await removeLater(deps.db, old.kind, old.cartesia_id);
       await deps.db.query('delete from agent.voice_objects where voice_agent_id = $1 and kind = $2 and key = $3', [agent.id, old.kind, old.key]);
@@ -233,10 +236,15 @@ export async function teachAgent(deps: VoiceDeps, agent: VoiceAgent, item: Voice
   ]);
 }
 
+// Sends what's published again: with the team's newest answers, or to start or stop limiting calls.
+export async function refreshAgent(deps: VoiceDeps, agent: VoiceAgent): Promise<void> {
+  if (agent.live) await pushSafely(deps, agent, agent.live, 'live');
+}
+
 // Sends the team's newest shared answers to its published agents. Edits that aren't published stay that way.
 export async function refreshAnswers(deps: VoiceDeps, teamId: number): Promise<void> {
   for (const agent of await listAgents(deps.db, teamId)) {
-    if (agent.live?.shared_answers) await pushSafely(deps, agent, agent.live, 'live');
+    if (agent.live?.shared_answers) await refreshAgent(deps, agent);
   }
 }
 

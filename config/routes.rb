@@ -192,6 +192,7 @@ Rails.application.routes.draw do
           resources :dashboard_apps, only: [:index, :show, :create, :update, :destroy]
           resource :billing, only: [:show, :update] do
             post :checkout
+            post :credits
             post :portal
           end
           resource :ai_agent, only: [:show, :update] do

@@ -595,11 +595,12 @@
   },
   "BILLING_SETTINGS": {
     "TITLE": "Billing",
-    "DESCRIPTION": "Your plan and AI conversations. Payments are handled by Stripe.",
+    "DESCRIPTION": "Your plan and credits. Payments are handled by Stripe.",
     "LOADING": "Loading billing...",
     "UNAVAILABLE": "Billing isn't set up on this installation.",
     "ERROR": "Something went wrong. Try again in a minute.",
     "CHECKOUT_WAITING": "Thanks! Your payment went through. Turning on your plan...",
+    "CREDITS_WAITING": "Thanks! Your credits show up here as soon as the payment clears, usually in a few seconds.",
     "MANAGE": "Invoices and payment",
     "CURRENT": {
       "TITLE": "Your plan"
@@ -619,10 +620,17 @@
       "YEARLY": "Yearly, save 10%"
     },
     "USAGE": {
-      "AI_CONVERSATIONS": "AI conversations this month",
-      "AI_NOTE": "Conversations Magpie answered itself. Drafts your team sends don't count.",
-      "AI_NOTE_RESETS": "Conversations Magpie answered itself. Drafts your team sends don't count. This starts again on {date}.",
-      "LIMIT_REACHED": "You've used this month's AI conversations, so Magpie passes new ones to your team. Move to a bigger plan to turn it back on now."
+      "CREDITS": "Credits this month",
+      "CHATS": "{count} AI conversation | {count} AI conversations",
+      "CALL_MINUTES": "{count} call minute | {count} call minutes",
+      "NOTE": "Each AI conversation uses one credit for a week of answers, and a call uses one a minute. Drafts your team sends are free.",
+      "RESETS": "You get {count} credits again on {date}.",
+      "EXTRA_TITLE": "Extra credits",
+      "EXTRA_LEFT": "{count} left. They're used after your monthly credits and carry over until you need them.",
+      "EXTRA_OFFER": "Paid once. They're used after your monthly credits and carry over until you need them.",
+      "BUY": "Buy {count} for {price}",
+      "LIMIT_REACHED_TRIAL": "You've used all your trial credits. Magpie passes new conversations to your team, and voice agents take messages. Choose a plan to turn answers back on now.",
+      "LIMIT_REACHED": "You've used all your credits. Magpie passes new conversations to your team, and voice agents take messages. Buy extra credits or move to a bigger plan to turn answers back on now."
     },
     "PLANS": {
       "TITLE": "Plans",
@@ -632,18 +640,18 @@
       "CURRENT": "Current",
       "PER_MONTH": "a month",
       "TEAMMATES": "Unlimited teammates",
-      "AI_CONVERSATIONS": "{count} AI conversations a month",
+      "CREDITS": "{count} credits a month, for AI conversations and calls",
       "STAFF_USES": "{count} uses of Magpie's help for staff a month",
       "EVERYTHING": "Every channel and feature",
       "CHOOSE": "Choose {plan}",
       "SWITCH": "Switch to {plan}",
       "CURRENT_PLAN": "Your plan",
       "SWITCHED": "You're now on {plan}.",
-      "FOOTNOTE": "One price a month in US dollars, with no extra charges. Need more than 3,000 AI conversations? Write to hello{'@'}magpiereply.com."
+      "FOOTNOTE": "One price a month in US dollars. Nothing is added unless you buy extra credits yourself. Need more than 3,000 credits every month? Write to hello{'@'}magpiereply.com."
     },
     "SWITCH_DIALOG": {
       "TITLE": "Switch plans?",
-      "DESCRIPTION": "Stripe charges or credits the difference for the rest of this billing period on your next invoice. Moving to yearly is charged right away. The new plan's AI conversations apply now.",
+      "DESCRIPTION": "Your next invoice goes up or down by the difference for the rest of this billing period. Moving to yearly is charged right away. The new plan's credits apply now.",
       "CONFIRM": "Switch plan"
     },
     "TRIAL_BANNER": {

@@ -5,7 +5,7 @@
   <dl class="-mb-px grid grid-cols-1 sm:grid-cols-2">
     <% { state: billing.state, plan: billing.subscribed? ? "#{billing.plan} (#{billing.interval}ly)" : "–",
          subscription_status: billing.subscription_status || "–", 
-         ai_conversations: "#{billing.ai_conversations_used} / #{billing.ai_conversation_limit || '∞'}",
+         credits: "#{billing.credits_used} / #{billing.credit_limit || '∞'}",
          stripe_customer_id: billing.stripe_customer_id || "–" }.each do |key, value| %>
       <div class="min-w-0 border-b border-n-weak px-4 py-3 sm:odd:border-e">
         <dt class="text-xs text-n-slate-10"><%= t("super_admin.accounts.billing.#{key}") %></dt>
@@ -18,6 +18,10 @@
     <div class="space-y-1.5">
       <%= f.label :trial_ends_at, t("super_admin.accounts.billing.trial_ends_at"), class: "text-xs text-n-slate-11" %>
       <%= f.date_field :trial_ends_at, value: billing.trial_ends_at&.to_date, class: ui(:input) %>
+    </div>
+    <div class="space-y-1.5">
+      <%= f.label :bought_credits, t("super_admin.accounts.billing.bought_credits"), class: "text-xs text-n-slate-11" %>
+      <%= f.number_field :bought_credits, value: billing.bought_credits, min: 0, class: ui(:input) %>
     </div>
     <label class="flex items-center gap-2 text-body-main">
       <%= f.check_box :exempt, checked: billing.exempt, class: ui(:checkbox) %>

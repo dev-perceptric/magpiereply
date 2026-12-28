@@ -13,16 +13,19 @@ class Magpie::VoiceCallRecorder
 
   # The same call again answers with the conversation it already has.
   def perform
-    existing = @account.conversations.find_by(identifier: identifier)
-    return existing if existing
+    conversation = @account.conversations.find_by(identifier: identifier) || add_conversation
+    Magpie::Billing::CreditMeter.new(@account).count_call(conversation, @call[:seconds])
+    conversation
+  end
 
+  private
+
+  def add_conversation
     conversation = ActiveRecord::Base.transaction { create_conversation.tap { |created| add_messages(created) } }
     # Incoming messages open a conversation, so a call that needs no one is resolved after they're in.
     conversation.resolved! unless @call[:needs_reply]
     conversation
   end
-
-  private
 
   def identifier
     "magpie-call-#{@call[:call_id]}"
@@ -57,8 +60,7 @@ class Magpie::VoiceCallRecorder
     Array(@call[:transcript]).each do |line|
       from_caller = line[:who] == 'caller'
       conversation.messages.create!(message.merge(content: line[:text], message_type: from_caller ? :incoming : :outgoing,
-                                                  sender: from_caller ? conversation.contact : @bot,
-                                                  content_attributes: from_caller ? {} : { magpie_answer: true }))
+                                                  sender: from_caller ? conversation.contact : @bot))
     end
     conversation.messages.create!(message.merge(content: note, message_type: :outgoing, private: true, sender: @bot))
   end

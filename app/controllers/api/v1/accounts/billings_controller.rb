@@ -1,4 +1,4 @@
-# Settings → Billing: the trial, the plan, AI conversations and the way to Stripe. Administrators only, and
+# Settings → Billing: the trial, the plan, credits and the way to Stripe. Administrators only, and
 # reachable while the account is locked so an administrator can pick a plan.
 class Api::V1::Accounts::BillingsController < Api::V1::Accounts::BaseController
   skip_before_action :check_billing_lock
@@ -18,6 +18,13 @@ class Api::V1::Accounts::BillingsController < Api::V1::Accounts::BaseController
 
     url = Magpie::Billing::Checkout.new(account: Current.account, user: Current.user)
                                    .url(plan: params[:plan], interval: params[:interval], return_url: billing_page_url)
+    render json: { url: url }
+  end
+
+  def credits
+    return render json: { error: I18n.t('magpie.billing.not_subscribed') }, status: :unprocessable_entity unless @billing.subscribed?
+
+    url = Magpie::Billing::Checkout.new(account: Current.account, user: Current.user).credits_url(return_url: billing_page_url)
     render json: { url: url }
   end
 

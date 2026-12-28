@@ -97,5 +97,15 @@ RSpec.describe 'AI agent: voice', type: :request do
       post "#{base}/voice_calls", params: call, headers: admin.create_new_auth_token, as: :json
       expect(response).to have_http_status(:unauthorized)
     end
+
+    it 'saves a call after the trial ended, so no message is lost' do
+      with_modified_env(BILLING_STRIPE_SECRET_KEY: 'sk_test_magpie') do
+        account.billing.update!(trial_ends_at: 1.day.ago)
+        post "#{base}/voice_calls", params: call, headers: { api_access_token: bot.access_token.token }, as: :json
+      end
+
+      expect(response).to have_http_status(:success)
+      expect(account.conversations.count).to eq(1)
+    end
   end
 end

@@ -27,8 +27,19 @@ RSpec.describe 'Stripe billing webhooks', type: :request do
 
   it 'syncs the new subscription when Checkout completes' do
     with_modified_env(**billing_env) do
-      expect { signed_post(event('checkout.session.completed', { id: 'cs_1', object: 'checkout.session', subscription: 'sub_2' })) }
+      session = { id: 'cs_1', object: 'checkout.session', mode: 'subscription', subscription: 'sub_2' }
+      expect { signed_post(event('checkout.session.completed', session)) }
         .to have_enqueued_job(Magpie::Billing::SubscriptionSyncJob).with('sub_2')
+    end
+  end
+
+  it 'adds credits when their payment goes through, at once or later' do
+    paid = { id: 'cs_2', object: 'checkout.session', mode: 'payment', subscription: nil }
+
+    with_modified_env(**billing_env) do
+      %w[checkout.session.completed checkout.session.async_payment_succeeded].each do |type|
+        expect { signed_post(event(type, paid)) }.to have_enqueued_job(Magpie::Billing::CreditPurchaseSyncJob).with('cs_2')
+      end
     end
   end
 

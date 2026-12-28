@@ -10,6 +10,7 @@ import { signedByCartesia } from '../src/voice/calls.js';
 import { createCartesiaClient } from '../src/voice/cartesia.js';
 import { compileAgent } from '../src/voice/compile.js';
 import { withNotice } from '../src/voice/notice.js';
+import { sweepCallLimits } from '../src/voice/limits.js';
 import { refreshAnswers, toolSecret, type VoiceDeps } from '../src/voice/publisher.js';
 import { newDraft, VoiceDraft } from '../src/voice/settings.js';
 import { createVoiceLibrary, toVoice } from '../src/voice/voices.js';
@@ -450,5 +451,77 @@ describe('after a call', () => {
     expect(pushed).not.toContain('Not ready yet.');
     const { body } = await call('GET', `/agents/${id}`);
     expect(body.draft).toMatchObject({ instructions: 'Not ready yet.', content: [{ title: 'Shipping to Canada' }] });
+  });
+});
+
+describe('A plan', () => {
+  const HOUR = 60 * 60_000;
+  const at = (offset: number) => new Date(Date.now() + offset).toISOString();
+  const plan = (change: Record<string, unknown> = {}) =>
+    app().request('/internal/accounts/1/plan', internalCall('PUT', { ai_budget_usd: 40, staff_uses: 300, voice: true, ...change }));
+  const updates = async (id: number) => requests(`PATCH /v1/agents/${await liveId(id)}`);
+
+  it('has voice, without the account being listed', async () => {
+    voice.accounts = [];
+    expect((await call('GET', '')).body.status).toBe('not_enabled');
+    await plan();
+    expect((await call('GET', '')).body).toMatchObject({ status: 'ready', limited: false });
+    await plan({ voice: false });
+    expect((await call('GET', '')).body.status).toBe('not_enabled');
+  });
+
+  it('takes messages once its credits are used up, and answers again when they come back', async () => {
+    const id = await makeAgent({
+      transfers: [{ id: 'tom1', name: 'Tom', number: '+14155550100', when: 'Heating is off' }],
+      content: Array.from({ length: 6 }, (_, i) => ({ id: `item-${i}`, title: `Topic ${i}`, body: 'x'.repeat(4000) })),
+    });
+    await call('POST', `/agents/${id}/publish`);
+    await edit(id, { instructions: 'Not ready yet.' });
+    await sweepCallLimits(voice);
+    expect(await updates(id)).toHaveLength(0);
+
+    await plan({ calls_limited_from: at(-HOUR), calls_limited_until: at(HOUR) });
+    expect((await call('GET', '')).body.limited).toBe(true);
+    await sweepCallLimits(voice);
+    await sweepCallLimits(voice);
+    const [limited, ...again] = await updates(id);
+    expect(again).toHaveLength(0);
+    expect(limited!.body.config.instructions).toContain('you can only take messages and put callers through');
+    expect(limited!.body.config.instructions).not.toContain('Not ready yet.');
+    expect(limited!.body.config.tools).toHaveLength(1);
+    expect(limited!.body.config.knowledge_base_documents).toEqual([]);
+    expect(limited!.body.config.system_tools.transfer_to_number.transfers).toHaveLength(1);
+
+    // The end passes on its own. The documents were kept, so nothing is made again.
+    await db.query("update agent.teams set calls_limited_until = now() - interval '1 minute'");
+    const documents = requests('POST /agents/documents').length;
+    await sweepCallLimits(voice);
+    const back = (await updates(id)).at(-1)!;
+    expect(back.body.config.instructions).not.toContain('Only for now');
+    expect(back.body.config.knowledge_base_documents).toHaveLength(1);
+    expect(requests('POST /agents/documents')).toHaveLength(documents);
+  });
+
+  it('limits an agent published after the credits ran out, and leaves test calls alone', async () => {
+    const id = await makeAgent();
+    await plan({ calls_limited_from: at(-HOUR) });
+    await call('POST', `/agents/${id}/publish`);
+    await call('POST', `/agents/${id}/tests`);
+    const [live, test] = requests('POST /v1/agents').map(request => request.body.config.instructions as string);
+    expect(live).toContain('you can only take messages.');
+    expect(test).not.toContain('Only for now');
+  });
+
+  it('tries again when Cartesia could not take the change', async () => {
+    const id = await makeAgent();
+    await call('POST', `/agents/${id}/publish`);
+    const what = `PATCH /v1/agents/${await liveId(id)}`;
+    await plan({ calls_limited_from: at(-HOUR) });
+    answers[what] = () => Response.json({ message: 'Busy.' }, { status: 500 });
+    await sweepCallLimits(voice);
+    delete answers[what];
+    await sweepCallLimits(voice);
+    await sweepCallLimits(voice);
+    expect(requests(what)).toHaveLength(2);
   });
 });

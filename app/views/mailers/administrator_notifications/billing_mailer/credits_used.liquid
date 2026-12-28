@@ -1,0 +1,21 @@
+<p>Hello there,</p>
+
+{% if meta.reached %}
+<p><strong>{{ meta.account_name }}</strong> has used all {{ meta.total }} of its credits for this month.</p>
+
+<p>Magpie now passes new conversations to your team, and finishes the ones it already started. If you have a voice agent, it still picks up: it takes a message or puts the caller through to your team. Your price stays the same.</p>
+{% else %}
+<p><strong>{{ meta.account_name }}</strong> has used {{ meta.used }} of its {{ meta.total }} credits for this month. Each AI conversation uses one, and so does each minute on the phone.</p>
+
+<p>Magpie keeps answering until they're used up. After that, it passes new conversations to your team. Your price stays the same.</p>
+{% endif %}
+
+{% if meta.trialing %}
+<p>You're on a free trial. To give Magpie more credits now, <a href="{{ action_url }}">choose a plan</a>.</p>
+{% elsif meta.largest_plan %}
+<p>You get {{ meta.limit }} more on {{ meta.resets_on }}. If you need more before then, <a href="{{ action_url }}">buy extra credits</a>.</p>
+{% else %}
+<p>You get {{ meta.limit }} more on {{ meta.resets_on }}. If you need more before then, <a href="{{ action_url }}">move to a bigger plan or buy extra credits</a>.</p>
+{% endif %}
+
+<p>The MagpieReply team</p>
