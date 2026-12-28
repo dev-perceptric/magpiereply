@@ -114,7 +114,7 @@ At $0.16 per 1,000 emails, and about 500 emails a team each month, this comes to
 
 ## Still to do
 
-- **Voice billing:** voice agents are built but off. Turn them on for chosen accounts with `VOICE_ACCOUNTS`, and bill minutes before opening them to everyone (`docs/voice.md`).
+- **Voice:** built and part of every plan. It needs `CARTESIA_API_KEY` on the server, and `VOICE_ACCOUNTS` for chosen accounts while billing is off (`docs/voice.md`).
 - **Billing:** built but off until the MagpieReply Stripe account's keys are added (`docs/billing.md`).
 
 - **Domain and email:** `https://www.magpiereply.com` and `hello@magpiereply.com` are placeholders in `config/installation_config.yml` and `website/`. The domain is registered, but check that you own it before launch.

@@ -12,7 +12,7 @@ A dog groomer can't answer the phone. She's got both hands on a wet spaniel. The
 
 If your work happens with your hands, in a treatment room or on top of a ladder, that's your phone too. Voicemail doesn't help much, because plenty of people hang up at the beep and try the next number. A full-time receptionist fixes it, for the price of a full-time receptionist.
 
-AI receptionists sit in between. They pick up at any hour, answer the usual questions, take a message or book the appointment, and cost most small businesses between $25 and $200 a month. We compared 7 of them in December 2026 using their websites and price lists. We didn't place test calls, but every tool here except two has a free way for you to do that, and we'll suggest what to say. MagpieReply is ours, and it's first because it keeps calls, chats and emails in one place. Its voice agent is in early access and has no public price yet, so if you need something this week, start at number 2.
+AI receptionists sit in between. They pick up at any hour, answer the usual questions, take a message or book the appointment, and cost most small businesses between $25 and $200 a month. We compared 7 of them in December 2026 using their websites and price lists. We didn't place test calls, but every tool here except two has a free way for you to do that, and we'll suggest what to say. MagpieReply is ours, and it's first because it keeps calls, chats and emails in one place. It can't book appointments, so if you need that, start at number 2.
 
 ## What Is an AI Receptionist?
 
@@ -70,9 +70,9 @@ MagpieReply is a shared inbox for customer messages with an AI voice agent that 
 
 On a call, it answers questions from the information you give it, takes messages and reads phone numbers back to check them, and transfers calls to the people you list, for the reasons you describe. It speaks about 40 languages, up to 6 for each agent.
 
-You can't sign up for it with a credit card yet. The voice agent is in early access, so you write to us, we turn it on for your account, and the price isn't decided. It doesn't book appointments either, and that's a real gap for a groomer or a dentist. If you need your phone covered next Monday, choose Upfirst or Rosie.
+It's part of every plan, and each minute on the phone uses one credit. The 300 credits on Starter are shared with your chats, so a busy chat widget leaves less for calls. It doesn't book appointments, and that's a real gap for a groomer or a dentist. If your callers mostly want a time slot, choose Upfirst.
 
-You can get a US number from us or connect a Twilio number. If you'd like to try it, tell us what your callers ask on the [voice page](/voice/).
+You can get a US number from us or connect a Twilio number. The [voice page](/voice/) shows how a call works.
 
 **Pros:**
 - Calls, chats and emails in one inbox
@@ -80,12 +80,14 @@ You can get a US number from us or connect a Twilio number. If you'd like to try
 - Can email a code to check who's calling before it opens their account
 
 **Cons:**
-- Early access, so you have to ask for it
-- No public price
 - Can't book appointments
+- Calls and chats use the same credits
 
 **Pricing:**
-- Not set yet. We'll go through it with you before your agent takes real calls
+- Starter: $49/month, 300 credits
+- Growth: $149/month, 1,000 credits
+- 1 credit is 1 call minute or 1 AI conversation
+- 100 extra credits: $20
 
 ### 2. Upfirst
 
@@ -257,15 +259,15 @@ Say you get 80 calls from 80 different people. In the first column they last thr
 | Smith.ai (AI) | About $80 to $160 | About $80 to $160 | Yes |
 | Dialzara | $108 (Pro + 20 minutes) | $199 (Plus) | Yes |
 | Lindy | Depends on credits | Depends on credits | Yes |
-| MagpieReply | No price yet | No price yet | No |
+| MagpieReply | $49 | $89 (Starter + 200 credits) | No |
 
-Prices are for monthly billing. Look at the two columns next to each other. Rosie wins with short calls, and three minutes more per call puts it behind Upfirst and Goodcall. That's why it pays to know your average.
+Prices are for monthly billing. Look at the two columns next to each other. Rosie and MagpieReply win with short calls. Three minutes more per call puts both behind Upfirst and Goodcall. That's why it pays to know your average.
 
 ## AI Receptionist Comparison
 
 | Tool | What it counts | Starts at | Transfers calls | Languages | Free trial |
 |---|---|---|---|---|---|
-| MagpieReply | Not set | Not set | Yes | About 40 | Early access |
+| MagpieReply | Minutes | $49/month | Yes | About 40 | Free test calls |
 | Upfirst | Calls | $24.95/month | Every plan | 30+ | 14 days or 100 calls |
 | Rosie | Minutes | $49/month | From $149 | English, Spanish | 7 days |
 | Goodcall | Different callers | $79/month | Yes | Ask them | Free to build and test |

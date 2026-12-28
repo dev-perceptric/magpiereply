@@ -61,7 +61,7 @@ MagpieReply is an omnichannel inbox with an AI agent. It's ours, so I'll stick t
 
 You choose what the AI does on each channel. You could let Magpie answer website chat by itself, have it draft emails for you to approve, and keep it off Instagram altogether. When it hands a conversation over, the note says what the customer wants and what's been tried, so Friday's WhatsApp doesn't start from zero.
 
-Phone is the gap. Our [voice agent](/voice/) is in early access and gets turned on per account. If calls are a third of your support, start with Zendesk or LiveAgent.
+The phone is covered too. Our [voice agent](/voice/) answers your number and passes callers to your team, and it's on every plan. People can't make or take calls in the inbox itself, so if calls are a third of your support, start with Zendesk or LiveAgent.
 
 **Pros:**
 - Ten channels plus an API on every plan
@@ -70,14 +70,15 @@ Phone is the gap. Our [voice agent](/voice/) is in early access and gets turned 
 - Contact history and merging of duplicates
 
 **Cons:**
-- Voice is early access, with no public price
+- No phone for your own team, only the voice agent
 - No order data from Shopify yet
 - Young product, few integrations
 
 **Pricing:**
-- Starter: $49/month, 300 AI conversations
-- Growth: $149/month, 1,000 AI conversations
-- Business: $399/month, 3,000 AI conversations
+- Starter: $49/month, 300 credits
+- Growth: $149/month, 1,000 credits
+- Business: $399/month, 3,000 credits
+- 1 credit is 1 AI conversation or 1 call minute
 - Unlimited teammates and every feature on all three
 - Magpie is free during early access
 

@@ -26,7 +26,7 @@ Cartesia runs the calls: it hears the caller, runs the language model and speaks
 1. In Cartesia, make an API key.
 2. On the server, add these to `agent-api` and `agent-worker` in `/docker/magpiereply/docker-compose.yml`, with the key itself in `/docker/magpiereply/.env`. Then restart both. A GitHub secret isn't enough, because deploys don't copy secrets to the server:
    - `CARTESIA_API_KEY`: the key. Without it, nothing about voice shows up in the dashboard.
-   - `VOICE_ACCOUNTS`: `all`, or account ids such as `1,42`. It's empty by default, so nobody has voice until you choose who.
+   - `VOICE_ACCOUNTS`: only for accounts without a plan. While billing is on, every account has voice and this can stay empty. While it's off, list account ids such as `1,42`. `all` gives calls to anyone who signs up, with no limit and at our cost.
 3. For Account access, also turn on `VERIFICATION_EMAILS` (`docs/phase-3.md`).
 
 ## Starting from the chat agent
@@ -44,9 +44,16 @@ A voice agent also uses what the team settled on the Answers page, so nobody has
 
 New numbers are US only. Teams elsewhere can bring a Twilio number.
 
-## Before you open it to everyone
+## Credits
 
-**Voice minutes aren't billed yet.** Plans don't count them, so each account in `VOICE_ACCOUNTS` calls at our cost. Keep the list to accounts you trust until minutes are on the bill.
+Every plan includes voice, and each minute on the phone uses one credit from the same credits as chats (`docs/billing.md`). `VoiceCallRecorder` counts a call when it ends. Test calls and calls where nobody speaks are free.
+
+Cartesia can't turn a call away, so when credits run out the live agent itself changes. Every minute, `sweepCallLimits` (`agent/src/voice/limits.ts`) looks for agents whose team just ran out or has credits again:
+
+- **Out of credits:** the agent still picks up, takes messages and puts callers through. It stops answering questions and looking things up. The Agents page says so and links to Billing.
+- **Credits again:** the published version comes back.
+
+A call already under way keeps the version it started with. A locked account's agents take messages too, and those messages are saved for when the team comes back.
 
 ## Running cost
 
@@ -60,5 +67,7 @@ This assumes one team in four uses voice, for 500 minutes a month each.
 | Test calls (at most 20 minutes per agent, one agent per team, check) | ~$10 | ~$90 |
 | Server and Postgres | $0 more | $0 more |
 | **Added each month** | **~$310** | **~$3,190** |
+
+Plans pay for this: a credit brings in 12 to 20 cents and a minute costs about 5. The 500 minutes in the table are more than Starter's 300 credits, so those teams would be on Growth or buying extra credits.
 
 The Playground asks Claude twice for each question, once for the live version and once for the draft. It shares Preview's limit of 60 answers an hour per account, so it can't cost more than Preview already could. AI training in the inbox adds no model calls.

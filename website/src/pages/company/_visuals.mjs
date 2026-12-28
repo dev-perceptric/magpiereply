@@ -19,8 +19,8 @@ const meter = (label, used, total) => {
 };
 
 // Settings, Billing in the app: the plan and the AI conversations used this month.
-export function billing({ plan = 'Growth', interval = 'monthly', renews = 'January 1', ai = [642, 1000] } = {}) {
-  const body = `<div class="ui-card-b"><span class="ui-label">Your plan</span><div style="display:flex;align-items:baseline;gap:8px;margin-top:8px"><span class="ui-big">${plan}</span>${pill('Current', 'blue')}</div><div class="muted" style="font-size:12.5px;margin-top:6px">${plan}, billed ${interval}. Renews on ${renews}.</div>${meter('AI conversations this month', ai[0], ai[1])}</div><div class="ui-quote">Conversations Magpie answered itself. Drafts your team sends don't count.</div><div class="ui-lines"><div><span class="ico">${icon('users')}</span><div><b>Unlimited teammates</b><small>Every channel and feature</small></div></div></div><div class="ui-card-b"><span class="ui-btn">Invoices and payment</span></div>`;
+export function billing({ plan = 'Growth', interval = 'monthly', renews = 'January 1', credits = [642, 1000] } = {}) {
+  const body = `<div class="ui-card-b"><span class="ui-label">Your plan</span><div style="display:flex;align-items:baseline;gap:8px;margin-top:8px"><span class="ui-big">${plan}</span>${pill('Current', 'blue')}</div><div class="muted" style="font-size:12.5px;margin-top:6px">${plan}, billed ${interval}. Renews on ${renews}.</div>${meter('Credits this month', credits[0], credits[1])}</div><div class="ui-quote">518 AI conversations and 124 call minutes. Drafts your team sends are free.</div><div class="ui-lines"><div><span class="ico">${icon('users')}</span><div><b>Unlimited teammates</b><small>Every channel and feature</small></div></div></div><div class="ui-card-b"><span class="ui-btn">Invoices and payment</span></div>`;
   return card({ title: 'Settings · Billing', iconName: 'card', right: '<span class="ui-label">Stripe</span>', body });
 }
 

@@ -4,7 +4,7 @@ import { cta, faq, features, hero, links, pair, split, stage } from '../../secti
 import * as V from '../../visuals.mjs';
 import { icon } from '../../kit.mjs';
 
-const CTAS = [['Ask for a voice agent', LINKS.CONTACT], ['See the chat agent', '/ai-agent/', 'link']];
+const CTAS = [['Get started', LINKS.SIGNUP], ['See the chat agent', '/ai-agent/', 'link']];
 const line = (name, title, sub, right = '') => `<div><span class="ico">${icon(name)}</span><div><b>${title}</b><small>${sub}</small></div>${right ? `<span class="r">${right}</span>` : ''}</div>`;
 const card = (title, iconName, rows, right = '') => V.card({ title, iconName, right, body: `<div class="ui-lines">${rows.join('')}</div>` });
 
@@ -51,16 +51,15 @@ const training = card('Question it could not answer', 'search', [
 export default {
   path: '/voice/',
   title: 'Voice agent',
-  description: 'An AI voice agent that answers your phone, takes messages and passes callers to the right person. Every call lands in your inbox with a summary. Turned on by request.',
+  description: 'An AI voice agent that answers your phone, takes messages and passes callers to the right person. Every call lands in your inbox with a summary. Included in every plan.',
   sections: [
     hero({
       layout: 'split',
       crumbs: [['Home', '/'], ['Product'], ['Voice agent']],
-      state: 'ask',
       title: 'An AI agent that <em>answers your phone</em>',
       lead: 'Callers ask their question out loud and get an answer right away. When they need a person, the agent takes a message or puts them through.',
       ctas: CTAS,
-      note: ['Works at any hour', 'About 40 languages', 'Every call in your inbox'],
+      note: ['Included in every plan', 'Works at any hour', 'About 40 languages'],
       visual: stage({ tone: 'lilac', content: callCard() }),
     }),
     features({
@@ -107,8 +106,9 @@ export default {
     }),
     faq({
       items: [
-        ['How do I get it?', "We turn voice on for one account at a time. Write to us with a few things your callers ask about, and we'll help you set it up."],
-        ['How much does it cost?', "Voice isn't part of our plans yet, and we haven't set a price. We'll go through it with you before your agent takes real calls."],
+        ['How do I get it?', "It's in every plan. Sign up, open AI Agent, Agents, and add a voice agent. Then connect a number, make a test call and publish."],
+        ['How much does it cost?', 'It\'s part of every plan, from $49 a month. Each minute on the phone uses one credit, from the same credits as your chats. Starter has 300 a month, Growth has 1,000 and Business has 3,000. See <a href="/pricing/">pricing</a>.'],
+        ['What happens when we run out of credits?', 'The agent still picks up. It takes messages and puts callers through to your team, and goes back to answering questions when you have credits again. A call already under way is never cut short.'],
         ['Can I keep my phone number?', 'You can connect a Twilio number, or get a new US number in the app. Outside the US, a Twilio number is the way to go for now.'],
         ['Do callers know the call may be recorded?', 'The agent says so at the start of the call by default. You can change the wording or switch it off, so please check the rules where your callers live.'],
         ['Is it the same agent as the one in chat?', 'They are separate, so each can have its own tone and procedures. They share your inbox, your customers, your connected apps and the answers your team has saved.'],
@@ -122,6 +122,6 @@ export default {
         { href: '/industries/home-services/', icon: 'wrench', title: 'Home services', text: 'New jobs, prices and urgent problems.' },
       ],
     }),
-    cta({ title: 'Try a voice agent <em>on your phone line</em>', lead: "Tell us what your callers usually ask. We'll turn voice on for your account and help you set it up.", ctas: CTAS.slice(0, 1).concat([['See the chat agent', '/ai-agent/', 'link']]), small: "The chat and email agent is free for now.", steps: [['chat', 'Write to us', 'Tell us about your business and what people call about.'], ['wave', 'Set it up', 'Pick a voice, check the answers and make a few test calls.'], ['call', 'Connect a number', 'Publish the agent, and it starts answering that number.']] }),
+    cta({ title: 'Try a voice agent <em>on your phone line</em>', lead: 'Set one up from the chat agent you already have, and call it yourself before any customer does.', ctas: CTAS, small: 'MagpieReply is free for now.', steps: [['wave', 'Set it up', 'Pick a voice and check what it knows about your business.'], ['mic', 'Make a test call', 'Ask what your callers usually ask. Test calls are free.'], ['call', 'Connect a number', 'Publish the agent, and it starts answering that number.']] }),
   ],
 };

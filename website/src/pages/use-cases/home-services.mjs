@@ -137,7 +137,7 @@ export default useCasePage({
   faqItems: [
     ['Can Magpie book the visit?', "Not yet. It collects the details and hands them to your team to confirm. If you use a booking page, it can share the link."],
     ['Can it give a quote?', 'It can share the fixed prices on your site. Anything that needs a look goes to your team.'],
-    ['Does it answer phone calls?', 'No. It answers chat, email, WhatsApp and the other messaging apps.'],
+    ['Does it answer phone calls?', 'Yes. The <a href="/voice/">voice agent</a> is part of every plan. It answers questions, takes messages and puts urgent calls through to the person you choose.'],
     ['We\'re only three people. Is it worth it?', 'It can be, because small teams have nobody spare to answer messages. Magpie is free for now, so you can try it for a week and see.'],
   ],
   close: { title: 'Try Magpie <em>with your own website</em>', lead: 'Add your website, ask Magpie what a new customer would ask, and check its answers before customers see them.' },

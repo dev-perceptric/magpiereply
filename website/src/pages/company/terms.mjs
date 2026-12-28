@@ -27,7 +27,8 @@ const BODY = `
 <h2>Plans and payment</h2>
 <ul>
 <li>Paid plans are billed ahead, monthly or yearly. Prices are on the <a href="/pricing/">pricing page</a>.</li>
-<li>There are no extra charges on top of your plan. If you reach your plan's AI conversations for the month, the AI agent passes new ones to your team until the next month starts or you move to a bigger plan.</li>
+<li>Your plan comes with credits each month, used by AI conversations and voice agent calls. If you run out, the AI agent passes new conversations to your team and the voice agent only takes messages or puts callers through, until the next month starts, you buy more credits or you move to a bigger plan. Unused monthly credits don't carry over.</li>
+<li>We never add charges on our own. Extra credits are only bought by an administrator on your account. They're used after your monthly credits and carry over while your account is open.</li>
 <li>You can cancel at any time. A monthly plan stops at the end of the month. A yearly plan runs to the end of its term.</li>
 <li>If we change prices, we'll tell you at least 30 days before the change reaches your bill.</li>
 </ul>

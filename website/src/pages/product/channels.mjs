@@ -118,7 +118,7 @@ export default {
       items: [
         ['How many channels can we connect?', 'As many as you need. Each one is an inbox with its own team, hours and settings.'],
         ['Does Magpie work on every channel?', 'Yes. Turn Magpie on, in Draft or Auto, for each inbox you choose.'],
-        ['Do you support phone calls?', 'Not yet. Voice is on the way.'],
+        ['Do you support phone calls?', 'Yes. A <a href="/voice/">voice agent</a> answers your number, takes messages and passes callers to a person. Every call lands in the same inbox.'],
       ],
     }),
     cta({ title: 'Connect your <em>first channel</em>', lead: 'Connect chat, email and your messaging apps in minutes. Every reply goes back where the customer wrote.', ctas: [['Get started', LINKS.SIGNUP], ['Book a demo', LINKS.CONTACT, 'link']] }),

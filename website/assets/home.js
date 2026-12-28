@@ -126,7 +126,7 @@
       return `<div class="${index === picked ? 'on' : ''}">${plan.name}<strong>$${plan.price}</strong><span>up to ${limit}</span></div>`;
     }).join('');
     const team = seats === 1 ? 'just you' : `all ${seats} of you`;
-    byId('fits').textContent = `${PLANS[picked].name} fits. That's $${PLANS[picked].price} a month for ${team}, with no extra charges.`;
+    byId('fits').textContent = `${PLANS[picked].name} fits. That's $${PLANS[picked].price} a month for ${team}, with calls included.`;
     coins?.set(
       PLANS.map(plan => plan.price),
       picked

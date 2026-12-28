@@ -9,7 +9,7 @@ export const buttons = list => (list && list.length ? `<div class="actions">${li
 
 export const DEFAULT_CTAS = [['Get started', LINKS.SIGNUP], ['Try the demo', LINKS.DEMO, 'link']];
 
-export const stateTag = state => (state ? `<span class="state ${state}">${{ live: 'Live', ask: 'On request', soon: 'Coming' }[state]}</span>` : '');
+export const stateTag = state => (state ? `<span class="state ${state}">${{ live: 'Live', soon: 'Coming' }[state]}</span>` : '');
 
 const FEATHERS = '<canvas data-f="light" aria-hidden="true"></canvas>';
 const PANEL_FEATHERS = '<canvas data-f="panel" aria-hidden="true"></canvas>';

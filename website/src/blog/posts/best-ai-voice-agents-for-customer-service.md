@@ -12,7 +12,7 @@ You've probably stood in your kitchen at some point, saying "agent" into a phone
 
 People still call, though. They call when they're locked out, when money has gone missing, and when they've already tried the chat. AI voice agents are supposed to replace the menu with something that listens: you say what's wrong in your own words, and it either fixes it or gets you to someone who can.
 
-We compared 10 of them for teams that run a customer service line. If you're a small business that just wants the phone answered, you'll be happier with our [AI receptionists list](/blog/best-ai-receptionists-for-small-businesses/), which is cheaper and simpler. We worked from public pages in December 2026 and didn't put the agents on live calls. More than half of the vendors don't publish a price, and we say so each time. MagpieReply is ours. It's first for small teams that want calls, chats and emails together, and its voice agent is still in early access. If you run a contact center, start at number 2.
+We compared 10 of them for teams that run a customer service line. If you're a small business that just wants the phone answered, you'll be happier with our [AI receptionists list](/blog/best-ai-receptionists-for-small-businesses/), which is cheaper and simpler. We worked from public pages in December 2026 and didn't put the agents on live calls. More than half of the vendors don't publish a price, and we say so each time. MagpieReply is ours. It's first for small teams that want calls, chats and emails together. If you run a contact center, start at number 2.
 
 ## What Is an AI Voice Agent for Customer Service?
 
@@ -42,7 +42,7 @@ Voice is less forgiving than chat, and it's worth saying so. In chat, a slow rep
 
 | If you... | Start with |
 |---|---|
-| Want calls next to chats and emails, and can wait a little | MagpieReply |
+| Want calls next to chats and emails | MagpieReply |
 | Already have a help desk and want voice added to it | Fin |
 | Have developers and want the lowest cost per call | Retell AI |
 | Run a contact center on Five9, RingCentral or 8x8 | Synthflow |
@@ -63,20 +63,24 @@ MagpieReply is a shared inbox with an AI voice agent, and it's our own product. 
 
 It answers questions, takes messages, transfers callers to the right person and hangs up on robocalls. For account questions, it emails a 6-digit code that the caller reads back. One more thing to know about: the fact check that runs on our chat and email replies isn't something we claim for calls.
 
-The voice agent is in early access. You have to ask us for it, we can't quote you a public price, and it's a newcomer next to the names below. If you run a contact center, pick one of those. [Ask for early access here](/voice/).
+The voice agent is part of every plan. A minute on the phone uses one credit, and so does a chat conversation, so both come out of the same monthly amount. It's a newcomer next to the names below. If you run a contact center, pick one of those. [See how it works](/voice/).
 
 **Pros:**
 - Calls show up in the same inbox as everything else
 - About 40 languages, up to 6 per agent
 - Checks who's calling before it opens an account
+- On every plan, at a public price
 
 **Cons:**
-- Early access, and turned on by request
-- No price yet
+- New, with less of a track record than the others
 - Can't book, refund or change records
 
 **Pricing:**
-- Not set yet
+- Starter: $49/month, 300 credits
+- Growth: $149/month, 1,000 credits
+- Business: $399/month, 3,000 credits
+- 1 credit is 1 call minute or 1 AI conversation
+- 100 extra credits: $20
 
 ### 2. Fin
 
@@ -311,6 +315,7 @@ Let's go back to the queue from earlier: 2,000 calls, four minutes each, and the
 |---|---|---|
 | Retell AI | 8,000 minutes × $0.105, with your own phone service | $840 |
 | Agentforce, Flex Credits | 2,000 calls × 4 actions × $0.15 | $1,200 |
+| MagpieReply | Business ($399) + 5,000 extra credits × $0.20 | $1,399 |
 | Fin | 1,000 outcomes × $1.99 | $1,990 |
 | Agentforce, conversations | 2,000 × $2 | $4,000 |
 
@@ -320,7 +325,7 @@ Look at what moves each number. Longer calls raise Retell's bill and leave Fin's
 
 | Tool | How voice is charged | Public price | Other channels | Try it first |
 |---|---|---|---|---|
-| MagpieReply | Not set | No | Chat, email, WhatsApp, social | Early access |
+| MagpieReply | Per minute, from your credits | Yes | Chat, email, WhatsApp, social | Free test calls |
 | Fin | Per outcome | Yes | Chat, email, Slack, social | Online demo, 14-day trial |
 | Retell AI | Per minute | Yes | SMS, chat | $10 in credits |
 | Synthflow | Yearly agreement | No | Web chat, SMS and WhatsApp in the US | No trial |
