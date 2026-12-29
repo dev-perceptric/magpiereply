@@ -42,6 +42,8 @@ const REFUND_TOOLS = ['propose_refund', 'confirm_refund'];
 const WEBSITE_CHANNEL = 'Channel::WebWidget';
 const MAX_SHOWN_SOURCES = 3;
 const EMAIL_CHANNEL = 'Channel::Email';
+// What the customer reads when Magpie's own words were held back and the team wrote no hand-off message.
+const HELD_BACK_MESSAGE = 'Thanks for your message. A teammate will take a look and reply here.';
 const WEB_WIDGET_CHANNEL = 'Channel::WebWidget';
 
 export interface TurnDeps {
@@ -300,14 +302,6 @@ async function answerWithBrain(
     return;
   }
 
-  // Enough answers of its own and the customer is still writing: that's for a person.
-  if (auto && (state.openReplies ?? 0) >= rules.max_replies) {
-    await recordStep(deps.db, { runId, name: 'skip', output: { reason: 'reply_limit', limit: rules.max_replies }, durationMs: 0 });
-    const note = `Magpie answered ${rules.max_replies} times and the customer is still writing. Over to you.`;
-    await handOver('reply_limit', note, { outcome: 'handed_off', handoff: true, labels: [NEEDS_HUMAN] });
-    return;
-  }
-
   // A teammate who gives a conversation to Magpie decides for it, whatever the channel is set to.
   const isAssigned = conversation.meta.assignee_type === 'AgentBot';
   const leaves = isAssigned ? null : reasonToLeave(rules, conversation, Boolean(state.inHours));
@@ -380,6 +374,23 @@ async function answerWithBrain(
     await handOver('team_rule', note, { outcome: 'rule_hand_off', engine: 'rule', handoff: true, labels: [NEEDS_HUMAN] }, false);
     return;
   }
+  // A rule might have wanted this chat and nobody could tell, so a person decides. A draft gets read by one anyway.
+  if (auto && prepared.unchecked.length > 0) {
+    const names = prepared.unchecked.map(name => `"${name}"`).join(', ');
+    const note = `Magpie couldn't check your escalation rules (${names}), so a person needs to look.`;
+    await handOver('other', note, { outcome: 'handed_off', handoff: true, labels: [NEEDS_HUMAN] });
+    return;
+  }
+
+  // Enough answers of its own and the customer is still writing: that's for a person. After the rules, so a
+  // rule's team and priority still count.
+  if (auto && (state.openReplies ?? 0) >= rules.max_replies) {
+    await recordStep(deps.db, { runId, name: 'skip', output: { reason: 'reply_limit', limit: rules.max_replies }, durationMs: 0 });
+    const note = `Magpie answered ${rules.max_replies} times and the customer is still writing. Over to you.`;
+    await handOver('reply_limit', note, { outcome: 'handed_off', handoff: true, labels: [NEEDS_HUMAN] });
+    return;
+  }
+
   const appsDeps = deps.apps ? { db: deps.db, encryptionKey: deps.encryptionKey, ...deps.apps } : undefined;
   const lookups = appsDeps ? await lookupsForTurn(appsDeps, team.id, customer, { turn: { conversationId, runId, messageId: lastMessageId } }) : undefined;
   const refunds = { teamId: team.id, conversationId, runId, customer, messages, lastMessageId, appTeams: prepared.teams };
@@ -465,7 +476,10 @@ async function answerWithBrain(
 
   const named = result.handoff ? prepared.teams.find(candidate => candidate.name === result.handoff!.team) : undefined;
   if (auto && named) await assignNamedTeam(deps, app, { ...ids, conversationId }, named);
-  await applyLabels(deps, app, { ...ids, conversationId }, result.labels ?? []);
+  const holdBack = auto ? reasonToHoldBack(result) : null;
+  const goesToPeople = Boolean(result.handoff) || holdBack !== null;
+  const labels = holdBack === null ? (result.labels ?? []) : [...new Set([...(result.labels ?? []), NEEDS_HUMAN])].sort();
+  await applyLabels(deps, app, { ...ids, conversationId }, labels);
 
   // Save first, so a retry never sends these messages to the brain twice.
   const draftId = await saveDraft(deps.db, {
@@ -481,33 +495,33 @@ async function answerWithBrain(
     guard: result.guard ?? null,
     verificationEmail: result.verification_email ?? null,
   });
-  const holdBack = auto ? reasonToHoldBack(result) : null;
   const sendsAnswer = auto && holdBack === null;
-  // The team's own hand-off message replaces Magpie's words, and goes out even when those were held back.
-  const handoffMessage = auto && result.handoff && rules.handoff_message ? rules.handoff_message : null;
+  // The team's own hand-off message replaces Magpie's words. When those were held back the customer still hears that a
+  // person takes over.
+  const handoffMessage = auto && goesToPeople ? rules.handoff_message || (holdBack === null ? null : HELD_BACK_MESSAGE) : null;
   const outgoing = handoffMessage ?? (sendsAnswer ? result.reply : null);
   const sentDraftId = sendsAnswer ? draftId : null;
   state = {
     ...state,
     lastMessageId,
     // Once handed off, always counted as handed off, even after Magpie gets the conversation back.
-    handedOff: state.handedOff || Boolean(result.handoff),
-    withPeople: Boolean(result.handoff),
+    handedOff: state.handedOff || goesToPeople,
+    withPeople: goesToPeople,
     pendingReply: outgoing,
     pendingReplyDraftId: outgoing ? sentDraftId : null,
     // Telling the customer that a person takes over isn't an answer, so it doesn't use the plan.
-    pendingReplyCounts: Boolean(outgoing) && !result.handoff,
+    pendingReplyCounts: Boolean(outgoing) && !goesToPeople,
     pendingNote: withAttachmentNote(sendsAnswer ? (result.handoff ? handoffNote(result) : null) : draftNote(result, runId, holdBack), attached),
   };
   // People answer drafts and handoffs, so those belong in their Open view. An answer Magpie sent stays where it is.
   if (!sendsAnswer || result.handoff) await openForPeople();
   await saveConversationState(deps.db, team.id, conversationId, state);
-  await record({ ...brainTurn, outcome: outcomeOf(result, auto, holdBack), handoff: Boolean(result.handoff), labels: result.labels ?? [] });
-  if (result.handoff) await handedOff(reasonOf(result));
+  await record({ ...brainTurn, outcome: outcomeOf(result, auto, holdBack), handoff: Boolean(result.handoff), labels });
+  if (goesToPeople) await handedOff(result.handoff ? reasonOf(result) : 'held_back');
 
   if (outgoing) {
     const isRefundStep = result.tools.some(tool => REFUND_TOOLS.includes(tool.name) && !tool.refused);
-    const sources = rules.show_sources && conversation.meta.channel === WEBSITE_CHANNEL && !result.handoff ? shownSources(result) : [];
+    const sources = rules.show_sources && conversation.meta.channel === WEBSITE_CHANNEL && !goesToPeople ? shownSources(result) : [];
     await sendAutoReply(deps, app, ids, conversationId, outgoing, sentDraftId, !isRefundStep, state.pendingReplyCounts, sources);
     state = { ...state, pendingReply: null, pendingReplyDraftId: null, pendingReplyCounts: false, autoReplies: (state.autoReplies ?? 0) + 1 };
     await saveConversationState(deps.db, team.id, conversationId, state);

@@ -30,7 +30,7 @@ from parlant.core.sessions import Event, EventKind, EventSource, Session, Sessio
 from parlant.core.tracer import Tracer
 
 from .config import Config
-from .engine import Message, ModelUsage, ReplyRequest, cost_of, mask_history, review_reply, split_sources
+from .engine import Message, ModelUsage, ReplyRequest, cost_of, mask_history, promised_handoff, review_reply, split_sources
 from .knowledge import KnowledgeStore
 from .parlant_agents import TeamAgents
 from .parlant_host import BUDGETS, BudgetWatch, ParlantHost, production_host
@@ -125,7 +125,7 @@ async def run_parlant_reply(
     guard: dict[str, bool] | None = None
     if not stopped and review_model and (reply or turn.handoff):
         asked = [message.content for message in request.history if message.role == "customer"]
-        check, handoff_note, attack, review_usage = await review_reply(
+        check, handoff_note, attack, promised, review_usage = await review_reply(
             claude,
             review_model,
             reply=reply or None,
@@ -135,6 +135,9 @@ async def run_parlant_reply(
             handoff=turn.handoff,
         )
         guard = {"flagged": attack}
+        if promised and turn.handoff is None:
+            turn.handoff = promised_handoff(request, turn)
+            handoff_note = handoff_note if turn.handoff else None
         _add_tokens(tokens, review_usage)
         cost += by_model.add(review_model, review_usage, cost_of(review_model, review_usage))
         if not reply:

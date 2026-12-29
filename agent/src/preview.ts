@@ -17,6 +17,9 @@ import type { Matched } from './turns.js';
 export const PREVIEWS_PER_HOUR = 60;
 export const PREVIEW_LIMIT_MESSAGE = 'You can try 60 messages an hour. Try again in a few minutes.';
 
+// The app's channel behind each choice in the try-out, so rules on the channel match as they would live.
+const PREVIEW_CHANNELS = { chat: 'Channel::WebWidget', email: 'Channel::Email' } as const;
+
 export type PreviewInput = {
   messages: Array<{ role: 'customer' | 'magpie'; content: string }>;
   customer: { email?: string; verified: boolean };
@@ -87,7 +90,7 @@ export async function runPreview(
   const contact = input.contactId === null ? null : await contactFor(app, input.accountId, input.contactId);
   const conversation: AppConversation = {
     id: 0,
-    meta: { channel: null, sender: contact ? { id: contact.id, name: contact.name, email: contact.email } : null },
+    meta: { channel: PREVIEW_CHANNELS[input.channel], sender: contact ? { id: contact.id, name: contact.name, email: contact.email } : null },
   };
   const history = input.messages.map(message => ({ role: message.role === 'magpie' ? ('agent' as const) : ('customer' as const), content: message.content }));
   let prepared: PreparedTurn;

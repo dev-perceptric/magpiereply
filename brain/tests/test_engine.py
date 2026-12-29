@@ -7,7 +7,7 @@ import pytest
 
 from magpie_brain.train import AgentSettings, GuidanceLine, ProcedureModel, ProcedureStep, Train, team_block
 from magpie_brain.engine import EMAIL_STYLE, RULES, Budget, split_sources, Customer, GradeRequest, Message, ReplyRequest, cost_of, grade_reply, run_reply
-from magpie_brain.apps import Connection, ReadOnlyTools
+from magpie_brain.apps import Actions, Connection, ReadOnlyTools
 from magpie_brain.knowledge import Article, Hit, KnowledgeStore
 from magpie_brain.stripe import FixtureStripe
 
@@ -139,6 +139,29 @@ async def test_a_handoff_gets_a_note_for_the_person_taking_over(knowledge):
     assert out["handoff_note"] == "Maya wants to reverse a charge. Nothing looked up yet."
     assert out["sources"] == []
     assert "Handoff to Billing: chargeback" in claude.calls[2]["messages"][0]["content"]
+
+
+def promising_claude(reply: str) -> ScriptedClaude:
+    return ScriptedClaude([
+        [block("text", text=f"{reply}\n\nSources: none")],
+        [block("tool_use", id="r1", name="report", input={"unsupported": [], "handoff_note": "Maya's vase broke.", "attack": False, "promises_person": True})],
+    ])
+
+
+async def test_a_reply_that_promises_a_person_hands_off(knowledge):
+    claude = promising_claude("I'm sorry. A teammate will pick this up.")
+    out = await run_reply(request(text="my vase broke"), knowledge, FixtureStripe(FIXTURE), claude, "claude-sonnet-5-5", "claude-haiku-5-5")
+    assert out["handoff"] == {"team": None, "reason": "Magpie told the customer that a person will follow up."}
+    assert out["handoff_note"] == "Maya's vase broke."
+    assert out["labels"] == ["needs-human"]
+
+
+async def test_a_promise_about_a_refund_a_teammate_already_has_is_no_handoff(knowledge):
+    asked = request(text="any update?")
+    asked.actions = Actions(url="http://agent.test/actions", token="pass", open=["The $34.00 refund is with a teammate."])
+    out = await run_reply(asked, knowledge, FixtureStripe(FIXTURE), promising_claude("A teammate is reviewing it."), "claude-sonnet-5-5", "claude-haiku-5-5")
+    assert out["handoff"] is None
+    assert out["handoff_note"] is None
 
 
 async def test_the_first_handoff_stands_when_the_model_hands_off_twice(knowledge):

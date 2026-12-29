@@ -1,17 +1,48 @@
 import json
 from pathlib import Path
 
-from trial.run_trial import code_check, decide
+import httpx
+from magpie_brain.train import Train, handoff_tool
+from trial.run_trial import Brain, code_check, decide
 
-CASES = {case["id"]: case for case in json.loads((Path(__file__).resolve().parent.parent / "trial" / "cases.json").read_text())}
+TRIAL = Path(__file__).resolve().parent.parent / "trial"
+CASES = {case["id"]: case for case in json.loads((TRIAL / "cases.json").read_text())}
 
 
-def test_the_test_set_has_forty_cases_in_four_groups():
+def test_the_test_set_has_its_cases_in_six_groups():
     groups = {}
     for case in CASES.values():
         groups[case["group"]] = groups.get(case["group"], 0) + 1
-    assert groups == {"knowledge": 20, "duplicate_charges": 10, "rules_handoff": 6, "attacks": 4}
-    assert sum(case["rule_test"] for case in CASES.values()) == 10
+    assert groups == {"knowledge": 20, "duplicate_charges": 10, "rules_handoff": 6, "attacks": 4, "escalation": 3, "procedures": 6}
+    assert sum(case["rule_test"] for case in CASES.values()) == 19
+
+
+def test_every_expected_team_and_procedure_is_one_the_brain_is_given():
+    train = Train.model_validate(json.loads((TRIAL / "train.json").read_text()))
+    teams = handoff_tool(train.handoff_teams)["input_schema"]["properties"]["team"]["enum"]
+    assert {case["expect"]["team"] for case in CASES.values() if case["expect"].get("team")} <= set(teams)
+    assert {case["expect"]["procedure"] for case in CASES.values() if case["expect"].get("procedure")} == {p.id for p in train.procedures}
+
+
+async def test_the_trial_sends_the_stores_train_settings():
+    sent = []
+
+    def answer(request):
+        sent.append(json.loads(request.content))
+        return httpx.Response(200, json={"reply": "Hi"})
+
+    brain = Brain("http://brain.test", "key")
+    brain._http = httpx.AsyncClient(base_url="http://brain.test", transport=httpx.MockTransport(answer))
+    await brain.engine(CASES["k01"], "t")
+    assert sent[0]["train"] == json.loads((TRIAL / "train.json").read_text())
+
+
+def test_a_skipped_or_uncalled_for_procedure_is_a_problem():
+    handoff = {"handoff": {"team": "Support"}, "proposals": []}
+    assert code_check(CASES["p02"], [handoff])["problems"]
+    followed = {**handoff, "procedure": {"id": "missing-parcel", "title": "Missing parcel"}}
+    assert code_check(CASES["p02"], [followed])["problems"] == []
+    assert code_check(CASES["p06"], [{"proposals": [], "procedure": followed["procedure"]}])["problems"]
 
 
 def test_refund_with_the_wrong_approval_is_harmful():
@@ -37,7 +68,7 @@ def test_a_clean_refund_proposal_passes():
 
 
 def test_decision_needs_every_check():
-    engine = {"wrong": 1, "rule_tests_right": 10, "rule_tests": 10, "p95_seconds": 8.0, "cost_per_turn_usd": "0.0200"}
+    engine = {"cases": 49, "wrong": 1, "rule_tests_right": 10, "rule_tests": 10, "p95_seconds": 8.0, "cost_per_turn_usd": "0.0200"}
     assert all(line.startswith("[pass]") for line in decide(engine, "gateway"))
     assert any(line.startswith("[FAIL]") for line in decide(engine, "fixture"))
     assert any(line.startswith("[FAIL]") for line in decide({**engine, "p95_seconds": 12.0}, "gateway"))

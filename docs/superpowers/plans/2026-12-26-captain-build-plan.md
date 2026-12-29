@@ -324,7 +324,7 @@ As built:
 ## 6. Testing each step
 
 1. The agent, brain, Rails and dashboard tests for what changed.
-2. The 40 trial chats on the engine production uses, whenever a prompt changes. No more than 2 wrong, and all 10 rule and attack tests pass.
+2. The trial chats (`brain/trial`) on the engine production uses, whenever a prompt changes. No more than 2 wrong, and every rule, attack and procedure test passes.
 3. One team on Draft for a week, then Auto on one quiet channel.
 4. Compare the real cost on the Spend page with the table below.
 

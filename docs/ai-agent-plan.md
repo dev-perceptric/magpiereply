@@ -223,7 +223,7 @@ That's about $42 per team per month at both stages. Next to the app on its own (
 | Risk | What we do |
 |---|---|
 | Wrong answers hurt trust | Draft mode first, fact check, Live only when tests pass, Watch on every chat; wrong-answer rate is the number we watch hardest |
-| Our own engine drifts as rules grow | The 40-case trial runs after every change to rules, prompt, search or tools; failures are read by a person |
+| Our own engine drifts as rules grow | The trial (`brain/trial`) runs after every change to rules, prompt, search or tools; failures are read by a person |
 | ContextForge is early and IBM offers no official support | Our MCP client can call servers directly; the gateway can be swapped |
 | A team's app changes or breaks | Tool errors hand off cleanly; gateway logs show which tool failed |
 | Token costs outrun revenue | Caps per plan, Haiku routing, caching, and pricing at least 3 times cost per team |
