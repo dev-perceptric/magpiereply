@@ -1,7 +1,6 @@
 <script setup>
 import { computed, inject } from 'vue';
 import { useI18n } from 'vue-i18n';
-import Button from 'dashboard/components-next/button/Button.vue';
 import Flag from 'dashboard/components-next/flag/Flag.vue';
 import Input from 'dashboard/components-next/input/Input.vue';
 import Label from 'dashboard/components-next/label/Label.vue';
@@ -11,7 +10,11 @@ import AgentPageHeader from '../../components/AgentPageHeader.vue';
 import FieldLabel from '../../components/FieldLabel.vue';
 import MenuSelect from '../../components/MenuSelect.vue';
 import SectionTitle from '../../components/SectionTitle.vue';
-import { languageCountry, languageName, regionName } from '../../constants/voice';
+import {
+  languageCountry,
+  languageName,
+  regionName,
+} from '../../constants/voice';
 
 const { t, locale } = useI18n();
 const { draft, options } = inject('voiceAgent');

@@ -98,8 +98,7 @@ const regionOptions = computed(() =>
 );
 const isComplete = computed(() =>
   Object.entries(form.value).every(
-    ([key, value]) =>
-      value.trim() || (kind.value === NEW && key !== 'label')
+    ([key, value]) => value.trim() || (kind.value === NEW && key !== 'label')
   )
 );
 const submit = async () => {

@@ -212,15 +212,11 @@ const pronunciationFields = computed(() => [
           data-test="voice"
         >
           <Button
-            :icon="
-              playing === voice.id ? 'i-lucide-square' : 'i-lucide-play'
-            "
+            :icon="playing === voice.id ? 'i-lucide-square' : 'i-lucide-play'"
             variant="faded"
             color="slate"
             size="sm"
-            :aria-label="
-              t('AI_AGENT.VOICE.LIBRARY.PLAY', { name: voice.name })
-            "
+            :aria-label="t('AI_AGENT.VOICE.LIBRARY.PLAY', { name: voice.name })"
             @click="toggleSample(voice)"
           />
           <Flag

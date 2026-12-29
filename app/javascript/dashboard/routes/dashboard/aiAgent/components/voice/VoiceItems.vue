@@ -129,7 +129,11 @@ const onMenu = (action, index) =>
     <InlineEditor
       v-if="editing"
       ref="editor"
-      :title="editing.index < 0 ? t('AI_AGENT.VOICE.NEW') : nameOf(items[editing.index])"
+      :title="
+        editing.index < 0
+          ? t('AI_AGENT.VOICE.NEW')
+          : nameOf(items[editing.index])
+      "
       :icon="icon"
       @close="close"
     >

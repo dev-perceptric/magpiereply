@@ -14,7 +14,9 @@ const { t } = useI18n();
 </script>
 
 <template>
-  <ul class="reset-base list-none grid grid-cols-1 gap-3 p-0 m-0 sm:grid-cols-2">
+  <ul
+    class="reset-base list-none grid grid-cols-1 gap-3 p-0 m-0 sm:grid-cols-2"
+  >
     <li v-for="app in apps" :key="app.provider">
       <button
         type="button"
@@ -24,7 +26,10 @@ const { t } = useI18n();
         class="flex items-center w-full gap-3 p-3 rounded-lg outline outline-1 -outline-offset-1 outline-n-weak bg-transparent text-start transition-colors duration-150 enabled:hover:bg-n-alpha-1 disabled:cursor-not-allowed focus-visible:outline-2 focus-visible:outline-n-teal-9"
         @click="emit('connect', app)"
       >
-        <AppLogo :app="app.provider" :class="{ 'opacity-60': !app.available }" />
+        <AppLogo
+          :app="app.provider"
+          :class="{ 'opacity-60': !app.available }"
+        />
         <span
           class="flex-1 min-w-0 text-body-main font-medium text-n-slate-12 truncate"
         >
