@@ -3,7 +3,7 @@ import type { AppClient, AppConversation } from '../chatwoot.js';
 import type { Db } from '../db.js';
 import { companyOf, customerFacts, customerValues, fieldDetailsOf, fieldLabels, type AppContact } from './customer-data.js';
 import { brainTrainFrom, readTrainSections, type BrainTrain } from './for-brain.js';
-import { firstMatch, type MatchedRule, type SkippedRule, type TurnFacts } from './escalation.js';
+import { firstMatch, mightMatch, type MatchedRule, type SkippedRule, type TurnFacts } from './escalation.js';
 import type { TrainState } from './types.js';
 
 // The most spam guidelines the brain's detect accepts.
@@ -18,6 +18,7 @@ export type PreparedTurn = {
   detection: { costUsd: number; error: string | null } | null; // null when no attribute is on
   rule: MatchedRule | null; // the first escalation rule that matches, if any
   skipped: SkippedRule[]; // rules left out because a field they use is gone
+  unchecked: string[]; // names of rules that might have matched, had the detection not failed
   teams: Team[]; // the account's teams, for rule and hand-off assignment
 };
 
@@ -75,5 +76,7 @@ export async function prepareTurn(
     ...fieldLabels(details),
   };
   const { rule, skipped } = firstMatch(sections.escalation.rules, turnFacts, labels);
-  return { train, facts, attributes, detection, rule, skipped, teams };
+  const unread = detection?.error ? on.map(item => `attribute:${item.key}`) : [];
+  const unchecked = rule ? [] : mightMatch(sections.escalation.rules, turnFacts, unread);
+  return { train, facts, attributes, detection, rule, skipped, unchecked, teams };
 }

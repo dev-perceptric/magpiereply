@@ -84,6 +84,16 @@ export function describeCondition(condition: Condition, labels: Record<string, s
   return `${field} ${OP_WORDS[condition.op]} ${value}`;
 }
 
+// After a failed detection: the rules that would match if the attributes nobody could read said so. A rule whose other
+// conditions already fail, or that uses a field that is gone, can't.
+export function mightMatch(rules: EscalationRule[], facts: TurnFacts, unread: string[]): string[] {
+  const couldHold = (condition: Condition) =>
+    unread.includes(condition.field) || (condition.field in facts && holds(condition, facts[condition.field] ?? null));
+  return rules
+    .filter(rule => rule.enabled && rule.conditions.some(condition => unread.includes(condition.field)) && rule.conditions.every(couldHold))
+    .map(rule => rule.name);
+}
+
 export function firstMatch(
   rules: EscalationRule[],
   facts: TurnFacts,

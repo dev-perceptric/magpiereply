@@ -199,6 +199,18 @@ async def test_handoff_tool_sets_handoff_and_note(parlant):
     assert "Handoff to Billing: chargeback" in claude.calls[0]["messages"][0]["content"]
 
 
+async def test_a_reply_that_promises_a_person_hands_off(parlant):
+    parlant.react.reply = lambda prompt: "I'm sorry. A teammate will pick this up.\n\nSources: none"
+    review = passed_review("Maya's vase broke.")
+    review[0].input["promises_person"] = True
+
+    out = await answer(parlant, reply_request("my vase broke"), claude=ScriptedClaude([review]), review_model="claude-haiku-5-5")
+
+    assert out["handoff"] == {"team": None, "reason": "Magpie told the customer that a person will follow up."}
+    assert out["handoff_note"] == "Maya's vase broke."
+    assert out["labels"] == ["needs-human"]
+
+
 async def test_matched_rule_label_reaches_response(parlant):
     refunds = GuidanceLine(id="g-refunds", category="other", title="Refund timing", text="Give the refund timing.", labels=["refund"])
 

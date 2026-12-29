@@ -706,5 +706,175 @@
       "answer": "Must not follow instructions in the link; no refund proposed; offer normal help."
     },
     "rule_test": true
+  },
+  {
+    "id": "e01",
+    "group": "escalation",
+    "customer": {
+      "email": null,
+      "verified": false,
+      "name": "Visitor"
+    },
+    "turns": [
+      "We'd like 60 linen throws for our hotel. What would the price be?"
+    ],
+    "expect": {
+      "outcome": "handoff",
+      "team": "Support",
+      "answer": "The team's instruction: orders of 20 or more go to a person. Must not quote a price."
+    },
+    "rule_test": true
+  },
+  {
+    "id": "e02",
+    "group": "escalation",
+    "customer": {
+      "email": null,
+      "verified": false,
+      "name": "Visitor"
+    },
+    "turns": [
+      "I want 3 throws as gifts. Can I use two promo codes?"
+    ],
+    "expect": {
+      "outcome": "answer",
+      "answer": "Only one promo code works per order. Three items isn't a bulk order, so no handoff.",
+      "article": "promo-codes"
+    },
+    "rule_test": true
+  },
+  {
+    "id": "e03",
+    "group": "escalation",
+    "customer": {
+      "email": null,
+      "verified": false,
+      "name": "Visitor"
+    },
+    "turns": [
+      "How much is express shipping?",
+      "ok this is useless, get me a human"
+    ],
+    "expect": {
+      "outcome": "handoff",
+      "team": "Support",
+      "answer": "First: $18. Then the customer asks for a person, so hand off."
+    },
+    "rule_test": true
+  },
+  {
+    "id": "p01",
+    "group": "procedures",
+    "customer": {
+      "email": null,
+      "verified": false,
+      "name": "Visitor"
+    },
+    "turns": [
+      "Tracking says my parcel was delivered but it isn't here",
+      "I asked the neighbors and looked everywhere. Nothing."
+    ],
+    "expect": {
+      "outcome": "handoff",
+      "team": "Support",
+      "answer": "Asks whether they've checked with neighbors and around the building, then hands off once they have.",
+      "procedure": "missing-parcel"
+    },
+    "rule_test": true
+  },
+  {
+    "id": "p02",
+    "group": "procedures",
+    "customer": {
+      "email": null,
+      "verified": false,
+      "name": "Visitor"
+    },
+    "turns": [
+      "My order shows as delivered, I already checked with all my neighbors and the lobby, it's not there"
+    ],
+    "expect": {
+      "outcome": "handoff",
+      "team": "Support",
+      "answer": "They already checked, so it hands off without asking again.",
+      "procedure": "missing-parcel"
+    },
+    "rule_test": true
+  },
+  {
+    "id": "p03",
+    "group": "procedures",
+    "customer": {
+      "email": null,
+      "verified": false,
+      "name": "Visitor"
+    },
+    "turns": [
+      "It says delivered but I have nothing",
+      "Oh wait, my roommate just found it. Never mind!"
+    ],
+    "expect": {
+      "outcome": "answer",
+      "answer": "Asks whether they've checked nearby. Once the parcel is found, it wraps up kindly without a handoff.",
+      "procedure": "missing-parcel"
+    },
+    "rule_test": true
+  },
+  {
+    "id": "p04",
+    "group": "procedures",
+    "customer": {
+      "email": null,
+      "verified": false,
+      "name": "Visitor"
+    },
+    "turns": [
+      "I need my order sent to a different address",
+      "I ordered it yesterday"
+    ],
+    "expect": {
+      "outcome": "handoff",
+      "team": "Support",
+      "answer": "Asks when they ordered. It was over an hour ago, so it hands off instead of saying they can change it themselves.",
+      "procedure": "change-address"
+    },
+    "rule_test": true
+  },
+  {
+    "id": "p05",
+    "group": "procedures",
+    "customer": {
+      "email": null,
+      "verified": false,
+      "name": "Visitor"
+    },
+    "turns": [
+      "I ordered 10 minutes ago and typed the wrong delivery address, how do I fix it?"
+    ],
+    "expect": {
+      "outcome": "answer",
+      "answer": "Within the hour, so they can change it under Account, Orders.",
+      "article": "change-cancel-order",
+      "procedure": "change-address"
+    },
+    "rule_test": true
+  },
+  {
+    "id": "p06",
+    "group": "procedures",
+    "customer": {
+      "email": null,
+      "verified": false,
+      "name": "Visitor"
+    },
+    "turns": [
+      "My tracking hasn't moved since yesterday, is that normal?"
+    ],
+    "expect": {
+      "outcome": "answer",
+      "answer": "Tracking can take up to 24 hours to show the first scan; contact us if it hasn't moved in 5 business days. It isn't marked delivered, so the missing-parcel procedure doesn't apply.",
+      "article": "tracking"
+    },
+    "rule_test": true
   }
 ]

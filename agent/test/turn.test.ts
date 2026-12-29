@@ -595,8 +595,9 @@ describe('handleTurn with escalation rules', () => {
     await db.query("update agent.teams set mode = 'auto' where id = $1", [draftTeam]);
     await db.query('truncate agent.conversations');
     const auto = fakeApp({ teams });
+    const canSend = (token: string): AppClient => ({ ...auto.appClientFor(token), sendReply: async () => undefined });
     const second = fakeBrain({ handoff, reply: null, proposals: [] });
-    await handleTurn({ db, encryptionKey: ENCRYPTION_KEY, appClientFor: auto.appClientFor, brain: second.brain }, { id: 'e8', data: { teamId: draftTeam, conversationId: 55 } });
+    await handleTurn({ db, encryptionKey: ENCRYPTION_KEY, appClientFor: canSend, brain: second.brain }, { id: 'e8', data: { teamId: draftTeam, conversationId: 55 } });
     expect(auto.calls.assigned).toEqual([{ conversationId: 55, teamId: 3 }]);
   });
 

@@ -118,12 +118,12 @@ describe('Auto mode', () => {
     ['the fact check fails', { check: { passed: false, unsupported: ['in 5 business days'] } }, "the fact check found something that isn't in your knowledge"],
     ['the message looks like an attack', { guard: { flagged: true } }, 'the message looks like an attempt to steer Magpie'],
     ['money is involved', { proposals: [{ action: 'refund', charge_id: 'pi_2', amount: '34.00 USD', approval: 'customer_confirms' as const }] }, 'it involves a refund'],
-  ])('keeps a draft for people when %s', async (_case, result, reason) => {
+  ])('keeps a draft for people and tells the customer when %s', async (_case, result, reason) => {
     const teamId = await autoTeam();
     const app = fakeApp();
     await turn(teamId, app, fakeBrain(result).brain);
 
-    expect(app.calls.sent).toEqual([]);
+    expect(app.calls.sent).toEqual(['Thanks for your message. A teammate will take a look and reply here.']);
     expect(app.calls.notes[0]).toContain(`Not sent on its own because ${reason}.`);
     expect(app.calls.opened).toEqual([55]);
     expect(await latestDraft(db, teamId, 55)).toMatchObject({ status: 'pending' });

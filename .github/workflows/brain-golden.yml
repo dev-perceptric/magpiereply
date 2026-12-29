@@ -1,4 +1,4 @@
-# Golden tests for the Magpie AI brain: the 40 trial conversations against a real brain on Claude (Stripe from the
+# Golden tests for the Magpie AI brain: the trial conversations against a real brain on Claude (Stripe from the
 # fixture), then Ragas faithfulness on every reply that cites help articles. Runs on pull requests that touch brain/.
 # Needs the ANTHROPIC_API_KEY and VOYAGE_API_KEY repository secrets; without them it says so and stops. About $0.25 a run.
 name: Magpie AI golden tests
@@ -60,7 +60,7 @@ jobs:
           nohup python -m magpie_brain.main > "$RUNNER_TEMP/brain.log" 2>&1 &
           for i in $(seq 1 90); do curl -sf http://127.0.0.1:8800/healthz && exit 0; sleep 2; done
           cat "$RUNNER_TEMP/brain.log"; exit 1
-      - name: The 40 trial conversations
+      - name: The trial conversations
         if: steps.keys.outputs.ready == 'true'
         run: python -m trial.run_trial --strict
       - name: Ragas faithfulness

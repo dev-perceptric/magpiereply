@@ -9,6 +9,7 @@ export const HANDOFF_REASONS = {
   reply_limit: { icon: 'i-lucide-repeat', fix: 'ai_agent_deploy' },
   spending_limit: { icon: 'i-lucide-wallet', fix: 'ai_agent_spend' },
   plan_limit: { icon: 'i-lucide-receipt', fix: 'billing_settings_index' },
+  held_back: { icon: 'i-lucide-shield-alert', fix: 'ai_agent_answers' },
   asked_for_person: { icon: 'i-lucide-user', fix: null },
   upset_or_legal: { icon: 'i-lucide-scale', fix: null },
   other: { icon: 'i-lucide-ellipsis', fix: null },

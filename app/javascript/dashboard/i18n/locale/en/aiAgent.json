@@ -299,6 +299,7 @@
           "REPLY_LIMIT": "It reached the reply limit",
           "SPENDING_LIMIT": "It reached a spending limit",
           "PLAN_LIMIT": "Your credits were used up",
+          "HELD_BACK": "Magpie wasn't sure of its own reply",
           "ASKED_FOR_PERSON": "The customer asked for a person",
           "UPSET_OR_LEGAL": "An upset customer or a legal question",
           "OTHER": "Something else"
@@ -312,7 +313,8 @@
           "WENT_QUIET": "Change the quiet check",
           "REPLY_LIMIT": "Raise the reply limit",
           "SPENDING_LIMIT": "Raise the limit",
-          "PLAN_LIMIT": "Get more credits"
+          "PLAN_LIMIT": "Get more credits",
+          "HELD_BACK": "Fill in what Magpie doesn't know"
         }
       },
       "RATINGS": {

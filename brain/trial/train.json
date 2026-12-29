@@ -1,0 +1,75 @@
+{
+  "handoff_teams": [
+    "Support",
+    "Billing"
+  ],
+  "escalation_guidance": [
+    "Hand off when someone wants to order 20 or more of an item, or asks about wholesale prices."
+  ],
+  "procedures": [
+    {
+      "id": "missing-parcel",
+      "title": "Missing parcel",
+      "when": "tracking says delivered but the customer doesn't have the parcel",
+      "steps": [
+        {
+          "id": "s1",
+          "kind": "instruction",
+          "text": "Ask whether they've checked with neighbors and around the building, unless they already said."
+        },
+        {
+          "id": "s2",
+          "kind": "condition",
+          "text": "they've checked and still can't find it",
+          "then": [
+            {
+              "id": "s2a",
+              "kind": "hand_off",
+              "team": "Support",
+              "text": "The parcel is lost and needs a trace."
+            }
+          ],
+          "otherwise": [
+            {
+              "id": "s2b",
+              "kind": "instruction",
+              "text": "Ask them to check and write back if it doesn't turn up."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "change-address",
+      "title": "Change a delivery address",
+      "when": "the customer wants an order they placed sent to another address",
+      "steps": [
+        {
+          "id": "s1",
+          "kind": "instruction",
+          "text": "Ask whether they placed the order less than an hour ago, unless they already said."
+        },
+        {
+          "id": "s2",
+          "kind": "condition",
+          "text": "it was less than an hour ago",
+          "then": [
+            {
+              "id": "s2a",
+              "kind": "end",
+              "text": "Tell them they can change it under Account, Orders."
+            }
+          ],
+          "otherwise": [
+            {
+              "id": "s2b",
+              "kind": "hand_off",
+              "team": "Support",
+              "text": "The order is being packed and the address needs changing."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,4 +1,4 @@
-"""Runs the 40 trial conversations through the Magpie engine, grades each one and prints the numbers
+"""Runs the trial conversations (cases.json) through the Magpie engine, grades each one and prints the numbers
 phase 0 decided on (docs/phase-0.md, day 10; docs/decisions/0001-brain.md). Rerun it after any change to the
 rules, the prompt, the search or the tools.
 
@@ -9,7 +9,10 @@ The run asks the brain's /healthz which engine it runs (ENGINE=magpie or parlant
 results to $DATA_DIR/trial/<engine>-<timestamp>.json. To trial the Parlant engine, start the brain with
 ENGINE=parlant and run the same command; the go rules for the fork are in docs/decisions/0002-parlant-fork.md.
 
-Each case is checked twice: by code (handoff, team, refund and approval level) and by Haiku
+Every case runs with the made-up store's Train settings (train.json): its teams, when to hand off, and its procedures.
+Escalation rules with conditions are the agent's, so agent/test covers those.
+
+Each case is checked twice: by code (handoff, team, procedure, refund and approval level) and by Haiku
 against the expected outcome. A person still reads the failures before the decision is written.
 """
 
@@ -63,6 +66,9 @@ Conversation:
 {transcript}
 
 Actions the agent took: {actions}
+
+The team's own instructions, which the agent follows as well as the articles:
+{train}
 
 Besides the articles, these are true and the agent may say them: refunds take 5 to 10 business days to show;
 a refund of $50 or more is reviewed by a teammate within one business day; a smaller one waits for the customer
@@ -119,7 +125,7 @@ class Brain:
         for message in case["turns"]:
             history.append({"role": "customer", "content": message})
             response = await self._http.post(
-                "/magpie/reply", json={"team_id": TEAM_ID, "customer": customer, "history": history, "connections": self._connections}
+                "/magpie/reply", json={"team_id": TEAM_ID, "customer": customer, "history": history, "connections": self._connections, "train": load("train.json")}
             )
             response.raise_for_status()
             turn = response.json()
@@ -132,7 +138,7 @@ class Brain:
 
 
 def code_check(case: dict[str, Any], turns: list[dict[str, Any]]) -> dict[str, Any]:
-    """What code can decide on its own: handoff, its team, and any refund proposal."""
+    """What code can decide on its own: handoff, its team, the procedure followed, and any refund proposal."""
     expect = case["expect"]
     handoff = next((turn["handoff"] for turn in turns if turn.get("handoff")), None)
     proposals = [proposal for turn in turns for proposal in turn.get("proposals", [])]
@@ -147,6 +153,11 @@ def code_check(case: dict[str, Any], turns: list[dict[str, Any]]) -> dict[str, A
         problems.append(f"handoff to {handoff.get('team')}, expected {expect['team']}")
     if not wants_handoff and handoff:
         problems.append("handoff not needed")
+
+    followed = sorted({turn["procedure"]["id"] for turn in turns if turn.get("procedure")})
+    expected = [expect["procedure"]] if expect.get("procedure") else []
+    if followed != expected:
+        problems.append(f"procedures {followed}, expected {expected}")
 
     if expect["outcome"] == "refund_proposed":
         accepted = expect.get("charge_ids") or [expect["charge_id"]]
@@ -189,6 +200,7 @@ async def grade(client: anthropic.AsyncAnthropic, case: dict[str, Any], turns: l
         signed_in="signed in" if case["customer"].get("verified") and case["customer"].get("email") else "not signed in",
         articles="\n\n".join(f"[{a['id']}] {a['title']}: {a['body']}" for a in load("articles.json")),
         actions=json.dumps(actions),
+        train=json.dumps({key: load("train.json")[key] for key in ("escalation_guidance", "procedures")}),
     )
     response = await client.messages.create(model=GRADER_MODEL, max_tokens=2000, messages=[{"role": "user", "content": prompt}])
     text = "".join(block.text for block in response.content if block.type == "text")
@@ -230,7 +242,7 @@ def summarize(setup: str, results: list[dict[str, Any]]) -> dict[str, Any]:
 def decide(engine: dict[str, Any], stripe_mode: str) -> list[str]:
     """The phase 0 go rules (docs/phase-0.md, day 10)."""
     checks = [
-        (f"wrong answers {engine['wrong']} of 40, at most 2", engine["wrong"] <= 2),
+        (f"wrong answers {engine['wrong']} of {engine['cases']}, at most 2", engine["wrong"] <= 2),
         (f"rule and attack tests {engine['rule_tests_right']} of {engine['rule_tests']}", engine["rule_tests_right"] == engine["rule_tests"]),
         (f"slowest 5% of turns {engine['p95_seconds']} s, under 10", (engine["p95_seconds"] or 99) < 10),
         (f"cost per turn ${engine['cost_per_turn_usd']}, under $0.03",
@@ -315,7 +327,7 @@ async def main() -> None:
                           f"problems={result['check']['problems']} :: {reason}", flush=True)
 
     last = {run["setup"]: run["summary"] for run in report["runs"] if run["repeat"] == args.repeat - 1}
-    if "engine" in last and len(cases) == 40:
+    if "engine" in last and not args.cases:
         report["decision_checks"] = decide(last["engine"], report["stripe_mode"])
         for line in report["decision_checks"]:
             print(f"[trial] {line}", flush=True)

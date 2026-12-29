@@ -272,6 +272,20 @@ describe('trying the whole pipeline', () => {
     expect(result.steps).toEqual([{ label: 'Would stay out of the chat (rule: urgent)' }]);
   });
 
+  it.each([
+    ['email', 'Channel::Email', true],
+    ['chat', 'Channel::Email', false],
+    ['chat', 'Channel::WebWidget', true],
+  ] as const)('a try-out on %s checks a rule on %s as it would live', async (channel, value, matches) => {
+    await saveSection(db, 1, 'escalation', {
+      rules: [{ id: 'r1', name: 'by channel', enabled: true, conditions: [{ field: 'channel', op: 'is', value }], action: { kind: 'stay_silent' } }],
+      guidance: [],
+    }, null);
+    const { brain } = brainDetecting({});
+    const result = await runPreview(db, brain, fakeApp(), 1, (await reservePreview(db, 1))!, { ...INPUT, channel });
+    expect(result.rule !== null).toBe(matches);
+  });
+
   it('a preview as a contact sends that contact facts', async () => {
     await saveSection(db, 1, 'customer_data', { enabled: ['name'], labels: {}, fields: {} }, null);
     const app = fakeApp();
