@@ -56,6 +56,9 @@ Rails.application.configure do
   # Raises error for missing translations.
   # config.action_view.raise_on_missing_translations = true
 
+  # Keep Tidewave's toolbar, a script from tidewave.ai, out of the pages
+  config.tidewave.toolbar = false
+
   # Disable host check during development
   config.hosts = nil
   

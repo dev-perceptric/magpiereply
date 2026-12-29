@@ -49,7 +49,8 @@ const headers = computed(() =>
     t(`AI_AGENT.VOICE.CALLS.${key}`)
   )
 );
-const whenOf = call => dynamicTime(Math.floor(new Date(call.started_at) / 1000));
+const whenOf = call =>
+  dynamicTime(Math.floor(new Date(call.started_at) / 1000));
 const callRoute = call => ({
   name: 'ai_agent_voice_call',
   params: { callId: call.id },

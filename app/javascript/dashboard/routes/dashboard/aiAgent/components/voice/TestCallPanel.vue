@@ -160,11 +160,7 @@ onBeforeUnmount(() => {
           </template>
           <template v-else>
             {{
-              t(
-                'AI_AGENT.VOICE.TEST.LEFT',
-                { count: minutesLeft },
-                minutesLeft
-              )
+              t('AI_AGENT.VOICE.TEST.LEFT', { count: minutesLeft }, minutesLeft)
             }}
           </template>
         </span>
