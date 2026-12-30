@@ -1,0 +1,42 @@
+---
+title: "Handle refund requests with Magpie"
+sidebarTitle: "Refunds"
+description: "See how Magpie prepares a Stripe refund, asks the customer to confirm and waits for a teammate to approve it before any of the money can move."
+---
+
+Refund requests take time, because someone has to find the charge, check it and write back. Magpie can do the finding and the writing, and a person on your team always makes the decision.
+
+## Turn refunds on
+
+Refunds are off to begin with. Connect Stripe under [Connectors](/connect/connectors), then write to [hello@magpiereply.com](mailto:hello@magpiereply.com) and ask us to turn them on for your account. Tell us if a team other than your administrators should be able to approve them.
+
+## What happens in a refund
+
+<Steps>
+  <Step title="The customer asks">
+    Magpie makes sure it knows who they are, then finds the charge in Stripe.
+  </Step>
+  <Step title="Magpie suggests the refund">
+    It tells the customer the amount and asks if that's what they want.
+  </Step>
+  <Step title="The customer says yes">
+    The conversation now shows **needs approval**.
+  </Step>
+  <Step title="A teammate decides">
+    Choose **Approve** or **Reject**. You can edit the message the customer gets once the refund goes through.
+  </Step>
+</Steps>
+
+If the conversation then says **Make it in Stripe next**, choose **Refund in Stripe**, make the refund there and come back to choose **I've refunded it**. That way, your records and your customer both stay up to date.
+
+## Before you approve
+
+Look at the amount, the charge and the reason. If a customer was charged twice, Magpie shows the first payment beside the duplicate so you can compare them.
+
+Changed your mind? **Take back approval** is there for refunds that haven't been made yet.
+
+## Help Magpie explain your rules
+
+Magpie can only be fair if it knows your policy. Put your refund window and exceptions in [Content](/magpie/content), and consider a [procedure](/magpie/procedures) for the questions you'd like it to ask first.
+
+A clear "no, and here's why" is still good service. Your customers will usually take it better when it comes quickly.

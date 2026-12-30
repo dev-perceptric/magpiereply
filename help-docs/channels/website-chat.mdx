@@ -1,0 +1,84 @@
+---
+title: "Add chat to your website"
+sidebarTitle: "Website chat"
+description: "Copy your chat code and add it to Shopify, WordPress, Webflow, Wix, Google Tag Manager or any other website, then check that it is working."
+---
+
+Website chat lets visitors ask a question without leaving the page they're on. To add it, you paste one piece of code into your site, and the chat bubble then shows up on every page.
+
+## Get your chat code
+
+Open **Channels** in the main menu and choose website chat. The guide shows your code with a **Copy** button. If someone else looks after your site, choose **Email this to my developer** to send it to them.
+
+The code looks like this, with your own token in place of the example:
+
+```html
+<script>
+  (function(d,t) {
+    var BASE_URL="https://app.magpiereply.com";
+    var g=d.createElement(t),s=d.getElementsByTagName(t)[0];
+    g.src=BASE_URL+"/packs/js/sdk.js";
+    g.async = true;
+    s.parentNode.insertBefore(g,s);
+    g.onload=function(){
+      window.magpieReplySDK.run({
+        websiteToken: 'YOUR_WEBSITE_TOKEN',
+        baseUrl: BASE_URL
+      })
+    }
+  })(document,"script");
+</script>
+```
+
+## Paste it into your site
+
+Pick what your site is built with.
+
+<Tabs>
+  <Tab title="Shopify">
+    1. In Shopify, open **Online Store**, then **Themes**.
+    2. Open the menu beside your theme, choose **Edit code**, then open `theme.liquid`.
+    3. Paste the code just above `</body>` and save.
+  </Tab>
+  <Tab title="WordPress">
+    1. Install a header and footer plugin, such as WPCode.
+    2. Open its Header and Footer page and find the Footer box.
+    3. Paste the code there and save.
+  </Tab>
+  <Tab title="Webflow">
+    1. Open **Site settings**, then **Custom code**.
+    2. Paste the code in the Footer code box and save.
+    3. Publish your site, so visitors get the change.
+  </Tab>
+  <Tab title="Wix">
+    1. Open **Settings**, then **Custom code**.
+    2. Add the code to all pages and place it at the end of the body.
+    3. Choose **Apply**, then publish your site.
+  </Tab>
+  <Tab title="Tag Manager">
+    1. Make a new Custom HTML tag and paste the code.
+    2. Choose **All Pages** as its trigger.
+    3. Save it, then choose **Submit** so it goes live.
+  </Tab>
+  <Tab title="Something else">
+    1. Open the file that every page of your site shares.
+    2. Paste the code just above `</body>`.
+    3. Publish your site, so visitors get the change.
+  </Tab>
+</Tabs>
+
+## Check that it works
+
+Open your website in a browser. The chat bubble should appear within a few seconds, and the setup guide will tell you it found the chat. If it doesn't, [Troubleshooting](/account/troubleshooting#the-chat-bubble-doesnt-show-up) lists the usual causes.
+
+## Ask for details before a chat
+
+A pre-chat form asks visitors for things like a name and email before they start. This is handy when you want to reply later by email, though every extra field gives people a reason to leave. Try asking only for what you'll use.
+
+To turn it on, open the inbox settings, choose **Pre chat form** and switch it on.
+
+## Set your business hours
+
+Under **Business hours** in the inbox settings, you can set when your team is around and what visitors read when you're away. Magpie can use the same hours. For example, it can answer only while your team is asleep, as [Channel options](/live/channel-options) explains.
+
+Want to change how the bubble looks or behaves? A developer can do that with the [chat SDK](/developers/chat-sdk). Otherwise you're all set, and your next visitor can say hello.

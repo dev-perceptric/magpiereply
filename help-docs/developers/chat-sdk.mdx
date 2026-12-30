@@ -1,0 +1,134 @@
+---
+title: "Control the chat widget with the SDK"
+sidebarTitle: "Chat SDK"
+description: "Change how the chat widget looks, open it from your own button, pass in the logged-in customer and listen for events with a few lines of code."
+---
+
+Once the [chat code](/channels/website-chat) is on your site, you can control the widget with JavaScript. You could open it from your own Help button, for example, or fill in a customer's name so they don't have to.
+
+## Wait until the chat is ready
+
+The SDK loads in the background, so `$magpieReply` won't exist right away. Listen for the ready event before you call anything:
+
+```js
+window.addEventListener('magpiereply:ready', () => {
+  window.$magpieReply.setCustomAttributes({ plan: 'growth' });
+});
+```
+
+Skipping this is the most common reason for an "undefined" error.
+
+## Change the settings
+
+Set `magpieReplySettings` before the chat code runs, because it's read once when the widget starts.
+
+```html
+<script>
+  window.magpieReplySettings = {
+    position: 'left',
+    type: 'expanded_bubble',
+    launcherTitle: 'Chat with us',
+    darkMode: 'auto',
+    locale: 'en'
+  };
+</script>
+```
+
+| Setting | Values | Default |
+|---|---|---|
+| `position` | `left`, `right` | `right` |
+| `type` | `standard`, `expanded_bubble` | `standard` |
+| `launcherTitle` | Text beside an expanded bubble | Empty |
+| `darkMode` | `light`, `auto`, `dark` | `light` |
+| `widgetStyle` | `standard`, `flat` | `standard` |
+| `locale` | A language code, such as `fr` | The inbox language |
+| `useBrowserLanguage` | `true`, `false` | `false` |
+| `hideMessageBubble` | `true`, `false` | `false` |
+| `showPopoutButton` | `true`, `false` | `false` |
+| `showUnreadMessagesDialog` | `true`, `false` | `true` |
+| `enableEmojiPicker` | `true`, `false` | `true` |
+| `enableEndConversation` | `true`, `false` | `true` |
+| `welcomeTitle`, `welcomeDescription` | Your own text | The inbox text |
+| `availableMessage`, `unavailableMessage` | Your own text | The inbox text |
+| `baseDomain` | Your main domain, to share the visitor across subdomains | Empty |
+
+## Open the chat from your own button
+
+```html
+<button id="help">Need help?</button>
+
+<script>
+  document.getElementById('help').addEventListener('click', () => {
+    window.$magpieReply.toggle('open');
+  });
+</script>
+```
+
+Use `toggle('close')` to close it, or `toggle()` to switch. To hide the usual bubble, set `hideMessageBubble: true` or call `toggleBubbleVisibility('hide')`.
+
+## Tell the chat who's logged in
+
+```js
+window.$magpieReply.setUser('customer-42', {
+  name: 'Maria Lopez',
+  email: 'maria@example.com',
+  identifier_hash: 'HASH_FROM_YOUR_SERVER'
+});
+```
+
+The first value is your own ID for the customer. Include at least one of `name`, `email` or `avatar_url`.
+
+<Warning>
+  You must include `identifier_hash` if Magpie should share account details. Without it, anyone could type another customer's ID into the console. The [identity check](/developers/identity-check) guide shows how to make it.
+</Warning>
+
+When a customer logs out of your site, call `reset()`. Otherwise, the next person on that computer could see their chat.
+
+## Add details to the chat
+
+```js
+// About the customer
+window.$magpieReply.setCustomAttributes({ plan: 'growth' });
+window.$magpieReply.deleteCustomAttribute('plan');
+
+// About this conversation
+window.$magpieReply.setConversationCustomAttributes({ page: 'pricing' });
+window.$magpieReply.deleteConversationCustomAttribute('page');
+
+// Labels
+window.$magpieReply.setLabel('sales');
+window.$magpieReply.removeLabel('sales');
+```
+
+Create your attributes under **Settings**, then **Custom attributes**, so your team can see them. Labels must already exist under **Settings**, then **Labels**, and they only stick once the visitor has a conversation. A good time to add one is after `magpiereply:on-start-conversation`.
+
+## Other methods
+
+| Method | What it does |
+|---|---|
+| `popoutChatWindow()` | Opens the chat in its own window. |
+| `setLocale('fr')` | Changes the widget's language. |
+| `setColorScheme('dark')` | Switches to `light`, `auto` or `dark`. |
+| `reset()` | Forgets the visitor and starts fresh. |
+
+## Events
+
+| Event | When it fires |
+|---|---|
+| `magpiereply:ready` | The widget has loaded. |
+| `magpiereply:opened` | The chat was opened. |
+| `magpiereply:closed` | The chat was closed. |
+| `magpiereply:on-message` | A message was sent or received. |
+| `magpiereply:on-start-conversation` | A visitor started a conversation. |
+| `magpiereply:postback` | A visitor picked an option in a message. |
+| `magpiereply:error` | Something went wrong. |
+
+Details, when there are any, are in `event.detail`:
+
+```js
+window.addEventListener('magpiereply:on-message', event => {
+  console.log(event.detail);
+});
+```
+
+If you have a login on your site, the [identity check](/developers/identity-check) is the best thing to add next. It's what lets Magpie answer questions about someone's own account.

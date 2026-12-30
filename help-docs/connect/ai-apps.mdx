@@ -1,0 +1,63 @@
+---
+title: "Connect Claude or another AI app"
+sidebarTitle: "AI apps (MCP)"
+description: "Create a key so Claude or another AI app can read your Magpie setup over MCP and suggest changes, which your team reviews before they go live."
+---
+
+If you already use an AI app like Claude, you can let it help you train Magpie. You might ask it to "read our new returns policy and suggest changes to Magpie", then review what it comes up with.
+
+This works through MCP, short for Model Context Protocol. It's a shared standard that lets AI apps use other tools.
+
+## Create a key
+
+<Steps>
+  <Step title="Open AI Agent, then Agent">
+    Find the card called **Connect an AI app**.
+  </Step>
+  <Step title="Choose Create key">
+    Name it after where you'll use it, such as "Claude on my laptop". You can have up to 5 keys.
+  </Step>
+  <Step title="Copy the key and the address">
+    You must copy the key now, because it won't be shown again.
+  </Step>
+  <Step title="Add both to your AI app">
+    Look for a setting about MCP servers or custom connectors. Choose the HTTP type, paste the address and send the key as a bearer token.
+  </Step>
+</Steps>
+
+Many apps accept a configuration like this one. Swap in the address and key you copied:
+
+```json
+{
+  "mcpServers": {
+    "magpiereply": {
+      "type": "http",
+      "url": "PASTE_YOUR_ADDRESS",
+      "headers": { "Authorization": "Bearer PASTE_YOUR_KEY" }
+    }
+  }
+}
+```
+
+The exact steps differ between apps, and some only accept servers with a sign-in page. If yours has no place for a key, its help pages will tell you what it supports.
+
+## What the app can do
+
+| Tool | What it does |
+|---|---|
+| `get_train` | Reads your setup: policies, observations, saved replies, glossary, escalation, procedures, tone and test questions |
+| `propose_changes` | Suggests up to 50 changes at once |
+| `list_change_sets` | Shows the 20 newest sets of suggestions and what happened to them |
+| `get_spend` | Reads this month's spend and limit |
+
+## Your team stays in charge
+
+A connected app can't publish anything. Its suggestions wait on a review page, where you keep, edit or drop each one. Kept changes go live when a person chooses **Publish**.
+
+It also can't read your customer conversations with these tools.
+
+## Remove access
+
+Choose **Revoke** beside a key and the app loses access. Suggestions it already made stay, so you can still review them. It's a good idea to do this when someone leaves or you get a new computer.
+
+For a first request, try asking your AI app to read your policies and point out any that contradict each other. It's a quick win and a gentle way to see how it all works.

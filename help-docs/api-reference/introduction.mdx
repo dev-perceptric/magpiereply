@@ -1,0 +1,60 @@
+---
+title: "API introduction"
+sidebarTitle: "Introduction"
+description: "Learn how to get an access token, make your first request and choose between the Account API for your team and the Chat API for your customers."
+---
+
+The MagpieReply API lets your code do most of what your team does by hand. You'll make your first request on this page, and after that the endpoints in the menu will be easy to follow.
+
+## Base URL
+
+```text
+https://app.magpiereply.com
+```
+
+## Get an access token
+
+Open your profile settings and copy the token under **Access token**. If you don't see one, ask an administrator or write to [hello@magpiereply.com](mailto:hello@magpiereply.com).
+
+<Warning>
+  Treat this token like a password. It can do everything you can do in the app, so keep it on your server and out of web pages. If it leaks, choose **Reset** in your profile.
+</Warning>
+
+## Make your first request
+
+Ask the API who you are:
+
+```bash
+curl https://app.magpiereply.com/api/v1/profile \
+  -H "Authorization: Bearer YOUR_ACCESS_TOKEN"
+```
+
+You'll get your profile back, with the accounts you belong to. Note the account's `id`, because most other requests need it:
+
+```bash
+curl https://app.magpiereply.com/api/v1/accounts/YOUR_ACCOUNT_ID/conversations \
+  -H "Authorization: Bearer YOUR_ACCESS_TOKEN"
+```
+
+Older code may send the token in an `api_access_token` header. That still works, though we plan to retire it, so `Authorization` is the better choice for anything new.
+
+## Account API
+
+These endpoints are for your team. You can read and change conversations, messages, contacts, inboxes, labels, teams, reports and more. They need an access token, and each token has the same permissions as the person it belongs to.
+
+For an integration that shouldn't depend on one person, create a bot under **Settings**, then **Bots**, and use its token. Bots can use fewer endpoints than people can.
+
+## Chat API
+
+These endpoints are for your customers. Use them to build your own chat screen on top of an API channel. They use the inbox identifier from the channel settings in place of a token, so they're safe to call from an app.
+
+## Errors
+
+| Status | What it usually means |
+|---|---|
+| `401` | The token is missing, mistyped or was reset. |
+| `403` | The token is fine, but this person isn't allowed to do that. |
+| `404` | The ID is wrong, or it belongs to another account. |
+| `422` | Something in the request isn't valid. The response says what. |
+
+If your code needs to react when something changes, [webhooks](/developers/webhooks) will save you from asking over and over. Happy building!

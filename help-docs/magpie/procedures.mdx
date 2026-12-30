@@ -1,0 +1,52 @@
+---
+title: "Teach Magpie step-by-step jobs"
+sidebarTitle: "Procedures"
+description: "Build procedures that walk Magpie through returns, bookings and other jobs with several steps, including lookups, choices and hand-offs to people."
+---
+
+Some requests need more than a good answer. A return, for example, means finding the order, checking the date and then telling the customer what to do. A procedure writes those steps down, so Magpie handles them the same way every time.
+
+## Create a procedure
+
+<Steps>
+  <Step title="Open Procedures and choose New procedure">
+    It's in the Train group under **AI Agent**.
+  </Step>
+  <Step title="Give it a title and say when it starts">
+    Describe the request the way you'd explain it to a new teammate, such as "The customer asks to return an item".
+  </Step>
+  <Step title="Add the steps">
+    Choose **Add step** and pick a type from the table below. You can have up to 30 steps.
+  </Step>
+  <Step title="Test it, then publish">
+    Preview it as a customer would see it. If something's incomplete, you'll see a list of what to fix before you can publish.
+  </Step>
+</Steps>
+
+## Step types
+
+| Step | What it does |
+|---|---|
+| Instruction | Tells Magpie what to say or ask. |
+| Look it up in an app | Gets a detail from a [connector](/connect/connectors), such as an order. |
+| If… | Takes a different path depending on what's true. |
+| Hand off | Passes the chat to a person. |
+| End | Finishes the procedure. |
+
+## Example: a return
+
+Here's how a small clothing shop might write one. The shop is made up, so swap in your own rules.
+
+1. **Look it up in an app:** Find the customer's order in Shopify.
+2. **If…** the order arrived more than 30 days ago: explain the return window kindly, then hand off if the customer isn't happy with it.
+3. **Instruction:** Ask why they're returning it, so the shop learns what's going wrong.
+4. **Instruction:** Share the return address and explain when the refund arrives.
+5. **End**
+
+## Tips for writing steps
+
+Try to give each step one job. When a step does two things, it's harder to see which part went wrong later.
+
+It also helps to add a hand-off for the cases you can't predict. A customer with an unusual problem will be happier with a person than with a script that doesn't fit.
+
+You can keep up to 20 procedures, though one or two good ones cover a lot of ground. Your most repeated request is a lovely place to start.

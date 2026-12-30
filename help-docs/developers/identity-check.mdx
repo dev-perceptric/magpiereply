@@ -1,0 +1,81 @@
+---
+title: "Verify logged-in customers"
+sidebarTitle: "Identity check"
+description: "Sign each customer's ID on your server with HMAC, so MagpieReply knows the person in the chat is really logged in and can share account details."
+---
+
+When a customer is logged in to your site, you can prove it to MagpieReply. Magpie can then answer questions like "Where's my order?" without asking for an email code first.
+
+## How it works
+
+Your server signs the customer's ID with a secret key that only you and MagpieReply have. We make the same signature and compare them. If they match, the customer counts as signed in.
+
+The method is called HMAC with SHA-256, and every common language can do it in a line or two.
+
+## Set it up
+
+<Steps>
+  <Step title="Copy your secret key">
+    Open the settings of your website chat inbox and find **Identity validation**.
+  </Step>
+  <Step title="Sign the customer's ID on your server">
+    You must do this on the server. If the key is in your page's JavaScript, anyone can read it and pretend to be any customer.
+
+    <CodeGroup>
+    ```js Node.js
+    import { createHmac } from 'node:crypto';
+
+    const identifierHash = createHmac('sha256', process.env.MAGPIEREPLY_IDENTITY_KEY)
+      .update(String(customer.id))
+      .digest('hex');
+    ```
+
+    ```python Python
+    import hashlib, hmac, os
+
+    identifier_hash = hmac.new(
+        os.environ["MAGPIEREPLY_IDENTITY_KEY"].encode(),
+        str(customer.id).encode(),
+        hashlib.sha256,
+    ).hexdigest()
+    ```
+
+    ```ruby Ruby
+    identifier_hash = OpenSSL::HMAC.hexdigest(
+      'sha256', ENV.fetch('MAGPIEREPLY_IDENTITY_KEY'), customer.id.to_s
+    )
+    ```
+
+    ```php PHP
+    $identifierHash = hash_hmac('sha256', (string) $customer->id, getenv('MAGPIEREPLY_IDENTITY_KEY'));
+    ```
+    </CodeGroup>
+  </Step>
+  <Step title="Pass it to the chat">
+    Send the hash to your page and add it to `setUser`:
+
+    ```js
+    window.addEventListener('magpiereply:ready', () => {
+      window.$magpieReply.setUser('customer-42', {
+        name: 'Maria Lopez',
+        email: 'maria@example.com',
+        identifier_hash: 'HASH_FROM_YOUR_SERVER'
+      });
+    });
+    ```
+  </Step>
+</Steps>
+
+## If it doesn't match
+
+The ID you sign has to be exactly the one you pass to `setUser`. A common slip is signing `42` and sending `customer-42`.
+
+## Require it for everyone
+
+You can turn on **Require identity validation for all conversations**. People without a valid signature then can't start a chat, so only do this if every visitor logs in first.
+
+## Change your key
+
+If the key ever leaks, choose **Rotate key**. The old one stops working right away, so have your server ready to use the new one.
+
+Once this works, open **Preview** in the app, test as a signed-in customer and enjoy watching Magpie skip the email code.

@@ -1,0 +1,59 @@
+---
+title: "Build a custom connector"
+sidebarTitle: "Custom connectors"
+description: "Connect Magpie to your own system with a web address and a key, choose which fields the AI can see and keep changes behind a teammate's approval."
+---
+
+If your order system or booking tool has an API, Magpie can use it. An API is a way for two programs to talk to each other. You may want a developer beside you for this one, though the form itself is short.
+
+## What you'll need
+
+- a public `https` address that returns JSON, a common data format
+- a key, if your system asks for one
+- the email of a real customer to test with
+
+Private network addresses and redirects aren't allowed, and an answer can be up to 1 MB.
+
+## Create the connector
+
+<Steps>
+  <Step title="Open Connectors and choose Custom connector">
+    You can have up to 30.
+  </Step>
+  <Step title="Give it a name and purpose">
+    Magpie reads these to decide when to use it. "Finds a customer's booking by email" is much more helpful than "Bookings API".
+  </Step>
+  <Step title="Enter the address and sign-in">
+    The form shows a placeholder that becomes the signed-in customer's email. For the sign-in, choose none, a bearer token or a custom header. Your key is encrypted, never shown again and never sent to the AI.
+  </Step>
+  <Step title="Add details to ask for">
+    If you need something only the customer knows, such as a booking number, describe it in your own words. Magpie asks for it in the chat. You can add up to 5.
+  </Step>
+  <Step title="Choose Test request">
+    Enter a real customer's email. Nothing is sent to them.
+  </Step>
+  <Step title="Pick what the AI can see">
+    Mark only the fields Magpie needs as visible. Anything you leave out stays hidden from it.
+  </Step>
+</Steps>
+
+## Check the email
+
+Set the **Email check** to the field in your data that holds the customer's email. Magpie then drops any record that belongs to someone else. It's a small step that protects you if your API ever returns too much.
+
+## Connectors that change something
+
+The method you pick decides how careful Magpie is.
+
+| Method | What happens |
+|---|---|
+| `GET` | Reads a record. Magpie can do this on its own. |
+| `POST`, `PUT`, `PATCH`, `DELETE` | Changes something. It waits until a teammate approves it in the chat. |
+
+Administrators can always approve. You can also pick a team whose members may do it, and write a message the customer gets once the change goes through.
+
+## Example: a booking lookup
+
+Say a small dental office (made up for this example) wants Magpie to answer "When is my appointment?" They connect a `GET` address that finds bookings by email, show the AI only the date, time and location, and leave the treatment notes hidden.
+
+The patient gets a quick answer, and private details stay private. If you're unsure whether to share a field, leave it hidden. You can always add it later.

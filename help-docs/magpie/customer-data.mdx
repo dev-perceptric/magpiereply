@@ -1,0 +1,40 @@
+---
+title: "Use customer details and memory"
+sidebarTitle: "Customer data"
+description: "Choose which customer details Magpie can use, lock the ones that matter, and decide if it should remember helpful facts between conversations."
+---
+
+A reply feels more personal when Magpie knows who it's talking to. The Data page lets you share the details that help, such as someone's plan, and keep the rest out of reach.
+
+## Customer fields
+
+Open **AI Agent**, then **Data**, to see the customer fields in your account. You can choose up to 30 for Magpie to use.
+
+Each field also has a **Who can set it** setting, and this one matters. "Anyone" means the code on your website can fill it in, so a visitor with some technical skill could change it.
+
+<Warning>
+  Lock any field that affects what a customer is allowed to do, such as a plan or a VIP status. Locked fields can only be set by your team, the API and customers who passed the identity check.
+</Warning>
+
+## Memory
+
+With memory on, Magpie saves up to 3 facts after a chat is resolved, like which product someone uses. Next time, the customer won't have to explain it all again.
+
+A few safeguards come with it:
+
+- Magpie reads memories only for customers who are signed in or verified.
+- Health, payment, password and ID details are left out.
+- Your team can see, edit and delete memories beside the chat.
+
+Memory is a choice you make, and it's worth making with care. If you turn it on, remember to mention it in your privacy policy, so customers know what you keep.
+
+You can delete every saved memory at any time from the same page.
+
+## Signed-in and verified customers
+
+Magpie shares account details only when it knows who's asking. There are two ways for a customer to prove it:
+
+1. **Your website tells us.** If people log in to your site, a developer can set up the [identity check](/developers/identity-check).
+2. **Magpie emails a code.** The customer types their email, gets a 6-digit code and enters it in the chat. The code works for 10 minutes and allows 5 tries. One conversation can ask for up to 3 codes.
+
+With that in place, you can safely connect the apps that hold orders and subscriptions. [Connectors](/connect/connectors) shows you how.

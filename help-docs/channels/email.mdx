@@ -1,0 +1,58 @@
+---
+title: "Connect your support email"
+sidebarTitle: "Email"
+description: "Connect Gmail, Zoho, Hostinger or another email provider to MagpieReply, with the exact server settings and the app password steps you need."
+---
+
+Once your email is connected, messages to your support address become conversations your whole team can see. You can answer them from MagpieReply, and customers still get a normal email from your address.
+
+## Before you start
+
+Most providers won't let another app use your everyday password. They ask for an app password instead, which is a separate password made for one app. It's safer too, because you can cancel it without changing your main one.
+
+This is the step that trips people up most, so take it slowly.
+
+## Connect your address
+
+Open **Channels**, choose email and pick your provider. The guide fills in the server settings for the providers below.
+
+<Tabs>
+  <Tab title="Google">
+    You must turn on 2-Step Verification in your Google account first, because Google only offers app passwords once it's on. Then create an app password and paste it into MagpieReply.
+
+    | Setting | Value |
+    |---|---|
+    | IMAP server | `imap.gmail.com`, port `993` |
+    | SMTP server | `smtp.gmail.com`, port `587` |
+  </Tab>
+  <Tab title="Zoho">
+    Turn on IMAP access in your Zoho Mail settings before you connect.
+
+    | Setting | Address on your own domain | Personal Zoho address |
+    |---|---|---|
+    | IMAP server | `imappro.zoho.com`, port `993` | `imap.zoho.com`, port `993` |
+    | SMTP server | `smtppro.zoho.com`, port `465` | `smtp.zoho.com`, port `465` |
+  </Tab>
+  <Tab title="Hostinger">
+    Use the password of the mailbox itself.
+
+    | Setting | Value |
+    |---|---|
+    | IMAP server | `imap.hostinger.com`, port `993` |
+    | SMTP server | `smtp.hostinger.com`, port `465` |
+  </Tab>
+  <Tab title="Outlook">
+    Outlook connects with a Microsoft sign-in. If that option isn't there yet, write to [hello@magpiereply.com](mailto:hello@magpiereply.com) and we'll let you know when it's ready.
+  </Tab>
+  <Tab title="Another provider">
+    Search your provider's help pages for "IMAP and SMTP settings". IMAP brings messages in and SMTP sends them out, so you'll need both.
+  </Tab>
+</Tabs>
+
+## What to expect afterward
+
+MagpieReply brings in emails from about the last day, so an older inbox won't flood your team. New messages follow from there.
+
+If your status says **Can't send yet**, the receiving half works and the sending half still needs its settings. Add the SMTP details and it should change to **Connected**.
+
+Try sending a message to your support address from a personal account. When it shows up in **Conversations**, reply to it, and you'll know both directions work.

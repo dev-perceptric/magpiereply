@@ -119,7 +119,7 @@ At $0.16 per 1,000 emails, and about 500 emails a team each month, this comes to
 
 - **Domain and email:** `https://www.magpiereply.com` and `hello@magpiereply.com` are placeholders in `config/installation_config.yml` and `website/`. The domain is registered, but check that you own it before launch.
 - **Other languages:** only English was renamed. The other locale files still say Chatwoot in places.
-- **Help links:** some help links still point to Chatwoot's docs (`chwt.app`). They're hidden for custom-branded installs, but MagpieReply needs its own docs to link to.
+- **Help links:** some help links still point to Chatwoot's docs (`chwt.app`). They're hidden for custom-branded installs, but they need to point to MagpieReply's own docs once those are live. The docs are a Mintlify site in `help-docs/`. Preview it there with `npx mint dev`, and run `node script/sync_docs_api.mjs` after the API specs change.
 - **Mobile apps:** the iOS and Android apps are Chatwoot's. They work with this backend but carry Chatwoot's name.
 - **Security contact:** `SECURITY.md` still describes Chatwoot's process.
 

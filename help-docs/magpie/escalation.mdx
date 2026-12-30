@@ -1,0 +1,42 @@
+---
+title: "Decide when a person takes over"
+sidebarTitle: "Escalation"
+description: "Use escalation rules and guidance to send the right conversations to the right team, and keep Magpie out of the chats it should never answer."
+---
+
+Some conversations should reach a person quickly, like a legal question or a customer who's upset. Escalation is where you decide which ones, so nobody gets stuck talking to an AI when they need a human.
+
+## When Magpie hands off by itself
+
+You don't have to set up everything. Magpie already passes a chat to your team when:
+
+- the customer asks for a person
+- it doesn't know the answer, or isn't sure of its own reply
+- it has sent as many replies in one chat as you allow
+
+## Add a rule
+
+Rules are for clear-cut cases. Open **Escalation**, choose **New rule** and give it a name your team will understand.
+
+Add one or more conditions. The rule runs only when all of them are true. Then choose what happens:
+
+- **Hand to a person**, with a team and a priority if you like
+- **Stay out of the chat**, so Magpie doesn't reply at all
+
+Conditions can look at the channel, a customer field or an [attribute](/magpie/policies#labels-and-attributes) Magpie filled in. For example, a rule could send every chat with high urgency to your senior team. You can have up to 20 rules, and you can switch one off without deleting it.
+
+## Add guidance
+
+Guidance is for cases that need judgment. You write it in plain words, and Magpie decides when it fits:
+
+> Hand off when a customer mentions a lawyer, a chargeback or a safety problem.
+
+It's fine to use both. A good rule is to use a rule when you could answer "does this apply?" with a clear yes or no, and guidance for everything else.
+
+## What the customer sees
+
+By default, Magpie finds its own words when a person takes over. If you'd like the same message every time, write a hand-off message in the [channel options](/live/channel-options).
+
+It helps to be honest about waiting times in that message. "We usually reply within two hours" is much easier to live with than silence.
+
+To see how often chats go to people and why, look at **Performance**. The [Performance guide](/live/performance) explains what to do about each reason.

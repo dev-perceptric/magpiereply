@@ -1,0 +1,57 @@
+---
+title: "Connect social, WhatsApp and SMS"
+sidebarTitle: "Social and messaging"
+description: "Connect WhatsApp, Facebook, Instagram, TikTok, Telegram, SMS and LINE to MagpieReply, with what to have ready for each before you begin."
+---
+
+Customers often write wherever they already are. This page shows what each app asks for, so you can gather it before you start and finish in one go.
+
+To connect any of them, open **Channels** in the main menu and pick the app. You'll need to be an administrator.
+
+## WhatsApp
+
+You can connect WhatsApp in two ways.
+
+- **Through Meta.** The quick setup signs you in to your WhatsApp Business account and does the rest for you. It works with a new number, or one you already use in the WhatsApp Business app. Admin access to the account makes this smoother. Your account may ask you to request access first, with a short note about how you'll use WhatsApp.
+- **Through Twilio.** Choose this if you already run WhatsApp with Twilio. You'll need your Account SID, auth token and phone number.
+
+If your number is already on the WhatsApp Business Platform, use the manual setup link on the same page. It asks you to copy a webhook URL and a verification token into Meta's developer portal, which is a job many people hand to a developer.
+
+## Facebook, Instagram and TikTok
+
+These three connect with a sign-in. Choose the channel, sign in with the account that manages your page or profile and allow access to messages.
+
+For Facebook, you then pick which page to connect. MagpieReply only gets your page's messages and never your private ones.
+
+<Note>
+  TikTok connections for North American accounts aren't available at the moment, while we wait for news from TikTok.
+</Note>
+
+## Telegram
+
+Telegram works through a bot, which is an account that software runs.
+
+1. In Telegram, open a chat with BotFather and create a bot.
+2. Copy the bot token it gives you.
+3. Paste the token into MagpieReply and choose **Create Telegram channel**.
+
+## SMS
+
+Text messages go through a phone provider, so you'll need an account with Twilio or Bandwidth.
+
+| Provider | What to have ready |
+|---|---|
+| Twilio | Account SID, auth token and phone number, or a Messaging Service SID |
+| Bandwidth | Account ID, application ID, client ID, client secret and phone number |
+
+When the channel is created, MagpieReply shows a callback URL. You must add it at your provider, because that's how incoming texts find their way to your inbox.
+
+## LINE
+
+Copy the channel ID, channel secret and channel token from your LINE developer account into the form. After that, add the callback URL we show you to your LINE app's webhook settings.
+
+## Turn Magpie on
+
+New channels start with Magpie off, so your team answers first. When you're ready, [Reply modes](/live/reply-modes) shows how to switch on drafts for a channel.
+
+It's worth sending yourself a test message on each app before you tell customers about it. A two-minute check now can save a missed message later.

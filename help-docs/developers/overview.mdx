@@ -1,0 +1,29 @@
+---
+title: "Build with MagpieReply"
+sidebarTitle: "Overview"
+description: "Choose between the chat SDK, webhooks, the Account API and the Chat API, and see which one fits what you want to build with MagpieReply."
+---
+
+MagpieReply has a JavaScript SDK for the chat widget, webhooks for events and two REST APIs. This page helps you pick the right one before you write any code.
+
+## Which one to use
+
+| You want to | Use |
+|---|---|
+| Open the chat from your own button, or tell it who's logged in | [Chat SDK](/developers/chat-sdk) |
+| Prove that a visitor really is who your site says | [Identity check](/developers/identity-check) |
+| Do something when a message arrives | [Webhooks](/developers/webhooks) |
+| Read or change conversations, contacts and settings | [Account API](/api-reference/introduction#account-api) |
+| Build your own chat screen, such as in a mobile app | [Chat API](/api-reference/introduction#chat-api) |
+
+## Connect an app that isn't on the list
+
+If your customers write somewhere we don't support yet, create an **API** channel. Your code sends incoming messages through the Chat API, and MagpieReply sends replies to the webhook URL you set on the channel.
+
+## Names that still say Chatwoot
+
+MagpieReply is built on Chatwoot's open source core, which gave us a great starting point. A few technical names still carry its name, such as the `X-Chatwoot-Signature` header.
+
+They're part of how things work, so use them exactly as written. In the browser, `$magpieReply` and `$chatwoot` both work, and we'd suggest `$magpieReply` for new code.
+
+If you're starting from nothing, the [chat SDK](/developers/chat-sdk) is the friendliest entry point. You can try it in your browser's console in a minute or two.

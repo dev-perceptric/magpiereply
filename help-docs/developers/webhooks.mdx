@@ -1,0 +1,84 @@
+---
+title: "Receive events with webhooks"
+sidebarTitle: "Webhooks"
+description: "Get a request on your server when a conversation, message or contact changes, check that it came from MagpieReply and answer it in good time."
+---
+
+A webhook tells your server when something happens in MagpieReply. You could use one to copy new contacts into your CRM or post an alert when a certain customer writes in.
+
+## Create a webhook
+
+1. Open **Settings**, then **Integrations**, then **Webhooks**.
+2. Choose **Add webhook**.
+3. Enter the URL that should receive events, and pick the ones you need. Fewer events means less for your server to sort through.
+4. Copy the secret. You'll use it to check that requests are real, and you can find it again later in the edit form.
+
+## Events
+
+| Event | When it's sent |
+|---|---|
+| `conversation_created` | A new conversation starts. |
+| `conversation_status_changed` | A conversation is opened, resolved or snoozed. |
+| `conversation_updated` | Something about a conversation changes, such as its assignee. |
+| `message_created` | A message is sent or received. |
+| `message_updated` | A message changes. |
+| `webwidget_triggered` | A visitor opens the chat widget. |
+| `contact_created` | A new contact is added. |
+| `contact_updated` | A contact's details change. |
+| `inbox_created` | An inbox is added. You can only pick this one through the API. |
+| `inbox_updated` | An inbox changes. This one may not be listed in every account. |
+| `conversation_typing_on` | Someone starts typing. |
+| `conversation_typing_off` | Someone stops typing. |
+
+## What you'll receive
+
+Each event is a `POST` request with a JSON body. The `event` field says what happened, and the rest describes it. This is a shortened `message_created` example:
+
+```json
+{
+  "event": "message_created",
+  "id": 1204,
+  "content": "Where is my order?",
+  "message_type": "incoming",
+  "private": false,
+  "conversation": { "id": 87 },
+  "account": { "id": 1, "name": "Your Shop" }
+}
+```
+
+`message_created` covers every message, your team's replies and private notes included. Check `message_type` and `private` before you act, so you don't end up answering yourself in a loop.
+
+## Check that it's real
+
+Anyone can send a request to a public URL, so please check the signature first. These headers come with each request:
+
+| Header | What it holds |
+|---|---|
+| `X-Chatwoot-Signature` | `sha256=` followed by the signature |
+| `X-Chatwoot-Timestamp` | The time we signed it, in seconds |
+| `X-Chatwoot-Delivery` | An ID for this delivery |
+
+The signature is an HMAC-SHA256 of the timestamp, a dot and the raw body, made with your webhook's secret.
+
+```js Node.js
+import { createHmac, timingSafeEqual } from 'node:crypto';
+
+export function isFromMagpieReply(headers, rawBody, secret) {
+  const timestamp = headers['x-chatwoot-timestamp'];
+  const received = Buffer.from(headers['x-chatwoot-signature'] ?? '');
+  const expected = Buffer.from(
+    'sha256=' + createHmac('sha256', secret).update(`${timestamp}.${rawBody}`).digest('hex')
+  );
+  return received.length === expected.length && timingSafeEqual(received, expected);
+}
+```
+
+Use the raw body exactly as it arrived. If your framework turns it into JSON first and you turn it back, the spacing can change and the signature won't match.
+
+## Answer quickly
+
+We wait about 5 seconds for a response. If your work takes longer, reply with a `200` first and do the rest afterward.
+
+Webhooks to your own URL aren't sent again if your server misses one. For anything you can't afford to lose, it's wise to check now and then against the [API](/api-reference/introduction).
+
+To see real data before writing much code, point a webhook at a test address you control and send yourself a chat message.

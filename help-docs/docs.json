@@ -1,0 +1,61 @@
+{
+  "$schema": "https://mintlify.com/docs.json",
+  "theme": "mint",
+  "name": "MagpieReply",
+  "description": "Learn how to set up MagpieReply, train Magpie on your own content and answer customers by chat, email, social and phone from one inbox.",
+  "colors": { "primary": "#0b8168", "light": "#3fb89c", "dark": "#0b8168" },
+  "logo": { "light": "/logo/light.svg", "dark": "/logo/dark.svg", "href": "https://www.magpiereply.com" },
+  "favicon": "/favicon.svg",
+  "icons": { "library": "lucide" },
+  "fonts": {
+    "heading": { "family": "Commissioner", "weight": 600 },
+    "body": { "family": "Hanken Grotesk" }
+  },
+  "navbar": {
+    "links": [{ "label": "Support", "href": "mailto:hello@magpiereply.com" }],
+    "primary": { "type": "button", "label": "Open MagpieReply", "href": "https://app.magpiereply.com" }
+  },
+  "contextual": { "options": ["copy", "view", "chatgpt", "claude"] },
+  "navigation": {
+    "tabs": [
+      {
+        "tab": "Guides",
+        "groups": [
+          { "group": "Get started", "pages": ["index", "start/quickstart", "start/how-magpie-works"] },
+          { "group": "Channels", "pages": ["channels/overview", "channels/website-chat", "channels/email", "channels/messaging-apps"] },
+          { "group": "Train Magpie", "pages": ["magpie/content", "magpie/answers", "magpie/policies", "magpie/procedures", "magpie/escalation", "magpie/customer-data"] },
+          { "group": "Test and go live", "pages": ["live/preview-and-tests", "live/reply-modes", "live/channel-options", "live/performance", "live/safety"] },
+          { "group": "Phone calls", "pages": ["voice/phone-agent", "voice/phone-numbers"] },
+          { "group": "Inbox and team", "pages": ["inbox/conversations", "inbox/team", "inbox/automation", "inbox/help-center", "inbox/campaigns-and-reports"] },
+          { "group": "Connected apps", "pages": ["connect/connectors", "connect/custom-connectors", "connect/refunds", "connect/integrations", "connect/ai-apps"] },
+          { "group": "Account and help", "pages": ["account/billing", "account/troubleshooting"] }
+        ]
+      },
+      {
+        "tab": "Developers",
+        "groups": [
+          { "group": "Build with MagpieReply", "pages": ["developers/overview", "developers/chat-sdk", "developers/identity-check", "developers/webhooks"] }
+        ]
+      },
+      {
+        "tab": "API reference",
+        "groups": [
+          { "group": "Start here", "pages": ["api-reference/introduction"] },
+          { "group": "Account API", "openapi": { "source": "/api-reference/application.json", "directory": "api-reference/account" } },
+          { "group": "Chat API", "openapi": { "source": "/api-reference/client.json", "directory": "api-reference/chat" } }
+        ]
+      }
+    ]
+  },
+  "footer": {
+    "links": [
+      {
+        "header": "MagpieReply",
+        "items": [
+          { "label": "Website", "href": "https://www.magpiereply.com" },
+          { "label": "Pricing", "href": "https://www.magpiereply.com/pricing/" }
+        ]
+      }
+    ]
+  }
+}

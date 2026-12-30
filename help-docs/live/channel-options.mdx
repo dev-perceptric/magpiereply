@@ -1,0 +1,50 @@
+---
+title: "Fine-tune Magpie on each channel"
+sidebarTitle: "Channel options"
+description: "Set who Magpie answers and when, how many replies it sends, what it does with pictures and voice notes, and how it closes quiet conversations."
+---
+
+Each channel has its own options, because what works in a quick website chat may not suit email. You'll find them under **AI Agent** in the **Deploy** group: open a channel and choose **Options**.
+
+## Who Magpie answers, and when
+
+**Audience** can be everyone, signed-in customers or visitors. Only people who pass the [identity check](/developers/identity-check) count as signed in.
+
+**When Magpie answers** can be any time, during business hours or outside them. It's checked when a chat starts or comes back, so Magpie finishes the chats it began.
+
+## Replies before a person takes over
+
+This sets how many answers Magpie sends in one chat before your team steps in. You can choose from 2 to 10, and it starts at 2.
+
+A low number is a sensible start. If you notice that good conversations get cut short, raise it a little at a time.
+
+## Pictures and voice notes
+
+**Look at pictures** lets Magpie see up to 3 pictures a message, like a screenshot or a damaged parcel.
+
+<Warning>
+  MagpieReply hides card and phone numbers in text before the AI reads them. It can't do that inside a picture, so the AI sees the whole image. Keep this off if customers often send photos of cards or IDs.
+</Warning>
+
+**Listen to voice notes** writes out what the customer said and answers it. Notes longer than 5 minutes go to a person.
+
+With either one off, those messages go to your team.
+
+## When the customer goes quiet
+
+People often leave once they have what they need. Magpie can wait between 10 minutes and 24 hours, then check the chat. If everything was solved, it closes it. If not, it hands it to a person.
+
+You can add a closing message, such as "I'll close this for now. Write back any time and we'll pick it up." Leave it empty to close without one.
+
+## Other options
+
+| Option | What it does |
+|---|---|
+| Hand-off message | Sets the exact words a customer reads when a person takes over. |
+| Hold back the greeting and away message | Stops them from arriving next to Magpie's own answer. |
+| Label answers as AI | Tells website visitors that an answer came from AI. |
+| Show sources to customers | Lists up to 3 public pages under an answer in website chat. |
+
+Telling people they're talking to an AI is usually a good idea. Some places require it by law, and customers tend to be more patient when they know.
+
+After you change an option, watch a few chats in **Sessions** to see how it plays out. Small adjustments are much easier to judge than several at once.

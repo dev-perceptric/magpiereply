@@ -70,7 +70,7 @@ post:
     - Conversations
   operationId: newConversation
   summary: Create New Conversation
-  description: "Creating a conversation in chatwoot requires a source id. \n\n Learn more about source_id: https://www.magpiereply.com/help-center/#send-messages-to-the-api-channel"
+  description: "Creating a conversation in MagpieReply requires a source id. \n\n Learn more about source_id: https://www.magpiereply.com/help-center/#send-messages-to-the-api-channel"
   security:
     - userBearerAuth: []
     - agentBotBearerAuth: []
