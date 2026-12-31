@@ -177,7 +177,7 @@ One detail for later: AI drafts for your team start on Plus at $45. The AI that 
 
 Hiver is a shared inbox tool for teams that use Gmail or Outlook. It sells two things, and it's worth knowing which one you're looking at. Hiver in Gmail adds shared inbox features to Gmail itself. Hiver Omni is a separate app with email, chat, voice, WhatsApp and Slack.
 
-The Gmail version is the reason most teams find Hiver, because nobody has to learn anything. We could only confirm prices for Omni, so check the Gmail pricing on their site before you compare.
+The Gmail version is the reason most teams find Hiver, because nobody has to learn anything. Its plans cost the same as Omni's: Growth is $25 a user, for up to 10 people.
 
 Omni's Growth plan allows 2 shared inboxes and up to 10 users. You buy seats in steps: two, then five, then fives after that. So a team of six pays for ten.
 
@@ -192,7 +192,7 @@ Omni's Growth plan allows 2 shared inboxes and up to 10 users. You buy seats in 
 - 2 shared inboxes on Growth
 - Response-time targets (SLAs) and CSAT need Pro
 
-**Pricing (Hiver Omni, per user, billed yearly):**
+**Pricing (Gmail version or Omni, per user, billed yearly):**
 - Growth: $25/month
 - Pro: $55/month
 - Elite: $85/month
@@ -295,7 +295,7 @@ Prices per user are hard to compare in your head, so here's what a team of five 
 | Chatwoot | Hosting it yourself | Startups | $95 | Free plan, chat only |
 | LiveAgent | Email plus phone | Team | $145 | 30-day trial |
 
-MagpieReply and Crisp prices are month to month. Missive, Front, Help Scout, Hiver and LiveAgent are billed yearly. Hiver's Gmail version is priced separately, and Chatwoot doesn't say whether its price is for monthly or yearly billing. AI that answers customers is extra on most of them.
+MagpieReply and Crisp prices are month to month. Missive, Front, Help Scout, Hiver and LiveAgent are billed yearly. Chatwoot doesn't say whether its price is for monthly or yearly billing. AI that answers customers is extra on most of them.
 
 ## How to Choose a Shared Inbox
 

@@ -289,13 +289,13 @@ Transfers and calendar booking start on that $149 plan. The $49 plan takes messa
 
 **Cons:**
 - No transfers on the $49 plan, so urgent callers can't reach you
-- No published price for extra minutes, so ask before your busy season
+- If you run out of minutes, Rosie moves you up a plan, and you stay there until you switch back
 
 **Pricing:**
 - Professional: $49/month, 250 minutes
 - Scale: $149/month, 1,000 minutes
 - Growth: $299/month, 2,000 minutes
-- Custom: from $999/month
+- Over 2,000 minutes: ask for a quote
 
 ### 9. Upfirst
 

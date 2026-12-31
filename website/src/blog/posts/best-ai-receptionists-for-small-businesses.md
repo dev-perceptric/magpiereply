@@ -231,7 +231,7 @@ Lindy is an AI assistant for your whole workday, and answering the phone is one 
 
 Phone calls are new on Lindy, and it wasn't built as a phone company. If missed calls are your only problem, the phone tools above are better at it. If calls are one of nine problems, it's an interesting idea.
 
-You pay in credits, and the site doesn't say how many a call uses. The trial gives you $50 of them for a week, so make some calls and watch the balance.
+You pay in credits, and [a call uses at least 25 of them a minute](https://docs.lindy.ai/account-billing/usage). That means 5,000 credits cover up to 200 minutes, if you use them for nothing else. Lindy's own phone numbers are US only and have a separate monthly fee, so check that amount before you buy.
 
 **Pros:**
 - Handles email, scheduling and calls
@@ -240,12 +240,14 @@ You pay in credits, and the site doesn't say how many a call uses. The trial giv
 
 **Cons:**
 - Phone feature is new
-- No clear price per call
+- Phone number costs extra, and the docs don't say how much
 - Stops working when credits run out
 
 **Pricing:**
 - Team: from $49.99/month per person, 5,000 credits
+- 15,000 credits: $99.99/month
 - 1,000 extra credits: $10
+- Calls: from 25 credits a minute
 
 ## What 80 Calls a Month Cost
 
@@ -258,7 +260,7 @@ Say you get 80 calls from 80 different people. In the first column they last thr
 | Goodcall | $79 | $79 | Yes, check yours connects |
 | Smith.ai (AI) | About $80 to $160 | About $80 to $160 | Yes |
 | Dialzara | $108 (Pro + 20 minutes) | $199 (Plus) | Yes |
-| Lindy | Depends on credits | Depends on credits | Yes |
+| Lindy | From $59.99, plus the number | From $99.99, plus the number | Yes |
 | MagpieReply | $49 | $89 (Starter + 200 credits) | No |
 
 Prices are for monthly billing. Look at the two columns next to each other. Rosie and MagpieReply win with short calls. Three minutes more per call puts both behind Upfirst and Goodcall. That's why it pays to know your average.

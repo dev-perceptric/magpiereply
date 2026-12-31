@@ -44,7 +44,7 @@ Meta bills for each message it delivers. The rate depends on the customer's coun
 - **Authentication:** login codes.
 - **Service:** ordinary replies within 24 hours of the customer's last message.
 
-Service replies used to be free. Since October 1, 2026, [each number gets 1,000 free service messages a month](https://developers.facebook.com/documentation/business-messaging/whatsapp/pricing) and pays after that. Utility messages sent inside the 24-hour window are now charged too. Customers who arrive from a click-to-WhatsApp ad still open a free 72-hour window.
+Service replies used to be free. Since October 1, 2026, [each number gets 1,000 free service messages a month](https://developers.facebook.com/documentation/business-messaging/whatsapp/pricing) and pays after that. Utility messages sent inside the 24-hour window are now charged too. Customers who arrive from a click-to-WhatsApp ad still open a free window. Meta's developer page says it can last up to 7 days, while an older Meta page says 72 hours.
 
 These are rates from Meta's US dollar card effective January 1, 2027:
 
@@ -56,6 +56,8 @@ These are rates from Meta's US dollar card effective January 1, 2027:
 | Brazil | $0.0625 | $0.0068 |
 | India | $0.009 | $0.0012 |
 | Mexico | $0.0397 | $0.0085 |
+
+One thing to know if your customers are American: WhatsApp [doesn't currently deliver marketing messages](https://developers.facebook.com/documentation/business-messaging/whatsapp/templates/marketing-templates/per-user-limits) to US phone numbers, so the North American price mostly matters for Canada.
 
 Meta can change rates at the start of each quarter, so check yours before you budget. Add a payment method as well. Without one, your replies stop going out when the free 1,000 are used.
 

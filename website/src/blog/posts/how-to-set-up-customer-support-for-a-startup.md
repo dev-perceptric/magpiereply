@@ -120,7 +120,7 @@ The moment two people reply from the same address. Until then, Gmail is fine.
 
 You'll know it's time when a customer gets two different answers from the two of you, eleven minutes apart. A shared inbox shows who's got which conversation, and keeps notes next to it. We've written up [how to set one up](/blog/how-to-set-up-a-shared-inbox/).
 
-Look for startup prices first, because the discounts can be large. [Intercom](https://www.intercom.com/pricing) lists a program with 93% off for companies that have raised less than $10M and have 15 people or fewer. [Crisp](https://crisp.chat/en/pricing/) has a free plan with 2 seats, and [Help Scout](https://www.helpscout.com/pricing/) has one for up to 5 users, though it stops at 25 contacts a month.
+Look for startup prices first, because the discounts can be large. [Intercom](https://www.intercom.com/pricing) lists a program with more than 90% off for companies that have raised less than $10M and have 15 people or fewer. [Crisp](https://crisp.chat/en/pricing/) has a free plan with 2 seats, and [Help Scout](https://www.helpscout.com/pricing/) has one for up to 5 users, though it stops at 25 contacts a month.
 
 ### When to add an AI agent
 

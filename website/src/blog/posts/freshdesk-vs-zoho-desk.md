@@ -16,7 +16,7 @@ We read both companies' websites and price lists in December 2026. We haven't us
 ::answer
 Zoho Desk suits teams that want the lowest price and don't mind more setup, above all if they use other Zoho apps. Freshdesk costs more, and suits teams that want a customer portal and help articles from the first paid plan, or chat, phone and tickets from one company.
 
-- **Free plan:** Zoho Desk has one for 3 people. Freshdesk has a 14-day trial.
+- **Free plan:** Zoho Desk has one for 3 people. Freshdesk is free for 2 people, for six months.
 - **Zoho Desk:** $7, $14, $23 or $40 per person, billed yearly. The $7 plan stops at 5 people.
 - **Freshdesk:** $19, $55 or $89 per person, billed yearly. Chat needs Freshdesk Omni, from $29.
 - **Our example, 6 people on email and phone:** $138 a month on Zoho Desk Professional plus a phone service, $264 plus calls on Freshdesk Omni Growth.
@@ -38,7 +38,7 @@ A help desk collects customer messages in one place and turns each into a ticket
 
 | | Freshdesk | Zoho Desk |
 |---|---|---|
-| Free plan | No, 14-day trial | Yes, 3 people, email only |
+| Free plan | 2 people, for 6 months | Yes, 3 people, email only |
 | Lowest paid plan | $19 (Growth) | $7 (Express) |
 | Middle plans | $55 (Pro) | $14 (Standard), $23 (Professional) |
 | Top plan | $89 (Enterprise) | $40 (Enterprise) |
@@ -154,7 +154,7 @@ We've sorted these by the lowest paid price, since that's probably why you're he
 | Zoho Desk | 3 people | $7/person | First plan stops at 5 people |
 | Missive | 30-day trial | $14/person | First plan has no rules, 5 people at most |
 | LiveAgent | Trial only | $15/agent | Reply deadlines start on the $29 plan |
-| Freshdesk | 14-day trial | $19/agent | Chat needs Omni |
+| Freshdesk | 2 people, 6 months | $19/agent | Chat needs Omni |
 | Zendesk | 14-day trial | $19/agent | Chat starts at $55 |
 | Chatwoot | 2 people | $19/agent | AI runs on credits |
 | HubSpot Service Hub | 2 people | $20/seat | Big jump to the full help desk |
@@ -184,7 +184,7 @@ Yes, at every level we compared. For tickets and help articles it's $14 a person
 
 ### Does Freshdesk have a free plan?
 
-We didn't see one on its price page in December 2026. There's a 14-day trial, and day passes for people who only help out now and then.
+There's a [free program](https://www.freshworks.com/freshdesk/free-helpdesk-software/) for one or two agents, and it ends after six months. For anyone else there's a 14-day trial, plus day passes for people who only help out now and then.
 
 ### Which is better for phone support?
 

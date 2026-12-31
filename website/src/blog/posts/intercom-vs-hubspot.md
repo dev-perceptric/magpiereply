@@ -16,7 +16,7 @@ In this guide you'll get a first-year bill for the same small team on both, alon
 ::answer
 Choose HubSpot if your sales team already works in HubSpot and you want support on the same customer record. Choose Intercom if support is mainly live chat, or if you don't need a full CRM.
 
-- **HubSpot Service Hub:** you need Professional for the help desk, knowledge base and AI agent. That's $90 a seat on yearly billing, or $100 monthly, plus $1,500 for required onboarding.
+- **HubSpot Service Hub:** you need Professional for the help desk and knowledge base. That's $90 a seat on yearly billing, or $100 monthly, plus $1,500 for required onboarding.
 - **Intercom:** from $29 a seat, with chat, tickets, help center and AI on the first plan. New customers pay $19.
 - **AI:** HubSpot charges $0.50 per solved conversation, Intercom $0.99 per outcome.
 - **Our example, 6 seats:** first year $10,020 on HubSpot Professional, $6,840 on Intercom Essential, $10,872 on Intercom Advanced.
@@ -55,9 +55,9 @@ That difference shapes everything else. With Intercom you're buying a support to
 
 HubSpot looks cheaper at the start and Intercom looks cheaper in the middle. The gap between HubSpot's Starter and Professional is the reason.
 
-**Starter**, at $20 a seat, gives you simple tickets, live chat and basic automation. It doesn't include the knowledge base or the full help desk workspace. HubSpot runs offers on this plan often. Its service page showed $10 for new customers when we looked, and its [pricing guide](https://blog.hubspot.com/service/hubspot-service-hub-pricing) mentioned $7 on yearly billing. Check today's figure, and ask what you'll pay when the offer ends.
+**Starter**, at $20 a seat, gives you simple tickets, live chat and basic automation. It can use the AI agent, which is paid for with credits. It doesn't include the knowledge base or the full help desk workspace. HubSpot runs offers on this plan often. Its service page showed $10 for new customers when we looked, and its [pricing guide](https://blog.hubspot.com/service/hubspot-service-hub-pricing) mentioned $7 on yearly billing. Check today's figure, and ask what you'll pay when the offer ends.
 
-**Professional** is where support teams usually land. It adds the help desk, knowledge base, portal, surveys and AI agent. It costs $100 a seat paid monthly, or $90 with yearly billing. There's also a one-time onboarding fee of $1,500, and it's required.
+**Professional** is where support teams usually land. It adds the help desk, knowledge base, portal and surveys, with more AI credits each month. It costs $100 a seat paid monthly, or $90 with yearly billing. There's also a one-time onboarding fee of $1,500, and it's required.
 
 Intercom has fewer surprises at the start. Essential already includes the Messenger, tickets and a public help center. You'd move to Advanced, at $85, for automatic workflows, several team inboxes and help in more than one language.
 

@@ -52,7 +52,7 @@ Recordings, transcripts, summaries and booking come with all of them. Basic leav
 
 ### What if the caller needs a person?
 
-The AI can bring in a live agent at any hour. How that's billed takes some care. Smith.ai's [AI Receptionist page](https://smith.ai/ai-receptionist) says there's no fee when the AI itself decides to escalate. If you set up rules that send certain calls to a person, that's a per-call add-on. Search results for Smith.ai's own comparison pages mention $3 a call, but the pricing page doesn't show a figure. Ask for the current rate, and ask which of your own rules would trigger it.
+The AI can bring in a live agent at any hour. How that's billed takes some care. Smith.ai's [AI Receptionist page](https://smith.ai/ai-receptionist) says there's no fee when the AI itself decides to escalate. If you set up rules that send certain calls to a person, that's a per-call add-on. The [homepage](https://smith.ai/) lists human escalation at $3 extra. Since the two pages describe it a little differently, ask which of your own rules would trigger the fee.
 
 ## Smith.ai Hybrid Plans
 
@@ -64,7 +64,7 @@ With Hybrid, you decide which calls go to people. The [Hybrid page](https://smit
 | Highest Touch | New and existing clients | $3.10 | $951 |
 | After Hours Only | Daytime callers, with AI at night | $3.70 | $1,131 |
 
-You can't buy Hybrid online. The page offers a consultation, so treat these as estimates. A call that begins with AI and moves to a person counts as one call.
+You can't buy Hybrid online. The homepage says it starts at $150 a month, and the Hybrid page offers a consultation, so treat these as estimates. A call that begins with AI and moves to a person counts as one call.
 
 The name of the third preset confused us at first. "After Hours Only" describes when the AI works. People still answer during the day, which is why it costs the most.
 

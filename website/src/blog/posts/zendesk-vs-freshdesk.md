@@ -182,7 +182,7 @@ Usually. They tie at $19 for email tickets. With chat added, Freshdesk Omni star
 
 ### Is Freshdesk free?
 
-The pricing page we read in December 2026 showed paid plans with a 14-day trial. We didn't see a free plan listed there. For free tools, look at Zoho Desk or Help Scout, which both have limited ones.
+There's a [free program](https://www.freshworks.com/freshdesk/free-helpdesk-software/) for one or two agents, and it lasts six months. For something that stays free, look at Zoho Desk or Help Scout, which both have limited plans.
 
 ### What's the difference between Freshdesk and Freshdesk Omni?
 

@@ -265,7 +265,7 @@ Intercom is a customer support platform, and its Messenger is the chat window a 
 
 The bill is the thing to think through. The first seat is $19 a month right now for new customers, down from $29. Then every outcome Fin delivers costs $0.99. Say Fin handles 400 conversations a month: that's $396 on top of your seats. For a software company with good margins, fine. For a candle shop, probably not.
 
-If you've raised less than $10M and have 15 people or fewer, check the startup program before anything else. It takes 93% off and includes a year of Fin.
+If you've raised less than $10M and have 15 people or fewer, check the startup program before anything else. It takes more than 90% off and includes a year of Fin.
 
 **Pros:**
 - One of the most polished chat products around

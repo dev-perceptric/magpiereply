@@ -174,7 +174,7 @@ AI answers are $0.75 each with a cap you choose. New accounts get the first thre
 
 Intercom is a customer support platform built around in-app chat. A lot of SaaS companies start here, and it isn't hard to see why. The Messenger lives inside your product, Fin is one of the most capable AI agents around, and there are tours, surveys and in-app posts to go with it.
 
-If you've raised less than $10M and have 15 people or fewer, the startup program takes 93% off and gives you a year of Fin for free. Take it if you qualify. Just write down the date it ends and work out the full price today. Five Advanced seats are $425 a month. If Fin then handles 800 conversations, that's another $792. Together it's over $1,200, and it arrives all at once.
+If you've raised less than $10M and have 15 people or fewer, the startup program takes more than 90% off and gives you a year of Fin for free. Take it if you qualify. Just write down the date it ends and work out the full price today. Five Advanced seats are $425 a month. If Fin then handles 800 conversations, that's another $792. Together it's over $1,200, and it arrives all at once.
 
 One more thing for your notes: Intercom took the name of its AI agent, Fin, for the whole company in May 2026, and Salesforce finished buying it in September. If your roadmap depends on theirs, ask about it.
 
@@ -231,7 +231,7 @@ That's a serious price for a young company. It makes sense if the AI takes a big
 
 HubSpot Service Hub is a customer support tool built on HubSpot's CRM. Once you have account managers, support and sales start asking each other the same question: "is this customer OK?" Service Hub puts tickets on the same record as the deal, and it has customer health scores, so the person doing renewals can see that an account filed nine tickets this month.
 
-You need Professional for the help desk, the knowledge base and the AI agent. That's from $100 a seat, with an onboarding fee. The AI agent costs [$0.50 per resolved conversation](https://www.hubspot.com/company-news/hubspots-customer-agent-and-prospecting-agent-now-you-pay-when-the-task-is-complete), and chats it hands to a person aren't billed as resolved.
+You need Professional for the help desk and the knowledge base. That's $90 a seat billed yearly, or $100 month to month, with an onboarding fee. The AI agent comes with every paid plan and costs [$0.50 per resolved conversation](https://www.hubspot.com/company-news/hubspots-customer-agent-and-prospecting-agent-now-you-pay-when-the-task-is-complete), and chats it hands to a person aren't billed as resolved.
 
 Without HubSpot on the sales side, I'd skip it.
 

@@ -39,7 +39,7 @@ If your list stops at the first four, you have plenty to choose from.
 
 Sometimes the right move is to close this tab. Stay if one of these is you:
 
-- **You've raised under $10M and have 15 people or fewer.** Intercom's Early Stage program takes 93% off and includes a year of Fin. It's very hard to beat a deal like that.
+- **You've raised under $10M and have 15 people or fewer.** Intercom's Early Stage program takes more than 90% off and includes a year of Fin. It's very hard to beat a deal like that.
 - **Fin does real work for you.** If it changes subscriptions or updates accounts through Procedures, most of the tools below would be a step back.
 - **You're at 50 outcomes a month.** That's about $50. It isn't worth a migration.
 

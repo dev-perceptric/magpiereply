@@ -315,7 +315,7 @@ Then do the 15-person math before you sign anything. You're choosing for next ye
 ## FAQ
 
 ### Does Freshdesk still have a free plan?
-Its pricing page doesn't list one. You get a 14-day trial of Enterprise, and paid plans start at $19 an agent, billed yearly.
+There's a [free program](https://www.freshworks.com/freshdesk/free-helpdesk-software/) for one or two agents, and it lasts six months. After that, paid plans start at $19 an agent, billed yearly. You can also try Enterprise free for 14 days.
 
 ### What is a Freddy AI session?
 It's one interaction between a customer and Freshdesk's AI agent. On email, a session lasts 72 hours from the customer's first message, and every AI reply in that time counts as the same session.
