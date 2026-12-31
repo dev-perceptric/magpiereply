@@ -1150,5 +1150,53 @@
     "figure": "tray",
     "question": "How much space do you need?",
     "answer": "It's in your booking email."
+  },
+  "canned-responses-for-customer-service": {
+    "tone": "green",
+    "figure": "pile",
+    "question": "Will my fern be okay?",
+    "answer": "It will. Send me a photo."
+  },
+  "how-to-respond-to-negative-reviews": {
+    "tone": "violet",
+    "figure": "stamp",
+    "question": "Two stars. We waited 40 minutes.",
+    "answer": "You did, and I'm sorry."
+  },
+  "faq-page-examples-and-what-they-get-right": {
+    "tone": "amber",
+    "figure": "reader",
+    "question": "Will it hurt?",
+    "answer": "Only for a moment."
+  },
+  "auto-reply-messages-for-business-to-copy": {
+    "tone": "indigo",
+    "figure": "bell",
+    "question": "Are you still open?",
+    "answer": "Back at 9. Rosa will reply."
+  },
+  "customer-service-scripts-your-team-can-copy": {
+    "tone": "green",
+    "figure": "handset",
+    "question": "Do you rent floor sanders?",
+    "answer": "We do, for $48 a day."
+  },
+  "knowledge-base-article-templates-to-copy": {
+    "tone": "violet",
+    "figure": "shelf",
+    "question": "What does \"Held\" mean?",
+    "answer": "The bank hasn't sent it yet."
+  },
+  "how-to-respond-to-a-cancellation-request": {
+    "tone": "amber",
+    "figure": "gate",
+    "question": "Please cancel my subscription.",
+    "answer": "Done. No more charges."
+  },
+  "live-chat-scripts-your-team-can-copy": {
+    "tone": "indigo",
+    "figure": "bubbles",
+    "question": "Does this work on tiles?",
+    "answer": "Yes! Sand them lightly first."
   }
 }

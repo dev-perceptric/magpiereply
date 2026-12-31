@@ -369,5 +369,16 @@
   "quinta": "https://www.quinta.im/",
   "canary": "https://www.canarytechnologies.com/",
   "akia": "https://www.akia.com/",
-  "viqal": "https://www.viqal.com/"
+  "viqal": "https://www.viqal.com/",
+  "faq-stardew-valley": "https://www.stardewvalley.net/faq/",
+  "faq-yellowstone": "https://www.nps.gov/yell/faqs.htm",
+  "faq-fishwife": "https://eatfishwife.com/pages/faq",
+  "faq-magic-spoon": "https://magicspoon.com/pages/faq",
+  "faq-obsidian": "https://obsidian.md/pricing",
+  "faq-postcrossing": "https://www.postcrossing.com/help",
+  "faq-have-i-been-pwned": "https://haveibeenpwned.com/FAQs",
+  "faq-sqlite": "https://www.sqlite.org/faq.html",
+  "faq-lets-encrypt": "https://letsencrypt.org/docs/faq/",
+  "faq-tarsnap": "https://www.tarsnap.com/faq.html",
+  "faq-pinboard": "https://pinboard.in/faq/"
 }
