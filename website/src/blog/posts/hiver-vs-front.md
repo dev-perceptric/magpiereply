@@ -5,6 +5,7 @@ keyword: hiver vs front
 kind: guide
 topic: 192
 group: Help desk and shared inbox
+published: 2027-02-24T09:10-05:00
 checked: 2026-12-31
 ---
 On paper, Hiver Pro is $10 a seat cheaper than Front Professional. For a team of 12, Front still costs less.

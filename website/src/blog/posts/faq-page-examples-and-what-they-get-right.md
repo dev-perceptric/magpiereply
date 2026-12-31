@@ -5,6 +5,7 @@ keyword: faq page examples
 kind: guide
 topic: 252
 group: Help center and knowledge
+published: 2027-04-02T14:10-04:00
 checked: 2026-12-31
 ---
 "Are your products boneless?"

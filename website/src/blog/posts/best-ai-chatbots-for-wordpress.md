@@ -5,6 +5,7 @@ keyword: chatbot for wordpress
 kind: best
 topic: 138
 group: Live chat and chatbots
+published: 2027-01-13T15:35-05:00
 checked: 2026-12-31
 ---
 Search "chatbot" in your WordPress dashboard and you'll scroll for a long time. Some of those plugins were updated this week. Others haven't been touched in two years, and they sit side by side with the same blue Install button.

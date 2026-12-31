@@ -5,6 +5,7 @@ keyword: ai receptionist for dental office
 kind: best
 topic: 161
 group: Phone and voice
+published: 2027-02-01T09:10-05:00
 checked: 2026-12-31
 ---
 It's 10:40 on a Tuesday. Your front desk is checking out a patient, printing a treatment plan and holding a phone against one shoulder. Line two starts ringing. It could be a sales call, or it could be a family of four looking for a new dentist.

@@ -5,6 +5,7 @@ keyword: customer service crm software
 kind: best
 topic: 128
 group: Help desk and shared inbox
+published: 2027-01-11T13:05-05:00
 checked: 2026-12-31
 ---
 A good customer service CRM saves your customer from telling the same story twice. They write in, and whoever answers can already see what they bought, what went wrong last time and who promised them a call.

@@ -5,6 +5,7 @@ keyword: smith.ai pricing
 kind: guide
 topic: 179
 group: Phone and voice
+published: 2027-02-15T09:10-05:00
 checked: 2026-12-31
 ---
 A new client calls about her divorce while you're in court. Someone has to pick up, stay calm, ask the right five questions and get her on your calendar. Smith.ai sells that moment by the call, for anywhere between $1.60 and $11.50.

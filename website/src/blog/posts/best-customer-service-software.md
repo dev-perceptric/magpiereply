@@ -5,6 +5,7 @@ keyword: customer service software
 kind: best
 topic: 121
 group: Help desk and shared inbox
+published: 2027-01-09T18:00-05:00
 checked: 2026-12-31
 ---
 You can pick customer service software in an afternoon if you know which three numbers to look at. By the end of this page you'll have them for your own team, plus a shortlist worth trying.

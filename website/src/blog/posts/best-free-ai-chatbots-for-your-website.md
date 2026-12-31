@@ -5,6 +5,7 @@ keyword: free ai chatbot for website
 kind: best
 topic: 127
 group: Live chat and chatbots
+published: 2027-01-11T10:40-05:00
 checked: 2026-12-31
 ---
 Here's a small sum worth doing before you pick a free chatbot. A visitor to a kayak rental site asks about prices, then whether dogs are allowed, then about parking, then says thanks. That's one chat and four AI replies.

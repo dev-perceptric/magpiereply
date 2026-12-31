@@ -5,6 +5,7 @@ keyword: botpress alternatives
 kind: alternatives
 topic: 200
 group: Live chat and chatbots
+published: 2027-03-01T09:10-05:00
 checked: 2026-12-31
 ---
 Somewhere in your company there's a Botpress project with 60 boxes and arrows on a canvas. The colleague who drew it has changed jobs. Now a customer has found a dead end in the flow, and nobody wants to touch it.

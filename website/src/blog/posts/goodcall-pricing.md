@@ -5,6 +5,7 @@ keyword: goodcall pricing
 kind: guide
 topic: 230
 group: Phone and voice
+published: 2027-03-21T14:10-04:00
 checked: 2026-12-31
 ---
 Mrs. Alvarez calls about her dog's appointment on Monday, moves it on Tuesday, and calls again on Friday because she's forgotten the time. Most AI phone services would bill you for all three calls. Goodcall counts one Mrs. Alvarez.

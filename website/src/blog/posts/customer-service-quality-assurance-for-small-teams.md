@@ -5,6 +5,7 @@ keyword: customer service quality assurance
 kind: guide
 topic: 267
 group: Measure and improve
+published: 2027-04-10T09:10-04:00
 checked: 2026-12-31
 ---
 You can learn more about your support from ten finished conversations than from a month of charts. In one of them, somebody gave a perfect answer to a question the customer didn't ask. In another, a two-line reply saved a sale. No report would have shown you either.

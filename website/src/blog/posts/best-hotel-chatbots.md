@@ -5,6 +5,7 @@ keyword: chatbot for hotels
 kind: best
 topic: 215
 group: Live chat and chatbots
+published: 2027-03-11T14:10-05:00
 checked: 2026-12-31
 ---
 A couple in Lisbon is choosing between your hotel and the one across the square. It's nearly midnight where you are. They have one question, whether the room fits a travel cot, and the first hotel to answer will probably get the booking.

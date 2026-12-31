@@ -5,6 +5,7 @@ keyword: kustomer pricing
 kind: guide
 topic: 205
 group: Help desk and shared inbox
+published: 2027-03-04T14:10-05:00
 checked: 2026-12-31
 ---
 If you've been searching for Kustomer's price list, you can stop. Its pricing page says the company doesn't post one price for everyone, and it offers a two-minute questionnaire instead.

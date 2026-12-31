@@ -5,6 +5,7 @@ keyword: customer service scripts
 kind: guide
 topic: 261
 group: Reply to customers
+published: 2027-04-07T09:10-04:00
 checked: 2026-12-31
 ---
 New people on the phone have one big worry: what if I don't know what to say? A few good scripts take that away. Your new colleague can pick up on day two, sound like themselves, and know how to get out of a tight spot.

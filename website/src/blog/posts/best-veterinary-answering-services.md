@@ -5,6 +5,7 @@ keyword: veterinary answering service
 kind: best
 topic: 221
 group: Phone and voice
+published: 2027-03-15T14:10-04:00
 checked: 2026-12-31
 ---
 A Labrador has eaten a sock. Again. His owner is laughing about it, a bit nervously, and wants to know whether to come in. On the other line there's a cat who hasn't been able to pee since this morning, and her owner thinks it can wait until Monday.

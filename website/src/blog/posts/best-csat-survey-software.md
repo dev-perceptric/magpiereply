@@ -5,6 +5,7 @@ keyword: csat software
 kind: best
 topic: 233
 group: Help desk and shared inbox
+published: 2027-03-23T14:10-04:00
 checked: 2026-12-31
 ---
 "How did we do?" is a short question, and asking it can cost anything from nothing to several hundred dollars a month. The difference is mostly in what you're charged for: answers, surveys sent, people on your team or visitors to your app. Once you know which one a tool counts, you can predict your bill quite well.

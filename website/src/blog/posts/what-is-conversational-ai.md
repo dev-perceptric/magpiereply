@@ -5,6 +5,7 @@ keyword: what is conversational ai
 kind: guide
 topic: 246
 group: AI agents
+published: 2027-03-30T14:10-04:00
 checked: 2026-12-31
 ---
 In 1966, a researcher at MIT [described a program](https://web.stanford.edu/class/cs124/p36-weizenabaum.pdf) that could hold a typed conversation. It was called ELIZA, and it worked by spotting a keyword in your sentence and turning it into a question. Tell it about your mother and it would ask about your family. It understood none of it.

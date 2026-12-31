@@ -5,6 +5,7 @@ keyword: botpress vs voiceflow
 kind: guide
 topic: 209
 group: AI agents
+published: 2027-03-07T14:10-05:00
 checked: 2026-12-31
 ---
 Building your first AI agent is great fun for an afternoon. You type a few instructions, ask it something hard, and it answers. Then a colleague asks two fair questions: who'll look after this, and what will it cost once customers use it?

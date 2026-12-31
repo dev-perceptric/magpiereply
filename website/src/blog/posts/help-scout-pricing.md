@@ -5,6 +5,7 @@ keyword: help scout pricing
 kind: guide
 topic: 169
 group: Help desk and shared inbox
+published: 2027-02-08T14:10-05:00
 checked: 2026-12-31
 ---
 Help Scout's price list is short enough to read over a cup of tea. A free plan, three paid ones and an AI agent at $0.75 a go.

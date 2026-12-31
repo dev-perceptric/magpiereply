@@ -5,6 +5,7 @@ keyword: shared inbox vs distribution list
 kind: guide
 topic: 275
 group: Help desk and shared inbox
+published: 2027-04-14T09:10-04:00
 checked: 2026-12-31
 ---
 An email arrives at hello@ asking if there's room for a nervous beagle in the Saturday class.

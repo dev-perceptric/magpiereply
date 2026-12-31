@@ -5,6 +5,7 @@ keyword: gorgias pricing
 kind: guide
 topic: 166
 group: Online stores
+published: 2027-02-06T14:10-05:00
 checked: 2026-12-31
 ---
 On Gorgias, the question "where's my order?" can cost you $1.40.

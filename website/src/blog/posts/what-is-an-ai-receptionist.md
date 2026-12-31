@@ -5,6 +5,7 @@ keyword: what is an ai receptionist
 kind: guide
 topic: 272
 group: Phone and voice
+published: 2027-04-12T14:10-04:00
 checked: 2026-12-31
 ---
 It's 7:40 on a Sunday evening, and someone has just found your swimming school online. She wants to know if you teach nervous adults. You're making dinner. The phone at the pool gets answered anyway, and she gets a proper reply: yes, on Tuesday nights, and here's how to join.

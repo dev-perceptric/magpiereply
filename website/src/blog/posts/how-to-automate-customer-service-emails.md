@@ -5,6 +5,7 @@ keyword: customer service email automation
 kind: guide
 topic: 241
 group: Help desk and shared inbox
+published: 2027-03-28T09:10-04:00
 checked: 2026-12-31
 ---
 Count the clicks before you count the words. A parent emails to ask whether her son's rented clarinet can go in for repair. Somebody opens it, sees that it's about repairs, drags it to the repairs folder, tells Joel, finds the repair form, pastes the link and makes a note to check on Thursday. The reply was one line. The other six jobs took longer.

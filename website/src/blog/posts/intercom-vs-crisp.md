@@ -5,6 +5,7 @@ keyword: intercom vs crisp
 kind: guide
 topic: 198
 group: Live chat and chatbots
+published: 2027-02-28T09:10-05:00
 checked: 2026-12-31
 ---
 What should happen to your bill when support has a great month? Say your AI answers 400 questions without bothering anybody.

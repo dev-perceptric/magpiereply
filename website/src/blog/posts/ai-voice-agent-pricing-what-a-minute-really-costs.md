@@ -5,6 +5,7 @@ keyword: ai voice agent pricing
 kind: guide
 topic: 269
 group: Phone and voice
+published: 2027-04-11T09:10-04:00
 checked: 2026-12-31
 ---
 Open three price pages for AI voice agents and you may see $0.05, $0.14 and $0.29 a minute. The first can end up costing nearly as much as the second. The third might be the best deal of all, if nobody on your team writes code.

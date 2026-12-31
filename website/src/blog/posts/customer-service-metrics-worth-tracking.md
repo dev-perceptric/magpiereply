@@ -5,6 +5,7 @@ keyword: customer service metrics
 kind: guide
 topic: 256
 group: Measure and improve
+published: 2027-04-04T14:10-04:00
 checked: 2026-12-31
 ---
 Open the reports page of almost any help desk and you'll find a wall of charts. Messages sent. Conversations by hour. Something called "agent occupancy". They all look important, and it's hard to say which one you'd miss.

@@ -5,6 +5,7 @@ keyword: liveagent pricing
 kind: guide
 topic: 220
 group: Help desk and shared inbox
+published: 2027-03-14T14:10-04:00
 checked: 2026-12-31
 ---
 Hiring your 31st support agent costs more than a salary on LiveAgent. The Team plan stops at 30 people, so number 31 moves everyone to the next plan, and the monthly bill goes from $870 to $1,519.

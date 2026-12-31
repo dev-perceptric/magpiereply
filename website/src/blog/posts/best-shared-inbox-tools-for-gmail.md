@@ -5,6 +5,7 @@ keyword: shared inbox for gmail
 kind: best
 topic: 124
 group: Help desk and shared inbox
+published: 2027-01-10T14:10-05:00
 checked: 2026-12-31
 ---
 Gmail is lovely for one person. Put five people behind hello@ and it starts playing tricks: two of you answer the same customer, and a third email sits there marked as read with no reply at all.

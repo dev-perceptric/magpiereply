@@ -5,6 +5,7 @@ keyword: canned responses
 kind: guide
 topic: 237
 group: Reply to customers
+published: 2027-03-26T09:10-04:00
 checked: 2026-12-31
 ---
 You can get a good part of your afternoon back by writing each common answer once, properly, and keeping it where the whole team can reach it.

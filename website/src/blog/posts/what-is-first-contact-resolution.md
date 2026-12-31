@@ -5,6 +5,7 @@ keyword: first contact resolution
 kind: guide
 topic: 242
 group: Measure and improve
+published: 2027-03-28T14:10-04:00
 checked: 2026-12-31
 ---
 Monday, 10 am. Leila writes to the company that rents her an e-bike by the month: "The battery only shows two bars after a full night of charging. Is that normal?" A friendly person answers within ten minutes. "That can happen in cold weather!"

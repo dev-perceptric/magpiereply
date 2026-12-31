@@ -5,6 +5,7 @@ keyword: botpress pricing
 kind: guide
 topic: 217
 group: AI agents
+published: 2027-03-12T14:10-05:00
 checked: 2026-12-31
 ---
 Imagine a gym membership that adds a guest pass to your account whenever you're about to run out, and keeps adding it every month after that until you ask it to stop. Botpress conversations work a bit like that.

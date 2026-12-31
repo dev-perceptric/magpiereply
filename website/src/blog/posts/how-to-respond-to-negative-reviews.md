@@ -5,6 +5,7 @@ keyword: how to respond to negative reviews
 kind: guide
 topic: 250
 group: Reply to customers
+published: 2027-04-01T14:10-04:00
 checked: 2026-12-31
 ---
 A bad review feels like it's written to you. Your answer, though, is mostly read by strangers who are deciding whether to call you next week, and that makes it one of the few pieces of writing on the internet where you can win people over by being decent.

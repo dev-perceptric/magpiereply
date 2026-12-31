@@ -5,6 +5,7 @@ keyword: bland ai pricing
 kind: guide
 topic: 162
 group: Phone and voice
+published: 2027-02-02T14:10-05:00
 checked: 2026-12-31
 ---
 You've got a phone line to automate and two questions for Bland AI. Can we afford it? And which plan? The first one has a short answer: 14 cents a minute, or 12 if you also pay $299 a month. The second is more interesting, because the plan you need usually depends on how many calls you get in a day, and hardly at all on the price of a minute.

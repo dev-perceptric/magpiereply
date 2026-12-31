@@ -5,6 +5,7 @@ keyword: retell ai pricing
 kind: guide
 topic: 156
 group: Phone and voice
+published: 2027-01-27T14:10-05:00
 checked: 2026-12-31
 ---
 Think of a taxi meter with four little dials on it. One runs for the car, one for the driver, one for the fuel and one for the road. That's how Retell AI charges for a phone call, and once you can read the dials, you can predict your bill to within a few dollars.

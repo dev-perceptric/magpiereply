@@ -5,6 +5,7 @@ keyword: virtual receptionist pricing
 kind: guide
 topic: 146
 group: Phone and voice
+published: 2027-01-16T15:35-05:00
 checked: 2026-12-31
 ---
 Forty phone calls a month could cost you $40 or $415. Both are real prices for having your phone answered, and by the end of this page you'll know which one makes sense for your business.

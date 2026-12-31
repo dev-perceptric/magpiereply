@@ -5,6 +5,7 @@ keyword: grasshopper alternatives
 kind: alternatives
 topic: 180
 group: Phone and voice
+published: 2027-02-16T09:10-05:00
 checked: 2026-12-31
 ---
 At first, the 800 number on your van rang one phone, and it was yours. You could answer while holding a sofa leg. Now three people share the number, half your customers prefer to text, and at least once a week somebody says, "I thought you called him back."

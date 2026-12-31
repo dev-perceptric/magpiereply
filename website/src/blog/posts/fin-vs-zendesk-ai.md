@@ -5,6 +5,7 @@ keyword: fin vs zendesk ai
 kind: guide
 topic: 234
 group: AI agents
+published: 2027-03-24T09:10-04:00
 checked: 2026-12-31
 ---
 Somebody asks your AI where to collect their tickets. It answers, and they never write back. Did it solve the problem, or did they give up and phone the box office?

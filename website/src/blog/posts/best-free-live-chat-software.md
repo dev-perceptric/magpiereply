@@ -5,6 +5,7 @@ keyword: free live chat software
 kind: best
 topic: 125
 group: Live chat and chatbots
+published: 2027-01-10T17:05-05:00
 checked: 2026-12-31
 ---
 A picture framing shop doesn't have a software budget. It has two people, a workbench and a website that gets questions like "can you frame a football shirt?" while both of them have glue on their hands.

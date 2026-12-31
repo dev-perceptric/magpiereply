@@ -5,6 +5,7 @@ keyword: customer support for subscription business
 kind: guide
 topic: 289
 group: Run a support team
+published: 2027-04-21T09:10-04:00
 checked: 2026-12-31
 ---
 When someone buys a lamp, you have to make them happy once. When someone subscribes, they decide again every month. Usually they don't think about it at all, until a charge surprises them, a box is late or a card expires. Then they open their email, and your support team gets one conversation to decide how it goes.

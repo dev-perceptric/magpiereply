@@ -5,6 +5,7 @@ keyword: zendesk vs hubspot service hub
 kind: guide
 topic: 229
 group: Help desk and shared inbox
+published: 2027-03-20T14:10-04:00
 checked: 2026-12-31
 ---
 A customer calls about a repair. While you look up the ticket, you'd love to know that your colleague in sales promised her a free inspection last month. Whether that note is on your screen, or in another program altogether, is a good part of what separates these two tools.

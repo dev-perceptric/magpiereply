@@ -5,6 +5,7 @@ keyword: how to get whatsapp business api
 kind: guide
 topic: 282
 group: WhatsApp, Instagram and other channels
+published: 2027-04-17T14:10-04:00
 checked: 2026-12-31
 ---
 Good to know before you begin: there's no application form, no interview and no waiting list. For many small businesses, getting the WhatsApp Business API means logging in with Facebook, typing a phone number and entering a six-digit code.

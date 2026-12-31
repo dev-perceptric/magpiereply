@@ -5,6 +5,7 @@ keyword: freshdesk pricing
 kind: guide
 topic: 150
 group: Help desk and shared inbox
+published: 2027-01-21T14:10-05:00
 checked: 2026-12-31
 ---
 Freshdesk has two price lists, and it's easy to read the wrong one. The first starts at $19 per agent and is built around email. The second, called Freshdesk Omni, starts at $29 and adds chat, phone and WhatsApp.

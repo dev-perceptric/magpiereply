@@ -5,6 +5,7 @@ keyword: help scout vs zendesk
 kind: guide
 topic: 183
 group: Help desk and shared inbox
+published: 2027-02-18T09:10-05:00
 checked: 2026-12-31
 ---
 Six people can share a support inbox and still know what everyone's working on. Somebody leans over a desk and asks. At 26 people that stops working, and the software has to do the remembering.

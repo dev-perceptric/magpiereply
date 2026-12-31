@@ -5,6 +5,7 @@ keyword: law firm answering service
 kind: best
 topic: 131
 group: Phone and voice
+published: 2027-01-12T08:40-05:00
 checked: 2026-12-31
 ---
 A good law firm answering service signs you clients you'd otherwise never hear about. The hard part is finding one you'd trust with what those people say.

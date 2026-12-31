@@ -5,6 +5,7 @@ keyword: free help desk software
 kind: best
 topic: 126
 group: Help desk and shared inbox
+published: 2027-01-11T08:10-05:00
 checked: 2026-12-31
 ---
 A free help desk can be a perfectly good help desk. The trick is knowing which kind of free you're getting, so you don't move 2,000 tickets into a place you'll have to leave in spring.

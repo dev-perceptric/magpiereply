@@ -5,6 +5,7 @@ keyword: zendesk ai pricing
 kind: guide
 topic: 223
 group: AI agents
+published: 2027-03-16T14:10-04:00
 checked: 2026-12-31
 ---
 "Does our Zendesk plan include AI?" It does, and the answer is still going to cost you. Every plan comes with some AI. The amount is small, and the part you saw in the demo is often the part that's sold separately.

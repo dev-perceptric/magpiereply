@@ -5,6 +5,7 @@ keyword: zoho desk pricing
 kind: guide
 topic: 158
 group: Help desk and shared inbox
+published: 2027-01-29T14:10-05:00
 checked: 2026-12-31
 ---
 You can run a real help desk for four people on Zoho Desk for $28 a month. One seat on Zendesk's first plan with chat costs about twice that.

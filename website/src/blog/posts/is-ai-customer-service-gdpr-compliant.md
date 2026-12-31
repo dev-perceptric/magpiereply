@@ -5,6 +5,7 @@ keyword: is ai customer service gdpr compliant
 kind: guide
 topic: 296
 group: Keep AI answers accurate
+published: 2027-04-24T14:10-04:00
 checked: 2026-12-31
 ---
 A customer in Lyon types "where's my order?" into your chat, along with her name, her address and, because she's chatty, the news that she's just had knee surgery.

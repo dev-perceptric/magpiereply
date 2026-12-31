@@ -5,6 +5,7 @@ keyword: help scout vs freshdesk
 kind: guide
 topic: 177
 group: Help desk and shared inbox
+published: 2027-02-14T09:10-05:00
 checked: 2026-12-31
 ---
 Ask yourself how you'd like a customer to feel when your reply lands. Like they've had an email from a person? Or like their request has been logged and is being looked after?

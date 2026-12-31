@@ -5,6 +5,7 @@ keyword: smith.ai alternatives
 kind: alternatives
 topic: 222
 group: Phone and voice
+published: 2027-03-16T09:10-04:00
 checked: 2026-12-31
 ---
 "It's a third-floor apartment, there's an upright piano, and the elevator is out." A moving company hears calls like that all week. They last a while, and they're worth picking up, because the person on the line has a date and a budget.

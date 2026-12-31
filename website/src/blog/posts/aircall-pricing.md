@@ -5,6 +5,7 @@ keyword: aircall pricing
 kind: guide
 topic: 152
 group: Phone and voice
+published: 2027-01-23T14:10-05:00
 checked: 2026-12-31
 ---
 "Plans from $30" is what Aircall's page says, and there's no way to pay $30. You need at least three licenses, so the smallest bill is $90 a month. Aircall states this openly on the page, and this guide will help you spot the other lines like it before you talk to anyone in sales.

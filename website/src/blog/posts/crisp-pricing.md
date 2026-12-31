@@ -5,6 +5,7 @@ keyword: crisp pricing
 kind: guide
 topic: 202
 group: Live chat and chatbots
+published: 2027-03-02T14:10-05:00
 checked: 2026-12-31
 ---
 Ten people can share Crisp for $95 a month. That's $9.50 each, for a help desk with chat, email, WhatsApp and Instagram, and very few tools come close.

@@ -5,6 +5,7 @@ keyword: agentforce alternatives
 kind: alternatives
 topic: 206
 group: AI agents
+published: 2027-03-05T14:10-05:00
 checked: 2026-12-31
 ---
 Ten cents. That's what Agentforce charges when its AI looks up an order for your customer, and it sounds like something any small company could afford.

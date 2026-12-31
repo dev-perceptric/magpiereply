@@ -5,6 +5,7 @@ keyword: ticket escalation process
 kind: guide
 topic: 285
 group: Run a support team
+published: 2027-04-19T09:10-04:00
 checked: 2026-12-31
 ---
 It's Friday, 4:20 pm. A customer's rented fridge has been warm since the morning, with a family's weekly shopping inside. Nadia in support knows what should happen: a replacement today, even though the rules say Monday. She isn't allowed to approve that. Her manager is on a train. The technician's phone goes to voicemail. So Nadia types, "I've escalated this to the relevant team", and feels a bit sick, because she has no idea who that is.

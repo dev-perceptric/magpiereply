@@ -5,6 +5,7 @@ keyword: csat vs nps
 kind: guide
 topic: 244
 group: Measure and improve
+published: 2027-03-29T14:10-04:00
 checked: 2026-12-31
 ---
 A climbing gym asks its members two things in the same week.

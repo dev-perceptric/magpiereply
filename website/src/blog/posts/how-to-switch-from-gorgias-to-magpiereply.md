@@ -5,6 +5,7 @@ keyword: how to switch from gorgias
 kind: guide
 topic: 293
 group: Switch tools
+published: 2027-04-23T09:10-04:00
 checked: 2026-12-31
 ---
 Before you export a single thing, open your last 50 tickets and count how many times someone on your team used the Shopify panel. Looked up a parcel. Changed an address. Refunded a broken mug.

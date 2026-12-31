@@ -5,6 +5,7 @@ keyword: live chat vs chatbot
 kind: guide
 topic: 274
 group: Live chat and chatbots
+published: 2027-04-13T14:10-04:00
 checked: 2026-12-31
 ---
 Two visitors open the chat on a lighting shop's website. The first wants to know if a lamp comes in brass. The second has a dining room with a sloping ceiling, three ideas and a budget she's nervous about.

@@ -5,6 +5,7 @@ keyword: hubspot service hub alternatives
 kind: alternatives
 topic: 231
 group: Help desk and shared inbox
+published: 2027-03-22T09:10-04:00
 checked: 2026-12-31
 ---
 You can leave HubSpot's Service Hub and keep the rest of HubSpot. That's easy to miss, because the products share one login and the customer records sit underneath all of them.

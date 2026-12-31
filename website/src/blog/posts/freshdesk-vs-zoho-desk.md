@@ -5,6 +5,7 @@ keyword: freshdesk vs zoho desk
 kind: guide
 topic: 159
 group: Help desk and shared inbox
+published: 2027-01-30T14:10-05:00
 checked: 2026-12-31
 ---
 Five people can run a support desk on Zoho for $35 a month in total. Hire a sixth and it's $84. One small limit in Zoho's price list does that, and it's the sort of thing you only notice after you've moved in.

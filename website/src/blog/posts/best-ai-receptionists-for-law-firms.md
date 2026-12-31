@@ -5,6 +5,7 @@ keyword: ai receptionist for law firms
 kind: best
 topic: 132
 group: Phone and voice
+published: 2027-01-12T11:20-05:00
 checked: 2026-12-31
 ---
 "Do I have a case?" Every law firm hears that question on the phone, and it's the best single test of an AI receptionist. A good one says it can't answer that, asks two or three careful questions, and books a consultation. A bad one tries to be helpful and gives an opinion.

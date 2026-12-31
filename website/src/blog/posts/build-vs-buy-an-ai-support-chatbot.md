@@ -5,6 +5,7 @@ keyword: build vs buy ai chatbot
 kind: guide
 topic: 288
 group: Set up an AI agent
+published: 2027-04-20T14:10-04:00
 checked: 2026-12-31
 ---
 Your developer built a chatbot demo on Friday afternoon, and it's good. It read the help pages, it answered your three hardest questions, and it cost less than a coffee to run.

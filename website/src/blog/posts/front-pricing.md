@@ -5,6 +5,7 @@ keyword: front pricing
 kind: guide
 topic: 154
 group: Help desk and shared inbox
+published: 2027-01-25T14:10-05:00
 checked: 2026-12-31
 ---
 Ten people on Front's Starter plan cost $250 a month. Add one more person and the same team costs $715.

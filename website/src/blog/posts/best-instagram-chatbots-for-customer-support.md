@@ -5,6 +5,7 @@ keyword: instagram chatbot
 kind: best
 topic: 130
 group: Live chat and chatbots
+published: 2027-01-11T18:00-05:00
 checked: 2026-12-31
 ---
 Somebody sends your cake-kit shop a direct message at 9:40 pm: "Is the lemon one nut free? It's for tomorrow." If you see it at breakfast, you've lost a sale and maybe worried a parent. If a bot guesses, that's far worse.

@@ -5,6 +5,7 @@ keyword: intercom pricing
 kind: guide
 topic: 148
 group: Help desk and shared inbox
+published: 2027-01-19T14:10-05:00
 checked: 2026-12-31
 ---
 Suppose two people answer support for a small app, and their Intercom bill comes to $206. The seats are $58 of it. The rest is Fin, Intercom's AI, doing its job well.

@@ -5,6 +5,7 @@ keyword: how to connect instagram dms to a shared inbox
 kind: guide
 topic: 290
 group: WhatsApp, Instagram and other channels
+published: 2027-04-21T14:10-04:00
 checked: 2026-12-31
 ---
 Who has the Instagram password at your business? If the answer is "Mia, and maybe the agency", then Mia is your Instagram support team, even on her day off.

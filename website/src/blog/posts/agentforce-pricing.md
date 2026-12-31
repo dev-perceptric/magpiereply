@@ -5,6 +5,7 @@ keyword: agentforce pricing
 kind: guide
 topic: 160
 group: AI agents
+published: 2027-01-31T14:10-05:00
 checked: 2026-12-31
 ---
 The same customer question can cost you 10 cents or $2 on Agentforce. The customer won't notice any difference. You will, because it depends on which way of paying you picked.

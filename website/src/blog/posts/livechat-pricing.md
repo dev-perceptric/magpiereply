@@ -5,6 +5,7 @@ keyword: livechat pricing
 kind: guide
 topic: 208
 group: Live chat and chatbots
+published: 2027-03-06T14:10-05:00
 checked: 2026-12-31
 ---
 You might have read that LiveChat has plans called Starter, Team and Business. If you sign up today, you won't be offered any of them.

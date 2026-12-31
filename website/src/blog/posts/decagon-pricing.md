@@ -5,6 +5,7 @@ keyword: decagon pricing
 kind: guide
 topic: 172
 group: AI agents
+published: 2027-02-10T14:10-05:00
 checked: 2026-12-31
 ---
 You can walk into a Decagon sales call knowing the highest price that would still make sense for you. You don't need Decagon's price list for that, which is lucky, because there isn't a public one.

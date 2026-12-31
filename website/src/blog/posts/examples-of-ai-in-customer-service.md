@@ -5,6 +5,7 @@ keyword: ai in customer service examples
 kind: guide
 topic: 277
 group: AI agents
+published: 2027-04-15T09:10-04:00
 checked: 2026-12-31
 ---
 When people hear "AI in customer service", they picture a chat bubble. That's one example out of ten, and it may not be the one that helps you most.

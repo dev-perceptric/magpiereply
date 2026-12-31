@@ -5,6 +5,7 @@ keyword: customer success software
 kind: best
 topic: 170
 group: Help desk and shared inbox
+published: 2027-02-09T09:10-05:00
 checked: 2026-12-31
 ---
 Customers rarely tell you they're about to leave. They log in a little less, skip a call, and then an email arrives two days before the renewal. Customer success software is there to show you the first part of that story while you can still change the ending.

@@ -5,6 +5,7 @@ keyword: how to write a chatbot script
 kind: guide
 topic: 295
 group: Live chat and chatbots
+published: 2027-04-24T09:10-04:00
 checked: 2026-12-31
 ---
 Writing a chatbot script is a lot like writing one side of a phone call. You know your lines. You can only guess at the other person's, and they'll surprise you by the second sentence.

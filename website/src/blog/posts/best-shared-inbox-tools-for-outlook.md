@@ -5,6 +5,7 @@ keyword: shared inbox for outlook
 kind: best
 topic: 129
 group: Help desk and shared inbox
+published: 2027-01-11T15:35-05:00
 checked: 2026-12-31
 ---
 If your company runs on Microsoft 365, you already have a shared mailbox waiting for you, and it doesn't need its own license. For a lot of teams that's the end of the story, and you can close this page a little richer.

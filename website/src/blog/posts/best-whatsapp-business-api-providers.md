@@ -5,6 +5,7 @@ keyword: whatsapp business api providers
 kind: best
 topic: 141
 group: WhatsApp, Instagram and other channels
+published: 2027-01-14T10:40-05:00
 checked: 2026-12-31
 ---
 You asked for a price to send WhatsApp messages from your shop system. Three companies replied. One quoted $0.005 a message, one quoted €49 a month, and one sent a link to book a call. They're all selling access to the same thing, made by the same company, Meta.

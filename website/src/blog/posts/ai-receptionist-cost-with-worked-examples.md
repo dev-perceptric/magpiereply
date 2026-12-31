@@ -5,6 +5,7 @@ keyword: ai receptionist cost
 kind: guide
 topic: 238
 group: Phone and voice
+published: 2027-03-26T14:10-04:00
 checked: 2026-12-31
 ---
 A piano tuner and a towing company both want their phone answered. The tuner would pay $24.95 a month. The towing company could pay $129 or $760 for the same calls, depending on which service it signs up with.

@@ -5,6 +5,7 @@ keyword: auto reply message
 kind: guide
 topic: 254
 group: Reply to customers
+published: 2027-04-03T14:10-04:00
 checked: 2026-12-31
 ---
 It's 8:40 on a Saturday evening, and a customer has just asked whether you can frame a wedding photo by Thursday. You're at dinner. A good auto-reply tells her that the message arrived, when you'll answer, and what she can do in the meantime. She stops wondering, and you get to finish your pasta.

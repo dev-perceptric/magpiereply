@@ -5,6 +5,7 @@ keyword: hubspot service hub pricing
 kind: guide
 topic: 193
 group: Help desk and shared inbox
+published: 2027-02-24T14:10-05:00
 checked: 2026-12-31
 ---
 On the same day in December, HubSpot's website gave us three prices for one Starter seat: $7, $10 and $20.

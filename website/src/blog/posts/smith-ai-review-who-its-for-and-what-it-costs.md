@@ -5,6 +5,7 @@ keyword: smith.ai reviews
 kind: guide
 topic: 262
 group: Phone and voice
+published: 2027-04-07T14:10-04:00
 checked: 2026-12-31
 ---
 Smith.ai is a strong choice if a new client is worth thousands to you and the first phone call decides everything. If most of your callers want to know when you open, you'd be paying for skill you don't need. That's our verdict in two sentences, and the rest of this review explains how we got there.

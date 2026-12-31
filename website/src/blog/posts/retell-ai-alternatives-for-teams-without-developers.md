@@ -5,6 +5,7 @@ keyword: retell ai alternatives
 kind: alternatives
 topic: 204
 group: Phone and voice
+published: 2027-03-04T09:10-05:00
 checked: 2026-12-31
 ---
 Twelve cents a minute sounds wonderful. Then you open Retell AI for the first time, and it asks which language model you'd like, how the call should branch, and what happens if the caller interrupts.

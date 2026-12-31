@@ -5,6 +5,7 @@ keyword: livechat alternatives
 kind: alternatives
 topic: 194
 group: Live chat and chatbots
+published: 2027-02-25T09:10-05:00
 checked: 2026-12-31
 ---
 If you've tried to buy LiveChat lately, you may have wondered whether you clicked the wrong thing. New customers are signed up for Text, a wider product from the same company, with tickets and an AI agent next to the chat window you came for.

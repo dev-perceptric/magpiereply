@@ -5,6 +5,7 @@ keyword: shared inbox vs help desk
 kind: guide
 topic: 300
 group: Help desk and shared inbox
+published: 2027-04-26T14:10-04:00
 checked: 2026-12-31
 ---
 Two emails came in this morning at a company that builds home saunas.

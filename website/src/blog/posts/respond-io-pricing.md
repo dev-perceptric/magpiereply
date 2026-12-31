@@ -5,6 +5,7 @@ keyword: respond.io pricing
 kind: guide
 topic: 211
 group: Help desk and shared inbox
+published: 2027-03-08T14:10-05:00
 checked: 2026-12-31
 ---
 Say 1,700 people message your business in a month. On respond.io's most popular plan you could stay on the 1,000-contact level and pay for the extra 700, or move up a level and have room for 2,500. The second choice is $4 cheaper.

@@ -5,6 +5,7 @@ keyword: voiceflow alternatives
 kind: alternatives
 topic: 228
 group: AI agents
+published: 2027-03-20T09:10-04:00
 checked: 2026-12-31
 ---
 Imagine the colleague who built your chatbot has just left for a new job. You open the project to change one opening time, and you're looking at a wall of boxes joined by arrows. Which box says "Sunday"?

@@ -5,6 +5,7 @@ keyword: chatbot for banking
 kind: best
 topic: 195
 group: AI agents
+published: 2027-02-26T09:10-05:00
 checked: 2026-12-31
 ---
 A customer types, "There's a $92 payment here I didn't make." She may never use the word "dispute." Your chatbot still has to understand that she's reporting one, because the clock on your legal duties can start with that message.

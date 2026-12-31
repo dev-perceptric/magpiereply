@@ -5,6 +5,7 @@ keyword: how to forward business calls to an ai receptionist
 kind: guide
 topic: 291
 group: Phone and voice
+published: 2027-04-22T09:10-04:00
 checked: 2026-12-31
 ---
 You can keep the phone number that's on your van, your website and your fridge magnets, and still have an AI receptionist answer it. On most phones, it takes one short code and about two minutes.

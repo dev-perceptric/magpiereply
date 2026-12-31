@@ -5,6 +5,7 @@ keyword: hiver alternatives
 kind: alternatives
 topic: 210
 group: Help desk and shared inbox
+published: 2027-03-08T09:10-05:00
 checked: 2026-12-31
 ---
 It often starts with a third address. You've had support@ and sales@ in Hiver for a year, everyone knows the routine, and then someone suggests that invoices@ should live there too. That's when you learn the Growth plan holds two shared inboxes, and the next plan up costs more than double.

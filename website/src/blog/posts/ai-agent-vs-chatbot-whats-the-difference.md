@@ -5,6 +5,7 @@ keyword: ai agent vs chatbot
 kind: guide
 topic: 247
 group: AI agents
+published: 2027-03-31T09:10-04:00
 checked: 2026-12-31
 ---
 You're comparing two tools. One calls itself an AI chatbot, the other calls itself an AI agent, and the second costs twice as much. Their websites show the same chat bubble. Is there a real difference, or did somebody in marketing find a better word?

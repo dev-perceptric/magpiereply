@@ -5,6 +5,7 @@ keyword: vapi alternatives
 kind: alternatives
 topic: 171
 group: Phone and voice
+published: 2027-02-10T09:10-05:00
 checked: 2026-12-31
 ---
 The person who built your phone agent did a lovely job. It took a freelancer nine days, it books visits, and callers like it. Then your winter hours changed. The agent still says you're open until eight, the freelancer is on a mountain until Tuesday, and nobody in the office knows which of the four dashboards holds the opening times.

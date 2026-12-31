@@ -5,6 +5,7 @@ keyword: ai lead qualification
 kind: guide
 topic: 260
 group: Sales and leads
+published: 2027-04-06T14:10-04:00
 checked: 2026-12-31
 ---
 Here are two messages from a Monday morning. One says, "Hi, we're opening a second bakery in March and need the ovens in by the 10th. Can you do Lyon?" The other says, "price list pls".

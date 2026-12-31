@@ -5,6 +5,7 @@ keyword: ticket deflection
 kind: guide
 topic: 276
 group: Help desk and shared inbox
+published: 2027-04-14T14:10-04:00
 checked: 2026-12-31
 ---
 Here's one month at a parking app, told three ways.

@@ -5,6 +5,7 @@ keyword: multilingual customer support software
 kind: best
 topic: 142
 group: Help desk and shared inbox
+published: 2027-01-14T13:05-05:00
 checked: 2026-12-31
 ---
 The email is in Polish. You can tell because of the crossed-out l, and because the customer has helpfully attached a photo of a tent pole snapped in two. You paste the text into a translator, write back in English, translate that, and hope "guy line" didn't become something about a man.

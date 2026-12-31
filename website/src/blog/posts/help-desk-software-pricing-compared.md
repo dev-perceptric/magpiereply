@@ -5,6 +5,7 @@ keyword: help desk software pricing
 kind: guide
 topic: 281
 group: Help desk and shared inbox
+published: 2027-04-17T09:10-04:00
 checked: 2026-12-31
 ---
 Eight people, 1,500 customer conversations a month, some help from AI. We priced that same team on eight help desks, and the bills ran from $64 to $796.

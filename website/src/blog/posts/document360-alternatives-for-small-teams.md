@@ -5,6 +5,7 @@ keyword: document360 alternatives
 kind: alternatives
 topic: 219
 group: Help center and knowledge
+published: 2027-03-14T09:10-04:00
 checked: 2026-12-31
 ---
 You have 80 articles in a shared folder, three people who can write, and a free afternoon. What you don't have is a price. Document360 asks you to fill in a form first, and a small team can lose its free afternoon that way.

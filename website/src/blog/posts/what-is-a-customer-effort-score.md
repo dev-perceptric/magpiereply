@@ -5,6 +5,7 @@ keyword: customer effort score
 kind: guide
 topic: 248
 group: Measure and improve
+published: 2027-03-31T14:10-04:00
 checked: 2026-12-31
 ---
 To move a ferry booking from Friday to Saturday, a passenger does this:

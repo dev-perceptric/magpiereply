@@ -5,6 +5,7 @@ keyword: what is live chat
 kind: guide
 topic: 251
 group: Live chat and chatbots
+published: 2027-04-02T09:10-04:00
 checked: 2026-12-31
 ---
 "Will this hold both of us? He's 200 lb and I'm not telling you mine."

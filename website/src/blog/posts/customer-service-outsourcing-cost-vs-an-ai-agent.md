@@ -5,6 +5,7 @@ keyword: customer service outsourcing cost
 kind: guide
 topic: 278
 group: Run a support team
+published: 2027-04-15T14:10-04:00
 checked: 2026-12-31
 ---
 Two quotes are lying on the desk. One is for two outsourced agents, at a few thousand dollars a month. The other is for an AI agent, and it costs about as much as the office coffee. It looks like the easiest decision of the year.

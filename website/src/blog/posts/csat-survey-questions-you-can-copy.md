@@ -5,6 +5,7 @@ keyword: csat survey questions
 kind: guide
 topic: 243
 group: Measure and improve
+published: 2027-03-29T09:10-04:00
 checked: 2026-12-31
 ---
 "How satisfied were you with the speed, friendliness and quality of our service today?"

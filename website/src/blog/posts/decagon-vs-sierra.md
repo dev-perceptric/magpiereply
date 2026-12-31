@@ -5,6 +5,7 @@ keyword: decagon vs sierra
 kind: guide
 topic: 145
 group: AI agents
+published: 2027-01-15T15:35-05:00
 checked: 2026-12-31
 ---
 Two demos, two impressive agents, and no price on either website. If that's where you are, this page will help you ask better questions in the next call.

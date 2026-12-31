@@ -5,6 +5,7 @@ keyword: trengo alternatives
 kind: alternatives
 topic: 185
 group: Help desk and shared inbox
+published: 2027-02-19T09:10-05:00
 checked: 2026-12-31
 ---
 From November to March, a boat rental company hears from perhaps three people a day. Then the first warm weekend arrives, and by Saturday noon there are sixty messages. "Can we bring the dog?" "Is there parking near the dock?" "We're running late, will you wait?"

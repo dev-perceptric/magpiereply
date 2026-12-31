@@ -5,6 +5,7 @@ keyword: vapi pricing
 kind: guide
 topic: 164
 group: Phone and voice
+published: 2027-02-04T14:10-05:00
 checked: 2026-12-31
 ---
 Five cents a minute is the number people remember about Vapi. It's correct, and it's also about half of what a call costs.

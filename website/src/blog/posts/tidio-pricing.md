@@ -5,6 +5,7 @@ keyword: tidio pricing
 kind: guide
 topic: 190
 group: Live chat and chatbots
+published: 2027-02-22T14:10-05:00
 checked: 2026-12-31
 ---
 Tidio's price depends on one number that you choose yourself: how many conversations you'll have next month. Choose 50 and the AI version costs $39. Choose 1,000 and it's $700.

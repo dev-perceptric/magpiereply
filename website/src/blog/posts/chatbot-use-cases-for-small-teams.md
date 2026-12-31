@@ -5,6 +5,7 @@ keyword: chatbot use cases
 kind: guide
 topic: 266
 group: Live chat and chatbots
+published: 2027-04-09T14:10-04:00
 checked: 2026-12-31
 ---
 A chatbot can save a small team a few hours a week, as long as you give it the right job. The wrong job costs you those hours again, spent on apologies.

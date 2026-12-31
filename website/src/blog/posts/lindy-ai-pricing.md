@@ -5,6 +5,7 @@ keyword: lindy ai pricing
 kind: guide
 topic: 184
 group: AI agents
+published: 2027-02-18T14:10-05:00
 checked: 2026-12-31
 ---
 On Lindy's price menu, 8,000 credits cost $79.99. For $20 more you get 15,000. Knowing where jumps like that sit can cut your bill by a third, and you only have to learn them once.

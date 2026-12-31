@@ -5,6 +5,7 @@ keyword: open source ticketing system
 kind: best
 topic: 155
 group: Help desk and shared inbox
+published: 2027-01-26T14:10-05:00
 checked: 2026-12-31
 ---
 A ticketing system you can download for nothing still needs somewhere to live and somebody to look after it. Once you count those two things, an open source help desk can still be one of the best deals in software. We'll work out the full bill here, so you know it before you start.

@@ -5,6 +5,7 @@ keyword: respond.io vs wati
 kind: guide
 topic: 218
 group: Help desk and shared inbox
+published: 2027-03-13T14:10-05:00
 checked: 2026-12-31
 ---
 You can run a surprising amount of a business through one WhatsApp number, right up to the day two colleagues answer the same customer with two different prices.

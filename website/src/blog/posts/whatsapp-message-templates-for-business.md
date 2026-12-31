@@ -5,6 +5,7 @@ keyword: whatsapp message templates
 kind: guide
 topic: 259
 group: WhatsApp, Instagram and other channels
+published: 2027-04-06T09:10-04:00
 checked: 2026-12-31
 ---
 "Your bowls came out of the kiln beautifully." It's a lovely message to receive, and WhatsApp may still refuse to approve a version of it if the blank for the customer's name is in the wrong place.

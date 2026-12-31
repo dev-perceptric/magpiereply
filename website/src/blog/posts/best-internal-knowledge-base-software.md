@@ -5,6 +5,7 @@ keyword: internal knowledge base software
 kind: best
 topic: 133
 group: Help center and knowledge
+published: 2027-01-12T14:10-05:00
 checked: 2026-12-31
 ---
 Every workplace has a person who knows everything. Where the spare key is, how to refund a gift card, why you never touch the left switch. Then that person goes on holiday.

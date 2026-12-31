@@ -5,6 +5,7 @@ keyword: ai receptionist for salons
 kind: best
 topic: 227
 group: Phone and voice
+published: 2027-03-19T14:10-04:00
 checked: 2026-12-31
 ---
 You've got foils in, a timer running and gloves covered in lightener. The phone rings for the third time in ten minutes.

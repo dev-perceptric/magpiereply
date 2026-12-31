@@ -5,6 +5,7 @@ keyword: chatbot examples
 kind: guide
 topic: 240
 group: Live chat and chatbots
+published: 2027-03-27T14:10-04:00
 checked: 2026-12-31
 ---
 A district council in England held a competition to name its chatbot, and the residents picked Sam. Sam answers questions about things like bin collections. During testing, staff found it mixing up the chief executive and the council leader, and fixed that before residents ran into it.

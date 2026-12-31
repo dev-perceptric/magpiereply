@@ -5,6 +5,7 @@ keyword: sierra ai pricing
 kind: guide
 topic: 186
 group: AI agents
+published: 2027-02-20T09:10-05:00
 checked: 2026-12-31
 ---
 A customer calls to cancel, talks to your AI agent for four minutes, and decides to stay. What was that worth to you? With Sierra, you and the vendor put a price on that moment before it happens.

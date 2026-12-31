@@ -5,6 +5,7 @@ keyword: missive alternatives
 kind: alternatives
 topic: 212
 group: Help desk and shared inbox
+published: 2027-03-09T14:10-05:00
 checked: 2026-12-31
 ---
 "Is this pan safe on induction?" A cookware shop could answer that by email a dozen times a day, and in Missive each answer would be friendly, well written and typed by a person.

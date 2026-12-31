@@ -5,6 +5,7 @@ keyword: answering service for restaurants
 kind: best
 topic: 137
 group: Phone and voice
+published: 2027-01-13T13:05-05:00
 checked: 2026-12-31
 ---
 It's ten past seven on a Friday. Your host has a party of six at the stand, two couples behind them, and a phone that hasn't stopped. One caller wants a table for four at eight. Another wants two pizzas. The third only wants to know if you have parking.

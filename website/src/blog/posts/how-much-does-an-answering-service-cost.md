@@ -5,6 +5,7 @@ keyword: answering service cost
 kind: guide
 topic: 239
 group: Phone and voice
+published: 2027-03-27T09:10-04:00
 checked: 2026-12-31
 ---
 "From $44 a month" is a real price for an answering service, and so is the $384 bill that can follow it. By the end of this page you'll be able to look at any quote and say what it will cost you, before you give anyone your card.

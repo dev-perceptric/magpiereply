@@ -5,6 +5,7 @@ keyword: customer support outsourcing
 kind: best
 topic: 151
 group: Help desk and shared inbox
+published: 2027-01-22T14:10-05:00
 checked: 2026-12-31
 ---
 Hiring somebody else's team to talk to your customers is a big decision, and more than half of the companies below don't put a price on their website. This page gives you a head start: which ones publish their rates, what those rates include, and which company suits which kind of business.

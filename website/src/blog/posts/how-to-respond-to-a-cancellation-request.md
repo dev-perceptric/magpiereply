@@ -5,6 +5,7 @@ keyword: how to respond to a cancellation request
 kind: guide
 topic: 271
 group: Reply to customers
+published: 2027-04-12T09:10-04:00
 checked: 2026-12-31
 ---
 When a customer asks to cancel, you can still give them one more good experience with your business. It may well be the one they remember, and the one they describe when a friend asks, "Were they any good?"

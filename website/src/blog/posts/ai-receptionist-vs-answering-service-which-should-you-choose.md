@@ -5,6 +5,7 @@ keyword: ai receptionist vs answering service
 kind: guide
 topic: 287
 group: Phone and voice
+published: 2027-04-20T09:10-04:00
 checked: 2026-12-31
 ---
 Two people call a small moving company within ten minutes. One asks what it costs to move a one-bedroom apartment. The other is crying, because her mother's piano was dropped on the stairs an hour ago.

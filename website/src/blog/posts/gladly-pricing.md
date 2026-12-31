@@ -5,6 +5,7 @@ keyword: gladly pricing
 kind: guide
 topic: 226
 group: Online stores
+published: 2027-03-18T14:10-04:00
 checked: 2026-12-31
 ---
 Picture a regular customer of a knitting shop. She bought yarn in spring, called about a pattern in June, and today she's texting about a late parcel. In most help desks that's three tickets. In Gladly it's one long conversation with one person, and that idea is what you're paying for.

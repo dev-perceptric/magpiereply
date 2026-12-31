@@ -5,6 +5,7 @@ keyword: chatbot for healthcare
 kind: best
 topic: 201
 group: Live chat and chatbots
+published: 2027-03-02T09:10-05:00
 checked: 2026-12-31
 ---
 "Do you take walk-ins?" is an easy question for a chatbot. "Should I be worried about this rash?" is a very different one, and both can arrive in the same little box on your website.

@@ -5,6 +5,7 @@ keyword: gorgias vs tidio
 kind: guide
 topic: 213
 group: Online stores
+published: 2027-03-10T09:10-05:00
 checked: 2026-12-31
 ---
 It's the week before a holiday, and your store's messages have doubled. Half of them ask where a parcel is. A few want to swap a size before it ships. One person would like to know whether the green is more of a sage.

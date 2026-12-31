@@ -5,6 +5,7 @@ keyword: chatbot for real estate
 kind: best
 topic: 134
 group: Sales and leads
+published: 2027-01-12T17:05-05:00
 checked: 2026-12-31
 ---
 It's 9:40 on a Sunday night. A couple is on the sofa with a laptop, looking at the three-bedroom on Alder Street for the fourth time. They have one question before they ask to see it: is the basement finished? Your listing doesn't say, your office opens at nine, and there's another agent's listing in the next tab.

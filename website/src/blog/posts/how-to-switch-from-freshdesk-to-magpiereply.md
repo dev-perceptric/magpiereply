@@ -5,6 +5,7 @@ keyword: how to switch from freshdesk
 kind: guide
 topic: 292
 group: Switch tools
+published: 2027-04-22T14:10-04:00
 checked: 2026-12-31
 ---
 Good news first: your old tickets can come with you.

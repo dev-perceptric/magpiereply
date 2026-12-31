@@ -5,6 +5,7 @@ keyword: hiver pricing
 kind: guide
 topic: 175
 group: Help desk and shared inbox
+published: 2027-02-12T14:10-05:00
 checked: 2026-12-31
 ---
 Say you have six people and want Hiver's cheapest plan at $25 each. The bill you'd expect is $150. The bill you'd get is $250.

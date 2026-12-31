@@ -5,6 +5,7 @@ keyword: what is a shared inbox
 kind: guide
 topic: 280
 group: Help desk and shared inbox
+published: 2027-04-16T14:10-04:00
 checked: 2026-12-31
 ---
 At a picture framing shop, there's a rack by the door where the day's jobs hang. Each has a tag with a name on it. Anyone can walk past and see what's waiting, what's being worked on and whose it is. Nobody calls it a system. It's just the rack.

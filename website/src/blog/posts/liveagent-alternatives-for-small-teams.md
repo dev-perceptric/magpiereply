@@ -5,6 +5,7 @@ keyword: liveagent alternatives
 kind: alternatives
 topic: 225
 group: Help desk and shared inbox
+published: 2027-03-18T09:10-04:00
 checked: 2026-12-31
 ---
 Replacing LiveAgent to save money is harder than it looks. Its seats start at $15, the AI has no markup, and calls are in the $29 plan. Several tools on this page will cost you more.

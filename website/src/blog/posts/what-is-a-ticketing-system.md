@@ -5,6 +5,7 @@ keyword: what is a ticketing system
 kind: guide
 topic: 257
 group: Help desk and shared inbox
+published: 2027-04-05T09:10-04:00
 checked: 2026-12-31
 ---
 Ticket #1042 began at 6:50 on a Friday morning, when a restaurant owner named Hugo emailed a photo of a puddle.

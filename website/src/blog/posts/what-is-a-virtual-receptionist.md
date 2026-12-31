@@ -5,6 +5,7 @@ keyword: what is a virtual receptionist
 kind: guide
 topic: 253
 group: Phone and voice
+published: 2027-04-03T09:10-04:00
 checked: 2026-12-31
 ---
 "Good morning, Alder Lane Architects, this is Renee. How can I help?" Renee has never been to Alder Lane. She's at a desk in another state, and in ten minutes she'll be saying good morning for a tile importer. The caller only knows that someone friendly picked up on the second ring.

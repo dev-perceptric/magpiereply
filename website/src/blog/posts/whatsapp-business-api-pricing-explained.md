@@ -5,6 +5,7 @@ keyword: whatsapp business api pricing
 kind: guide
 topic: 258
 group: WhatsApp, Instagram and other channels
+published: 2027-04-05T14:10-04:00
 checked: 2026-12-31
 ---
 Two shops each send 5,000 WhatsApp messages in a month. One pays Meta about $14. The other pays more than $680. Both numbers are correct, and once you see why, you can estimate your own bill on the back of an envelope.

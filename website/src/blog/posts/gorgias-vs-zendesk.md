@@ -5,6 +5,7 @@ keyword: gorgias vs zendesk
 kind: guide
 topic: 163
 group: Online stores
+published: 2027-02-03T14:10-05:00
 checked: 2026-12-31
 ---
 It's the last Friday in November. Orders are pouring in, and so are the messages: where's my parcel, can I change the address, does the code still work? You've got four people and a very full inbox.

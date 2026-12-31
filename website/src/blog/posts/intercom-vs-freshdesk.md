@@ -5,6 +5,7 @@ keyword: intercom vs freshdesk
 kind: guide
 topic: 167
 group: Live chat and chatbots
+published: 2027-02-07T09:10-05:00
 checked: 2026-12-31
 ---
 We expected one of these two to be clearly cheaper. Then we priced the same ten-person team on both, and the bills landed $54 apart.

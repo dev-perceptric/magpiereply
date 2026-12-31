@@ -5,6 +5,7 @@ keyword: zendesk vs zoho desk
 kind: guide
 topic: 173
 group: Help desk and shared inbox
+published: 2027-02-11T09:10-05:00
 checked: 2026-12-31
 ---
 Put the two "Professional" plans next to each other and one costs exactly five times the other. Zendesk Suite Professional is $115 per person a month. Zoho Desk Professional is $23.

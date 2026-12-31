@@ -5,6 +5,7 @@ keyword: how to prioritize support tickets
 kind: guide
 topic: 283
 group: Run a support team
+published: 2027-04-18T09:10-04:00
 checked: 2026-12-31
 ---
 With a clear way to prioritize, you can open a full inbox and know within a minute what to answer first. You also get to stop feeling guilty about the rest, because every ticket has a place and a time.

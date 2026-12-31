@@ -5,6 +5,7 @@ keyword: intercom vs hubspot
 kind: guide
 topic: 157
 group: Help desk and shared inbox
+published: 2027-01-28T09:10-05:00
 checked: 2026-12-31
 ---
 A customer writes, "Can I add three more people to our plan?" Is that a support question or a sale?

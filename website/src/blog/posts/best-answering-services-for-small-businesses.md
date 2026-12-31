@@ -5,6 +5,7 @@ keyword: answering service for small business
 kind: best
 topic: 123
 group: Phone and voice
+published: 2027-01-10T11:20-05:00
 checked: 2026-12-31
 ---
 An answering service for a small business should cost less than the customers it saves. That sounds easy until the first invoice shows up. You signed up for a $40 plan, 60 people called, and the total says $250.

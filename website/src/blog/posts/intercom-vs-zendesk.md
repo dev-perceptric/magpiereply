@@ -5,6 +5,7 @@ keyword: intercom vs zendesk
 kind: guide
 topic: 149
 group: Help desk and shared inbox
+published: 2027-01-20T14:10-05:00
 checked: 2026-12-31
 ---
 Think about the last ten customers who needed your help. Were most of them inside your product with a question, or in their email with a problem?

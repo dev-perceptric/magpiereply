@@ -5,6 +5,7 @@ keyword: pylon vs plain
 kind: guide
 topic: 203
 group: Help desk and shared inbox
+published: 2027-03-03T14:10-05:00
 checked: 2026-12-31
 ---
 Your biggest customer has a shared Slack channel with you. On Tuesday someone there typed "quick question," four people on your side saw it, and each assumed another had it. By Thursday it was a slow question.

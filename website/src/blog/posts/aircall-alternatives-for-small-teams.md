@@ -5,6 +5,7 @@ keyword: aircall alternatives
 kind: alternatives
 topic: 187
 group: Phone and voice
+published: 2027-02-20T14:10-05:00
 checked: 2026-12-31
 ---
 Two people run a business. They both need to answer the company number, so they pick a phone system with a good name, and at checkout they find they're buying three licenses. The third one belongs to nobody.

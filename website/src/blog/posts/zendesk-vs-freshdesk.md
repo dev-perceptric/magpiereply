@@ -5,6 +5,7 @@ keyword: zendesk vs freshdesk
 kind: guide
 topic: 147
 group: Help desk and shared inbox
+published: 2027-01-17T14:10-05:00
 checked: 2026-12-31
 ---
 Here's a small surprise to start with. The cheapest Zendesk plan and the cheapest paid Freshdesk plan cost exactly the same: $19 per person a month, billed yearly.

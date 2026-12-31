@@ -5,6 +5,7 @@ keyword: live chat scripts
 kind: guide
 topic: 273
 group: Reply to customers
+published: 2027-04-13T09:10-04:00
 checked: 2026-12-31
 ---
 > **Visitor:** hi does this paint work on tiles

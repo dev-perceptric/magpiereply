@@ -5,6 +5,7 @@ keyword: manychat alternatives
 kind: alternatives
 topic: 168
 group: Live chat and chatbots
+published: 2027-02-08T09:10-05:00
 checked: 2026-12-31
 ---
 The giveaway went well. Two hundred people commented "fern", ManyChat sent each of them a link, and forty bought a plant. On Monday the same inbox holds a different sort of message. "Mine arrived with a snapped stem." "Can I change my address?" "It's going yellow, help."

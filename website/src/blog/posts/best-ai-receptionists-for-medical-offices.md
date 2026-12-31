@@ -5,6 +5,7 @@ keyword: ai receptionist for medical office
 kind: best
 topic: 189
 group: Phone and voice
+published: 2027-02-22T09:10-05:00
 checked: 2026-12-31
 ---
 The right AI receptionist can give your patients something they rarely get at 8:01 on a Monday morning: an answer on the second ring. Refill requests get written down properly. The person who needs to move Thursday's visit does it in two minutes. And your staff can look up when somebody walks in.

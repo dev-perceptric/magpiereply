@@ -5,6 +5,7 @@ keyword: chatbot welcome message
 kind: guide
 topic: 270
 group: Live chat and chatbots
+published: 2027-04-11T14:10-04:00
 checked: 2026-12-31
 ---
 Open five websites and click the chat bubble on each. We'd bet that at least three of them say some version of "Hi there! How can I help you today?"

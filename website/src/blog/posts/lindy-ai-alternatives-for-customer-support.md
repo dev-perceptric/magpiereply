@@ -5,6 +5,7 @@ keyword: lindy ai alternatives
 kind: alternatives
 topic: 191
 group: AI agents
+published: 2027-02-23T09:10-05:00
 checked: 2026-12-31
 ---
 It's 8:40 on a Monday and Lindy has done its homework. The overnight tickets are sorted, a few draft replies are waiting, and you've got a neat summary in Slack. You're impressed. Then you notice that 31 customers still haven't heard from anyone.

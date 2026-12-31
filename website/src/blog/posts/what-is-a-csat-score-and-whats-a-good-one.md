@@ -5,6 +5,7 @@ keyword: what is a csat score
 kind: guide
 topic: 245
 group: Measure and improve
+published: 2027-03-30T09:10-04:00
 checked: 2026-12-31
 ---
 Your new report says "CSAT: 79%". Should you be pleased?

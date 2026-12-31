@@ -5,6 +5,7 @@ keyword: multichannel vs omnichannel customer service
 kind: guide
 topic: 298
 group: Help desk and shared inbox
+published: 2027-04-25T14:10-04:00
 checked: 2026-12-31
 ---
 Ask yourself what happens when a customer sends you a photo on Instagram and then calls about it.

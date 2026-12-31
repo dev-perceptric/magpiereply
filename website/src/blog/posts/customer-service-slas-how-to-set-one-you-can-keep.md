@@ -5,6 +5,7 @@ keyword: customer service sla
 kind: guide
 topic: 268
 group: Run a support team
+published: 2027-04-10T14:10-04:00
 checked: 2026-12-31
 ---
 A good SLA gives your customers something rare: they know when they'll hear from you, so they can stop checking. It does something for your team as well. "As fast as possible" never ends, while "by 3 pm" is a thing you can finish.

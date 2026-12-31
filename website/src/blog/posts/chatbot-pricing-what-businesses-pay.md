@@ -5,6 +5,7 @@ keyword: chatbot pricing
 kind: guide
 topic: 264
 group: Live chat and chatbots
+published: 2027-04-08T14:10-04:00
 checked: 2026-12-31
 ---
 We took one imaginary shop to seven chatbot price lists and worked out what each company would charge for the same month. The cheapest came to $39. The most expensive came to $350. The shop, its customers and their questions were identical every time.

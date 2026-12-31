@@ -5,6 +5,7 @@ keyword: average handle time
 kind: guide
 topic: 255
 group: Measure and improve
+published: 2027-04-04T09:10-04:00
 checked: 2026-12-31
 ---
 Here's a seven-minute phone call at a car rental company, taken apart.

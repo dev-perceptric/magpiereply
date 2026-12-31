@@ -5,6 +5,7 @@ keyword: ai customer service policy
 kind: guide
 topic: 286
 group: Run a support team
+published: 2027-04-19T14:10-04:00
 checked: 2026-12-31
 ---
 Ask your team this on Monday: "Can I paste a customer's email into an AI tool to help me answer it?"

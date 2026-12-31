@@ -5,6 +5,7 @@ keyword: vapi vs retell
 kind: guide
 topic: 153
 group: Phone and voice
+published: 2027-01-24T14:10-05:00
 checked: 2026-12-31
 ---
 "Five cents a minute" is a lovely price for a phone agent. It's also only one slice of the bill, and you'll want to see the rest before you build anything.

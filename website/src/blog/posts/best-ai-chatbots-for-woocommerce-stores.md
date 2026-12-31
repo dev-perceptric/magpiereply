@@ -5,6 +5,7 @@ keyword: chatbot for woocommerce
 kind: best
 topic: 144
 group: Online stores
+published: 2027-01-14T18:00-05:00
 checked: 2026-12-31
 ---
 Type "chatbot" into the WordPress plugin search and you'll get pages of smiling robots. Half promise to double your sales. A few will slow your site down. And very few say clearly whether they can answer the one question your customers ask most, which is where their order has got to.

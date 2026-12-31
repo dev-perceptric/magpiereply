@@ -5,6 +5,7 @@ keyword: fin ai pricing
 kind: guide
 topic: 196
 group: AI agents
+published: 2027-02-26T14:10-05:00
 checked: 2026-12-31
 ---
 Here's a chat with Fin. A customer asks about shipping to Norway, Fin answers, and the customer closes the window. Did you just pay for that?

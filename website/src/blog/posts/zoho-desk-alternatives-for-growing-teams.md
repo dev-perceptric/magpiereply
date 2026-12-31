@@ -5,6 +5,7 @@ keyword: zoho desk alternatives
 kind: alternatives
 topic: 197
 group: Help desk and shared inbox
+published: 2027-02-27T09:10-05:00
 checked: 2026-12-31
 ---
 First, the awkward part. Zoho Desk is already one of the cheapest full help desks around, and few tools on this page undercut it by much. If your only goal is a smaller bill, you may already have the winner.

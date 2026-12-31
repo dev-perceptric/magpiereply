@@ -5,6 +5,7 @@ keyword: rosie ai pricing
 kind: guide
 topic: 236
 group: Phone and voice
+published: 2027-03-25T14:10-04:00
 checked: 2026-12-31
 ---
 A locksmith's calls are short. Two minutes and ten seconds, say, and the van is on its way. On Rosie, that call uses three minutes of your plan, and with 90 calls a month those extra seconds are enough to move you from the $49 plan to the $149 one.

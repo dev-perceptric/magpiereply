@@ -5,6 +5,7 @@ keyword: tidio vs tawk.to
 kind: guide
 topic: 224
 group: Live chat and chatbots
+published: 2027-03-17T14:10-04:00
 checked: 2026-12-31
 ---
 Free live chat sounds like it should have a trick in it. With tawk.to there isn't much of one. The chat really is free, for as many people and chats as you like, and the company earns its money from extras you can ignore.

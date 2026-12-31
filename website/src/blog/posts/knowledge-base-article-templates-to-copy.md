@@ -5,6 +5,7 @@ keyword: knowledge base article template
 kind: guide
 topic: 265
 group: Help center and knowledge
+published: 2027-04-09T09:10-04:00
 checked: 2026-12-31
 ---
 The hardest part of writing a help article is the first ten minutes, when you're looking at an empty page and wondering where to begin. A template gets you past that. You fill in blanks, and at the end there's an article.

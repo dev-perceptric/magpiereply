@@ -5,6 +5,7 @@ keyword: how to switch from tidio
 kind: guide
 topic: 294
 group: Switch tools
+published: 2027-04-23T14:10-04:00
 checked: 2026-12-31
 ---
 Moving off Tidio is mostly a weekend job. You take one small piece of code off your website, put another one on, and bring a spreadsheet of contacts along.

@@ -5,6 +5,7 @@ keyword: wati pricing
 kind: guide
 topic: 232
 group: Help desk and shared inbox
+published: 2027-03-22T14:10-04:00
 checked: 2026-12-31
 ---
 Two price lists decide what you'll pay WATI. One is the plan page everybody reads. The other is a PDF rate card behind a small "View Rate Card" link, and for a business that sends offers, it can be the bigger half of the bill.

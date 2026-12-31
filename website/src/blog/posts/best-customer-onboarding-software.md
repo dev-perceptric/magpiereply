@@ -5,6 +5,7 @@ keyword: customer onboarding software
 kind: best
 topic: 165
 group: Help desk and shared inbox
+published: 2027-02-05T09:10-05:00
 checked: 2026-12-31
 ---
 Two very different products are both called customer onboarding software. One is a shared to-do list for you and your new customer. The other puts little guides inside your app. If you've been comparing prices and nothing seemed to line up, that's probably why.

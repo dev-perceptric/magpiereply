@@ -5,6 +5,7 @@ keyword: ivr vs ai voice agent
 kind: guide
 topic: 297
 group: Phone and voice
+published: 2027-04-25T09:10-04:00
 checked: 2026-12-31
 ---
 "Please listen carefully, as our menu options have changed." You know what happens next. You wait for the option that sounds like your problem, it doesn't come, and you press 0.

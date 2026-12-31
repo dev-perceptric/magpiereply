@@ -5,6 +5,7 @@ keyword: how to improve csat
 kind: guide
 topic: 249
 group: Measure and improve
+published: 2027-04-01T09:10-04:00
 checked: 2026-12-31
 ---
 There are 50 low ratings in front of you. That's a bit uncomfortable, and it's also the most useful list your business owns. Fifty people took the time to tell you something didn't work, and most of them will tell you what.

@@ -5,6 +5,7 @@ keyword: chatbase pricing
 kind: guide
 topic: 181
 group: AI agents
+published: 2027-02-16T14:10-05:00
 checked: 2026-12-31
 ---
 How many customers can you help with 4,000 message credits?

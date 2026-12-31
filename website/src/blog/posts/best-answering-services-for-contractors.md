@@ -5,6 +5,7 @@ keyword: answering service for contractors
 kind: best
 topic: 136
 group: Phone and voice
+published: 2027-01-13T10:40-05:00
 checked: 2026-12-31
 ---
 Four people call a contractor in the same hour. A homeowner wants a bid on a kitchen. The drywall crew is at a locked gate. An inspector says he can come at two instead of four. A supplier wants to know where to drop the windows.

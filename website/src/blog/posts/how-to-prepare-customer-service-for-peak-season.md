@@ -5,6 +5,7 @@ keyword: peak season customer service
 kind: guide
 topic: 299
 group: Run a support team
+published: 2027-04-26T09:10-04:00
 checked: 2026-12-31
 ---
 For a garden nursery, it isn't December. It's the first warm Saturday in April, when half the country looks out of the window and decides to grow tomatoes.

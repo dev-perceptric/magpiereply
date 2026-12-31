@@ -5,6 +5,7 @@ keyword: sms customer service software
 kind: best
 topic: 143
 group: Help desk and shared inbox
+published: 2027-01-14T15:35-05:00
 checked: 2026-12-31
 ---
 "Is it ready yet?" Four words, sent at 11:15 to the number on the shop's door. The person who fixed the customer's e-bike saw it at 5:30, on a phone in a jacket pocket, after the customer had already called twice.

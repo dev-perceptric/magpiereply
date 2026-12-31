@@ -5,6 +5,7 @@ keyword: chatbot for education
 kind: best
 topic: 207
 group: Live chat and chatbots
+published: 2027-03-06T09:10-05:00
 checked: 2026-12-31
 ---
 The week before enrollment closes, everyone asks the same things. When is the deadline? Is there a payment plan? Do I need the textbook on day one? If you run a college office, that's thousands of messages. If you sell a pottery course from your spare room, it's thirty, and they all arrive while your hands are covered in clay.

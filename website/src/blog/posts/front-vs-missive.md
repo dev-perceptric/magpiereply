@@ -5,6 +5,7 @@ keyword: front vs missive
 kind: guide
 topic: 188
 group: Help desk and shared inbox
+published: 2027-02-21T09:10-05:00
 checked: 2026-12-31
 ---
 For nine people who only share email, Front costs $225 a month and Missive costs $216. You'd hardly notice the difference.
