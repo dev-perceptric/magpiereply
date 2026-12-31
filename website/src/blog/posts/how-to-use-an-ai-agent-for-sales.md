@@ -61,7 +61,7 @@ The tools differ most in what happens at the end of the chat, so decide what "do
 | You want the agent to... | Look at | Starting price |
 |---|---|---|
 | Book sales meetings on a busy B2B site | Qualified | No public price |
-| Work from the contacts in your CRM | HubSpot | AI agent from the Professional plan, $100/seat/month |
+| Work from the contacts in your CRM | HubSpot | AI agent from the Starter plan, $20/seat/month |
 | Sell to online shoppers | Tidio, or Gorgias for order-heavy stores | Free plan, or $40/month |
 | Sell over WhatsApp and social apps, with bookings | respond.io | AI agents from $159/month, billed yearly |
 | Answer questions, then hand over to your team | MagpieReply (ours) | $49/month, after a 14-day trial |

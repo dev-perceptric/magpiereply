@@ -283,7 +283,7 @@ Seats are sold in steps: 2, then 5, then five at a time. Hire a sixth person and
 
 HubSpot is a CRM with a customer support tool called Service Hub. When a customer writes in, it helps to see that they got a quote last week. If your contacts are in HubSpot already, Service Hub gives you that without any connecting.
 
-The free plan has basic tools and Starter is normally $20 a seat. The part that competes with Zendesk, with the help desk workspace, knowledge base and AI agent, begins on Professional at $100 a seat. For five people that's $500, plus an onboarding fee. So HubSpot is either the cheapest move on this list or one of the priciest, with very little in between.
+The free plan has basic tools. Starter is normally $20 a seat, and it's the first plan that can use the AI agent. The part that competes with Zendesk, with the help desk workspace and knowledge base, begins on Professional at $100 a seat, or $90 billed yearly. For five people that's $450 to $500, plus an onboarding fee. So HubSpot is either the cheapest move on this list or one of the priciest, with very little in between.
 
 **Pros:**
 - Sales and support see the same customer

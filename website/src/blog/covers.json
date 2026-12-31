@@ -950,5 +950,41 @@
     "figure": "signpost",
     "question": "Where did LiveChat's plans go?",
     "answer": "New accounts get Text."
+  },
+  "botpress-vs-voiceflow": {
+    "tone": "indigo",
+    "figure": "signpost",
+    "question": "Is there a public price?",
+    "answer": "For Botpress, yes. Ask Voiceflow."
+  },
+  "gorgias-vs-tidio": {
+    "tone": "amber",
+    "figure": "parcel",
+    "question": "Which can edit my order?",
+    "answer": "Both, on Shopify."
+  },
+  "respond-io-vs-wati": {
+    "tone": "green",
+    "figure": "bubbles",
+    "question": "Which is cheaper for eight?",
+    "answer": "respond.io, by $94 a month."
+  },
+  "tidio-vs-tawk-to": {
+    "tone": "violet",
+    "figure": "coins",
+    "question": "Is the chat really free?",
+    "answer": "On tawk.to, yes."
+  },
+  "zendesk-vs-hubspot-service-hub": {
+    "tone": "green",
+    "figure": "index",
+    "question": "Can sales see my ticket?",
+    "answer": "In HubSpot, on one page."
+  },
+  "fin-vs-zendesk-ai": {
+    "tone": "indigo",
+    "figure": "tray",
+    "question": "What counts as solved?",
+    "answer": "Each one decides differently."
   }
 }

@@ -231,7 +231,7 @@ That's a serious price for a young company. It makes sense if the AI takes a big
 
 HubSpot Service Hub is a customer support tool built on HubSpot's CRM. Once you have account managers, support and sales start asking each other the same question: "is this customer OK?" Service Hub puts tickets on the same record as the deal, and it has customer health scores, so the person doing renewals can see that an account filed nine tickets this month.
 
-You need Professional for the help desk, the knowledge base and the AI agent. That's from $100 a seat, with an onboarding fee. The AI agent costs [$0.50 per resolved conversation](https://www.hubspot.com/company-news/hubspots-customer-agent-and-prospecting-agent-now-you-pay-when-the-task-is-complete), and chats it hands to a person aren't billed as resolved.
+You need Professional for the help desk and the knowledge base. That's $90 a seat billed yearly, or $100 month to month, with an onboarding fee. The AI agent comes with every paid plan and costs [$0.50 per resolved conversation](https://www.hubspot.com/company-news/hubspots-customer-agent-and-prospecting-agent-now-you-pay-when-the-task-is-complete), and chats it hands to a person aren't billed as resolved.
 
 Without HubSpot on the sales side, I'd skip it.
 
