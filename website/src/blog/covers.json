@@ -500,5 +500,89 @@
   "best-ai-agents-for-email-support": {
     "tone": "violet",
     "figure": "tray"
+  },
+  "best-conversational-ai-platforms": {
+    "tone": "indigo",
+    "figure": "signpost"
+  },
+  "best-ai-chatbots-for-business": {
+    "tone": "amber",
+    "figure": "bubbles"
+  },
+  "best-ai-call-center-software": {
+    "tone": "violet",
+    "figure": "handset"
+  },
+  "best-ai-phone-systems-for-small-businesses": {
+    "tone": "green",
+    "figure": "handset"
+  },
+  "best-ai-appointment-setters": {
+    "tone": "amber",
+    "figure": "till"
+  },
+  "best-email-management-software": {
+    "tone": "green",
+    "figure": "tray"
+  },
+  "best-email-ticketing-systems": {
+    "tone": "amber",
+    "figure": "index"
+  },
+  "best-ticketing-systems-for-small-businesses": {
+    "tone": "indigo",
+    "figure": "pile"
+  },
+  "best-ecommerce-help-desk-software": {
+    "tone": "violet",
+    "figure": "parcel"
+  },
+  "zendesk-pricing": {
+    "tone": "green",
+    "figure": "coins",
+    "question": "What does Zendesk cost?",
+    "answer": "From $19 per agent."
+  },
+  "manychat-pricing": {
+    "tone": "amber",
+    "figure": "coins",
+    "question": "Is ManyChat free?",
+    "answer": "Yes, up to 25 contacts."
+  },
+  "best-medical-answering-services": {
+    "tone": "green",
+    "figure": "bell"
+  },
+  "best-dental-answering-services": {
+    "tone": "indigo",
+    "figure": "chairs"
+  },
+  "best-after-hours-answering-services": {
+    "tone": "violet",
+    "figure": "handset"
+  },
+  "best-24-7-answering-services": {
+    "tone": "amber",
+    "figure": "signpost"
+  },
+  "best-ai-answering-services": {
+    "tone": "indigo",
+    "figure": "domino"
+  },
+  "best-hvac-answering-services": {
+    "tone": "amber",
+    "figure": "faders"
+  },
+  "best-answering-services-for-property-management": {
+    "tone": "green",
+    "figure": "gate"
+  },
+  "best-real-estate-answering-services": {
+    "tone": "violet",
+    "figure": "signpost"
+  },
+  "best-bilingual-answering-services": {
+    "tone": "indigo",
+    "figure": "bubbles"
   }
 }
