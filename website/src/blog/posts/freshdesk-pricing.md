@@ -189,7 +189,7 @@ Here's an easy next step: look at your last 100 customer messages and count how 
 ## FAQ
 
 ### Is there a free version of Freshdesk?
-The pricing page lists three paid plans and a 14-day trial, and we found no free plan there. If you need something at no cost, Zoho Desk has a free edition for three users.
+Only for a while. A [free program](https://www.freshworks.com/freshdesk/free-helpdesk-software/) covers one or two agents for six months, and then you'd move to a paid plan. If you need something that stays free, Zoho Desk has a free edition for three users.
 
 ### How much does Freshdesk cost for 10 agents?
 On yearly billing, $190 a month on Growth, $550 on Pro or $890 on Enterprise. Omni would be $290, $790 or $1,190. AI sessions and Copilot are extra.

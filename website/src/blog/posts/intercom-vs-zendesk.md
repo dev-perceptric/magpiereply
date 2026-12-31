@@ -81,7 +81,7 @@ Look at how much of each bill is AI, though. On Essential, the 700 answers cost 
 
 ### Young companies should ask for the startup deal
 
-Both have one. Intercom's [Early Stage program](https://www.intercom.com/early-stage) takes 93% off the first year for companies with fewer than 15 people and up to $10 million raised, then 50% and 25% in the next two years. Zendesk offers eligible startups six months free, and some get up to two years. Put the end date in your calendar the day you join, since the full price is a shock when nobody expects it.
+Both have one. Intercom's [Early Stage program](https://www.intercom.com/early-stage) takes more than 90% off the first year for companies with fewer than 15 people and up to $10 million raised, then 50% and 25% in the next two years. Zendesk offers eligible startups six months free, and some get up to two years. Put the end date in your calendar the day you join, since the full price is a shock when nobody expects it.
 
 ## Live Chat: Intercom vs Zendesk
 

@@ -824,5 +824,131 @@
   "best-answering-services-for-restaurants": {
     "tone": "green",
     "figure": "chairs"
+  },
+  "agentforce-pricing": {
+    "tone": "indigo",
+    "figure": "coins",
+    "question": "Where's my order?",
+    "answer": "It's out for delivery and should arrive by 4 pm."
+  },
+  "decagon-pricing": {
+    "tone": "amber",
+    "figure": "loupe",
+    "question": "Can I change my course level?",
+    "answer": "Yes, you can move up before week two."
+  },
+  "lindy-ai-pricing": {
+    "tone": "green",
+    "figure": "reels",
+    "question": "Can you find a time on Tuesday?",
+    "answer": "Yes, 2 pm works for everyone."
+  },
+  "sierra-ai-pricing": {
+    "tone": "violet",
+    "figure": "gate",
+    "question": "My blender arrived broken",
+    "answer": "Sorry about that. A new one is on its way."
+  },
+  "fin-ai-pricing": {
+    "tone": "amber",
+    "figure": "stamp",
+    "question": "Do you ship to Norway?",
+    "answer": "Yes, delivery takes about five days."
+  },
+  "zendesk-ai-pricing": {
+    "tone": "green",
+    "figure": "till",
+    "question": "What time is my piano lesson?",
+    "answer": "It's Thursday at 5 pm."
+  },
+  "gladly-pricing": {
+    "tone": "indigo",
+    "figure": "shops",
+    "question": "Is my yarn on the way?",
+    "answer": "Yes, it should arrive tomorrow."
+  },
+  "zendesk-vs-zoho-desk": {
+    "tone": "amber",
+    "figure": "till",
+    "question": "How big is the price gap?",
+    "answer": "$115 against $23 a person."
+  },
+  "help-scout-vs-freshdesk": {
+    "tone": "green",
+    "figure": "stamp",
+    "question": "Is it a letter or a case?",
+    "answer": "That picks your tool."
+  },
+  "help-scout-vs-zendesk": {
+    "tone": "indigo",
+    "figure": "shelf",
+    "question": "Will it still fit at 26?",
+    "answer": "Help Scout can, on Plus."
+  },
+  "front-vs-missive": {
+    "tone": "violet",
+    "figure": "pile",
+    "question": "Can customers text us too?",
+    "answer": "On Missive, on every plan."
+  },
+  "hiver-vs-front": {
+    "tone": "green",
+    "figure": "reader",
+    "question": "Do we have to leave Gmail?",
+    "answer": "Not with Hiver."
+  },
+  "intercom-vs-crisp": {
+    "tone": "amber",
+    "figure": "faders",
+    "question": "Pay per answer, or flat?",
+    "answer": "Crisp is flat, from $45."
+  },
+  "pylon-vs-plain": {
+    "tone": "indigo",
+    "figure": "gate",
+    "question": "Do we need a developer?",
+    "answer": "For Plain, it helps a lot."
+  },
+  "hiver-pricing": {
+    "tone": "amber",
+    "figure": "chairs",
+    "question": "Six people, how many seats?",
+    "answer": "Ten. They come in packs."
+  },
+  "chatbase-pricing": {
+    "tone": "violet",
+    "figure": "bubbles",
+    "question": "What does one reply cost?",
+    "answer": "One to five credits."
+  },
+  "tidio-pricing": {
+    "tone": "indigo",
+    "figure": "faders",
+    "question": "How many chats do I get?",
+    "answer": "50 on Starter with AI."
+  },
+  "hubspot-service-hub-pricing": {
+    "tone": "amber",
+    "figure": "index",
+    "question": "Is setup included?",
+    "answer": "It's $1,500 extra on Pro."
+  },
+  "crisp-pricing": {
+    "tone": "green",
+    "figure": "shops",
+    "question": "Do you pay per person?",
+    "answer": "No, per workspace."
+  },
+  "kustomer-pricing": {
+    "tone": "indigo",
+    "figure": "loupe",
+    "question": "Is there a price list?",
+    "answer": "You'll need a quote."
+  },
+  "livechat-pricing": {
+    "tone": "green",
+    "figure": "signpost",
+    "question": "Where did LiveChat's plans go?",
+    "answer": "New accounts get Text."
   }
 }
