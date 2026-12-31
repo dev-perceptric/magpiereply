@@ -78,7 +78,7 @@ Keep the three numbers apart. An average of calls, chats and emails will move wh
 
 ## What Is a Good Average Handle Time?
 
-You'll read "six minutes" in many places, often with no source. These are the ones I could open and check. All are for phone calls:
+You'll read "six minutes" in many places, often with no source. These are the ones we could open and check. All are for phone calls:
 
 | Source | Figure |
 |---|---|

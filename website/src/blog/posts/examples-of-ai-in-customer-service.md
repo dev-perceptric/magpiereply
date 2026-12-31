@@ -73,7 +73,7 @@ Reading the number back takes five seconds, and one wrong digit would lose the c
 
 ### 4. Drafting replies for a person to send
 
-This is my favorite for a nervous beginner. The AI reads the message and your help pages, then writes a reply that waits for approval. Lena at Larkspur gets this:
+This is our favorite for a nervous beginner. The AI reads the message and your help pages, then writes a reply that waits for approval. Lena at Larkspur gets this:
 
 > **Customer:** "strap broke after 4 yrs, do you still do the lifetime thing??"
 >

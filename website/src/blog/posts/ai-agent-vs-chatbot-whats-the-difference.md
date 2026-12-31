@@ -70,7 +70,7 @@ In a customer service tool, that comes down to three abilities:
 2. **It chooses the next step.** You tell it the goal and the rules. It works out that it has to find the booking before it can answer.
 3. **It knows when to stop.** It has limits on what it may do alone and a person to go to beyond them.
 
-Reading from your help center is a kind of tool use as well, which is why the line between a good AI chatbot and a simple agent is blurry. I wouldn't lose sleep over the exact border. Ask what it can reach and what it can change.
+Reading from your help center is a kind of tool use as well, which is why the line between a good AI chatbot and a simple agent is blurry. We wouldn't lose sleep over the exact border. Ask what it can reach and what it can change.
 
 ## 5 Questions That Show You Which One It Is
 

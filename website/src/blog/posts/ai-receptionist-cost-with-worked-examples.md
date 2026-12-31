@@ -70,7 +70,7 @@ The tuner works alone. He can't answer while he's listening to a string, so abou
 
 Upfirst fits him best, and it can put the visit in his calendar. He's right at the limit, though. In a month with 40 calls he'd pay $24.95 + $15, or $39.95, which still isn't much.
 
-Would he pay for more minutes just in case? I wouldn't. At this size, going over now and then costs less than a bigger plan all year.
+Would he pay for more minutes just in case? We wouldn't. At this size, going over now and then costs less than a bigger plan all year.
 
 ## Example 2: A Music School With 60 Families
 

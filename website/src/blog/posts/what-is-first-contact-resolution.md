@@ -97,7 +97,7 @@ If somebody picks the last answer, reopen the conversation. Asking "is it solved
 
 **Let the person who answered mark it.** This takes one click and no survey, but it's a guess. Your teammate believes the battery question is solved, as did the person who blamed the weather. Use it only next to one of the other two.
 
-For a small team I'd do the inbox search on a sample. Pick 50 closed conversations from last month, look up each customer, and count how many came back. It takes about an hour.
+For a small team we'd do the inbox search on a sample. Pick 50 closed conversations from last month, look up each customer, and count how many came back. It takes about an hour.
 
 ## What Is a Good First Contact Resolution Rate?
 

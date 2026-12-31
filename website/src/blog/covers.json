@@ -1388,5 +1388,53 @@
     "figure": "reader",
     "question": "Is the green kilim still available?",
     "answer": "It is! Theo can hold it for you until 5."
+  },
+  "what-is-live-chat": {
+    "tone": "green",
+    "figure": "bubbles",
+    "question": "Will this hold both of us?",
+    "answer": "Yes, up to 450 lb."
+  },
+  "what-is-a-ticketing-system": {
+    "tone": "amber",
+    "figure": "index",
+    "question": "Any news on #1042?",
+    "answer": "Tess arrives at 9:30."
+  },
+  "shared-inbox-vs-distribution-list": {
+    "tone": "indigo",
+    "figure": "signpost",
+    "question": "Is there room for my beagle?",
+    "answer": "Yes, Saturday at 10."
+  },
+  "what-is-ticket-deflection": {
+    "tone": "violet",
+    "figure": "gate",
+    "question": "Where's my parking receipt?",
+    "answer": "In History. Tap Download."
+  },
+  "what-is-a-shared-inbox": {
+    "tone": "green",
+    "figure": "tray",
+    "question": "Is my frame ready?",
+    "answer": "Ravi's finishing it now."
+  },
+  "help-desk-software-pricing-compared": {
+    "tone": "amber",
+    "figure": "coins",
+    "question": "What would eight of us pay?",
+    "answer": "Let's add it up."
+  },
+  "multichannel-vs-omnichannel-customer-service": {
+    "tone": "indigo",
+    "figure": "chairs",
+    "question": "Did you see my photo?",
+    "answer": "Yes, new rolls are coming."
+  },
+  "shared-inbox-vs-help-desk-which-do-you-need": {
+    "tone": "violet",
+    "figure": "signpost",
+    "question": "Does it run on a normal socket?",
+    "answer": "Yes, up to four people."
   }
 }

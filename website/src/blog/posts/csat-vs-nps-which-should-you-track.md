@@ -92,7 +92,7 @@ Say 20 people answer. If one of them slides from a 9 to a 6, you lose a promoter
 
 With 200 answers, the same person moves it by one point.
 
-CSAT is calmer. With 20 ratings, one customer changing from a 4 to a 3 costs you 5 points, and you'll usually collect new ratings every day. For NPS, I'd look at the comments and leave the number alone until you have about 100 answers.
+CSAT is calmer. With 20 ratings, one customer changing from a 4 to a 3 costs you 5 points, and you'll usually collect new ratings every day. For NPS, we'd look at the comments and leave the number alone until you have about 100 answers.
 
 ## Which One Should You Track?
 

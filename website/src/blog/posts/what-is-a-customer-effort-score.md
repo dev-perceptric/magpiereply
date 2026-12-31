@@ -87,7 +87,7 @@ Our ferry company is made up, and here's what 40 of its customers answered on th
 - **Average:** the scores add up to 205. 205 ÷ 40 = **5.1 out of 7**.
 - **Share who found it easy:** 28 of the 40 chose 5, 6 or 7, so **70%**.
 
-I prefer the second one for sharing with a team. "Seven in ten people found it easy" means something to everybody. "5.1" needs a footnote.
+We prefer the second one for sharing with a team. "Seven in ten people found it easy" means something to everybody. "5.1" needs a footnote.
 
 ### Split the score by task
 
@@ -104,7 +104,7 @@ A 5.1 sounds acceptable. A 3.5 for one of the most common things passengers do i
 
 ## What Is a Good Customer Effort Score?
 
-I couldn't find a public average for CES that explains who was surveyed and how, so I won't give you one. The scales differ too much between companies for most comparisons to be fair.
+We couldn't find a public average for CES that explains who was surveyed and how, so we won't give you one. The scales differ too much between companies for most comparisons to be fair.
 
 What you can do is read your own score like this. On a 7-point agreement scale, 4 is neutral. An average under 4 leans toward "this was hard". Between 5 and 6, most people find it easy, and the trouble is probably hiding in one task or one channel. Those are our reading aids, based on what the answer choices say.
 

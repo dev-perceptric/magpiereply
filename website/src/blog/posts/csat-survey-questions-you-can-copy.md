@@ -84,7 +84,7 @@ Number 10 is a little unusual. It catches calls that felt pleasant and ended wit
 | 14 | Does [product] match what you expected from our website? | B |
 | 15 | How satisfied were you with how we handled your return? | A |
 
-Send number 12 on the day the parcel arrives, and wait with number 11 until they've had time to use what's in it. For a coffee mug that's two days. For a mattress I'd give it three weeks.
+Send number 12 on the day the parcel arrives, and wait with number 11 until they've had time to use what's in it. For a coffee mug that's two days. For a mattress we'd give it three weeks.
 
 Question 14 is really about your product page. A run of "no" answers usually points at one photo or one size chart.
 

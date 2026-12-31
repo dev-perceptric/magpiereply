@@ -143,7 +143,7 @@ It works with Zendesk, Freshdesk and email, and there's a chat bubble for your s
 
 **Best for:** getting AI answers in your current help desk on a modest budget
 
-If Copper Kettle already used Zendesk, this is where I'd send them first. My AskAI covers about 1,000 tickets for $199 a month, or $130 if you pay for the year.
+If Copper Kettle already used Zendesk, this is where we'd send them first. My AskAI covers about 1,000 tickets for $199 a month, or $130 if you pay for the year.
 
 It joins Intercom, Zendesk, Freshdesk, Freshchat, Gorgias or HubSpot and replies there in more than 95 languages. It can also run tasks such as refunds, provided your systems have an API for it to call.
 

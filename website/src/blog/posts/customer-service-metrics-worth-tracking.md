@@ -13,7 +13,7 @@ Here's a test that sorts them out: *if this number doubled next week, what would
 
 If open conversations doubled, you'd find some help or work late. If messages sent doubled, you'd say "huh". The first is worth tracking. The second is decoration.
 
-I've put the usual customer service metrics through that test. Five are worth a look every week, four are worth one a month, and four more are for when something's wrong. Four you can leave alone. At the end there's a scorecard you can fill in within ten minutes.
+We've put the usual customer service metrics through that test. Five are worth a look every week, four are worth one a month, and four more are for when something's wrong. Four you can leave alone. At the end there's a scorecard you can fill in within ten minutes.
 
 ::answer
 The customer service metrics worth tracking every week are open conversations, replies within your promised time, reopened conversations, customer satisfaction (CSAT) and the top reason people contact you. Add contact rate, first contact resolution, resolution time and cost per conversation once a month.
@@ -54,7 +54,7 @@ This is the share of customers who got a first real reply by the time you said t
 
 **Replies on time ÷ new conversations × 100**
 
-I like it better than an average for weekly use, because it has your promise built in. "89% heard from us within four hours" tells you that one in ten didn't, and you can go and see who they were. If you haven't made a promise yet, [Customer Service SLAs: How to Set One You Can Keep](/blog/customer-service-slas-how-to-set-one-you-can-keep/) will help you choose one.
+We like it better than an average for weekly use, because it has your promise built in. "89% heard from us within four hours" tells you that one in ten didn't, and you can go and see who they were. If you haven't made a promise yet, [Customer Service SLAs: How to Set One You Can Keep](/blog/customer-service-slas-how-to-set-one-you-can-keep/) will help you choose one.
 
 ### 3. Reopened conversations
 
