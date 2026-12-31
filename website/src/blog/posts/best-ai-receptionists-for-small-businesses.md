@@ -175,7 +175,7 @@ It costs more to start, at $79. In return you never have to look at a minute cou
 
 **Best for:** businesses where one call can be worth thousands
 
-Smith.ai is a phone answering service with AI and human receptionists. A personal injury lawyer doesn't want a robot to handle the call that pays for the year. Smith.ai understands that. It has AI, it has trained receptionists in North America, and it has a hybrid plan where the AI answers and hands over when a person is needed, for $3 extra a call.
+Smith.ai is a phone answering service with AI and human receptionists. A personal injury lawyer doesn't want a robot to handle the call that pays for the year. Smith.ai understands that. It has AI, it has trained receptionists in North America, and it has a hybrid plan where the AI takes routine calls and people take the ones you care about most, from about $2.50 a call.
 
 For the AI plan, count on about $1 to $2 a call, starting at $50 a month. Live agents come to $6 to $10 a call. You can begin with AI and move the important calls to people later, without changing company.
 
@@ -193,7 +193,7 @@ If a caller asks whether they're talking to a person, the AI tells the truth. I'
 
 **Pricing:**
 - AI-first: from $50/month
-- Hybrid: from $150/month
+- Hybrid: from about $2.50 a call, or roughly $771 to $1,131/month for 300 calls
 - Human-first: from $300/month, 30 calls
 
 ### 6. Dialzara

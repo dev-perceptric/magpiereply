@@ -245,7 +245,7 @@ Front is a shared inbox with rules for moving messages between teams. Some suppo
 
 The number of rules depends on the plan: 10 on Starter, 20 on Professional, unlimited on Enterprise. Twenty goes quickly once you have four departments. AI-powered routing is Enterprise only.
 
-Its customer-facing agent, Autopilot, starts at $0.39 a conversation. That's low, but you'll need to talk to sales to get it.
+Its customer-facing agent, Autopilot, costs $0.39 when it hands a conversation to your team and $0.89 when it solves one. You'll need to talk to sales to get it.
 
 **Pros:**
 - Great at moving work between teams
@@ -261,7 +261,7 @@ Its customer-facing agent, Autopilot, starts at $0.39 a conversation. That's low
 - Starter: $25/month, 10 rules
 - Professional: $65/month, 20 rules
 - Enterprise: $105/month, unlimited rules
-- Autopilot: from $0.39 per conversation
+- Autopilot: $0.39 per handoff, $0.89 per solved conversation
 
 ### 8. respond.io
 
@@ -329,7 +329,7 @@ The meter is hard to predict. Going through a day of support messages counts as 
 | Zendesk | Yes | Yes | Yes | $19/agent/month | $1.50 to $2 per resolution |
 | eesel AI | Yes | Yes | Yes | $299/month | About $0.60 per ticket, less at volume |
 | Freshdesk | Yes | Yes | Via connectors | $19/agent/month | $49 per 100 sessions |
-| Front | Yes | Add-on | Not listed | $25/seat/month | From $0.39 per conversation |
+| Front | Yes | Add-on | Not listed | $25/seat/month | $0.39 per handoff, $0.89 per solved conversation |
 | respond.io | Yes | From Growth | Bookings, records | $79/month | Credits |
 | Lindy | Yes | Drafts | Yes, with approval | $49.99/user/month | Credits |
 

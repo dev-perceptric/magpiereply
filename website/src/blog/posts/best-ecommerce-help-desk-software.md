@@ -98,7 +98,7 @@ The price counts tickets. Basic is $90 with 300 tickets and a bundle of AI inter
 **Pros:**
 - Strong order actions
 - Room for every helper you hire
-- Works with WooCommerce and BigCommerce from Basic, and Magento from Pro
+- Works with WooCommerce on every plan, BigCommerce from Basic and Magento from Pro
 
 **Cons:**
 - A busy month raises the bill, and December is when you'd least like that

@@ -129,7 +129,7 @@ The jump between plans is steep. Starter is $25 a seat, for up to ten people, wi
 
 **Cons:**
 - One channel type on Starter, so adding a second more than doubles your price
-- AI is extra: Copilot is $20 a seat, and its Autopilot starts at $0.39 a conversation
+- AI is extra: Copilot is $20 a seat, and its Autopilot costs $0.39 per handoff or $0.89 per solved conversation
 - Has more settings than a small shop may want to look after
 
 **Pricing (per seat, billed yearly):**

@@ -54,7 +54,7 @@ One thing to check before you leave: startups that raised under $10M and have 15
 | To keep your help desk and pay much less | My AskAI |
 | To keep your help desk and use AI on internal work too | eesel AI |
 | A close copy of the per-resolution model, for less | Help Scout |
-| A price per conversation, for complex B2B requests | Front |
+| Shared work on complex B2B requests | Front |
 | AI and help desk from one very established company | Zendesk |
 | AI for long email threads | Freshdesk |
 | To choose the AI model yourself | Chatbase |
@@ -182,12 +182,12 @@ You do have to use Help Scout as your inbox. It's a tidy one, better suited to t
 
 Front is a shared inbox for teams that need several people to answer one customer. A freight company gets an email: the container's late, the customer wants a new date, and somebody has to ask the carrier. No AI agent closes that alone. Front is built for that sort of work, with shared drafts, comments and rules.
 
-Its AI, Autopilot, starts at $0.39 per conversation. It's charged whether or not the problem gets solved, so compare it with your resolution rate in mind. If it solves half, you're really paying about $0.78 per solved one.
+Its AI, Autopilot, has two prices. A conversation it solves alone is $0.89, and one it prepares and hands to your team is $0.39. Each conversation is charged once. If it solves half of them, you're paying about $1.28 for each solved one, handoffs included.
 
-It's sold through sales, and the page doesn't explain exactly what counts as a conversation. Ask for that in writing.
+It's sold through sales. Ask how a solved conversation is confirmed, and get the answer in writing.
 
 **Pros:**
-- Low price per conversation
+- Solved conversations cost a little less than Fin's
 - Excellent for work that needs several people
 - You can connect an outside AI agent too
 
@@ -200,7 +200,7 @@ It's sold through sales, and the page doesn't explain exactly what counts as a c
 - Starter: $25/month, up to 10 seats
 - Professional: $65/month
 - Enterprise: $105/month
-- Autopilot: from $0.39 per conversation
+- Autopilot: $0.39 per handoff, $0.89 per solved conversation
 
 ### 6. Zendesk
 
@@ -314,7 +314,7 @@ Same team as before: 1,000 conversations, the AI gets to all of them and solves 
 | Fin | 600 outcomes at $0.99 | $594 |
 | MagpieReply Growth | Plan includes 1,000, plus unlimited seats | $149 |
 | My AskAI Pro | About 1,000 chat tickets | $199 |
-| Front | 1,000 conversations at $0.39 | From $390, plus seats |
+| Front | 600 solved at $0.89, 400 handed over at $0.39 | $690, plus seats |
 | Help Scout | 600 resolutions at $0.75 | $450, plus seats |
 | Freshdesk | 10 packs of 100 sessions | $490, plus seats |
 | eesel AI | 1,000 credits | $499 |
@@ -330,7 +330,7 @@ The units don't match perfectly, and no two tools will solve the same number. Bu
 | My AskAI | Swapping only the AI | Yes | From $199/month | 30 days |
 | eesel AI | Support plus Slack | Yes | From $299/month | 7 days |
 | Help Scout | Capped spending | No | $0.75 per resolution | Free plan |
-| Front | Complex requests | No | From $0.39 per conversation | 14 days |
+| Front | Complex requests | No | $0.39 per handoff, $0.89 per solved conversation | 14 days |
 | Zendesk | Large teams | Through Forethought | $1.50 to $2.00 per resolution | 14 days |
 | Freshdesk | Email threads | No | $49 per 100 sessions | 14 days |
 | Chatbase | Hands-on teams | Yes, from Basic | Message credits | 7 days |

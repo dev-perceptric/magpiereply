@@ -161,7 +161,7 @@ For more than one type of channel you'll need Professional, at $65 a seat. Budge
 - Starter: $25/month
 - Professional: $65/month
 - Enterprise: $105/month
-- Autopilot AI: from $0.39 per conversation
+- Autopilot AI: $0.39 per handoff, $0.89 per solved conversation
 
 ### 5. Hiver
 

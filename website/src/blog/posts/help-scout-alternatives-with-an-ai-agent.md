@@ -52,12 +52,12 @@ Say you run ticketing software for small theaters. Five people, 1,000 conversati
 | Help Scout Plus | $225 | $375 | $600 | It's resolved |
 | Intercom Essential | $95 | $495 | $590 | It's resolved, or a task is completed |
 | Hiver Growth | $125 | $400 | $525 | It's resolved |
-| Front Professional | $325 | $273 | $598 | The AI has the conversation |
+| Front Professional | $325 | $523 | $848 | It's resolved ($0.89) or handed over ($0.39) |
 | MagpieReply Growth | $149, unlimited seats | included | $149 | The AI replies |
 
 Prices are for yearly billing, apart from MagpieReply on monthly billing. Hiver also gives $500 in AI credits on that plan, which could wipe out the AI cost for at least the first month.
 
-The last column is the one to read slowly. "Resolved" sounds safest, since you only pay for success. But a tool that charges for every conversation can still be cheaper, as long as the AI is decent. In our example, Front's $273 for 700 conversations works out at about $0.55 for each of the 500 solved ones.
+The last column is the one to read slowly. "Resolved" sounds safest, since you only pay for success. It's worth checking what happens to the rest, though. Front charges $0.89 for each of the 500 solved conversations and $0.39 for each of the 200 its AI passes to your team. A tool that charges the same for every AI conversation can work out cheaper, as long as the AI is decent.
 
 ## The 7 Best Help Scout Alternatives With an AI Agent in 2027
 
@@ -190,11 +190,11 @@ Before you decide, look at where chat sits in the product. On Crisp's own pages 
 
 **Best for:** teams where the AI should do the first part and three colleagues do the rest
 
-Front is a shared inbox, and it's where people go when email support is really coordination. Its AI agent, Autopilot, starts at $0.39 per conversation, and you can plug in an outside AI agent if you prefer one.
+Front is a shared inbox, and it's where people go when email support is really coordination. Its AI agent, Autopilot, costs $0.39 when it prepares a conversation and hands it over, or $0.89 when it solves one alone. You can plug in an outside AI agent if you prefer one.
 
-For the theater company that's the lowest AI rate of the per-use tools. The seats take the saving back: $65 each on Professional, which you'll need for more than one type of channel. If you're email only, Starter at $25 works, and then the total is about $398.
+For the theater company, that makes it the most expensive tool in the table above. Seats are $65 each on Professional, which you'll need for more than one type of channel. If you're email only, Starter at $25 works, and then the total is about $648.
 
-You have to talk to sales to get Autopilot. Ask them what counts as a conversation, because the pricing page doesn't spell it out.
+You have to talk to sales to get Autopilot. Each conversation is charged once, for the highest result it reached, so ask how a solved one is confirmed.
 
 **Pros:**
 - Low starting price for the AI agent
@@ -210,7 +210,7 @@ You have to talk to sales to get Autopilot. Ask them what counts as a conversati
 - Starter: $25/month, up to 10 seats
 - Professional: $65/month
 - Enterprise: $105/month
-- Autopilot: from $0.39 per conversation
+- Autopilot: $0.39 per handoff, $0.89 per solved conversation
 
 ### 6. Chatbase
 
@@ -274,7 +274,7 @@ They're also the most expensive here, at $1.50 per resolution if you commit. Our
 | Intercom | Fin | $19/seat/month | $0.99 per outcome | 14-day trial |
 | Hiver | Frontline Agent | $25/user/month | $0.80 per resolution | 7-day trial |
 | Crisp | Hugo | $45/month, 4 seats | Monthly credits | Free plan |
-| Front | Autopilot | $25/seat/month | From $0.39 per conversation | 14-day trial |
+| Front | Autopilot | $25/seat/month | $0.39 per handoff, $0.89 per solved conversation | 14-day trial |
 | Chatbase | Your choice of model | $32/month | Message credits | 7-day trial |
 | Zendesk | Zendesk AI agents | $19/agent/month | $1.50 or $2.00 per resolution | 14-day trial |
 

@@ -249,7 +249,7 @@ You can also have Fin without moving. It runs on top of Freshdesk at $0.99 per o
 
 Front is a shared inbox for teams that answer customers together. A ticket system assumes one agent can finish the job. In some companies the answer needs operations, then finance, then somebody who knows the customer. Front is good at that: people comment on the message, share a draft and send one reply. Colleagues can join as guests without a paid seat.
 
-Its AI agent, Autopilot, starts at $0.39 per conversation. All seats have to be on the same plan, and for more than one type of channel that plan is Professional at $65.
+Its AI agent, Autopilot, costs $0.39 when it hands a conversation over and $0.89 when it solves one. All seats have to be on the same plan, and for more than one type of channel that plan is Professional at $65.
 
 **Pros:**
 - Made for requests that pass through several hands
@@ -301,7 +301,7 @@ So nothing moves. Your tickets, views and reports stay where they are, and the A
 | Zoho Desk | Low seat price | around $14/user/month | Varies by plan | Free for 3 users |
 | Help Scout | Simple, personal support | $25/user/month | $0.75 per resolution | Free plan |
 | Intercom | In-app chat | $19/seat/month | $0.99 per outcome | 14-day trial |
-| Front | Cross-team requests | $25/seat/month | From $0.39 per conversation | 14-day trial |
+| Front | Cross-team requests | $25/seat/month | $0.39 per handoff, $0.89 per solved conversation | 14-day trial |
 | My AskAI | Keeping Freshdesk | $199/month | About $0.12 per extra ticket | 30-day trial |
 
 ## Conclusion

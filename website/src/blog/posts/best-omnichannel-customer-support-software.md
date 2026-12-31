@@ -247,7 +247,7 @@ It's strong on teamwork and slower on channels. Starter is limited to a single c
 - Starter: $25/month, one channel type
 - Professional: $65/month
 - Enterprise: $105/month
-- Autopilot AI: from $0.39 per conversation
+- Autopilot AI: $0.39 per handoff, $0.89 per solved conversation
 
 ### 8. SleekFlow
 
@@ -325,7 +325,7 @@ And this is how the AI is charged:
 | Trengo | €0.25 surcharge on WhatsApp and SMS conversations | Trial |
 | Zendesk | $1.50 to $2 per resolution | 14-day trial |
 | LiveAgent | Your own AI account | 30-day trial |
-| Front | From $0.39 per conversation | 14-day trial |
+| Front | $0.39 per handoff, $0.89 per solved conversation | 14-day trial |
 | SleekFlow | Basic replies unlimited on Pro, credits for more | 7-day trial |
 | Gorgias | Monthly bundle, 30 interactions on the smaller plans | Trial |
 

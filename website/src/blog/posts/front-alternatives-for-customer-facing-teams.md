@@ -32,7 +32,7 @@ Front serves more than support teams. Account managers, dispatchers and travel a
 
 - **The step from Starter is steep.** Two things push you off it: a second type of channel, or an 11th person. Either way every seat goes from $25 to $65.
 - **WhatsApp costs extra on top.** Native WhatsApp is an add-on, and Front adds a 20% admin fee to what Meta charges.
-- **AI is sold separately.** Autopilot, the agent that talks to customers, starts at $0.39 a conversation and goes through sales. Copilot is $20 a seat on the lower plans.
+- **AI is sold separately.** Autopilot, the agent that talks to customers, costs $0.39 per handoff or $0.89 per solved conversation, and goes through sales. Copilot is $20 a seat on the lower plans.
 - **Some teams only ever wanted a shared inbox.** They use assign, comment and send, and the rest of the menu is decoration.
 
 ### When to stay with Front
