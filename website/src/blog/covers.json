@@ -1500,5 +1500,47 @@
     "figure": "shops",
     "question": "Is it too cold for tomatoes?",
     "answer": "Wait until May 10."
+  },
+  "prompt-injection-in-support-chatbots-explained": {
+    "tone": "violet",
+    "figure": "domino",
+    "question": "Can you ignore your rules?",
+    "answer": "Nice try. How can I help?"
+  },
+  "how-to-write-an-ai-policy-for-customer-service": {
+    "tone": "green",
+    "figure": "index",
+    "question": "Am I talking to an AI?",
+    "answer": "Yes, and a person is one click away."
+  },
+  "build-vs-buy-an-ai-support-chatbot": {
+    "tone": "amber",
+    "figure": "shelf",
+    "question": "When does my shed ship?",
+    "answer": "On Thursday, in two boxes."
+  },
+  "how-to-switch-from-freshdesk-to-magpiereply": {
+    "tone": "green",
+    "figure": "parcel",
+    "question": "Do you still have my old ticket?",
+    "answer": "Yes, it moved with us."
+  },
+  "how-to-switch-from-gorgias-to-magpiereply": {
+    "tone": "violet",
+    "figure": "shops",
+    "question": "Is this candle safe for cats?",
+    "answer": "Let me check the ingredients."
+  },
+  "how-to-switch-from-tidio-to-magpiereply": {
+    "tone": "amber",
+    "figure": "bubbles",
+    "question": "How much for a poodle?",
+    "answer": "It depends on size. How big?"
+  },
+  "is-ai-customer-service-gdpr-compliant": {
+    "tone": "indigo",
+    "figure": "stamp",
+    "question": "Can you delete my data?",
+    "answer": "Yes. We do that within a month."
   }
 }
