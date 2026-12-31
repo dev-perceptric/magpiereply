@@ -1436,5 +1436,69 @@
     "figure": "signpost",
     "question": "Does it run on a normal socket?",
     "answer": "Yes, up to four people."
+  },
+  "best-answering-services-for-insurance-agents": {
+    "tone": "indigo",
+    "figure": "signpost"
+  },
+  "best-funeral-home-answering-services": {
+    "tone": "violet",
+    "figure": "bell"
+  },
+  "best-veterinary-answering-services": {
+    "tone": "green",
+    "figure": "handset"
+  },
+  "best-ai-receptionists-for-salons": {
+    "tone": "amber",
+    "figure": "chairs"
+  },
+  "customer-service-quality-assurance-for-small-teams": {
+    "tone": "green",
+    "figure": "reels",
+    "question": "The seal doesn't fit. What now?",
+    "answer": "Here's the right one."
+  },
+  "customer-service-slas-how-to-set-one-you-can-keep": {
+    "tone": "indigo",
+    "figure": "stamp",
+    "question": "When will I hear from you?",
+    "answer": "By Wednesday, 11:30."
+  },
+  "customer-service-outsourcing-cost-vs-an-ai-agent": {
+    "tone": "amber",
+    "figure": "chairs",
+    "question": "Will this case fit in the cabin?",
+    "answer": "Yes, on most airlines."
+  },
+  "how-to-work-out-the-roi-of-ai-customer-service": {
+    "tone": "violet",
+    "figure": "coins",
+    "question": "I lost my theater tickets!",
+    "answer": "No problem. I've resent them."
+  },
+  "how-to-prioritize-support-tickets": {
+    "tone": "amber",
+    "figure": "tray",
+    "question": "The gate code doesn't work!",
+    "answer": "On it. You're first in line."
+  },
+  "how-to-build-a-ticket-escalation-process": {
+    "tone": "indigo",
+    "figure": "bell",
+    "question": "My fridge is still warm.",
+    "answer": "Ruben approved a new one."
+  },
+  "customer-support-for-subscription-businesses": {
+    "tone": "green",
+    "figure": "parcel",
+    "question": "Can I skip the May box?",
+    "answer": "Sure. Next one's in June."
+  },
+  "how-to-prepare-customer-service-for-peak-season": {
+    "tone": "violet",
+    "figure": "shops",
+    "question": "Is it too cold for tomatoes?",
+    "answer": "Wait until May 10."
   }
 }
