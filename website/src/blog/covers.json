@@ -1286,5 +1286,59 @@
     "figure": "reader",
     "question": "How much to move a 1 bed?",
     "answer": "Happy to help. Where from?"
+  },
+  "ai-receptionist-cost-with-worked-examples": {
+    "tone": "amber",
+    "figure": "coins",
+    "question": "What will 100 calls cost us?",
+    "answer": "About $49 to $213 a month."
+  },
+  "how-much-does-an-answering-service-cost": {
+    "tone": "indigo",
+    "figure": "till",
+    "question": "Do you round up the minutes?",
+    "answer": "By the second. No rounding."
+  },
+  "what-is-a-virtual-receptionist": {
+    "tone": "green",
+    "figure": "bell",
+    "question": "Is Joan in today?",
+    "answer": "She's with a client. Can I help?"
+  },
+  "smith-ai-review-who-its-for-and-what-it-costs": {
+    "tone": "violet",
+    "figure": "loupe",
+    "question": "Is Smith.ai worth it?",
+    "answer": "For new clients, often yes."
+  },
+  "ai-voice-agent-pricing-what-a-minute-really-costs": {
+    "tone": "indigo",
+    "figure": "faders",
+    "question": "Is it really 5 cents?",
+    "answer": "Plan on 8 to 15."
+  },
+  "what-is-an-ai-receptionist": {
+    "tone": "amber",
+    "figure": "handset",
+    "question": "Do you teach adults to swim?",
+    "answer": "We do! Tuesdays at 7 pm."
+  },
+  "ai-receptionist-vs-answering-service-which-should-you-choose": {
+    "tone": "green",
+    "figure": "chairs",
+    "question": "Who picks up at 9 p.m.?",
+    "answer": "You choose: AI or a person."
+  },
+  "how-to-forward-business-calls-to-an-ai-receptionist": {
+    "tone": "violet",
+    "figure": "signpost",
+    "question": "Can I keep my number?",
+    "answer": "Yes. Just forward the calls."
+  },
+  "ivr-vs-ai-voice-agent-what-callers-notice": {
+    "tone": "amber",
+    "figure": "index",
+    "question": "I left my bag on the 12.",
+    "answer": "What does it look like?"
   }
 }
