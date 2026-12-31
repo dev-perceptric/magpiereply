@@ -986,5 +986,121 @@
     "figure": "tray",
     "question": "What counts as solved?",
     "answer": "Each one decides differently."
+  },
+  "best-customer-support-outsourcing-companies": {
+    "tone": "amber",
+    "figure": "chairs"
+  },
+  "best-open-source-ticketing-systems": {
+    "tone": "green",
+    "figure": "shelf"
+  },
+  "best-customer-onboarding-software": {
+    "tone": "indigo",
+    "figure": "signpost"
+  },
+  "best-customer-success-software": {
+    "tone": "violet",
+    "figure": "loupe"
+  },
+  "best-csat-survey-software": {
+    "tone": "amber",
+    "figure": "stamp"
+  },
+  "aircall-alternatives-for-small-teams": {
+    "tone": "indigo",
+    "figure": "handset"
+  },
+  "lindy-ai-alternatives-for-customer-support": {
+    "tone": "violet",
+    "figure": "tray"
+  },
+  "livechat-alternatives-for-small-teams": {
+    "tone": "green",
+    "figure": "bubbles"
+  },
+  "zoho-desk-alternatives-for-growing-teams": {
+    "tone": "amber",
+    "figure": "pile"
+  },
+  "botpress-alternatives-for-customer-support": {
+    "tone": "indigo",
+    "figure": "domino"
+  },
+  "retell-ai-alternatives-for-teams-without-developers": {
+    "tone": "amber",
+    "figure": "faders"
+  },
+  "voiceflow-pricing": {
+    "tone": "violet",
+    "figure": "faders",
+    "question": "How much does Voiceflow cost?",
+    "answer": "Plans aren't public. Usage is $0.005 a chat message and $0.05 a call minute, plus the AI model."
+  },
+  "respond-io-pricing": {
+    "tone": "green",
+    "figure": "till",
+    "question": "How much does respond.io cost?",
+    "answer": "$79 to $279 a month on yearly billing. AI Agents start on the $159 plan."
+  },
+  "synthflow-pricing": {
+    "tone": "indigo",
+    "figure": "handset",
+    "question": "How much does Synthflow cost?",
+    "answer": "There's no public price. It's a yearly agreement quoted for your call volume."
+  },
+  "botpress-pricing": {
+    "tone": "amber",
+    "figure": "pile",
+    "question": "How much does Botpress cost?",
+    "answer": "Free for 100 conversations, then $150 or $750 a month, plus packs added as you grow."
+  },
+  "liveagent-pricing": {
+    "tone": "green",
+    "figure": "chairs",
+    "question": "How much does LiveAgent cost?",
+    "answer": "$15, $29 or $49 per agent a month on yearly billing. AI is paid to your own provider."
+  },
+  "goodcall-pricing": {
+    "tone": "amber",
+    "figure": "bell",
+    "question": "How much does Goodcall cost?",
+    "answer": "$79, $129 or $299 a month, by how many different people call you."
+  },
+  "wati-pricing": {
+    "tone": "green",
+    "figure": "coins",
+    "question": "How much does WATI cost?",
+    "answer": "$59 to $279 a month paid yearly, plus WhatsApp messages at WATI's own rates."
+  },
+  "rosie-ai-pricing": {
+    "tone": "indigo",
+    "figure": "reels",
+    "question": "How much does Rosie AI cost?",
+    "answer": "$49, $149 or $299 a month. Going over your minutes moves you up a plan."
+  },
+  "best-ai-receptionists-for-dental-offices": {
+    "tone": "green",
+    "figure": "chairs"
+  },
+  "best-ai-receptionists-for-medical-offices": {
+    "tone": "indigo",
+    "figure": "handset"
+  },
+  "best-ai-chatbots-for-fintech-and-banking": {
+    "tone": "violet",
+    "figure": "coins"
+  },
+  "best-healthcare-chatbots-for-clinics": {
+    "tone": "amber",
+    "figure": "loupe"
+  },
+  "best-ai-chatbots-for-schools-and-courses": {
+    "tone": "green",
+    "figure": "index"
+  },
+  "best-hotel-chatbots": {
+    "tone": "amber",
+    "figure": "bell"
   }
 }

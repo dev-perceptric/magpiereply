@@ -460,7 +460,7 @@ In some parts of town, the next caller might speak Vietnamese, Arabic or Polish.
 
 You pay by the call. Speaking through a translation often takes longer, and that won't change your bill.
 
-It books in Google Calendar, Outlook, Calendly, Acuity and Square, and it can transfer a caller to your team. Upfirst also states that it signs a BAA, the contract a US medical office needs.
+It books in Google Calendar, Outlook, Calendly, Acuity and Square, and it can transfer a caller to your team. Upfirst also signs a BAA, the contract a US medical office needs, but only on its Enterprise plan for businesses with 1,000 or more calls a month.
 
 **Pros:**
 - The widest choice of languages for a small price, next to ours
@@ -539,7 +539,7 @@ For opening hours, prices and messages, it can do well. Accents, noise and mixed
 Yes, mostly with AI. Upfirst lists 30+ and MagpieReply speaks about 40. If you need a live person in another language, look at interpreting services, which bring an interpreter into your call.
 
 ### Can a medical office use these services?
-Only one that supports HIPAA, the US privacy law for health information, and signs a BAA with you. Among these, Ruby, Abby Connect, Upfirst and Moneypenny's live service say they sign one. Don't use MagpieReply or Smith.ai for patient calls. We don't list HIPAA support, and Smith.ai says it isn't compliant.
+Only one that supports HIPAA, the US privacy law for health information, and signs a BAA with you. Among these, Ruby, Abby Connect and Moneypenny's live service say they sign one, and Upfirst does on its Enterprise plan. Don't use MagpieReply or Smith.ai for patient calls. We don't list HIPAA support, and Smith.ai says it isn't compliant.
 
 ## Related Posts
 
