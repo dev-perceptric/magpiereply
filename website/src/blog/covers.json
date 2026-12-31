@@ -584,5 +584,245 @@
   "best-bilingual-answering-services": {
     "tone": "indigo",
     "figure": "bubbles"
+  },
+  "best-customer-service-software": {
+    "tone": "green",
+    "figure": "bell"
+  },
+  "best-shared-inbox-tools-for-gmail": {
+    "tone": "amber",
+    "figure": "tray"
+  },
+  "best-free-help-desk-software": {
+    "tone": "indigo",
+    "figure": "coins"
+  },
+  "best-customer-service-crm-software": {
+    "tone": "violet",
+    "figure": "index"
+  },
+  "best-shared-inbox-tools-for-outlook": {
+    "tone": "green",
+    "figure": "pile"
+  },
+  "best-internal-knowledge-base-software": {
+    "tone": "amber",
+    "figure": "shelf"
+  },
+  "decagon-vs-sierra": {
+    "tone": "indigo",
+    "figure": "chairs",
+    "question": "Do they publish prices?",
+    "answer": "No, both quote each customer."
+  },
+  "zendesk-vs-freshdesk": {
+    "tone": "green",
+    "figure": "tray",
+    "question": "Which costs less?",
+    "answer": "Freshdesk, on most bills."
+  },
+  "intercom-vs-zendesk": {
+    "tone": "violet",
+    "figure": "bubbles",
+    "question": "Where do customers write?",
+    "answer": "In our app, mostly."
+  },
+  "vapi-vs-retell": {
+    "tone": "amber",
+    "figure": "handset",
+    "question": "Can I build without code?",
+    "answer": "Retell is the easier start."
+  },
+  "intercom-vs-hubspot": {
+    "tone": "amber",
+    "figure": "index",
+    "question": "Is there a setup fee?",
+    "answer": "On HubSpot Professional, yes."
+  },
+  "freshdesk-vs-zoho-desk": {
+    "tone": "indigo",
+    "figure": "coins",
+    "question": "Which is cheaper for five?",
+    "answer": "Zoho Desk, by $25 a month."
+  },
+  "gorgias-vs-zendesk": {
+    "tone": "violet",
+    "figure": "parcel",
+    "question": "Do we pay per person?",
+    "answer": "On Gorgias, per ticket."
+  },
+  "intercom-vs-freshdesk": {
+    "tone": "green",
+    "figure": "signpost",
+    "question": "Chat first or email first?",
+    "answer": "That decides most of it."
+  },
+  "intercom-pricing": {
+    "tone": "indigo",
+    "figure": "coins",
+    "question": "What does Intercom cost?",
+    "answer": "From $29 per seat."
+  },
+  "freshdesk-pricing": {
+    "tone": "green",
+    "figure": "index",
+    "question": "Is chat in the $19 plan?",
+    "answer": "No, that starts at $29."
+  },
+  "front-pricing": {
+    "tone": "violet",
+    "figure": "chairs",
+    "question": "How many seats on Starter?",
+    "answer": "Up to 10, at $25 each."
+  },
+  "zoho-desk-pricing": {
+    "tone": "amber",
+    "figure": "till",
+    "question": "Is Zoho Desk free?",
+    "answer": "Yes, for three users."
+  },
+  "gorgias-pricing": {
+    "tone": "green",
+    "figure": "parcel",
+    "question": "Do you pay per agent?",
+    "answer": "No, you pay per ticket."
+  },
+  "help-scout-pricing": {
+    "tone": "indigo",
+    "figure": "tray",
+    "question": "What does the AI cost?",
+    "answer": "$0.75 when it helps."
+  },
+  "virtual-receptionist-pricing": {
+    "tone": "green",
+    "figure": "bell",
+    "question": "What does a virtual receptionist cost?",
+    "answer": "People from $44, AI from $19."
+  },
+  "aircall-pricing": {
+    "tone": "indigo",
+    "figure": "handset",
+    "question": "What does Aircall cost?",
+    "answer": "From $90 a month."
+  },
+  "retell-ai-pricing": {
+    "tone": "violet",
+    "figure": "coins",
+    "question": "What's a Retell AI minute?",
+    "answer": "About 12 cents."
+  },
+  "bland-ai-pricing": {
+    "tone": "amber",
+    "figure": "till",
+    "question": "What does Bland AI cost?",
+    "answer": "14 cents a minute to start."
+  },
+  "vapi-pricing": {
+    "tone": "indigo",
+    "figure": "faders",
+    "question": "Is Vapi really 5 cents?",
+    "answer": "Plan on 8 to 13."
+  },
+  "smith-ai-pricing": {
+    "tone": "green",
+    "figure": "signpost",
+    "question": "What does Smith.ai cost?",
+    "answer": "$50 for AI, $300 for people."
+  },
+  "best-real-estate-chatbots": {
+    "tone": "green",
+    "figure": "signpost"
+  },
+  "best-whatsapp-business-api-providers": {
+    "tone": "indigo",
+    "figure": "gate"
+  },
+  "best-multilingual-customer-support-software": {
+    "tone": "violet",
+    "figure": "index"
+  },
+  "best-sms-customer-service-software": {
+    "tone": "amber",
+    "figure": "handset"
+  },
+  "best-ai-chatbots-for-woocommerce-stores": {
+    "tone": "green",
+    "figure": "parcel"
+  },
+  "best-free-live-chat-software": {
+    "tone": "green",
+    "figure": "tray"
+  },
+  "best-free-ai-chatbots-for-your-website": {
+    "tone": "indigo",
+    "figure": "parcel"
+  },
+  "best-instagram-chatbots-for-customer-support": {
+    "tone": "violet",
+    "figure": "reels"
+  },
+  "best-ai-chatbots-for-wordpress": {
+    "tone": "indigo",
+    "figure": "domino"
+  },
+  "best-lead-generation-chatbots": {
+    "tone": "amber",
+    "figure": "signpost"
+  },
+  "best-facebook-messenger-chatbots": {
+    "tone": "violet",
+    "figure": "bubbles"
+  },
+  "manychat-alternatives-for-customer-support": {
+    "tone": "green",
+    "figure": "bubbles"
+  },
+  "vapi-alternatives-for-teams-without-developers": {
+    "tone": "indigo",
+    "figure": "faders"
+  },
+  "synthflow-alternatives-for-small-businesses": {
+    "tone": "amber",
+    "figure": "gate"
+  },
+  "bland-ai-alternatives-for-small-businesses": {
+    "tone": "violet",
+    "figure": "coins"
+  },
+  "grasshopper-alternatives-for-small-businesses": {
+    "tone": "green",
+    "figure": "handset"
+  },
+  "trengo-alternatives-for-small-teams": {
+    "tone": "amber",
+    "figure": "parcel"
+  },
+  "best-virtual-receptionist-services": {
+    "tone": "violet",
+    "figure": "bell"
+  },
+  "best-answering-services-for-small-businesses": {
+    "tone": "amber",
+    "figure": "till"
+  },
+  "best-law-firm-answering-services": {
+    "tone": "green",
+    "figure": "index"
+  },
+  "best-ai-receptionists-for-law-firms": {
+    "tone": "violet",
+    "figure": "loupe"
+  },
+  "best-answering-services-for-plumbers": {
+    "tone": "indigo",
+    "figure": "faders"
+  },
+  "best-answering-services-for-contractors": {
+    "tone": "amber",
+    "figure": "signpost"
+  },
+  "best-answering-services-for-restaurants": {
+    "tone": "green",
+    "figure": "chairs"
   }
 }

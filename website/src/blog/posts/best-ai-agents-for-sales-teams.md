@@ -220,7 +220,7 @@ The bill is harder to picture. You pay in message credits, how many an answer us
 
 Smith.ai is a phone answering service that combines AI with human receptionists. If you run a law firm or a roofing company, the most valuable lead of the week probably comes in by phone. Smith.ai answers those calls with AI, with real receptionists in North America, or with a mix.
 
-The AI asks your intake questions, books the appointment and passes the details to your CRM, and your first CRM connection is included. For a call that needs a human touch, it can transfer to a live agent for $3 extra. You pay per call, so a chatty prospect costs the same as a quick one.
+The AI asks your intake questions, books the appointment and passes the details to your CRM, and your first CRM connection is included. For a call that needs a human touch, it can bring in a live agent. There's no extra fee when the AI decides to do that, and rules you write yourself are a paid add-on. You pay per call, so a chatty prospect costs the same as a quick one.
 
 We cover phone tools properly in [our list of AI receptionists](/blog/best-ai-receptionists-for-small-businesses/). Smith.ai is the one with the most to offer a sales team, because the human option is right there.
 
@@ -236,7 +236,7 @@ We cover phone tools properly in [our list of AI receptionists](/blog/best-ai-re
 
 **Pricing:**
 - AI-first: from $50/month
-- Hybrid: from $150/month
+- Hybrid: from about $2.50 a call, or roughly $771 to $1,131/month for 300 calls
 - Human-first: from $300/month, 30 calls
 
 ### 8. LiveChat (Text)

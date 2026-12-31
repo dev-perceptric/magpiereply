@@ -294,9 +294,9 @@ It's a website chatbot, so don't expect a help desk around it. If you want AI to
 
 **What your team gets:** a call that a human already took
 
-Smith.ai is a phone answering service with AI and human agents. All the tools above assume you have a person free. Smith.ai brings its own. Its AI receptionist answers the phone, and when a caller needs a human, one of Smith.ai's live agents in North America can take the call. Handing an AI call to a live agent costs $3 extra.
+Smith.ai is a phone answering service with AI and human agents. All the tools above assume you have a person free. Smith.ai brings its own. Its AI receptionist answers the phone, and when a caller needs a human, one of Smith.ai's live agents in North America can take the call. There's no extra fee when the AI itself decides to pass a call on. If you want your own rules for which calls go to a person, that's an add-on, priced per call.
 
-It's for phone, with texts and email as follow-up, so it won't help with your chat widget. But for a law office or a plumber, the choice is often between a $3 handoff and a missed call. Its AI also never claims to be human when a caller asks.
+It's for phone, with texts and email as follow-up, so it won't help with your chat widget. But for a law office or a plumber, the choice is often between a handoff like this and a missed call. Its AI also never claims to be human when a caller asks.
 
 **Pros:**
 - Live people included, around the clock
@@ -310,8 +310,8 @@ It's for phone, with texts and email as follow-up, so it won't help with your ch
 
 **Pricing:**
 - AI-first: from $50/month
-- Hybrid: from $150/month
-- AI to live agent: $3 per call
+- Hybrid: from about $2.50 a call, or roughly $771 to $1,131/month for 300 calls
+- AI to live agent: no fee when the AI decides, a per-call add-on for your own rules
 
 ## What a Handoff Costs on Each Tool
 
@@ -325,7 +325,7 @@ It's for phone, with texts and email as follow-up, so it won't help with your ch
 | Hiver | $0.25 if it finished a Skill first | Its own inbox |
 | Voiceflow | Billed by usage | Your help desk or contact center |
 | SiteGPT | Yes, messages are used | Its app, or Zendesk on Scale |
-| Smith.ai | $3 on top of the call | Smith.ai's people, then you |
+| Smith.ai | Not when the AI decides, yes for your own rules | Smith.ai's people, then you |
 
 Don't let "you only pay when it's solved" decide this for you. Do the sum with your own numbers. Say 500 chats a month, and the AI solves 300. Help Scout would charge $225 for the 300 and nothing for the rest, on top of your seats. With MagpieReply you'd need Growth at $149, since 500 is past Starter's 300. That includes your whole team, and it covers the 200 that went to a person. Paying for handoffs can still be the cheaper deal.
 
