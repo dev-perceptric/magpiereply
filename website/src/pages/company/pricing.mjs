@@ -1,3 +1,4 @@
+import { esc, icon } from '../../kit.mjs';
 import { LINKS } from '../../layout.mjs';
 import { compare, cta, faq, hero, pair, section, split, stage, stateTag } from '../../sections.mjs';
 import * as V from '../../visuals.mjs';
@@ -5,17 +6,82 @@ import { billing, scrollable } from './_visuals.mjs';
 
 const COMING = stateTag('soon');
 
-// One plan card. Plans differ only by how much Magpie does; price is { monthly, yearly } for the period switch.
-function plan({ name, text, price, credits, hot = false }) {
-  const items = [`<b>${credits} credits</b> a month`, 'AI agent for chat, email and messaging', 'Voice agent for your phone', 'Unlimited teammates', 'Every inbox channel and feature', `${credits} uses a month of Magpie's help for staff`];
-  const list = items.map(item => `<li><span>${item}</span></li>`).join('');
-  return `<div class="plan${hot ? ' hot' : ''} rv">${hot ? '<span class="state">Most teams</span>' : ''}<h3>${name}</h3><p>${text}</p><div class="amt"><b data-monthly="${price.monthly}" data-yearly="${price.yearly}">${price.monthly}</b><small data-monthly="a month" data-yearly="a month, billed yearly">a month</small></div><ul>${list}</ul><a class="btn" href="${LINKS.SIGNUP}">Get started</a></div>`;
+// One line in a plan card. `sub` is the smaller line under it, and `note` opens from the "i" button.
+function planItem({ text, sub = '', note = '' }) {
+  const small = sub && `<small>${sub}</small>`;
+  const hint = note && `<button class="hint" type="button" aria-label="${esc(note)}">i<span aria-hidden="true">${esc(note)}</span></button>`;
+  return `<li>${icon('check')}<span>${text}${small}</span>${hint}</li>`;
+}
+
+// Every plan has all of these. Only the credits and the uses of Magpie's help for staff differ.
+const inEveryPlan = [
+  { text: 'Unlimited teammates' },
+  { text: 'AI agent for chat, email and messaging', note: "Magpie answers your customers in the channels you choose, and hands over to your team when someone needs a person." },
+  { text: 'Voice agent that answers your phone', note: 'It answers questions, takes messages and puts callers through to the right person. It speaks about 40 languages, and each minute uses one credit.' },
+  { text: 'One inbox for all 11 channels', note: 'Website chat, email, WhatsApp, Instagram, Messenger, Telegram, LINE, SMS, TikTok, X and an API channel.' },
+  { text: 'Learns from your website, help articles and files', note: 'Add up to 5 websites of 50 pages each and up to 50 files. Magpie reads your websites again every day, so its answers stay up to date.' },
+  { text: 'A fact check on every reply', note: "Each reply is checked against your content before it goes out. Any claim Magpie can't find in a source is flagged." },
+  { text: 'You approve replies until you turn on Auto', note: 'In Draft mode, your team sends, edits or discards each reply. Auto opens once Magpie passes a test on your past conversations.' },
+  { text: 'Customer lookups, e.g. recent Stripe charges', note: 'Magpie can look things up in Stripe, Linear, Cal.com and your own API, and only for the customer it is talking to.' },
+  { text: 'Procedures, e.g. how to handle a return', note: 'Write the steps in plain words, and Magpie follows them in order.' },
+  { text: 'Handoffs with a note for your team', note: 'The note says what the customer needs and what Magpie already checked, so nobody has to ask twice.' },
+  { text: 'Help center on your own domain', note: 'Publish articles in more than one language. Your customers can search them, and Magpie answers from them.' },
+  { text: 'Replay tests and traces', note: 'See how Magpie would have answered past conversations, and open any reply to see each step behind it.' },
+  { text: 'Automations, macros and reports' },
+  { text: 'API, webhooks and MCP', note: 'MCP is a standard way to connect AI apps. With it, you can suggest changes to Magpie from Claude or another AI app.' },
+  { text: 'Email support' },
+];
+
+// One plan card. Plans differ only by how much Magpie does; price, billed and each (the price of one credit) are { monthly, yearly } for the period switch.
+function plan({ name, text, price, billed, credits, aDay, each, trial, hot = false }) {
+  const swap = (tag, { monthly, yearly }) => `<${tag} data-monthly="${monthly}" data-yearly="${yearly}">${monthly}</${tag}>`;
+  const amount = [
+    { text: `<b>${credits} credits a month</b>`, sub: `About ${aDay} a day, at about ${swap('span', each)} each`, note: 'One credit is one AI conversation or one minute on the phone. A conversation covers everything Magpie answers there for 7 days.' },
+    { text: `<b>${credits} uses of Magpie's help for staff</b>`, sub: 'Every month, on top of your credits', note: 'Your team can ask Magpie a question or use its buttons in the reply box. Each one is one use, and it takes no credits.' },
+    { text: 'Extra credits when you want them', sub: '100 for $20, and they carry over' },
+  ];
+  return `<div class="plan${hot ? ' hot' : ''} rv">
+    ${hot ? '<span class="state">A good fit for most</span>' : ''}<h3>${name}</h3><p>${text}</p>
+    <div class="amt">${swap('b', price)}<small>a month</small></div>
+    ${swap('small', billed)}
+    <a class="btn" href="${LINKS.SIGNUP}">Start 14-day free trial</a><small class="terms">${trial}</small>
+    <ul>${amount.map(planItem).join('')}</ul>
+    <h4>In every plan</h4><ul class="shared">${inEveryPlan.map(planItem).join('')}</ul><p class="same">Every feature listed under Starter</p>
+  </div>`;
 }
 
 const plans = [
-  plan({ name: 'Starter', text: 'For small teams. About 10 AI conversations or call minutes a day.', price: { monthly: '$49', yearly: '$44' }, credits: '300' }),
-  plan({ name: 'Growth', text: 'For growing teams. About 33 AI conversations or call minutes a day.', price: { monthly: '$149', yearly: '$134' }, credits: '1,000', hot: true }),
-  plan({ name: 'Business', text: 'For busy teams. About 100 AI conversations or call minutes a day.', price: { monthly: '$399', yearly: '$359' }, credits: '3,000' }),
+  plan({
+    name: 'Starter',
+    text: 'For small teams that want help with everyday questions.',
+    price: { monthly: '$49', yearly: '$44' },
+    billed: { monthly: 'Or $44 a month, billed yearly', yearly: '$528 billed once a year, so you save $60' },
+    credits: '300',
+    aDay: '10',
+    each: { monthly: '$0.16', yearly: '$0.15' },
+    trial: 'No card needed. Your trial has 300 credits.',
+  }),
+  plan({
+    name: 'Growth',
+    text: 'For growing teams that hear from customers all day long.',
+    price: { monthly: '$149', yearly: '$134' },
+    billed: { monthly: 'Or $134 a month, billed yearly', yearly: '$1,608 billed once a year, so you save $180' },
+    credits: '1,000',
+    aDay: '33',
+    each: { monthly: '$0.15', yearly: '$0.13' },
+    trial: 'No card needed. You try Starter, then move up.',
+    hot: true,
+  }),
+  plan({
+    name: 'Business',
+    text: 'For busy teams with plenty of chats and calls to answer.',
+    price: { monthly: '$399', yearly: '$359' },
+    billed: { monthly: 'Or $359 a month, billed yearly', yearly: '$4,308 billed once a year, so you save $480' },
+    credits: '3,000',
+    aDay: '100',
+    each: { monthly: '$0.13', yearly: '$0.12' },
+    trial: 'No card needed. You try Starter, then move up.',
+  }),
 ].join('');
 
 const periodSwitch = '<div class="toggle" data-period-switch role="group" aria-label="Billing period"><button type="button" data-period="monthly" aria-pressed="true">Monthly</button><button type="button" data-period="yearly" aria-pressed="false">Yearly <small>save 10%</small></button></div>';
