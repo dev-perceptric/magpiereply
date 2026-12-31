@@ -380,5 +380,17 @@
   "faq-sqlite": "https://www.sqlite.org/faq.html",
   "faq-lets-encrypt": "https://letsencrypt.org/docs/faq/",
   "faq-tarsnap": "https://www.tarsnap.com/faq.html",
-  "faq-pinboard": "https://pinboard.in/faq/"
+  "faq-pinboard": "https://pinboard.in/faq/",
+  "clearfeed": "https://clearfeed.ai/",
+  "thena": "https://www.thena.ai/",
+  "atlas": "https://atlas.so/",
+  "unthread": "https://unthread.io/",
+  "foqal": "https://www.foqal.io/",
+  "suptask": "https://www.suptask.com/",
+  "helpsite": "https://www.helpsite.com/",
+  "helpdocs": "https://www.helpdocs.io/",
+  "proprofs": "https://www.proprofskb.com/",
+  "mintlify": "https://www.mintlify.com/",
+  "helpkit": "https://www.helpkit.so/",
+  "featurebase": "https://www.featurebase.app/"
 }

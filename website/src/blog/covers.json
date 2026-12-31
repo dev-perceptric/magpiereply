@@ -1198,5 +1198,93 @@
     "figure": "bubbles",
     "question": "Does this work on tiles?",
     "answer": "Yes! Sand them lightly first."
+  },
+  "agentforce-alternatives-for-smaller-teams": {
+    "tone": "indigo",
+    "figure": "signpost"
+  },
+  "hiver-alternatives-for-shared-inboxes": {
+    "tone": "amber",
+    "figure": "chairs"
+  },
+  "missive-alternatives-for-support-teams": {
+    "tone": "green",
+    "figure": "bubbles"
+  },
+  "pylon-alternatives-for-b2b-teams": {
+    "tone": "violet",
+    "figure": "faders"
+  },
+  "document360-alternatives-for-small-teams": {
+    "tone": "amber",
+    "figure": "shelf"
+  },
+  "smith-ai-alternatives-for-small-businesses": {
+    "tone": "amber",
+    "figure": "bell"
+  },
+  "liveagent-alternatives-for-small-teams": {
+    "tone": "green",
+    "figure": "tray"
+  },
+  "voiceflow-alternatives-for-teams-without-developers": {
+    "tone": "violet",
+    "figure": "signpost"
+  },
+  "hubspot-service-hub-alternatives-for-small-teams": {
+    "tone": "indigo",
+    "figure": "chairs"
+  },
+  "sierra-ai-alternatives-for-smaller-teams": {
+    "tone": "green",
+    "figure": "shelf"
+  },
+  "chatbot-examples-and-what-makes-them-work": {
+    "tone": "green",
+    "figure": "shops",
+    "question": "Can I bring my salamander?",
+    "answer": "Let me check the dorm rules."
+  },
+  "what-is-conversational-ai": {
+    "tone": "amber",
+    "figure": "bubbles",
+    "question": "can u come thurs instead",
+    "answer": "I'll ask our route team."
+  },
+  "ai-agent-vs-chatbot-whats-the-difference": {
+    "tone": "indigo",
+    "figure": "signpost",
+    "question": "Can we come Saturday instead?",
+    "answer": "I'll check your booking."
+  },
+  "chatbot-use-cases-for-small-teams": {
+    "tone": "violet",
+    "figure": "index",
+    "question": "do u have parking",
+    "answer": "Yes, free, behind the building."
+  },
+  "chatbot-welcome-messages-to-copy": {
+    "tone": "green",
+    "figure": "bell",
+    "question": "Hello?",
+    "answer": "Hi! Ask me about cakes."
+  },
+  "live-chat-vs-chatbot-when-to-use-each": {
+    "tone": "amber",
+    "figure": "chairs",
+    "question": "Does it come in brass?",
+    "answer": "It does. Want to see it?"
+  },
+  "examples-of-ai-in-customer-service": {
+    "tone": "indigo",
+    "figure": "faders",
+    "question": "Will the 30L fit under a seat?",
+    "answer": "It's too tall. Try the 20L."
+  },
+  "how-to-write-a-chatbot-script": {
+    "tone": "violet",
+    "figure": "reader",
+    "question": "How much to move a 1 bed?",
+    "answer": "Happy to help. Where from?"
   }
 }
