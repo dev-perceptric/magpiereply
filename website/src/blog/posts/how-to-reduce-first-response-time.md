@@ -5,7 +5,7 @@ keyword: how to reduce first response time
 kind: guide
 topic: 64
 group: Run a support team
-published: 2027-01-03T13:05-05:00
+published: 2027-01-23T09:10-05:00
 checked: 2026-12-26
 ---
 Here's the life of one email at a company that sells garden sheds. The team has four people, and they're all good at their jobs.

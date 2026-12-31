@@ -5,6 +5,7 @@ keyword: small business ticketing system
 kind: best
 topic: 108
 group: Help desk and shared inbox
+published: 2027-01-05T18:00-05:00
 checked: 2026-12-31
 ---
 Nora's Tuesday at the brewery starts with a sticky note on her screen: "forklift beeping again". On her way to the forklift, somebody asks for a new door code. There's an email from the taproom about a customer's lost jacket, and a text saying the label printer is down. By lunch, she's fixed three things and forgotten one.

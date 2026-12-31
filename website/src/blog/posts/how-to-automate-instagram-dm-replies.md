@@ -5,7 +5,7 @@ keyword: how to automate instagram dm replies
 kind: guide
 topic: 75
 group: WhatsApp, Instagram and other channels
-published: 2027-01-08T11:20-05:00
+published: 2027-02-13T14:10-05:00
 checked: 2026-12-26
 ---
 You post a photo of a new jacket. By lunch there are 40 DMs, and 31 of them say "price?"

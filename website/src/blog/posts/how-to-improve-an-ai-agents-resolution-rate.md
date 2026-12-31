@@ -5,7 +5,7 @@ keyword: how to improve an ai agent's resolution rate
 kind: guide
 topic: 61
 group: Keep AI answers accurate
-published: 2027-01-02T08:40-05:00
+published: 2027-01-17T09:10-05:00
 checked: 2026-12-26
 ---
 You can raise an AI agent's resolution rate in five minutes. Hide the "talk to a person" button, tell the bot to keep trying, and count every chat where the customer went silent as solved. The number goes up by Friday.

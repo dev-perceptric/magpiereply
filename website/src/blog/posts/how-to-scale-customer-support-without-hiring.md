@@ -5,7 +5,7 @@ keyword: how to scale customer support without hiring
 kind: guide
 topic: 67
 group: Run a support team
-published: 2027-01-04T17:05-05:00
+published: 2027-01-29T09:10-05:00
 checked: 2026-12-26
 ---
 The sales team just had its best quarter ever. Everyone's clapping. In the corner, the support lead is doing sums on a napkin.

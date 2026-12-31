@@ -5,6 +5,7 @@ keyword: answering service for property management
 kind: best
 topic: 118
 group: Phone and voice
+published: 2027-01-07T15:35-05:00
 checked: 2026-12-31
 ---
 Water is coming through a kitchen ceiling at 9:40 on a Sunday evening. The tenant has rung the office twice. The property manager's phone is in her coat, and her coat is in the hall, and she's reading a bedtime story two rooms away.

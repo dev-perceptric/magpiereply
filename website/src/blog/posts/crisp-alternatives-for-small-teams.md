@@ -5,7 +5,7 @@ keyword: crisp alternatives
 kind: alternatives
 topic: 36
 group: Help desk and shared inbox
-published: 2027-01-05T10:40-05:00
+published: 2027-01-20T09:10-05:00
 checked: 2026-12-26
 ---
 Crisp doesn't charge per person, and after a few pricing pages full of "per seat, per month", that feels like a relief.

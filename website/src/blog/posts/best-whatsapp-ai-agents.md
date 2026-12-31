@@ -5,7 +5,7 @@ keyword: best whatsapp ai agents
 kind: best
 topic: 18
 group: WhatsApp, Instagram and other channels
-published: 2027-01-06T14:10-05:00
+published: 2027-01-03T18:00-05:00
 checked: 2026-12-26
 ---
 Two things happened to WhatsApp bots in 2026. In January, Meta [banned general-purpose AI assistants](https://techcrunch.com/2025/10/18/whatssapp-changes-its-terms-to-bar-general-purpose-chatbots-from-its-platform) from its business platform. Bots that serve a company's own customers are still welcome. Then in October, it started charging for the replies those bots send.

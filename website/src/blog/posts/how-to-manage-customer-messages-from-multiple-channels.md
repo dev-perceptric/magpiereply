@@ -5,7 +5,7 @@ keyword: how to manage customer messages from multiple channels
 kind: guide
 topic: 71
 group: Shared inbox
-published: 2027-01-06T11:20-05:00
+published: 2027-02-05T14:10-05:00
 checked: 2026-12-26
 ---
 A customer emails you on Monday. On Tuesday she sends an Instagram DM. On Wednesday she tries the chat on your website and opens with "I've contacted you three times now."

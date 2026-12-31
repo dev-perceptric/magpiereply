@@ -5,7 +5,7 @@ keyword: how to set up customer support for a startup
 kind: guide
 topic: 63
 group: Run a support team
-published: 2027-01-03T08:10-05:00
+published: 2027-01-21T09:10-05:00
 checked: 2026-12-26
 ---
 You launched. Eleven people signed up, and one of them has written to you on LinkedIn, one replied to the welcome email, and one messaged your co-founder's personal WhatsApp to say the export button does nothing.

@@ -5,7 +5,7 @@ keyword: best ai agents for email support
 kind: best
 topic: 100
 group: AI agents
-published: 2027-01-16T13:05-05:00
+published: 2027-01-05T10:40-05:00
 checked: 2026-12-26
 ---
 Chat gets all the attention, but the backlog is usually in email. It's where the long questions go, the ones with attachments and the ones that begin with "Following up on my message from last Monday".

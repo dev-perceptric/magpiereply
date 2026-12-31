@@ -5,7 +5,7 @@ keyword: how to apologize to a customer
 kind: guide
 topic: 79
 group: Reply to customers
-published: 2027-01-09T18:00-05:00
+published: 2027-02-21T14:10-05:00
 checked: 2026-12-26
 ---
 "We apologize for any inconvenience this may have caused."

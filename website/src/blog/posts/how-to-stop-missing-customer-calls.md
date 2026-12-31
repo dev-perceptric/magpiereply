@@ -5,7 +5,7 @@ keyword: how to stop missing customer calls
 kind: guide
 topic: 89
 group: Phone and voice
-published: 2027-01-14T10:40-05:00
+published: 2027-03-13T09:10-05:00
 checked: 2026-12-26
 ---
 If you fix cars for a living, the phone rings when you're under one. By the time you've slid out, wiped your hands and found the phone, it's stopped. There's no voicemail. You call back at lunch, and the guy says: "Oh, thanks, it's taken care of." He called the garage down the road, and they picked up.

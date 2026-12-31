@@ -5,7 +5,7 @@ keyword: how to offer 24/7 customer support with a small team
 kind: guide
 topic: 66
 group: Run a support team
-published: 2027-01-04T11:20-05:00
+published: 2027-01-27T09:10-05:00
 checked: 2026-12-26
 ---
 There are 168 hours in a week, and a full-time job covers about 40 of them. So to have one person awake and answering at all times, you'd need 4.2 people. Add holidays and flu, and it's closer to five. That's to have *one* person there.

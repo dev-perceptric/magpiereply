@@ -5,7 +5,7 @@ keyword: how to use whatsapp for customer service
 kind: guide
 topic: 72
 group: WhatsApp, Instagram and other channels
-published: 2027-01-07T08:10-05:00
+published: 2027-02-07T14:10-05:00
 checked: 2026-12-26
 ---
 If you've read an article that says WhatsApp replies are free for businesses, check the date on it. That was true for almost two years. It stopped being true on October 1, 2026.

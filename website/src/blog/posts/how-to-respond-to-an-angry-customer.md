@@ -5,7 +5,7 @@ keyword: how to respond to an angry customer
 kind: guide
 topic: 76
 group: Reply to customers
-published: 2027-01-08T14:10-05:00
+published: 2027-02-15T14:10-05:00
 checked: 2026-12-26
 ---
 > "This is the FOURTH time I'm explaining this. Does anyone there actually read these??"

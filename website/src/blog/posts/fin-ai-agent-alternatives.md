@@ -5,7 +5,7 @@ keyword: fin ai agent alternatives
 kind: alternatives
 topic: 40
 group: AI agents
-published: 2027-01-09T13:05-05:00
+published: 2027-01-26T09:10-05:00
 checked: 2026-12-26
 ---
 Fin is good. It answers questions, it finishes multi-step tasks in other systems, and [by its own count](https://fin.ai/) it resolves 76% of conversations on average. Nobody goes looking for a Fin alternative because Fin can't do the job.

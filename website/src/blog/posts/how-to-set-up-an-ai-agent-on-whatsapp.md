@@ -5,7 +5,7 @@ keyword: how to set up an ai agent on whatsapp
 kind: guide
 topic: 73
 group: WhatsApp, Instagram and other channels
-published: 2027-01-07T10:40-05:00
+published: 2027-02-09T14:10-05:00
 checked: 2026-12-26
 ---
 WhatsApp is a tough place for a bad bot. On your website, people half expect the chat to be a robot. On WhatsApp you're sitting between their sister and the football group, so a clumsy menu that says "Press 3 for returns" stands out.

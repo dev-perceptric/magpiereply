@@ -5,7 +5,7 @@ keyword: help scout alternatives
 kind: alternatives
 topic: 33
 group: Help desk and shared inbox
-published: 2027-01-01T08:10-05:00
+published: 2027-01-15T13:05-05:00
 checked: 2026-12-26
 ---
 Let's get one thing out of the way: Help Scout has an AI agent. It's called Scout, you get it through an add-on named Envoy, and it costs $0.75 for each conversation it resolves.

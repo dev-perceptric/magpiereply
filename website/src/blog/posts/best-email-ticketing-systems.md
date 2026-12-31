@@ -5,6 +5,7 @@ keyword: email ticketing system
 kind: best
 topic: 107
 group: Help desk and shared inbox
+published: 2027-01-04T08:40-05:00
 checked: 2026-12-31
 ---
 "Re: Re: Fwd: URGENT pump seal (3rd email)". If a subject line like that has ever landed in your inbox, you know why people look for an email ticketing system. Somewhere there's a first email and a second one, and somebody probably read both.

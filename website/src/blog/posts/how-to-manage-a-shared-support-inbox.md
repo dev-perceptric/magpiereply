@@ -5,7 +5,7 @@ keyword: how to manage a shared support inbox
 kind: guide
 topic: 70
 group: Shared inbox
-published: 2027-01-06T08:40-05:00
+published: 2027-02-04T09:10-05:00
 checked: 2026-12-26
 ---
 Open your support inbox and look at the oldest unanswered message. How old is it? And does anyone know why it's still there?

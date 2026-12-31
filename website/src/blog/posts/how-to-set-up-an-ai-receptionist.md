@@ -5,7 +5,7 @@ keyword: how to set up an ai receptionist
 kind: guide
 topic: 88
 group: Phone and voice
-published: 2027-01-13T18:00-05:00
+published: 2027-03-11T09:10-05:00
 checked: 2026-12-26
 ---
 Most AI receptionists promise that you'll be live in ten minutes, and it's more or less true. You give it your website, pick a voice, connect a number, and it answers the phone.

@@ -5,6 +5,7 @@ keyword: ai call center software
 kind: best
 topic: 103
 group: Phone and voice
+published: 2027-01-04T17:05-05:00
 checked: 2026-12-31
 ---
 A phone agent finishes a difficult call at 10:42. The next one starts at 10:43. In between she has one minute to write down what happened, pick a category from a list of 70, promise somebody a callback and drink some water. She skips the water.

@@ -5,7 +5,7 @@ keyword: how to structure a knowledge base for ai
 kind: guide
 topic: 92
 group: Help center and knowledge
-published: 2027-01-15T13:05-05:00
+published: 2027-03-19T09:10-04:00
 checked: 2026-12-26
 ---
 A person can read a messy page and work it out. They skim, they notice that the paragraph at the bottom changes the one at the top, and they use common sense.

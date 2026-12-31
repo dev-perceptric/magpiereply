@@ -5,7 +5,7 @@ keyword: best ai agents for ecommerce
 kind: best
 topic: 19
 group: Online stores
-published: 2027-01-07T13:05-05:00
+published: 2027-01-06T08:40-05:00
 checked: 2026-12-26
 ---
 "Your order has shipped! You can view the status on our tracking page." If you've ever received that reply after asking why your parcel has been in Leipzig for nine days, you know what a bad ecommerce bot feels like. It read the help article. It didn't look at the order.

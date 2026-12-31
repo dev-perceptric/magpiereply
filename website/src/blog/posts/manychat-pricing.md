@@ -5,6 +5,7 @@ keyword: manychat pricing
 kind: guide
 topic: 111
 group: Live chat and chatbots
+published: 2027-01-15T08:10-05:00
 checked: 2026-12-31
 ---
 Your reel takes off on a Thursday night. By Friday lunch, 900 people have commented "recipe", and ManyChat has sent each one a link. It's a great day, and it's also the moment to know how your plan counts people.

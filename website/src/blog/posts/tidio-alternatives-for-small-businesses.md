@@ -5,7 +5,7 @@ keyword: tidio alternatives
 kind: alternatives
 topic: 37
 group: Live chat and chatbots
-published: 2027-01-06T17:05-05:00
+published: 2027-01-22T09:10-05:00
 checked: 2026-12-26
 ---
 Fifty conversations. That's what $33 a month gets you on Tidio's Starter plan, and Lyro, the AI agent, shares that number with your team. If two people a day ask you something, you're over the limit before the month ends.

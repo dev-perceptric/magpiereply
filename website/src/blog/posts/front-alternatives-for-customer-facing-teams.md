@@ -5,7 +5,7 @@ keyword: front alternatives
 kind: alternatives
 topic: 34
 group: Help desk and shared inbox
-published: 2027-01-02T14:10-05:00
+published: 2027-01-16T13:05-05:00
 checked: 2026-12-26
 ---
 Picture a freight broker with eight people on Front Starter. They share two inboxes, comment on each other's emails, and pay $200 a month. Life is good.

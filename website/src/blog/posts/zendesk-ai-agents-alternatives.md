@@ -5,7 +5,7 @@ keyword: zendesk ai agents alternatives
 kind: alternatives
 topic: 41
 group: AI agents
-published: 2027-01-11T08:10-05:00
+published: 2027-01-28T14:10-05:00
 checked: 2026-12-26
 ---
 You turned on Zendesk's AI agent, it answered some tickets, and then somebody in finance asked what "automated resolutions" are and why there are so many of them.

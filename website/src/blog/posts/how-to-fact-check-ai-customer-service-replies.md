@@ -5,7 +5,7 @@ keyword: how to fact-check ai customer service replies
 kind: guide
 topic: 59
 group: Keep AI answers accurate
-published: 2027-01-01T10:40-05:00
+published: 2027-01-15T10:40-05:00
 checked: 2026-12-26
 ---
 Here's a reply an AI agent might write for a campsite:

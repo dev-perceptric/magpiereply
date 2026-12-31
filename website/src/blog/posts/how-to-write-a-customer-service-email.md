@@ -5,7 +5,7 @@ keyword: how to write a customer service email
 kind: guide
 topic: 81
 group: Reply to customers
-published: 2027-01-10T17:05-05:00
+published: 2027-02-25T14:10-05:00
 checked: 2026-12-26
 ---
 Here's a good way to judge a customer service email: count the emails that come after it.

@@ -5,6 +5,7 @@ keyword: ecommerce help desk software
 kind: best
 topic: 109
 group: Online stores
+published: 2027-01-07T08:10-05:00
 checked: 2026-12-31
 ---
 Piece 743 is missing. The customer has spent two weeks on a 1,000-piece puzzle of a lighthouse, and there's a hole in the sky. She emails the shop with a photo and one line: "Please help."

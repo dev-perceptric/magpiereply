@@ -5,6 +5,7 @@ keyword: ai phone system
 kind: best
 topic: 104
 group: Phone and voice
+published: 2027-01-03T13:05-05:00
 checked: 2026-12-31
 ---
 You're up a ladder when the phone buzzes. It's the customer with the blue door, and she's telling you the new measurements. You've got one hand free and no pen. "Got it," you say, and you repeat 84 by 191 to yourself all the way down. By the bottom rung it's 81 by 194.

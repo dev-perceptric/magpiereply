@@ -5,7 +5,7 @@ keyword: decagon alternatives
 kind: alternatives
 topic: 42
 group: AI agents
-published: 2027-01-12T11:20-05:00
+published: 2027-01-30T09:10-05:00
 checked: 2026-12-26
 ---
 Decagon's website makes a strong case. One AI agent over phone, chat and email, workflows written in plain English, and customers like American Airlines and Chime. You read it, you get excited, you look for the price, and the only button says "Get a demo".

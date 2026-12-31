@@ -5,6 +5,7 @@ keyword: ai appointment setter
 kind: best
 topic: 105
 group: Sales and leads
+published: 2027-01-07T18:00-05:00
 checked: 2026-12-31
 ---
 "Does Thursday work?"

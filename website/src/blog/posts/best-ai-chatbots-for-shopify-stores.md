@@ -5,7 +5,7 @@ keyword: best ai chatbots for shopify stores
 kind: best
 topic: 20
 group: Online stores
-published: 2027-01-07T18:00-05:00
+published: 2027-01-07T10:40-05:00
 checked: 2026-12-26
 ---
 If you have a Shopify store, you may already own an AI chatbot. Shopify Inbox is free, it now has an AI agent inside, and plenty of merchants have never opened it.

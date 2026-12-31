@@ -5,7 +5,7 @@ keyword: best shared inbox software
 kind: best
 topic: 10
 group: Help desk and shared inbox
-published: 2027-01-01T13:05-05:00
+published: 2027-01-01T08:10-05:00
 checked: 2026-12-26
 ---
 It usually starts with one Gmail login. Four people know the password for support@, and there's a rule that you star an email when you're working on it.

@@ -5,7 +5,7 @@ keyword: best customer support software for saas companies
 kind: best
 topic: 22
 group: B2B software
-published: 2027-01-09T10:40-05:00
+published: 2027-01-07T13:05-05:00
 checked: 2026-12-26
 ---
 In a software company, half of support isn't really support. "The export is broken" is a bug report. "Can I add a second workspace?" is a sales lead. "I can't find where to change my logo" is feedback for the designer, although nobody will ever send it to her.

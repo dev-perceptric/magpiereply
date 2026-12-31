@@ -5,7 +5,7 @@ keyword: how to automate repetitive customer questions
 kind: guide
 topic: 68
 group: Run a support team
-published: 2027-01-05T08:10-05:00
+published: 2027-01-31T09:10-05:00
 checked: 2026-12-26
 ---
 "Do I need to bring my own shoes?"

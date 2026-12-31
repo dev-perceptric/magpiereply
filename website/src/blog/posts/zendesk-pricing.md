@@ -5,6 +5,7 @@ keyword: zendesk pricing
 kind: guide
 topic: 110
 group: Help desk and shared inbox
+published: 2027-01-16T10:40-05:00
 checked: 2026-12-31
 ---
 After ten minutes here, you'll be able to write your own Zendesk bill on the back of an envelope and be close.

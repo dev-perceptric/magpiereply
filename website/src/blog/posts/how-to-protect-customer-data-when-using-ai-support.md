@@ -5,7 +5,7 @@ keyword: how to protect customer data when using ai support
 kind: guide
 topic: 60
 group: Keep AI answers accurate
-published: 2027-01-01T15:35-05:00
+published: 2027-01-16T08:10-05:00
 checked: 2026-12-26
 ---
 Customers put surprising things in a chat box. Card numbers. A photo of a passport. "My ex has my old password, can you change it?" You asked for an order number and got somebody's life story.

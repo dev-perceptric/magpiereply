@@ -5,6 +5,7 @@ keyword: email management software
 kind: best
 topic: 106
 group: Help desk and shared inbox
+published: 2027-01-03T08:10-05:00
 checked: 2026-12-31
 ---
 By the end of this page you'll know which kind of email tool your team needs, what it costs for a group your size, and which two or three to try first.

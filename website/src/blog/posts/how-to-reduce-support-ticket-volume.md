@@ -5,7 +5,7 @@ keyword: how to reduce support ticket volume
 kind: guide
 topic: 65
 group: Run a support team
-published: 2027-01-03T15:35-05:00
+published: 2027-01-25T09:10-05:00
 checked: 2026-12-26
 ---
 Every support ticket is somebody who tried to do something without you and couldn't.

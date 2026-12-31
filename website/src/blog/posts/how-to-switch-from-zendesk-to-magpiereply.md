@@ -5,7 +5,7 @@ keyword: how to switch from zendesk to magpiereply
 kind: guide
 topic: 95
 group: Switch tools
-published: 2027-01-16T15:35-05:00
+published: 2027-03-25T09:10-04:00
 checked: 2026-12-26
 ---
 We'll start with the bad news, because you should hear it before you've planned your weekend around this: MagpieReply can't import your Zendesk tickets.

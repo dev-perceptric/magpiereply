@@ -5,7 +5,7 @@ keyword: best whatsapp shared inbox tools
 kind: best
 topic: 17
 group: WhatsApp, Instagram and other channels
-published: 2027-01-05T18:00-05:00
+published: 2027-01-05T15:35-05:00
 checked: 2026-12-26
 ---
 Somewhere in your business there's a phone with a cracked screen, and half your customer relationships are on it. It sits behind the counter, or in Marta's bag. When Marta's on holiday, so is the photo of the damaged parcel that a customer sent on Friday.

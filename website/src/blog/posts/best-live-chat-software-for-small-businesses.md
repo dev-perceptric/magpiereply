@@ -5,7 +5,7 @@ keyword: best live chat software for small businesses
 kind: best
 topic: 14
 group: Live chat and chatbots
-published: 2027-01-04T08:40-05:00
+published: 2027-01-02T08:40-05:00
 checked: 2026-12-26
 ---
 Putting a chat bubble on your website takes about five minutes. Answering it is the hard part.

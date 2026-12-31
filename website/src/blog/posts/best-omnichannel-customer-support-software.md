@@ -5,7 +5,7 @@ keyword: best omnichannel customer support software
 kind: best
 topic: 11
 group: Help desk and shared inbox
-published: 2027-01-01T18:00-05:00
+published: 2027-01-04T14:10-05:00
 checked: 2026-12-26
 ---
 A customer asks about a size on Instagram on Monday. On Wednesday she emails to change the address. On Friday she sends a WhatsApp: "hello?? any news". To her it's one conversation. To you it's three apps, and three colleagues who each think this is a new person.

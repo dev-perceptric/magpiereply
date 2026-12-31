@@ -5,7 +5,7 @@ keyword: best customer service automation software
 kind: best
 topic: 13
 group: Help desk and shared inbox
-published: 2027-01-03T10:40-05:00
+published: 2027-01-03T15:35-05:00
 checked: 2026-12-26
 ---
 A customer writes: "I typed the wrong house number, can you fix it before it ships?"

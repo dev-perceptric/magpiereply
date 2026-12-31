@@ -5,7 +5,7 @@ keyword: how to set up chatbot to human handoff
 kind: guide
 topic: 62
 group: Handoff and teamwork
-published: 2027-01-02T11:20-05:00
+published: 2027-01-19T09:10-05:00
 checked: 2026-12-26
 ---
 "I've connected you with our team. Someone will be with you shortly."

@@ -5,7 +5,7 @@ keyword: how to capture leads from website chat
 kind: guide
 topic: 86
 group: Sales and leads
-published: 2027-01-13T08:10-05:00
+published: 2027-03-07T09:10-05:00
 checked: 2026-12-26
 ---
 The chat went well. The visitor asked about piano lessons for her son, you answered three questions, she wrote "perfect, thank you!" and left.

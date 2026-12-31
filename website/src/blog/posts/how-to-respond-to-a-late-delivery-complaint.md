@@ -5,7 +5,7 @@ keyword: how to respond to a late delivery complaint
 kind: guide
 topic: 78
 group: Reply to customers
-published: 2027-01-09T15:35-05:00
+published: 2027-02-19T14:10-05:00
 checked: 2026-12-26
 ---
 Nobody orders a parcel. They order a birthday present, or the shoes for Saturday's wedding, or the part that gets the washing machine going again. So when it's late, the message you get is about the parcel, and the problem is the birthday.

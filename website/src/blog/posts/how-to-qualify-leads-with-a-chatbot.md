@@ -5,7 +5,7 @@ keyword: how to qualify leads with a chatbot
 kind: guide
 topic: 85
 group: Sales and leads
-published: 2027-01-12T14:10-05:00
+published: 2027-03-05T09:10-05:00
 checked: 2026-12-26
 ---
 You've met this chatbot. You ask it one thing, and it answers with "Great! First, what's your work email?" Then it wants the company name, the company size, your role, your budget and your timeline. By question four you've closed the tab, and somewhere a dashboard counts you as "unqualified".

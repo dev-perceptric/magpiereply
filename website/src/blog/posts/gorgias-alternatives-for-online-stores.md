@@ -5,7 +5,7 @@ keyword: gorgias alternatives
 kind: alternatives
 topic: 35
 group: Help desk and shared inbox
-published: 2027-01-03T18:00-05:00
+published: 2027-01-18T09:10-05:00
 checked: 2026-12-26
 ---
 In November your store takes four times its usual orders. It also gets four times the emails, and on Gorgias that means a bill to match, because you pay for tickets.

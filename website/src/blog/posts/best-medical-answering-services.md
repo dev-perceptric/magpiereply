@@ -5,6 +5,7 @@ keyword: medical answering service
 kind: best
 topic: 112
 group: Phone and voice
+published: 2027-01-15T18:00-05:00
 checked: 2026-12-31
 ---
 The right answering service gives your patients a calm voice at 5:31 p.m., and gives your on-call doctor a phone that only rings when it should.

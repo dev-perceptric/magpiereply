@@ -5,7 +5,7 @@ keyword: how to measure customer service performance
 kind: guide
 topic: 93
 group: Measure and improve
-published: 2027-01-15T15:35-05:00
+published: 2027-03-21T09:10-04:00
 checked: 2026-12-26
 ---
 Say your average first response time last month was 1 hour and 50 minutes. Is that good?

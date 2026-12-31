@@ -5,7 +5,7 @@ keyword: how to switch from intercom to magpiereply
 kind: guide
 topic: 94
 group: Switch tools
-published: 2027-01-16T10:40-05:00
+published: 2027-03-23T09:10-04:00
 checked: 2026-12-26
 ---
 Nobody wakes up excited to change their help desk. There are years of conversations in there, a bubble on every page of your site, and that one workflow a former colleague built and nobody dares to touch.

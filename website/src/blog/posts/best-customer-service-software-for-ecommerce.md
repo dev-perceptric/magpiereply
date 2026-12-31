@@ -5,7 +5,7 @@ keyword: best customer service software for ecommerce
 kind: best
 topic: 21
 group: Online stores
-published: 2027-01-08T17:05-05:00
+published: 2027-01-08T08:40-05:00
 checked: 2026-12-26
 ---
 You don't really find out what your customer service software is like in March. You find out in the second week of December, with 200 open tickets, two temps who started yesterday, and a courier that has stopped updating its tracking page.

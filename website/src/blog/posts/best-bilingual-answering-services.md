@@ -5,6 +5,7 @@ keyword: bilingual answering service
 kind: best
 topic: 120
 group: Phone and voice
+published: 2027-01-09T13:05-05:00
 checked: 2026-12-31
 ---
 "Do you speak Spanish?" It's a quarter past nine in the evening, and a woman is calling a moving company. When the answer is a polite "sorry, no", she hands the phone to her son. He's eleven, and now he's translating questions about insurance.

@@ -5,7 +5,7 @@ keyword: how to automate customer service for a shopify store
 kind: guide
 topic: 82
 group: Online stores
-published: 2027-01-11T10:40-05:00
+published: 2027-02-27T14:10-05:00
 checked: 2026-12-26
 ---
 Open the inbox of any Shopify store on a Monday morning and you can guess what's in it. Where's my order? Does this run small? Can I still change the address? How do I send it back? Do you ship to Canada?

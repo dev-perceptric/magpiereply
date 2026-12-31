@@ -5,7 +5,7 @@ keyword: how to create a help center
 kind: guide
 topic: 90
 group: Help center and knowledge
-published: 2027-01-14T13:05-05:00
+published: 2027-03-15T09:10-04:00
 checked: 2026-12-26
 ---
 Most help centers are too big on day one. Somebody opens a blank document, lists 80 articles the company "should have", writes 11 of them, and quits in the middle of number 12.

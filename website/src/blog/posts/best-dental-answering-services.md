@@ -5,6 +5,7 @@ keyword: dental answering service
 kind: best
 topic: 113
 group: Phone and voice
+published: 2027-01-18T14:10-05:00
 checked: 2026-12-31
 ---
 An empty chair at 10:40 on a Tuesday can often be filled by the person who's ringing right now. The trouble is that your one front-desk person is explaining a treatment plan to somebody at the counter.

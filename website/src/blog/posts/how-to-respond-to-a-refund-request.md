@@ -5,7 +5,7 @@ keyword: how to respond to a refund request
 kind: guide
 topic: 77
 group: Reply to customers
-published: 2027-01-09T08:10-05:00
+published: 2027-02-17T14:10-05:00
 checked: 2026-12-26
 ---
 A refund request looks like a question about money. Most of the time you know the answer in ten seconds, because it's either inside your policy or it isn't.

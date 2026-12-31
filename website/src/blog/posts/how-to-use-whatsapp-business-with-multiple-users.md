@@ -5,7 +5,7 @@ keyword: how to use whatsapp business with multiple users
 kind: guide
 topic: 74
 group: WhatsApp, Instagram and other channels
-published: 2027-01-07T15:35-05:00
+published: 2027-02-11T14:10-05:00
 checked: 2026-12-26
 ---
 At some point the business phone starts traveling. It's at the front desk in the morning, in the van at noon and on somebody's kitchen table by evening, buzzing.

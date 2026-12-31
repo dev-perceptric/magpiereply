@@ -5,7 +5,7 @@ keyword: how to use an ai agent for sales
 kind: guide
 topic: 84
 group: Sales and leads
-published: 2027-01-12T08:40-05:00
+published: 2027-03-03T09:10-05:00
 checked: 2026-12-26
 ---
 "AI agent for sales" can mean two very different things. One of them sends 4,000 cold emails a week to people who've never heard of you. The other answers when somebody who's already on your website asks a question at 9:30 in the evening.

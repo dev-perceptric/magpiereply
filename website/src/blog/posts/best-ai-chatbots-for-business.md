@@ -5,6 +5,7 @@ keyword: ai chatbot for business
 kind: best
 topic: 102
 group: Live chat and chatbots
+published: 2027-01-01T10:40-05:00
 checked: 2026-12-31
 ---
 "We should get a chatbot." Everybody in the meeting nods. The support lead is thinking about customers who ask where their parcel is. Sales wants something that greets visitors at midnight. The social media manager would like help with 90 Instagram comments that say "price?". And the office manager is hoping that people will stop asking her where the vacation form is.

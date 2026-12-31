@@ -5,7 +5,7 @@ keyword: best help center software
 kind: best
 topic: 27
 group: Help center and knowledge
-published: 2027-01-12T17:05-05:00
+published: 2027-01-08T14:10-05:00
 checked: 2026-12-26
 ---
 Imagine you rent out camper vans. It's 11 pm, a couple is parked somewhere in the mountains, and the heater won't start. There are two versions of that night. In one, they call you. In the other, they search "heater" on your help site, read four lines about the gas valve, and go to sleep.

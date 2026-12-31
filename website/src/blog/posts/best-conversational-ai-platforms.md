@@ -5,6 +5,7 @@ keyword: conversational ai platforms
 kind: best
 topic: 101
 group: AI agents
+published: 2027-01-02T11:20-05:00
 checked: 2026-12-31
 ---
 Choose the right size of platform and you can have an AI answering customers by the end of the week. Choose one that's too big, and in the spring you'll still be in meetings about it.

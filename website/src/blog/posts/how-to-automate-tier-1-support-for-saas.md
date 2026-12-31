@@ -5,7 +5,7 @@ keyword: how to automate tier 1 support for saas
 kind: guide
 topic: 87
 group: B2B software
-published: 2027-01-13T13:05-05:00
+published: 2027-03-09T09:10-05:00
 checked: 2026-12-26
 ---
 At a small software company, tier 1 support is usually whoever is nearest. This week it's Sam, a developer. He has answered "how do I invite my team?" six times, told four people that yes, the CSV export is broken and yes, we know, and explained one invoice twice to two people at the same company. It's Thursday, and the feature he's meant to be building has moved by about eleven lines.

@@ -5,7 +5,7 @@ keyword: best help desk software for small businesses
 kind: best
 topic: 12
 group: Help desk and shared inbox
-published: 2027-01-02T17:05-05:00
+published: 2027-01-02T14:10-05:00
 checked: 2026-12-26
 ---
 Most help desk software is sold to somebody called Head of Support. In a small business, that person is also the one who does payroll and locks up at night.

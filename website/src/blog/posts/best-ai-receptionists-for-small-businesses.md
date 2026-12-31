@@ -5,7 +5,7 @@ keyword: best ai receptionists for small businesses
 kind: best
 topic: 25
 group: Phone and voice
-published: 2027-01-11T13:05-05:00
+published: 2027-01-01T15:35-05:00
 checked: 2026-12-26
 ---
 A dog groomer can't answer the phone. She's got both hands on a wet spaniel. The phone rings eleven times, stops, and rings again at the salon down the road.

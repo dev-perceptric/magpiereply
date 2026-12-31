@@ -5,7 +5,7 @@ keyword: how to set up a shared inbox
 kind: guide
 topic: 69
 group: Shared inbox
-published: 2027-01-05T15:35-05:00
+published: 2027-02-02T09:10-05:00
 checked: 2026-12-26
 ---
 It usually starts with a password. Somebody creates support@, puts the login in a spreadsheet, and three people sign in to the same Gmail account.

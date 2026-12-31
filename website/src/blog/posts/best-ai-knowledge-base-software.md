@@ -5,7 +5,7 @@ keyword: best ai knowledge base software
 kind: best
 topic: 28
 group: Help center and knowledge
-published: 2027-01-13T10:40-05:00
+published: 2027-01-06T17:05-05:00
 checked: 2026-12-26
 ---
 Every knowledge base company added "AI" to its homepage in the last two years. It means at least three different things, and they're not worth the same to you.

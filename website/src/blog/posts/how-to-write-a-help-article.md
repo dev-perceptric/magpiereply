@@ -5,7 +5,7 @@ keyword: how to write a help article
 kind: guide
 topic: 91
 group: Help center and knowledge
-published: 2027-01-15T08:10-05:00
+published: 2027-03-17T09:10-04:00
 checked: 2026-12-26
 ---
 Nobody reads a help article for fun. They have a problem, one hand on the mouse, and maybe two minutes of patience left.

@@ -5,7 +5,7 @@ keyword: chatbase alternatives
 kind: alternatives
 topic: 43
 group: AI agents
-published: 2027-01-13T15:35-05:00
+published: 2027-02-01T14:10-05:00
 checked: 2026-12-26
 ---
 Building a chatbot on Chatbase is satisfying. You paste your website address, wait a bit, and there's a thing on the screen that knows your refund policy.

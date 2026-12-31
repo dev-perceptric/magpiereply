@@ -5,7 +5,7 @@ keyword: how to reply to a price inquiry
 kind: guide
 topic: 80
 group: Reply to customers
-published: 2027-01-10T11:20-05:00
+published: 2027-02-23T14:10-05:00
 checked: 2026-12-26
 ---
 "Hi, how much?"
