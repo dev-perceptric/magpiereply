@@ -1102,5 +1102,53 @@
   "best-hotel-chatbots": {
     "tone": "amber",
     "figure": "bell"
+  },
+  "what-is-first-contact-resolution": {
+    "tone": "green",
+    "figure": "loupe",
+    "question": "Hi, me again. Still broken.",
+    "answer": "Let's fix it for good."
+  },
+  "csat-survey-questions-you-can-copy": {
+    "tone": "amber",
+    "figure": "index",
+    "question": "How did we do today?",
+    "answer": "4 out of 5. Nice and quick!"
+  },
+  "csat-vs-nps-which-should-you-track": {
+    "tone": "indigo",
+    "figure": "signpost",
+    "question": "Would you recommend us?",
+    "answer": "Yes, but not at 6 pm."
+  },
+  "what-is-a-csat-score-and-whats-a-good-one": {
+    "tone": "violet",
+    "figure": "stamp",
+    "question": "Is 79% any good?",
+    "answer": "It is, if it was 74%."
+  },
+  "what-is-a-customer-effort-score": {
+    "tone": "green",
+    "figure": "gate",
+    "question": "Can I move this to Saturday?",
+    "answer": "Done. That took one tap."
+  },
+  "how-to-improve-your-csat-score": {
+    "tone": "amber",
+    "figure": "faders",
+    "question": "Any news on my panel?",
+    "answer": "Yes, it ships tomorrow."
+  },
+  "average-handle-time-how-to-measure-and-lower-it": {
+    "tone": "indigo",
+    "figure": "handset",
+    "question": "Will this take long?",
+    "answer": "About five minutes."
+  },
+  "customer-service-metrics-worth-tracking": {
+    "tone": "violet",
+    "figure": "tray",
+    "question": "How much space do you need?",
+    "answer": "It's in your booking email."
   }
 }
