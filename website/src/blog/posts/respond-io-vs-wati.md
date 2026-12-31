@@ -110,6 +110,8 @@ respond.io passes those fees on at Meta's price. WATI uses its [own rate card](h
 
 WATI's column is the card dated October 1, 2026, for Growth and Pro. Business gets 5% off. We didn't find a newer card for January, so India's gap in particular may shrink if WATI follows Meta's cut. Ask for the current card before you pay.
 
+If your customers are American, plan offers for another channel. WhatsApp [doesn't currently deliver marketing messages](https://developers.facebook.com/documentation/business-messaging/whatsapp/templates/marketing-templates/per-user-limits) to US phone numbers, whichever tool you use.
+
 In most of these countries a marketing message costs about 60% more through WATI. That's small change for a hundred messages and real money for ten thousand. Our [guide to WhatsApp pricing](/blog/whatsapp-business-api-pricing-explained/) explains each message type more slowly.
 
 ## The Full Bill for One Team

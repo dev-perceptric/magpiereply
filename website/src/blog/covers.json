@@ -1340,5 +1340,53 @@
     "figure": "index",
     "question": "I left my bag on the 12.",
     "answer": "What does it look like?"
+  },
+  "how-to-automate-customer-service-emails": {
+    "tone": "green",
+    "figure": "stamp",
+    "question": "Can my son's clarinet be repaired?",
+    "answer": "Yes. Send a photo and your rental number, and Joel will look today."
+  },
+  "whatsapp-business-api-pricing-explained": {
+    "tone": "amber",
+    "figure": "reels",
+    "question": "What does one WhatsApp reply cost?",
+    "answer": "$0.022 in the UK, after 1,000 free ones each month."
+  },
+  "whatsapp-message-templates-for-business": {
+    "tone": "green",
+    "figure": "handset",
+    "question": "Is my order on its way?",
+    "answer": "It left the studio today and should arrive on Thursday."
+  },
+  "ai-lead-qualification-how-it-works-and-where-to-start": {
+    "tone": "violet",
+    "figure": "loupe",
+    "question": "Which lead should I call first?",
+    "answer": "The bakery in Lyon. They need ovens by March 10."
+  },
+  "whatsapp-automation-what-you-can-and-cant-automate": {
+    "tone": "indigo",
+    "figure": "gate",
+    "question": "What should I pack for my dog?",
+    "answer": "The vaccination card and enough of the usual food."
+  },
+  "chatbot-pricing-what-businesses-pay": {
+    "tone": "amber",
+    "figure": "till",
+    "question": "What would 400 chats cost us?",
+    "answer": "From $39 to $350 a month, depending on what's counted."
+  },
+  "how-to-get-the-whatsapp-business-api": {
+    "tone": "indigo",
+    "figure": "parcel",
+    "question": "Can we keep our old number?",
+    "answer": "Yes. Ask your tool if it supports Coexistence."
+  },
+  "how-to-bring-instagram-dms-into-a-shared-inbox": {
+    "tone": "violet",
+    "figure": "reader",
+    "question": "Is the green kilim still available?",
+    "answer": "It is! Theo can hold it for you until 5."
   }
 }
