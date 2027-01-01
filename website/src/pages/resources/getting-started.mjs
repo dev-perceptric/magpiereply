@@ -84,7 +84,7 @@ export default {
       title: 'Questions about getting started',
       items: [
         ['Do I need to know how to code?', "No. You type a website address, answer a few questions and paste one piece of code. If your site is looked after by someone else, you can send them the code."],
-        ['What if I have no past conversations?', 'Write at least 10 questions your customers ask, with the answers you'd expect, and test Magpie on those. You can also start in Draft mode. As your team sends replies, you build up the conversations that a replay test needs.'],
+        ['What if I have no past conversations?', 'Write at least 10 questions your customers ask, with the answers you expect, and test Magpie on those. You can also start in Draft mode. As your team sends replies, you build up the conversations that a replay test needs.'],
         ['How much content does Magpie need?', 'A website with clear pages about your prices, policies and products is usually a good start. Magpie can read up to 5 websites of 50 pages each, and 50 files of up to 20 MB.'],
         ["What happens when Magpie doesn't know?", "It passes the chat to your team with a short note, so your customer doesn't have to explain everything again."],
       ],
