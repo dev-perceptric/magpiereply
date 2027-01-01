@@ -7,15 +7,22 @@ import aiAgentAPI from 'dashboard/api/aiAgent';
 import Button from 'dashboard/components-next/button/Button.vue';
 import Dialog from 'dashboard/components-next/dialog/Dialog.vue';
 import Input from 'dashboard/components-next/input/Input.vue';
-import { MAX_MCP_KEY_NAME } from '../constants/limits';
+import MenuSelect from './MenuSelect.vue';
+import {
+  DEFAULT_MCP_KEY_DAYS,
+  MAX_MCP_KEY_NAME,
+  MCP_KEY_DAYS,
+} from '../constants/limits';
 
-// Keys for connecting Claude or another AI app over MCP. Such an app can only suggest changes.
+// Keys for connecting Claude or another AI app over MCP. Such an app can read the setup and, at most, suggest changes.
 const { t, locale } = useI18n();
 
 const keys = ref([]);
 const error = ref('');
 const isNaming = ref(false);
 const name = ref('');
+const days = ref(DEFAULT_MCP_KEY_DAYS);
+const access = ref('suggest');
 const isCreating = ref(false);
 // The key just made: { secret, url }. The secret is never sent again.
 const created = ref(null);
@@ -34,6 +41,29 @@ const usedText = key =>
     ? t('AI_AGENT.MCP.LAST_USED', { date: day(key.last_used_at) })
     : t('AI_AGENT.MCP.NEVER_USED');
 
+const createdText = key =>
+  key.created_by
+    ? t('AI_AGENT.MCP.CREATED_BY', {
+        date: day(key.created_at),
+        name: key.created_by,
+      })
+    : t('AI_AGENT.MCP.CREATED', { date: day(key.created_at) });
+const isExpired = key => new Date(key.expires_at) <= new Date();
+const expiryText = key =>
+  t(isExpired(key) ? 'AI_AGENT.MCP.EXPIRED' : 'AI_AGENT.MCP.EXPIRES', {
+    date: day(key.expires_at),
+  });
+const accessText = key => t(`AI_AGENT.MCP.ACCESS.${key.toUpperCase()}`);
+const accessOptions = computed(() =>
+  ['read', 'suggest'].map(value => ({ value, label: accessText(value) }))
+);
+const daysOptions = computed(() =>
+  MCP_KEY_DAYS.map(value => ({
+    value,
+    label: t('AI_AGENT.MCP.DAYS', { days: value }),
+  }))
+);
+
 const canCreate = computed(() => {
   const { length } = name.value.trim();
   return length > 0 && length <= MAX_MCP_KEY_NAME;
@@ -43,6 +73,8 @@ const startNaming = () => {
   created.value = null;
   error.value = '';
   name.value = '';
+  days.value = DEFAULT_MCP_KEY_DAYS;
+  access.value = 'suggest';
   isNaming.value = true;
 };
 const createKey = async () => {
@@ -50,7 +82,11 @@ const createKey = async () => {
   isCreating.value = true;
   error.value = '';
   try {
-    const { data } = await aiAgentAPI.createMcpKey(name.value.trim());
+    const { data } = await aiAgentAPI.createMcpKey({
+      name: name.value.trim(),
+      days: days.value,
+      access: access.value,
+    });
     keys.value = [data.key, ...keys.value];
     created.value = { secret: data.secret, url: data.url };
     isNaming.value = false;
@@ -121,10 +157,12 @@ onMounted(async () => {
           <span
             class="flex flex-wrap gap-x-3 text-label-small text-n-slate-11 text-pretty"
           >
-            <span>
-              {{ t('AI_AGENT.MCP.CREATED', { date: day(key.created_at) }) }}
-            </span>
+            <span>{{ accessText(key.access) }}</span>
+            <span>{{ createdText(key) }}</span>
             <span>{{ usedText(key) }}</span>
+            <span :class="{ 'text-n-ruby-11': isExpired(key) }">
+              {{ expiryText(key) }}
+            </span>
           </span>
         </div>
         <Button
@@ -152,6 +190,9 @@ onMounted(async () => {
     >
       <p class="m-0 text-body-main font-medium text-n-slate-12 text-pretty">
         {{ t('AI_AGENT.MCP.COPY_NOW') }}
+      </p>
+      <p class="m-0 text-body-main text-n-slate-11 text-pretty">
+        {{ t('AI_AGENT.MCP.SAFETY') }}
       </p>
       <div
         v-for="field in createdFields"
@@ -197,6 +238,20 @@ onMounted(async () => {
         class="flex-1 min-w-48"
         :label="t('AI_AGENT.MCP.NAME')"
         :placeholder="t('AI_AGENT.MCP.NAME_PLACEHOLDER')"
+      />
+      <MenuSelect
+        v-model="access"
+        name="mcp-access"
+        tall
+        :options="accessOptions"
+        :aria-label="t('AI_AGENT.MCP.ACCESS_LABEL')"
+      />
+      <MenuSelect
+        v-model="days"
+        name="mcp-days"
+        tall
+        :options="daysOptions"
+        :aria-label="t('AI_AGENT.MCP.DAYS_LABEL')"
       />
       <Button
         type="button"

@@ -27,6 +27,8 @@ const HTTP_BAD_REQUEST = 400;
 const HTTP_UNAUTHORIZED = 401;
 const HTTP_NOT_ALLOWED = 405;
 const HTTP_TOO_LARGE = 413;
+const HTTP_TOO_MANY = 429;
+const RETRY_AFTER_SECONDS = '60';
 
 const PARSE_ERROR = -32700;
 const INVALID_REQUEST = -32600;
@@ -118,7 +120,10 @@ const TOOLS: Record<string, Tool> = {
   }),
 };
 
-const TOOL_LIST = Object.entries(TOOLS).map(([name, { description, readOnly, input }]) => ({
+// A read-only key never sees the tools that leave changes behind.
+const mayUse = (caller: McpCaller, chosen: Tool): boolean => chosen.readOnly || caller.access === 'suggest';
+
+const toolList = (caller: McpCaller) => Object.entries(TOOLS).filter(([, chosen]) => mayUse(caller, chosen)).map(([name, { description, readOnly, input }]) => ({
   name,
   description,
   // io: input, so a field with a default is optional for the caller.
@@ -155,10 +160,18 @@ export function mcpServerRoutes(deps: McpServerDeps): Hono {
   const refuse = (c: Context, code: number, message: string, id: string | number | null = null, status: 200 | 400 = 200) =>
     c.json({ jsonrpc: '2.0', id, error: { code, message } }, status);
 
+  // What a team set up is private, so nothing on the way keeps a copy, and browsers only come back over HTTPS.
+  mcp.use('*', async (c, next) => {
+    await next();
+    c.header('cache-control', 'no-store');
+    c.header('strict-transport-security', 'max-age=31536000');
+  });
+
   mcp.post('/', bodyLimit({ maxSize: MAX_BODY_BYTES, onError: c => c.json({ error: 'too large' }, HTTP_TOO_LARGE) }), async c => {
     const secret = /^Bearer (\S+)$/i.exec(c.req.header('authorization') ?? '')?.[1];
     const caller = secret ? await teamForMcpKey(deps.db, secret) : null;
     if (!caller) return c.json({ error: 'unauthorized' }, HTTP_UNAUTHORIZED, { 'www-authenticate': 'Bearer' });
+    if (caller === 'busy') return c.json({ error: 'too many requests' }, HTTP_TOO_MANY, { 'retry-after': RETRY_AFTER_SECONDS });
 
     let body: unknown;
     try {
@@ -175,10 +188,10 @@ export function mcpServerRoutes(deps: McpServerDeps): Hono {
     const answer = (result: unknown) => c.json({ jsonrpc: '2.0', id, result });
     if (method === 'initialize') return answer({ protocolVersion: PROTOCOL_VERSION, capabilities: { tools: {} }, serverInfo: SERVER_INFO });
     if (method === 'ping') return answer({});
-    if (method === 'tools/list') return answer({ tools: TOOL_LIST });
+    if (method === 'tools/list') return answer({ tools: toolList(caller) });
     if (method === 'tools/call') {
       const name = String(params?.name ?? '');
-      if (!Object.hasOwn(TOOLS, name)) return refuse(c, INVALID_PARAMS, `Unknown tool: ${name}`, id);
+      if (!Object.hasOwn(TOOLS, name) || !mayUse(caller, TOOLS[name]!)) return refuse(c, INVALID_PARAMS, `Unknown tool: ${name}`, id);
       return answer(await runTool(deps, caller, TOOLS[name]!, params?.arguments));
     }
     return refuse(c, METHOD_NOT_FOUND, `Unknown method: ${method}`, id);

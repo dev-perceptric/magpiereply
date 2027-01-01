@@ -19,14 +19,15 @@ RSpec.describe 'AI Agent MCP keys', type: :request do
     call(:get)
     expect(response.parsed_body).to eq('keys' => [{ 'id' => 4, 'name' => 'Laptop' }])
 
-    create_key = stub_request(:post, internal).with(body: { name: 'Laptop', by: 'Priya Shah' })
+    create_key = stub_request(:post, internal).with(body: { name: 'Laptop', by: 'Priya Shah', days: 30, access: 'read' })
                                               .to_return(status: 201, headers: json, body: { key: { id: 4 }, secret: 'mr_mcp_x', url: 'u' }.to_json)
-    call(:post, '', { name: ' Laptop ' })
+    call(:post, '', { name: ' Laptop ', days: 30, access: 'read' })
     expect(create_key).to have_been_requested.once
     expect(response).to have_http_status(:created)
     expect(response.parsed_body['secret']).to eq('mr_mcp_x')
+    expect(response.headers['Cache-Control']).to include('no-store')
 
-    stub_request(:delete, "#{internal}/4").to_return(status: 200, headers: json, body: { status: 'revoked' }.to_json)
+    stub_request(:delete, "#{internal}/4").with(body: { by: 'Priya Shah' }).to_return(status: 200, headers: json, body: { status: 'revoked' }.to_json)
     call(:delete, '/4')
     expect(response).to have_http_status(:ok)
   end

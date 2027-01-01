@@ -17,6 +17,9 @@ const KEY = {
   name: 'Claude on my laptop',
   created_at: '2026-12-20T10:00:00.000Z',
   last_used_at: null,
+  access: 'suggest',
+  created_by: 'Priya Shah',
+  expires_at: '2099-03-20T10:00:00.000Z',
 };
 const SECRET = 'mgp_mcp_test-secret';
 const URL = 'https://agent.example.com/mcp';
@@ -61,7 +64,9 @@ describe('McpAccessCard', () => {
       { ...KEY, id: 2, name: 'Codex', last_used_at: '2026-12-21T10:00:00Z' },
     ]);
     expect(rows()[0].text()).toContain('Claude on my laptop');
-    expect(rows()[0].text()).toContain('Created Dec 20, 2026');
+    expect(rows()[0].text()).toContain('Created Dec 20, 2026 by Priya Shah');
+    expect(rows()[0].text()).toContain('Read and suggest changes');
+    expect(rows()[0].text()).toContain('Ends Mar 20, 2099');
     expect(rows()[0].text()).toContain('Never used');
     expect(rows()[1].text()).toContain('Last used Dec 21, 2026');
   });
@@ -72,7 +77,12 @@ describe('McpAccessCard', () => {
       data: { key: KEY, secret: SECRET, url: URL },
     });
     await createKey(' Claude on my laptop ');
-    expect(aiAgentAPI.createMcpKey).toHaveBeenCalledWith('Claude on my laptop');
+    expect(aiAgentAPI.createMcpKey).toHaveBeenCalledWith({
+      name: 'Claude on my laptop',
+      days: 90,
+      access: 'suggest',
+    });
+    expect(wrapper.text()).toContain('Treat the key like a password.');
     expect(wrapper.text()).toContain(SECRET);
     expect(wrapper.text()).toContain(URL);
     expect(wrapper.text()).toContain("Copy it now. You won't see it again.");
@@ -85,6 +95,32 @@ describe('McpAccessCard', () => {
     await button('Done').trigger('click');
     expect(wrapper.html()).not.toContain(SECRET);
     expect(rows()).toHaveLength(1);
+  });
+
+  it('says when a key has ended', async () => {
+    await mountWithKeys([{ ...KEY, expires_at: '2026-12-21T10:00:00Z' }]);
+    expect(rows()[0].text()).toContain(
+      'Ended Dec 21, 2026. Revoke it and make a new one.'
+    );
+  });
+
+  it('makes a shorter, read-only key', async () => {
+    await mountWithKeys([]);
+    aiAgentAPI.createMcpKey.mockResolvedValue({
+      data: { key: KEY, secret: SECRET, url: URL },
+    });
+    await button('Create key').trigger('click');
+    await wrapper.find('[data-test="mcp-name"] input').setValue('Reports');
+    const [access, days] = wrapper.findAllComponents({ name: 'MenuSelect' });
+    access.vm.$emit('update:modelValue', 'read');
+    days.vm.$emit('update:modelValue', 30);
+    await wrapper.find('[data-test="mcp-name"]').trigger('submit');
+    await flushPromises();
+    expect(aiAgentAPI.createMcpKey).toHaveBeenCalledWith({
+      name: 'Reports',
+      days: 30,
+      access: 'read',
+    });
   });
 
   it('needs a name of 60 characters at most', async () => {

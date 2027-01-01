@@ -54,6 +54,8 @@ export const MAX_TEAM_NAME = 40;
 export const MAX_QUESTION = 500;
 export const MAX_EXPECTED = 1000;
 export const MAX_MCP_KEY_NAME = 60;
+export const MCP_KEY_DAYS = [30, 90, 365];
+export const DEFAULT_MCP_KEY_DAYS = 90;
 // The note on a publish; the dialog stops typing here.
 export const MAX_RELEASE_NOTE = 300;
 // A list shows its "3 of 50" count only from this share of its limit, when it matters.

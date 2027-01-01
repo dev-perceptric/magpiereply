@@ -1,6 +1,6 @@
 import { afterAll, beforeEach, describe, expect, it } from 'vitest';
 import type { Db } from '../src/db.js';
-import { createMcpKey, revokeMcpKey } from '../src/drafting/mcp-keys.js';
+import { createMcpKey, MCP_CALLS_PER_MINUTE, revokeMcpKey } from '../src/drafting/mcp-keys.js';
 import { getSet } from '../src/drafting/store.js';
 import { createHttpApp } from '../src/http.js';
 import { callTool, listTools } from '../src/mcp.js';
@@ -185,7 +185,15 @@ describe('MCP keys', () => {
 
     expect(created.status).toBe(201);
     expect(body).toEqual({
-      key: { id: expect.any(Number), name: 'Work laptop', created_at: expect.any(String), last_used_at: null },
+      key: {
+        id: expect.any(Number),
+        name: 'Work laptop',
+        access: 'suggest',
+        created_by: 'Ada',
+        created_at: expect.any(String),
+        last_used_at: null,
+        expires_at: expect.any(String),
+      },
       secret: expect.stringMatching(/^mr_mcp_/),
       url: 'https://agent.example.com/mcp',
     });
@@ -222,6 +230,55 @@ describe('MCP keys', () => {
 
     expect((await routes(`${KEYS}/${other.id}`, 'DELETE')).status).toBe(404);
     expect((await routes(KEYS, 'POST', { name: ' ', by: 'Ada' })).status).toBe(422);
+  });
+
+  it('ends after the days chosen, 90 unless someone picks another', async () => {
+    const lasts = async (body: object) => {
+      const { key } = (await (await routes(KEYS, 'POST', { name: 'Laptop', by: 'Ada', ...body })).json()) as any;
+      return Math.round((Date.parse(key.expires_at) - Date.parse(key.created_at)) / 86_400_000);
+    };
+
+    expect(await lasts({})).toBe(90);
+    expect(await lasts({ days: 30 })).toBe(30);
+    expect((await routes(KEYS, 'POST', { name: 'Forever', by: 'Ada', days: 100_000 })).status).toBe(422);
+  });
+
+  it('refuses a key that ended, and keeps it in the list', async () => {
+    await db.query("update agent.mcp_keys set expires_at = now() - interval '1 second'");
+
+    await expect(listTools(MCP_URL, secret, fetchFn)).rejects.toThrow('The app refused the sign-in.');
+    expect(((await (await routes(KEYS, 'GET')).json()) as any).keys).toHaveLength(1);
+  });
+
+  it('a read-only key reads and cannot suggest', async () => {
+    const created = (await (await routes(KEYS, 'POST', { name: 'Reports', by: 'Ada', access: 'read' })).json()) as any;
+
+    expect((await listTools(MCP_URL, created.secret, fetchFn)).map(tool => tool.name)).toEqual(['get_train', 'list_change_sets', 'get_spend']);
+    await expect(call('propose_changes', { note: 'Shipping', changes: [NEW_POLICY] }, created.secret)).rejects.toThrow();
+    expect((await call('list_change_sets', {}, created.secret)).sets).toEqual([]);
+  });
+
+  it('refuses calls past the limit, then works again a minute later', async () => {
+    const other = await newKey(teamId, 'Second app');
+    const ping = (key: string) => post(JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'ping' }), { authorization: `Bearer ${key}` });
+    const answers = await Promise.all(Array.from({ length: MCP_CALLS_PER_MINUTE + 2 }, () => ping(secret)));
+
+    expect(answers.filter(answer => answer.status === 200)).toHaveLength(MCP_CALLS_PER_MINUTE);
+    const refused = answers.filter(answer => answer.status === 429);
+    expect(refused).toHaveLength(2);
+    expect(refused[0]!.headers.get('retry-after')).toBe('60');
+    expect((await ping(other.secret)).status).toBe(200);
+
+    await db.query("update agent.mcp_keys set window_started_at = now() - interval '61 seconds'");
+    expect((await ping(secret)).status).toBe(200);
+  });
+
+  it('asks nobody on the way to keep a copy, and records who revoked a key', async () => {
+    expect((await post(JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'ping' }))).headers.get('cache-control')).toBe('no-store');
+
+    const [first] = ((await (await routes(KEYS, 'GET')).json()) as any).keys;
+    await routes(`${KEYS}/${first.id}`, 'DELETE', { by: 'Ada' });
+    expect((await db.query('select revoked_by from agent.mcp_keys where id = $1', [first.id])).rows).toEqual([{ revoked_by: 'Ada' }]);
   });
 
   it('notes when a key was last used', async () => {
