@@ -134,7 +134,7 @@ export async function isInboxEnabled(db: Db, teamId: number, inboxId: number): P
 
 // Returns false when this message was already received (a duplicate delivery).
 export async function saveEvent(
-  db: Db,
+  db: Pick<Db, 'query'>,
   event: { teamId: number; kind: string; messageId: number; conversationId: number; deliveryId?: string; payload: unknown },
 ): Promise<boolean> {
   const result = await db.query(

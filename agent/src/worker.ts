@@ -15,6 +15,7 @@ import { failStuckSetups, runSetup } from './jobs/setup.js';
 import { failStuckSets } from './jobs/stuck-sets.js';
 import { syncKnowledge } from './jobs/sync-knowledge.js';
 import { handleTurn } from './jobs/turn.js';
+import { giveFailedTurnToPeople } from './jobs/turn-failed.js';
 import { putCallInInbox } from './jobs/voice-call.js';
 import { createTranscriber } from './voice-notes.js';
 import { purgeCalls } from './voice/store.js';
@@ -31,6 +32,7 @@ import {
   enqueueSetup,
   enqueueSync,
   enqueueVoiceRefresh,
+  hasOtherTurn,
   IMPORT_READ_QUEUE,
   PURGE_TURNS_QUEUE,
   PURGE_TURNS_SCHEDULE,
@@ -51,6 +53,7 @@ import {
   startQueue,
   SYNC_QUEUE,
   SYNC_SCHEDULE,
+  TURN_FAILED_QUEUE,
   TURN_QUEUE,
   VOICE_CALL_QUEUE,
   type AnswersJob,
@@ -86,6 +89,12 @@ await boss.work<TurnJob>(TURN_QUEUE, { localConcurrency: 4 }, async jobs => {
       },
       job,
     );
+  }
+});
+await boss.work<TurnJob>(TURN_FAILED_QUEUE, async jobs => {
+  for (const job of jobs) {
+    if (await hasOtherTurn(boss, job.data)) continue;
+    await giveFailedTurnToPeople({ db, encryptionKey: config.ENCRYPTION_KEY, appClientFor: token => createAppClient(config.APP_URL, token) }, job.data);
   }
 });
 await boss.work<VoiceCallJob>(VOICE_CALL_QUEUE, { localConcurrency: 2 }, async jobs => {

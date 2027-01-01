@@ -1,7 +1,14 @@
-import { PgBoss } from 'pg-boss';
+import { PgBoss, type Queue } from 'pg-boss';
 import { isImportKind } from './sources.js';
 
 export const TURN_QUEUE = 'turn';
+// Turns that failed on every try, on their way to a person.
+export const TURN_FAILED_QUEUE = 'turn_failed';
+// Longer than every wait in a turn added up (voice notes, pictures, rules, then the answer). A turn that outlives this
+// runs next to its own retry, and the customer gets two answers.
+const TURN_EXPIRE_SECONDS = 300;
+// How soon a turn is tried again when its worker died in the middle of it.
+const TURN_HEARTBEAT_SECONDS = 60;
 export const SYNC_QUEUE = 'sync_knowledge';
 // Help center changes reach the brain within 15 minutes.
 export const SYNC_SCHEDULE = '*/15 * * * *';
@@ -119,45 +126,56 @@ export interface TurnJob {
   inboxId?: number;
 }
 
+// createQueue leaves a queue that already exists as it was, so its options are also set again on every start. The policy
+// can't change once a queue is made.
+async function setUpQueue(boss: PgBoss, name: string, { policy, ...options }: Omit<Queue, 'name'>): Promise<void> {
+  await boss.createQueue(name, { policy, ...options });
+  await boss.updateQueue(name, options);
+}
+
 export async function startQueue(databaseUrl: string): Promise<PgBoss> {
   const boss = new PgBoss({ connectionString: databaseUrl, schema: 'pgboss' });
   boss.on('error', error => console.error('[queue]', error));
   await boss.start();
+  // Tried for about 2 hours, in case the app is what's down.
+  await setUpQueue(boss, TURN_FAILED_QUEUE, { policy: 'standard', retryLimit: 8, retryDelay: 15, retryBackoff: true, expireInSeconds: 120 });
   // "stately" with a key per conversation: at most one waiting and one running turn per
   // conversation, so a burst of customer messages becomes a single turn.
-  await boss.createQueue(TURN_QUEUE, {
+  await setUpQueue(boss, TURN_QUEUE, {
     policy: 'stately',
     retryLimit: TURN_RETRY_LIMIT,
     retryDelay: 5,
     retryBackoff: true,
-    expireInSeconds: 120,
+    expireInSeconds: TURN_EXPIRE_SECONDS,
+    heartbeatSeconds: TURN_HEARTBEAT_SECONDS,
+    deadLetter: TURN_FAILED_QUEUE,
   });
   // One sync at a time; a slow one simply delays the next.
-  await boss.createQueue(SYNC_QUEUE, { policy: 'singleton', retryLimit: 2, retryDelay: 60, expireInSeconds: 600 });
+  await setUpQueue(boss, SYNC_QUEUE, { policy: 'singleton', retryLimit: 2, retryDelay: 60, expireInSeconds: 600 });
   // At most one waiting and one running read per website or file. A crawl can take several minutes.
   const readOptions = { policy: 'stately', retryLimit: READ_RETRY_LIMIT, retryDelay: 120, retryBackoff: true, expireInSeconds: 1200 } as const;
-  await boss.createQueue(READ_QUEUE, readOptions);
+  await setUpQueue(boss, READ_QUEUE, readOptions);
   // An import stops reading pages after IMPORT_TIME_LIMIT_MS (10 minutes), leaving time to convert and save inside the expiry.
-  await boss.createQueue(IMPORT_READ_QUEUE, readOptions);
-  await boss.createQueue(PURGE_TURNS_QUEUE, { policy: 'singleton', retryLimit: 1, expireInSeconds: 600 });
-  await boss.createQueue(REFRESH_QUEUE, { policy: 'singleton', retryLimit: 1, expireInSeconds: 300 });
+  await setUpQueue(boss, IMPORT_READ_QUEUE, readOptions);
+  await setUpQueue(boss, PURGE_TURNS_QUEUE, { policy: 'singleton', retryLimit: 1, expireInSeconds: 600 });
+  await setUpQueue(boss, REFRESH_QUEUE, { policy: 'singleton', retryLimit: 1, expireInSeconds: 300 });
   // A replay test reads up to 30 past replies again; no retry, a failed run just shows as failed.
-  await boss.createQueue(REPLAY_QUEUE, { policy: 'standard', retryLimit: 0, expireInSeconds: 1800 });
-  await boss.createQueue(QUESTIONS_QUEUE, { policy: 'standard', retryLimit: 0, expireInSeconds: 1800 });
-  await boss.createQueue(DRAFT_QUEUE, { policy: 'standard', retryLimit: 0, expireInSeconds: DRAFT_EXPIRE_SECONDS });
-  await boss.createQueue(SETUP_QUEUE, { policy: 'standard', retryLimit: 0, expireInSeconds: SETUP_EXPIRE_SECONDS });
-  await boss.createQueue(ANSWERS_QUEUE, { policy: 'standard', retryLimit: 0, expireInSeconds: ANSWERS_EXPIRE_SECONDS });
-  await boss.createQueue(RECHECK_QUEUE, { policy: 'stately', retryLimit: 1, retryDelay: 60, expireInSeconds: ANSWERS_EXPIRE_SECONDS });
-  await boss.createQueue(VOICE_REFRESH_QUEUE, { policy: 'stately', retryLimit: 3, retryDelay: 30, retryBackoff: true, expireInSeconds: 300 });
+  await setUpQueue(boss, REPLAY_QUEUE, { policy: 'standard', retryLimit: 0, expireInSeconds: 1800 });
+  await setUpQueue(boss, QUESTIONS_QUEUE, { policy: 'standard', retryLimit: 0, expireInSeconds: 1800 });
+  await setUpQueue(boss, DRAFT_QUEUE, { policy: 'standard', retryLimit: 0, expireInSeconds: DRAFT_EXPIRE_SECONDS });
+  await setUpQueue(boss, SETUP_QUEUE, { policy: 'standard', retryLimit: 0, expireInSeconds: SETUP_EXPIRE_SECONDS });
+  await setUpQueue(boss, ANSWERS_QUEUE, { policy: 'standard', retryLimit: 0, expireInSeconds: ANSWERS_EXPIRE_SECONDS });
+  await setUpQueue(boss, RECHECK_QUEUE, { policy: 'stately', retryLimit: 1, retryDelay: 60, expireInSeconds: ANSWERS_EXPIRE_SECONDS });
+  await setUpQueue(boss, VOICE_REFRESH_QUEUE, { policy: 'stately', retryLimit: 3, retryDelay: 30, retryBackoff: true, expireInSeconds: 300 });
   // The next minute picks up whatever this one leaves.
-  await boss.createQueue(VOICE_LIMITS_QUEUE, { policy: 'singleton', retryLimit: 0, expireInSeconds: 600 });
-  await boss.createQueue(VOICE_CALL_QUEUE, { policy: 'stately', retryLimit: 7, retryDelay: 15, retryBackoff: true, expireInSeconds: 120 });
+  await setUpQueue(boss, VOICE_LIMITS_QUEUE, { policy: 'singleton', retryLimit: 0, expireInSeconds: 600 });
+  await setUpQueue(boss, VOICE_CALL_QUEUE, { policy: 'stately', retryLimit: 7, retryDelay: 15, retryBackoff: true, expireInSeconds: 120 });
   // The next minute picks up whatever a failed run left. A hundred slow Stripe reads take a few minutes.
-  await boss.createQueue(ACTIONS_QUEUE, { policy: 'singleton', retryLimit: 0, expireInSeconds: 900 });
+  await setUpQueue(boss, ACTIONS_QUEUE, { policy: 'singleton', retryLimit: 0, expireInSeconds: 900 });
   // The next run picks up whatever this one leaves. Shorter than the 15 minutes a chat stays claimed.
-  await boss.createQueue(LEARN_QUEUE, { policy: 'singleton', retryLimit: 0, expireInSeconds: 900 });
-  await boss.createQueue(QUIET_QUEUE, { policy: 'singleton', retryLimit: 0, expireInSeconds: 600 });
-  await boss.createQueue(STUCK_SETS_QUEUE, { policy: 'singleton', retryLimit: 1, expireInSeconds: 60 });
+  await setUpQueue(boss, LEARN_QUEUE, { policy: 'singleton', retryLimit: 0, expireInSeconds: 900 });
+  await setUpQueue(boss, QUIET_QUEUE, { policy: 'singleton', retryLimit: 0, expireInSeconds: 600 });
+  await setUpQueue(boss, STUCK_SETS_QUEUE, { policy: 'singleton', retryLimit: 1, expireInSeconds: 60 });
   return boss;
 }
 
@@ -169,6 +187,12 @@ export function turnKey(job: TurnJob): string {
 export async function enqueueTurn(boss: PgBoss, job: TurnJob, delaySeconds: number): Promise<boolean> {
   const id = await boss.send(TURN_QUEUE, job, { singletonKey: turnKey(job), startAfter: delaySeconds });
   return id !== null;
+}
+
+// Whether another turn has this conversation. That one answers it, or fails and is handed over itself.
+export async function hasOtherTurn(boss: PgBoss, job: TurnJob): Promise<boolean> {
+  const turns = await boss.findJobs(TURN_QUEUE, { key: turnKey(job) });
+  return turns.some(turn => ['created', 'retry', 'active'].includes(turn.state));
 }
 
 export async function enqueueRead(boss: PgBoss, job: ReadJob, kind: string): Promise<void> {

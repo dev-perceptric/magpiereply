@@ -1,5 +1,5 @@
 import { Hono } from 'hono';
-import type { Db } from './db.js';
+import { inTransaction, type Db } from './db.js';
 import { decrypt, hashHookId, verifyWebhookSignature } from './crypto.js';
 import { findTeamByHookHash, isInboxEnabled, saveEvent } from './repo.js';
 import { learnFromReply } from './content.js';
@@ -141,18 +141,21 @@ export function createHttpApp(deps: HttpDeps): Hono {
     if (!(await isInboxEnabled(deps.db, team.id, event.inbox!.id!))) return c.json({ status: 'ignored' });
 
     const conversationId = event.conversation!.id!;
-    const isNew = await saveEvent(deps.db, {
-      teamId: team.id,
-      kind: 'message_created',
-      messageId: event.id!,
-      conversationId,
-      deliveryId: c.req.header('x-chatwoot-delivery'),
-      payload: event,
+    // Together, so when queueing fails the app's next delivery of this message isn't taken for a duplicate.
+    const status = await inTransaction(deps.db, async client => {
+      const isNew = await saveEvent(client, {
+        teamId: team.id,
+        kind: 'message_created',
+        messageId: event.id!,
+        conversationId,
+        deliveryId: c.req.header('x-chatwoot-delivery'),
+        payload: event,
+      });
+      if (!isNew) return 'duplicate';
+      const queued = await deps.enqueueTurn({ teamId: team.id, conversationId, inboxId: event.inbox!.id! });
+      return queued ? 'queued' : 'already queued';
     });
-    if (!isNew) return c.json({ status: 'duplicate' });
-
-    const queued = await deps.enqueueTurn({ teamId: team.id, conversationId, inboxId: event.inbox!.id! });
-    return c.json({ status: queued ? 'queued' : 'already queued' });
+    return c.json({ status });
   });
 
   if (deps.voice) app.route('/voice', voicePublicRoutes(deps.voice));

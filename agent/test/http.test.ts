@@ -6,12 +6,14 @@ import { createTestTeam, customerMessageEvent, ENCRYPTION_KEY, freshDb, signedHe
 let db: Db;
 let queued: Array<{ teamId: number; conversationId: number }>;
 let queueAccepts: boolean;
+let queueFails: boolean;
 
 function app() {
   return createHttpApp({
     db,
     encryptionKey: ENCRYPTION_KEY,
     enqueueTurn: async job => {
+      if (queueFails) throw new Error('queue unavailable');
       queued.push(job);
       return queueAccepts;
     },
@@ -31,6 +33,7 @@ beforeEach(async () => {
   await db.query('truncate agent.teams restart identity cascade');
   queued = [];
   queueAccepts = true;
+  queueFails = false;
 });
 
 afterAll(async () => {
@@ -66,6 +69,18 @@ describe('POST /hooks/magpie/:hookId', () => {
     const response = await post(hookId, secret, customerMessageEvent());
 
     expect(await response.json()).toEqual({ status: 'duplicate' });
+    expect(queued).toHaveLength(1);
+  });
+
+  it('queues a message again when the first delivery could not queue it', async () => {
+    const { hookId, secret } = await createTestTeam(db);
+    queueFails = true;
+    expect((await post(hookId, secret, customerMessageEvent())).status).toBe(500);
+    queueFails = false;
+
+    const response = await post(hookId, secret, customerMessageEvent());
+
+    expect(await response.json()).toEqual({ status: 'queued' });
     expect(queued).toHaveLength(1);
   });
 
