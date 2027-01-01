@@ -406,6 +406,13 @@ class Rack::Attack
     "#{user_identifier}:#{match_data[:account_id]}" if user_identifier.present?
   end
 
+  ## Slow down one AI app's connection. The agent service makes up to two requests for each tool call.
+  ## Keyed by a hash, so the token itself is never stored.
+  throttle('internal/mcp/token', limit: 120, period: 1.minute) do |req|
+    token = req.get_header('HTTP_X_MCP_TOKEN').presence
+    Digest::SHA256.hexdigest(token) if token && req.path_without_extensions.start_with?('/internal/mcp/')
+  end
+
   ## ----------------------------------------------- ##
 end
 

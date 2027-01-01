@@ -876,6 +876,13 @@ Rails.application.routes.draw do
       skip_controllers :applications, :authorized_applications, :token_info
     end
     get 'oauth/authorize/details', to: 'oauth/authorizations#details'
+
+    # What the agent service asks with a person's token
+    namespace :internal do
+      namespace :mcp do
+        resource :session, only: [:show]
+      end
+    end
   end
 
   # ----------------------------------------------------------------------

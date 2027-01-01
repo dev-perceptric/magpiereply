@@ -30,9 +30,8 @@ class Oauth::AuthorizationsController < Doorkeeper::AuthorizationsController
     render_error if pre_auth.form_post_response? && !pre_auth.authorizable?
   end
 
-  # Doorkeeper puts the host in front of the name. The page shows the host on its own line.
+  # The page shows the host on its own line.
   def client_details
-    host = URI.parse(pre_auth.client.uid).host
-    { name: pre_auth.client.name.delete_prefix("#{host}: "), host: host }
+    { name: Magpie::McpOauth.client_name(pre_auth.client), host: URI.parse(pre_auth.client.uid).host }
   end
 end

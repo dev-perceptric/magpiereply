@@ -19,4 +19,9 @@ class Magpie::McpOauth
   rescue URI::InvalidURIError
     false
   end
+
+  # The AI app's own name. Doorkeeper puts the host in front of it.
+  def self.client_name(client)
+    client.name.delete_prefix("#{URI.parse(client.uid).host}: ")
+  end
 end

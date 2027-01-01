@@ -1,6 +1,85 @@
 require 'rails_helper'
 
 RSpec.describe Magpie::McpConnection do
+  describe '.find' do
+    let(:resource) { 'https://agent.example.com/mcp' }
+    let(:user) { create(:user) }
+    let(:client) do
+      Doorkeeper::Application.create!(
+        name: 'claude.ai: Claude Code', uid: 'https://claude.ai/oauth/claude-code-client-metadata', redirect_uri: 'http://localhost/callback',
+        scopes: Magpie::McpOauth::SCOPES.join(' '), confidential: false, client_id_metadata_materialized_at: Time.current
+      )
+    end
+
+    around { |example| with_modified_env(MAGPIE_MCP_URL: resource) { example.run } }
+
+    def create_token(**attributes)
+      Doorkeeper::AccessToken.create!(
+        application: client, resource_owner_id: user.id, scopes: 'magpie:read magpie:suggest', expires_in: 3600, resource: resource, **attributes
+      )
+    end
+
+    def find_by(access_token)
+      described_class.find(access_token.plaintext_token)
+    end
+
+    it 'knows the person, the AI app and what it may do' do
+      connection = find_by(create_token)
+
+      expect(connection.user).to eq(user)
+      expect(connection.client_name).to eq('Claude Code')
+      expect(connection.scopes).to eq(%w[magpie:read magpie:suggest])
+      expect(connection.allows?('magpie:suggest')).to be(true)
+      expect(connection.allows?('magpie:manage')).to be(false)
+    end
+
+    it 'gives only accounts the person manages' do
+      account = create(:account)
+      account_user = create(:account_user, user: user, account: account, role: :administrator)
+      connection = find_by(create_token)
+
+      expect(connection.account(account.id)).to eq(account)
+      expect { connection.account(create(:account).id) }.to raise_error(ActiveRecord::RecordNotFound)
+
+      account_user.agent!
+      expect { connection.account(account.id) }.to raise_error(ActiveRecord::RecordNotFound)
+    end
+
+    it 'refuses an unknown or missing token' do
+      expect(described_class.find('unknown')).to be_nil
+      expect(described_class.find('')).to be_nil
+      expect(described_class.find(nil)).to be_nil
+    end
+
+    it 'refuses an expired or revoked token' do
+      access_token = create_token
+
+      travel_to(61.minutes.from_now) { expect(find_by(access_token)).to be_nil }
+      expect(find_by(access_token)).to be_present
+      access_token.revoke
+      expect(find_by(access_token)).to be_nil
+    end
+
+    it 'refuses a token for anything but exactly this resource' do
+      ['https://other.example.com/mcp', "#{resource}/", 'https://agent.example.com', '', nil].each do |other|
+        expect(find_by(create_token(resource: other))).to be_nil
+      end
+    end
+
+    it 'refuses a token without a resource when this installation has none either' do
+      access_token = create_token(resource: nil)
+
+      with_modified_env(MAGPIE_MCP_URL: nil) { expect(find_by(access_token)).to be_nil }
+    end
+
+    it 'refuses an AI app whose host is no longer allowed' do
+      access_token = create_token
+
+      with_modified_env(MCP_CLIENT_HOSTS: 'chatgpt.com') { expect(find_by(access_token)).to be_nil }
+      expect(find_by(access_token)).to be_present
+    end
+  end
+
   describe '.accounts_for' do
     let(:user) { create(:user) }
     let!(:account) { account_with(role: :administrator) }
