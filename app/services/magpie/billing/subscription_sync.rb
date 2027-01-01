@@ -8,13 +8,19 @@ class Magpie::Billing::SubscriptionSync
   def sync(subscription_id)
     subscription = @client.v1.subscriptions.retrieve(subscription_id)
     billing = find_billing(subscription)
-    return if billing.nil?
+    return if billing.nil? || replaced?(billing, subscription)
 
     billing.update!(attributes_for(subscription))
     billing
   end
 
   private
+
+  # Two open Checkout tabs can start two subscriptions. When the spare one is canceled, or an old one changes, the team
+  # keeps the one that's still open.
+  def replaced?(billing, subscription)
+    billing.subscribed? && billing.stripe_subscription_id != subscription.id && AccountBilling::OPEN_STATUSES.exclude?(subscription.status)
+  end
 
   def find_billing(subscription)
     account_id = subscription.metadata['account_id']

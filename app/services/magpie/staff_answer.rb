@@ -27,6 +27,10 @@ class Magpie::StaffAnswer
     say(e.message)
   rescue Magpie::AgentClient::Error
     say(I18n.t('magpie.staff.failed'), status: 'failed')
+  rescue StandardError => e
+    # Trying again would start the question over and pay for it twice, so the person decides.
+    ChatwootExceptionTracker.new(e, account: @account).capture_exception
+    say(I18n.t('magpie.staff.failed'), status: 'failed')
   end
 
   private

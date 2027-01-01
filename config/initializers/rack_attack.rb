@@ -314,6 +314,15 @@ class Rack::Attack
     match_data[:account_id] if match_data.present?
   end
 
+  ## Verification codes go out from our own address (per account)
+  throttle('/api/v1/accounts/:account_id/ai_agent/verification_emails',
+           limit: ENV.fetch('RATE_LIMIT_VERIFICATION_EMAILS', '100').to_i, period: 1.hour) do |req|
+    next unless req.post?
+
+    match_data = %r{\A/api/v1/accounts/(?<account_id>\d+)/ai_agent/verification_emails/?\z}.match(req.path_without_extensions)
+    match_data[:account_id] if match_data.present?
+  end
+
   ## Prevent abuse of conversation delete API (per account)
   throttle('/api/v1/accounts/:account_id/conversations/:id DELETE',
            limit: ENV.fetch('RATE_LIMIT_CONVERSATION_DELETE', '60').to_i, period: 1.minute) do |req|

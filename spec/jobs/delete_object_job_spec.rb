@@ -63,6 +63,39 @@ RSpec.describe DeleteObjectJob, type: :job do
       end
     end
 
+    context 'when the account pays through Stripe' do
+      let(:subscription_url) { 'https://api.stripe.com/v1/subscriptions/sub_1' }
+      let(:account) { create(:account) }
+
+      before { account.create_billing!(stripe_subscription_id: 'sub_1', subscription_status: 'active') }
+
+      def delete_account(status)
+        body = { id: 'sub_1', object: 'subscription', status: status }.to_json
+        stub_request(:get, subscription_url).to_return(status: 200, headers: { 'Content-Type' => 'application/json' }, body: body)
+        with_modified_env(BILLING_STRIPE_SECRET_KEY: 'sk_test_magpie') { described_class.perform_now(account) }
+      end
+
+      it 'cancels the subscription and deletes the account' do
+        cancel = stub_request(:delete, subscription_url)
+                 .to_return(status: 200, headers: { 'Content-Type' => 'application/json' }, body: { id: 'sub_1', object: 'subscription' }.to_json)
+        delete_account('active')
+
+        expect(cancel).to have_been_requested
+        expect(Account.exists?(account.id)).to be(false)
+      end
+
+      it 'deletes an account whose subscription already ended' do
+        delete_account('canceled')
+        expect(Account.exists?(account.id)).to be(false)
+      end
+
+      it 'keeps the account when Stripe refuses' do
+        stub_request(:delete, subscription_url).to_return(status: 400, body: { error: { message: 'No' } }.to_json)
+        expect { delete_account('active') }.to raise_error(Stripe::StripeError)
+        expect(Account.exists?(account.id)).to be(true)
+      end
+    end
+
     context 'when object is regular (Label)' do
       it 'just destroys the object' do
         label = create(:label)

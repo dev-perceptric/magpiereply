@@ -73,6 +73,7 @@ en:
       label_description: 'Magpie adds this label when one of its policies applies.'
       bot_description: 'Drafts replies from your help center, websites and files for your team to send.'
       inbox_change_missing: 'Pick what to change.'
+      name_fixed: "can't change, because Magpie's phone calls and credits are tied to it"
       no_answer_note: "The customer has waited %{minutes} minutes and Magpie hasn't answered, so this chat is yours."
       invalid_channel: 'Preview as chat or email.'
       unreachable: 'Magpie AI is unreachable right now. Try again in a minute.'

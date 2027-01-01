@@ -49,6 +49,12 @@ describe 'Rack::Attack auth throttles' do
     end
   end
 
+  it 'counts verification code emails by account' do
+    name = '/api/v1/accounts/:account_id/ai_agent/verification_emails'
+    expect(throttle_key(name, json_env({}, '/api/v1/accounts/7/ai_agent/verification_emails'))).to eq('7')
+    expect(throttle_key(name, json_env({}, '/api/v1/accounts/7/conversations'))).to be_nil
+  end
+
   describe 'login/email' do
     it 'keys JSON password sign-ins by normalized email' do
       key = throttle_key('login/email', json_env({ email: ' User@Example.COM ', password: 'x' }))

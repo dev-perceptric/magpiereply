@@ -44,7 +44,7 @@ RSpec.describe Magpie::WaitingCustomersJob do
   end
 
   it "leaves another bot's chats alone" do
-    bot.update!(name: 'Order bot')
+    bot.update_column(:name, 'Order bot') # rubocop:disable Rails/SkipsModelValidations
     customer_writes(conversation, waiting_for: 11.minutes)
 
     described_class.perform_now

@@ -76,7 +76,11 @@ Make these in the MagpieReply Stripe account, first in test mode, then in live m
 | MagpieReply Business | `magpiereply_business_yearly` | $4,308 a year |
 | 100 extra credits | `magpiereply_credits_100` | $20, one time |
 
-Billing portal: turn on payment method updates, invoice history, billing details and cancel at the end of the period. Turn off plan switching there; the app handles it.
+Billing portal: turn on payment method updates, invoice history, billing details and cancel at the end of the period. Turn off plan switching there; the app handles it. Also limit customers to one subscription in Stripe's Checkout settings, so two open tabs can't start two.
+
+Never move a lookup key to a new price. Teams on the old price would be read as having no plan. To change a price, give the new one its own key and teach `Magpie::Billing::Plans` both.
+
+Deleting an account cancels its subscription in Stripe first (`Magpie::Billing::SubscriptionCancellation`).
 
 Customer emails: turn on Stripe's reminder before a free trial ends, so a team that picked a plan early hears from Stripe before its first payment. The app's own trial emails only go to teams without a plan.
 
