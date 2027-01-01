@@ -4,6 +4,7 @@ import type { AppArticle, AppClient, AppPortal } from '../src/chatwoot.js';
 import type { BrainArticle, BrainClient } from '../src/brain.js';
 import type { Db } from '../src/db.js';
 import { articleUrl, syncKnowledge } from '../src/jobs/sync-knowledge.js';
+import { setSourceUse } from '../src/content.js';
 import { addFile, addImport, addWebsite, listDocuments, saveRead } from '../src/sources.js';
 import { createTestTeam, ENCRYPTION_KEY, freshDb } from './helpers.js';
 
@@ -134,6 +135,21 @@ describe('syncKnowledge with websites and files', () => {
       ['file-N', 'Caring for linen', null],
     ]);
     expect(other.teamId).not.toBe(teamId);
+  });
+
+  it("keeps a website that was added switched off from the brain until it's turned on", async () => {
+    const { teamId } = await createTestTeam(db);
+    const website = (await addWebsite(db, teamId, 'https://shop.example.com/', false))!;
+    await saveRead(db, website.id, [{ url: 'https://shop.example.com/returns', title: 'Returns', body: 'Returns within 30 days.' }]);
+    const { brain, sent } = fakeBrain();
+    const deps = { db, encryptionKey: ENCRYPTION_KEY, appClientFor: () => fakeApp([portal('help')], { help: [[article(1)]] }), brain, publicAppUrl: 'https://app.example.com', recheckAnswers: async () => undefined, refreshVoice: async () => undefined };
+
+    await syncKnowledge(deps, teamId);
+    expect(sent.map(call => call.articles.map(row => row.title))).toEqual([['Article 1']]);
+
+    await setSourceUse(db, teamId, website.id, true);
+    await syncKnowledge(deps, teamId);
+    expect(sent[1]!.articles.map(row => row.title)).toEqual(['Article 1', 'Returns']);
   });
 
   it("keeps going when one team can't be synced, and still fails a sync of that team alone", async () => {

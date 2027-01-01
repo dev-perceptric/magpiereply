@@ -2,9 +2,12 @@
 # the person already uses gives back that account instead of a second one.
 class Magpie::McpAccountCreator
   DAILY_LIMIT = 10
+  # The agent service can't connect an account with a longer name. It counts an emoji as one character, as Ruby does.
+  MAX_NAME_LENGTH = 200
   CREATED_VIA_MCP = { 'created_via' => 'mcp' }.freeze
 
   class DailyLimitReached < StandardError; end
+  class NameTooLong < StandardError; end
 
   def initialize(connection:, name:)
     @user = connection.user
@@ -12,6 +15,8 @@ class Magpie::McpAccountCreator
   end
 
   def perform
+    raise NameTooLong if @name.length > MAX_NAME_LENGTH
+
     created = false
     # The lock makes a second request wait until it can see the account the first one made.
     account = @user.with_lock do

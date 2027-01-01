@@ -89,12 +89,12 @@ export async function countSources(db: Db, teamId: number, kind: KnowledgeSource
   return Number(result.rows[0]!.count);
 }
 
-// Returns null when the team already has this website.
-export async function addWebsite(db: Db, teamId: number, url: string): Promise<KnowledgeSource | null> {
+// Returns null when the team already has this website. With useForMagpie false it's read, but Magpie doesn't answer from it.
+export async function addWebsite(db: Db, teamId: number, url: string, useForMagpie = true): Promise<KnowledgeSource | null> {
   const result = await db.query<SourceRow>(
-    `insert into agent.knowledge_sources (team_id, kind, url) values ($1, 'website', $2)
+    `insert into agent.knowledge_sources (team_id, kind, url, use_for_magpie) values ($1, 'website', $2, $3)
      on conflict (team_id, url) where kind = 'website' do nothing returning ${SOURCE_COLUMNS}`,
-    [teamId, url],
+    [teamId, url, useForMagpie],
   );
   return result.rows[0] ? toSource(result.rows[0]) : null;
 }

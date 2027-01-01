@@ -95,6 +95,8 @@ These have to match, or nobody can connect:
 To do before you turn it on:
 
 - [ ] **Fix the Rack::Attack counters in Redis.** They never expire, because the call that sets their end (`EXPIRE`) misses the `velma:` prefix and lands on another key. The problem is older than sign-in, but every connection adds a counter for each minute it's used, so Redis would fill up faster. It needs a code fix and a deploy. It's done when `TTL` on a new `velma:rack::attack:*` key is above 0 in `redis-cli`. Today it's -1, and keys made before the fix stay that way until they're deleted.
+- [ ] **Read Doorkeeper's older security advisories.** Go through the ones on its GitHub page and check that none of them applies to how we use version 6.0.1.
+- [ ] **Decide on billing.** Accounts made while billing is off have no credit limit, only a default of $50 a month that their administrators can raise. One person can make 10 accounts a day, so it's safer to turn billing on first (`docs/billing.md`).
 
 Turn it on, agent first. The other way round, the dashboard would show sign-in before the agent offers it.
 
@@ -117,12 +119,14 @@ Then try it for real, before the website text changes. A local check on January 
 
 1. Connect once on claude.ai and once in Claude Code: `claude mcp add --transport http magpie https://agent.magpiereply.com/mcp`.
 2. Check that the consent page names the right app, that `list_accounts` shows the accounts you manage, and that the connection still works after an hour, when the first token has run out.
-3. On a test account, run `create_account`, `add_website`, `propose_changes` and `create_chat_widget`. Confirm that nothing went live.
+3. On a test account, run `create_account`, `add_website`, `propose_changes` and `create_chat_widget`. Confirm that nothing went live, and that the website shows under AI Agent → Content with **Use for Magpie** off. Turn it on and check that Magpie answers from it.
 4. Disconnect the app in your profile settings. Its next call should ask you to sign in.
 
 If an app is refused, look at the host in its `client_id` and whether it sent `resource` before you change a setting. Those two are the likeliest reasons.
 
 **Limits:** each connection gets 120 requests a minute, and a tool call uses up to two. All the agent's calls also come from one address, so together they share Rails' limit of 3,000 a minute per IP. If that gets tight, raise `RACK_ATTACK_LIMIT`, which raises it for every address. Putting the agent's IP in `RACK_ATTACK_ALLOWED_IPS` would also remove the limit of 120 per connection.
+
+A stranger can't use up that shared limit with made-up tokens from one address, though about 100 addresses at once still could. After 30 failed ones in a minute from one address, the agent answers 429 to any token from there that it hasn't seen work, without asking Rails. It takes the address from the end of `X-Forwarded-For`, which is the part Traefik adds itself, so a sender can't fake it. That only works while Traefik sees visitors' real addresses and is the only way in, so don't publish the agent's port. If everyone shows up in Traefik's access log with the same address, such as Docker's own `172.…`, or a CDN goes in front, they all share one limit, and a flood would hold up everyone who's just signing in.
 
 To turn it off, go the other way round: clear `MAGPIE_MCP_URL` on `web` and `worker`, then set `MCP_OAUTH=off` on `agent-api`, and run the matching command above after each. Keys keep working, and accounts and widgets already made stay.
 

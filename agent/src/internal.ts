@@ -120,6 +120,8 @@ const WebsiteBody = z.object({
     .trim()
     .max(2000)
     .refine(value => URL.canParse(value) && ['http:', 'https:'].includes(new URL(value).protocol), 'must start with http or https'),
+  // An AI app adds a website switched off (app/controllers/internal/mcp/websites_controller.rb).
+  use_for_magpie: z.boolean().default(true),
 });
 
 const ImportSettingsBody = z.object({
@@ -594,7 +596,7 @@ export function createInternalRoutes(deps: InternalDeps): Hono {
       if ((await countSources(deps.db, state.teamId, 'website')) >= MAX_WEBSITES) {
         return c.json({ error: `Up to ${MAX_WEBSITES} websites.` }, 422);
       }
-      source = await addWebsite(deps.db, state.teamId, new URL(body.data.url).toString());
+      source = await addWebsite(deps.db, state.teamId, new URL(body.data.url).toString(), body.data.use_for_magpie);
       if (!source) return c.json({ error: 'That website is already added.' }, 422);
     }
     await deps.enqueueRead(source.id, source.kind);

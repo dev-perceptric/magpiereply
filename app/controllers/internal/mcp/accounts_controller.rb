@@ -10,6 +10,10 @@ class Internal::Mcp::AccountsController < Internal::Mcp::BaseController
     refuse(:daily_limit, :unprocessable_entity, count: Magpie::McpAccountCreator::DAILY_LIMIT)
   end
 
+  rescue_from Magpie::McpAccountCreator::NameTooLong do
+    refuse(:name_too_long, :unprocessable_entity, count: Magpie::McpAccountCreator::MAX_NAME_LENGTH)
+  end
+
   def create
     result = Magpie::McpAccountCreator.new(connection: connection, name: params.permit(:name)[:name]).perform
     account = result[:account]

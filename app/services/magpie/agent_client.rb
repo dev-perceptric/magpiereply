@@ -119,8 +119,9 @@ class Magpie::AgentClient
     content(account_id)['sources']
   end
 
-  def add_website(account_id, url)
-    request(:post, "/internal/accounts/#{account_id}/sources", { url: url })['source']
+  # Magpie answers from a website right away, unless use_for_magpie is false.
+  def add_website(account_id, url, use_for_magpie: nil)
+    request(:post, "/internal/accounts/#{account_id}/sources", { url: url, use_for_magpie: use_for_magpie }.compact)['source']
   end
 
   def add_file(account_id, upload)

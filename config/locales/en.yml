@@ -99,6 +99,7 @@ en:
       signup_off: 'New accounts are turned off on this installation.'
       mfa_missing: 'One of your accounts requires two-factor authentication. Turn it on in your MagpieReply profile settings first.'
       daily_limit: 'You can add %{count} accounts a day this way. Try again tomorrow.'
+      name_too_long: 'Use a name of up to %{count} characters.'
       website_invalid: 'Send a website address that starts with https:// or http://.'
       color_invalid: 'Send the color as a hex code with six digits, like #0b8168.'
       widget_other_bot: "Magpie wasn't turned on, because another bot answers there. A person can change that in the inbox's settings."

@@ -12,10 +12,12 @@ RSpec.describe 'Adding a website from an AI app', type: :request do
   end
 
   def stub_sources(status, body)
-    stub_request(:post, sources_url).with(body: { url: website }.to_json).to_return(status: status, headers: json, body: body.to_json)
+    stub_request(:post, sources_url).with(body: { url: website, use_for_magpie: false }.to_json)
+                                    .to_return(status: status, headers: json, body: body.to_json)
   end
 
-  it 'adds a website to an account that is connected' do
+  # The stub only takes a website that starts switched off, so Magpie can't answer from it before a person allows it.
+  it 'adds a website to an account that is connected, switched off' do
     stub_state(connected: true)
     stub_sources(201, { source: { id: 7, kind: 'website', name: website, title: nil, status: 'reading', pages: 0 } })
 

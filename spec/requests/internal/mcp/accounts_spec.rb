@@ -109,12 +109,19 @@ RSpec.describe 'Making an account from an AI app', type: :request do
 
     it 'checks the name' do
       problems = { ' ' => "Name can't be blank.", nil => "Name can't be blank.", ['Capybaroar'] => "Name can't be blank.",
-                   ('a' * 256) => 'Name is too long (maximum is 255 characters).' }
+                   ('a' * 201) => 'Use a name of up to 200 characters.', ('😀' * 201) => 'Use a name of up to 200 characters.' }
 
       problems.each do |name, sentence|
         expect { create_account(name) }.not_to change(Account, :count)
         expect(response).to have_http_status(:unprocessable_entity)
         expect(response.parsed_body).to eq('error' => sentence)
+      end
+    end
+
+    it 'takes the longest name the agent service can connect' do
+      ["#{'a' * 200}  ", '😀' * 200].each do |name|
+        create_account(name)
+        expect(response).to have_http_status(:created)
       end
     end
 

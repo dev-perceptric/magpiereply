@@ -84,6 +84,13 @@ describe('the internal API for the settings page', () => {
     expect(await findTeamByPanelHash(db, hashHookId(panelKey))).toMatchObject({ accountId: 4 });
   });
 
+  it('connects an account with a name of up to 200 characters, the most an AI app can give one', async () => {
+    const connectAs = async (name: string) => (await app().request('/internal/accounts/4/connect', call('POST', { ...connect, name }))).status;
+
+    expect(await connectAs('😀'.repeat(200))).toBe(200);
+    expect(await connectAs('😀'.repeat(201))).toBe(422);
+  });
+
   it('reconnecting replaces both addresses, so old ones stop working', async () => {
     const first = (await (await app().request('/internal/accounts/4/connect', call('POST', connect))).json()) as { hook_url: string; panel_url: string };
     await app().request('/internal/accounts/4/connect', call('POST', connect));
@@ -147,6 +154,16 @@ describe('websites and files', () => {
         provider: null,
       },
     ]);
+  });
+
+  it('adds a website that stays switched off until someone turns it on', async () => {
+    await app().request('/internal/accounts/4/connect', call('POST', connect));
+    const added = await app().request('/internal/accounts/4/sources', call('POST', { url: 'https://tidewell.example.com', use_for_magpie: false }));
+
+    expect(added.status).toBe(201);
+    const { source } = (await added.json()) as { source: { id: number; use_for_magpie: boolean } };
+    expect(source.use_for_magpie).toBe(false);
+    expect(queued.reads).toEqual([source.id]);
   });
 
   it('refuses a duplicate website, a bad address and a site without http', async () => {
