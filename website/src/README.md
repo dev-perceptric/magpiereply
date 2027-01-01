@@ -11,7 +11,7 @@ cd website && node src/build.mjs && python3 -m http.server 8080
 | File | What it holds |
 |---|---|
 | `src/kit.mjs` | `icon(name)`, `logo(name)` (brand logos from `assets/logos/`, CC0), `tile(name)` (an icon in a small bubble), `figure(name)` (a line drawing), `mark()`, `esc()` |
-| `src/layout.mjs` | head, header with the Product and Solutions menus, footer; `LINKS` (signup, login, demo, contact). The homepage uses it too |
+| `src/layout.mjs` | head, header with the Product, Solutions and Resources menus, footer; `LINKS` (signup, login, demo, contact). The homepage uses it too |
 | `src/sections.mjs` | section builders: `hero`, `logos`, `split`, `bento`, `features`, `steps`, `stats`, `photoBand`, `compare`, `faq`, `cta`, `links`, `soonChips`, `prose`, `section`, and `stage`, `pair`, `duo`, `ruled`, `buttons`, `stateTag` |
 | `src/visuals.mjs` | product screens in the app's own look (`V.*`) |
 | `src/pages/product/_agent-visuals.mjs` | screens for setting Magpie up: procedures, reviewed changes, app keys, test questions |
@@ -22,6 +22,9 @@ cd website && node src/build.mjs && python3 -m http.server 8080
 | `src/pages/_home-build.mjs` | the homepage's agent cards and its four setup steps, plus the small white cards (`mini`) both use |
 | `src/pages/_home-features.mjs` | the homepage's card for every feature. A new feature gets a card here |
 | `src/pages/_home-demos.mjs` | the people on the homepage and its inbox list |
+| `src/updates.mjs` | the entries on `/changelog/`. The newest one also shows in the Resources menu |
+| `src/pages/resources/_api.mjs` | turns `swagger/swagger.json` into the API reference, and lists what it leaves out. Build again after you change the API docs |
+| `assets/docs.css`, `assets/docs.js` | code blocks with a Copy button, and the API reference's layout |
 | `src/call.mjs` | the phone call a voice agent answers, on the homepage and `/voice/` |
 | `assets/base.css`, `assets/base.js` | the look and motion every page shares |
 | `assets/site.css`, `assets/site.js` | every page except the homepage: sections, the screens kit (`.ui-*`) and the pricing period switch |
@@ -50,7 +53,7 @@ export default {
 
 ## Menus
 
-The Product and Solutions menus come from the lists at the top of `src/layout.mjs`, and the footer's Solutions column uses the same lists. When you add a page, put it in the right list there and in `sitemap.xml`. Keep each short line under about 34 characters, so it stays on one line.
+The Product, Solutions and Resources menus come from the lists at the top of `src/layout.mjs`, and the footer's Solutions and Resources columns use the same lists. When you add a page, put it in the right list there and in `sitemap.xml`. Keep each short line under about 34 characters, so it stays on one line.
 
 ## Look
 

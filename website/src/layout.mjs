@@ -1,7 +1,8 @@
-// The page shell: head, header with the Product and Solutions menus, footer. Every page goes through page().
+// The page shell: head, header with the Product, Solutions and Resources menus, footer. Every page goes through page().
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { esc, h, icon, mark, spriteFor } from './kit.mjs';
+import { UPDATES } from './updates.mjs';
 
 // Each stylesheet and script URL carries a hash of its contents, so browsers fetch the new file after every change.
 const assetsDir = new URL('../assets/', import.meta.url);
@@ -14,7 +15,7 @@ const SIGNUP = 'https://app.magpiereply.com/app/auth/signup';
 const LOGIN = 'https://app.magpiereply.com/app/login';
 export const LINKS = { SIGNUP, LOGIN, DEMO: '/ai-agent/#demo', CONTACT: 'mailto:hello@magpiereply.com' };
 
-// The two menus in the header. Each item: name, address, icon, and a short line where there's room for one.
+// The menus in the header. Each item: name, address, icon, and a short line where there's room for one.
 const FEATURES = [
   ['Product overview', '/product/', 'layers', 'Everything on one page'],
   ['AI agent', '/ai-agent/', 'sparkle', 'Magpie answers, checks and hands off'],
@@ -49,12 +50,27 @@ const USE_CASES = [
   ['Support', '/use-cases/support/', 'hand', 'Clear the everyday questions'],
   ['Customer success', '/use-cases/customer-success/', 'star', 'Help new customers get going'],
 ];
+const LEARN = [
+  ['Getting started', '/getting-started/', 'play', 'Your first replies, step by step'],
+  ['Developers', '/developers/', 'code', 'API, webhooks and chat code'],
+  ["What's new", '/changelog/', 'sparkle', 'The latest updates'],
+];
+const COMPANY = [
+  ['About', '/about/', 'building', 'What we make, and why'],
+  ['Contact', '/contact/', 'mail', 'Chat, email or a demo'],
+  ['Blog', '/blog/', 'pen', 'Guides and honest comparisons'],
+];
+const COMPARE = [
+  ['vs Intercom', '/compare/intercom/', 'swap', 'Pricing and features, compared'],
+  ['vs Zendesk', '/compare/zendesk/', 'swap', 'Where each one fits best'],
+];
 
 const FOOTER = [
   ['Product', [['Product overview', '/product/'], ['Magpie AI agent', '/ai-agent/'], ['Voice agent', '/voice/'], ['Shared inbox', '/inbox/'], ['Help center', '/help-center/'], ['Channels', '/channels/'], ['Integrations', '/integrations/'], ['Pricing', '/pricing/']]],
   ['Features', [['Procedures', '/features/procedures/'], ['MCP', '/features/mcp/'], ['Fact check', '/features/fact-check/'], ['Draft and Auto', '/features/draft-and-auto/'], ['Knowledge', '/features/knowledge/'], ['Tests and Traces', '/features/tests-and-traces/'], ['Automations', '/features/automations/'], ['Contacts', '/features/contacts/'], ['Reports', '/features/reports/'], ['Surveys', '/features/surveys/'], ['Campaigns', '/features/campaigns/']]],
   ['Solutions', [...USE_CASES, ...INDUSTRIES].map(([name, href]) => [name, href])],
-  ['Company', [['Blog', '/blog/'], ['vs Intercom', '/compare/intercom/'], ['vs Zendesk', '/compare/zendesk/'], ['Security', '/security/'], ['Privacy', '/privacy/'], ['Terms', '/terms/']]],
+  ['Resources', [...LEARN.slice(0, 2), ['API reference', '/developers/api/'], ...LEARN.slice(2), ['Blog', '/blog/'], ...COMPARE].map(([name, href]) => [name, href])],
+  ['Company', [['About', '/about/'], ['Contact', '/contact/'], ['Security', '/security/'], ['Privacy', '/privacy/'], ['Terms', '/terms/']]],
 ];
 const footerLinks = FOOTER.map(([title, links]) => `<div><b>${title}</b>${links.map(([name, href]) => `<a href="${href}">${name}</a>`).join('')}</div>`).join('');
 
@@ -66,7 +82,7 @@ function header(path) {
   const item = ([name, href, iconName, text]) => link(href, `${lineTile(iconName)}<span class="name">${name}${text ? `<small>${text}</small>` : ''}</span>`);
   const group = (title, items, cls = '') => `<div class="group${cls}"><p>${title}</p><div>${items.map(item).join('')}</div></div>`;
   const strip = (href, title, text) => link(href, `<b>${title}</b><small>${text}</small>`);
-  const menu = (label, groups, strips = '') => `<details name="menu"><summary>${label}</summary><div class="pop"><div class="groups">${groups}</div>${strips ? `<div class="strips">${strips}</div>` : ''}</div></details>`;
+  const menu = (label, groups, strips = '', cls = '') => `<details name="menu"><summary>${label}</summary><div class="pop"><div class="groups${cls}">${groups}</div>${strips ? `<div class="strips">${strips}</div>` : ''}</div></details>`;
   const tryIt = link(LINKS.DEMO, '<b>Live demo</b><small>Type as a customer, see the reply.</small>').replace('<a ', '<a class="try" ');
   const product = menu(
     'Product',
@@ -77,9 +93,15 @@ function header(path) {
     'Solutions',
     group('Industries', INDUSTRIES, ' two') + `<div class="side">${group('Use cases', USE_CASES)}${tryIt}</div>`,
   );
+  const resources = menu(
+    'Resources',
+    group('Learn', LEARN) + group('Company', COMPANY) + group('Compare', COMPARE),
+    link('/changelog/#latest', `<b>${UPDATES[0].title}<i>New</i></b><small>${UPDATES[0].short}</small>`),
+    ' three',
+  );
   return `<div id="bar"><div><span>Conversations your team handles alone are always free.</span><button aria-label="Close this message">×</button></div></div>
 <header><div class="top"><a class="logo" href="/" aria-label="MagpieReply home">${mark()}MagpieReply</a><button id="mb" aria-expanded="false" aria-controls="nav">Menu</button>
-<nav id="nav">${product}${solutions}${link(LINKS.DEMO, 'Live demo')}${link('/pricing/', 'Pricing')}${link('/blog/', 'Blog')}<a class="sign" href="${LOGIN}">Sign in</a></nav>
+<nav id="nav">${product}${solutions}${resources}${link(LINKS.DEMO, 'Live demo')}${link('/pricing/', 'Pricing')}<a class="sign" href="${LOGIN}">Sign in</a></nav>
 <a class="btn" href="${SIGNUP}">Get started</a></div><div id="prog"></div></header>`;
 }
 
