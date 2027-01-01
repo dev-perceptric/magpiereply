@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import logging
 import time
 from typing import Any, Literal
 
@@ -22,7 +23,9 @@ from fastmcp.client.transports import StreamableHttpTransport
 from pydantic import BaseModel, Field
 
 from .shopify import GatewayShopify, ShopifyBackend
-from .stripe import GatewayStripe, StripeBackend
+from .stripe import MCP_TIMEOUT_SECONDS, GatewayStripe, StripeBackend
+
+logger = logging.getLogger(__name__)
 
 TOOLS_CACHE_SECONDS = 600
 MAX_TOOLS_PER_APP = 15
@@ -95,8 +98,12 @@ class ReadOnlyTools:
         cached = _tool_cache.get(key)
         if cached and cached[0] > time.monotonic():
             return cached[1]
-        async with Client(self._transport()) as client:
-            listed = await client.list_tools()
+        try:
+            async with Client(self._transport(), timeout=MCP_TIMEOUT_SECONDS) as client:
+                listed = await client.list_tools()
+        except Exception:  # The app is down or refuses the sign-in, in many shapes. Magpie answers without it.
+            logger.exception("Couldn't list the tools of %s", self.connection.provider)
+            return []
         definitions = []
         for tool in listed:
             annotations = getattr(tool, "annotations", None)
@@ -121,8 +128,12 @@ class ReadOnlyTools:
         allowed = {definition["name"] for definition in await self.definitions()}
         if name not in allowed:
             return {"error": "not_allowed", "say": "That tool isn't available."}
-        async with Client(self._transport()) as client:
-            result = await client.call_tool(name.removeprefix(self.prefix), arguments, raise_on_error=False)
+        try:
+            async with Client(self._transport(), timeout=MCP_TIMEOUT_SECONDS) as client:
+                result = await client.call_tool(name.removeprefix(self.prefix), arguments, raise_on_error=False)
+        except Exception:
+            logger.exception("Couldn't call %s", name)
+            return {"error": "tool_failed", "say": "Say you can't see that right now and offer a person."}
         text = _text_of(result)
         if getattr(result, "is_error", False):
             return {"error": "tool_failed", "detail": text[:300]}

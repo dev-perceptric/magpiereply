@@ -98,7 +98,7 @@ class FakeStripeServer:
         self.lists = lists
         self.accounts, self.intents, self.required, self.reads = accounts, intents, list(required), []
 
-    def __call__(self, transport):
+    def __call__(self, transport, **_options):
         return self
 
     async def __aenter__(self):

@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import asyncio
 import json
+import logging
 import re
 import time
 from dataclasses import dataclass, field
@@ -18,7 +19,7 @@ from typing import Any, Literal
 
 import anthropic
 from fastmcp.exceptions import ToolError
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, PrivateAttr
 
 from .customer import Fact, customer_block
 from .knowledge import Hit, KnowledgeStore, format_hits
@@ -27,6 +28,8 @@ from .train import START_PROCEDURE, GuidanceLine, Train, handoff_tool, labels_fo
 from .safety import Mask
 from .shopify import ShopifyBackend, ShopifyError
 from .stripe import StripeBackend, approval_for, find_duplicates
+
+logger = logging.getLogger(__name__)
 
 
 # Dollars per million tokens (omniscient/scripts/cost-model.mjs, October 2026).
@@ -111,9 +114,17 @@ code: call send_verification_code with the address they give, then ask them to t
 
 VERIFY_FAILED = "The code the customer typed didn't match or has expired. Offer to send a new one."
 
+NO_PAYMENTS = "Say you can't see their payments right now and offer a person."
+
 NO_ARTICLES = "No help article matches this message."
 
 EMAIL = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
+# An address inside a message, without the brackets or punctuation around it.
+TYPED_EMAIL = re.compile(r"[\w.+%'-]+@[\w-]+(?:\.[\w-]+)+")
+
+# Claude's thinking counts toward these.
+REPLY_TOKENS = 4000
+REVIEW_TOKENS = 2000
 
 
 # After each reply a small model checks it against what Magpie read, and writes a note for people when it hands off.
@@ -198,6 +209,8 @@ class ReplyRequest(BaseModel):
     channel: Literal["chat", "email"] = "chat"
     # The conversation's cap, when the team set one: the turn stops before a model call once it is reached.
     budget: Budget | None = None
+    # The newest address the customer typed, kept by mask_history: the model only sees <EMAIL_ADDRESS>.
+    _typed_email: str | None = PrivateAttr(default=None)
 
 
 def cost_of(model: str, usage: Any) -> Decimal:
@@ -247,16 +260,16 @@ async def review_reply(
     tool_outputs: list[dict[str, Any]],
     asked: list[str],
     handoff: dict[str, Any] | None,
-) -> tuple[dict[str, Any], str | None, bool, bool, Any]:
+) -> tuple[dict[str, Any] | None, str | None, bool, bool, Any]:
     """One small call: the fact check, the attack check, and a handoff note when Magpie hands off.
     Returns the check, the note, whether the customer tried to steer the agent, whether the reply promises a person, and
-    the usage."""
+    the usage. The check is None when it was cut off or doesn't say what it found, so nothing goes out as checked."""
     material = format_hits(hits) if hits else "No help articles."
     tools = "\n".join(json.dumps(output) for output in tool_outputs) or "No tool results."
     handoff_text = f"Handoff to {handoff.get('team')}: {handoff.get('reason')}" if handoff else "No handoff."
     response = await client.messages.create(
         model=model,
-        max_tokens=500,
+        max_tokens=REVIEW_TOKENS,
         system=REVIEW_INSTRUCTIONS,
         tools=[REVIEW_TOOL],
         tool_choice={"type": "tool", "name": "report"},
@@ -269,10 +282,13 @@ async def review_reply(
         ],
     )
     report = next((block.input for block in response.content if block.type == "tool_use"), {})
-    unsupported = [str(item) for item in report.get("unsupported", []) if str(item).strip()] if reply else []
+    found = report.get("unsupported")
+    is_checked = response.stop_reason != "max_tokens" and isinstance(found, list)
+    unsupported = [str(item) for item in found if str(item).strip()] if is_checked and reply else []
     promised = bool(reply) and report.get("promises_person") is True
     note = str(report.get("handoff_note", "")).strip() if handoff or promised else ""
-    return {"passed": not unsupported, "unsupported": unsupported}, note or None, bool(report.get("attack")), promised, response.usage
+    check = {"passed": not unsupported, "unsupported": unsupported} if is_checked else None
+    return check, note or None, bool(report.get("attack")), promised, response.usage
 
 
 def promised_handoff(request: ReplyRequest, log: ToolLog) -> dict[str, Any] | None:
@@ -298,7 +314,17 @@ async def mask_history(request: ReplyRequest, mask: Mask | None) -> tuple[ReplyR
         content = await asyncio.to_thread(mask, message.content)
         masked += content != message.content
         history.append(Message(role=message.role, content=content))
-    return request.model_copy(update={"history": history}), masked
+    copy = request.model_copy(update={"history": history})
+    copy._typed_email = newest_email(request.history)
+    return copy, masked
+
+
+def newest_email(history: list[Message]) -> str | None:
+    for message in reversed(history):
+        found = TYPED_EMAIL.findall(message.content) if message.role == "customer" else []
+        if found:
+            return found[-1]
+    return None
 
 
 def search_query(request: ReplyRequest) -> str:
@@ -402,13 +428,21 @@ async def run_reply(
             break
         answer_only = {"tool_choice": {"type": "none"}} if step == last_step else {}
         response = await client.messages.create(
-            model=model, max_tokens=800, system=system, tools=tools, messages=messages, **answer_only
+            model=model, max_tokens=REPLY_TOKENS, system=system, tools=tools, messages=messages, **answer_only
         )
         cost += by_model.add(model, response.usage, cost_of(model, response.usage))
         tokens["input_tokens"] += response.usage.input_tokens
         tokens["cached_input_tokens"] += getattr(response.usage, "cache_read_input_tokens", 0) or 0
         tokens["output_tokens"] += response.usage.output_tokens
-        reply_parts = [block.text for block in response.content if block.type == "text" and block.text.strip()]
+        if response.stop_reason == "max_tokens":
+            # Half a reply or half a tool call is worse than none: a person takes it from here.
+            logger.warning("A reply for team %s was cut off at %s tokens", request.team_id, REPLY_TOKENS)
+            reply_parts = []
+            break
+        spoken = [block.text for block in response.content if block.type == "text" and block.text.strip()]
+        # What Magpie said as it handed off stands when it has nothing to add afterwards.
+        if spoken or not log.handoff:
+            reply_parts = spoken
         calls = [block for block in response.content if block.type == "tool_use"]
         if not calls:
             break
@@ -536,6 +570,9 @@ class ToolLog:
         self.outputs.append({"tool": name, "output": output})
         if output.get("verification_email"):
             self.verification_email = output["verification_email"]
+            # The model gets back what it sent, so a masked address stays masked.
+            output = {**output, "verification_email": arguments.get("email")}
+            self.outputs[-1]["output"] = output
         self.tools_used.append(used)
         if output.get("proposal"):
             self.proposals.append(output["proposal"])
@@ -574,6 +611,9 @@ async def run_tool_call(
     elif request.actions and name in (PROPOSE_REFUND, CONFIRM_REFUND) and not request.preview:
         output = await call_action(request.actions, name, arguments)
     else:
+        if name == "send_verification_code" and request._typed_email and not EMAIL.match(str(arguments.get("email") or "").strip()):
+            output = await _run_tool(name, {"email": request._typed_email}, request.customer, stripe, shopify)
+            return log.record(name, arguments, output, preview=request.preview)
         app = next((app for app in team_tools if app.owns(name)), None)
         output = await app.call(name, arguments) if app else await _run_tool(name, arguments, request.customer, stripe, shopify)
     return log.record(name, arguments, output, preview=request.preview)
@@ -613,7 +653,10 @@ async def _run_tool(
             return {"subscriptions": billing.subscriptions, "invoices": billing.invoices}
         charges = await stripe.charges_for(customer.email)
     except (LookupError, ToolError) as error:
-        return {"error": "stripe_failed", "detail": str(error)[:300], "say": "Say you can't see their payments right now and offer a person."}
+        return {"error": "stripe_failed", "detail": str(error)[:300], "say": NO_PAYMENTS}
+    except Exception:  # Stripe's server is down or refuses the sign-in, in many shapes.
+        logger.exception("Couldn't read Stripe")
+        return {"error": "stripe_failed", "say": NO_PAYMENTS}
     duplicates = find_duplicates(charges)
     if name == "list_recent_charges":
         return {
@@ -677,9 +720,12 @@ class GradeRequest(BaseModel):
     reference: str = Field(min_length=1)
 
 
-async def grade_reply(request: GradeRequest, client: anthropic.AsyncAnthropic, model: str) -> dict[str, Any]:
+async def grade_reply(request: GradeRequest, client: anthropic.AsyncAnthropic, model: str, mask: Mask | None = None) -> dict[str, Any]:
     """For replay tests: is Magpie's reply now as good as what a teammate sent? One small call."""
-    conversation = "\n".join(f"{message.role}: {message.content}" for message in request.history[-8:])
+    async def masked(text: str) -> str:
+        return await asyncio.to_thread(mask, text) if mask and text else text
+
+    conversation = "\n".join([f"{message.role}: {await masked(message.content)}" for message in request.history[-8:]])
     response = await client.messages.create(
         model=model,
         max_tokens=300,
@@ -689,8 +735,8 @@ async def grade_reply(request: GradeRequest, client: anthropic.AsyncAnthropic, m
         messages=[
             {
                 "role": "user",
-                "content": f"Conversation:\n{conversation}\n\nTeammate's reply:\n{request.reference}\n\n"
-                f"Magpie's reply:\n{request.candidate or '(no reply)'}",
+                "content": f"Conversation:\n{conversation}\n\nTeammate's reply:\n{await masked(request.reference)}\n\n"
+                f"Magpie's reply:\n{await masked(request.candidate) or '(no reply)'}",
             }
         ],
     )
