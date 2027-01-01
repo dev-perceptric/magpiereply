@@ -16,7 +16,9 @@ class MessageTemplates::HookExecutionService
   delegate :contact, to: :conversation
 
   def trigger_templates
-    trigger_channel_messages unless magpie_answers?
+    return if magpie_answers?
+
+    trigger_channel_messages
     ::MessageTemplates::Template::EmailCollect.new(conversation: conversation).perform if inbox.enable_email_collect && should_send_email_collect?
   end
 

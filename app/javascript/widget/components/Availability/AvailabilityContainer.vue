@@ -29,6 +29,9 @@ const { t } = useI18n();
 
 const availableMessage = useMapGetter('appConfig/getAvailableMessage');
 const unavailableMessage = useMapGetter('appConfig/getUnavailableMessage');
+const conversation = useMapGetter(
+  'conversationAttributes/getConversationParams'
+);
 
 // Pass toRef(props, 'agents') instead of props.agents to maintain reactivity
 // when the parent component's agents prop updates (e.g., after API response)
@@ -38,6 +41,7 @@ const {
   isOnline,
   inboxConfig,
   isInWorkingHours,
+  channelConfig,
 } = useAvailability(toRef(props, 'agents'));
 
 const workingHours = computed(() => inboxConfig.value.workingHours || []);
@@ -51,9 +55,19 @@ const replyTime = computed(
   () => inboxConfig.value.replyTime || 'in_a_few_minutes'
 );
 
-// If online or in working hours
+// An open conversation is with the team, so it shows when the team is around.
+const isMagpieAnswering = computed(
+  () =>
+    !!channelConfig.value.magpieAnswersNow &&
+    conversation.value?.status !== 'open'
+);
+
+// If Magpie answers, online or in working hours
 const isAvailable = computed(
-  () => isOnline.value || (workingHoursEnabled.value && isInWorkingHours.value)
+  () =>
+    isMagpieAnswering.value ||
+    isOnline.value ||
+    (workingHoursEnabled.value && isInWorkingHours.value)
 );
 
 const headerText = computed(() =>
@@ -70,7 +84,15 @@ const headerText = computed(() =>
         {{ headerText }}
       </div>
 
+      <span
+        v-if="isMagpieAnswering"
+        :class="textClasses"
+        class="text-n-slate-11"
+      >
+        {{ $t('REPLY_TIME.RIGHT_AWAY') }}
+      </span>
       <AvailabilityText
+        v-else
         :time="currentTime"
         :utc-offset="utcOffset"
         :working-hours="workingHours"
