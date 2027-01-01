@@ -38,6 +38,10 @@ class Rack::Attack
       normalized_path == '/' ? normalized_path : normalized_path.sub(%r{/+\z}, '')
     end
 
+    def internal_mcp?
+      path_without_extensions.start_with?('/internal/mcp/')
+    end
+
     # Rack's params skip JSON bodies, so fall back to ActionDispatch to read them
     # (the SPA and mobile clients post JSON). nil for blank/non-string values so a
     # throttle keyed on this skips rather than sharing one empty-string bucket, and
@@ -410,7 +414,7 @@ class Rack::Attack
   ## Keyed by a hash, so the token itself is never stored.
   throttle('internal/mcp/token', limit: 120, period: 1.minute) do |req|
     token = req.get_header('HTTP_X_MCP_TOKEN').presence
-    Digest::SHA256.hexdigest(token) if token && req.path_without_extensions.start_with?('/internal/mcp/')
+    Digest::SHA256.hexdigest(token) if token && req.internal_mcp?
   end
 
   ## ----------------------------------------------- ##
@@ -420,7 +424,9 @@ end
 ActiveSupport::Notifications.subscribe('throttle.rack_attack') do |_name, _start, _finish, _request_id, payload|
   req = payload[:request]
 
-  user_identifier = req.api_user_identifier(mask_token: true) || 'unknown_user'
+  # The Bearer key on /internal/mcp is the agent service's own, and no part of it belongs in the logs.
+  user_identifier = req.api_user_identifier(mask_token: true) unless req.internal_mcp?
+  user_identifier ||= 'unknown_user'
 
   # Extract account ID if present
   account_match = %r{/accounts/(?<account_id>\d+)}.match(req.path)

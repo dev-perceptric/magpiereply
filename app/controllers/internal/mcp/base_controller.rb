@@ -17,9 +17,7 @@ class Internal::Mcp::BaseController < ActionController::API
   end
 
   def find_connection
-    # Taken off the request, because error reports include its headers.
-    token = request.delete_header('HTTP_X_MCP_TOKEN')
-    @connection = Magpie::McpConnection.find(token)
+    @connection = Magpie::McpConnection.find(request.headers['X-Mcp-Token'])
     render json: { error: 'invalid_token' }, status: :unauthorized if connection.nil?
   end
 end

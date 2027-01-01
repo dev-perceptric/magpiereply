@@ -1,4 +1,6 @@
 require 'rails_helper'
+# Loaded only with SENTRY_DSN, see config/application.rb.
+require 'sentry-ruby'
 
 RSpec.describe 'Telling the agent service whose token it has', type: :request do
   let(:resource) { 'https://agent.example.com/mcp' }
@@ -31,6 +33,17 @@ RSpec.describe 'Telling the agent service whose token it has', type: :request do
     post '/oauth/token', params: {
       grant_type: 'refresh_token', client_id: client.uid, refresh_token: old.plaintext_refresh_token, resource: resource
     }
+  end
+
+  # Rack::Attack only runs in production, and never for 127.0.0.1. It counts in memory here, because MockRedis can't.
+  def with_rack_attack(&)
+    redis_store = Rack::Attack.cache.store
+    Rack::Attack.cache.store = ActiveSupport::Cache::MemoryStore.new
+    Rack::Attack.enabled = true
+    freeze_time(&)
+  ensure
+    Rack::Attack.enabled = false
+    Rack::Attack.cache.store = redis_store
   end
 
   def account_names
@@ -117,37 +130,75 @@ RSpec.describe 'Telling the agent service whose token it has', type: :request do
     expect(response.parsed_body['error']).to eq('invalid_grant')
   end
 
-  it 'takes the token off the request, so an error report leaves it out' do
-    get_session
-
-    expect(request.env.values).not_to include(access_token.plaintext_token)
-  end
-
   it 'is off without MAGPIE_MCP_URL' do
     with_modified_env(MAGPIE_MCP_URL: nil) { get_session }
 
     expect(response).to have_http_status(:not_found)
   end
 
+  describe 'the keys in a report to Sentry' do
+    # Sets up Sentry as production does. It doesn't send anything from the test environment.
+    before do
+      with_modified_env(SENTRY_DSN: 'https://public@sentry.example.com/1') { load Rails.root.join('config/initializers/sentry.rb') }
+    end
+
+    after { Sentry.close }
+
+    def sentry_event
+      Sentry::ErrorEvent.new(configuration: Sentry.configuration).tap { |event| event.rack_env = request.env }
+    end
+
+    def expect_no_keys_in_reports
+      expect(sentry_event.to_hash.to_s).to include(access_token.plaintext_token, service_key)
+      # An error and a transaction each have a hook of their own.
+      expect_no_keys_after(Sentry.configuration.before_send)
+      expect_no_keys_after(Sentry.configuration.before_send_transaction)
+    end
+
+    def expect_no_keys_after(hook)
+      report = hook.call(sentry_event, {}).to_hash.to_s
+      expect(report).to include('/internal/mcp/session')
+      expect(report).not_to include(access_token.plaintext_token)
+      expect(report).not_to include(service_key)
+    end
+
+    it 'leaves them out of an answered request' do
+      get_session
+
+      expect(response).to have_http_status(:ok)
+      expect_no_keys_in_reports
+    end
+
+    it 'leaves them out when the service key is wrong' do
+      get_session(authorization: "Bearer #{service_key}x")
+
+      expect(response).to have_http_status(:unauthorized)
+      expect_no_keys_in_reports
+    end
+
+    it 'leaves them out when the request is throttled' do
+      with_rack_attack do
+        121.times { get_session(ip: '203.0.113.7') }
+
+        expect(response).to have_http_status(:too_many_requests)
+        expect_no_keys_in_reports
+      end
+    end
+  end
+
   describe 'the limit for one connection' do
-    # Rack::Attack only runs in production, and never for 127.0.0.1. It counts in memory here, because MockRedis can't.
     let(:agent_ip) { '203.0.113.7' }
     let(:log) { StringIO.new }
     let(:log_copy) { ActiveSupport::Logger.new(log) }
 
     around do |example|
-      redis_store = Rack::Attack.cache.store
-      Rack::Attack.cache.store = ActiveSupport::Cache::MemoryStore.new
-      Rack::Attack.enabled = true
       Rails.logger.broadcast_to(log_copy)
-      freeze_time { example.run }
+      with_rack_attack { example.run }
     ensure
       Rails.logger.stop_broadcasting_to(log_copy)
-      Rack::Attack.enabled = false
-      Rack::Attack.cache.store = redis_store
     end
 
-    it 'slows down one connection and keeps its token out of the logs' do
+    it 'slows down one connection and keeps its keys out of the logs' do
       120.times { get_session(ip: agent_ip) }
       expect(response).to have_http_status(:ok)
 
@@ -159,6 +210,7 @@ RSpec.describe 'Telling the agent service whose token it has', type: :request do
 
       expect(log.string).to include('[Rack::Attack][Blocked]', 'GET "/internal/mcp/session"')
       expect(log.string).not_to include(access_token.plaintext_token)
+      expect(log.string).not_to include(service_key.first(5))
     end
   end
 end

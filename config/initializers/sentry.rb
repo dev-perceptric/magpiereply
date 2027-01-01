@@ -11,5 +11,8 @@ if ENV['SENTRY_DSN'].present?
 
     # to track post data in sentry
     config.send_default_pii = true unless ENV['DISABLE_SENTRY_PII']
+
+    config.before_send = ->(event, _hint) { SentryScrubber.scrub(event) }
+    config.before_send_transaction = ->(event, _hint) { SentryScrubber.scrub(event) }
   end
 end
