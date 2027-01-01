@@ -7,7 +7,8 @@ export const AI_APP_ICONS = {
   claude_code: 'i-lucide-square-terminal',
   chatgpt: 'i-lucide-clipboard-paste',
 };
-// ChatGPT only takes a sign-in, and the server has keys, so its answers are pasted in.
+// ChatGPT only takes a sign-in, and the server lets in claude.ai alone by default (MCP_CLIENT_HOSTS), so its answers
+// are pasted in.
 export const needsPaste = app => app === 'chatgpt';
 
 // One example for each part of the setup, so an app without a connection knows the exact fields.

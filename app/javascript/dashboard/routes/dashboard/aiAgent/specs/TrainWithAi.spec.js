@@ -1,7 +1,9 @@
 import { flushPromises, mount } from '@vue/test-utils';
 import { createMemoryHistory, createRouter } from 'vue-router';
+import { createStore } from 'vuex';
 import { withFullI18n } from 'test-i18n';
 import aiAgentAPI from 'dashboard/api/aiAgent';
+import mcpConnectionsAPI from 'dashboard/api/mcpConnections';
 import en from 'dashboard/i18n/locale/en/aiAgent.json';
 import AgentPageHeader from '../components/AgentPageHeader.vue';
 import { routes } from '../aiAgent.routes';
@@ -23,6 +25,11 @@ withFullI18n();
 vi.mock('dashboard/api/aiAgent', () => ({
   default: { mcpKeys: vi.fn(), pasteChangeSet: vi.fn() },
 }));
+vi.mock('dashboard/api/mcpConnections', () => ({ default: { get: vi.fn() } }));
+
+const ADDRESS = 'https://agent.example.com/mcp';
+const SIGN_IN_OFF = { data: { enabled: false, url: null, connections: [] } };
+const SIGN_IN_ON = { data: { enabled: true, url: ADDRESS, connections: [] } };
 
 const page = { template: '<div />' };
 const ANSWER = {
@@ -30,7 +37,14 @@ const ANSWER = {
   changes: [{ section: 'escalation', ...SAMPLE_CHANGES.escalation }],
 };
 
-const mountAt = async (component, name, { query = {}, ...options } = {}) => {
+const mountAt = async (
+  component,
+  name,
+  { query = {}, installationName = 'MagpieReply', ...options } = {}
+) => {
+  const store = createStore({
+    getters: { 'globalConfig/get': () => ({ installationName }) },
+  });
   const router = createRouter({
     history: createMemoryHistory(),
     routes: Object.keys(PAGE_ICONS).map(route => ({
@@ -42,7 +56,7 @@ const mountAt = async (component, name, { query = {}, ...options } = {}) => {
   await router.push({ name, params: { accountId: 7 }, query });
   const wrapper = mount(component, {
     global: {
-      plugins: [router],
+      plugins: [router, store],
       provide: { aiAgent: {} },
       stubs: { TeleportWithDirection: { template: '<div><slot /></div>' } },
     },
@@ -51,8 +65,8 @@ const mountAt = async (component, name, { query = {}, ...options } = {}) => {
   await flushPromises();
   return { wrapper, router };
 };
-const mountGuide = query =>
-  mountAt(TrainWithAi, 'ai_agent_train_with_ai', { query });
+const mountGuide = (query, options) =>
+  mountAt(TrainWithAi, 'ai_agent_train_with_ai', { query, ...options });
 const choose = (wrapper, name) =>
   wrapper
     .findAll('[role="radio"]')
@@ -67,9 +81,8 @@ describe('Train with ChatGPT or Claude', () => {
   beforeEach(() => {
     localStorage.clear();
     aiAgentAPI.pasteChangeSet.mockReset();
-    aiAgentAPI.mcpKeys.mockResolvedValue({
-      data: { keys: [], url: 'https://agent.example.com/mcp' },
-    });
+    aiAgentAPI.mcpKeys.mockResolvedValue({ data: { keys: [], url: ADDRESS } });
+    mcpConnectionsAPI.get.mockResolvedValue(SIGN_IN_OFF);
   });
 
   it('shows how to connect Claude, with the address to paste', async () => {
@@ -148,6 +161,92 @@ describe('Train with ChatGPT or Claude', () => {
     await wrapper.find('form').trigger('submit');
     await flushPromises();
     expect(wrapper.find('[role="alert"]').text()).toBe('Too many wait.');
+  });
+});
+
+describe('Train with ChatGPT or Claude, when an AI app can sign in', () => {
+  const addresses = wrapper => wrapper.text().split(ADDRESS).length - 1;
+
+  beforeEach(() => {
+    localStorage.clear();
+    aiAgentAPI.mcpKeys.mockResolvedValue({ data: { keys: [], url: ADDRESS } });
+    mcpConnectionsAPI.get.mockResolvedValue(SIGN_IN_ON);
+  });
+
+  it('shows how to sign in from Claude, with the address once and no key', async () => {
+    const { wrapper } = await mountGuide();
+
+    expect(addresses(wrapper)).toBe(1);
+    expect(wrapper.text()).toContain(
+      'Sign in with your MagpieReply login when the page opens.'
+    );
+    expect(wrapper.text()).toContain('web address is claude.ai');
+    expect(wrapper.text()).toContain('choose Allow');
+    expect(wrapper.text()).not.toContain('Create key');
+    expect(wrapper.text()).not.toContain('Bearer');
+    expect(wrapper.text()).not.toContain('The key is the usual cause');
+  });
+
+  it('keeps the key steps as the second way in', async () => {
+    const { wrapper } = await mountGuide();
+    const toggle = button(wrapper, 'Use a key instead');
+    expect(toggle.attributes('aria-expanded')).toBe('false');
+
+    await toggle.trigger('click');
+    await flushPromises();
+
+    expect(toggle.attributes('aria-expanded')).toBe('true');
+    const text = wrapper.text();
+    expect(text).toContain('Create key');
+    expect(text).toContain('Authorization: Bearer');
+    expect(text.indexOf('choose Allow')).toBeLessThan(
+      text.indexOf('Create key')
+    );
+    expect(addresses(wrapper)).toBe(1);
+  });
+
+  it('gives Claude Code a command without a key, and one to sign in', async () => {
+    const { wrapper } = await mountGuide();
+    await choose(wrapper, 'Claude Code');
+    await flushPromises();
+
+    const commands = wrapper.findAll('pre').map(item => item.text());
+    expect(commands).toContain(
+      `claude mcp add --transport http --scope user magpiereply ${ADDRESS}`
+    );
+    expect(commands).toContain('claude mcp login magpiereply');
+    expect(wrapper.text()).not.toContain('YOUR_KEY');
+  });
+
+  it('leaves ChatGPT with copy and paste', async () => {
+    const { wrapper } = await mountGuide();
+    await choose(wrapper, 'ChatGPT');
+
+    expect(wrapper.find('#ai-app-answer').exists()).toBe(true);
+    expect(wrapper.text()).not.toContain('choose Allow');
+  });
+
+  it("uses the installation's own name for the login and the address", async () => {
+    const { wrapper } = await mountGuide({}, { installationName: 'Acme Desk' });
+
+    expect(wrapper.text()).toContain('Sign in with your Acme Desk login');
+    expect(wrapper.find('[aria-label="Acme Desk address"]').exists()).toBe(
+      true
+    );
+  });
+
+  it('shows the key steps as before while off, loading or unknown', async () => {
+    mcpConnectionsAPI.get.mockResolvedValue(SIGN_IN_OFF);
+    const off = (await mountGuide()).wrapper.text();
+    expect(off).toContain('Create a key and name it after the app');
+    expect(off).toContain('The key is the usual cause');
+    expect(off).not.toContain('Use a key instead');
+
+    mcpConnectionsAPI.get.mockReturnValue(new Promise(() => {}));
+    expect((await mountGuide()).wrapper.text()).toBe(off);
+
+    mcpConnectionsAPI.get.mockRejectedValue(new Error('offline'));
+    expect((await mountGuide()).wrapper.text()).toBe(off);
   });
 });
 

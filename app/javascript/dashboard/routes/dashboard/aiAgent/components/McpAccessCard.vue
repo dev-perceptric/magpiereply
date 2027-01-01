@@ -5,12 +5,12 @@ import { useAlert } from 'dashboard/composables';
 import { copyTextToClipboard } from 'shared/helpers/clipboard';
 import { useBranding } from 'shared/composables/useBranding';
 import aiAgentAPI from 'dashboard/api/aiAgent';
-import mcpConnectionsAPI from 'dashboard/api/mcpConnections';
 import Button from 'dashboard/components-next/button/Button.vue';
 import Dialog from 'dashboard/components-next/dialog/Dialog.vue';
 import Input from 'dashboard/components-next/input/Input.vue';
 import MenuSelect from './MenuSelect.vue';
 import CopyBlock from './train-with-ai/CopyBlock.vue';
+import { useSignInUrl } from '../composables/useSignInUrl';
 import {
   DEFAULT_MCP_KEY_DAYS,
   MAX_MCP_KEY_NAME,
@@ -18,6 +18,10 @@ import {
 } from '../constants/limits';
 
 // Keys for connecting Claude or another AI app over MCP. Such an app can read the setup and, at most, suggest changes.
+const props = defineProps({
+  // Leaves out signing in, for a page that explains it itself.
+  keysOnly: { type: Boolean, default: false },
+});
 const { t, locale } = useI18n();
 const { replaceInstallationName } = useBranding();
 
@@ -33,8 +37,7 @@ const created = ref(null);
 const revoking = ref(null);
 const isRevoking = ref(false);
 const revokeDialog = ref(null);
-// Where an AI app can sign in without a key. Empty while that's off.
-const signInUrl = ref('');
+const { signInUrl, loadSignInUrl } = useSignInUrl();
 
 const errorMessage = caught =>
   caught?.response?.data?.error || t('AI_AGENT.DRAFTING.ERROR');
@@ -139,19 +142,10 @@ const loadKeys = async () => {
     error.value = errorMessage(caught);
   }
 };
-const loadSignInUrl = async () => {
-  try {
-    const { data } = await mcpConnectionsAPI.get();
-    if (data.enabled) signInUrl.value = data.url;
-  } catch {
-    // Keys still work, so the card stays as it is without signing in.
-    signInUrl.value = '';
-  }
-};
 
 onMounted(() => {
   loadKeys();
-  loadSignInUrl();
+  if (!props.keysOnly) loadSignInUrl();
 });
 </script>
 
@@ -163,7 +157,11 @@ onMounted(() => {
     <template v-if="signInUrl">
       <CopyBlock
         :text="signInUrl"
-        :label="t('AI_AGENT.TRAIN_WITH_AI.CONNECT.ADDRESS_LABEL')"
+        :label="
+          replaceInstallationName(
+            t('AI_AGENT.TRAIN_WITH_AI.CONNECT.ADDRESS_LABEL')
+          )
+        "
         :copy-label="t('AI_AGENT.MCP.COPY.ADDRESS')"
       />
       <p class="m-0 text-body-main text-n-slate-11 text-pretty">

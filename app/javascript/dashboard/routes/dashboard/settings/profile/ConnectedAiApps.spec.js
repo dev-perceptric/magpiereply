@@ -74,6 +74,9 @@ describe('ConnectedAiApps', () => {
     await askToDisconnect(rows()[1]);
     expect(HTMLDialogElement.prototype.showModal).toHaveBeenCalled();
     expect(wrapper.find('dialog').text()).toContain('Disconnect Cursor?');
+    expect(wrapper.find('dialog').text()).toContain(
+      'Keys you gave it keep working until you revoke them.'
+    );
     expect(mcpConnectionsAPI.delete).not.toHaveBeenCalled();
 
     await confirm();
@@ -94,6 +97,18 @@ describe('ConnectedAiApps', () => {
     expect(useAlert).toHaveBeenCalledWith(
       "We couldn't disconnect this app. Please try again."
     );
+  });
+
+  it('drops an app that was already disconnected somewhere else', async () => {
+    mcpConnectionsAPI.delete.mockRejectedValue({ response: { status: 404 } });
+    await mountWith([CLAUDE, CURSOR]);
+
+    await askToDisconnect(rows()[0]);
+    await confirm();
+
+    expect(rows()).toHaveLength(1);
+    expect(rows()[0].text()).toContain('Cursor');
+    expect(useAlert).toHaveBeenCalledWith('Claude Code is disconnected');
   });
 
   it('says when no app is connected', async () => {

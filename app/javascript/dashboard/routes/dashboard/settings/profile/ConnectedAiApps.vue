@@ -28,11 +28,20 @@ const askToDisconnect = connection => {
   disconnectDialog.value.open();
 };
 
+// A 404 means the app was already disconnected, perhaps in another tab, so there's nothing left to end.
+const endConnection = async id => {
+  try {
+    await mcpConnectionsAPI.delete(id);
+  } catch (error) {
+    if (error.response?.status !== 404) throw error;
+  }
+};
+
 const disconnect = async () => {
   const { id, name } = disconnecting.value;
   isDisconnecting.value = true;
   try {
-    await mcpConnectionsAPI.delete(id);
+    await endConnection(id);
     connections.value = connections.value.filter(
       connection => connection.id !== id
     );

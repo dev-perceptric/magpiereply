@@ -1,5 +1,5 @@
 <script setup>
-import { computed, ref, watch } from 'vue';
+import { computed, onMounted, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useRoute } from 'vue-router';
 import AgentPageHeader from '../components/AgentPageHeader.vue';
@@ -8,6 +8,7 @@ import SectionTitle from '../components/SectionTitle.vue';
 import ConnectSteps from '../components/train-with-ai/ConnectSteps.vue';
 import NumberedSteps from '../components/train-with-ai/NumberedSteps.vue';
 import PasteAnswer from '../components/train-with-ai/PasteAnswer.vue';
+import SignInSteps from '../components/train-with-ai/SignInSteps.vue';
 import TrainingJobs from '../components/train-with-ai/TrainingJobs.vue';
 import WizardChoice from '../components/wizard/WizardChoice.vue';
 import {
@@ -16,6 +17,7 @@ import {
   jobsFor,
   needsPaste,
 } from '../constants/aiAppTraining';
+import { useSignInUrl } from '../composables/useSignInUrl';
 import {
   readTrainingProgress,
   saveTrainingProgress,
@@ -55,6 +57,19 @@ const PROBLEMS = {
   claude_code: ['NO_CONNECTION', 'NO_TOOLS', 'LEFT_OUT', 'SAME', 'FULL'],
   chatgpt: ['UNREADABLE', 'LEFT_OUT', 'SAME', 'FULL'],
 };
+// These two have another fix once an AI app can sign in, because a key is no longer the usual cause.
+const SIGN_IN_PROBLEMS = {
+  NO_CONNECTION: 'NO_CONNECTION_SIGN_IN',
+  NO_TOOLS: 'NO_TOOLS_SIGN_IN',
+};
+
+const { signInUrl, loadSignInUrl } = useSignInUrl();
+const problems = computed(() =>
+  PROBLEMS[app.value].map(
+    problem => (signInUrl.value && SIGN_IN_PROBLEMS[problem]) || problem
+  )
+);
+onMounted(loadSignInUrl);
 </script>
 
 <template>
@@ -104,6 +119,12 @@ const PROBLEMS = {
         <NumberedSteps v-if="isPasted" :steps="pasteSteps">
           <template #PASTE><PasteAnswer /></template>
         </NumberedSteps>
+        <SignInSteps
+          v-else-if="signInUrl"
+          :key="app"
+          :app="app"
+          :url="signInUrl"
+        />
         <ConnectSteps v-else :key="app" :app="app" />
       </SectionBranch>
     </section>
@@ -134,7 +155,7 @@ const PROBLEMS = {
       <SectionBranch>
         <dl class="flex flex-col gap-4 m-0">
           <div
-            v-for="problem in PROBLEMS[app]"
+            v-for="problem in problems"
             :key="problem"
             class="flex flex-col gap-1"
           >

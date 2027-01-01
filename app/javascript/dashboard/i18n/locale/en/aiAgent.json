@@ -2452,10 +2452,20 @@
         "ADDRESS_LABEL": "MagpieReply address",
         "COMMAND_LABEL": "Command",
         "COPY_COMMAND": "Copy command",
+        "SIGN_IN": {
+          "OPEN": "In Claude, go to claude.ai/customize/connectors, choose Add, then Add custom connector. On a Team or Enterprise plan, an owner adds it under Organization settings, then Connectors. After that, each person opens their own connectors page and chooses Connect.",
+          "METHOD": "Under Sign-in method, choose OAuth, then Claude's OAuth client (CIMD). Choose Add to finish.",
+          "COMMAND": "Paste this into your terminal and press Enter.",
+          "LOGIN": "Run this to sign in. It opens a page in your browser.",
+          "ALLOW": "Sign in with your MagpieReply login when the page opens. Check that the app's name is the one you're connecting and its web address is claude.ai, then choose Allow.",
+          "USE_KEY": "Use a key instead",
+          "USE_KEY_NOTE": "For apps that can't sign in. A key works in this account only."
+        },
         "CLAUDE": {
           "KEY": "Create a key and name it after the app, so you know which one to revoke later. Copy it right away, because you only see it once.",
           "OPEN": "In Claude, go to claude.ai/customize/connectors, choose Add, then Add custom connector. On a Team or Enterprise plan, an owner adds it under Organization settings, then Connectors. Everyone there shares the one key.",
           "ADDRESS": "Paste this address as the server URL and name the connector MagpieReply. Then choose Continue.",
+          "ADDRESS_ABOVE": "Paste the address from the steps above as the server URL and name the connector MagpieReply. Then choose Continue.",
           "SIGN_IN": "Claude's sign-in screen comes in two versions. If you see API key, choose it, paste your key, and pick Authorization: Bearer under Send as. If you see Request headers instead, pick authorization and type the word Bearer, a space, then your key. Choose Add to finish.",
           "TURN_ON": "Start a new chat in Claude. Press the + button, find MagpieReply under Connectors, and turn it on.",
           "CHECK": "Send this message to see that it works. Claude should describe your setup without changing it."
@@ -2566,6 +2576,14 @@
         "NO_TOOLS": {
           "TITLE": "Claude reads the setup but never sends suggestions",
           "FIX": "The key may be read only. Create one that can read and suggest changes. If Claude asks for permission to use propose_changes, allow it."
+        },
+        "NO_CONNECTION_SIGN_IN": {
+          "TITLE": "Claude can't connect",
+          "FIX": "Connect it again, and choose Allow on the page that opens. If you use a key, it may have a missing letter, or it may have ended or been revoked. Claude doesn't let you change a saved key, so remove the connector, create a new key and add it again."
+        },
+        "NO_TOOLS_SIGN_IN": {
+          "TITLE": "Claude reads the setup but never sends suggestions",
+          "FIX": "If Claude asks for permission to use propose_changes, allow it. If you use a key, it may be read only, so create one that can read and suggest changes."
         },
         "UNREADABLE": {
           "TITLE": "MagpieReply can't read the answer",

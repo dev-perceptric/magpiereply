@@ -194,6 +194,9 @@ describe('McpAccessCard', () => {
     expect(wrapper.text()).toContain(
       'Sign in with your Acme Desk login when your AI app asks.'
     );
+    expect(wrapper.find('[aria-label="Acme Desk address"]').exists()).toBe(
+      true
+    );
   });
 
   it('looks the same as before while signing in is off, loading or unknown', async () => {

@@ -104,7 +104,7 @@
         "DISCONNECT": "Disconnect",
         "DISCONNECT_LABEL": "Disconnect {name}",
         "DISCONNECT_TITLE": "Disconnect {name}?",
-        "DISCONNECT_BODY": "It won't reach your accounts anymore. What it already made stays. To use it again, sign in from the app.",
+        "DISCONNECT_BODY": "It can't use your login to reach your accounts anymore. What it already made stays. Keys you gave it keep working until you revoke them. To use it again, sign in from the app.",
         "DISCONNECTED": "{name} is disconnected",
         "DISCONNECT_ERROR": "We couldn't disconnect this app. Please try again.",
         "FETCH_ERROR": "We couldn't load your connected AI apps. Please try again.",
