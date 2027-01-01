@@ -62,15 +62,35 @@ RSpec.describe Magpie::ChannelSettings do
 
     it 'gets the away message when Magpie hands over' do
       customer_writes
-      perform_enqueued_jobs(only: Magpie::AwayMessageJob) { conversation.bot_handoff! }
+      perform_enqueued_jobs(only: Magpie::HandoffMessagesJob) { conversation.bot_handoff! }
       expect(conversation.messages.template.map(&:content)).to eq(['We are away'])
+    end
+
+    context 'when the customer left no email' do
+      let(:inbox) { create(:channel_widget, account: account).inbox.tap { |inbox| inbox.update!(enable_email_collect: true) } }
+
+      before { conversation.contact.update!(email: nil) }
+
+      it 'asks for one only after Magpie hands over' do
+        customer_writes
+        expect(conversation.messages.template).to be_empty
+
+        perform_enqueued_jobs(only: Magpie::HandoffMessagesJob) { conversation.bot_handoff! }
+        expect(conversation.messages.template.pluck(:content_type)).to eq(%w[text input_email])
+      end
+
+      it 'asks straight away when the team left the choice off' do
+        link.update!(settings: settings.merge('hold_templates' => false))
+        customer_writes
+        expect(conversation.messages.template.pluck(:content_type)).to eq(%w[text input_email])
+      end
     end
 
     it 'gets no away message when a teammate already answered' do
       customer_writes
       conversation.bot_handoff!
       create(:message, conversation: conversation, account: account, inbox: inbox, message_type: :outgoing, sender: create(:user, account: account))
-      Magpie::AwayMessageJob.perform_now(conversation)
+      Magpie::HandoffMessagesJob.perform_now(conversation)
       expect(conversation.messages.template).to be_empty
     end
 
@@ -78,7 +98,7 @@ RSpec.describe Magpie::ChannelSettings do
       link.update!(settings: settings.merge('hold_templates' => false))
       customer_writes
       expect(conversation.messages.template.map(&:content)).to include('We are away')
-      expect { conversation.bot_handoff! }.not_to have_enqueued_job(Magpie::AwayMessageJob)
+      expect { conversation.bot_handoff! }.not_to have_enqueued_job(Magpie::HandoffMessagesJob)
     end
   end
 

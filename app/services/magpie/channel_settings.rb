@@ -12,9 +12,14 @@ class Magpie::ChannelSettings
     @inbox = inbox
   end
 
-  # Whether the greeting and the "we're away" message wait, because Magpie answers this chat itself.
+  # Whether Magpie answers new messages here itself right now.
+  def answers_now?
+    settings['mode'] == 'auto' && in_hours?
+  end
+
+  # Whether the greeting, the "we're away" message and the email form wait, because Magpie answers this chat itself.
   def holds_templates?
-    settings['mode'] == 'auto' && settings['hold_templates'] == true && in_hours?
+    settings['hold_templates'] == true && answers_now?
   end
 
   def ai_label?

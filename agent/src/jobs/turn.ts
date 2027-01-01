@@ -189,9 +189,12 @@ async function answerWithBrain(
     // The app may have saved it on that earlier try, and only its answer got lost.
     const wasSent = messages.some(message => isPublicReply(message) && message.id > state.lastMessageId && message.content === state.pendingReply);
     const draftId = state.pendingReplyDraftId ?? null;
+    // A teammate answered before this try, so the saved reply would talk over them.
+    const isTooLate = !wasSent && messages.some(message => isFromPerson(message) && message.id > state.lastMessageId);
     if (wasSent) await recordAutoReply(deps, ids, conversationId, state.pendingReply, draftId, true, 0);
-    else await sendAutoReply(deps, app, ids, conversationId, state.pendingReply, draftId, true, state.pendingReplyCounts);
-    state = { ...state, pendingReply: null, pendingReplyDraftId: null, pendingReplyCounts: false, autoReplies: (state.autoReplies ?? 0) + 1 };
+    else if (!isTooLate) await sendAutoReply(deps, app, ids, conversationId, state.pendingReply, draftId, true, state.pendingReplyCounts);
+    const sentReplies = (state.autoReplies ?? 0) + (isTooLate ? 0 : 1);
+    state = { ...state, pendingReply: null, pendingReplyDraftId: null, pendingReplyCounts: false, autoReplies: sentReplies };
     await saveConversationState(deps.db, team.id, conversationId, state);
   }
   if (state.pendingNote) {
@@ -200,7 +203,7 @@ async function answerWithBrain(
     await saveConversationState(deps.db, team.id, conversationId, state);
   }
 
-  const auto = mode === 'auto' && !(await getFlag(deps.db, 'auto_paused'));
+  let auto = mode === 'auto' && !(await getFlag(deps.db, 'auto_paused'));
   const conversation = await app.getConversation(team.accountId, conversationId);
   const isBack = Boolean(state.withPeople) && conversation.status === 'pending';
   if (!isBack && isWithPeople(conversation, state, messages, auto)) {
@@ -476,6 +479,15 @@ async function answerWithBrain(
   if ((result.sources ?? []).length === 0 && (result.handoff || !result.reply)) {
     const newest = fresh.findLast(message => message.content);
     await recordGap(deps.db, team.id, { conversationId, runId, question: newest?.content ?? '' });
+  }
+
+  // Writing an answer takes a while. When people stepped in or Auto went off meanwhile, the answer becomes a draft.
+  if (auto) {
+    const change = await changeSinceStart(deps.db, app, team, { conversationId, inboxId: ctx.inboxId, wasPending: conversation.status === 'pending', newestSeen: newestId(messages) });
+    if (change) {
+      auto = false;
+      await recordStep(deps.db, { runId, name: 'not_sent', output: { reason: change }, durationMs: 0 });
+    }
   }
 
   const named = result.handoff ? prepared.teams.find(candidate => candidate.name === result.handoff!.team) : undefined;
@@ -839,6 +851,22 @@ function isWithPeople(conversation: AppConversation, state: ConversationState, m
   if (conversation.status === 'pending') return false;
   if (state.withPeople) return true;
   return auto && (conversation.meta.assignee_type === 'User' || messages.some(isFromPerson));
+}
+
+// Why an answer written in Auto shouldn't go out anymore, or null when nothing changed while Magpie wrote it.
+async function changeSinceStart(
+  db: Db,
+  app: AppClient,
+  team: Team,
+  turn: { conversationId: number; inboxId: number | null; wasPending: boolean; newestSeen: number },
+): Promise<'auto_off' | 'teammate_replied' | 'teammate_took_over' | null> {
+  const teamNow = await findTeam(db, team.id);
+  const isPaused = (await getFlag(db, 'auto_paused')) || (await getFlag(db, 'all_paused'));
+  if (!teamNow || isPaused || (await modeForTurn(db, teamNow, turn.inboxId ?? undefined)) !== 'auto') return 'auto_off';
+  const messages = await app.listMessages(team.accountId, turn.conversationId);
+  if (messages.some(message => isFromPerson(message) && message.id > turn.newestSeen)) return 'teammate_replied';
+  const conversation = await app.getConversation(team.accountId, turn.conversationId);
+  return turn.wasPending && conversation.status === 'open' ? 'teammate_took_over' : null;
 }
 
 function isOutgoing(message: AppMessage): boolean {
