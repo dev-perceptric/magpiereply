@@ -25,6 +25,7 @@ const CHANGES = {
   changes: [{ section: 'guidance', op: 'add', value: { category: 'other', title: 'Shipping', text: 'We ship in 2 days.' }, reason: 'From our wiki.' }],
 };
 const TRY_AGAIN = "MagpieReply didn't answer as expected. Try again in a moment.";
+const MAY_HAVE_WORKED = 'This may have worked. Check with list_accounts before you try again.';
 
 const session = (changes: object = {}) => ({ user: { id: 1, name: 'Ada' }, client_name: 'Claude Code', scopes: SCOPES, accounts: [ACME], ...changes });
 
@@ -350,7 +351,7 @@ describe('working across accounts', () => {
     });
     expect(named('list_sources').inputSchema.required).toBeUndefined();
     expect(named('list_accounts').inputSchema.properties).toEqual({});
-    expect(tools.filter(tool => !tool.annotations.readOnlyHint).map(tool => tool.name)).toEqual(['propose_changes']);
+    expect(tools.filter(tool => !tool.annotations.readOnlyHint).map(tool => tool.name)).toEqual(['propose_changes', 'create_account', 'add_website']);
   });
 });
 
@@ -374,19 +375,43 @@ describe('callApp', () => {
     await expect(callApp(oauth, caller(), 'POST', '/internal/mcp/accounts/4/websites', {})).rejects.toThrow(new ToolError('That website is already added.'));
   });
 
-  it.each<[string, () => Response | Promise<Response>]>([
+  const unclear: [string, () => Response | Promise<Response>][] = [
+    ['a 5xx, whatever it says', () => Response.json({ error: 'PG::ConnectionBad at 10.0.0.1' }, { status: 500 })],
+    ['an answer that is not JSON', () => new Response('<h1>Hello</h1>')],
+    ['an app that is down', () => Promise.reject(new TypeError(`fetch failed with ${TOKEN}`))],
+  ];
+  const refused: typeof unclear = [
     ['a token that just ended', () => Response.json({ error: 'invalid_token' }, { status: 401 })],
     ['a busy app', () => new Response('Retry later\n', { status: 429 })],
     ['a 4xx without a sentence', () => Response.json({ error: '' }, { status: 422 })],
-    ['a 5xx, whatever it says', () => Response.json({ error: 'PG::ConnectionBad at 10.0.0.1' }, { status: 500 })],
     ['a redirect', () => new Response(null, { status: 302, headers: { location: 'https://elsewhere.example.com' } })],
-    ['an answer that is not JSON', () => new Response('<h1>Hello</h1>')],
-    ['an app that is down', () => Promise.reject(new TypeError(`fetch failed with ${TOKEN}`))],
-  ])('asks to try again after %s', async (_case, answer) => {
+  ];
+
+  it.each([...unclear, ...refused])('asks to try a GET again after %s', async (_case, answer) => {
+    rails = answer;
+
+    await expect(callApp(oauth, caller(), 'GET', '/internal/mcp/session')).rejects.toThrow(new ToolError(TRY_AGAIN));
+  });
+
+  it.each(unclear)('asks to check a POST first after %s', async (_case, answer) => {
+    rails = answer;
+
+    await expect(callApp(oauth, caller(), 'POST', '/internal/mcp/accounts', {})).rejects.toThrow(new ToolError(MAY_HAVE_WORKED));
+  });
+
+  it.each(refused)('asks to try a POST again after %s, because nothing was made', async (_case, answer) => {
     rails = answer;
 
     await expect(callApp(oauth, caller(), 'POST', '/internal/mcp/accounts', {})).rejects.toThrow(new ToolError(TRY_AGAIN));
   });
+
+  it.each(['//elsewhere.example.com/internal', 'https://elsewhere.example.com/', '/\\elsewhere.example.com', 'http://app.internal.example.com/'])(
+    'never sends the token to another origin: %s',
+    async path => {
+      await expect(callApp(oauth, caller(), 'GET', path)).rejects.toThrow('another origin');
+      expect(asked).toEqual([]);
+    },
+  );
 
   it('never runs for a key, which names no person', async () => {
     await expect(callApp(oauth, caller({ kind: 'key', token: null }), 'GET', '/internal/mcp/session')).rejects.toThrow();

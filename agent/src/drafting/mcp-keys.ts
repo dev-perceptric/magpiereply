@@ -11,7 +11,7 @@ export const DEFAULT_MCP_KEY_DAYS = 90;
 export const MCP_ACCESS = ['read', 'suggest'] as const;
 export type McpAccess = (typeof MCP_ACCESS)[number];
 export const MCP_CALLS_PER_MINUTE = 60;
-export const SECRET_PREFIX = 'mr_mcp_';
+export const MCP_KEY_PREFIX = 'mr_mcp_';
 // Anything else can't be a key, so it's refused without asking the database.
 const SECRET_SHAPE = /^mr_mcp_[A-Za-z0-9_-]{43}$/;
 
@@ -64,7 +64,7 @@ export async function createMcpKey(
       await client.query('rollback');
       return 'full';
     }
-    const secret = SECRET_PREFIX + newHookId();
+    const secret = MCP_KEY_PREFIX + newHookId();
     const inserted = await client.query<KeyRow>(
       `insert into agent.mcp_keys (team_id, name, key_hash, created_by, access, expires_at)
        values ($1, $2, $3, $4, $5, now() + make_interval(days => $6)) returning ${COLUMNS}`,

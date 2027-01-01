@@ -129,6 +129,9 @@ module Redis::RedisKeys
   # MCP server an OAuth sign-in started for, keyed by the OAuth state, so the callback finds the server
   CAPTAIN_MCP_OAUTH_STATE = 'CAPTAIN::MCP::OAUTH_STATE::%<state>s'.freeze
 
+  # An account being connected to the agent service, so two requests at once don't both make its Magpie bot
+  MAGPIE_CONNECT_KEY = 'MAGPIE_CONNECT::%<account_id>d'.freeze
+
   # A message being translated into one language, so two teammates opening the chat don't both translate it
   MESSAGE_TRANSLATION = 'MESSAGE_TRANSLATION::%<message_id>d::%<locale>s'.freeze
 end

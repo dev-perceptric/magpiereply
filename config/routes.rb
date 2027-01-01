@@ -881,6 +881,9 @@ Rails.application.routes.draw do
     namespace :internal do
       namespace :mcp do
         resource :session, only: [:show]
+        resources :accounts, only: [:create] do
+          resources :websites, only: [:create]
+        end
       end
     end
   end

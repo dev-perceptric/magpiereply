@@ -16,6 +16,7 @@ const HTTP_SERVER_ERROR = 500;
 // With the " (" and ")" around the app, this keeps a name within the 100 letters others who sign changes get.
 const MAX_NAME_PART = 48;
 const TRY_AGAIN = "MagpieReply didn't answer as expected. Try again in a moment.";
+export const MAY_HAVE_WORKED = 'This may have worked. Check with list_accounts before you try again.';
 
 export interface OauthDeps {
   // Where Rails answers, the only place a token is ever sent.
@@ -55,13 +56,16 @@ interface AppAnswer {
 }
 
 // Answers null when Rails is down or too slow. Logs only the kind of error, because its message can hold a header.
+// Build the path from constants and numeric ids only.
 async function askApp(
   deps: OauthDeps,
   token: string,
   request: { method: 'GET' | 'POST'; path: string; body?: unknown; timeoutMs: number },
 ): Promise<AppAnswer | null> {
+  const address = new URL(request.path, deps.appUrl);
+  if (address.origin !== new URL(deps.appUrl).origin) throw new Error('The path leads to another origin than the app.');
   try {
-    const response = await (deps.fetchFn ?? fetch)(new URL(request.path, deps.appUrl), {
+    const response = await (deps.fetchFn ?? fetch)(address, {
       method: request.method,
       headers: {
         authorization: `Bearer ${deps.serviceKey}`,
@@ -127,18 +131,19 @@ export async function oauthCaller(deps: OauthDeps, token: string): Promise<McpCa
 }
 
 // Calls Rails as the person who signed in. Rails explains a refusal as { error: 'A sentence.' }, which the person gets to
-// see. The caller checks the shape of T.
+// see. After a POST without a clear answer, they have to check first, so nothing is made twice. The caller checks the shape of T.
 export async function callApp<T>(deps: OauthDeps, caller: McpCaller, method: 'GET' | 'POST', path: string, body?: unknown): Promise<T> {
   if (caller.token === null) throw new Error('callApp needs someone who signed in');
   const answer = await askApp(deps, caller.token, { method, path, body, timeoutMs: CALL_TIMEOUT_MS });
-  if (!answer) throw new ToolError(TRY_AGAIN);
+  const unclear = method === 'POST' ? MAY_HAVE_WORKED : TRY_AGAIN;
+  if (!answer) throw new ToolError(unclear);
   if (isSuccess(answer.status) && answer.body !== null) return answer.body as T;
   // A 401 holds a code for us. The next call finds out whether the person has to sign in again.
   const isForPerson = answer.status >= 400 && answer.status < HTTP_SERVER_ERROR && answer.status !== HTTP_UNAUTHORIZED;
   const refusal = refusalIn(answer.body);
   if (isForPerson && refusal) throw new ToolError(refusal);
   console.error(`[mcp] ${method} ${path} answered ${answer.status}`);
-  throw new ToolError(TRY_AGAIN);
+  throw new ToolError(isSuccess(answer.status) || answer.status >= HTTP_SERVER_ERROR ? unclear : TRY_AGAIN);
 }
 
 // What a 401 says, so the AI app can find the sign-in.

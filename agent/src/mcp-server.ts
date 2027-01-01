@@ -2,7 +2,7 @@ import { Hono, type Context } from 'hono';
 import { bodyLimit } from 'hono/body-limit';
 import { z } from 'zod';
 import { aiUsage } from './drafting/limits.js';
-import { SECRET_PREFIX, teamForMcpKey, type McpAccess } from './drafting/mcp-keys.js';
+import { MCP_KEY_PREFIX, teamForMcpKey, type McpAccess } from './drafting/mcp-keys.js';
 import { aiTrainFor, listSets, SET_FULL } from './drafting/store.js';
 import { suggest, Suggestions } from './drafting/suggest.js';
 import { ACCOUNT_TOOLS } from './mcp/account-tools.js';
@@ -13,8 +13,8 @@ import { findTeam } from './repo.js';
 import { monthSpend } from './trust.js';
 
 // The MCP server a team's own AI apps connect to: Streamable HTTP with plain JSON answers and no sessions, signed in
-// with a team key or by a person (src/mcp/oauth.ts). It reads a team's setup and proposes changes. Nothing here keeps, drops,
-// publishes or rolls back. src/mcp.ts is the client side of the same transport.
+// with a team key or by a person (src/mcp/oauth.ts). It reads a team's setup and proposes changes, and a person who allowed it
+// can make accounts and add websites. Nothing here keeps, drops, publishes or rolls back. src/mcp.ts is the client side of the same transport.
 
 const PROTOCOL_VERSION = '2025-06-18';
 const SERVER_INFO = { name: 'MagpieReply', version: '1' };
@@ -90,7 +90,7 @@ const KEY_SCOPES: Record<McpAccess, Scope[]> = { read: ['magpie:read'], suggest:
 // A key works in its own account and is counted here. Everything else has to be the token of someone who signed in,
 // which Rails counts.
 async function findCaller(deps: McpServerDeps, token: string): Promise<McpCaller | 'busy' | 'unavailable' | null> {
-  if (!token.startsWith(SECRET_PREFIX)) return deps.oauth ? oauthCaller(deps.oauth, token) : null;
+  if (!token.startsWith(MCP_KEY_PREFIX)) return deps.oauth ? oauthCaller(deps.oauth, token) : null;
   const owner = await teamForMcpKey(deps.db, token);
   if (!owner || owner === 'busy') return owner;
   const { accountId, accountName, keyName, access } = owner;

@@ -93,6 +93,11 @@ en:
       turn_invalid: 'Send the turn as a number.'
       include_conversations_invalid: 'Say whether Magpie may read past conversations.'
       answer_invalid: 'Send the answer as text.'
+    mcp:
+      account_missing: "You can't manage this account with this connection."
+      manage_missing: "This connection can't make changes in your accounts. Connect your AI app again to allow it."
+      signup_off: 'New accounts are turned off on this installation.'
+      daily_limit: 'You can add %{count} accounts a day this way. Try again tomorrow.'
     voice:
       inbox_name: 'Phone calls'
       unknown_caller: 'Unknown caller'

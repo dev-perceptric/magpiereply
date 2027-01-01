@@ -1,0 +1,156 @@
+import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import type { Db } from '../src/db.js';
+import { createMcpKey } from '../src/drafting/mcp-keys.js';
+import { createHttpApp } from '../src/http.js';
+import { callTool, listTools } from '../src/mcp.js';
+import { createTestTeam, ENCRYPTION_KEY, freshDb } from './helpers.js';
+
+const MCP_URL = 'https://agent.example.com/mcp';
+const TOKEN = 'oauth-token-of-ada';
+const SCOPES = ['magpie:read', 'magpie:suggest', 'magpie:manage'];
+const ACME = { id: 4, name: 'Acme' };
+const CAPY = { id: 5, name: 'Capybaroar' };
+const MADE = {
+  account: CAPY,
+  created: true,
+  connected: true,
+  trial_ends_at: '2027-01-15T10:00:00.000Z',
+  url: 'https://app.example.com/app/accounts/5/ai-agent',
+};
+const SOURCE = { id: 7, url: 'https://acme.example.com/', status: 'reading' };
+const MAY_HAVE_WORKED = 'This may have worked. Check with list_accounts before you try again.';
+
+let db: Db;
+let session: { scopes: string[]; accounts: object[] };
+// What Rails answers to a POST, and the POSTs it got.
+let rails: () => Response | Promise<Response>;
+let posted: { url: string; token: string | null; body: unknown }[];
+
+const railsFetch = (async (url: string | URL, init: RequestInit = {}) => {
+  if (init.method === 'GET') return Response.json({ user: { id: 1, name: 'Ada' }, client_name: 'Claude Code', ...session });
+  posted.push({ url: url.toString(), token: new Headers(init.headers).get('x-mcp-token'), body: JSON.parse(init.body as string) });
+  return rails();
+}) as typeof fetch;
+const fetchFn = ((url: string, init?: RequestInit) =>
+  createHttpApp({
+    db,
+    encryptionKey: ENCRYPTION_KEY,
+    enqueueTurn: async () => true,
+    healthCheck: async () => undefined,
+    mcp: {
+      publicAppUrl: 'https://app.example.com',
+      oauth: {
+        appUrl: 'https://app.internal.example.com',
+        serviceKey: 'service-key-that-is-at-least-32-chars',
+        issuer: 'https://app.example.com',
+        resource: MCP_URL,
+        fetchFn: railsFetch,
+      },
+    },
+  }).request(new URL(url).pathname, init)) as typeof fetch;
+
+const call = (name: string, args: Record<string, unknown>) => callTool(MCP_URL, TOKEN, name, args, fetchFn);
+const tools = async (token = TOKEN) => (await listTools(MCP_URL, token, fetchFn)) as any[];
+const errorOf = async (name: string, args: object) => {
+  const body = JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name, arguments: args } });
+  const response = await fetchFn(MCP_URL, { method: 'POST', headers: { authorization: `Bearer ${TOKEN}` }, body });
+  const { result } = (await response.json()) as any;
+  return result.isError ? (result.content[0].text as string) : null;
+};
+
+beforeEach(async () => {
+  await db?.end();
+  db = await freshDb();
+  session = { scopes: SCOPES, accounts: [ACME] };
+  rails = () => Response.json(MADE, { status: 201 });
+  posted = [];
+  vi.spyOn(console, 'error').mockImplementation(() => undefined);
+});
+afterEach(() => vi.restoreAllMocks());
+afterAll(async () => db.end());
+
+describe('who gets the tools that make things', () => {
+  it('hides them from a key and from a person who did not allow it', async () => {
+    const { teamId } = await createTestTeam(db, { accountId: ACME.id });
+    const key = await createMcpKey(db, teamId, { name: 'Laptop', by: 'Ada', access: 'suggest' });
+    if (key === 'full') throw new Error('no room for a key');
+    session.scopes = ['magpie:read', 'magpie:suggest'];
+
+    for (const token of [key.secret, TOKEN]) {
+      const names = (await tools(token)).map(tool => tool.name);
+      expect(names).toContain('propose_changes');
+      expect(names).not.toContain('create_account');
+      expect(names).not.toContain('add_website');
+    }
+  });
+
+  it('describes them to everyone else', async () => {
+    const made = (await tools()).filter(tool => ['create_account', 'add_website'].includes(tool.name));
+
+    expect(made.map(tool => tool.annotations)).toEqual(Array(2).fill({ readOnlyHint: false, destructiveHint: false }));
+    expect(made.find(tool => tool.name === 'create_account').description).toBe(
+      'Make a new MagpieReply account for one brand or app. It starts a free trial. Ask the person before you use this.',
+    );
+  });
+});
+
+describe('create_account', () => {
+  it('makes the account as the person and says what comes next', async () => {
+    expect(await call('create_account', { name: 'Capybaroar' })).toEqual({
+      ...MADE,
+      next: 'Add the website with add_website, then suggest its training with propose_changes.',
+    });
+    expect(posted).toEqual([{ url: 'https://app.internal.example.com/internal/mcp/accounts', token: TOKEN, body: { name: 'Capybaroar' } }]);
+  });
+
+  it("says when Magpie isn't connected yet", async () => {
+    rails = () => Response.json({ ...MADE, created: false, connected: false, trial_ends_at: null });
+
+    expect(await call('create_account', { name: 'Capybaroar' })).toMatchObject({
+      created: false,
+      trial_ends_at: null,
+      next: "Magpie isn't connected yet. add_website will try again.",
+    });
+  });
+});
+
+describe('add_website', () => {
+  beforeEach(() => {
+    rails = () => Response.json({ source: SOURCE }, { status: 201 });
+  });
+
+  it('works on an account Magpie is not connected to yet', async () => {
+    session.accounts = [ACME, CAPY];
+
+    expect(await call('add_website', { account_id: CAPY.id, url: SOURCE.url })).toEqual({ source: SOURCE });
+    expect(posted).toEqual([{ url: 'https://app.internal.example.com/internal/mcp/accounts/5/websites', token: TOKEN, body: { url: SOURCE.url } }]);
+  });
+
+  it('needs to know which account, and only takes one they manage', async () => {
+    expect(await errorOf('add_website', { account_id: 99, url: SOURCE.url })).toBe("You can't manage account 99 with this connection.");
+    session.accounts = [ACME, CAPY];
+    expect(await errorOf('add_website', { url: SOURCE.url })).toMatch(/^Choose an account with account_id\./);
+    expect(posted).toEqual([]);
+  });
+});
+
+describe.each([
+  ['create_account', { name: 'Capybaroar' }],
+  ['add_website', { url: SOURCE.url }],
+])('when %s goes wrong', (name, args) => {
+  it("passes on Rails' sentence for a 4xx", async () => {
+    rails = () => Response.json({ error: 'You can add 10 accounts a day this way. Try again tomorrow.' }, { status: 422 });
+
+    expect(await errorOf(name, args)).toBe('You can add 10 accounts a day this way. Try again tomorrow.');
+  });
+
+  it.each<[string, () => Response | Promise<Response>]>([
+    ['a 5xx', () => Response.json({ error: 'Magpie AI is unreachable right now.' }, { status: 502 })],
+    ['a timeout', () => Promise.reject(new DOMException('took too long', 'TimeoutError'))],
+    ['an answer of another shape', () => Response.json({ account: null, source: null }, { status: 201 })],
+  ])('asks to check first after %s', async (_case, answer) => {
+    rails = answer;
+
+    expect(await errorOf(name, args)).toBe(MAY_HAVE_WORKED);
+  });
+});
