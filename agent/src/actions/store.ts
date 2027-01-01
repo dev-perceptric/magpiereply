@@ -302,6 +302,12 @@ export async function actionsSince(db: Db, teamId: number, customerEmail: string
   return result.rows.map(toAction);
 }
 
+// The newest action for one payment or change, whatever came of it.
+export async function lastActionOn(db: Db, teamId: number, targetId: string): Promise<Action | null> {
+  const result = await db.query<Row>('select * from agent.actions where team_id = $1 and target_id = $2 order by id desc limit 1', [teamId, targetId]);
+  return result.rows[0] ? toAction(result.rows[0]) : null;
+}
+
 // Notes that the customer was asked, and how often. The first question is the one an answer has to follow.
 export async function markAsked(db: Db, actionId: number, firstMessageId: number, times: number): Promise<void> {
   await db.query("update agent.actions set asked_message_id = $2, times_asked = $3 where id = $1 and status = 'awaiting_customer'", [

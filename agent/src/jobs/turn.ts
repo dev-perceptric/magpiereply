@@ -154,7 +154,7 @@ export async function handleTurn(deps: TurnDeps, job: { id: string; data: TurnJo
         reply: message,
       });
     }
-    throw error; // the queue retries with growing waits, then gives up and leaves it to people
+    throw error; // the queue retries with growing waits, then gives up and turn-failed.ts hands it to people
   }
 }
 
@@ -186,7 +186,11 @@ async function answerWithBrain(
 
   // Work an earlier try saved but didn't finish: a reply to send, then a note to post. Each goes out once.
   if (state.pendingReply) {
-    await sendAutoReply(deps, app, ids, conversationId, state.pendingReply, state.pendingReplyDraftId ?? null, true, state.pendingReplyCounts);
+    // The app may have saved it on that earlier try, and only its answer got lost.
+    const wasSent = messages.some(message => isPublicReply(message) && message.id > state.lastMessageId && message.content === state.pendingReply);
+    const draftId = state.pendingReplyDraftId ?? null;
+    if (wasSent) await recordAutoReply(deps, ids, conversationId, state.pendingReply, draftId, true, 0);
+    else await sendAutoReply(deps, app, ids, conversationId, state.pendingReply, draftId, true, state.pendingReplyCounts);
     state = { ...state, pendingReply: null, pendingReplyDraftId: null, pendingReplyCounts: false, autoReplies: (state.autoReplies ?? 0) + 1 };
     await saveConversationState(deps.db, team.id, conversationId, state);
   }
@@ -682,11 +686,23 @@ async function sendAutoReply(
 ): Promise<void> {
   const sendStart = Date.now();
   await app.sendReply(ids.accountId, conversationId, reply, sources, isAnswer);
+  await recordAutoReply(deps, ids, conversationId, reply, draftId, usesLimit, Date.now() - sendStart);
+}
+
+async function recordAutoReply(
+  deps: TurnDeps,
+  ids: { teamId: number; runId: number },
+  conversationId: number,
+  reply: string,
+  draftId: number | null,
+  usesLimit: boolean,
+  durationMs: number,
+): Promise<void> {
   if (draftId !== null) {
     await closeDraft(deps.db, { teamId: ids.teamId, draftId, status: 'sent', sentContent: reply, actedBy: 'Magpie', sentBy: 'magpie' });
   }
   await countAutoReply(deps.db, ids.teamId, conversationId, usesLimit);
-  await recordStep(deps.db, { runId: ids.runId, name: 'auto_send', durationMs: Date.now() - sendStart });
+  await recordStep(deps.db, { runId: ids.runId, name: 'auto_send', durationMs });
 }
 
 // Magpie answered the words, so the person reading along should know there was more.

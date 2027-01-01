@@ -7,6 +7,7 @@ soon as it's done. No OCR: scanned pages without a text layer come back empty.
 from __future__ import annotations
 
 import asyncio
+import codecs
 import os
 import re
 import tempfile
@@ -88,10 +89,20 @@ def _convert_in_child(path: str) -> str:
         receiver.close()
 
 
+def decode_text(data: bytes) -> str:
+    """Text files are mostly UTF-8. Windows also saves them as UTF-16, which starts with a mark, or as cp1252."""
+    if data.startswith((codecs.BOM_UTF16_LE, codecs.BOM_UTF16_BE)):
+        return data.decode("utf-16", errors="replace")
+    try:
+        return data.decode("utf-8-sig")
+    except UnicodeDecodeError:
+        return data.decode("cp1252", errors="replace")
+
+
 async def read_file(file_name: str, data: bytes) -> list[dict[str, str | None]]:
     extension = Path(file_name).suffix.lower()
     if extension in TEXT_EXTENSIONS:
-        markdown = data.decode("utf-8", errors="replace")
+        markdown = decode_text(data)
     elif extension in DOCLING_EXTENSIONS:
         async with _one_at_a_time:
             with tempfile.TemporaryDirectory() as folder:

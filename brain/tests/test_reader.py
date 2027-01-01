@@ -1,3 +1,5 @@
+import socket
+
 import pytest
 from fastapi.testclient import TestClient
 
@@ -133,3 +135,25 @@ def test_pages_that_answer_customers_are_read_before_the_catalog():
 
 def test_a_key_word_inside_another_word_does_not_count():
     assert page_priority("https://shop.example/storefronts-we-like") == page_priority("https://shop.example/our-story")
+
+
+@pytest.mark.parametrize("url", ["https://shop..com", "https://shop.com:http", "https://[::1", "https://" + "a" * 70 + ".com"])
+async def test_a_mistyped_address_gets_a_message_and_not_a_crash(url):
+    with pytest.raises(UnsafeUrl):
+        await check_public_url(url)
+
+
+@pytest.mark.parametrize("encoding", ["utf-8", "utf-8-sig", "utf-16", "cp1252"])
+async def test_text_files_from_windows_keep_their_letters(encoding):
+    [page] = await read_file("prices.txt", "Café menu: 5 €".encode(encoding))
+    assert page["markdown"] == "Café menu: 5 €"
+
+
+@pytest.mark.parametrize("ip", ["127.0.0.1", "10.0.0.4", "169.254.169.254"])
+def test_the_crawler_never_connects_inside_our_network(ip):
+    with pytest.raises(OSError):
+        web.public_socket((socket.AF_INET, socket.SOCK_STREAM, 0, "", (ip, 80)))
+
+
+def test_the_crawler_connects_to_public_addresses():
+    web.public_socket((socket.AF_INET, socket.SOCK_STREAM, 0, "", ("93.184.215.14", 443))).close()

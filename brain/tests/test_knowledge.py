@@ -103,3 +103,17 @@ async def test_a_file_from_before_is_converted_and_still_searches(tmp_path):
     assert not (tmp_path / "team-one.json").exists()
     reopened = KnowledgeStore(tmp_path, fake_embed_factory())
     assert reopened.pieces("one")[0].title == "Gift cards"
+
+
+def test_a_long_table_is_cut_between_rows_and_keeps_its_header():
+    rows = [f"| Size {n} | ${n}.00 |" for n in range(500)]
+    pieces = split_article(Article(id=1, title="Prices", body="\n".join(["| Item | Price |", "|---|---|", *rows])))
+    assert max(map(len, pieces)) < 1200
+    assert all(piece.startswith("Prices\n\n| Item | Price |\n|---|---|\n") for piece in pieces)
+    assert all(any(row in piece for piece in pieces) for row in rows)
+
+
+def test_one_endless_line_is_cut_between_words():
+    pieces = split_article(Article(id=1, title="Terms", body="word " * 2000))
+    assert max(map(len, pieces)) < 1000
+    assert " ".join(pieces).count("word") == 2000

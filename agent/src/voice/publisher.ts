@@ -180,22 +180,60 @@ async function push(deps: VoiceDeps, agent: VoiceAgent, draft: VoiceDraft, copy:
   return id;
 }
 
-// One push at a time for each agent. When Cartesia lost something the agent points to, it's all made again once.
-async function pushSafely(deps: VoiceDeps, agent: VoiceAgent, draft: VoiceDraft, copy: keyof typeof COLUMNS): Promise<string> {
-  return inTransaction(deps.db, async held => {
-    await lock(held, `agent ${agent.id}`);
-    try {
-      return await push(deps, agent, draft, copy);
-    } catch (error) {
-      if (!isMissing(error)) throw error;
-      const said = (error as Error).message.toLowerCase();
-      // Every agent uses these, so they're only made again when they're what's missing.
-      if (said.includes('tool')) await deps.db.query("delete from agent.voice_shared where key like 'tool:%'");
-      else if (said.includes('webhook')) await deps.db.query('delete from agent.voice_shared where key = $1', [EVENTS_KEY]);
-      else await deps.db.query('delete from agent.voice_objects where voice_agent_id = $1', [agent.id]);
-      return push(deps, agent, draft, copy);
-    }
-  });
+// A push holds one database connection while it uses others, and the pool has 10. More at once could take them all and
+// wait for each other forever.
+const MAX_PUSHES = 3;
+let pushing = 0;
+const waitingToPush: Array<() => void> = [];
+
+async function whenFree<T>(work: () => Promise<T>): Promise<T> {
+  if (pushing < MAX_PUSHES) pushing += 1;
+  else await new Promise<void>(resolve => waitingToPush.push(resolve));
+  try {
+    return await work();
+  } finally {
+    // The next one takes over this place.
+    const next = waitingToPush.shift();
+    if (next) next();
+    else pushing -= 1;
+  }
+}
+
+// One push at a time for each agent, with the settings as they are once it's this push's turn. `save` runs before the
+// next push reads them.
+async function pushSafely(
+  deps: VoiceDeps,
+  { id, teamId }: VoiceAgent,
+  copy: keyof typeof COLUMNS,
+  draftOf: (agent: VoiceAgent) => VoiceDraft,
+  save?: (held: Lock, draft: VoiceDraft) => Promise<unknown>,
+): Promise<string> {
+  return whenFree(() =>
+    inTransaction(deps.db, async held => {
+      await lock(held, `agent ${id}`);
+      const agent = await findAgent(deps.db, teamId, id);
+      if (!agent) throw new CartesiaError('That agent was deleted.', 404);
+      const draft = draftOf(agent);
+      const cartesiaId = await pushAgain(deps, agent, draft, copy);
+      await save?.(held, draft);
+      return cartesiaId;
+    }),
+  );
+}
+
+// When Cartesia lost something the agent points to, it's all made again once.
+async function pushAgain(deps: VoiceDeps, agent: VoiceAgent, draft: VoiceDraft, copy: keyof typeof COLUMNS): Promise<string> {
+  try {
+    return await push(deps, agent, draft, copy);
+  } catch (error) {
+    if (!isMissing(error)) throw error;
+    const said = (error as Error).message.toLowerCase();
+    // Every agent uses these, so they're only made again when they're what's missing.
+    if (said.includes('tool')) await deps.db.query("delete from agent.voice_shared where key like 'tool:%'");
+    else if (said.includes('webhook')) await deps.db.query('delete from agent.voice_shared where key = $1', [EVENTS_KEY]);
+    else await deps.db.query('delete from agent.voice_objects where voice_agent_id = $1', [agent.id]);
+    return push(deps, agent, draft, copy);
+  }
 }
 
 // Deletes what nothing uses any more. Whatever fails stays listed for the next time.
@@ -218,27 +256,30 @@ export async function sweepRemovals(deps: Pick<VoiceDeps, 'db' | 'client'>): Pro
 
 // Sends the draft to the agent that answers calls. The next call uses it.
 export async function publishAgent(deps: VoiceDeps, agent: VoiceAgent): Promise<VoiceAgent> {
-  await pushSafely(deps, agent, agent.draft, 'live');
-  await deps.db.query('update agent.voice_agents set live = $2, published_at = now() where id = $1', [agent.id, JSON.stringify(agent.draft)]);
+  await pushSafely(
+    deps,
+    agent,
+    'live',
+    current => current.draft,
+    (held, draft) => held.query('update agent.voice_agents set live = $2, published_at = now() where id = $1', [agent.id, JSON.stringify(draft)]),
+  );
   await sweepRemovals(deps);
   return (await findAgent(deps.db, agent.teamId, agent.id)) ?? agent;
 }
 
 // Adds one answer to what the agent knows, live right away, without publishing the team's other edits.
 export async function teachAgent(deps: VoiceDeps, agent: VoiceAgent, item: VoiceDraft['content'][number]): Promise<void> {
-  const add = (draft: VoiceDraft): VoiceDraft => ({ ...draft, content: [item, ...draft.content] });
-  const live = agent.live && add(agent.live);
-  if (live) await pushSafely(deps, agent, live, 'live');
-  await deps.db.query('update agent.voice_agents set draft = $2, live = $3, updated_at = now() where id = $1', [
-    agent.id,
-    JSON.stringify(add(agent.draft)),
-    live && JSON.stringify(live),
-  ]);
+  // Added to what's there when it's saved, so an edit made meanwhile stays.
+  const added = (column: string) => `jsonb_set(${column}, '{content}', jsonb_build_array($2::jsonb) || coalesce(${column}->'content', '[]'))`;
+  const save = (db: Lock) =>
+    db.query(`update agent.voice_agents set draft = ${added('draft')}, live = ${added('live')}, updated_at = now() where id = $1`, [agent.id, JSON.stringify(item)]);
+  if (!agent.live) await save(deps.db);
+  else await pushSafely(deps, agent, 'live', ({ live, draft }) => ({ ...(live ?? draft), content: [item, ...(live ?? draft).content] }), save);
 }
 
 // Sends what's published again: with the team's newest answers, or to start or stop limiting calls.
 export async function refreshAgent(deps: VoiceDeps, agent: VoiceAgent): Promise<void> {
-  if (agent.live) await pushSafely(deps, agent, agent.live, 'live');
+  if (agent.live) await pushSafely(deps, agent, 'live', current => current.live ?? current.draft);
 }
 
 // Sends the team's newest shared answers to its published agents. Edits that aren't published stay that way.
@@ -250,7 +291,7 @@ export async function refreshAnswers(deps: VoiceDeps, teamId: number): Promise<v
 
 // Puts the draft on the private test copy and opens one browser call to it. Callers keep hearing the last publish.
 export async function openTestCall(deps: VoiceDeps, agent: VoiceAgent): Promise<{ url: string; token: string; call_id: string }> {
-  return deps.client.createSession(await pushSafely(deps, agent, agent.draft, 'test'));
+  return deps.client.createSession(await pushSafely(deps, agent, 'test', current => current.draft));
 }
 
 export async function deleteAgent(deps: VoiceDeps, agent: VoiceAgent): Promise<void> {

@@ -203,6 +203,33 @@ describe('accessFor', () => {
     await expect(accessFor(deps(down), teamId, 'stripe')).rejects.toThrow('fetch failed');
     expect((await db.query('select status from agent.connections')).rows[0]).toEqual({ status: 'connected' });
   });
+
+  it.each([429, 503])('keeps the sign-in when the provider answers %i, and the turn goes on without the app', async status => {
+    const { teamId } = await createTestTeam(db);
+    const working = fakeStripe();
+    const url = new URL(await startConnect(deps(working.fetchFn), teamId, 'stripe'));
+    await finishConnect(deps(working.fetchFn), { code: 'c', state: url.searchParams.get('state')! }, async () => 1);
+    await db.query("update agent.connections set expires_at = now() + interval '1 minute'");
+    const tokensDown = (async (input: string | URL, init?: RequestInit) =>
+      init?.method === 'POST' ? new Response('busy', { status }) : working.fetchFn(input, init)) as typeof fetch;
+    const allDown = (async () => new Response('busy', { status })) as unknown as typeof fetch;
+
+    for (const down of [tokensDown, allDown]) {
+      await expect(accessFor(deps(down), teamId, 'stripe')).rejects.toThrow();
+      expect(await connectionsForTurn(deps(down), teamId)).toEqual([]);
+    }
+    expect((await db.query('select status from agent.connections')).rows[0]).toEqual({ status: 'connected' });
+  });
+
+  it('refreshes a key that would run out during the work', async () => {
+    const { teamId } = await createTestTeam(db);
+    const working = fakeStripe();
+    const url = new URL(await startConnect(deps(working.fetchFn), teamId, 'stripe'));
+    await finishConnect(deps(working.fetchFn), { code: 'c', state: url.searchParams.get('state')! }, async () => 1);
+    await db.query("update agent.connections set expires_at = now() + interval '8 minutes'");
+    expect((await accessFor(deps(working.fetchFn), teamId, 'stripe'))!.token).not.toBe('fresh-key');
+    expect((await accessFor(deps(working.fetchFn), teamId, 'stripe', 15 * 60_000))!.token).toBe('fresh-key');
+  });
 });
 
 describe('the sign-in callback', () => {

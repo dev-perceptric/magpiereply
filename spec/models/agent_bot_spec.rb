@@ -66,4 +66,14 @@ RSpec.describe AgentBot do
       end
     end
   end
+
+  it "keeps the name of an account's Magpie bot, and lets others change theirs" do
+    magpie = create(:agent_bot, account: create(:account), name: Magpie::AiAgent::BOT_NAME)
+    other = create(:agent_bot, account: magpie.account, name: 'Helper')
+
+    expect(magpie.update(name: 'Ava')).to be(false)
+    expect(magpie.errors[:name]).to be_present
+    expect(magpie.reload.update(description: 'Writes drafts')).to be(true)
+    expect(other.update(name: 'Ava')).to be(true)
+  end
 end

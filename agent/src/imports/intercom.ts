@@ -1,6 +1,6 @@
 import { McpError, openSession } from '../mcp.js';
 import { PROVIDERS } from '../apps.js';
-import { newestDocuments, SignInLostError, type ImportContext, type ImportResult } from './types.js';
+import { IMPORT_TIME_LIMIT_MS, newestDocuments, SignInLostError, type ImportContext, type ImportResult } from './types.js';
 
 const PER_PAGE = 150;
 const MAX_PAGES = 7; // 1,050 articles; only 500 are kept
@@ -54,10 +54,11 @@ function toIso(value: number | string | undefined): string {
   return new Date(0).toISOString();
 }
 
-export function createIntercom(open: OpenSession = openSession) {
+export function createIntercom(open: OpenSession = openSession, now: () => number = Date.now) {
   return async function intercom(context: ImportContext): Promise<ImportResult> {
     const url = PROVIDERS.intercom.mcpUrl as string;
     const token = context.token ?? '';
+    const deadline = now() + IMPORT_TIME_LIMIT_MS;
     const articles: Article[] = [];
     let newest: Article[] = [];
     try {
@@ -73,6 +74,8 @@ export function createIntercom(open: OpenSession = openSession) {
       newest = newestDocuments(articles, article => toIso(article.updated_at));
       for (const article of newest) {
         if (article.body) continue;
+        // Past the time limit the articles read so far are kept.
+        if (now() >= deadline) break;
         article.body = parseOne(await session.call('get_article', { id: String(article.id) })).body;
       }
     } catch (error) {

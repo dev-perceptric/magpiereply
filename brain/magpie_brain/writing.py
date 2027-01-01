@@ -16,6 +16,10 @@ from .train import Train, team_block
 HISTORY_LIMIT = 40
 MAX_TEXT = 20_000
 DRAFT_TAG = "draft"
+# The result can be as long as the text it starts from. A token is at least one character, and Claude asks for streaming
+# past about 21,000.
+MIN_TOKENS = 1500
+MAX_TOKENS = 16_000
 
 Operation = Literal[
     "fix_spelling_grammar", "improve", "casual", "professional", "friendly", "confident", "straightforward", "summarize", "reply_suggestion"
@@ -92,8 +96,14 @@ async def write_text(
         system = REWRITE.format(task=_task(request.operation))
         # The teammate's own words aren't masked: the rewrite goes back into their draft.
         parts.append(f"<{DRAFT_TAG}>\n{strip_tag(request.text, DRAFT_TAG)}\n</{DRAFT_TAG}>")
+    source = request.change.result if request.change else request.text
     picked, cost = await ask_small(
-        client, model if suggests else small_model, system=system, tool=TOOL, content="\n\n".join(parts), max_tokens=1500
+        client,
+        model if suggests else small_model,
+        system=system,
+        tool=TOOL,
+        content="\n\n".join(parts),
+        max_tokens=min(MAX_TOKENS, max(MIN_TOKENS, len(source))),
     )
     return {"text": str(picked.get("text") or "").strip(), "cost_usd": cost}
 

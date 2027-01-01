@@ -110,6 +110,7 @@ class ScriptedClaude:
         self.calls.append(kwargs)
         return SimpleNamespace(
             content=self.answers.pop(0),
+            stop_reason="end_turn",
             usage=SimpleNamespace(input_tokens=10, output_tokens=1, cache_read_input_tokens=0, cache_creation_input_tokens=0),
         )
 

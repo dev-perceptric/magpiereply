@@ -15,6 +15,7 @@ import io
 import json
 import math
 import re
+import textwrap
 from collections import Counter
 from dataclasses import asdict, dataclass
 from pathlib import Path
@@ -28,6 +29,10 @@ VOYAGE_MODEL = "voyage-3.5"
 # Texts per Voyage request.
 EMBED_BATCH = 64
 PIECE_TARGET_CHARS = 900
+# A single paragraph up to this long stays whole.
+PIECE_MAX_CHARS = 2 * PIECE_TARGET_CHARS
+# The line under a Markdown table's header: |---|:---:|
+TABLE_RULE = re.compile(r"^[\s|:-]*-[\s|:-]*$")
 # Meaning decides; matching words only nudge. In the phase 0 trial, a heavier keyword share let words like
 # "you" and "hours" pull Tracking above Contacting us.
 MEANING_WEIGHT = 1.0
@@ -88,9 +93,34 @@ def voyage_embedder(api_key: str) -> Embed:
     return embed
 
 
+def split_paragraph(paragraph: str) -> list[str]:
+    """A paragraph past PIECE_MAX_CHARS, such as a big table, cut between lines, then between words. Each part of a
+    table starts with its header row, so its cells keep their meaning."""
+    if len(paragraph) <= PIECE_MAX_CHARS:
+        return [paragraph]
+    lines = paragraph.split("\n")
+    header = ""
+    if len(lines) > 2 and TABLE_RULE.match(lines[1]) and len(lines[0]) + len(lines[1]) < PIECE_TARGET_CHARS:
+        header = f"{lines[0]}\n{lines[1]}\n"
+        lines = lines[2:]
+    parts: list[str] = []
+    current = ""
+    for line in lines:
+        for text in textwrap.wrap(line, PIECE_TARGET_CHARS, replace_whitespace=False) if len(line) > PIECE_MAX_CHARS else [line]:
+            if current and len(current) + len(text) > PIECE_TARGET_CHARS:
+                parts.append(header + current)
+                current = ""
+            current = f"{current}\n{text}" if current else text
+    if current.strip():
+        parts.append(header + current)
+    return parts
+
+
 def split_article(article: Article) -> list[str]:
-    """Cuts an article into pieces of about PIECE_TARGET_CHARS, on paragraph breaks."""
-    paragraphs = [part.strip() for part in re.split(r"\n\s*\n", article.body) if part.strip()]
+    """Cuts an article into pieces of about PIECE_TARGET_CHARS, on paragraph breaks where it can."""
+    paragraphs = [
+        part for paragraph in re.split(r"\n\s*\n", article.body) if paragraph.strip() for part in split_paragraph(paragraph.strip())
+    ]
     pieces: list[str] = []
     current = ""
     for paragraph in paragraphs:

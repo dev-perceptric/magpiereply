@@ -19,6 +19,9 @@ from typing import Any, AsyncIterator, Awaitable, Callable, Protocol, Sequence
 from fastmcp.client import Client
 from fastmcp.client.transports import StreamableHttpTransport
 
+# An app that stops answering costs one tool call, and the customer still gets a reply.
+MCP_TIMEOUT_SECONDS = 20
+
 DUPLICATE_WINDOW_SECONDS = 24 * 60 * 60
 STAFF_APPROVAL_FROM_CENTS = 5000
 
@@ -249,7 +252,7 @@ class GatewayStripe:
     @asynccontextmanager
     async def _reading(self) -> AsyncIterator[Read]:
         transport = StreamableHttpTransport(self._url, headers={"authorization": f"Bearer {self._token}"})
-        async with Client(transport) as client:
+        async with Client(transport, timeout=MCP_TIMEOUT_SECONDS) as client:
             tools = await client.list_tools()
             names = [tool.name for tool in tools]
             account = await _account_arguments(client, tools)

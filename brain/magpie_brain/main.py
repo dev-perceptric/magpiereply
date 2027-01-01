@@ -102,11 +102,11 @@ def create_app() -> FastAPI:
 
     @api.post("/magpie/grade", dependencies=[Depends(require_key)])
     async def post_grade(body: GradeRequest) -> dict:
-        return await grade_reply(body, claude, config.review_model)
+        return await grade_reply(body, claude, config.review_model, mask)
 
     @api.post("/magpie/detect", dependencies=[Depends(require_key)])
     async def post_detect(body: DetectRequest) -> dict:
-        return await detect_attributes(body, claude, config.review_model)
+        return await detect_attributes(body, claude, config.review_model, mask)
 
     @api.post("/magpie/quiet", dependencies=[Depends(require_key)])
     async def post_quiet(body: QuietRequest) -> dict:

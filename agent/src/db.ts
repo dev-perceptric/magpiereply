@@ -6,28 +6,45 @@ import pg, { type PoolClient } from 'pg';
 export type Db = pg.Pool;
 
 export function createDb(databaseUrl: string): Db {
-  return new pg.Pool({ connectionString: databaseUrl, max: 10 });
+  const db = new pg.Pool({ connectionString: databaseUrl, max: 10 });
+  // Postgres closes idle connections when it restarts. The pool opens new ones, but an unheard error ends the process.
+  db.on('error', error => console.error('[db] lost a connection:', error.message));
+  return db;
 }
 
 const MIGRATIONS_DIR = path.join(path.dirname(fileURLToPath(import.meta.url)), 'db', 'migrations');
 
-// Applies each .sql file in db/migrations once, in name order, each in its own transaction.
+// Any fixed number: whoever holds this lock runs the migrations.
+const MIGRATION_LOCK = 7_244_001;
+
+// Applies each .sql file in db/migrations once, in name order, each in its own transaction. The api and the worker start
+// together, so the second one waits and then finds nothing left to do.
 export async function migrate(db: Db, migrationsDir = MIGRATIONS_DIR): Promise<string[]> {
-  await db.query('create schema if not exists agent');
-  await db.query(
+  const client = await db.connect();
+  try {
+    await client.query('select pg_advisory_lock($1)', [MIGRATION_LOCK]);
+    return await applyMigrations(client, migrationsDir);
+  } finally {
+    // Closing the connection lets go of the lock.
+    client.release(true);
+  }
+}
+
+async function applyMigrations(client: PoolClient, migrationsDir: string): Promise<string[]> {
+  await client.query('create schema if not exists agent');
+  await client.query(
     'create table if not exists agent.schema_migrations (name text primary key, applied_at timestamptz not null default now())',
   );
 
   const files = (await readdir(migrationsDir)).filter(name => name.endsWith('.sql')).sort();
   const applied = new Set(
-    (await db.query<{ name: string }>('select name from agent.schema_migrations')).rows.map(row => row.name),
+    (await client.query<{ name: string }>('select name from agent.schema_migrations')).rows.map(row => row.name),
   );
 
   const newlyApplied: string[] = [];
   for (const file of files) {
     if (applied.has(file)) continue;
     const sql = await readFile(path.join(migrationsDir, file), 'utf8');
-    const client = await db.connect();
     try {
       await client.query('begin');
       await client.query(sql);
@@ -37,8 +54,6 @@ export async function migrate(db: Db, migrationsDir = MIGRATIONS_DIR): Promise<s
     } catch (error) {
       await client.query('rollback');
       throw new Error(`Migration ${file} failed: ${(error as Error).message}`);
-    } finally {
-      client.release();
     }
   }
   return newlyApplied;

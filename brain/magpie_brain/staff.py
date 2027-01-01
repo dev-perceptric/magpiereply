@@ -22,6 +22,8 @@ MAX_CHAT = 60_000
 MAX_OUTPUT = 30_000
 MAX_THREAD = 30
 MAX_SOURCES = 5
+# Claude's thinking counts toward this.
+STAFF_TOKENS = 4000
 
 INSTRUCTIONS = f"""You are Magpie, and you help a support teammate inside their inbox. You talk to the teammate, never to the
 customer.
@@ -175,8 +177,10 @@ async def staff_step(
 
     answer_only = {"tool_choice": {"type": "none"}} if request.last else {}
     response = await client.messages.create(
-        model=model, max_tokens=1500, system=await _system(request, mask), tools=tools, messages=await _messages(request, mask), **answer_only
+        model=model, max_tokens=STAFF_TOKENS, system=await _system(request, mask), tools=tools, messages=await _messages(request, mask), **answer_only
     )
+    if response.stop_reason == "max_tokens":
+        raise ValueError("the staff answer was cut off")
     calls = [block for block in response.content if block.type == "tool_use"]
     text = "\n\n".join(block.text for block in response.content if block.type == "text" and block.text.strip())
     links = _links(request)

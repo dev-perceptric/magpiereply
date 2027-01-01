@@ -118,6 +118,9 @@ export interface AppsDeps {
 
 export class AppError extends Error {}
 
+// The provider is busy or down. Its sign-in still works once it's back.
+class ProviderDownError extends AppError {}
+
 async function getJson<T>(deps: AppsDeps, url: string): Promise<T | null> {
   const response = await (deps.fetch ?? fetch)(url, { headers: { accept: 'application/json' }, signal: AbortSignal.timeout(HTTP_TIMEOUT_MS) });
   if (!response.ok) return null;
@@ -141,7 +144,7 @@ export async function discover(deps: AppsDeps, provider: Provider): Promise<{ re
     const server = await getJson<AuthServer>(deps, candidate);
     if (server?.authorization_endpoint && server.token_endpoint) return { resource: resourceMeta?.resource ?? mcpUrl, server };
   }
-  throw new AppError(`${PROVIDERS[provider].name} didn't describe its sign-in.`);
+  throw new ProviderDownError(`${PROVIDERS[provider].name} didn't describe its sign-in.`);
 }
 
 export function callbackUrl(deps: AppsDeps): string {
@@ -270,7 +273,10 @@ async function tokenRequest(deps: AppsDeps, server: AuthServer, client: { id: st
     signal: AbortSignal.timeout(HTTP_TIMEOUT_MS),
   });
   const body = ((await response.json().catch(() => null)) ?? {}) as TokenAnswer;
-  if (!response.ok || !body.access_token) throw new AppError(body.error_description ?? body.error ?? `Sign-in failed (${response.status}).`);
+  if (!response.ok || !body.access_token) {
+    const isDown = response.status === 429 || response.status >= 500;
+    throw new (isDown ? ProviderDownError : AppError)(body.error_description ?? body.error ?? `Sign-in failed (${response.status}).`);
+  }
   return body;
 }
 
@@ -395,15 +401,18 @@ export interface TeamConnection {
   token: string;
 }
 
-// The team's connected lookup apps with fresh keys, for one turn. A key that can't be refreshed marks its app failed
-// and is left out, so the turn goes on without it.
+// The team's connected lookup apps with fresh keys, for one turn. An app whose key can't be refreshed is left out, so the
+// turn goes on without it. It's marked failed unless the provider is only down.
 export async function connectionsForTurn(deps: AppsDeps, teamId: number): Promise<TeamConnection[]> {
   const rows = await deps.db.query<{ provider: string }>("select provider from agent.connections where team_id = $1 and status = 'connected'", [teamId]);
   const result: TeamConnection[] = [];
   for (const { provider } of rows.rows) {
     // Apps read through Composio or with a pasted key are lookups (lookups/), so their keys never reach the brain.
     if (!isProvider(provider) || !usedForLookups(provider) || PROVIDERS[provider].composioAuthConfig || isKeyProvider(provider)) continue;
-    const access = await accessFor(deps, teamId, provider);
+    const access = await accessFor(deps, teamId, provider).catch(error => {
+      console.error(`[apps] ${provider} left out of a turn for team ${teamId}:`, (error as Error).message);
+      return null;
+    });
     if (!access) continue;
     const url = provider === 'shopify' ? shopifyAdminUrl(access.site!) : mcpUrlFor(provider);
     result.push({ provider, url, token: access.token });
@@ -413,8 +422,8 @@ export async function connectionsForTurn(deps: AppsDeps, teamId: number): Promis
 
 // A fresh key for one of the team's apps, plus the site it was signed in to. Null when the app isn't connected or its
 // sign-in can no longer be refreshed (the connection is marked failed). Throws when the provider is down, so the
-// queue retries the job.
-export async function accessFor(deps: AppsDeps, teamId: number, provider: Provider): Promise<{ token: string; site: string | null } | null> {
+// queue retries the job. `lastsMs` is how long the key has to keep working.
+export async function accessFor(deps: AppsDeps, teamId: number, provider: Provider, lastsMs = REFRESH_MARGIN_MS): Promise<{ token: string; site: string | null } | null> {
   const found = await deps.db.query<{ id: string; access_token_enc: string; refresh_token_enc: string | null; expires_at: Date | null; site: string | null }>(
     "select id, access_token_enc, refresh_token_enc, expires_at, site from agent.connections where team_id = $1 and provider = $2 and status = 'connected'",
     [teamId, provider],
@@ -427,7 +436,7 @@ export async function accessFor(deps: AppsDeps, teamId: number, provider: Provid
     await markFailed(deps, Number(row.id), signInLost);
     return null;
   }
-  const expiring = row.expires_at && row.expires_at.getTime() - Date.now() < REFRESH_MARGIN_MS;
+  const expiring = row.expires_at && row.expires_at.getTime() - Date.now() < lastsMs;
   if (!expiring) return { token: decrypt(row.access_token_enc, deps.encryptionKey), site: row.site };
   if (!row.refresh_token_enc) {
     await markFailed(deps, Number(row.id), signInLost);
@@ -439,7 +448,7 @@ export async function accessFor(deps: AppsDeps, teamId: number, provider: Provid
     await saveTokens(deps, Number(row.id), tokens, refreshToken);
     return { token: tokens.access_token!, site: row.site };
   } catch (error) {
-    if (!(error instanceof AppError)) throw error;
+    if (!(error instanceof AppError) || error instanceof ProviderDownError) throw error;
     // Two jobs can refresh at once. Shopify rotates the refresh token, so the slower one is refused; if the row
     // changed since it was read, the other refresh won and its key is good.
     const winner = await refreshedMeanwhile(deps, row);

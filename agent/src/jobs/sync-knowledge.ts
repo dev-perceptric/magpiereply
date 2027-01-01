@@ -29,7 +29,15 @@ export interface SyncDeps {
 // (and pay for) the same text. With a team id, only that team (after one of its websites or files was read).
 export async function syncKnowledge(deps: SyncDeps, onlyTeamId?: number): Promise<Array<{ teamId: number; articles: number; changed: boolean }>> {
   const results = [];
-  for (const team of await teamsToSync(deps.db, onlyTeamId)) results.push(await syncTeam(deps, team));
+  for (const team of await teamsToSync(deps.db, onlyTeamId)) {
+    try {
+      results.push(await syncTeam(deps, team));
+    } catch (error) {
+      // One team's problem can't keep the teams after it on old articles. The next scheduled sync tries it again.
+      if (onlyTeamId !== undefined) throw error;
+      console.error(`[sync] team ${team.id} not synced:`, (error as Error).message);
+    }
+  }
   return results;
 }
 

@@ -4,6 +4,8 @@ class DeleteObjectJob < ApplicationJob
   BATCH_SIZE = 5_000
 
   def perform(object, user = nil, ip = nil)
+    # First, so a failed call to Stripe leaves the account whole for the next try.
+    Magpie::Billing::SubscriptionCancellation.new(account: object).perform if object.is_a?(Account)
     # Pre-purge heavy associations for large objects to avoid
     # timeouts & race conditions due to destroy_async fan-out.
     purge_heavy_associations(object)

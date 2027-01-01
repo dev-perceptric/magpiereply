@@ -42,6 +42,7 @@ class AgentBot < ApplicationRecord
   enum bot_type: { webhook: 0 }
 
   validates :outgoing_url, length: { maximum: Limits::URL_LENGTH_LIMIT }
+  validate :keeps_magpie_name, on: :update, if: :name_changed?
 
   def available_name
     name
@@ -68,6 +69,13 @@ class AgentBot < ApplicationRecord
 
   def system_bot?
     account.nil?
+  end
+
+  private
+
+  # Credits, phone calls and verification codes find Magpie's own bot by its name.
+  def keeps_magpie_name
+    errors.add(:name, I18n.t('magpie.ai_agent.name_fixed')) if account_id.present? && name_was == Magpie::AiAgent::BOT_NAME
   end
 end
 

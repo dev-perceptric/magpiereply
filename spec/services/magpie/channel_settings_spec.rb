@@ -42,7 +42,7 @@ RSpec.describe Magpie::ChannelSettings do
   end
 
   it "ignores another bot's link" do
-    bot.update!(name: 'Order bot')
+    bot.update_column(:name, 'Order bot') # rubocop:disable Rails/SkipsModelValidations
     expect(holds?).to be(false)
   end
 

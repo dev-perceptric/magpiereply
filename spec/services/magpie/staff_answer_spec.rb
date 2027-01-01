@@ -96,4 +96,14 @@ RSpec.describe Magpie::StaffAnswer do
     with_modified_env(MAGPIE_AGENT_URL: agent_url, MAGPIE_AGENT_KEY: 'k' * 40) { described_class.new(question).perform }
     expect(thread.messages.last.content).to eq('Used up.')
   end
+
+  it 'answers once when something unexpected breaks, so the question is not stuck or started over' do
+    tools = instance_double(Magpie::StaffTools, conversation: nil, read: [])
+    allow(tools).to receive(:call).and_raise(ActiveRecord::QueryCanceled)
+    allow(Magpie::StaffTools).to receive(:new).and_return(tools)
+
+    expect { answer_with(calling('find_chats', {})) }.not_to raise_error
+    expect(thread.messages.last.message).to include('status' => 'failed')
+    expect(thread.open_question).to be_nil
+  end
 end

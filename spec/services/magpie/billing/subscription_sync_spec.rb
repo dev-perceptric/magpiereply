@@ -54,4 +54,22 @@ RSpec.describe Magpie::Billing::SubscriptionSync do
 
     expect(with_modified_env(**billing_env) { account.reload.billing_locked? }).to be(true)
   end
+
+  it 'keeps the open subscription when a spare one is canceled' do
+    account.billing.update!(stripe_subscription_id: 'sub_2', subscription_status: 'active', plan: 'starter', interval: 'month')
+    stub_subscription(status: 'canceled')
+
+    with_modified_env(**billing_env) { described_class.new.sync('sub_1') }
+
+    expect(account.billing.reload).to have_attributes(stripe_subscription_id: 'sub_2', subscription_status: 'active', plan: 'starter')
+  end
+
+  it 'takes over a new subscription once the old one ended' do
+    account.billing.update!(stripe_subscription_id: 'sub_2', subscription_status: 'canceled', plan: 'starter', interval: 'month')
+    stub_subscription(status: 'active')
+
+    with_modified_env(**billing_env) { described_class.new.sync('sub_1') }
+
+    expect(account.billing.reload).to have_attributes(stripe_subscription_id: 'sub_1', subscription_status: 'active', plan: 'growth')
+  end
 end
