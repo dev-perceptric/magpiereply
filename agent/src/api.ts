@@ -4,6 +4,7 @@ import { createDb, migrate } from './db.js';
 import { createAppClient } from './chatwoot.js';
 import { createBrainClient } from './brain.js';
 import { createHttpApp } from './http.js';
+import { oauthFrom } from './mcp/oauth.js';
 import { createCartesiaClient } from './voice/cartesia.js';
 import { sweepCallLimits } from './voice/limits.js';
 import { refreshAnswers, type VoiceDeps } from './voice/publisher.js';
@@ -72,7 +73,7 @@ const app = createHttpApp({
   voice,
   apps: { publicUrl: config.PUBLIC_URL, env: process.env, publicAppUrl: config.APP_PUBLIC_URL ?? config.APP_URL },
   // Keys are made through the internal routes, so without those nobody could sign in.
-  mcp: config.INTERNAL_API_KEY ? { publicAppUrl: config.APP_PUBLIC_URL ?? config.APP_URL } : undefined,
+  mcp: config.INTERNAL_API_KEY ? { publicAppUrl: config.APP_PUBLIC_URL ?? config.APP_URL, oauth: oauthFrom(config) } : undefined,
   panel: {
     appClientFor: token => createAppClient(config.APP_URL, token),
     publicAppUrl: config.APP_PUBLIC_URL ?? config.APP_URL,

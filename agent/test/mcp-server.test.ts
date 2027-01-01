@@ -48,10 +48,10 @@ beforeEach(async () => {
 afterAll(async () => db.end());
 
 describe('MCP server', () => {
-  it('lists the four tools and nothing that publishes', async () => {
+  it('lists the six tools and nothing that publishes', async () => {
     const tools = await listTools(MCP_URL, secret, fetchFn);
 
-    expect(tools.map(tool => tool.name)).toEqual(['get_train', 'propose_changes', 'list_change_sets', 'get_spend']);
+    expect(tools.map(tool => tool.name)).toEqual(['get_train', 'propose_changes', 'list_change_sets', 'get_spend', 'list_accounts', 'list_sources']);
     const schema = (tools[1] as any).inputSchema;
     expect(schema.type).toBe('object');
     expect(schema.required).toEqual(['note', 'changes']);
@@ -109,7 +109,7 @@ describe('MCP server', () => {
 
   it('refuses a revoked key', async () => {
     const key = await newKey(teamId, 'Old laptop');
-    expect(await listTools(MCP_URL, key.secret, fetchFn)).toHaveLength(4);
+    expect(await listTools(MCP_URL, key.secret, fetchFn)).toHaveLength(6);
 
     expect(await revokeMcpKey(db, teamId, key.id)).toBe(true);
 
@@ -203,7 +203,7 @@ describe('MCP keys', () => {
     expect(listed).toContain('Work laptop');
     expect(listed).not.toContain(body.secret);
     expect(listed).not.toContain(stored.rows[0].key_hash);
-    expect(await listTools(MCP_URL, body.secret, fetchFn)).toHaveLength(4);
+    expect(await listTools(MCP_URL, body.secret, fetchFn)).toHaveLength(6);
   });
 
   it('refuses a sixth key with the sentence', async () => {
@@ -253,7 +253,7 @@ describe('MCP keys', () => {
   it('a read-only key reads and cannot suggest', async () => {
     const created = (await (await routes(KEYS, 'POST', { name: 'Reports', by: 'Ada', access: 'read' })).json()) as any;
 
-    expect((await listTools(MCP_URL, created.secret, fetchFn)).map(tool => tool.name)).toEqual(['get_train', 'list_change_sets', 'get_spend']);
+    expect((await listTools(MCP_URL, created.secret, fetchFn)).map(tool => tool.name)).toEqual(['get_train', 'list_change_sets', 'get_spend', 'list_accounts', 'list_sources']);
     await expect(call('propose_changes', { note: 'Shipping', changes: [NEW_POLICY] }, created.secret)).rejects.toThrow();
     expect((await call('list_change_sets', {}, created.secret)).sets).toEqual([]);
   });

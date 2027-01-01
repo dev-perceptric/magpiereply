@@ -20,6 +20,8 @@ const ConfigSchema = z.object({
   TURN_DELAY_SECONDS: z.coerce.number().int().min(0).default(4),
   // Shared with the app, for its Settings → AI agent page (src/internal.ts). Without it those routes are off.
   INTERNAL_API_KEY: z.string().min(32).optional(),
+  // "on" lets people sign in to the MCP server from their AI app (src/mcp/oauth.ts). The app needs MAGPIE_MCP_URL for it.
+  MCP_OAUTH: z.enum(['on', 'off']).default('off'),
   // The brain (brain/ in this repo). Without it, turns only post a "received" note, as in week 1.
   BRAIN_URL: z.string().url().optional(),
   BRAIN_API_KEY: z.string().min(20).optional(),
@@ -43,6 +45,9 @@ const ConfigSchema = z.object({
 }).refine(config => Boolean(config.READER_URL) === Boolean(config.READER_API_KEY), {
   message: 'set READER_URL and READER_API_KEY together',
   path: ['READER_URL'],
+}).refine(config => config.MCP_OAUTH === 'off' || Boolean(config.INTERNAL_API_KEY), {
+  message: 'set it when MCP_OAUTH is on',
+  path: ['INTERNAL_API_KEY'],
 });
 
 export type Config = z.infer<typeof ConfigSchema>;

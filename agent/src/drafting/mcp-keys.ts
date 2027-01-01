@@ -11,7 +11,7 @@ export const DEFAULT_MCP_KEY_DAYS = 90;
 export const MCP_ACCESS = ['read', 'suggest'] as const;
 export type McpAccess = (typeof MCP_ACCESS)[number];
 export const MCP_CALLS_PER_MINUTE = 60;
-const SECRET_PREFIX = 'mr_mcp_';
+export const SECRET_PREFIX = 'mr_mcp_';
 // Anything else can't be a key, so it's refused without asking the database.
 const SECRET_SHAPE = /^mr_mcp_[A-Za-z0-9_-]{43}$/;
 
@@ -98,24 +98,24 @@ export async function revokeMcpKey(db: Db, teamId: number, keyId: number, by: st
   return result.rowCount === 1;
 }
 
-export type McpCaller = { teamId: number; accountId: number; keyId: number; keyName: string; access: McpAccess };
+export type McpKeyOwner = { accountId: number; accountName: string; keyName: string; access: McpAccess };
 
 // Whose key this is, or null for an unknown, revoked or expired one. Counts the call in the same step, so parallel
 // requests can't pass the limit together.
-export async function teamForMcpKey(db: Db, secret: string): Promise<McpCaller | 'busy' | null> {
+export async function teamForMcpKey(db: Db, secret: string): Promise<McpKeyOwner | 'busy' | null> {
   if (!SECRET_SHAPE.test(secret)) return null;
-  const found = await db.query<{ id: string; name: string; team_id: string; account_id: string; access: McpAccess; window_calls: number }>(
+  const found = await db.query<{ name: string; account_id: string; account_name: string; access: McpAccess; window_calls: number }>(
     `update agent.mcp_keys k set
        last_used_at = now(),
        window_calls = case when k.window_started_at < now() - interval '1 minute' then 1 else k.window_calls + 1 end,
        window_started_at = case when k.window_started_at < now() - interval '1 minute' then now() else k.window_started_at end
      from agent.teams t
      where t.id = k.team_id and k.key_hash = $1 and k.revoked_at is null and k.expires_at > now()
-     returning k.id, k.name, k.team_id, t.account_id, k.access, k.window_calls`,
+     returning k.name, t.account_id, t.name as account_name, k.access, k.window_calls`,
     [hashHookId(secret)],
   );
   const row = found.rows[0];
   if (!row) return null;
   if (row.window_calls > MCP_CALLS_PER_MINUTE) return 'busy';
-  return { teamId: Number(row.team_id), accountId: Number(row.account_id), keyId: Number(row.id), keyName: row.name, access: row.access };
+  return { accountId: Number(row.account_id), accountName: row.account_name, keyName: row.name, access: row.access };
 }

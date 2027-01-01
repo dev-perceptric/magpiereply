@@ -13,6 +13,8 @@ import type { TurnJob } from './queue.js';
 import { createPanelRoutes, type PanelDeps } from './panel.js';
 import { createInternalRoutes, type InternalDeps } from './internal.js';
 import { mcpServerRoutes } from './mcp-server.js';
+import { RESOURCE_PATH, resourceRoutes } from './mcp/oauth.js';
+import type { McpServerDeps } from './mcp/tool.js';
 import type { VoiceDeps } from './voice/publisher.js';
 import { voicePublicRoutes } from './voice/public.js';
 
@@ -45,7 +47,7 @@ export interface HttpDeps {
   // Where app sign-ins come back to, and where the admin is sent afterwards.
   apps?: Omit<AppsDeps, 'db' | 'encryptionKey'> & { publicAppUrl: string };
   // The MCP server a team's own AI apps connect to; publicAppUrl is where its review links point.
-  mcp?: { publicAppUrl: string };
+  mcp?: Omit<McpServerDeps, 'db'>;
   // What Cartesia calls during and after a phone call.
   voice?: VoiceDeps;
 }
@@ -201,7 +203,8 @@ export function createHttpApp(deps: HttpDeps): Hono {
   }
 
   if (deps.mcp) {
-    app.route('/mcp', mcpServerRoutes({ db: deps.db, publicAppUrl: deps.mcp.publicAppUrl }));
+    app.route('/mcp', mcpServerRoutes({ db: deps.db, ...deps.mcp }));
+    if (deps.mcp.oauth) app.route(RESOURCE_PATH, resourceRoutes(deps.mcp.oauth));
   }
 
   if (deps.panel) {

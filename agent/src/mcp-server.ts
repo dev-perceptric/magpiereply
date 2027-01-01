@@ -1,17 +1,20 @@
 import { Hono, type Context } from 'hono';
 import { bodyLimit } from 'hono/body-limit';
 import { z } from 'zod';
-import type { Db } from './db.js';
 import { aiUsage } from './drafting/limits.js';
-import { teamForMcpKey, type McpCaller } from './drafting/mcp-keys.js';
+import { SECRET_PREFIX, teamForMcpKey, type McpAccess } from './drafting/mcp-keys.js';
 import { aiTrainFor, listSets, SET_FULL } from './drafting/store.js';
 import { suggest, Suggestions } from './drafting/suggest.js';
+import { ACCOUNT_TOOLS } from './mcp/account-tools.js';
+import { ToolError, type McpCaller, type Scope } from './mcp/caller.js';
+import { oauthCaller, signInPointer } from './mcp/oauth.js';
+import { accountTool, type McpServerDeps, type Tool } from './mcp/tool.js';
 import { findTeam } from './repo.js';
 import { monthSpend } from './trust.js';
 
 // The MCP server a team's own AI apps connect to: Streamable HTTP with plain JSON answers and no sessions, signed in
-// with a team key. It reads the team's setup and proposes changes. Nothing here keeps, drops, publishes or rolls back.
-// src/mcp.ts is the client side of the same transport.
+// with a team key or by a person (src/mcp/oauth.ts). It reads a team's setup and proposes changes. Nothing here keeps, drops,
+// publishes or rolls back. src/mcp.ts is the client side of the same transport.
 
 const PROTOCOL_VERSION = '2025-06-18';
 const SERVER_INFO = { name: 'MagpieReply', version: '1' };
@@ -25,63 +28,51 @@ const HTTP_UNAUTHORIZED = 401;
 const HTTP_NOT_ALLOWED = 405;
 const HTTP_TOO_LARGE = 413;
 const HTTP_TOO_MANY = 429;
+const HTTP_UNAVAILABLE = 503;
 const RETRY_AFTER_SECONDS = '60';
+const UNAVAILABLE_RETRY_SECONDS = '10';
+
+// The characters RFC 6750 allows in a token, so what we pass on to Rails always fits in a header.
+const BEARER = /^Bearer ([\w.~+/-]+=*)$/i;
 
 const PARSE_ERROR = -32700;
 const INVALID_REQUEST = -32600;
 const METHOD_NOT_FOUND = -32601;
 const INVALID_PARAMS = -32602;
 
-export interface McpServerDeps {
-  db: Db;
-  publicAppUrl: string;
-}
-
-// A sentence the caller can act on, sent as a tool error.
-class ToolError extends Error {}
-
-interface Tool<Input extends z.ZodType = z.ZodType> {
-  description: string;
-  readOnly: boolean;
-  input: Input;
-  run: (deps: McpServerDeps, caller: McpCaller, input: z.output<Input>) => Promise<Record<string, unknown>>;
-}
-// Ties each tool's run to its own input schema, then forgets the type so the tools fit in one list.
-const tool = <Input extends z.ZodType>(definition: Tool<Input>): Tool => definition as unknown as Tool;
-
 const TOOLS: Record<string, Tool> = {
-  get_train: tool({
+  get_train: accountTool({
     description: "Read the team's setup: policies, observations, saved replies, glossary, escalation lines, procedures, tone and test questions.",
-    readOnly: true,
+    scope: 'magpie:read',
     input: z.object({ state: z.enum(['draft', 'live']).default('draft').describe('draft is what the team is working on. live is what customers get.') }),
-    run: (deps, caller, { state }) => aiTrainFor(deps.db, caller.teamId, state),
+    run: (deps, { teamId }, { state }) => aiTrainFor(deps.db, teamId, state),
   }),
-  propose_changes: tool({
+  propose_changes: accountTool({
     description: 'Suggest changes to the setup. They wait on a review page until a person keeps or drops each one, and nothing goes live until a person publishes.',
-    readOnly: false,
+    scope: 'magpie:suggest',
     input: Suggestions,
-    run: async (deps, caller, input) => {
-      const made = await suggest(deps.db, caller.teamId, input, caller.keyName);
+    run: async (deps, { caller, account, teamId }, input) => {
+      const made = await suggest(deps.db, teamId, input, caller.name);
       if (made === 'full') throw new ToolError(SET_FULL);
-      const review = new URL(`/app/accounts/${caller.accountId}/ai-agent/review/${made.setId}`, deps.publicAppUrl);
+      const review = new URL(`/app/accounts/${account.id}/ai-agent/review/${made.setId}`, deps.publicAppUrl);
       return { set_id: made.setId, saved: made.saved, dropped: made.dropped, review_url: review.toString() };
     },
   }),
-  list_change_sets: tool({
+  list_change_sets: accountTool({
     description: 'List the 20 newest sets of suggested changes, with how many were kept, dropped or still wait.',
-    readOnly: true,
+    scope: 'magpie:read',
     input: z.object({}),
-    run: async (deps, caller) => ({ sets: await listSets(deps.db, caller.teamId) }),
+    run: async (deps, { teamId }) => ({ sets: await listSets(deps.db, teamId) }),
   }),
-  get_spend: tool({
+  get_spend: accountTool({
     description: "Read what the team's AI agent spent this month in US dollars, its monthly limit, and how many AI drafting requests are used.",
-    readOnly: true,
+    scope: 'magpie:read',
     input: z.object({}),
-    run: async (deps, caller) => {
+    run: async (deps, { teamId }) => {
       const [spent, usage, team] = await Promise.all([
-        monthSpend(deps.db, caller.teamId),
-        aiUsage(deps.db, caller.teamId),
-        findTeam(deps.db, caller.teamId),
+        monthSpend(deps.db, teamId),
+        aiUsage(deps.db, teamId),
+        findTeam(deps.db, teamId),
       ]);
       const { resets_on: _resetsOn, ...drafting } = usage;
       const cap = team!.monthlyCapUsd;
@@ -91,17 +82,30 @@ const TOOLS: Record<string, Tool> = {
       };
     },
   }),
+  ...ACCOUNT_TOOLS,
 };
 
-// A read-only key never sees the tools that leave changes behind.
-const mayUse = (caller: McpCaller, chosen: Tool): boolean => chosen.readOnly || caller.access === 'suggest';
+const KEY_SCOPES: Record<McpAccess, Scope[]> = { read: ['magpie:read'], suggest: ['magpie:read', 'magpie:suggest'] };
 
-const toolList = (caller: McpCaller) => Object.entries(TOOLS).filter(([, chosen]) => mayUse(caller, chosen)).map(([name, { description, readOnly, input }]) => ({
+// A key works in its own account and is counted here. Everything else has to be the token of someone who signed in,
+// which Rails counts.
+async function findCaller(deps: McpServerDeps, token: string): Promise<McpCaller | 'busy' | 'unavailable' | null> {
+  if (!token.startsWith(SECRET_PREFIX)) return deps.oauth ? oauthCaller(deps.oauth, token) : null;
+  const owner = await teamForMcpKey(deps.db, token);
+  if (!owner || owner === 'busy') return owner;
+  const { accountId, accountName, keyName, access } = owner;
+  return { kind: 'key', name: keyName, scopes: KEY_SCOPES[access], accounts: [{ id: accountId, name: accountName }], token: null };
+}
+
+// A caller never sees the tools they can't use.
+const mayUse = (caller: McpCaller, chosen: Tool): boolean => caller.scopes.includes(chosen.scope);
+
+const toolList = (caller: McpCaller) => Object.entries(TOOLS).filter(([, chosen]) => mayUse(caller, chosen)).map(([name, { description, scope, input }]) => ({
   name,
   description,
   // io: input, so a field with a default is optional for the caller.
   inputSchema: z.toJSONSchema(input, { io: 'input' }),
-  annotations: { readOnlyHint: readOnly, destructiveHint: false },
+  annotations: { readOnlyHint: scope === 'magpie:read', destructiveHint: false },
 }));
 
 const text = (content: string) => [{ type: 'text', text: content }];
@@ -141,9 +145,10 @@ export function mcpServerRoutes(deps: McpServerDeps): Hono {
   });
 
   mcp.post('/', bodyLimit({ maxSize: MAX_BODY_BYTES, onError: c => c.json({ error: 'too large' }, HTTP_TOO_LARGE) }), async c => {
-    const secret = /^Bearer (\S+)$/i.exec(c.req.header('authorization') ?? '')?.[1];
-    const caller = secret ? await teamForMcpKey(deps.db, secret) : null;
-    if (!caller) return c.json({ error: 'unauthorized' }, HTTP_UNAUTHORIZED, { 'www-authenticate': 'Bearer' });
+    const token = BEARER.exec(c.req.header('authorization') ?? '')?.[1];
+    const caller = token ? await findCaller(deps, token) : null;
+    if (!caller) return c.json({ error: 'unauthorized' }, HTTP_UNAUTHORIZED, { 'www-authenticate': deps.oauth ? signInPointer(deps.oauth) : 'Bearer' });
+    if (caller === 'unavailable') return c.json({ error: 'unavailable' }, HTTP_UNAVAILABLE, { 'retry-after': UNAVAILABLE_RETRY_SECONDS });
     if (caller === 'busy') return c.json({ error: 'too many requests' }, HTTP_TOO_MANY, { 'retry-after': RETRY_AFTER_SECONDS });
 
     let body: unknown;

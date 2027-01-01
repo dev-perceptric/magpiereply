@@ -52,6 +52,17 @@ export async function findTeam(db: Db, teamId: number): Promise<Team | null> {
   return result.rows[0] ? toTeam(result.rows[0]) : null;
 }
 
+export async function findTeamId(db: Db, accountId: number): Promise<number | null> {
+  const result = await db.query<{ id: string }>('select id from agent.teams where account_id = $1', [accountId]);
+  return result.rows[0] ? Number(result.rows[0].id) : null;
+}
+
+// The mode of each of these accounts, by account id. One without a team is left out.
+export async function teamModes(db: Db, accountIds: number[]): Promise<Map<number, Team['mode']>> {
+  const result = await db.query<{ account_id: string; mode: Team['mode'] }>('select account_id, mode from agent.teams where account_id = any($1)', [accountIds]);
+  return new Map(result.rows.map(row => [Number(row.account_id), row.mode]));
+}
+
 export async function upsertTeam(
   db: Db,
   team: { accountId: number; name: string; hookIdHash: string; botId: number; botTokenEnc: string; botSecretEnc: string },
