@@ -2,6 +2,8 @@ class DeviseOverrides::OmniauthCallbacksController < DeviseTokenAuth::OmniauthCa
   include EmailHelper
 
   SHOPIFY_INSTALL_REDIRECT_PATTERN = %r{\Asettings/integrations/shopify\?shopify_pending_install=([0-9a-f]{32})\z}
+  # The page that asks before an AI app connects. Its address stays on this site whatever the query holds.
+  OAUTH_CONSENT_REDIRECT_PATTERN = %r{\Aoauth/authorize\?}
 
   def omniauth_success
     get_resource_from_auth_hash
@@ -108,7 +110,8 @@ class DeviseOverrides::OmniauthCallbacksController < DeviseTokenAuth::OmniauthCa
   end
 
   def allowed_google_oauth_redirect?(redirect_url)
-    redirect_url == 'settings/integrations/shopify' || redirect_url.match?(SHOPIFY_INSTALL_REDIRECT_PATTERN)
+    redirect_url == 'settings/integrations/shopify' || redirect_url.match?(SHOPIFY_INSTALL_REDIRECT_PATTERN) ||
+      redirect_url.match?(OAUTH_CONSENT_REDIRECT_PATTERN)
   end
 
   def account_signup_allowed?

@@ -96,6 +96,75 @@ describe('#validateAuthenticateRoutePermission', () => {
     });
   });
 
+  describe('when an AI app asks to connect', () => {
+    const consentPath = '/app/oauth/authorize?client_id=x&state=a%26b&shop=y';
+    const consentPage = {
+      name: 'oauth_authorize',
+      params: {},
+      query: { client_id: 'x', state: 'a&b', shop: 'y' },
+      fullPath: consentPath,
+    };
+    const signedInWith = account => {
+      store.getters.isLoggedIn = true;
+      store.getters.getCurrentUser = {
+        account_id: 1,
+        id: 1,
+        accounts: [
+          { id: 1, role: 'administrator', status: 'active', ...account },
+        ],
+      };
+    };
+
+    it('sends a signed-out visitor to login with the whole request', async () => {
+      store.getters.isLoggedIn = false;
+      const assign = vi.fn();
+      delete window.location;
+      window.location = { assign };
+
+      await validateAuthenticateRoutePermission(consentPage, next);
+
+      const loginUrl = new URL(assign.mock.calls[0][0], 'https://example.com');
+      expect(loginUrl.pathname).toBe('/app/login');
+      expect([...loginUrl.searchParams]).toEqual([
+        ['redirect_url', 'oauth/authorize?client_id=x&state=a%26b&shop=y'],
+      ]);
+      expect(next).not.toHaveBeenCalled();
+    });
+
+    it.each([
+      ['onboarding', { onboarding_step: 'account_details' }],
+      [
+        'billing',
+        {
+          billing_provider: 'shopify',
+          shopify_integration: true,
+          subscription_status: 'pending',
+        },
+      ],
+    ])(
+      'shows the page while the account still needs %s',
+      async (_, account) => {
+        signedInWith(account);
+
+        await validateAuthenticateRoutePermission(consentPage, next);
+
+        expect(next).toHaveBeenCalledExactlyOnceWith();
+      }
+    );
+
+    it('opens the page when a signed-in person arrives through login', async () => {
+      signedInWith({});
+      const to = {
+        params: {},
+        query: { redirect_url: consentPath.replace('/app/', '') },
+      };
+
+      await validateAuthenticateRoutePermission(to, next);
+
+      expect(next).toHaveBeenCalledExactlyOnceWith(consentPath);
+    });
+  });
+
   describe('when user is logged in', () => {
     beforeEach(() => {
       // Mock the store's getter for a logged-in user

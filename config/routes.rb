@@ -871,7 +871,11 @@ Rails.application.routes.draw do
   # ----------------------------------------------------------------------
   # OAuth server for AI apps, checked on each request
   constraints(->(_request) { Magpie::McpOauth.enabled? }) do
-    use_doorkeeper { skip_controllers :applications, :authorized_applications, :token_info }
+    use_doorkeeper do
+      controllers authorizations: 'oauth/authorizations'
+      skip_controllers :applications, :authorized_applications, :token_info
+    end
+    get 'oauth/authorize/details', to: 'oauth/authorizations#details'
   end
 
   # ----------------------------------------------------------------------

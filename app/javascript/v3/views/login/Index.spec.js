@@ -51,6 +51,32 @@ describe('login retries', () => {
   });
 });
 
+describe('login for a connection request', () => {
+  const redirectUrl = 'oauth/authorize?client_id=x&state=a%26b';
+  const user = { account_id: 1, accounts: [{ id: 1 }] };
+  const originalLocation = window.location;
+
+  beforeEach(() => {
+    delete window.location;
+    window.location = '';
+  });
+
+  afterEach(() => {
+    window.location = originalLocation;
+  });
+
+  it.each([
+    ['handleMfaVerified', user],
+    ['handleMfaSetupVerified', { data: user }],
+  ])('returns to the same request after %s', (method, result) => {
+    const context = { redirectUrl, handleImpersonation: vi.fn() };
+
+    Login.methods[method].call(context, result);
+
+    expect(window.location).toBe(`/app/${redirectUrl}`);
+  });
+});
+
 describe('SAML login', () => {
   it('carries the pending Shopify install redirect to the SSO route', () => {
     const redirectUrl = `settings/integrations/shopify?shopify_pending_install=${'a'.repeat(32)}`;

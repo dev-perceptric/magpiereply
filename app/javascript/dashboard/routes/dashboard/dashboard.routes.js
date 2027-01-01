@@ -15,6 +15,7 @@ import AppContainer from './Dashboard.vue';
 import Suspended from './suspended/Index.vue';
 import NoAccounts from './noAccounts/Index.vue';
 import ShopifySelectAccount from './shopify/SelectAccount.vue';
+import OauthAuthorize from './oauth/Authorize.vue';
 import OnboardingAccountDetails from './onboarding/Index.vue';
 import OnboardingInboxSetup from './onboarding/InboxSetup.vue';
 
@@ -24,6 +25,11 @@ export default {
       path: frontendURL('shopify/select-account'),
       name: 'shopify_select_account',
       component: ShopifySelectAccount,
+    },
+    {
+      path: frontendURL('oauth/authorize'),
+      name: 'oauth_authorize',
+      component: OauthAuthorize,
     },
     {
       path: frontendURL('accounts/:accountId'),

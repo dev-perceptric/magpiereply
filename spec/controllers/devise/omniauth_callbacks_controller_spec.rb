@@ -222,6 +222,19 @@ RSpec.describe 'DeviseOverrides::OmniauthCallbacksController', type: :request do
       end
     end
 
+    it 'keeps an AI app connection request through sign-in' do
+      consent_request = 'oauth/authorize?client_id=https%3A%2F%2Fclaude.ai%2Fx&state=a%26b'
+      create(:user, email: 'test@example.com')
+      set_omniauth_config('test@example.com')
+
+      with_modified_env FRONTEND_URL: 'http://www.example.com' do
+        get '/omniauth/google_oauth2/callback', params: { state: consent_request }
+        follow_redirect!
+      end
+
+      expect(Rack::Utils.parse_query(URI.parse(response.location).query)).to include('redirect_url' => consent_request)
+    end
+
     it 'allows login' do
       with_modified_env FRONTEND_URL: 'http://www.example.com' do
         create(:user, email: 'test@example.com')

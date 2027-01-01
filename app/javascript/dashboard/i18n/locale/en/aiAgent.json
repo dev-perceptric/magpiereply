@@ -1,4 +1,18 @@
 {
+  "OAUTH_CONSENT": {
+    "TITLE": "Connect {app} to MagpieReply?",
+    "INTRO": "{app} will work as you in every account you manage, including ones you add later.",
+    "CAN": {
+      "READ": "Read how Magpie is set up",
+      "SUGGEST": "Suggest changes for you to review",
+      "MANAGE": "Add accounts, websites and chat widgets"
+    },
+    "CANNOT": "It can't publish changes or read customer chats.",
+    "RETURN": "You'll go back to {host}.",
+    "ALLOW": "Allow",
+    "CANCEL": "Cancel",
+    "ERROR": "This app can't connect. Go back to it and try again."
+  },
   "AI_AGENT_SETTINGS": {
     "LOADING": "Loading Magpie AI",
     "USAGE": {

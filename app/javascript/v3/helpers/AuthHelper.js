@@ -13,6 +13,10 @@ const SHOPIFY_INSTALL_REDIRECT_PATTERN =
 export const isShopifyInstallRedirect = redirectUrl =>
   SHOPIFY_INSTALL_REDIRECT_PATTERN.test(redirectUrl || '');
 
+// The page that asks before an AI app connects. It belongs to no account.
+export const isOauthConsentRedirect = redirectUrl =>
+  /^oauth\/authorize\?/.test(redirectUrl || '');
+
 export const getSignupRoute = redirectUrl => {
   const match = (redirectUrl || '').match(SHOPIFY_INSTALL_REDIRECT_PATTERN);
   const signupRoute = { name: 'auth_signup' };
@@ -125,6 +129,8 @@ export const getLoginRedirectURL = ({
   redirectUrl,
   user,
 }) => {
+  if (isOauthConsentRedirect(redirectUrl)) return frontendURL(redirectUrl);
+
   const targetAccount = getTargetAccount({ ssoAccountId, redirectUrl, user });
   if (getShopifyShopFromRedirect(redirectUrl) && !targetAccount) {
     return DEFAULT_REDIRECT_URL;

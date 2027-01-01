@@ -4,6 +4,7 @@ import {
   getCredentialsFromEmail,
   getSignupRoute,
   getTargetAccount,
+  isOauthConsentRedirect,
   isShopifyBillingAccount,
   requiresShopifyBilling,
 } from '../AuthHelper';
@@ -246,6 +247,56 @@ describe('#URL Helpers', () => {
           },
         })
       ).toBe(`/app/shopify/select-account?shopify_pending_install=${token}`);
+    });
+  });
+
+  describe('isOauthConsentRedirect', () => {
+    it('accepts the consent page with its query', () => {
+      expect(isOauthConsentRedirect('oauth/authorize?client_id=x')).toBe(true);
+    });
+
+    it.each([
+      '//evil.com',
+      'https://evil.com/oauth/authorize?x',
+      'oauth/authorize/../x',
+      '',
+      undefined,
+    ])('refuses %s', redirectUrl => {
+      expect(isOauthConsentRedirect(redirectUrl)).toBe(false);
+    });
+  });
+
+  describe('getLoginRedirectURL for a connection request', () => {
+    const redirectUrl = 'oauth/authorize?client_id=x&state=a%26b';
+
+    it.each([
+      ['an active account', [{ id: 1, status: 'active' }]],
+      ['no accounts', []],
+      [
+        'a pending Shopify bill',
+        [
+          {
+            id: 1,
+            billing_provider: 'shopify',
+            shopify_integration: true,
+            subscription_status: 'pending',
+          },
+        ],
+      ],
+    ])('returns to the same request with %s', (_, accounts) => {
+      expect(
+        getLoginRedirectURL({ redirectUrl, user: { account_id: 1, accounts } })
+      ).toBe('/app/oauth/authorize?client_id=x&state=a%26b');
+    });
+
+    it("isn't mistaken for a Shopify return when the query has a shop", () => {
+      expect(
+        getLoginRedirectURL({
+          redirectUrl: `${redirectUrl}&shop=x`,
+          ssoAccountId: '1',
+          user: { account_id: 1, accounts: [{ id: 1 }] },
+        })
+      ).toBe('/app/oauth/authorize?client_id=x&state=a%26b&shop=x');
     });
   });
 

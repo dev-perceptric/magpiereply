@@ -8,6 +8,7 @@ import { isOnOnboardingView } from 'v3/helpers/RouteHelper';
 import {
   getShopifyShopFromRedirect,
   getTargetAccount,
+  isOauthConsentRedirect,
   isShopifyInstallRedirect,
   isShopifyBillingAccount,
   requiresShopifyBilling,
@@ -53,8 +54,15 @@ export const validateAuthenticateRoutePermission = async (to, next) => {
     const pendingRedirect = hasPendingInstall
       ? `settings/integrations/shopify?shopify_pending_install=${pendingToken}`
       : '';
+    const consentRedirect =
+      to.name === 'oauth_authorize'
+        ? to.fullPath.replace(frontendURL(''), '')
+        : '';
     const redirectUrl =
-      pendingRedirect || billingRedirect || integrationRedirect;
+      consentRedirect ||
+      pendingRedirect ||
+      billingRedirect ||
+      integrationRedirect;
     const loginParams = new URLSearchParams();
     if (redirectUrl) {
       if (to.params?.accountId) {
@@ -78,9 +86,14 @@ export const validateAuthenticateRoutePermission = async (to, next) => {
     return next(frontendURL('no-accounts'));
   }
 
-  if (to.name === 'shopify_select_account') return next();
+  if (['shopify_select_account', 'oauth_authorize'].includes(to.name)) {
+    return next();
+  }
 
   const requestedRedirectUrl = to.query?.redirect_url;
+  if (!to.name && isOauthConsentRedirect(requestedRedirectUrl)) {
+    return next(frontendURL(requestedRedirectUrl));
+  }
   const pricingRedirectUrl = shopifyBillingRedirect(to.query);
   const targetRedirectUrl = requestedRedirectUrl || pricingRedirectUrl;
   const redirectAccount = getTargetAccount({

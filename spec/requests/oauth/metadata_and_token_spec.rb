@@ -134,7 +134,7 @@ RSpec.describe 'OAuth server for AI apps', type: :request do
     it 'refuses a plain code challenge' do
       post '/oauth/authorize', params: consent.merge(code_challenge_method: 'plain'), headers: user.create_new_auth_token
 
-      expect(response.parsed_body['redirect_uri']).to include('error=invalid_')
+      expect(response.parsed_body['redirect_uri']).to include('error=invalid_code_challenge_method&')
       expect(Doorkeeper::AccessGrant.count).to eq(0)
     end
   end
