@@ -25,7 +25,9 @@ class Magpie::McpAccountCreator
 
   # Compared here because the database's own lower() skips accented letters in some locales.
   def same_named_account
-    Magpie::McpConnection.accounts_for(@user).order(:id).find { |account| account.name.strip.casecmp?(@name) }
+    names = Magpie::McpConnection.accounts_for(@user).order(:id).pluck(:id, :name)
+    id, = names.find { |_id, name| name.strip.casecmp?(@name) }
+    Account.find(id) if id
   end
 
   def create_account
@@ -44,7 +46,7 @@ class Magpie::McpAccountCreator
 
   # The account stays when the agent service can't be reached. The next call that needs Magpie connects it.
   def connect(account)
-    Magpie::AiAgent.new(account: account, user: @user).ensure_connected
+    Magpie::McpAccountConnector.new(account: account, user: @user).perform
     true
   rescue Magpie::AgentClient::Error => e
     Rails.logger.warn "[Magpie::McpAccountCreator] account #{account.id} isn't connected yet: #{e.message}"

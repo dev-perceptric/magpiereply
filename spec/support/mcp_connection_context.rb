@@ -31,6 +31,13 @@ RSpec.shared_context 'with an MCP connection' do
     stub_request(:get, %r{\A#{agent_url}/internal/accounts/\d+\z}).to_return(status: 200, headers: json, body: { connected: connected }.to_json)
   end
 
+  # As if another request was connecting the account and never finished.
+  def while_connecting(account, &)
+    stub_const('Magpie::McpAccountConnector::LOCK_ATTEMPTS', 2)
+    key = format(Redis::Alfred::MAGPIE_MCP_CONNECT_LOCK, account_id: account.id)
+    Redis::LockManager.new.with_lock(key, 1.minute, &)
+  end
+
   def connected_account(name)
     create(:account, name: name).tap do |account|
       create(:account_user, user: user, account: account, role: :administrator)

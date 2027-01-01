@@ -25,7 +25,7 @@ const CHANGES = {
   changes: [{ section: 'guidance', op: 'add', value: { category: 'other', title: 'Shipping', text: 'We ship in 2 days.' }, reason: 'From our wiki.' }],
 };
 const TRY_AGAIN = "MagpieReply didn't answer as expected. Try again in a moment.";
-const MAY_HAVE_WORKED = 'This may have worked. Check with list_accounts before you try again.';
+const MAY_HAVE_WORKED = 'This may have worked. Check with list_things before you try again.';
 
 const session = (changes: object = {}) => ({ user: { id: 1, name: 'Ada' }, client_name: 'Claude Code', scopes: SCOPES, accounts: [ACME], ...changes });
 
@@ -183,7 +183,7 @@ describe('signing in over OAuth', () => {
     const slow = { ...oauth, fetchFn: (async (_url, init) => Promise.reject(init!.signal!.reason)) as typeof fetch };
 
     expect(await oauthCaller(slow, TOKEN)).toBe('unavailable');
-    await expect(callApp(slow, caller(), 'GET', '/internal/mcp/session')).rejects.toThrow(new ToolError(TRY_AGAIN));
+    await expect(callApp(slow, caller(), '/internal/mcp/session')).rejects.toThrow(new ToolError(TRY_AGAIN));
     expect(waits).toEqual([8000, 14_000]);
   });
 
@@ -226,7 +226,7 @@ describe('signing in over OAuth', () => {
 
     try {
       expect(await oauthCaller(real, TOKEN)).toBe('unavailable');
-      await expect(callApp(real, caller(), 'POST', '/internal/mcp/accounts', {})).rejects.toThrow(ToolError);
+      await expect(callApp(real, caller(), '/internal/mcp/accounts', newThing)).rejects.toThrow(ToolError);
       expect(paths).toEqual(['/internal/mcp/session', '/internal/mcp/accounts']);
     } finally {
       await new Promise(resolve => server.close(resolve));
@@ -355,13 +355,15 @@ describe('working across accounts', () => {
   });
 });
 
+// What callApp sends, and the tool that shows whether it worked.
+const newThing = { body: {}, checkWith: 'list_things' };
 const caller = (changes: Partial<McpCaller> = {}): McpCaller => ({ kind: 'oauth', name: 'Ada (Claude Code)', scopes: ['magpie:manage'], accounts: [ACME], token: TOKEN, ...changes });
 
 describe('callApp', () => {
   it('sends the body and gives back the answer', async () => {
     rails = () => Response.json({ account: CAPY }, { status: 201 });
 
-    expect(await callApp(oauth, caller(), 'POST', '/internal/mcp/accounts', { name: 'Capybaroar' })).toEqual({ account: CAPY });
+    expect(await callApp(oauth, caller(), '/internal/mcp/accounts', { ...newThing, body: { name: 'Capybaroar' } })).toEqual({ account: CAPY });
     const { url, init } = asked[0]!;
     expect(url).toBe('https://app.internal.example.com/internal/mcp/accounts');
     expect(init).toMatchObject({ method: 'POST', body: '{"name":"Capybaroar"}' });
@@ -372,7 +374,7 @@ describe('callApp', () => {
   it("shows Rails' own sentence for a 4xx", async () => {
     rails = () => Response.json({ error: 'That website is already added.' }, { status: 422 });
 
-    await expect(callApp(oauth, caller(), 'POST', '/internal/mcp/accounts/4/websites', {})).rejects.toThrow(new ToolError('That website is already added.'));
+    await expect(callApp(oauth, caller(), '/internal/mcp/accounts/4/websites', newThing)).rejects.toThrow(new ToolError('That website is already added.'));
   });
 
   const unclear: [string, () => Response | Promise<Response>][] = [
@@ -390,31 +392,31 @@ describe('callApp', () => {
   it.each([...unclear, ...refused])('asks to try a GET again after %s', async (_case, answer) => {
     rails = answer;
 
-    await expect(callApp(oauth, caller(), 'GET', '/internal/mcp/session')).rejects.toThrow(new ToolError(TRY_AGAIN));
+    await expect(callApp(oauth, caller(), '/internal/mcp/session')).rejects.toThrow(new ToolError(TRY_AGAIN));
   });
 
   it.each(unclear)('asks to check a POST first after %s', async (_case, answer) => {
     rails = answer;
 
-    await expect(callApp(oauth, caller(), 'POST', '/internal/mcp/accounts', {})).rejects.toThrow(new ToolError(MAY_HAVE_WORKED));
+    await expect(callApp(oauth, caller(), '/internal/mcp/accounts', newThing)).rejects.toThrow(new ToolError(MAY_HAVE_WORKED));
   });
 
   it.each(refused)('asks to try a POST again after %s, because nothing was made', async (_case, answer) => {
     rails = answer;
 
-    await expect(callApp(oauth, caller(), 'POST', '/internal/mcp/accounts', {})).rejects.toThrow(new ToolError(TRY_AGAIN));
+    await expect(callApp(oauth, caller(), '/internal/mcp/accounts', newThing)).rejects.toThrow(new ToolError(TRY_AGAIN));
   });
 
   it.each(['//elsewhere.example.com/internal', 'https://elsewhere.example.com/', '/\\elsewhere.example.com', 'http://app.internal.example.com/'])(
     'never sends the token to another origin: %s',
     async path => {
-      await expect(callApp(oauth, caller(), 'GET', path)).rejects.toThrow('another origin');
+      await expect(callApp(oauth, caller(), path)).rejects.toThrow('another origin');
       expect(asked).toEqual([]);
     },
   );
 
   it('never runs for a key, which names no person', async () => {
-    await expect(callApp(oauth, caller({ kind: 'key', token: null }), 'GET', '/internal/mcp/session')).rejects.toThrow();
+    await expect(callApp(oauth, caller({ kind: 'key', token: null }), '/internal/mcp/session')).rejects.toThrow();
     expect(asked).toEqual([]);
   });
 });

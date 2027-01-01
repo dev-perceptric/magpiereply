@@ -4,7 +4,7 @@ class Internal::Mcp::WebsitesController < Internal::Mcp::BaseController
   before_action :find_account
 
   def create
-    Magpie::AiAgent.new(account: account, user: connection.user).ensure_connected
+    Magpie::McpAccountConnector.new(account: account, user: connection.user).perform
     # The agent service checks the address, and names a website by it.
     source = Magpie::AgentClient.new.add_website(account.id, params.permit(:url)[:url])
 

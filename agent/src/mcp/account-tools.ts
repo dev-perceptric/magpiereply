@@ -2,7 +2,7 @@ import { z } from 'zod';
 import { teamModes } from '../repo.js';
 import { listSources } from '../sources.js';
 import { pickAccount, ToolError, type McpCaller } from './caller.js';
-import { callApp, MAY_HAVE_WORKED } from './oauth.js';
+import { callApp, mayHaveWorked } from './oauth.js';
 import { AccountId, accountTool, tool, type McpServerDeps, type Tool } from './tool.js';
 
 // Tools for finding or making an account, and for what Magpie reads in it.
@@ -17,11 +17,17 @@ const MadeAccount = z.object({
 const AddedWebsite = z.object({ source: z.object({ id: z.number(), url: z.string(), status: z.string() }) });
 
 // Makes something in the app. Only people who signed in have magpie:manage, so OAuth is on here.
-async function make<Answer extends z.ZodType>(deps: McpServerDeps, caller: McpCaller, path: string, body: object, answer: Answer): Promise<z.output<Answer>> {
-  const made = answer.safeParse(await callApp(deps.oauth!, caller, 'POST', path, body));
+async function make<Answer extends z.ZodType>(
+  deps: McpServerDeps,
+  caller: McpCaller,
+  path: string,
+  request: { body: object; checkWith: string; answer: Answer },
+): Promise<z.output<Answer>> {
+  const { body, checkWith, answer } = request;
+  const made = answer.safeParse(await callApp(deps.oauth!, caller, path, { body, checkWith }));
   if (made.success) return made.data;
   console.error(`[mcp] POST ${path} gave an answer we can't read`);
-  throw new ToolError(MAY_HAVE_WORKED);
+  throw new ToolError(mayHaveWorked(checkWith));
 }
 
 export const ACCOUNT_TOOLS: Record<string, Tool> = {
@@ -50,7 +56,7 @@ export const ACCOUNT_TOOLS: Record<string, Tool> = {
     scope: 'magpie:manage',
     input: z.object({ name: z.string().describe('The name of the brand or app, up to 255 characters. A name they already use gives back that account.') }),
     run: async (deps, caller, { name }) => {
-      const made = await make(deps, caller, '/internal/mcp/accounts', { name }, MadeAccount);
+      const made = await make(deps, caller, '/internal/mcp/accounts', { body: { name }, checkWith: 'list_accounts', answer: MadeAccount });
       const next = made.connected
         ? 'Add the website with add_website, then suggest its training with propose_changes.'
         : "Magpie isn't connected yet. add_website will try again.";
@@ -64,7 +70,7 @@ export const ACCOUNT_TOOLS: Record<string, Tool> = {
     input: z.object({ account_id: AccountId, url: z.string().describe('The address of the website, starting with https://') }),
     run: async (deps, caller, { account_id: accountId, url }) => {
       const account = pickAccount(caller, accountId);
-      return make(deps, caller, `/internal/mcp/accounts/${account.id}/websites`, { url }, AddedWebsite);
+      return make(deps, caller, `/internal/mcp/accounts/${account.id}/websites`, { body: { url }, checkWith: 'list_sources', answer: AddedWebsite });
     },
   }),
 };

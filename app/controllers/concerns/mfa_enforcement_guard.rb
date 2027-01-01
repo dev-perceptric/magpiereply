@@ -13,8 +13,12 @@ module MfaEnforcementGuard
   end
 
   def check_user_mfa_enforcement
-    user = Current.user
-    render_mfa_enrollment_required if user.is_a?(User) && user.mfa_enforcement_pending? && mfa_enforcement_applies?(user)
+    render_mfa_enrollment_required if mfa_enrollment_missing?(Current.user)
+  end
+
+  # Whether any of the person's accounts requires MFA while they have none.
+  def mfa_enrollment_missing?(user)
+    user.is_a?(User) && user.mfa_enforcement_pending? && mfa_enforcement_applies?(user)
   end
 
   def mfa_enforcement_applies?(user)

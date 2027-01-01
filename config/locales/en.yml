@@ -97,6 +97,7 @@ en:
       account_missing: "You can't manage this account with this connection."
       manage_missing: "This connection can't make changes in your accounts. Connect your AI app again to allow it."
       signup_off: 'New accounts are turned off on this installation.'
+      mfa_missing: 'One of your accounts requires two-factor authentication. Turn it on in your MagpieReply profile settings first.'
       daily_limit: 'You can add %{count} accounts a day this way. Try again tomorrow.'
     voice:
       inbox_name: 'Phone calls'

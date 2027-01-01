@@ -18,7 +18,6 @@ const MADE = {
   url: 'https://app.example.com/app/accounts/5/ai-agent',
 };
 const SOURCE = { id: 7, url: 'https://acme.example.com/', status: 'reading' };
-const MAY_HAVE_WORKED = 'This may have worked. Check with list_accounts before you try again.';
 
 let db: Db;
 let session: { scopes: string[]; accounts: object[] };
@@ -135,9 +134,9 @@ describe('add_website', () => {
 });
 
 describe.each([
-  ['create_account', { name: 'Capybaroar' }],
-  ['add_website', { url: SOURCE.url }],
-])('when %s goes wrong', (name, args) => {
+  ['create_account', { name: 'Capybaroar' }, 'list_accounts'],
+  ['add_website', { url: SOURCE.url }, 'list_sources'],
+])('when %s goes wrong', (name, args, checkWith) => {
   it("passes on Rails' sentence for a 4xx", async () => {
     rails = () => Response.json({ error: 'You can add 10 accounts a day this way. Try again tomorrow.' }, { status: 422 });
 
@@ -151,6 +150,6 @@ describe.each([
   ])('asks to check first after %s', async (_case, answer) => {
     rails = answer;
 
-    expect(await errorOf(name, args)).toBe(MAY_HAVE_WORKED);
+    expect(await errorOf(name, args)).toBe(`This may have worked. Check with ${checkWith} before you try again.`);
   });
 });

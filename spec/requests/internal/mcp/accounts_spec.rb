@@ -154,27 +154,61 @@ RSpec.describe 'Making an account from an AI app', type: :request do
     expect(first.agent_bots.count).to eq(1)
   end
 
-  it "doesn't connect an account twice while another request is connecting it" do
+  it "says Magpie isn't connected yet when another request never finishes connecting it" do
     account = create(:account, name: 'Capybaroar')
     create(:account_user, user: user, account: account, role: :administrator)
-    Redis::LockManager.new.lock(format(Redis::Alfred::MAGPIE_CONNECT_KEY, account_id: account.id), 1.minute)
 
-    create_account
+    while_connecting(account) { create_account }
 
     expect(response).to have_http_status(:ok)
     expect(response.parsed_body).to include('created' => false, 'connected' => false)
     expect(account.agent_bots.count).to eq(0)
-  ensure
-    Redis::LockManager.new.unlock(format(Redis::Alfred::MAGPIE_CONNECT_KEY, account_id: account.id))
+  end
+
+  describe 'a person without two-factor authentication, when one of their accounts requires it' do
+    before do
+      allow(Chatwoot).to receive(:mfa_enabled?).and_return(true)
+      stub_state(connected: true)
+      stub_connect
+      create(:account_user, user: user, account: create(:account, enforce_mfa: true), role: :agent)
+    end
+
+    it 'has to turn it on first' do
+      expect { create_account }.not_to change(Account, :count)
+      expect(response).to have_http_status(:forbidden)
+      expect(response.parsed_body).to eq(
+        'error' => 'One of your accounts requires two-factor authentication. Turn it on in your MagpieReply profile settings first.'
+      )
+    end
+
+    it 'can make an account once it is on, or when they sign in with SAML' do
+      user.update!(otp_required_for_login: true)
+      create_account('With two factors')
+      expect(response).to have_http_status(:created)
+
+      user.update!(otp_required_for_login: false, provider: 'saml')
+      create_account('With SAML')
+      expect(response).to have_http_status(:created)
+    end
   end
 
   # Each request gets its own database connection, so what they save is really committed and has to be cleaned up.
   describe 'two retries at once' do
     self.use_transactional_tests = false
 
+    # The agent service takes a moment to connect an account, and only then says it is connected.
+    let!(:connect) do
+      connected = false
+      stub_request(:get, %r{\A#{agent_url}/internal/accounts/\d+\z}).to_return do
+        { status: 200, headers: json, body: { connected: connected }.to_json }
+      end
+      stub_connect.with do
+        sleep 0.5
+        connected = true
+      end
+    end
+
     before do
-      stub_state(connected: true)
-      stub_connect
       # Long enough for the second request to look for the account before the first one has made it.
       allow(AccountBuilder).to receive(:new).and_wrap_original do |build, **attributes|
         sleep 0.5
@@ -191,7 +225,7 @@ RSpec.describe 'Making an account from an AI app', type: :request do
       user.destroy!
     end
 
-    it 'answers the same account to both' do
+    it 'answers the same account to both, connected once' do
       headers = mcp_headers
       answers = Array.new(2) do
         Thread.new do
@@ -203,6 +237,9 @@ RSpec.describe 'Making an account from an AI app', type: :request do
 
       expect(answers.pluck('created')).to contain_exactly(true, false)
       expect(answers.map { |answer| answer['account']['id'] }).to eq([user.accounts.sole.id] * 2)
+      expect(answers.pluck('connected')).to eq([true, true])
+      expect(connect).to have_been_requested.once
+      expect(user.accounts.sole.agent_bots.count).to eq(1)
     end
   end
 end

@@ -16,7 +16,8 @@ const HTTP_SERVER_ERROR = 500;
 // With the " (" and ")" around the app, this keeps a name within the 100 letters others who sign changes get.
 const MAX_NAME_PART = 48;
 const TRY_AGAIN = "MagpieReply didn't answer as expected. Try again in a moment.";
-export const MAY_HAVE_WORKED = 'This may have worked. Check with list_accounts before you try again.';
+// checkWith is the tool that shows whether it worked.
+export const mayHaveWorked = (checkWith: string): string => `This may have worked. Check with ${checkWith} before you try again.`;
 
 export interface OauthDeps {
   // Where Rails answers, the only place a token is ever sent.
@@ -132,10 +133,11 @@ export async function oauthCaller(deps: OauthDeps, token: string): Promise<McpCa
 
 // Calls Rails as the person who signed in. Rails explains a refusal as { error: 'A sentence.' }, which the person gets to
 // see. After a POST without a clear answer, they have to check first, so nothing is made twice. The caller checks the shape of T.
-export async function callApp<T>(deps: OauthDeps, caller: McpCaller, method: 'GET' | 'POST', path: string, body?: unknown): Promise<T> {
+export async function callApp<T>(deps: OauthDeps, caller: McpCaller, path: string, post?: { body: unknown; checkWith: string }): Promise<T> {
   if (caller.token === null) throw new Error('callApp needs someone who signed in');
-  const answer = await askApp(deps, caller.token, { method, path, body, timeoutMs: CALL_TIMEOUT_MS });
-  const unclear = method === 'POST' ? MAY_HAVE_WORKED : TRY_AGAIN;
+  const method = post ? 'POST' : 'GET';
+  const answer = await askApp(deps, caller.token, { method, path, body: post?.body, timeoutMs: CALL_TIMEOUT_MS });
+  const unclear = post ? mayHaveWorked(post.checkWith) : TRY_AGAIN;
   if (!answer) throw new ToolError(unclear);
   if (isSuccess(answer.status) && answer.body !== null) return answer.body as T;
   // A 401 holds a code for us. The next call finds out whether the person has to sign in again.

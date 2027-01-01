@@ -7,8 +7,6 @@
 class Magpie::AiAgent
   BOT_NAME = 'Magpie AI'.freeze
   PANEL_TITLE = 'Magpie'.freeze
-  # Longer than connecting can take, so the lock only runs out when a process dies.
-  CONNECT_LOCK_TIMEOUT = 1.minute
 
   def initialize(account:, user:, client: Magpie::AgentClient.new)
     @account = account
@@ -21,17 +19,9 @@ class Magpie::AiAgent
     bot.is_a?(AgentBot) && bot.account_id == account.id && bot.name == BOT_NAME
   end
 
-  # Makes the bot and tells the agent service about it, once. While another request is doing that, it raises
-  # AgentClient::Error, so the person tries again in a minute.
+  # Makes the bot and tells the agent service about it, once.
   def ensure_connected
-    return if connected?
-
-    key = format(Redis::Alfred::MAGPIE_CONNECT_KEY, account_id: @account.id)
-    locked = Redis::LockManager.new.with_lock(key, CONNECT_LOCK_TIMEOUT) do
-      # The other request may have finished in between, and the query cache wouldn't show its bot.
-      AgentBot.uncached { connect unless connected? }
-    end
-    raise Magpie::AgentClient::Error, 'Magpie is already being connected' unless locked
+    connect unless bot.present? && @client.state(@account.id)['connected']
   end
 
   def state
@@ -75,10 +65,6 @@ class Magpie::AiAgent
   end
 
   private
-
-  def connected?
-    bot.present? && @client.state(@account.id)['connected']
-  end
 
   def bot
     @bot ||= @account.agent_bots.find_by(name: BOT_NAME)

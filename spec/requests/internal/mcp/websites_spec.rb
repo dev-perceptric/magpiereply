@@ -57,6 +57,25 @@ RSpec.describe 'Adding a website from an AI app', type: :request do
     expect(response.parsed_body).to eq('error' => 'Magpie AI is unreachable right now. Try again in a minute.')
   end
 
+  it 'says so when the agent service stops answering while it adds the website' do
+    stub_state(connected: true)
+    added = stub_request(:post, sources_url).to_timeout
+
+    add_website
+
+    expect(added).to have_been_requested.once
+    expect(response).to have_http_status(:bad_gateway)
+    expect(response.parsed_body).to eq('error' => 'Magpie AI is unreachable right now. Try again in a minute.')
+  end
+
+  it 'asks to try again when another request never finishes connecting the account' do
+    while_connecting(account) { add_website }
+
+    # Nothing was added, so this is a 4xx: the agent shows its sentence to the person.
+    expect(response).to have_http_status(:conflict)
+    expect(response.parsed_body).to eq('error' => 'Magpie AI is unreachable right now. Try again in a minute.')
+  end
+
   it 'refuses another account' do
     others = [create(:account), create(:account_user, user: user, account: create(:account), role: :agent).account,
               connected_account('Suspended').tap(&:suspended!)]
