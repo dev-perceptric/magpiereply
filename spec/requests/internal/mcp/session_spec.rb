@@ -65,6 +65,8 @@ RSpec.describe 'Telling the agent service whose token it has', type: :request do
   end
 
   it "leaves out accounts they can't manage" do
+    # It's off on an installation without encryption keys, such as CI.
+    allow(Chatwoot).to receive(:mfa_enabled?).and_return(true)
     create(:account_user, user: user, account: create(:account), role: :agent)
     create(:account_user, user: user, account: create(:account, status: :suspended), role: :administrator)
     create(:account_user, user: user, account: create(:account, enforce_mfa: true), role: :administrator)

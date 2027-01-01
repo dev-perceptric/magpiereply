@@ -116,12 +116,15 @@ RSpec.describe Magpie::McpConnection do
     context 'when an account requires MFA' do
       let!(:strict_account) { account_with(role: :administrator, enforce_mfa: true) }
 
+      # It's off on an installation without encryption keys, such as CI.
+      before { allow(Chatwoot).to receive(:mfa_enabled?).and_return(true) }
+
       it 'leaves it out while the person has none' do
         expect(described_class.accounts_for(user)).to contain_exactly(account)
       end
 
       it 'includes it once the person has MFA' do
-        user.update!(otp_required_for_login: true, otp_secret: User.generate_otp_secret)
+        user.update!(otp_required_for_login: true)
 
         expect(described_class.accounts_for(user)).to contain_exactly(account, strict_account)
       end

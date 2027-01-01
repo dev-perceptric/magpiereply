@@ -212,7 +212,8 @@ RSpec.describe 'Connected AI apps API', type: :request do
     end
 
     it 'is refused while the person still has to turn on MFA' do
-      skip('Skipping since MFA is not configured in this environment') unless Chatwoot.encryption_configured?
+      # It's off on an installation without encryption keys, such as CI.
+      allow(Chatwoot).to receive(:mfa_enabled?).and_return(true)
       account.update!(enforce_mfa: true)
       token = create_token
 

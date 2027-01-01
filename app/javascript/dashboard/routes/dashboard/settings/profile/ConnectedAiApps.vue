@@ -60,7 +60,8 @@ onMounted(async () => {
     isEnabled.value = data.enabled;
     connections.value = data.connections;
   } catch {
-    useAlert(t('PROFILE_SETTINGS.FORM.AI_APPS_SECTION.FETCH_ERROR'));
+    // Signing in may be off, so the section stays hidden and nobody gets an error about it.
+    isEnabled.value = false;
   }
 });
 </script>

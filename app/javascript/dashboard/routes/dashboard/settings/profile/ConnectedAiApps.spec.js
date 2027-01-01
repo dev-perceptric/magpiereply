@@ -125,13 +125,11 @@ describe('ConnectedAiApps', () => {
     expect(useAlert).not.toHaveBeenCalled();
   });
 
-  it('says when the apps cannot be loaded', async () => {
+  it('shows nothing when it cannot find out whether signing in is on', async () => {
     mcpConnectionsAPI.get.mockRejectedValue(new Error('offline'));
     await mountSection();
 
-    expect(useAlert).toHaveBeenCalledWith(
-      "We couldn't load your connected AI apps. Please try again."
-    );
+    expect(useAlert).not.toHaveBeenCalled();
     expect(wrapper.text()).toBe('');
   });
 });

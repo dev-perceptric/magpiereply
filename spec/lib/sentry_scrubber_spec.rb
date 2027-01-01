@@ -36,6 +36,16 @@ describe SentryScrubber do
     expect(error.request.headers.values).not_to include('a', 'b', 'c', 'd')
   end
 
+  it 'takes out a personal API token, as it arrives and in every other spelling' do
+    add_request(error, '/api/v1/profile', 'HTTP_API_ACCESS_TOKEN' => 'SECRET')
+    expect(error.request.headers.values).to include('SECRET')
+    %w[api_access_token API_ACCESS_TOKEN Api-Access-Token api-access-token Api_Access-Token HTTP_API_ACCESS_TOKEN].each do |name|
+      error.request.headers[name] = 'SECRET'
+    end
+
+    expect(described_class.scrub(error).request.headers.values).not_to include('SECRET')
+  end
+
   it 'passes on an event without a request, such as one from a job' do
     expect(described_class.scrub(error)).to be(error)
   end
