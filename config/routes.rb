@@ -869,6 +869,12 @@ Rails.application.routes.draw do
   get 'notion/callback', to: 'notion/callbacks#show'
   get 'captain/mcp/callback', to: 'captain/mcp_callbacks#show' if ChatwootApp.enterprise?
   # ----------------------------------------------------------------------
+  # OAuth server for AI apps, checked on each request
+  constraints(->(_request) { Magpie::McpOauth.enabled? }) do
+    use_doorkeeper { skip_controllers :applications, :authorized_applications, :token_info }
+  end
+
+  # ----------------------------------------------------------------------
   # Routes for external service verifications
   get '.well-known/assetlinks.json' => 'android_app#assetlinks'
   get '.well-known/apple-app-site-association' => 'apple_app#site_association'

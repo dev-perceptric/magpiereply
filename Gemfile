@@ -92,6 +92,8 @@ gem 'devise_token_auth', '>= 1.2.3'
 gem 'rails-i18n', '~> 7.0'
 # two-factor authentication
 gem 'devise-two-factor', '>= 5.0.0'
+# OAuth server that AI apps use to connect to the MCP server
+gem 'doorkeeper', '6.0.1'
 # authorization
 gem 'jwt', '~> 3.3', '>= 3.3.1'
 gem 'pundit'

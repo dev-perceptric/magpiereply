@@ -102,6 +102,10 @@ class User < ApplicationRecord
   has_many :invitees, through: :account_users, class_name: 'User', foreign_key: 'inviter_id', source: :inviter, dependent: :nullify
 
   has_many :user_sessions, dependent: :destroy
+  has_many :oauth_access_grants, class_name: 'Doorkeeper::AccessGrant', foreign_key: :resource_owner_id,
+                                 dependent: :delete_all, inverse_of: false
+  has_many :oauth_access_tokens, class_name: 'Doorkeeper::AccessToken', foreign_key: :resource_owner_id,
+                                 dependent: :delete_all, inverse_of: false
   has_many :custom_filters, dependent: :destroy_async
   has_many :dashboard_apps, dependent: :nullify
   has_many :magpie_staff_threads, dependent: :destroy_async, class_name: 'Magpie::StaffThread'
@@ -119,6 +123,7 @@ class User < ApplicationRecord
   # rubocop:enable Rails/HasManyOrHasOneDependent
 
   before_validation :set_password_and_uid, on: :create
+  after_update :revoke_oauth_connections, if: :saved_change_to_encrypted_password?
   after_destroy :remove_macros
   after_save :sync_user_sessions, if: :saved_change_to_tokens?
 
@@ -254,6 +259,11 @@ class User < ApplicationRecord
   def sync_user_sessions
     active_client_ids = (tokens || {}).keys
     user_sessions.where.not(client_id: active_client_ids).destroy_all
+  end
+
+  def revoke_oauth_connections
+    oauth_access_grants.where(revoked_at: nil).find_each(&:revoke)
+    oauth_access_tokens.where(revoked_at: nil).find_each(&:revoke)
   end
 
   def remove_macros
