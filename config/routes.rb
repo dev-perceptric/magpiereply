@@ -251,6 +251,7 @@ Rails.application.routes.draw do
             resource :deploy, only: [:show], controller: 'ai_agents/deploys'
             resources :change_sets, only: [:index, :show], controller: 'ai_agents/change_sets' do
               get :usage, on: :collection
+              post :paste, on: :collection
               post :keep, on: :member
               post :drop, on: :member
               post :undo, on: :member

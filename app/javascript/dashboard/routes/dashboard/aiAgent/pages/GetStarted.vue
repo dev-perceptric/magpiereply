@@ -111,6 +111,30 @@ onMounted(refresh);
         {{ t('AI_AGENT.GET_STARTED_PAGE.SEE_OVERVIEW') }}
       </router-link>
     </div>
+    <router-link
+      :to="{ name: 'ai_agent_train_with_ai' }"
+      class="flex items-center gap-4 p-4 rounded-xl bg-n-teal-3 transition-colors duration-150 hover:bg-n-teal-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-n-teal-9"
+      data-test="train-with-ai"
+    >
+      <span
+        class="i-lucide-graduation-cap size-5 shrink-0 text-n-teal-11"
+        aria-hidden="true"
+      />
+      <span class="flex flex-col flex-1 min-w-0 gap-0.5">
+        <span class="font-medium text-body-main text-n-slate-12">
+          {{ t('AI_AGENT.GET_STARTED_PAGE.WITH_AI.TITLE') }}
+        </span>
+        <span class="text-body-main text-n-slate-11 text-pretty">
+          {{ t('AI_AGENT.GET_STARTED_PAGE.WITH_AI.BODY') }}
+        </span>
+      </span>
+      <span
+        class="flex items-center gap-1 font-medium shrink-0 text-body-main text-n-teal-11"
+      >
+        {{ t('AI_AGENT.GET_STARTED_PAGE.WITH_AI.OPEN') }}
+        <span class="i-lucide-arrow-right size-4" aria-hidden="true" />
+      </span>
+    </router-link>
     <section v-if="shownSteps.length" class="flex flex-col gap-3">
       <SectionTitle
         icon="i-lucide-list-todo"

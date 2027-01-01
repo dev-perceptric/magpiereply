@@ -220,7 +220,7 @@ describe('MCP keys', () => {
 
     expect((await routes(`${KEYS}/${first.id}`, 'DELETE')).status).toBe(200);
 
-    expect(await (await routes(KEYS, 'GET')).json()).toEqual({ keys: [] });
+    expect(await (await routes(KEYS, 'GET')).json()).toEqual({ keys: [], url: MCP_URL });
     expect((await routes(`${KEYS}/${first.id}`, 'DELETE')).status).toBe(404);
   });
 

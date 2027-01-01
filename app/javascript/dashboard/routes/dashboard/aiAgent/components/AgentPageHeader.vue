@@ -7,7 +7,9 @@ import Label from 'dashboard/components-next/label/Label.vue';
 import { DRAFT_PAGES, ORIGIN_ICONS } from '../constants/drafting';
 import { PAGE_ICONS } from '../constants/pageIcons';
 import { GROUP_TINTS, navEntryFor } from '../constants/navigation';
+import { PAGE_GUIDES } from '../constants/pageGuides';
 import DraftWithAiDialog from './DraftWithAiDialog.vue';
+import PageGuide from './PageGuide.vue';
 import SaveStatus from './SaveStatus.vue';
 import { GROUP_ICONS } from '../constants/channelGroups';
 
@@ -54,6 +56,9 @@ const hasBreadcrumb = computed(() => group.value !== 'TOP' || parent.value);
 // The Train section Draft with AI writes on this page, if any.
 const draftSection = computed(() => DRAFT_PAGES[route?.name]);
 const isDrafting = ref(false);
+
+const guide = computed(() => PAGE_GUIDES[route?.name]);
+const isGuideOpen = ref(false);
 
 const menuLabel = computed(() =>
   sidebar?.isCollapsed.value
@@ -115,6 +120,15 @@ const menuLabel = computed(() =>
       <SaveStatus />
       <slot name="actions" />
       <Button
+        v-if="guide"
+        :label="t('AI_AGENT.HEADER.GUIDE')"
+        icon="i-lucide-circle-help"
+        variant="ghost"
+        color="slate"
+        size="sm"
+        @click="isGuideOpen = true"
+      />
+      <Button
         v-if="draftSection"
         :label="t('AI_AGENT.DRAFT_WITH_AI.TITLE')"
         :icon="ORIGIN_ICONS.draft"
@@ -136,6 +150,13 @@ const menuLabel = computed(() =>
       v-if="isDrafting"
       :section="draftSection"
       @close="isDrafting = false"
+    />
+    <PageGuide
+      v-if="isGuideOpen"
+      :guide="guide"
+      :title="title"
+      :route-name="route.name"
+      @close="isGuideOpen = false"
     />
   </header>
 </template>

@@ -32,6 +32,7 @@ describe('AgentNav', () => {
     expect(linkNames(wrapper)).toEqual([
       'ai_agent_get_started',
       'ai_agent_agent',
+      'ai_agent_train_with_ai',
       'ai_agent_content',
       'ai_agent_answers',
       'ai_agent_data',
@@ -59,6 +60,7 @@ describe('AgentNav', () => {
     const wrapper = mountNav({}, [], { channelGroups: ['chat'] });
     const train = wrapper.findAll('ul')[0].findAllComponents(RouterLinkStub);
     expect(train.map(link => link.text())).toEqual([
+      'ChatGPT and Claude',
       'Content',
       'Answers',
       'Data',
@@ -202,6 +204,7 @@ describe('AgentNav', () => {
     const names = [
       ['', 'ai_agent_get_started'],
       ['overview', 'ai_agent_overview'],
+      ['train-with-ai', 'ai_agent_train_with_ai'],
       ['content', 'ai_agent_content'],
       ['answers', 'ai_agent_answers'],
       ['data', 'ai_agent_data'],

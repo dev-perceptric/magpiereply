@@ -100,7 +100,8 @@
       "TRANSFERS": "Transfers",
       "CALL_SETTINGS": "Call settings",
       "PHONE_NUMBERS": "Phone numbers",
-      "CALLS": "Calls"
+      "CALLS": "Calls",
+      "TRAIN_WITH_AI": "ChatGPT and Claude"
     },
     "LAYOUT": {
       "UNAVAILABLE": "Magpie isn't set up on this MagpieReply server yet.",
@@ -1319,7 +1320,12 @@
       "DRAFT_COUNT": "{count} draft | {count} drafts",
       "MANUAL": "Manual setup",
       "NEXT_STEPS": "Next steps",
-      "WIZARD": "Step-by-step guide"
+      "WIZARD": "Step-by-step guide",
+      "WITH_AI": {
+        "TITLE": "Train Magpie with ChatGPT or Claude",
+        "BODY": "Have a chat about your business, and your AI app writes the training for you to review.",
+        "OPEN": "Open the guide"
+      }
     },
     "SETUP_CARD": {
       "TITLE": "Continue setup",
@@ -1345,7 +1351,8 @@
       "SHOW_MENU": "Show menu",
       "BETA": "Beta",
       "PREVIEW": "Preview",
-      "TEST_CALL": "Test call"
+      "TEST_CALL": "Test call",
+      "GUIDE": "Guide"
     },
     "DEPLOY": {
       "STATUS": {
@@ -1770,7 +1777,7 @@
         "BUILD": "Agent setup",
         "DRAFT": "Draft with AI",
         "ASK": "Ask AI",
-        "MCP": "Connected AI app"
+        "MCP": "Your AI app"
       },
       "MADE": "{origin} · {date}",
       "WORKING": "Magpie is drafting…",
@@ -2019,7 +2026,8 @@
         "NOT_SEEN": "We haven't seen the chat on your site yet. Once the code is in, customers can reach you there.",
         "UNPUBLISHED": "You had other changes waiting, so we left publishing to you. Your new name and tone go live when you publish.",
         "FINISH": "Back to Get started",
-        "ADD_CHANNEL": "Add another channel"
+        "ADD_CHANNEL": "Add another channel",
+        "WITH_AI": "Train it with ChatGPT or Claude"
       }
     },
     "AGENTS": {
@@ -2400,6 +2408,401 @@
       "GO_LIVE": "Go live",
       "LIVE": "Live",
       "GO_LIVE_HINT": "Publishes this agent and turns the channel on. In Draft, a person sends every reply."
+    },
+    "TRAIN_WITH_AI": {
+      "TITLE": "Train with ChatGPT or Claude",
+      "PICK": "Pick your AI app",
+      "APPS": {
+        "CLAUDE": {
+          "NAME": "Claude",
+          "HELP": "Connects to MagpieReply, so it can read your setup and send suggestions by itself. Works on every Claude plan."
+        },
+        "CLAUDE_CODE": {
+          "NAME": "Claude Code",
+          "HELP": "The same connection, set up with one command. A good pick if you already work in a terminal."
+        },
+        "CHATGPT": {
+          "NAME": "ChatGPT",
+          "HELP": "You copy a prompt in and paste the answer back here. Nothing to connect, so it works on every ChatGPT plan."
+        }
+      },
+      "LIMITS": {
+        "CAN": "Your AI app can suggest tone, policies, procedures, handoffs, words, saved replies and test questions.",
+        "CANNOT": "It can't publish. Each suggestion waits until you keep it, and customers see nothing new until you press Publish.",
+        "PRIVATE": "It can't read your customer chats through MagpieReply. When you paste examples yourself, take out names, emails and order details first."
+      },
+      "HOW_CONNECT": "Connect it once",
+      "HOW_PASTE": "How it works",
+      "CONNECT": {
+        "ADDRESS_LABEL": "MagpieReply address",
+        "COMMAND_LABEL": "Command",
+        "COPY_COMMAND": "Copy command",
+        "CLAUDE": {
+          "KEY": "Create a key and name it after the app, so you know which one to revoke later. Copy it right away, because you only see it once.",
+          "OPEN": "In Claude, go to claude.ai/customize/connectors, choose Add, then Add custom connector. On a Team or Enterprise plan, an owner adds it under Organization settings, then Connectors. Everyone there shares the one key.",
+          "ADDRESS": "Paste this address as the server URL and name the connector MagpieReply. Then choose Continue.",
+          "SIGN_IN": "Claude's sign-in screen comes in two versions. If you see API key, choose it, paste your key, and pick Authorization: Bearer under Send as. If you see Request headers instead, pick authorization and type the word Bearer, a space, then your key. Choose Add to finish.",
+          "TURN_ON": "Start a new chat in Claude. Press the + button, find MagpieReply under Connectors, and turn it on.",
+          "CHECK": "Send this message to see that it works. Claude should describe your setup without changing it."
+        },
+        "CLAUDE_CODE": {
+          "KEY": "Create a key and name it after your computer, so you know which one to revoke later. Copy it right away, because you only see it once.",
+          "COMMAND": "Paste this into your terminal, and put your key where it says YOUR_KEY before you press Enter.",
+          "VERIFY": "Check the connection. You should see that magpiereply is connected.",
+          "CHECK": "Open Claude Code and send this message. It should describe your setup without changing it."
+        }
+      },
+      "PASTE_STEPS": {
+        "COPY": "Pick a job from the list below, copy its prompt, and send it in a new ChatGPT chat.",
+        "TALK": "Answer its questions in your own words. Short answers are fine, and it's okay to say you don't know.",
+        "FINAL": "Read what it wrote and ask for changes until it sounds right. Then say yes, and it gives you one block of code. You don't need to understand the code. Just copy all of it.",
+        "PASTE": "Paste it here. You can read each suggestion in plain words on the next page before you keep anything."
+      },
+      "PASTE": {
+        "LABEL": "ChatGPT's answer",
+        "ACTION": "Review suggestions",
+        "NOTE": "Suggestions from an AI app",
+        "UNREADABLE": "We couldn't read that answer. Ask ChatGPT for the final answer as one JSON code block, then copy the whole block.",
+        "LEFT_OUT": "{count} suggestion didn't fit the format, so it was left out | {count} suggestions didn't fit the format, so they were left out"
+      },
+      "TEACH": "Teach it, one job at a time",
+      "PROGRESS": "{done} of {total} done",
+      "PROMPT": "Prompt",
+      "COPY_PROMPT": "Copy prompt",
+      "HAVE_READY": "Have this ready",
+      "BEFORE_KEEP": "Check before you keep it",
+      "MARK_DONE": "Done",
+      "OPEN_PAGE": "Open {page}",
+      "JOBS": {
+        "ABOUT": {
+          "TITLE": "Introduce your business",
+          "WHY": "Magpie uses this in every chat, so it helps to start here.",
+          "READY": "A few minutes, and a rough idea of how you'd like to sound. You can also give it your website address if your AI app can browse.",
+          "CHECK": "Read the summary as a new customer would. Take out anything that changes often, such as prices, so it doesn't go out of date."
+        },
+        "FACTS": {
+          "TITLE": "Write down the facts",
+          "WHY": "Magpie checks its replies against your content, so this is where good answers come from.",
+          "READY": "Your prices, opening hours, delivery times and return rules. If they are already on your website, add the website under Content and skip this job.",
+          "CHECK": "Check every number and date yourself, since your AI app may have misread you. Then open Content, add a snippet for each note, and paste it in."
+        },
+        "POLICIES": {
+          "TITLE": "Set the rules",
+          "WHY": "Policies tell Magpie how to behave, such as what to ask first and what never to promise.",
+          "READY": "Think of two or three replies that went wrong in the past. They often show you which rule is missing.",
+          "CHECK": "Make sure no two policies ask for opposite things. It's easy to add too many, and a short list is easier for Magpie to follow."
+        },
+        "HANDOFFS": {
+          "TITLE": "Decide when a person steps in",
+          "WHY": "Some chats need a human. Clear handoffs keep customers from getting stuck.",
+          "READY": "A list of things only your team can decide, such as refunds over a certain amount.",
+          "CHECK": "Look for lines that are too broad. \"The customer has a question about an order\" would send you almost everything."
+        },
+        "PROCEDURES": {
+          "TITLE": "Write the steps for common tasks",
+          "WHY": "A procedure walks Magpie through a task in the right order, so it asks for the order number before it does anything else.",
+          "READY": "The steps your team follows today, even as rough notes.",
+          "CHECK": "Follow each path yourself, as if you were the customer. To look something up in another app, connect it under Connectors, then add that step by hand."
+        },
+        "WORDS": {
+          "TITLE": "Teach it your words",
+          "WHY": "Customers use nicknames and short forms. A glossary helps Magpie follow along.",
+          "READY": "Your product and plan names, and what customers call them.",
+          "CHECK": "Check that each meaning is right, and that no word appears under two terms."
+        },
+        "REPLIES": {
+          "TITLE": "Save your best wording",
+          "WHY": "Some moments need careful words. Magpie sends these replies exactly as written.",
+          "READY": "Two or three real replies you're proud of, with personal details taken out.",
+          "CHECK": "Read each one out loud. If it sounds stiff, edit it on the review page before you keep it."
+        },
+        "SITUATIONS": {
+          "TITLE": "Name the situations to watch for",
+          "WHY": "This one is optional. Observations let a policy apply only when something specific happens.",
+          "READY": "A few moments that call for different treatment, such as an upset customer.",
+          "CHECK": "After you publish these, open the policy that should use one and pick it there. On its own, an observation does not change a reply."
+        },
+        "TESTS": {
+          "TITLE": "Write your test questions",
+          "WHY": "Tests show you how Magpie does before a customer meets it. You need at least 10 to turn on Auto.",
+          "READY": "The questions your team answers every week.",
+          "CHECK": "Check each expected answer closely. A wrong one would teach you to trust the wrong reply."
+        },
+        "CHECKUP": {
+          "TITLE": "Ask for a check-up",
+          "WHY": "Once a month, have your AI app look over everything and point out clashes and gaps.",
+          "READY": "Nothing. It reads your setup by itself.",
+          "CHECK": "Agree to the fixes one by one. Run your tests again before you publish, so you can see that nothing got worse."
+        }
+      },
+      "GO_LIVE": "Put it to work",
+      "FINISH": {
+        "REVIEW": "Open the review link, or find your suggestions on Get started under Drafts to review. Keep the good ones, edit the close ones and drop the rest.",
+        "PUBLISH": "When the answers look right, press Publish in the menu. Until then, customers keep getting the version you had before.",
+        "TEST": "Open Tests and run your questions. They use the changes you just kept, so you can catch a problem before customers do. When one fails, tell your AI app what went wrong and ask for a better policy.",
+        "DRAFT": "Under Deploy, keep your channel in Draft mode for the first week or so. Magpie writes each reply and your team sends it, which shows you where it still needs help."
+      },
+      "PROBLEMS": "If something goes wrong",
+      "HELP": {
+        "NO_CONNECTION": {
+          "TITLE": "Claude can't connect",
+          "FIX": "The key is the usual cause. It may have a missing letter, or it may have ended or been revoked. Claude doesn't let you change a saved key, so remove the connector, create a new key and add it again."
+        },
+        "NO_TOOLS": {
+          "TITLE": "Claude reads the setup but never sends suggestions",
+          "FIX": "The key may be read only. Create one that can read and suggest changes. If Claude asks for permission to use propose_changes, allow it."
+        },
+        "UNREADABLE": {
+          "TITLE": "MagpieReply can't read the answer",
+          "FIX": "Use the copy button on the code block in ChatGPT, so the first and last lines come along. If the answer stopped halfway, ask for fewer changes at a time."
+        },
+        "LEFT_OUT": {
+          "TITLE": "Some suggestions were left out",
+          "FIX": "They had a missing field or ran too long. Tell your AI app which ones are missing and ask for shorter versions in the same format."
+        },
+        "SAME": {
+          "TITLE": "A suggestion repeats something you have",
+          "FIX": "The review page shows when a name matches an item you already have. Keep the better one, and drop or delete the other."
+        },
+        "FULL": {
+          "TITLE": "It says too many suggestions are waiting",
+          "FIX": "Up to 500 can wait at once. Keep or drop some on the review page, then send the new ones again."
+        }
+      }
+    },
+    "PAGE_GUIDES": {
+      "WITH_AI": "Do this with ChatGPT or Claude",
+      "GET_STARTED": {
+        "WHAT": "This is the quickest way to a working agent. Magpie learns from your website and files, then writes its own first setup.",
+        "FIRST": "Add your website or a file, and let Magpie read it.",
+        "SECOND": "Answer the questions it asks. You can skip any you are not sure about.",
+        "THIRD": "Review what it wrote, try it in Preview, then publish.",
+        "TIP": "You can come back to this page any time to see what is left to do."
+      },
+      "AGENT": {
+        "WHAT": "This page sets who Magpie is: its name, how it sounds and what it knows about your business.",
+        "FIRST": "Pick a name, a tone and a reply length.",
+        "SECOND": "Write a short persona and company summary. Two or three sentences each is plenty.",
+        "THIRD": "Open Preview, ask a question, and see if the answer sounds like you.",
+        "TIP": "Keep prices and dates out of the summary. They belong in Content, where you only have to update them once."
+      },
+      "CONTENT": {
+        "WHAT": "Content is what Magpie knows. It answers from these pages and checks its replies against them, so better content usually means better answers.",
+        "FIRST": "Add your website, help center or files.",
+        "SECOND": "Wait until each one says Ready, then look for any that failed.",
+        "THIRD": "Write a snippet for facts that are not on a page yet.",
+        "TIP": "If two pages disagree, Magpie may pick the wrong one. Turn off the old page here."
+      },
+      "ANSWERS": {
+        "WHAT": "This page shows common customer questions, and whether Magpie knows the answer.",
+        "FIRST": "Look through the questions that are still open.",
+        "SECOND": "Write the answer in your own words, or skip the ones that do not fit your business.",
+        "THIRD": "Check the answers Magpie found by itself, and fix any that are wrong.",
+        "TIP": "Chat and phone agents both use these, so one good answer helps in two places."
+      },
+      "DATA": {
+        "WHAT": "Here you choose which customer details Magpie may read, such as a plan or a city.",
+        "FIRST": "Turn on only the details that help Magpie answer.",
+        "SECOND": "Check who can set each one. A detail that anyone can set may not be true.",
+        "THIRD": "Open the Tests tab and pick a contact to see what Magpie reads.",
+        "TIP": "Fewer details work better. They keep answers focused and customer data private."
+      },
+      "CONNECTORS": {
+        "WHAT": "Connectors let Magpie look things up in the apps you use, so it can answer questions about one customer's order or plan.",
+        "FIRST": "Pick an app and sign in to it.",
+        "SECOND": "Turn on the records Magpie may read.",
+        "THIRD": "Test it with the email of a real customer. Nothing is sent to them.",
+        "TIP": "A change, such as a refund, always waits for a teammate to approve it."
+      },
+      "GUIDANCE": {
+        "WHAT": "Policies tell Magpie how to behave, the way you would brief a new teammate.",
+        "FIRST": "Start with the few rules that matter most, such as what never to promise.",
+        "SECOND": "Say when each one applies. Leave that empty if it applies to every chat.",
+        "THIRD": "Ask a question in Preview that should use the policy, then publish.",
+        "TIP": "Write one idea in each policy. Long ones with many rules are harder to follow."
+      },
+      "OBSERVATIONS": {
+        "WHAT": "An observation is a situation Magpie watches for, such as a customer asking for a refund.",
+        "FIRST": "Describe the situation in one sentence.",
+        "SECOND": "Give it a short name you will recognize.",
+        "THIRD": "Open a policy and pick the observation, so the policy applies only then.",
+        "TIP": "An observation does nothing by itself. It starts to matter once a policy or saved reply uses it."
+      },
+      "SAVED_REPLIES": {
+        "WHAT": "Magpie can send these word for word, which helps in moments that need careful wording.",
+        "FIRST": "Write the reply exactly as a customer should read it.",
+        "SECOND": "Pick the situations it fits, if it is not for every chat.",
+        "THIRD": "Try one of those situations in Preview, then publish.",
+        "TIP": "Leave out facts that change, such as prices, so the reply stays true."
+      },
+      "GLOSSARY": {
+        "WHAT": "The glossary teaches Magpie the words your customers and team use.",
+        "FIRST": "Add your product names, plan names and short forms.",
+        "SECOND": "Write a short meaning for each.",
+        "THIRD": "Add the other words people use for the same thing.",
+        "TIP": "Skip everyday words. Magpie knows those already."
+      },
+      "TOOLS": {
+        "WHAT": "Tools are the actions Magpie can take, such as looking up an order or passing a chat to your team.",
+        "FIRST": "See which tools are on, and which need an app connected first.",
+        "SECOND": "Turn off the ones you do not want Magpie to use.",
+        "THIRD": "Mark the ones that move money or change data, so they get a second check.",
+        "TIP": "Magpie can always pass a chat to a person, so customers can reach someone."
+      },
+      "ATTRIBUTES": {
+        "WHAT": "Magpie can sort chats for you, by mood, topic or urgency for example.",
+        "FIRST": "Start from a template or add your own.",
+        "SECOND": "Describe each choice, so Magpie knows when it fits.",
+        "THIRD": "Publish it, then filter your chats or reports by it.",
+        "TIP": "Two or three attributes are usually enough to begin with."
+      },
+      "ESCALATION": {
+        "WHAT": "This page decides which chats go to a person, and when.",
+        "FIRST": "Write the situations that need your team in plain words.",
+        "SECOND": "Add a rule for anything that should always go to a person.",
+        "THIRD": "Try one of those situations in Preview, then publish.",
+        "TIP": "Be specific. A broad line can send your team chats that Magpie could have solved."
+      },
+      "PROCEDURES": {
+        "WHAT": "A procedure is a set of steps Magpie follows in order, such as how to handle a return.",
+        "FIRST": "Pick one task that customers bring up often.",
+        "SECOND": "Write the steps the way you would explain them to a new teammate.",
+        "THIRD": "Play the customer in Preview, and try each way it could go.",
+        "TIP": "End with a handoff when a person needs to finish the job."
+      },
+      "TESTS": {
+        "WHAT": "Tests show how Magpie answers before your customers see it.",
+        "FIRST": "Add at least 10 questions, each with the answer you expect.",
+        "SECOND": "Run them, and read the answers that failed.",
+        "THIRD": "Fix the content or policy behind each one, run them again, then publish.",
+        "TIP": "Nine in ten need to pass before you can turn on Auto."
+      },
+      "PLAYGROUND": {
+        "WHAT": "Ask one question and see two answers: the version customers get now, and the one with your unpublished changes.",
+        "FIRST": "Ask something your changes should affect.",
+        "SECOND": "Compare the two answers.",
+        "THIRD": "Publish when the new one is better.",
+        "TIP": "Try a question you did not change too, so you can see that it still works."
+      },
+      "DEPLOY": {
+        "WHAT": "This page turns Magpie on for a channel and sets how it works there.",
+        "FIRST": "Start with Draft. Magpie writes each reply, and a person sends it.",
+        "SECOND": "Choose who Magpie answers, and what happens when it passes a chat on.",
+        "THIRD": "Switch to Auto once your tests pass and the drafts look good.",
+        "TIP": "Turn on one channel first. What you learn there helps with the next."
+      },
+      "VERSIONS": {
+        "WHAT": "Each time you publish, MagpieReply saves a version, so you can always go back.",
+        "FIRST": "See what was published, when and by whom.",
+        "SECOND": "Roll back if a change made answers worse.",
+        "THIRD": "Fix the problem, then publish again.",
+        "TIP": "Rolling back replaces your unpublished changes, so publish or copy the ones you want to keep first."
+      },
+      "REVIEW": {
+        "WHAT": "These are suggestions from AI. Nothing here is live yet.",
+        "FIRST": "Read each one, with the reason beside it.",
+        "SECOND": "Keep the good ones, edit the close ones and drop the rest.",
+        "THIRD": "Press Publish when you are ready for customers to get them.",
+        "TIP": "Check numbers, dates and promises with extra care. Those are the parts AI gets wrong most often."
+      },
+      "OVERVIEW": {
+        "WHAT": "This page shows how Magpie is doing at a glance.",
+        "FIRST": "See how many chats it worked on.",
+        "SECOND": "Look at what needs your attention.",
+        "THIRD": "Open a chat to read what happened.",
+        "TIP": "Check it once a week to spot small problems early."
+      },
+      "SESSIONS": {
+        "WHAT": "Every chat Magpie worked on is here, with the steps behind each reply.",
+        "FIRST": "Find a chat by date or result.",
+        "SECOND": "Open it to see what Magpie read, which policies applied and what its check said.",
+        "THIRD": "When a reply is off, fix the content or policy behind it.",
+        "TIP": "Chats that went to a person are a good place to look for what to teach next."
+      },
+      "SPEND": {
+        "WHAT": "This page shows what Magpie costs to run, and lets you set limits.",
+        "FIRST": "See what you have used this month.",
+        "SECOND": "Set a monthly limit. Magpie stops answering when it is reached.",
+        "THIRD": "Set a limit for one conversation, so a long chat goes to your team.",
+        "TIP": "Leave some room above a normal month, so a busy week does not stop Magpie."
+      },
+      "PERFORMANCE": {
+        "WHAT": "See how many chats Magpie solved, and why the others went to a person.",
+        "FIRST": "Pick a period to look at.",
+        "SECOND": "Read the top reasons chats went to your team.",
+        "THIRD": "Fix the biggest one first, then look again in a week.",
+        "TIP": "Ratings tell you how customers felt, so read them next to the number solved."
+      },
+      "VOICE_AGENT": {
+        "WHAT": "This sets who answers your phone: a name, a greeting and how it talks.",
+        "FIRST": "Give it a name, and say which business it answers for.",
+        "SECOND": "Write the opening line, and a recording notice if your area requires one.",
+        "THIRD": "Start a test call and talk to it.",
+        "TIP": "Keep the opening line short. Callers want to say why they called."
+      },
+      "VOICE_LIBRARY": {
+        "WHAT": "Pick the voice your callers hear.",
+        "FIRST": "Filter by language, then listen to a few samples.",
+        "SECOND": "Select one, then adjust its speed and volume.",
+        "THIRD": "Add a pronunciation for names it says wrong.",
+        "TIP": "Listen to it in a test call too, since a phone can change how it sounds."
+      },
+      "VOICE_LANGUAGES": {
+        "WHAT": "Choose the languages your agent speaks.",
+        "FIRST": "Add each language your callers use.",
+        "SECOND": "Set the main one, and pick a region for the accent.",
+        "THIRD": "Add product names and brands, so the agent recognizes them.",
+        "TIP": "Ask someone who speaks the language well to make a test call."
+      },
+      "VOICE_CONTENT": {
+        "WHAT": "This is what the agent can tell callers.",
+        "FIRST": "Check the answers it shares with your chat agent.",
+        "SECOND": "Add facts that callers ask about, one topic at a time.",
+        "THIRD": "Call it and ask about each one.",
+        "TIP": "What you write here comes before the shared answers, so use it when a phone answer should differ."
+      },
+      "VOICE_PROCEDURES": {
+        "WHAT": "These are the steps your agent follows on a call.",
+        "FIRST": "Name the task, and describe what starts it.",
+        "SECOND": "Write one step per line, in order.",
+        "THIRD": "Add any statement that has to be read word for word.",
+        "TIP": "Keep the steps short. Callers find it hard to follow long instructions."
+      },
+      "VOICE_CONNECTORS": {
+        "WHAT": "Let the agent look up records for a caller.",
+        "FIRST": "Choose whether callers must be verified with a code.",
+        "SECOND": "Pick the lookups the agent may use.",
+        "THIRD": "Make a test call and ask about a record.",
+        "TIP": "Keep verification on for anything private. Anyone can call from a borrowed phone."
+      },
+      "VOICE_TRANSFERS": {
+        "WHAT": "Choose who takes a call when the agent cannot help.",
+        "FIRST": "Add a contact with a name and phone number.",
+        "SECOND": "Describe the calls that person should get.",
+        "THIRD": "Make a test call and ask for them.",
+        "TIP": "Add someone who can usually pick up, so callers are not left waiting."
+      },
+      "VOICE_SETTINGS": {
+        "WHAT": "Fine-tune how calls behave, such as pauses and voicemail.",
+        "FIRST": "Set how long a caller can be quiet before the agent checks in.",
+        "SECOND": "Decide what happens when it reaches voicemail.",
+        "THIRD": "Make a test call after each change.",
+        "TIP": "The defaults suit most teams, so change one thing at a time."
+      },
+      "VOICE_NUMBERS": {
+        "WHAT": "Connect the phone numbers your agent answers.",
+        "FIRST": "Get a new US number, or add one you have with Twilio.",
+        "SECOND": "Pick the agent that answers it.",
+        "THIRD": "Call the number from your own phone.",
+        "TIP": "Publish your agent before you share the number with customers."
+      },
+      "VOICE_CALLS": {
+        "WHAT": "Every call is here, with a summary and a transcript.",
+        "FIRST": "Open a call to read or listen to it.",
+        "SECOND": "Look for questions the agent could not answer.",
+        "THIRD": "Add those answers under Content, then publish.",
+        "TIP": "Calls show up a moment after they end."
+      }
     }
   }
 }

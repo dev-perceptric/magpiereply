@@ -21,6 +21,11 @@ export const GROUPS = [
     icon: 'i-lucide-book-open',
     links: [
       {
+        name: 'ai_agent_train_with_ai',
+        key: 'TRAIN_WITH_AI',
+        icon: PAGE_ICONS.ai_agent_train_with_ai,
+      },
+      {
         name: 'ai_agent_content',
         key: 'CONTENT',
         icon: PAGE_ICONS.ai_agent_content,

@@ -17,6 +17,11 @@ class Magpie::DraftingClient < Magpie::AgentClient
     request(:get, "#{base(account_id)}/sets/#{id.to_i}", keep_not_found: true)
   end
 
+  # Changes a person pasted from their own AI app, ready to review.
+  def paste_set(account_id, note:, changes:, by:)
+    request(:post, "#{base(account_id)}/sets/paste", { note: note, changes: changes, by: cut(by) })
+  end
+
   def keep_set(account_id, id, by:)
     request(:post, "#{base(account_id)}/sets/#{id.to_i}/keep", { by: cut(by) }, keep_not_found: true)
   end

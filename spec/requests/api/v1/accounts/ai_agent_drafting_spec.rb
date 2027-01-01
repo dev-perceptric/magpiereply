@@ -40,6 +40,34 @@ RSpec.describe 'AI Agent drafting', type: :request do
     end
   end
 
+  describe 'pasting an answer from an AI app' do
+    let(:steps) { [{ id: 's1', kind: 'instruction', text: 'Ask why.' }] }
+    let(:changes) { [{ section: 'procedures', op: 'add', value: { title: 'Returns', steps: steps } }] }
+
+    it 'passes the changes through whole, with who pasted them' do
+      paste = agent_answers(:post, '/sets/paste', status: 201, body: { set: { id: 12 }, saved: 1, dropped: 0 })
+              .with(body: { note: 'Returns', changes: changes, by: 'Priya Shah' })
+      call(:post, '/change_sets/paste', { note: ' Returns ', changes: changes })
+
+      expect(paste).to have_been_requested.once
+      expect(response).to have_http_status(:created)
+      expect(response.parsed_body['saved']).to eq(1)
+    end
+
+    it 'refuses bad input and agents who are not administrators' do
+      [{ note: '', changes: changes }, { note: 'a' * 301, changes: changes }, { note: 'Returns' }, { note: 'Returns', changes: [] },
+       { note: 'Returns', changes: 'x' }, { note: 'Returns', changes: ['x'] }, { note: 'Returns', changes: changes * 51 }].each do |body|
+        call(:post, '/change_sets/paste', body)
+
+        expect(response).to have_http_status(:unprocessable_entity)
+        expect(response.parsed_body['error']).to be_present
+      end
+      call(:post, '/change_sets/paste', { note: 'Returns', changes: changes }, user: agent)
+      expect(response).to have_http_status(:unauthorized)
+      expect(a_request(:any, /agent-api/)).not_to have_been_made
+    end
+  end
+
   describe 'Ask AI' do
     it "passes the words and the user's name and answers 202 with the set" do
       ask = agent_answers(:post, '/ask', status: 202, body: working)

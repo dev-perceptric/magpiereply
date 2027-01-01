@@ -89,6 +89,7 @@ en:
       section_invalid: "Magpie can't draft that part of the setup."
       value_invalid: "That edit has a field Magpie doesn't know."
       name_invalid: 'Give the key a name of 1 to 60 characters.'
+      paste_invalid: 'Paste the whole answer from your AI app, with 50 changes at most.'
       turn_invalid: 'Send the turn as a number.'
       include_conversations_invalid: 'Say whether Magpie may read past conversations.'
       answer_invalid: 'Send the answer as text.'
