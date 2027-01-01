@@ -4,8 +4,8 @@ import { z } from 'zod';
 import type { Db } from './db.js';
 import { aiUsage } from './drafting/limits.js';
 import { teamForMcpKey, type McpCaller } from './drafting/mcp-keys.js';
-import { aiTrainFor, createSet, finishSet, listSets, saveProposals, SET_FULL } from './drafting/store.js';
-import { AI_SECTIONS, CHANGE_OPS, type ChangeSource } from './drafting/types.js';
+import { aiTrainFor, listSets, SET_FULL } from './drafting/store.js';
+import { suggest, Suggestions } from './drafting/suggest.js';
 import { findTeam } from './repo.js';
 import { monthSpend } from './trust.js';
 
@@ -16,9 +16,6 @@ import { monthSpend } from './trust.js';
 const PROTOCOL_VERSION = '2025-06-18';
 const SERVER_INFO = { name: 'MagpieReply', version: '1' };
 const MAX_BODY_BYTES = 1024 * 1024;
-const MAX_NOTE = 300;
-const MAX_PROPOSALS = 50;
-const MAX_REASON = 1000;
 const COST_DECIMALS = 5;
 const CAP_DECIMALS = 2;
 
@@ -52,18 +49,6 @@ interface Tool<Input extends z.ZodType = z.ZodType> {
 // Ties each tool's run to its own input schema, then forgets the type so the tools fit in one list.
 const tool = <Input extends z.ZodType>(definition: Tool<Input>): Tool => definition as unknown as Tool;
 
-const ProposalInput = z.object({
-  section: z.enum(AI_SECTIONS).describe('The part of the setup this changes. Read get_train for what each one holds.'),
-  op: z.enum(CHANGE_OPS).describe('basics and agent only take update. tests only takes add.'),
-  item_id: z.string().nullable().default(null).describe('The id of the item to update or remove, from get_train. Leave it out for adds, basics and agent.'),
-  value: z
-    .unknown()
-    .optional()
-    .describe('For add, the new item with the same fields as its neighbors in get_train, without an id. For update, only the fields that change.'),
-  reason: z.string().max(MAX_REASON).default('').describe('One sentence on why, shown to the person who reviews it.'),
-  conflicts_with: z.array(z.string()).max(MAX_PROPOSALS).default([]).describe('Ids of existing items this may clash with.'),
-});
-
 const TOOLS: Record<string, Tool> = {
   get_train: tool({
     description: "Read the team's setup: policies, observations, saved replies, glossary, escalation lines, procedures, tone and test questions.",
@@ -74,24 +59,12 @@ const TOOLS: Record<string, Tool> = {
   propose_changes: tool({
     description: 'Suggest changes to the setup. They wait on a review page until a person keeps or drops each one, and nothing goes live until a person publishes.',
     readOnly: false,
-    input: z.object({
-      note: z.string().trim().min(1).max(MAX_NOTE).describe('What these changes are for, in a sentence.'),
-      changes: z.array(ProposalInput).min(1).max(MAX_PROPOSALS),
-    }),
-    run: async (deps, caller, { note, changes }) => {
-      const setId = await createSet(deps.db, caller.teamId, { origin: 'mcp', request: note, by: caller.keyName });
-      if (typeof setId === 'string') throw new ToolError(SET_FULL);
-      const source: ChangeSource = { kind: 'request', title: note, url: null, conversation_id: null, turn_id: null };
-      try {
-        const proposals = changes.map(change => ({ ...change, value: change.value ?? null, sources: [source] }));
-        const { saved, dropped } = await saveProposals(deps.db, caller.teamId, setId, 'mcp', proposals);
-        await finishSet(deps.db, setId, { status: 'ready', dropped });
-        const review = new URL(`/app/accounts/${caller.accountId}/ai-agent/review/${setId}`, deps.publicAppUrl);
-        return { set_id: setId, saved, dropped, review_url: review.toString() };
-      } catch (error) {
-        await finishSet(deps.db, setId, { status: 'failed', error: "These changes couldn't be saved." });
-        throw error;
-      }
+    input: Suggestions,
+    run: async (deps, caller, input) => {
+      const made = await suggest(deps.db, caller.teamId, input, caller.keyName);
+      if (made === 'full') throw new ToolError(SET_FULL);
+      const review = new URL(`/app/accounts/${caller.accountId}/ai-agent/review/${made.setId}`, deps.publicAppUrl);
+      return { set_id: made.setId, saved: made.saved, dropped: made.dropped, review_url: review.toString() };
     },
   }),
   list_change_sets: tool({

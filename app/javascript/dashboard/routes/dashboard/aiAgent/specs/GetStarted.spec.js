@@ -22,6 +22,7 @@ const router = createRouter({
     { path: '/overview', name: 'ai_agent_overview', component: page },
     { path: '/content', name: 'ai_agent_content', component: page },
     { path: '/agent', name: 'ai_agent_agent', component: page },
+    { path: '/train', name: 'ai_agent_train_with_ai', component: page },
     { path: '/deploy/:channel', name: 'ai_agent_deploy', component: page },
     { path: '/review/:setId', name: 'ai_agent_review', component: page },
     { path: '/setup/:step?', name: 'ai_agent_setup', component: page },
@@ -93,6 +94,13 @@ describe('GetStarted page', () => {
       .trigger('click');
     await flushPromises();
     expect(router.currentRoute.value.name).toBe('ai_agent_setup');
+  });
+
+  it('leads to the ChatGPT and Claude guide', async () => {
+    const wrapper = await mountPage(reply());
+    expect(wrapper.find('[data-test="train-with-ai"]').attributes('href')).toBe(
+      '/train'
+    );
   });
 
   it('shows five steps with done ones checked', async () => {

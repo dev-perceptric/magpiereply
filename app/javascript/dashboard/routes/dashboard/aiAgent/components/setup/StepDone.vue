@@ -54,6 +54,12 @@ const name = computed(() => agentName.value || 'Magpie');
       <Button
         variant="link"
         color="slate"
+        :label="t('AI_AGENT.SETUP_WIZARD.DONE.WITH_AI')"
+        @click="router.push({ name: 'ai_agent_train_with_ai' })"
+      />
+      <Button
+        variant="link"
+        color="slate"
         :label="t('AI_AGENT.SETUP_WIZARD.DONE.ADD_CHANNEL')"
         @click="router.push({ name: 'channels_index' })"
       />

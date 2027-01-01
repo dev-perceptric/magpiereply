@@ -28,6 +28,7 @@ import Sessions from './pages/Sessions.vue';
 import Session from './pages/Session.vue';
 import Spend from './pages/Spend.vue';
 import Review from './pages/Review.vue';
+import TrainWithAi from './pages/TrainWithAi.vue';
 import SetupWizard from './pages/SetupWizard.vue';
 import Agents from './pages/Agents.vue';
 import Playground from './pages/Playground.vue';
@@ -66,6 +67,12 @@ export const routes = [
         path: 'overview',
         name: 'ai_agent_overview',
         component: Overview,
+        meta,
+      },
+      {
+        path: 'train-with-ai',
+        name: 'ai_agent_train_with_ai',
+        component: TrainWithAi,
         meta,
       },
       { path: 'content', name: 'ai_agent_content', component: Content, meta },

@@ -10,6 +10,7 @@ import { dropChange, dropSet, keepChange, keepSet, undoSet } from './apply.js';
 import { aiUsage, limitMessage, reserveAiRequest, type AiKind } from './limits.js';
 import { createMcpKey, DEFAULT_MCP_KEY_DAYS, listMcpKeys, MCP_ACCESS, MCP_KEY_DAYS, revokeMcpKey } from './mcp-keys.js';
 import { createSet, finishSet, getSet, listSets, SET_FULL } from './store.js';
+import { suggest, Suggestions } from './suggest.js';
 import { AI_SECTIONS, MAX_REQUEST } from './types.js';
 
 // Ask AI, Draft with AI, and Keep and Drop for the changes they propose. Every AI request starts a job and answers
@@ -32,6 +33,7 @@ const KEYS_FULL = 'You can have 5 keys. Revoke one to make another.';
 // Rails passes these on to the person as they are.
 const TURN_GONE = "That turn isn't there anymore.";
 const DRAFT_GONE = "That draft isn't there anymore.";
+const NOTHING_FIT = "Magpie couldn't use any of these. Ask your AI app to follow the format in the prompt, then paste its new answer.";
 const KEY_GONE = 'That key was already revoked.';
 const NOT_READY = 'Magpie is not set up on this server.';
 
@@ -57,6 +59,7 @@ const DraftBody = z.object({
 });
 const KeepBody = z.object({ section: Section, value: z.unknown().optional(), by });
 const ByBody = z.object({ by });
+const PasteBody = Suggestions.extend({ by });
 const KeyBody = z.object({
   name: z.string().trim().min(1).max(MAX_KEY_NAME),
   days: z.literal(MCP_KEY_DAYS).default(DEFAULT_MCP_KEY_DAYS),
@@ -66,6 +69,7 @@ const KeyBody = z.object({
 
 export function draftingRoutes(deps: InternalDeps): Hono {
   const ai = new Hono();
+  const mcpUrl = `${deps.publicUrl.replace(/\/+$/, '')}/mcp`;
 
   // The team for the account in the path, or the answer to send instead.
   async function teamFor(c: Context): Promise<number | Response> {
@@ -117,6 +121,21 @@ export function draftingRoutes(deps: InternalDeps): Hono {
     const teamId = await teamFor(c);
     if (typeof teamId !== 'number') return teamId;
     return c.json({ sets: await listSets(deps.db, teamId) });
+  });
+
+  // An answer a person pasted from ChatGPT or another AI app. It's already written, so the set is ready to review.
+  ai.post('/sets/paste', async c => {
+    const teamId = await teamFor(c);
+    if (typeof teamId !== 'number') return teamId;
+    const body = PasteBody.safeParse(await c.req.json().catch(() => null));
+    if (!body.success) return c.json({ error: NOTHING_FIT }, HTTP_UNPROCESSABLE);
+    const made = await suggest(deps.db, teamId, body.data, body.data.by ?? null);
+    if (made === 'full') return c.json({ error: SET_FULL }, HTTP_CONFLICT);
+    if (made.saved === 0) {
+      await deps.db.query('delete from agent.change_sets where team_id = $1 and id = $2', [teamId, made.setId]);
+      return c.json({ error: NOTHING_FIT }, HTTP_UNPROCESSABLE);
+    }
+    return c.json({ ...(await shown(teamId, made.setId)), saved: made.saved, dropped: made.dropped }, HTTP_CREATED);
   });
 
   ai.get('/sets/:setId', async c => {
@@ -234,7 +253,7 @@ export function draftingRoutes(deps: InternalDeps): Hono {
   ai.get('/mcp_keys', async c => {
     const teamId = await teamFor(c);
     if (typeof teamId !== 'number') return teamId;
-    return c.json({ keys: await listMcpKeys(deps.db, teamId) });
+    return c.json({ keys: await listMcpKeys(deps.db, teamId), url: mcpUrl });
   });
 
   ai.post('/mcp_keys', async c => {
@@ -244,7 +263,7 @@ export function draftingRoutes(deps: InternalDeps): Hono {
     if (!body.success) return c.json({ error: 'invalid request', issues: body.error.issues }, HTTP_UNPROCESSABLE);
     const created = await createMcpKey(deps.db, teamId, { ...body.data, by: body.data.by ?? null });
     if (created === 'full') return c.json({ error: KEYS_FULL }, HTTP_CONFLICT);
-    return c.json({ ...created, url: `${deps.publicUrl.replace(/\/+$/, '')}/mcp` }, HTTP_CREATED);
+    return c.json({ ...created, url: mcpUrl }, HTTP_CREATED);
   });
 
   ai.delete('/mcp_keys/:id', async c => {

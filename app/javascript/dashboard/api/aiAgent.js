@@ -305,6 +305,11 @@ class AiAgentAPI extends ApiClient {
     return axios.get(`${this.url}/change_sets/${id}`);
   }
 
+  // An answer from the team's own AI app: { note, changes }.
+  pasteChangeSet(answer) {
+    return axios.post(`${this.url}/change_sets/paste`, answer);
+  }
+
   keepChangeSet(id) {
     return axios.post(`${this.url}/change_sets/${id}/keep`);
   }
