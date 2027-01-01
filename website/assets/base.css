@@ -309,6 +309,9 @@ header .top {
   grid-template-columns: 2fr 1fr;
   gap: 8px;
 }
+.groups.three {
+  grid-template-columns: repeat(3, 1fr);
+}
 .side {
   display: grid;
   grid-template-rows: auto 1fr;
@@ -388,6 +391,15 @@ header .top {
 }
 .strips b {
   font-weight: 500;
+}
+.strips i {
+  margin-left: 8px;
+  padding: 2px 8px;
+  border-radius: 10px;
+  background: var(--accent-soft);
+  color: var(--accent-ink);
+  font-size: 12px;
+  font-style: normal;
 }
 .sign {
   margin-left: auto;
@@ -638,7 +650,7 @@ footer > div {
 }
 .fg {
   display: grid;
-  grid-template-columns: 1.7fr repeat(4, 1fr);
+  grid-template-columns: 1.5fr repeat(5, 1fr);
   gap: 32px;
 }
 footer .logo {
@@ -777,6 +789,7 @@ footer a:hover {
 }
 @media (max-width: 640px) {
   .groups,
+  .groups.three,
   .group.two > div {
     grid-template-columns: minmax(0, 1fr);
   }

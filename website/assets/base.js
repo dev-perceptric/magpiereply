@@ -14,7 +14,7 @@
   menuButton.addEventListener('click', () => {
     menuButton.setAttribute('aria-expanded', byId('nav').classList.toggle('open'));
   });
-  // The Product and Solutions menus open on hover with a mouse, and on a tap or a key press everywhere.
+  // The menus in the header open on hover with a mouse, and on a tap or a key press everywhere.
   const menus = all('nav details');
   const closeMenus = () => menus.forEach(menu => (menu.open = false));
   const canHover = matchMedia('(hover: hover) and (min-width: 1001px)');
