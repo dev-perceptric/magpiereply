@@ -9,6 +9,7 @@ import { createHttpApp } from '../src/http.js';
 import { callTool, listTools } from '../src/mcp.js';
 import { ToolError, type McpCaller } from '../src/mcp/caller.js';
 import { callApp, oauthCaller, oauthFrom, type OauthDeps } from '../src/mcp/oauth.js';
+import { createTokenGate, FAILED_TOKENS_PER_MINUTE, MAX_REMEMBERED } from '../src/mcp/token-gate.js';
 import { addFile, addWebsite } from '../src/sources.js';
 import { createTestTeam, ENCRYPTION_KEY, freshDb } from './helpers.js';
 
@@ -231,6 +232,136 @@ describe('signing in over OAuth', () => {
     } finally {
       await new Promise(resolve => server.close(resolve));
     }
+  });
+});
+
+describe('strangers who send made-up tokens', () => {
+  const STRANGER = '203.0.113.7';
+  const MINUTE = 60_000;
+  let server: ReturnType<typeof app>;
+  let good: Set<string>;
+
+  // The proxy adds the address it saw at the end. What comes before it is whatever the sender wrote.
+  const from = (address: string, token: string) =>
+    server.request('/mcp', {
+      method: 'POST',
+      headers: { authorization: `Bearer ${token}`, 'x-forwarded-for': address },
+      body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'ping' }),
+    });
+  const flood = async (calls: number, address: (call: number) => string = () => STRANGER) => {
+    const answers = await Promise.all(Array.from({ length: calls }, (_, call) => from(address(call), `made-up-${call}`)));
+    return answers.map(answer => answer.status);
+  };
+  const count = (statuses: number[], status: number) => statuses.filter(found => found === status).length;
+
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    server = app();
+    good = new Set([TOKEN]);
+    rails = () => {
+      const token = new Headers(asked.at(-1)!.init.headers).get('x-mcp-token')!;
+      return good.has(token) ? Response.json(session()) : Response.json({ error: 'invalid_token' }, { status: 401 });
+    };
+  });
+  afterEach(() => vi.useRealTimers());
+
+  it('stops asking Rails once an address sent too many, even all at once', async () => {
+    const statuses = await flood(200);
+
+    expect(count(statuses, 401)).toBe(FAILED_TOKENS_PER_MINUTE);
+    expect(count(statuses, 429)).toBe(200 - FAILED_TOKENS_PER_MINUTE);
+    expect(asked).toHaveLength(FAILED_TOKENS_PER_MINUTE);
+    const refused = await from(STRANGER, 'one-more');
+    expect(refused.status).toBe(429);
+    expect(refused.headers.get('retry-after')).toBe('60');
+  });
+
+  it('keeps a connection that worked going from the same address, and asks Rails about it each time', async () => {
+    expect((await from(STRANGER, TOKEN)).status).toBe(200);
+    await flood(200);
+    asked = [];
+
+    expect((await from(STRANGER, TOKEN)).status).toBe(200);
+    expect((await from(STRANGER, TOKEN)).status).toBe(200);
+    expect(asked).toHaveLength(2);
+    good.clear();
+    expect((await from(STRANGER, TOKEN)).status).toBe(401);
+  });
+
+  it('never counts good calls', async () => {
+    const people = Array.from({ length: FAILED_TOKENS_PER_MINUTE * 3 }, (_, person) => `person-${person}`);
+    people.forEach(person => good.add(person));
+
+    for (const person of people) expect((await from(STRANGER, person)).status).toBe(200);
+  });
+
+  it("doesn't count a connection that ended, or trouble on our side", async () => {
+    const people = Array.from({ length: FAILED_TOKENS_PER_MINUTE * 2 }, (_, person) => `person-${person}`);
+    people.forEach(person => good.add(person));
+    for (const person of people) await from(STRANGER, person);
+    good = new Set([TOKEN]);
+    for (const person of people) expect((await from(STRANGER, person)).status).toBe(401);
+
+    const answer = rails;
+    for (const status of [429, 500]) {
+      rails = () => new Response(null, { status });
+      await flood(FAILED_TOKENS_PER_MINUTE);
+    }
+    rails = answer;
+    expect((await from(STRANGER, TOKEN)).status).toBe(200);
+  });
+
+  it('lets an address try again after a minute', async () => {
+    await flood(200);
+    expect((await from(STRANGER, TOKEN)).status).toBe(429);
+
+    vi.setSystemTime(Date.now() + MINUTE);
+    expect((await from(STRANGER, TOKEN)).status).toBe(200);
+  });
+
+  it('asks Rails once about a token it refused, for a minute', async () => {
+    for (let call = 0; call < FAILED_TOKENS_PER_MINUTE * 2; call++) expect((await from(STRANGER, 'ended')).status).toBe(401);
+    expect(asked).toHaveLength(1);
+
+    vi.setSystemTime(Date.now() + MINUTE);
+    good.add('ended');
+    expect((await from(STRANGER, 'ended')).status).toBe(200);
+  });
+
+  it('counts by the address the proxy saw, not one the sender wrote', async () => {
+    expect(count(await flood(200, call => `198.51.100.${call}, ${STRANGER}`), 429)).toBe(200 - FAILED_TOKENS_PER_MINUTE);
+    expect((await from('198.51.100.1', TOKEN)).status).toBe(200);
+  });
+
+  it('counts an IPv6 network as one address', async () => {
+    expect(count(await flood(200, call => `2001:db8::${call.toString(16)}:1`), 429)).toBe(200 - FAILED_TOKENS_PER_MINUTE);
+    expect((await from('2001:db8:0:1::1', TOKEN)).status).toBe(200);
+  });
+
+  it('remembers only so many tokens and addresses', async () => {
+    const gate = createTokenGate();
+    const caller: McpCaller = { kind: 'oauth', name: 'Ada', scopes: [], accounts: [], token: TOKEN };
+    const works = async () => caller;
+    const fails = async () => null;
+    const fill = async (address: string) => {
+      for (let call = 0; call < FAILED_TOKENS_PER_MINUTE; call++) await gate.check(`${address}-${call}`, address, fails);
+    };
+    await fill('first');
+    expect(await gate.check('new', 'first', works)).toBe('busy');
+
+    await gate.check('oldest', 'office', works);
+    for (let call = 0; call < MAX_REMEMBERED; call++) {
+      await gate.check(`good-${call}`, 'office', works);
+      await gate.check(`bad-${call}`, `address-${call}`, fails);
+    }
+
+    // The first address and its refused tokens made room for newer ones.
+    expect(await gate.check('new', 'first', works)).toBe(caller);
+    expect(await gate.check('first-0', 'first', works)).toBe(caller);
+    // So did the oldest token that worked, which now counts as an unknown one.
+    await fill('office');
+    expect(await gate.check('oldest', 'office', works)).toBe('busy');
+    expect(await gate.check(`good-${MAX_REMEMBERED - 1}`, 'office', works)).toBe(caller);
   });
 });
 

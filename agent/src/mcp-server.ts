@@ -8,6 +8,7 @@ import { suggest, Suggestions } from './drafting/suggest.js';
 import { ACCOUNT_TOOLS } from './mcp/account-tools.js';
 import { ToolError, type McpCaller, type Scope } from './mcp/caller.js';
 import { oauthCaller, signInPointer } from './mcp/oauth.js';
+import { clientAddress, createTokenGate, type TokenGate } from './mcp/token-gate.js';
 import { accountTool, type McpServerDeps, type Tool } from './mcp/tool.js';
 import { findTeam } from './repo.js';
 import { monthSpend } from './trust.js';
@@ -88,9 +89,10 @@ const TOOLS: Record<string, Tool> = {
 const KEY_SCOPES: Record<McpAccess, Scope[]> = { read: ['magpie:read'], suggest: ['magpie:read', 'magpie:suggest'] };
 
 // A key works in its own account and is counted here. Everything else has to be the token of someone who signed in,
-// which Rails counts.
-async function findCaller(deps: McpServerDeps, token: string): Promise<McpCaller | 'busy' | 'unavailable' | null> {
-  if (!token.startsWith(MCP_KEY_PREFIX)) return deps.oauth ? oauthCaller(deps.oauth, token) : null;
+// which Rails counts once the gate lets it through.
+async function findCaller(deps: McpServerDeps, gate: TokenGate, token: string, address: string): Promise<McpCaller | 'busy' | 'unavailable' | null> {
+  const { oauth } = deps;
+  if (!token.startsWith(MCP_KEY_PREFIX)) return oauth ? gate.check(token, address, () => oauthCaller(oauth, token)) : null;
   const owner = await teamForMcpKey(deps.db, token);
   if (!owner || owner === 'busy') return owner;
   const { accountId, accountName, keyName, access } = owner;
@@ -133,6 +135,7 @@ const Message = z.object({
 
 export function mcpServerRoutes(deps: McpServerDeps): Hono {
   const mcp = new Hono();
+  const gate = createTokenGate();
 
   const refuse = (c: Context, code: number, message: string, id: string | number | null = null, status: 200 | 400 = 200) =>
     c.json({ jsonrpc: '2.0', id, error: { code, message } }, status);
@@ -146,7 +149,7 @@ export function mcpServerRoutes(deps: McpServerDeps): Hono {
 
   mcp.post('/', bodyLimit({ maxSize: MAX_BODY_BYTES, onError: c => c.json({ error: 'too large' }, HTTP_TOO_LARGE) }), async c => {
     const token = BEARER.exec(c.req.header('authorization') ?? '')?.[1];
-    const caller = token ? await findCaller(deps, token) : null;
+    const caller = token ? await findCaller(deps, gate, token, clientAddress(c)) : null;
     if (!caller) return c.json({ error: 'unauthorized' }, HTTP_UNAUTHORIZED, { 'www-authenticate': deps.oauth ? signInPointer(deps.oauth) : 'Bearer' });
     if (caller === 'unavailable') return c.json({ error: 'unavailable' }, HTTP_UNAVAILABLE, { 'retry-after': UNAVAILABLE_RETRY_SECONDS });
     if (caller === 'busy') return c.json({ error: 'too many requests' }, HTTP_TOO_MANY, { 'retry-after': RETRY_AFTER_SECONDS });
