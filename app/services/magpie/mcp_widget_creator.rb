@@ -3,6 +3,7 @@
 class Magpie::McpWidgetCreator
   WEB_SCHEMES = %w[http https].freeze
   HEX_COLOR = /\A#\h{6}\z/
+  SENTENCE = /\A[[:upper:]].*[.!?]\z/
 
   # Its message is a sentence for the person.
   class InvalidInput < StandardError; end
@@ -20,9 +21,8 @@ class Magpie::McpWidgetCreator
     inbox = @account.with_lock do
       existing_inbox || create_inbox.tap { created = true }
     end
-    # Turning Draft on calls the agent service, so it waits until the lock is gone.
-    turn_on_draft(inbox)
-    { inbox: inbox, created: created, magpie_mode: magpie_link(inbox)&.settings&.dig('mode') }
+    # This calls the agent service, so it waits until the lock is gone.
+    { inbox: inbox, created: created, **magpie_state(inbox) }
   end
 
   private
@@ -70,17 +70,43 @@ class Magpie::McpWidgetCreator
     inbox
   end
 
-  # The widget stays when the agent service can't be reached. The next call for the same website turns Draft on.
-  def turn_on_draft(inbox)
-    # Magpie already works here in the mode the team chose, or the team has another bot answering.
-    return if magpie_link(inbox) || inbox.external_bot_active?
+  # Magpie's mode on the widget, or the sentence that says why there's none to give. The widget stays when the agent
+  # service can't be reached, and the next call for the same website tries again.
+  def magpie_state(inbox)
+    return no_mode(I18n.t('magpie.mcp.widget_other_bot')) if magpie_link(inbox).nil? && inbox.external_bot_active?
 
+    turn_on_draft(inbox) unless magpie_link(inbox)
+    { magpie_mode: magpie_link(inbox).settings['mode'] || mode_from_agent(inbox), magpie_problem: nil }
+  rescue Magpie::AgentClient::Error => e
+    Rails.logger.warn "[Magpie::McpWidgetCreator] no mode for inbox #{inbox.id}: #{e.message}"
+    no_mode(problem_from(e))
+  end
+
+  def no_mode(problem)
+    { magpie_mode: nil, magpie_problem: problem }
+  end
+
+  # A conflict means Magpie isn't connected yet. Some refusals are codes for us, such as "invalid request".
+  def problem_from(error)
+    for_person = error.is_a?(Magpie::AgentClient::Rejected) && error.status != :conflict && error.message.match?(SENTENCE)
+    return I18n.t('magpie.mcp.widget_no_answer') unless for_person
+
+    I18n.t('magpie.mcp.widget_refused', reason: error.message)
+  end
+
+  def turn_on_draft(inbox)
     Magpie::McpAccountConnector.new(account: @account, user: @user).perform do |ai_agent|
       # A request we waited for may have turned it on.
       ai_agent.update_inbox(inbox, { mode: 'draft' }) unless magpie_link(inbox)
     end
-  rescue Magpie::AgentClient::Error => e
-    Rails.logger.warn "[Magpie::McpWidgetCreator] Draft isn't on yet for inbox #{inbox.id}: #{e.message}"
+  end
+
+  # Links from before they held a copy of the mode. Only reads: saving it could undo a change a person makes meanwhile.
+  def mode_from_agent(inbox)
+    state = Magpie::AiAgent.new(account: @account, user: @user).state
+    row = state[:inboxes].find { |channel| channel['inbox_id'] == inbox.id }
+    # The agent service leaves out channels that are off, and its switch for the whole account comes first.
+    row && state[:mode] != 'off' ? row['mode'] : 'off'
   end
 
   # Reloads, because another request may have made the link.

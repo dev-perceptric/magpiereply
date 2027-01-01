@@ -101,6 +101,9 @@ en:
       daily_limit: 'You can add %{count} accounts a day this way. Try again tomorrow.'
       website_invalid: 'Send a website address that starts with https:// or http://.'
       color_invalid: 'Send the color as a hex code with six digits, like #0b8168.'
+      widget_other_bot: "Magpie wasn't turned on, because another bot answers there. A person can change that in the inbox's settings."
+      widget_no_answer: "The widget is there, but Magpie AI didn't answer, so its mode isn't known or on yet. Call this again with the same website_url."
+      widget_refused: "The widget is there, but Magpie's mode isn't known or on yet. Magpie AI said: %{reason}"
     voice:
       inbox_name: 'Phone calls'
       unknown_caller: 'Unknown caller'

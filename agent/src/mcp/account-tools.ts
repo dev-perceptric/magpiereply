@@ -15,12 +15,21 @@ const MadeAccount = z.object({
   url: z.string(),
 });
 const AddedWebsite = z.object({ source: z.object({ id: z.number(), url: z.string(), status: z.string() }) });
-const ChatWidget = z.object({
-  inbox: z.object({ id: z.number(), name: z.string() }),
-  created: z.boolean(),
-  magpie_mode: z.string().nullable(),
-  script: z.string(),
-});
+const ChatWidget = z
+  .object({
+    inbox: z.object({ id: z.number(), name: z.string() }),
+    created: z.boolean(),
+    magpie_mode: z.enum(['off', 'draft', 'auto']).nullable(),
+    // A sentence that says why there's no mode.
+    magpie_problem: z.string().nullable(),
+    script: z.string(),
+  })
+  .refine(widget => widget.magpie_mode ?? widget.magpie_problem);
+const MODE_ON_WIDGET = {
+  off: 'Magpie is off on this widget. A person can turn it on in the AI Agent area.',
+  draft: 'Magpie drafts replies, and a person sends them until the team turns on Auto.',
+  auto: 'Magpie already answers by itself on this widget.',
+};
 
 // Makes something in the app. Only people who signed in have magpie:manage, so OAuth is on here.
 async function make<Answer extends z.ZodType>(
@@ -83,7 +92,7 @@ export const ACCOUNT_TOOLS: Record<string, Tool> = {
   create_chat_widget: tool({
     description:
       'Add a chat widget for a website, with Magpie in Draft mode. A website that already has one gives back that widget as it is, and Magpie goes to Draft there only if it was off. ' +
-      "magpie_mode is null when Magpie isn't on there yet: call this again with the same website_url, unless the team has another bot on it.",
+      "magpie_mode is off, draft or auto. It's null when Magpie couldn't be turned on or its mode couldn't be read, and magpie_problem then says why and what to do.",
     scope: 'magpie:manage',
     input: z.object({
       account_id: AccountId,
@@ -100,7 +109,8 @@ export const ACCOUNT_TOOLS: Record<string, Tool> = {
         ifUnclear: 'This may have worked. Try again with the same website_url, and you get the same widget.',
         answer: ChatWidget,
       });
-      return { ...made, next: 'Paste the script before </body> on the website. Magpie drafts replies, and a person sends them until the team turns on Auto.' };
+      const magpie = made.magpie_mode ? MODE_ON_WIDGET[made.magpie_mode] : made.magpie_problem;
+      return { ...made, next: `Paste the script before </body> on the website. ${magpie}` };
     },
   }),
 };

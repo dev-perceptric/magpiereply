@@ -5,6 +5,9 @@ RSpec.describe 'Adding a chat widget from an AI app', type: :request do
 
   let!(:account) { connected_account('Capybaroar') }
   let(:website) { 'https://capybaroar.example.com/shop' }
+  let(:no_answer) do
+    "The widget is there, but Magpie AI didn't answer, so its mode isn't known or on yet. Call this again with the same website_url."
+  end
   let(:inboxes_url) { %r{\A#{agent_url}/internal/accounts/#{account.id}/inboxes/\d+\z} }
 
   def create_widget(account_id: account.id, **attributes)
@@ -13,6 +16,17 @@ RSpec.describe 'Adding a chat widget from an AI app', type: :request do
 
   def made_inbox
     account.inboxes.find(response.parsed_body['inbox']['id'])
+  end
+
+  # A widget Magpie was put on before the link held a copy of its mode.
+  def link_without_copy
+    widget = create(:channel_widget, account: account, website_url: website)
+    create(:agent_bot_inbox, inbox: widget.inbox, agent_bot: account.agent_bots.sole, settings: {})
+  end
+
+  def stub_account(mode:, inboxes:)
+    body = { connected: true, mode: mode, inbox_ids: inboxes.pluck(:inbox_id), inboxes: inboxes }
+    stub_request(:get, "#{agent_url}/internal/accounts/#{account.id}").to_return(status: 200, headers: json, body: body.to_json)
   end
 
   # The agent service saves the mode it's sent and answers with the channel's row.
@@ -37,6 +51,7 @@ RSpec.describe 'Adding a chat widget from an AI app', type: :request do
         'inbox' => { 'id' => widget.inbox.id, 'name' => 'Capy shop' },
         'created' => true,
         'magpie_mode' => 'draft',
+        'magpie_problem' => nil,
         'script' => widget.web_widget_script
       )
       expect(response.parsed_body['script']).to include(widget.website_token, 'https://app.example.com')
@@ -88,7 +103,7 @@ RSpec.describe 'Adding a chat widget from an AI app', type: :request do
         expect(response).to have_http_status(:ok)
         expect(response.parsed_body).to eq(
           'inbox' => { 'id' => first.id, 'name' => 'capybaroar.example.com' }, 'created' => false, 'magpie_mode' => 'auto',
-          'script' => first.channel.web_widget_script
+          'magpie_problem' => nil, 'script' => first.channel.web_widget_script
         )
       end
       expect(set_mode).to have_been_requested.once
@@ -129,7 +144,44 @@ RSpec.describe 'Adding a chat widget from an AI app', type: :request do
 
       expect { create_widget }.not_to(change { link.reload.attributes })
       expect(response).to have_http_status(:ok)
-      expect(response.parsed_body).to include('created' => false, 'magpie_mode' => nil)
+      expect(response.parsed_body).to include(
+        'created' => false, 'magpie_mode' => nil,
+        'magpie_problem' => "Magpie wasn't turned on, because another bot answers there. A person can change that in the inbox's settings."
+      )
+      expect(set_mode).not_to have_been_requested
+    end
+
+    it 'asks the agent service for a mode the link has no copy of, and changes nothing' do
+      link = link_without_copy
+      other = { inbox_id: create(:inbox, account: account).id, mode: 'draft' }
+      answers = {
+        'auto' => { mode: 'draft', inboxes: [other, { inbox_id: link.inbox_id, mode: 'auto' }] },
+        'draft' => { mode: 'draft', inboxes: [{ inbox_id: link.inbox_id, mode: 'draft' }] },
+        # The agent service leaves out the channels that are off.
+        'off' => { mode: 'draft', inboxes: [other] }
+      }
+
+      answers.each do |mode, answer|
+        stub_account(**answer)
+        expect { create_widget }.not_to(change { link.reload.attributes })
+        expect(response).to have_http_status(:ok)
+        expect(response.parsed_body).to include('created' => false, 'magpie_mode' => mode, 'magpie_problem' => nil)
+      end
+
+      stub_account(mode: 'off', inboxes: [{ inbox_id: link.inbox_id, mode: 'auto' }])
+      create_widget
+      expect(response.parsed_body['magpie_mode']).to eq('off')
+      expect(set_mode).not_to have_been_requested
+    end
+
+    it "says so when it can't read a mode the link has no copy of" do
+      link_without_copy
+      stub_request(:get, "#{agent_url}/internal/accounts/#{account.id}").to_timeout
+
+      create_widget
+
+      expect(response).to have_http_status(:ok)
+      expect(response.parsed_body).to include('created' => false, 'magpie_mode' => nil, 'magpie_problem' => no_answer)
       expect(set_mode).not_to have_been_requested
     end
 
@@ -169,7 +221,7 @@ RSpec.describe 'Adding a chat widget from an AI app', type: :request do
     create_widget
 
     expect(response).to have_http_status(:created)
-    expect(response.parsed_body).to include('created' => true, 'magpie_mode' => nil)
+    expect(response.parsed_body).to include('created' => true, 'magpie_mode' => nil, 'magpie_problem' => no_answer)
     first = made_inbox
     expect(response.parsed_body['script']).to include(first.channel.website_token)
 
@@ -177,7 +229,9 @@ RSpec.describe 'Adding a chat widget from an AI app', type: :request do
     create_widget
 
     expect(response).to have_http_status(:ok)
-    expect(response.parsed_body).to include('inbox' => { 'id' => first.id, 'name' => first.name }, 'created' => false, 'magpie_mode' => 'draft')
+    expect(response.parsed_body).to include(
+      'inbox' => { 'id' => first.id, 'name' => first.name }, 'created' => false, 'magpie_mode' => 'draft', 'magpie_problem' => nil
+    )
     expect(first.reload.agent_bot_inbox.settings['mode']).to eq('draft')
   end
 
@@ -198,7 +252,24 @@ RSpec.describe 'Adding a chat widget from an AI app', type: :request do
     while_connecting(account) { create_widget }
 
     expect(response).to have_http_status(:created)
-    expect(response.parsed_body).to include('created' => true, 'magpie_mode' => nil)
+    expect(response.parsed_body).to include('created' => true, 'magpie_mode' => nil, 'magpie_problem' => no_answer)
+  end
+
+  it "passes on the agent service's refusal when it's a sentence for a person" do
+    stub_state(connected: true)
+    problems = {
+      [422, 'Your plan has no room for another channel.'] =>
+        "The widget is there, but Magpie's mode isn't known or on yet. Magpie AI said: Your plan has no room for another channel.",
+      [422, 'invalid request'] => no_answer,
+      [409, 'not connected'] => no_answer
+    }
+
+    problems.each do |(status, error), problem|
+      stub_request(:put, inboxes_url).to_return(status: status, headers: json, body: { error: error }.to_json)
+      create_widget
+
+      expect(response.parsed_body).to include('magpie_mode' => nil, 'magpie_problem' => problem)
+    end
   end
 
   it 'refuses another account' do

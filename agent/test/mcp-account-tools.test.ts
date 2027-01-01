@@ -21,6 +21,7 @@ const WIDGET = {
   inbox: { id: 12, name: 'acme.example.com' },
   created: true,
   magpie_mode: 'draft',
+  magpie_problem: null,
   script: "\n    <script>websiteToken: 'abc'</script>\n    ",
 };
 const SOURCE = { id: 7, url: 'https://acme.example.com/', status: 'reading' };
@@ -141,7 +142,8 @@ describe('add_website', () => {
 });
 
 describe('create_chat_widget', () => {
-  const next = 'Paste the script before </body> on the website. Magpie drafts replies, and a person sends them until the team turns on Auto.';
+  const paste = 'Paste the script before </body> on the website.';
+  const next = `${paste} Magpie drafts replies, and a person sends them until the team turns on Auto.`;
   const url = 'https://app.internal.example.com/internal/mcp/accounts/4/chat_widgets';
 
   beforeEach(() => {
@@ -156,15 +158,19 @@ describe('create_chat_widget', () => {
   });
 
   it('only needs the website, and never passes on a mode', async () => {
-    rails = () => Response.json({ ...WIDGET, created: false, magpie_mode: null });
-
-    expect(await call('create_chat_widget', { website_url: 'https://acme.example.com', mode: 'auto' })).toEqual({
-      ...WIDGET,
-      created: false,
-      magpie_mode: null,
-      next,
-    });
+    expect(await call('create_chat_widget', { website_url: 'https://acme.example.com', mode: 'auto' })).toEqual({ ...WIDGET, next });
     expect(posted).toEqual([{ url, token: TOKEN, body: { website_url: 'https://acme.example.com' } }]);
+  });
+
+  it.each([
+    ['auto', null, 'Magpie already answers by itself on this widget.'],
+    ['off', null, 'Magpie is off on this widget. A person can turn it on in the AI Agent area.'],
+    [null, "The widget is there, but Magpie AI didn't answer.", "The widget is there, but Magpie AI didn't answer."],
+  ])('says what Magpie does there when its mode is %s', async (mode, problem, sentence) => {
+    const found = { ...WIDGET, created: false, magpie_mode: mode, magpie_problem: problem };
+    rails = () => Response.json(found);
+
+    expect(await call('create_chat_widget', { website_url: 'https://acme.example.com' })).toEqual({ ...found, next: `${paste} ${sentence}` });
   });
 
   it('needs to know which account, and only takes one they manage', async () => {

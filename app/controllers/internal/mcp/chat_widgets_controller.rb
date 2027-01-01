@@ -15,6 +15,7 @@ class Internal::Mcp::ChatWidgetsController < Internal::Mcp::BaseController
       inbox: { id: inbox.id, name: inbox.name },
       created: result[:created],
       magpie_mode: result[:magpie_mode],
+      magpie_problem: result[:magpie_problem],
       script: inbox.channel.web_widget_script
     }, status: result[:created] ? :created : :ok
   end
