@@ -2,12 +2,14 @@
 import { computed, onMounted, ref } from 'vue';
 import { useRoute } from 'vue-router';
 import { useI18n } from 'vue-i18n';
+import { useBranding } from 'shared/composables/useBranding';
 import oauthAPI from 'dashboard/api/oauth';
 import Button from 'dashboard/components-next/button/Button.vue';
 import Spinner from 'dashboard/components-next/spinner/Spinner.vue';
 
 const route = useRoute();
 const { t } = useI18n();
+const { replaceInstallationName } = useBranding();
 
 const details = ref(null);
 const isLoading = ref(true);
@@ -15,6 +17,13 @@ const isAnswering = ref(false);
 const hasError = ref(false);
 const errorDetail = ref('');
 
+// The app's name goes in last, so the installation name never changes it.
+const APP_PLACEHOLDER = '{app}';
+const title = computed(() =>
+  replaceInstallationName(
+    t('OAUTH_CONSENT.TITLE', { app: APP_PLACEHOLDER })
+  ).replace(APP_PLACEHOLDER, () => details.value.client.name)
+);
 const abilities = computed(() =>
   [
     { scope: 'magpie:read', label: t('OAUTH_CONSENT.CAN.READ') },
@@ -72,7 +81,7 @@ onMounted(async () => {
       <template v-if="details">
         <div>
           <h1 class="break-words text-xl font-semibold text-n-slate-12">
-            {{ t('OAUTH_CONSENT.TITLE', { app: details.client.name }) }}
+            {{ title }}
           </h1>
           <p class="mb-0 break-words text-sm text-n-slate-11">
             {{ details.client.host }}

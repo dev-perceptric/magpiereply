@@ -1,4 +1,16 @@
 # The OAuth server that lets people connect AI apps to MagpieReply's MCP server. Magpie::McpOauth says when it's on.
+
+# Doorkeeper's own authorization code flow without form_post, because our consent page can only send the browser to an address.
+# Set directly, since register warns when it replaces a flow.
+Doorkeeper::GrantFlow.flows[:authorization_code] = Doorkeeper::GrantFlow::Flow.new(
+  :authorization_code,
+  response_type_matches: 'code',
+  response_mode_matches: %w[query fragment],
+  response_type_strategy: Doorkeeper::Request::Code,
+  grant_type_matches: 'authorization_code',
+  grant_type_strategy: Doorkeeper::Request::AuthorizationCode
+)
+
 Doorkeeper.configure do
   orm :active_record
   api_only

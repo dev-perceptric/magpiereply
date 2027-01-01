@@ -121,6 +121,16 @@ RSpec.describe 'Asking a person before an AI app connects', type: :request do
       expect(Doorkeeper::AccessGrant.sole).to have_attributes(resource_owner_id: user.id, resource: resource)
     end
 
+    it 'can put the code in the query or the fragment of the return address' do
+      post '/oauth/authorize', params: consent.merge(response_mode: 'query'), headers: dashboard_session
+      expect(response).to have_http_status(:ok)
+      expect(response.parsed_body['redirect_uri']).to start_with("#{redirect_uri}?code=")
+
+      post '/oauth/authorize', params: consent.merge(response_mode: 'fragment'), headers: dashboard_session
+      expect(response).to have_http_status(:ok)
+      expect(response.parsed_body['redirect_uri']).to start_with("#{redirect_uri}#code=")
+    end
+
     it 'refuses another resource' do
       post '/oauth/authorize', params: consent.merge(resource: 'https://evil.example/mcp'), headers: dashboard_session
 
@@ -170,6 +180,10 @@ RSpec.describe 'Asking a person before an AI app connects', type: :request do
 
     it 'refuses an unregistered return address' do
       expect_refusal(consent.merge(redirect_uri: 'https://evil.example/callback'), :bad_request, 'invalid_redirect_uri')
+    end
+
+    it 'refuses form_post, which the consent page cannot send' do
+      expect_refusal(consent.merge(response_mode: 'form_post'), :bad_request, 'unsupported_response_mode')
     end
 
     it 'refuses a blocked client without fetching its details' do

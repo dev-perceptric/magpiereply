@@ -1,4 +1,5 @@
 import { flushPromises, mount } from '@vue/test-utils';
+import { createStore } from 'vuex';
 import { createMemoryHistory, createRouter } from 'vue-router';
 import { withFullI18n } from 'test-i18n';
 import Authorize from './Authorize.vue';
@@ -39,13 +40,16 @@ const READ = 'Read how Magpie is set up';
 const SUGGEST = 'Suggest changes for you to review';
 const MANAGE = 'Add accounts, websites and chat widgets';
 
-const mountPage = async () => {
+const mountPage = async ({ installationName = 'MagpieReply' } = {}) => {
+  const store = createStore({
+    getters: { 'globalConfig/get': () => ({ installationName }) },
+  });
   const router = createRouter({
     history: createMemoryHistory(),
     routes: [{ path: '/app/oauth/authorize', component: Authorize }],
   });
   await router.push({ path: '/app/oauth/authorize', query });
-  const wrapper = mount(Authorize, { global: { plugins: [router] } });
+  const wrapper = mount(Authorize, { global: { plugins: [router, store] } });
   await flushPromises();
   return wrapper;
 };
@@ -95,6 +99,20 @@ describe('Authorize', () => {
     ]);
     expect(text).toContain("It can't publish changes or read customer chats.");
     expect(text).toContain("You'll go back to localhost.");
+  });
+
+  it("names the person's own installation and leaves the app's name alone", async () => {
+    axios.get.mockResolvedValue({
+      data: {
+        ...details,
+        client: { name: 'MagpieReply $& Chatwoot {app}', host: 'claude.ai' },
+      },
+    });
+    const wrapper = await mountPage({ installationName: 'Acme Desk' });
+
+    expect(wrapper.find('h1').text()).toBe(
+      'Connect MagpieReply $& Chatwoot {app} to Acme Desk?'
+    );
   });
 
   it('lists only what the app asked for', async () => {

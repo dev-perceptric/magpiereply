@@ -60,6 +60,7 @@ RSpec.describe 'OAuth server for AI apps', type: :request do
         'issuer' => 'https://app.example.com',
         'code_challenge_methods_supported' => ['S256'],
         'client_id_metadata_document_supported' => true,
+        'response_modes_supported' => %w[query fragment],
         'scopes_supported' => %w[magpie:read magpie:suggest magpie:manage]
       )
       expect(response.parsed_body['token_endpoint_auth_methods_supported']).to include('none')
