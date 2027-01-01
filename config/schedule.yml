@@ -108,3 +108,10 @@ magpie_remove_old_staff_threads_job:
   cron: '15 2 * * *'
   class: 'Magpie::RemoveOldStaffThreadsJob'
   queue: purgable
+
+# executed daily at 0230 UTC
+# deletes the OAuth tokens and codes of AI apps that can't be used any more
+magpie_remove_stale_oauth_records_job:
+  cron: '30 2 * * *'
+  class: 'Magpie::RemoveStaleOauthRecordsJob'
+  queue: purgable

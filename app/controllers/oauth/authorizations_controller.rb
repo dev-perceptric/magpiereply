@@ -32,6 +32,6 @@ class Oauth::AuthorizationsController < Doorkeeper::AuthorizationsController
 
   # The page shows the host on its own line.
   def client_details
-    { name: Magpie::McpOauth.client_name(pre_auth.client), host: URI.parse(pre_auth.client.uid).host }
+    { name: Magpie::McpOauth.client_name(pre_auth.client), host: Magpie::McpOauth.client_host(pre_auth.client) }
   end
 end

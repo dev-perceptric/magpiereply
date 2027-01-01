@@ -1848,6 +1848,7 @@
     "MCP": {
       "TITLE": "Connect an AI app",
       "HELP": "Connect Claude or another AI app to draft changes for you. It can read your setup and suggest changes, and you keep or drop them here.",
+      "SIGN_IN": "Sign in with your MagpieReply login when your AI app asks.",
       "CREATE": "Create key",
       "NAME": "Key name",
       "NAME_PLACEHOLDER": "Claude on my laptop",

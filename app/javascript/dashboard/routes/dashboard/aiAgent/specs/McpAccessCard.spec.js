@@ -1,7 +1,9 @@
 import { flushPromises, mount } from '@vue/test-utils';
+import { createStore } from 'vuex';
 import { withFullI18n } from 'test-i18n';
 import { copyTextToClipboard } from 'shared/helpers/clipboard';
 import aiAgentAPI from 'dashboard/api/aiAgent';
+import mcpConnectionsAPI from 'dashboard/api/mcpConnections';
 import McpAccessCard from '../components/McpAccessCard.vue';
 
 withFullI18n();
@@ -11,6 +13,7 @@ vi.mock('dashboard/composables', () => ({ useAlert: vi.fn() }));
 vi.mock('dashboard/api/aiAgent', () => ({
   default: { mcpKeys: vi.fn(), createMcpKey: vi.fn(), revokeMcpKey: vi.fn() },
 }));
+vi.mock('dashboard/api/mcpConnections', () => ({ default: { get: vi.fn() } }));
 
 const KEY = {
   id: 1,
@@ -24,11 +27,19 @@ const KEY = {
 const SECRET = 'mgp_mcp_test-secret';
 const URL = 'https://agent.example.com/mcp';
 
+const SIGN_IN = 'Sign in with your MagpieReply login when your AI app asks.';
+const SIGN_IN_OFF = { data: { enabled: false, url: null, connections: [] } };
+const SIGN_IN_ON = { data: { enabled: true, url: URL, connections: [] } };
+
 let wrapper;
-const mountCard = async () => {
+const mountCard = async ({ installationName = 'MagpieReply' } = {}) => {
+  const store = createStore({
+    getters: { 'globalConfig/get': () => ({ installationName }) },
+  });
   wrapper = mount(McpAccessCard, {
     attachTo: document.body,
     global: {
+      plugins: [store],
       stubs: {
         OnClickOutside: { template: '<div><slot /></div>' },
         TeleportWithDirection: { template: '<div><slot /></div>' },
@@ -37,9 +48,9 @@ const mountCard = async () => {
   });
   await flushPromises();
 };
-const mountWithKeys = async keys => {
+const mountWithKeys = async (keys, options) => {
   aiAgentAPI.mcpKeys.mockResolvedValue({ data: { keys } });
-  await mountCard();
+  await mountCard(options);
 };
 const button = label => wrapper.findAll('button').find(b => b.text() === label);
 const rows = () => wrapper.findAll('[data-test="mcp-key"]');
@@ -53,6 +64,7 @@ const createKey = async name => {
 describe('McpAccessCard', () => {
   beforeEach(() => {
     vi.resetAllMocks();
+    mcpConnectionsAPI.get.mockResolvedValue(SIGN_IN_OFF);
     HTMLDialogElement.prototype.showModal = vi.fn();
     HTMLDialogElement.prototype.close = vi.fn();
   });
@@ -159,5 +171,44 @@ describe('McpAccessCard', () => {
     expect(wrapper.find('[role="alert"]').text()).toBe(
       'Something went wrong. Try again in a moment.'
     );
+  });
+
+  it('shows the address and how to sign in above the keys', async () => {
+    mcpConnectionsAPI.get.mockResolvedValue(SIGN_IN_ON);
+    await mountWithKeys([KEY]);
+
+    const text = wrapper.text();
+    expect(text).toContain(URL);
+    expect(text).toContain(SIGN_IN);
+    expect(text.indexOf(URL)).toBeLessThan(text.indexOf(KEY.name));
+    expect(text.indexOf(SIGN_IN)).toBeLessThan(text.indexOf(KEY.name));
+
+    await button('Copy address').trigger('click');
+    expect(copyTextToClipboard).toHaveBeenCalledWith(URL);
+  });
+
+  it("uses the installation's own name when asking to sign in", async () => {
+    mcpConnectionsAPI.get.mockResolvedValue(SIGN_IN_ON);
+    await mountWithKeys([], { installationName: 'Acme Desk' });
+
+    expect(wrapper.text()).toContain(
+      'Sign in with your Acme Desk login when your AI app asks.'
+    );
+  });
+
+  it('looks the same as before while signing in is off, loading or unknown', async () => {
+    await mountWithKeys([KEY]);
+    const before = wrapper.html();
+    expect(before).not.toContain('Sign in');
+    wrapper.unmount();
+
+    mcpConnectionsAPI.get.mockReturnValue(new Promise(() => {}));
+    await mountWithKeys([KEY]);
+    expect(wrapper.html()).toBe(before);
+    wrapper.unmount();
+
+    mcpConnectionsAPI.get.mockRejectedValue(new Error('offline'));
+    await mountWithKeys([KEY]);
+    expect(wrapper.html()).toBe(before);
   });
 });

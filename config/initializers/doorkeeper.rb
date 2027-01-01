@@ -30,6 +30,14 @@ Doorkeeper.configure do
   hash_token_secrets
   allow_token_introspection false
 
+  # A refreshed token remembers when its connection began, as the rows before it are deleted in time.
+  after_successful_strategy_response do |request, _response|
+    if request.is_a?(Doorkeeper::OAuth::RefreshTokenRequest)
+      previous = request.refresh_token
+      request.access_token.update!(connected_at: previous.connected_at || previous.created_at)
+    end
+  end
+
   # The same list as Magpie::McpOauth::SCOPES, which can't be loaded this early in the boot.
   default_scopes 'magpie:read', 'magpie:suggest', 'magpie:manage'
 

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.1].define(version: 2027_01_01_144507) do
+ActiveRecord::Schema[7.1].define(version: 2027_01_01_163952) do
   # These extensions should be enabled to support this database
   enable_extension "pg_stat_statements"
   enable_extension "pg_trgm"
@@ -1695,6 +1695,7 @@ ActiveRecord::Schema[7.1].define(version: 2027_01_01_144507) do
     t.string "refresh_token_scopes"
     t.datetime "refresh_token_revoked_at"
     t.text "resource"
+    t.datetime "connected_at"
     t.index ["application_id"], name: "index_oauth_access_tokens_on_application_id"
     t.index ["previous_refresh_token", "created_at"], name: "index_oauth_access_tokens_on_previous_refresh_token"
     t.index ["refresh_token"], name: "index_oauth_access_tokens_on_refresh_token", unique: true

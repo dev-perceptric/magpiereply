@@ -22,6 +22,11 @@ class Magpie::McpOauth
 
   # The AI app's own name. Doorkeeper puts the host in front of it.
   def self.client_name(client)
-    client.name.delete_prefix("#{URI.parse(client.uid).host}: ")
+    client.name.delete_prefix("#{client_host(client)}: ")
+  end
+
+  # Where the AI app comes from. People see it beside the name, because an app picks its own name.
+  def self.client_host(client)
+    URI.parse(client.uid).host
   end
 end
