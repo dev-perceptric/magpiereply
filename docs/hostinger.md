@@ -75,6 +75,49 @@ Secrets live in `/docker/<project>/.env` on the server and never in this repo. T
 
 Two more brain settings choose the engine. `ENGINE` is `magpie` (the default) or `parlant`; any other value stops the brain at start. `PARLANT_TOOL_PORT` (default `8818`) is the port of the tool server Parlant runs inside the brain; it listens on `127.0.0.1` only, so it needs no published port. With `ENGINE=parlant` the brain needs about 2 GB of memory (this figure comes from the November 4.0.3 trial and is to be confirmed by the new trial; the Magpie engine fits in 512 MB) and writes its state to `$DATA_DIR/parlant`, so keep the brain's `/data` volume. Known risks while this runs: Parlant customer records are never deleted (they sit in memory, one per team and customer); `/data/parlant` (`embedding_cache.sqlite`, `indexing_cache.json`) grows with each publish; and a turn that fails before generation leaves its retriever task alive for up to 600 s. To go back, set `ENGINE=magpie` and restart. The decision is in `docs/decisions/0002-parlant-fork.md`.
 
+## Turning on sign-in for AI apps
+
+People can connect an AI app to `https://agent.magpiereply.com/mcp` by signing in, once these are set in the `magpiereply` project. Check that its compose file passes each one on to the right service, because a line in `.env` alone may not reach it. Without them, only team keys work. The reasons and known limits are in `docs/decisions/0003-mcp-sign-in.md`.
+
+| Setting | Where | Value |
+|---|---|---|
+| `MCP_OAUTH` | `agent-api` | `on` or `off` (the default). `on` needs `INTERNAL_API_KEY`, and the service stops at start without it |
+| `MAGPIE_MCP_URL` | `web`, `worker` | `https://agent.magpiereply.com/mcp`. Sign-in is off in the app while it's empty |
+| `MCP_CLIENT_HOSTS` | `web`, `worker` | Hosts of the AI apps that may connect, separated by commas. `claude.ai` if you leave it out. Taking a host off the list stops its apps at their next call |
+
+These have to match, or nobody can connect:
+
+- **`MAGPIE_MCP_URL` is the agent's `PUBLIC_URL` plus `/mcp`, exactly.** A token is only good for that address. If the two differ, the consent page says the app can't connect. Changing it later makes everyone sign in again.
+- **`FRONTEND_URL` on `web` is the bare https address, with no trailing slash** (`https://app.magpiereply.com`). It's published as the name of the sign-in server, and AI apps compare it letter by letter.
+- **`APP_PUBLIC_URL` on `agent-api` is that same address,** because the agent sends AI apps there to sign in. Without it, the agent uses `APP_URL`.
+- **`MAGPIE_AGENT_KEY` on `web` is the agent's `INTERNAL_API_KEY`,** as it is today. Rails answers only when it gets this key.
+
+To do before you turn it on:
+
+- [ ] **Fix the Rack::Attack counters in Redis.** They never expire, because the call that sets their end (`EXPIRE`) misses the `velma:` prefix and lands on another key. The problem is older than sign-in, but every connection adds a counter for each minute it's used, so Redis would fill up faster.
+
+Turn it on, agent first. The other way round, the dashboard would show sign-in before the agent offers it.
+
+1. Set `MCP_OAUTH=on` on `agent-api` and run `docker compose up -d agent-api`. A plain `restart` keeps the old settings.
+2. Open `https://agent.magpiereply.com/.well-known/oauth-protected-resource/mcp`. `resource` should be the value you'll use for `MAGPIE_MCP_URL`, and `authorization_servers` should hold `FRONTEND_URL`.
+3. Set `MAGPIE_MCP_URL` on `web` and `worker` and run `docker compose up -d web worker`.
+4. Open `https://app.magpiereply.com/.well-known/oauth-authorization-server`. `issuer` should be the same address as in step 2.
+
+Then try it for real, before the website text changes. The tests use made-up client documents, so the real ones from claude.ai haven't been tried yet.
+
+1. Connect once on claude.ai and once in Claude Code: `claude mcp add --transport http magpie https://agent.magpiereply.com/mcp`.
+2. Check that the consent page names the right app, that `list_accounts` shows the accounts you manage, and that the connection still works after an hour, when the first token has run out.
+3. On a test account, run `create_account`, `add_website`, `propose_changes` and `create_chat_widget`. Confirm that nothing went live.
+4. Disconnect the app in your profile settings. Its next call should ask you to sign in.
+
+If an app is refused, look at the host in its `client_id` and whether it sent `resource` before you change a setting. Those two are the likeliest reasons.
+
+**Limits:** each connection gets 120 requests a minute, and a tool call uses up to two. All the agent's calls also come from one address, so together they share Rails' limit of 3,000 a minute per IP. If that gets tight, raise `RACK_ATTACK_LIMIT`, which raises it for every address. Putting the agent's IP in `RACK_ATTACK_ALLOWED_IPS` would also remove the limit of 120 per connection.
+
+To turn it off, go the other way round: clear `MAGPIE_MCP_URL` on `web` and `worker`, then set `MCP_OAUTH=off` on `agent-api`, with `docker compose up -d` after each. Keys keep working, and accounts and widgets already made stay.
+
+It adds $0 a month at Beta and at Growth (`docs/magpiereply.md`, Running cost).
+
 ## Backups
 
 The database and attachments live on this one server, so they need copies off it. The `magpie-backup` project (`docker/backup/backup.sh`) does this.

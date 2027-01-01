@@ -61,6 +61,7 @@ After each sync:
 - **AI agent:** build it as its own service, connected through the agent bot hook (`AgentBot` with an outgoing URL). Chatwoot sends each new customer message there, and the agent replies or hands off through the API. This keeps the agent out of the Rails app and makes upstream syncs easier.
 - **AI Agent tab:** Magpie has its own main tab, **AI Agent** (`app/javascript/dashboard/routes/dashboard/aiAgent/`), in place of Settings → AI agent. Old `settings/ai-agent` links redirect to it. It has Overview, Content, Data, Guidance, Attributes, Escalation, Procedures, Tests, Channels, Performance and Traces pages, plus a Preview panel (chat or email, with a "What Magpie did" tab) on every page. What a team writes on the Train pages saves as a draft and reaches customers only when an admin publishes it. Channels sets Off, Draft or Auto for each inbox. Only administrators can open the tab. The plan is `docs/superpowers/plans/2026-12-14-ai-agent-tab.md`.
 - **AI drafting:** Magpie can draft the Train setup from a team's content, from a plain-words request, or through an MCP server (a standard way to connect AI apps) at `/mcp` on the agent service. Everything lands as a change set that a person keeps, edits or drops. Models come from `BUILDER_MODEL` and `ASK_MODEL` in the brain. The plan is `docs/superpowers/plans/2026-12-20-ai-agent-builder.md`.
+- **Sign-in for AI apps:** a person can connect an AI app to `/mcp` by signing in to MagpieReply. The app then works on every account they administer, and it can add accounts, websites and chat widgets. It can't publish, turn on Auto or read customer chats. People disconnect apps from their profile settings. Rails runs the sign-in (`config/initializers/doorkeeper.rb`, `app/services/magpie/mcp_*.rb`), and the tools are in `agent/src/mcp/`. It's off until its settings are in place, and `docs/hostinger.md` has them with the order to follow. The reasons and known limits are in `docs/decisions/0003-mcp-sign-in.md`.
 - **Answers:** the Answers page (AI Agent, Train) lists what customers ask most, finds what the team's own content says to each question, and asks the team about the few it can't settle. Chat and phone agents both use the answers. How it works and what it costs is in `docs/answers.md`.
 - **Channels page:** Administrators connect website chat, email and the rest from **Channels** in the main menu (`app/javascript/dashboard/routes/dashboard/channels/`). Website chat and email have a guided wizard; the others open their form in Settings. Design: `docs/superpowers/specs/2026-12-24-channels-page-design.md`.
 - **AI Agent Train area:** The AI Agent tab has grouped navigation (Train, Test, Deploy, Analyze). Train has six pages in place of Behavior: Content, Data, Guidance, Attributes, Escalation and Procedures. All of them save as drafts, and one Publish puts every changed section live. Test adds question sets, which are questions with expected answers graded against the draft. Channels adds an audience for each inbox (everyone, signed-in customers or visitors) and the website install code. The agent bot can now list an account's teams, so a hand-off can name a team. The new model calls add about $329 a month at Beta and $3,290 at Growth in the worst case (the "Monthly bill" section of the plan). The plan is `docs/superpowers/plans/2026-12-15-ai-agent-train.md`.
@@ -116,6 +117,7 @@ At $0.16 per 1,000 emails, and about 500 emails a team each month, this comes to
 
 - **Voice:** built and part of every plan. It needs `CARTESIA_API_KEY` on the server, and `VOICE_ACCOUNTS` for chosen accounts while billing is off (`docs/voice.md`).
 - **Billing:** built but off until the MagpieReply Stripe account's keys are added (`docs/billing.md`).
+- **Sign-in for AI apps:** built but off until the Redis counters are fixed and it's turned on and tried for real (`docs/hostinger.md`, Turning on sign-in for AI apps). The website text about it waits for that test.
 
 - **Domain and email:** `https://www.magpiereply.com` and `hello@magpiereply.com` are placeholders in `config/installation_config.yml` and `website/`. The domain is registered, but check that you own it before launch.
 - **Other languages:** only English was renamed. The other locale files still say Chatwoot in places.
@@ -153,6 +155,17 @@ AI drafting (Agent setup, Draft with AI, Ask AI and Fix this) writes Train chang
 Most teams will usually cost less than this, because they tend to set up in their first month and then make small changes. Each request also counts toward the team's own monthly spending limit, and Spend shows it as "Drafting with AI". AI apps connected with a key cost us nothing in tokens, since the person's own app does the thinking. The plan is `docs/superpowers/plans/2026-12-20-ai-agent-builder.md`.
 
 A setup also runs one answer search, so it comes to about $1.11 in all: about $56 a month at Beta and $555 at Growth if every team sets up once a month (check). `docs/agent-setup.md` explains how it works.
+
+Signing in from an AI app adds nothing to the bill:
+
+| Item | Beta (50 teams) | Growth (500 teams) |
+|---|---|---|
+| Server and Postgres (small rows: about one for each hour an app is in use, deleted about 30 days after they're replaced) | $0 more | $0 more |
+| Claude tokens (no tool here calls a model) | $0 | $0 |
+| Paid services (Doorkeeper is free and open source) | $0 | $0 |
+| **Added** | **$0** | **$0** |
+
+What people make with it costs what it costs in the dashboard. A website needs the same Voyage embeddings (check), and a new account gets the normal 14-day trial with 300 credits, about $15 at most (`docs/billing.md`, check). One person can make 10 accounts a day this way, so that's about $150 a day if every trial used all its credits. While billing is off, new accounts have no trial and no credit limit.
 
 Answers adds about $21 a month at Beta and $205 at Growth if every team searches once a month, and at most about $140 and $1,400 if every team uses all five searches (check). The working is in `docs/answers.md`.
 

@@ -482,7 +482,7 @@ Expected: PASS.
 
 - [ ] **Step 2: Release with OAuth off.** Check that `/mcp` still works with a key, and that `/.well-known/oauth-protected-resource/mcp` answers 404.
 
-- [ ] **Step 3: Turn it on.** Set `MAGPIE_MCP_URL=https://agent.magpiereply.com/mcp` on `web` and `worker`, then `MCP_OAUTH=on` on `agent-api`.
+- [ ] **Step 3: Turn it on.** Set `MCP_OAUTH=on` on `agent-api`, then `MAGPIE_MCP_URL=https://agent.magpiereply.com/mcp` on `web` and `worker`. The other way round, the dashboard would show sign-in before the agent offers it. Do the to-do in `docs/hostinger.md` ("Turning on sign-in for AI apps") first.
 
 - [ ] **Step 4: Try it for real, in Claude Code and on claude.ai**
 
@@ -496,4 +496,4 @@ Connect once in each. Check that the consent page names the right app, that `lis
 
 - [ ] **Step 6: Commit** with `docs(mcp): explain sign-in and the new tools`
 
-**To undo it:** set `MCP_OAUTH=off` and clear `MAGPIE_MCP_URL`. Keys keep working, and accounts and widgets already made stay.
+**To undo it:** clear `MAGPIE_MCP_URL` on `web` and `worker`, then set `MCP_OAUTH=off` on `agent-api`, so the dashboard stops showing sign-in first. Keys keep working, and accounts and widgets already made stay.
