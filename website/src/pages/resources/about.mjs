@@ -19,7 +19,7 @@ export default {
       lead: "AI can write a friendly, confident answer that's wrong. For a customer, a wrong refund rule or delivery date is worse than a short wait, and your team is the one who has to fix it. So Magpie matches each claim in a reply to your content before it sends.",
       ticks: [
         '<b>A claim it can find</b> comes with the page or article behind it',
-        "<b>A claim it can't find</b> holds the reply back, and a person takes a look",
+        "<b>When the check finds a problem,</b> the reply waits for a person. AI can still miss things, so Draft mode lets your team read each one first",
       ],
       visual: stage({ tone: 'feathers', content: V.factCheck({ claims: [['Returns are free within 30 days', true], ['Refunds take 5 business days', true], ['Return shipping is free worldwide', false]], passed: false }) }),
       link: ['How the fact check works', '/features/fact-check/'],
@@ -28,7 +28,7 @@ export default {
       title: 'What guides <em>our choices</em>',
       cols: 2,
       items: [
-        { icon: 'users', title: 'People have the last word', text: 'Magpie starts in Draft mode, where your team sends every reply. It answers on its own only after a test on your past conversations, and only where you turn it on.' },
+        { icon: 'users', title: 'People have the last word', text: 'Magpie starts in Draft mode, where your team sends every reply. It answers on its own only after it passes a test, and only where you turn it on.' },
         { icon: 'eye', title: 'You can see why', text: 'Each reply shows its sources, and a trace lists the steps Magpie took. When something looks odd, you can find out where it came from.' },
         { icon: 'hand', title: 'It asks when it is unsure', text: 'Magpie passes a chat to your team when it has no good answer, with a note about what the customer needs.' },
         { icon: 'lock', title: 'Customer data is handled with care', text: "Private details like card numbers are hidden before a message reaches the AI, and each team's data is kept apart." },
