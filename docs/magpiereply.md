@@ -165,7 +165,18 @@ Signing in from an AI app adds nothing to the bill:
 | Paid services (Doorkeeper is free and open source) | $0 | $0 |
 | **Added** | **$0** | **$0** |
 
-What people make with it costs what it costs in the dashboard. A website needs the same Voyage embeddings (check), and a new account gets the normal 14-day trial with 300 credits, about $15 at most (`docs/billing.md`, check). One person can make 10 accounts a day this way, so that's about $150 a day if every trial used all its credits. While billing is off, new accounts have no trial and no credit limit.
+What people make with it costs what it costs in the dashboard. A website needs the same Voyage embeddings (check). A new account can use Magpie's AI, and one person can make 10 accounts a day this way:
+
+| Claude tokens for new accounts | One account | 10 accounts, made in one day |
+|---|---|---|
+| Billing on, a trial that uses all its 300 credits (about 5 cents each, `docs/billing.md`, check) | ~$15 | ~$150 |
+| Billing on, the most in a calendar month | $40 | $400 |
+| Billing on, the most in a trial that runs over the end of a month | $80 | $800 |
+| Billing off, the limit each calendar month, for as long as the account is used | $50 | $500 |
+
+- **Why it can pass $15:** drafts a teammate sends use no credits. The trial's real stop is Starter's AI limit of $40 a month, and that starts again on the 1st. A turn that's already under way can go slightly over.
+- **Phone calls come on top.** They aren't in the AI limit, but they use the same 300 credits, so they add about $15 at most to a trial (check).
+- **Billing off has no firm ceiling.** There's no trial and no credit limit, and $50 is only the default: an administrator of the account can raise it.
 
 Answers adds about $21 a month at Beta and $205 at Growth if every team searches once a month, and at most about $140 and $1,400 if every team uses all five searches (check). The working is in `docs/answers.md`.
 

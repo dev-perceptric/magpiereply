@@ -94,16 +94,26 @@ These have to match, or nobody can connect:
 
 To do before you turn it on:
 
-- [ ] **Fix the Rack::Attack counters in Redis.** They never expire, because the call that sets their end (`EXPIRE`) misses the `velma:` prefix and lands on another key. The problem is older than sign-in, but every connection adds a counter for each minute it's used, so Redis would fill up faster.
+- [ ] **Fix the Rack::Attack counters in Redis.** They never expire, because the call that sets their end (`EXPIRE`) misses the `velma:` prefix and lands on another key. The problem is older than sign-in, but every connection adds a counter for each minute it's used, so Redis would fill up faster. It needs a code fix and a deploy. It's done when `TTL` on a new `velma:rack::attack:*` key is above 0 in `redis-cli`. Today it's -1, and keys made before the fix stay that way until they're deleted.
 
 Turn it on, agent first. The other way round, the dashboard would show sign-in before the agent offers it.
 
-1. Set `MCP_OAUTH=on` on `agent-api` and run `docker compose up -d agent-api`. A plain `restart` keeps the old settings.
+1. Set `MCP_OAUTH=on` on `agent-api` and start it again. A plain `restart` keeps the old settings.
+
+   ```bash
+   cd /docker/magpiereply && docker compose up -d agent-api
+   ```
+
 2. Open `https://agent.magpiereply.com/.well-known/oauth-protected-resource/mcp`. `resource` should be the value you'll use for `MAGPIE_MCP_URL`, and `authorization_servers` should hold `FRONTEND_URL`.
-3. Set `MAGPIE_MCP_URL` on `web` and `worker` and run `docker compose up -d web worker`.
+3. Set `MAGPIE_MCP_URL` on `web` and `worker` and start them again:
+
+   ```bash
+   cd /docker/magpiereply && docker compose up -d web worker
+   ```
+
 4. Open `https://app.magpiereply.com/.well-known/oauth-authorization-server`. `issuer` should be the same address as in step 2.
 
-Then try it for real, before the website text changes. The tests use made-up client documents, so the real ones from claude.ai haven't been tried yet.
+Then try it for real, before the website text changes. A local check on January 1, 2027 fetched Claude Code's real client document from claude.ai, then signed in, used all the tools, refreshed the token and disconnected. A script stood in for the app, so the real claude.ai and Claude Code apps haven't been tried against the live server yet.
 
 1. Connect once on claude.ai and once in Claude Code: `claude mcp add --transport http magpie https://agent.magpiereply.com/mcp`.
 2. Check that the consent page names the right app, that `list_accounts` shows the accounts you manage, and that the connection still works after an hour, when the first token has run out.
@@ -114,7 +124,7 @@ If an app is refused, look at the host in its `client_id` and whether it sent `r
 
 **Limits:** each connection gets 120 requests a minute, and a tool call uses up to two. All the agent's calls also come from one address, so together they share Rails' limit of 3,000 a minute per IP. If that gets tight, raise `RACK_ATTACK_LIMIT`, which raises it for every address. Putting the agent's IP in `RACK_ATTACK_ALLOWED_IPS` would also remove the limit of 120 per connection.
 
-To turn it off, go the other way round: clear `MAGPIE_MCP_URL` on `web` and `worker`, then set `MCP_OAUTH=off` on `agent-api`, with `docker compose up -d` after each. Keys keep working, and accounts and widgets already made stay.
+To turn it off, go the other way round: clear `MAGPIE_MCP_URL` on `web` and `worker`, then set `MCP_OAUTH=off` on `agent-api`, and run the matching command above after each. Keys keep working, and accounts and widgets already made stay.
 
 It adds $0 a month at Beta and at Growth (`docs/magpiereply.md`, Running cost).
 

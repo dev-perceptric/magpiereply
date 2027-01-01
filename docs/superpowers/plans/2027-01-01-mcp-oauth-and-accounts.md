@@ -57,7 +57,7 @@ Publishing, Auto mode, deleting anything, reading customer chats, file uploads, 
 | Claude tokens (no tool here calls a model) | $0 | $0 |
 | **Added** | **$0** | **$0** |
 
-An account made with `create_account` gets the normal 14-day trial and its 300 credits, so replies there cost what any trial costs. The daily limit in Task 5 caps that.
+An account made with `create_account` gets the normal 14-day trial and its 300 credits, so replies there cost what any trial costs: usually up to about $15, and at most $40 of AI work a calendar month ($80 if the trial runs over a month end). The daily limit in Task 5 keeps one person's new accounts to 10 a day, so at most $400, or $800 over a month end. While billing is off, there's only a default limit of $50 a month per account. `docs/magpiereply.md` has the table.
 
 ## Global Constraints
 

@@ -1,6 +1,6 @@
 # 0003: People sign in to connect their AI apps
 
-January 1, 2027. Status: **Built, off by default**. It hasn't been tried with the real claude.ai or Claude Code yet. The live test in `docs/hostinger.md` (Turning on sign-in for AI apps) comes first.
+January 1, 2027. Status: **Built, off by default**. The real claude.ai and Claude Code apps haven't been tried against the live server yet. The live test in `docs/hostinger.md` (Turning on sign-in for AI apps) comes first.
 
 ## Context
 
@@ -29,11 +29,12 @@ AI apps often send a request again when an answer is slow. So `create_account` g
 - **Running the sign-in in the agent service.** It would need its own copy of logins, two-factor and roles.
 - **Letting keys make accounts and widgets.** We couldn't say who did it.
 - **Choosing single accounts on the consent page.** People would have to connect again for each new account.
+- **File uploads, and connecting Stripe or Linear.** We left these out of this version, so people still do them in the dashboard.
 - **Publishing, Auto and the one-button AI setup over MCP.** The first two reach customers, and a setup costs us about $0.70 in tokens for drafting alone (check).
 
 ## What it costs us
 
-Signing in adds $0 a month at Beta and at Growth. No tool here calls a model, and the sign-in records fit in the database we have. New accounts get the normal trial, and a limit of 10 a day for each person caps that. The table is in `docs/magpiereply.md` (Running cost).
+Signing in adds $0 a month at Beta and at Growth. No tool here calls a model, and the sign-in records fit in the database we have. The accounts people make do cost us. A trial usually stays within about $15 of AI work, and can reach $40 in a calendar month, or $80 if it runs over the end of one. One person can make 10 accounts a day, so a day's accounts can reach $400, or $800 over a month end. While billing is off, each account has only a default limit of $50 a month, which its administrators can raise. The tables are in `docs/magpiereply.md` (Running cost).
 
 It also gives us more to look after: an OAuth server, a library to keep patched, and settings in two services that have to match.
 
