@@ -31,6 +31,7 @@ export const STUCK_SETS_SCHEDULE = '*/5 * * * *';
 // How long an Ask AI, Draft with AI or build job may run.
 export const DRAFT_EXPIRE_SECONDS = 300;
 export const BUILD_EXPIRE_SECONDS = 1800;
+export const TEST_EXPIRE_SECONDS = 1800;
 
 // Refunds: reminders, checks in Stripe, and messages about them.
 export const ACTIONS_QUEUE = 'sweep_actions';
@@ -160,8 +161,8 @@ export async function startQueue(databaseUrl: string): Promise<PgBoss> {
   await setUpQueue(boss, PURGE_TURNS_QUEUE, { policy: 'singleton', retryLimit: 1, expireInSeconds: 600 });
   await setUpQueue(boss, REFRESH_QUEUE, { policy: 'singleton', retryLimit: 1, expireInSeconds: 300 });
   // A replay test reads up to 30 past replies again; no retry, a failed run just shows as failed.
-  await setUpQueue(boss, REPLAY_QUEUE, { policy: 'standard', retryLimit: 0, expireInSeconds: 1800 });
-  await setUpQueue(boss, QUESTIONS_QUEUE, { policy: 'standard', retryLimit: 0, expireInSeconds: 1800 });
+  await setUpQueue(boss, REPLAY_QUEUE, { policy: 'standard', retryLimit: 0, expireInSeconds: TEST_EXPIRE_SECONDS });
+  await setUpQueue(boss, QUESTIONS_QUEUE, { policy: 'standard', retryLimit: 0, expireInSeconds: TEST_EXPIRE_SECONDS });
   await setUpQueue(boss, DRAFT_QUEUE, { policy: 'standard', retryLimit: 0, expireInSeconds: DRAFT_EXPIRE_SECONDS });
   await setUpQueue(boss, SETUP_QUEUE, { policy: 'standard', retryLimit: 0, expireInSeconds: SETUP_EXPIRE_SECONDS });
   await setUpQueue(boss, ANSWERS_QUEUE, { policy: 'standard', retryLimit: 0, expireInSeconds: ANSWERS_EXPIRE_SECONDS });

@@ -135,6 +135,36 @@ describe('syncKnowledge with websites and files', () => {
     ]);
     expect(other.teamId).not.toBe(teamId);
   });
+
+  it("keeps going when one team can't be synced, and still fails a sync of that team alone", async () => {
+    const broken = await createTestTeam(db);
+    const next = await createTestTeam(db, { accountId: 2 });
+    const app = fakeApp([portal('help')], { help: [[article(1)]] });
+    const listPortals = app.listPortals;
+    app.listPortals = async accountId => {
+      if (accountId === 1) throw new Error('The app answered 401.');
+      return listPortals(accountId);
+    };
+    const { brain, sent } = fakeBrain();
+    const deps = { db, encryptionKey: ENCRYPTION_KEY, appClientFor: () => app, brain, publicAppUrl: 'https://app.example.com', recheckAnswers: async () => undefined, refreshVoice: async () => undefined };
+
+    expect((await syncKnowledge(deps)).map(result => result.teamId)).toEqual([next.teamId]);
+    expect(sent).toHaveLength(1);
+    await expect(syncKnowledge(deps, broken.teamId)).rejects.toThrow('401');
+  });
+
+  it('syncs a team with only a published phone agent', async () => {
+    const { teamId } = await createTestTeam(db);
+    await db.query("update agent.teams set mode = 'off'");
+    const { brain, sent } = fakeBrain();
+    const deps = { db, encryptionKey: ENCRYPTION_KEY, appClientFor: () => fakeApp([portal('help')], { help: [[article(1)]] }), brain, publicAppUrl: 'https://app.example.com', recheckAnswers: async () => undefined, refreshVoice: async () => undefined };
+    await db.query("insert into agent.voice_agents (team_id, draft) values ($1, '{}')", [teamId]);
+    await syncKnowledge(deps);
+    expect(sent).toEqual([]);
+    await db.query("update agent.voice_agents set live = '{}'");
+    await syncKnowledge(deps);
+    expect(sent).toHaveLength(1);
+  });
 });
 
 describe('syncKnowledge with imports', () => {

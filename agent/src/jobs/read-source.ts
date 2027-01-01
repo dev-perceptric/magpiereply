@@ -1,7 +1,7 @@
 import { accessFor, importAppName, IMPORT_PROVIDER, markSignInLost, type AppsDeps } from '../apps.js';
 import type { Db } from '../db.js';
 import { IMPORT_READERS, newestDocuments } from '../imports/index.js';
-import { ImportError, SignInLostError, type ImportResult } from '../imports/types.js';
+import { IMPORT_TIME_LIMIT_MS, ImportError, SignInLostError, type ImportResult } from '../imports/types.js';
 import { ReaderError, type ReaderClient } from '../reader.js';
 import { fileOf, findSource, isImportKind, saveRead, saveReadFailure, type ImportKind, type KnowledgeSource, type ReadPage } from '../sources.js';
 
@@ -66,7 +66,7 @@ async function readImport(deps: ReadDeps, source: KnowledgeSource, kind: ImportK
   if (!read) throw new ImportError("This import isn't ready yet.");
   let access: { token: string | null; site: string | null } = { token: null, site: null };
   if (kind !== 'zendesk') {
-    const signedIn = await accessFor(deps.apps, source.teamId, IMPORT_PROVIDER[kind]);
+    const signedIn = await accessFor(deps.apps, source.teamId, IMPORT_PROVIDER[kind], 1.5 * IMPORT_TIME_LIMIT_MS);
     if (!signedIn) throw new ImportError(`Sign in to ${importAppName(kind)} again.`);
     access = signedIn;
   }

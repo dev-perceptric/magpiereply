@@ -289,10 +289,12 @@ export interface ActiveTeam {
   knowledgeHash: string | null;
 }
 
-// Teams the agent works for (mode draft or auto), for jobs that run across all of them.
+// Teams with chat on (mode draft or auto) or a published phone agent, for jobs that run across all of them.
 export async function listActiveTeams(db: Db): Promise<ActiveTeam[]> {
   const result = await db.query<{ id: string; account_id: string; bot_token_enc: string; knowledge_hash: string | null }>(
-    "select id, account_id, bot_token_enc, knowledge_hash from agent.teams where mode <> 'off' order by id",
+    `select id, account_id, bot_token_enc, knowledge_hash from agent.teams t
+     where mode <> 'off' or exists (select 1 from agent.voice_agents v where v.team_id = t.id and v.live is not null)
+     order by id`,
   );
   return result.rows.map(row => ({
     id: Number(row.id),

@@ -5,7 +5,7 @@ import { changeRequest, ConnectorError, sendChange, UnsureError, type ChangeRequ
 import { EMAIL, fill, type Values } from '../lookups/inputs.js';
 import { actionsPaused } from '../trust.js';
 import { dayOf, FIRST_REMINDER_MS, nameOf, titleOf, type ToolAnswer } from './gate.js';
-import { actionHolding, actionsIn, createAction, move, UNFINISHED, WAITING, type Action, type ActionStatus } from './store.js';
+import { actionHolding, actionsIn, createAction, lastActionOn, move, UNFINISHED, WAITING, type Action, type ActionStatus } from './store.js';
 
 // A change in a team's own system, such as cancelling an order. Magpie only asks for it: a person sees exactly what
 // would be sent, and it's sent when they approve.
@@ -70,6 +70,9 @@ export async function proposeChange(
   const targetId = hash([fingerprint, email]);
   const holding = await actionHolding(db, teamId, targetId);
   if (holding && (holding.status !== 'succeeded' || isRecent(holding, now))) return { say: changeLine(holding) };
+  // It may have gone through, and only "Try again" on that card sends it in a way the team's system can recognize.
+  const failed = await lastActionOn(db, teamId, targetId);
+  if (failed?.status === 'failed') return handOff(`The customer asks again for "${connector.name}", and the last try failed. Look at that card before you send it again.`);
   const waiting = (await actionsIn(db, teamId, turn.conversationId)).filter(action => action.kind === 'connector_change' && WAITING.includes(action.status));
   if (waiting.length >= MAX_WAITING) return handOff(`The customer asked for ${waiting.length} changes that still wait for approval, and wants "${connector.name}" too.`);
 

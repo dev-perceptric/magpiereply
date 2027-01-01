@@ -3,6 +3,7 @@ import type { BrainClient } from '../src/brain.js';
 import type { Db } from '../src/db.js';
 import { runQuestions } from '../src/jobs/questions.js';
 import { evalCases, startReplay, type ReplayDeps } from '../src/jobs/replay.js';
+import { failStuckTests } from '../src/jobs/stuck-sets.js';
 import { addQuestion, MAX_QUESTIONS, startQuestionRun } from '../src/questions.js';
 import { saveSection } from '../src/train/sections.js';
 import { createTestTeam, ENCRYPTION_KEY, freshDb, internalApp, internalCall } from './helpers.js';
@@ -86,6 +87,16 @@ describe('question sets', () => {
     await addQuestion(db, teamId, { question: 'Q', expected: 'A' });
     await startReplay(db, teamId);
     expect(await startQuestionRun(db, teamId)).toBe('running');
+  });
+
+  it('a run cut off by a restart is ended, so the team can start another', async () => {
+    await addQuestion(db, teamId, { question: 'Q', expected: 'A' });
+    const id = (await startQuestionRun(db, teamId)) as number;
+    expect(await failStuckTests(db)).toBe(0);
+    await db.query("update agent.eval_runs set started_at = now() - interval '31 minutes'");
+    expect(await failStuckTests(db)).toBe(1);
+    expect(await evalRun(id)).toMatchObject({ status: 'failed', error: 'The test was cut off. Run it again.' });
+    expect(typeof (await startQuestionRun(db, teamId))).toBe('number');
   });
 });
 

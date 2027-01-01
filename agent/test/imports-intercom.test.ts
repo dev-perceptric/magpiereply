@@ -16,7 +16,7 @@ const article = (id: number, extra: Record<string, unknown> = {}) => ({
   ...extra,
 });
 
-function setup(call: (name: string, args: Record<string, unknown>) => unknown) {
+function setup(call: (name: string, args: Record<string, unknown>) => unknown, now?: () => number) {
   const calls: Array<{ url: string; token: string; name: string; args: Record<string, unknown> }> = [];
   const reader = {
     htmlToMarkdown: async (docs: Array<{ id: string; html: string }>) => new Map(docs.map(d => [d.id, d.html.replace(/<[^>]+>/g, '')])),
@@ -31,7 +31,7 @@ function setup(call: (name: string, args: Record<string, unknown>) => unknown) {
         return call(name, args);
       },
     };
-  });
+  }, now);
   const ctx: ImportContext = { source: { id: 1, teamId: 1, kind: 'intercom' } as unknown as KnowledgeSource, token: 'tok', site: null, reader, fetch };
   return { reade, ctx, calls, opens };
 }
@@ -65,6 +65,16 @@ describe('intercom', () => {
     const [page] = (await reade(ctx)).pages;
     expect(page!.body).toBe('Body 5');
     expect(calls[1]).toMatchObject({ name: 'get_article', args: { id: '5' } });
+  });
+
+  test('keeps what it read when the time limit passes', async () => {
+    let minutes = 0;
+    const list = [1, 2, 3].map(id => article(id, { body: undefined }));
+    const { reade, ctx } = setup(
+      (name, args) => (name === 'list_articles' ? { data: list } : ((minutes += 6), article(Number(args.id)))),
+      () => minutes * 60_000,
+    );
+    expect((await reade(ctx)).pages).toHaveLength(2);
   });
 
   test('a refused sign-in asks for a new one; other MCP errors are retryable', async () => {

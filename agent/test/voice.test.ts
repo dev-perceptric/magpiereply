@@ -452,6 +452,51 @@ describe('after a call', () => {
     const { body } = await call('GET', `/agents/${id}`);
     expect(body.draft).toMatchObject({ instructions: 'Not ready yet.', content: [{ title: 'Shipping to Canada' }] });
   });
+
+  it('keeps every answer when the team teaches several at once, and edits saved meanwhile', async () => {
+    const { id } = await published();
+    const teach = (title: string) => call('POST', '/teach', { title, body: 'Yes.', voice_agent_ids: [id] });
+    // The draft is saved while Cartesia is still answering the first push.
+    const saveDraft = async () => {
+      await db.query(`update agent.voice_agents set draft = jsonb_set(draft, '{instructions}', '"New wording."') where id = $1`, [id]);
+      return Response.json({ id: await liveId(id) });
+    };
+    answers[`PATCH /v1/agents/${await liveId(id)}`] = saveDraft as unknown as () => Response;
+    await Promise.all([teach('One'), teach('Two')]);
+    const { rows } = await db.query('select draft, live from agent.voice_agents where id = $1', [id]);
+    for (const copy of [rows[0].draft, rows[0].live]) expect(copy.content.map((item: { title: string }) => item.title)).toEqual(expect.arrayContaining(['One', 'Two']));
+    expect(rows[0].draft.instructions).toBe('New wording.');
+  });
+
+  it('never puts an old version back when answers refresh during a publish', async () => {
+    const { id } = await published();
+    await edit(id, { instructions: 'Brand new.' });
+    sent = [];
+    const publish = call('POST', `/agents/${id}/publish`);
+    while (!sent.some(request => request.what.startsWith('PATCH /v1/agents/'))) await new Promise(resolve => setTimeout(resolve, 1));
+    await Promise.all([publish, refreshAnswers(voice, teamId)]);
+    const pushed = sent.filter(request => request.what.startsWith('PATCH /v1/agents/'));
+    expect(pushed.length).toBeGreaterThan(1);
+    for (const request of pushed) expect(request.body.config.instructions).toContain('Brand new.');
+  });
+
+  it('finishes when more test calls start at once than there are database connections', async () => {
+    const { id } = await published();
+    const calls = await Promise.all(Array.from({ length: 14 }, () => call('POST', `/agents/${id}/tests`)));
+    expect(calls.map(({ status }) => status)).toEqual(Array(14).fill(201));
+  }, 20_000);
+
+  it("keeps a caller's question when saving it fails the first time", async () => {
+    const { agent } = await published();
+    await tool('take_message', agent, { name: 'Maya', message: 'Do you ship to Canada?', unanswered_question: 'Shipping to Canada?' });
+    await endCall(agent);
+    const inbox = () => ({ addVoiceCall: async () => ({ conversation_id: 77 }) }) as never;
+    await db.query("alter table agent.gaps add constraint no_gaps check (false) not valid");
+    await expect(putCallInInbox({ db, encryptionKey: ENCRYPTION_KEY, appClientFor: inbox }, queued[0]!)).rejects.toThrow();
+    await db.query('alter table agent.gaps drop constraint no_gaps');
+    await putCallInInbox({ db, encryptionKey: ENCRYPTION_KEY, appClientFor: inbox }, queued[0]!);
+    expect((await db.query('select question from agent.gaps')).rows).toHaveLength(1);
+  });
 });
 
 describe('A plan', () => {

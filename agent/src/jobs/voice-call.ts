@@ -1,6 +1,6 @@
 import type { CallInbox, VoiceCallRecord } from '../chatwoot.js';
 import { decrypt } from '../crypto.js';
-import type { Db } from '../db.js';
+import { inTransaction, type Db } from '../db.js';
 import { findTeam } from '../repo.js';
 import { findCall } from '../voice/store.js';
 
@@ -28,12 +28,14 @@ export async function putCallInInbox(deps: { db: Db; encryptionKey: string; appC
     transcript: call.transcript.slice(0, MAX_LINES).map(({ who, text }) => ({ who, text })),
   };
   const { conversation_id: conversationId } = await deps.appClientFor(decrypt(team.botTokenEnc, deps.encryptionKey)).addVoiceCall(team.accountId, record);
-  await deps.db.query('update agent.voice_calls set conversation_id = $2 where id = $1', [call.id, conversationId]);
-  if (call.message?.question) {
-    await deps.db.query(
+  // Both or neither: a call with a conversation isn't tried again, so its question would be lost.
+  await inTransaction(deps.db, async db => {
+    await db.query('update agent.voice_calls set conversation_id = $2 where id = $1', [call.id, conversationId]);
+    if (!call.message?.question) return;
+    await db.query(
       `insert into agent.gaps (team_id, conversation_id, question, voice_agent_id) values ($1, $2, $3, $4)
        on conflict (team_id, conversation_id) do nothing`,
       [call.teamId, conversationId, call.message.question, call.agentId],
     );
-  }
+  });
 }

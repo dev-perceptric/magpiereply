@@ -12,7 +12,7 @@ import { runReplay } from './jobs/replay.js';
 import { learnFromChats } from './jobs/learn.js';
 import { sweepQuietChats } from './jobs/quiet-sweep.js';
 import { failStuckSetups, runSetup } from './jobs/setup.js';
-import { failStuckSets } from './jobs/stuck-sets.js';
+import { failStuckSets, failStuckTests } from './jobs/stuck-sets.js';
 import { syncKnowledge } from './jobs/sync-knowledge.js';
 import { handleTurn } from './jobs/turn.js';
 import { giveFailedTurnToPeople } from './jobs/turn-failed.js';
@@ -199,6 +199,8 @@ await boss.work(STUCK_SETS_QUEUE, async () => {
   if (stuck > 0) console.log(`[worker] ended ${stuck} AI change sets whose job never came back`);
   const runs = await failStuckRuns(db);
   if (runs > 0) console.log(`[worker] ended ${runs} answer searches whose job never came back`);
+  const tests = await failStuckTests(db);
+  if (tests > 0) console.log(`[worker] ended ${tests} test runs whose job never came back`);
   const setups = await failStuckSetups(db);
   if (setups > 0) console.log(`[worker] ended ${setups} setups whose job never came back`);
 });

@@ -182,6 +182,13 @@ describe('deciding on a change', () => {
     expect(new Set(calls.map(call => (call.init.headers as Record<string, string>)['idempotency-key']))).toEqual(new Set(['magpie-1']));
   });
 
+  it('goes to a person when the customer asks again after a failed one, so it is never sent twice', async () => {
+    answer = () => new Response('{}', { status: 502 });
+    await click('approve');
+    expect(await ask()).toMatchObject({ handoff: { reason: expect.stringContaining('the last try failed') } });
+    expect(await actions()).toHaveLength(1);
+  });
+
   it('stops when the connector changed or went away since', async () => {
     await updateConnector(deps(), teamId, 1, ConnectorBody.parse({ ...skip, url: 'https://api.acme.com/boxes/{{box_number}}/cancel' }));
     expect(await click('approve')).toMatchObject({ status: 'blocked' });
