@@ -12,11 +12,11 @@ class Magpie::McpAccountConnector
     @user = user
   end
 
+  # Yields the connected Magpie::AiAgent, for a change that two requests mustn't make at once either.
   # Raises Magpie::AgentClient::Error when Magpie couldn't be connected.
-  def perform
+  def perform(&)
     LOCK_ATTEMPTS.times do
-      # Does nothing when the request we waited for has connected the account.
-      return if lock_manager.with_lock(lock_key, LOCK_TTL) { Magpie::AiAgent.new(account: @account, user: @user).ensure_connected }
+      return if lock_manager.with_lock(lock_key, LOCK_TTL) { connect(&) }
 
       sleep(LOCK_RETRY_INTERVAL)
     end
@@ -26,6 +26,13 @@ class Magpie::McpAccountConnector
   end
 
   private
+
+  def connect
+    ai_agent = Magpie::AiAgent.new(account: @account, user: @user)
+    # Does nothing when the request we waited for has connected the account.
+    ai_agent.ensure_connected
+    yield ai_agent if block_given?
+  end
 
   def lock_manager
     @lock_manager ||= Redis::LockManager.new

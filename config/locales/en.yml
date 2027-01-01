@@ -99,6 +99,8 @@ en:
       signup_off: 'New accounts are turned off on this installation.'
       mfa_missing: 'One of your accounts requires two-factor authentication. Turn it on in your MagpieReply profile settings first.'
       daily_limit: 'You can add %{count} accounts a day this way. Try again tomorrow.'
+      website_invalid: 'Send a website address that starts with https:// or http://.'
+      color_invalid: 'Send the color as a hex code with six digits, like #0b8168.'
     voice:
       inbox_name: 'Phone calls'
       unknown_caller: 'Unknown caller'

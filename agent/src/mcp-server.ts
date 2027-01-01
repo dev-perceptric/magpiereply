@@ -14,7 +14,7 @@ import { monthSpend } from './trust.js';
 
 // The MCP server a team's own AI apps connect to: Streamable HTTP with plain JSON answers and no sessions, signed in
 // with a team key or by a person (src/mcp/oauth.ts). It reads a team's setup and proposes changes, and a person who allowed it
-// can make accounts and add websites. Nothing here keeps, drops, publishes or rolls back. src/mcp.ts is the client side of the same transport.
+// can make accounts, add websites and add chat widgets. Nothing here keeps, drops, publishes or rolls back. src/mcp.ts is the client side of the same transport.
 
 const PROTOCOL_VERSION = '2025-06-18';
 const SERVER_INFO = { name: 'MagpieReply', version: '1' };

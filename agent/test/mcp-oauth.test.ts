@@ -351,12 +351,12 @@ describe('working across accounts', () => {
     });
     expect(named('list_sources').inputSchema.required).toBeUndefined();
     expect(named('list_accounts').inputSchema.properties).toEqual({});
-    expect(tools.filter(tool => !tool.annotations.readOnlyHint).map(tool => tool.name)).toEqual(['propose_changes', 'create_account', 'add_website']);
+    expect(tools.filter(tool => !tool.annotations.readOnlyHint).map(tool => tool.name)).toEqual(['propose_changes', 'create_account', 'add_website', 'create_chat_widget']);
   });
 });
 
-// What callApp sends, and the tool that shows whether it worked.
-const newThing = { body: {}, checkWith: 'list_things' };
+// What callApp sends, and what the person sees when it's unclear whether that worked.
+const newThing = { body: {}, ifUnclear: MAY_HAVE_WORKED };
 const caller = (changes: Partial<McpCaller> = {}): McpCaller => ({ kind: 'oauth', name: 'Ada (Claude Code)', scopes: ['magpie:manage'], accounts: [ACME], token: TOKEN, ...changes });
 
 describe('callApp', () => {

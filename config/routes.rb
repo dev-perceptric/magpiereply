@@ -883,6 +883,7 @@ Rails.application.routes.draw do
         resource :session, only: [:show]
         resources :accounts, only: [:create] do
           resources :websites, only: [:create]
+          resources :chat_widgets, only: [:create]
         end
       end
     end

@@ -17,6 +17,12 @@ const MADE = {
   trial_ends_at: '2027-01-15T10:00:00.000Z',
   url: 'https://app.example.com/app/accounts/5/ai-agent',
 };
+const WIDGET = {
+  inbox: { id: 12, name: 'acme.example.com' },
+  created: true,
+  magpie_mode: 'draft',
+  script: "\n    <script>websiteToken: 'abc'</script>\n    ",
+};
 const SOURCE = { id: 7, url: 'https://acme.example.com/', status: 'reading' };
 
 let db: Db;
@@ -80,13 +86,14 @@ describe('who gets the tools that make things', () => {
       expect(names).toContain('propose_changes');
       expect(names).not.toContain('create_account');
       expect(names).not.toContain('add_website');
+      expect(names).not.toContain('create_chat_widget');
     }
   });
 
   it('describes them to everyone else', async () => {
-    const made = (await tools()).filter(tool => ['create_account', 'add_website'].includes(tool.name));
+    const made = (await tools()).filter(tool => ['create_account', 'add_website', 'create_chat_widget'].includes(tool.name));
 
-    expect(made.map(tool => tool.annotations)).toEqual(Array(2).fill({ readOnlyHint: false, destructiveHint: false }));
+    expect(made.map(tool => tool.annotations)).toEqual(Array(3).fill({ readOnlyHint: false, destructiveHint: false }));
     expect(made.find(tool => tool.name === 'create_account').description).toBe(
       'Make a new MagpieReply account for one brand or app. It starts a free trial. Ask the person before you use this.',
     );
@@ -133,10 +140,48 @@ describe('add_website', () => {
   });
 });
 
+describe('create_chat_widget', () => {
+  const next = 'Paste the script before </body> on the website. Magpie drafts replies, and a person sends them until the team turns on Auto.';
+  const url = 'https://app.internal.example.com/internal/mcp/accounts/4/chat_widgets';
+
+  beforeEach(() => {
+    rails = () => Response.json(WIDGET, { status: 201 });
+  });
+
+  it('makes the widget and says where the script goes', async () => {
+    const look = { name: 'Shop', welcome_title: 'Hi', welcome_tagline: 'Ask us', color: '#12ab9f' };
+
+    expect(await call('create_chat_widget', { account_id: ACME.id, website_url: 'https://acme.example.com', ...look })).toEqual({ ...WIDGET, next });
+    expect(posted).toEqual([{ url, token: TOKEN, body: { website_url: 'https://acme.example.com', ...look } }]);
+  });
+
+  it('only needs the website, and never passes on a mode', async () => {
+    rails = () => Response.json({ ...WIDGET, created: false, magpie_mode: null });
+
+    expect(await call('create_chat_widget', { website_url: 'https://acme.example.com', mode: 'auto' })).toEqual({
+      ...WIDGET,
+      created: false,
+      magpie_mode: null,
+      next,
+    });
+    expect(posted).toEqual([{ url, token: TOKEN, body: { website_url: 'https://acme.example.com' } }]);
+  });
+
+  it('needs to know which account, and only takes one they manage', async () => {
+    expect(await errorOf('create_chat_widget', { account_id: 99, website_url: 'https://acme.example.com' })).toBe(
+      "You can't manage account 99 with this connection.",
+    );
+    session.accounts = [ACME, CAPY];
+    expect(await errorOf('create_chat_widget', { website_url: 'https://acme.example.com' })).toMatch(/^Choose an account with account_id\./);
+    expect(posted).toEqual([]);
+  });
+});
+
 describe.each([
-  ['create_account', { name: 'Capybaroar' }, 'list_accounts'],
-  ['add_website', { url: SOURCE.url }, 'list_sources'],
-])('when %s goes wrong', (name, args, checkWith) => {
+  ['create_account', { name: 'Capybaroar' }, 'This may have worked. Check with list_accounts before you try again.'],
+  ['add_website', { url: SOURCE.url }, 'This may have worked. Check with list_sources before you try again.'],
+  ['create_chat_widget', { website_url: SOURCE.url }, 'This may have worked. Try again with the same website_url, and you get the same widget.'],
+])('when %s goes wrong', (name, args, unclear) => {
   it("passes on Rails' sentence for a 4xx", async () => {
     rails = () => Response.json({ error: 'You can add 10 accounts a day this way. Try again tomorrow.' }, { status: 422 });
 
@@ -146,10 +191,10 @@ describe.each([
   it.each<[string, () => Response | Promise<Response>]>([
     ['a 5xx', () => Response.json({ error: 'Magpie AI is unreachable right now.' }, { status: 502 })],
     ['a timeout', () => Promise.reject(new DOMException('took too long', 'TimeoutError'))],
-    ['an answer of another shape', () => Response.json({ account: null, source: null }, { status: 201 })],
-  ])('asks to check first after %s', async (_case, answer) => {
+    ['an answer of another shape', () => Response.json({ account: null, source: null, inbox: null }, { status: 201 })],
+  ])('says it may have worked after %s', async (_case, answer) => {
     rails = answer;
 
-    expect(await errorOf(name, args)).toBe(`This may have worked. Check with ${checkWith} before you try again.`);
+    expect(await errorOf(name, args)).toBe(unclear);
   });
 });

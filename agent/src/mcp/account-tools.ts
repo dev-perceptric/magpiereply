@@ -5,7 +5,7 @@ import { pickAccount, ToolError, type McpCaller } from './caller.js';
 import { callApp, mayHaveWorked } from './oauth.js';
 import { AccountId, accountTool, tool, type McpServerDeps, type Tool } from './tool.js';
 
-// Tools for finding or making an account, and for what Magpie reads in it.
+// Tools for finding or making an account, for what Magpie reads in it, and for its chat widgets.
 
 const MadeAccount = z.object({
   account: z.object({ id: z.number(), name: z.string() }),
@@ -15,19 +15,25 @@ const MadeAccount = z.object({
   url: z.string(),
 });
 const AddedWebsite = z.object({ source: z.object({ id: z.number(), url: z.string(), status: z.string() }) });
+const ChatWidget = z.object({
+  inbox: z.object({ id: z.number(), name: z.string() }),
+  created: z.boolean(),
+  magpie_mode: z.string().nullable(),
+  script: z.string(),
+});
 
 // Makes something in the app. Only people who signed in have magpie:manage, so OAuth is on here.
 async function make<Answer extends z.ZodType>(
   deps: McpServerDeps,
   caller: McpCaller,
   path: string,
-  request: { body: object; checkWith: string; answer: Answer },
+  request: { body: object; ifUnclear: string; answer: Answer },
 ): Promise<z.output<Answer>> {
-  const { body, checkWith, answer } = request;
-  const made = answer.safeParse(await callApp(deps.oauth!, caller, path, { body, checkWith }));
+  const { body, ifUnclear, answer } = request;
+  const made = answer.safeParse(await callApp(deps.oauth!, caller, path, { body, ifUnclear }));
   if (made.success) return made.data;
   console.error(`[mcp] POST ${path} gave an answer we can't read`);
-  throw new ToolError(mayHaveWorked(checkWith));
+  throw new ToolError(ifUnclear);
 }
 
 export const ACCOUNT_TOOLS: Record<string, Tool> = {
@@ -56,7 +62,7 @@ export const ACCOUNT_TOOLS: Record<string, Tool> = {
     scope: 'magpie:manage',
     input: z.object({ name: z.string().describe('The name of the brand or app, up to 255 characters. A name they already use gives back that account.') }),
     run: async (deps, caller, { name }) => {
-      const made = await make(deps, caller, '/internal/mcp/accounts', { body: { name }, checkWith: 'list_accounts', answer: MadeAccount });
+      const made = await make(deps, caller, '/internal/mcp/accounts', { body: { name }, ifUnclear: mayHaveWorked('list_accounts'), answer: MadeAccount });
       const next = made.connected
         ? 'Add the website with add_website, then suggest its training with propose_changes.'
         : "Magpie isn't connected yet. add_website will try again.";
@@ -70,7 +76,31 @@ export const ACCOUNT_TOOLS: Record<string, Tool> = {
     input: z.object({ account_id: AccountId, url: z.string().describe('The address of the website, starting with https://') }),
     run: async (deps, caller, { account_id: accountId, url }) => {
       const account = pickAccount(caller, accountId);
-      return make(deps, caller, `/internal/mcp/accounts/${account.id}/websites`, { body: { url }, checkWith: 'list_sources', answer: AddedWebsite });
+      return make(deps, caller, `/internal/mcp/accounts/${account.id}/websites`, { body: { url }, ifUnclear: mayHaveWorked('list_sources'), answer: AddedWebsite });
+    },
+  }),
+  // Not an accountTool either, for the same reason.
+  create_chat_widget: tool({
+    description:
+      'Add a chat widget for a website, with Magpie in Draft mode. A website that already has one gives back that widget as it is, and Magpie goes to Draft there only if it was off. ' +
+      "magpie_mode is null when Magpie isn't on there yet: call this again with the same website_url, unless the team has another bot on it.",
+    scope: 'magpie:manage',
+    input: z.object({
+      account_id: AccountId,
+      website_url: z.string().describe('The address of the website, starting with https://'),
+      name: z.string().optional().describe("What the team calls this inbox. The website's host if you leave it out."),
+      welcome_title: z.string().optional().describe('The title customers see at the top of the chat.'),
+      welcome_tagline: z.string().optional().describe('The line under the title.'),
+      color: z.string().optional().describe('The color of the widget, as #rrggbb.'),
+    }),
+    run: async (deps, caller, { account_id: accountId, ...body }) => {
+      const account = pickAccount(caller, accountId);
+      const made = await make(deps, caller, `/internal/mcp/accounts/${account.id}/chat_widgets`, {
+        body,
+        ifUnclear: 'This may have worked. Try again with the same website_url, and you get the same widget.',
+        answer: ChatWidget,
+      });
+      return { ...made, next: 'Paste the script before </body> on the website. Magpie drafts replies, and a person sends them until the team turns on Auto.' };
     },
   }),
 };
