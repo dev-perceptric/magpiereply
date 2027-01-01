@@ -211,10 +211,16 @@ describe('#AiAgentAPI', () => {
     });
 
     it('makes and revokes keys', () => {
-      aiAgentAPI.createMcpKey('Claude Code');
+      aiAgentAPI.createMcpKey({
+        name: 'Claude Code',
+        days: 30,
+        access: 'read',
+      });
       aiAgentAPI.revokeMcpKey(4);
       expect(axiosMock.post).toHaveBeenCalledWith(`${base}/mcp_keys`, {
         name: 'Claude Code',
+        days: 30,
+        access: 'read',
       });
       expect(axiosMock.delete).toHaveBeenCalledWith(`${base}/mcp_keys/4`);
     });

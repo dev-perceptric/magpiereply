@@ -371,8 +371,8 @@ class AiAgentAPI extends ApiClient {
     return axios.get(`${this.url}/mcp_keys`);
   }
 
-  createMcpKey(name) {
-    return axios.post(`${this.url}/mcp_keys`, { name });
+  createMcpKey(key) {
+    return axios.post(`${this.url}/mcp_keys`, key);
   }
 
   revokeMcpKey(id) {

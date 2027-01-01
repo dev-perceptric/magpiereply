@@ -1832,6 +1832,17 @@
       "NAME_PLACEHOLDER": "Claude on my laptop",
       "CANCEL": "Cancel",
       "CREATED": "Created {date}",
+      "CREATED_BY": "Created {date} by {name}",
+      "EXPIRES": "Ends {date}",
+      "EXPIRED": "Ended {date}. Revoke it and make a new one.",
+      "DAYS_LABEL": "How long it works",
+      "DAYS": "{days} days",
+      "ACCESS_LABEL": "What it can do",
+      "ACCESS": {
+        "READ": "Read only",
+        "SUGGEST": "Read and suggest changes"
+      },
+      "SAFETY": "Treat the key like a password. Save it in the app that needs it, and never in a chat, an email or your code. If someone else may have seen it, revoke it here right away.",
       "LAST_USED": "Last used {date}",
       "NEVER_USED": "Never used",
       "COPY_NOW": "Copy it now. You won't see it again.",

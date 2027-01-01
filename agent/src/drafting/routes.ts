@@ -8,7 +8,7 @@ import { listSources } from '../sources.js';
 import { turnForAsk } from '../turns.js';
 import { dropChange, dropSet, keepChange, keepSet, undoSet } from './apply.js';
 import { aiUsage, limitMessage, reserveAiRequest, type AiKind } from './limits.js';
-import { createMcpKey, listMcpKeys, revokeMcpKey } from './mcp-keys.js';
+import { createMcpKey, DEFAULT_MCP_KEY_DAYS, listMcpKeys, MCP_ACCESS, MCP_KEY_DAYS, revokeMcpKey } from './mcp-keys.js';
 import { createSet, finishSet, getSet, listSets, SET_FULL } from './store.js';
 import { AI_SECTIONS, MAX_REQUEST } from './types.js';
 
@@ -57,7 +57,12 @@ const DraftBody = z.object({
 });
 const KeepBody = z.object({ section: Section, value: z.unknown().optional(), by });
 const ByBody = z.object({ by });
-const KeyBody = z.object({ name: z.string().trim().min(1).max(MAX_KEY_NAME), by });
+const KeyBody = z.object({
+  name: z.string().trim().min(1).max(MAX_KEY_NAME),
+  days: z.literal(MCP_KEY_DAYS).default(DEFAULT_MCP_KEY_DAYS),
+  access: z.enum(MCP_ACCESS).default('suggest'),
+  by,
+});
 
 export function draftingRoutes(deps: InternalDeps): Hono {
   const ai = new Hono();
@@ -237,7 +242,7 @@ export function draftingRoutes(deps: InternalDeps): Hono {
     if (typeof teamId !== 'number') return teamId;
     const body = KeyBody.safeParse(await c.req.json().catch(() => null));
     if (!body.success) return c.json({ error: 'invalid request', issues: body.error.issues }, HTTP_UNPROCESSABLE);
-    const created = await createMcpKey(deps.db, teamId, { name: body.data.name, by: body.data.by ?? null });
+    const created = await createMcpKey(deps.db, teamId, { ...body.data, by: body.data.by ?? null });
     if (created === 'full') return c.json({ error: KEYS_FULL }, HTTP_CONFLICT);
     return c.json({ ...created, url: `${deps.publicUrl.replace(/\/+$/, '')}/mcp` }, HTTP_CREATED);
   });
@@ -247,7 +252,9 @@ export function draftingRoutes(deps: InternalDeps): Hono {
     if (typeof teamId !== 'number') return teamId;
     const id = Id.safeParse(c.req.param('id'));
     if (!id.success) return c.json({ error: 'invalid request' }, HTTP_UNPROCESSABLE);
-    return (await revokeMcpKey(deps.db, teamId, id.data)) ? c.json({ status: 'revoked' }) : c.json({ error: KEY_GONE }, HTTP_NOT_FOUND);
+    const body = ByBody.safeParse(await c.req.json().catch(() => ({})));
+    const revokedBy = body.success ? (body.data.by ?? null) : null;
+    return (await revokeMcpKey(deps.db, teamId, id.data, revokedBy)) ? c.json({ status: 'revoked' }) : c.json({ error: KEY_GONE }, HTTP_NOT_FOUND);
   });
 
   return ai;

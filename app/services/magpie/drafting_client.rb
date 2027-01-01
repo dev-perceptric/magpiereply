@@ -61,12 +61,12 @@ class Magpie::DraftingClient < Magpie::AgentClient
     request(:get, "#{base(account_id)}/mcp_keys")
   end
 
-  def create_mcp_key(account_id, name:, by:)
-    request(:post, "#{base(account_id)}/mcp_keys", { name: name, by: cut(by) })
+  def create_mcp_key(account_id, name:, by:, days:, access:)
+    request(:post, "#{base(account_id)}/mcp_keys", { name: name, by: cut(by), days: days, access: access })
   end
 
-  def revoke_mcp_key(account_id, id)
-    request(:delete, "#{base(account_id)}/mcp_keys/#{id.to_i}", keep_not_found: true)
+  def revoke_mcp_key(account_id, id, by:)
+    request(:delete, "#{base(account_id)}/mcp_keys/#{id.to_i}", { by: cut(by) }, keep_not_found: true)
   end
 
   private
