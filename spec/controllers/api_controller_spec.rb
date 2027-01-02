@@ -10,6 +10,21 @@ RSpec.describe 'API Base', type: :request do
       expect(response.body).to include('data_services')
     end
 
+    it 'checks Redis without opening a new connection each time' do
+      expect(Redis).not_to receive(:new)
+
+      get '/api/'
+      expect(response.parsed_body['queue_services']).to eq('ok')
+    end
+
+    it 'says Redis is failing when it does not answer in time' do
+      allow($alfred).to receive(:with).and_raise(Redis::TimeoutError)
+
+      get '/api/'
+      expect(response).to have_http_status(:success)
+      expect(response.parsed_body['queue_services']).to eq('failing')
+    end
+
     it 'returns null mobile app minimum versions when not configured' do
       get '/api/'
       expect(response.parsed_body['mobile_app']).to eq('min_version' => { 'ios' => nil, 'android' => nil })

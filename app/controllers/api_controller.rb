@@ -19,9 +19,8 @@ class ApiController < ApplicationController
   end
 
   def redis_status
-    r = Redis.new(Redis::Config.app)
-    return 'ok' if r.ping
-  rescue Redis::CannotConnectError
+    'ok' if Redis::Alfred.with(&:ping)
+  rescue Redis::BaseError, ConnectionPool::TimeoutError
     'failing'
   end
 
