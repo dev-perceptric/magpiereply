@@ -36,30 +36,44 @@ RSpec.describe AgentBots::WebhookJob do
     expect(handlers).to include('Webhooks::Trigger::RetryableError')
   end
 
-  it 'retries 4 times and handles failure after retries are exhausted' do
+  it 'retries 3 times and handles failure after retries are exhausted' do
     allow(Webhooks::Trigger).to receive(:execute).and_raise(retryable_error)
     trigger_instance = instance_double(Webhooks::Trigger, handle_failure: true)
     allow(Webhooks::Trigger).to receive(:new).and_return(trigger_instance)
     allow(Rails.logger).to receive(:warn)
 
-    expect(Webhooks::Trigger).to receive(:execute).exactly(5).times
+    expect(Webhooks::Trigger).to receive(:execute).exactly(3).times
     expect(trigger_instance).to receive(:handle_failure).with(instance_of(Webhooks::Trigger::RetryableError)).once
-    expect(Rails.logger).to receive(:warn).with(/AgentBots::WebhookJob/).exactly(5).times
+    expect(Rails.logger).to receive(:warn).with(/AgentBots::WebhookJob/).exactly(3).times
 
     perform_enqueued_jobs { job }
   end
 
-  it 'keeps trying for almost two minutes, so a restart of the bot loses nothing' do
-    allow(Webhooks::Trigger).to receive(:execute).and_raise(retryable_error)
-    freeze_time
-    job
+  context 'when the bot cannot be reached' do
+    let(:unreachable_error) { Webhooks::Trigger::UnreachableError.new(status: 502, message: '502 Bad Gateway') }
 
-    waits = Array.new(4) do
-      perform_enqueued_jobs_once
-      enqueued_jobs.last['scheduled_at'].to_time - Time.current
+    before { allow(Webhooks::Trigger).to receive(:execute).and_raise(unreachable_error) }
+
+    it 'keeps trying for almost two minutes, behind the replies to customers' do
+      freeze_time
+      job
+
+      retries = Array.new(4) do
+        perform_enqueued_jobs_once
+        [enqueued_jobs.last['scheduled_at'].to_time - Time.current, enqueued_jobs.last['queue_name']]
+      end
+
+      expect(retries).to eq([[5, 'low'], [15, 'low'], [30, 'low'], [60, 'low']])
     end
 
-    expect(waits).to eq([5, 15, 30, 60])
+    it 'handles the failure after the last retry' do
+      trigger_instance = instance_double(Webhooks::Trigger)
+      allow(Webhooks::Trigger).to receive(:new).and_return(trigger_instance)
+
+      expect(trigger_instance).to receive(:handle_failure).with(unreachable_error).once
+
+      perform_enqueued_jobs { job }
+    end
   end
 
   def perform_enqueued_jobs_once

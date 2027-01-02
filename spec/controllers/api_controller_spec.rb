@@ -18,7 +18,7 @@ RSpec.describe 'API Base', type: :request do
     end
 
     it 'says Redis is failing when it does not answer in time' do
-      allow($alfred).to receive(:with).and_raise(Redis::TimeoutError)
+      allow(Redis::Alfred).to receive(:with).and_raise(Redis::TimeoutError)
 
       get '/api/'
       expect(response).to have_http_status(:success)

@@ -1,7 +1,8 @@
 class Webhooks::Trigger
   SUPPORTED_ERROR_HANDLE_EVENTS = %w[message_created message_updated].freeze
-  # 404 and 502 to 504 are what the proxy answers while a bot's service restarts.
-  RETRYABLE_AGENT_BOT_STATUSES = [404, 429, 500, 502, 503, 504].freeze
+  RETRYABLE_AGENT_BOT_STATUSES = [429, 500].freeze
+  # What the proxy answers while a bot's service restarts.
+  UNREACHABLE_AGENT_BOT_STATUSES = [404, 502, 503, 504].freeze
 
   class RetryableError < StandardError
     attr_reader :status
@@ -11,6 +12,8 @@ class Webhooks::Trigger
       super(message)
     end
   end
+
+  class UnreachableError < RetryableError; end
 
   def initialize(url, payload, webhook_type, secret: nil, delivery_id: nil)
     @url = url
@@ -27,6 +30,7 @@ class Webhooks::Trigger
   def execute
     perform_request
   rescue StandardError => e
+    raise UnreachableError.new(status: http_status(e), message: e.message) if unreachable_agent_bot_error?(e)
     raise RetryableError.new(status: http_status(e), message: e.message) if retryable_agent_bot_error?(e)
 
     handle_failure(e)
@@ -124,9 +128,16 @@ class Webhooks::Trigger
   end
 
   def retryable_agent_bot_error?(error)
-    return false unless @webhook_type == :agent_bot_webhook
+    @webhook_type == :agent_bot_webhook && RETRYABLE_AGENT_BOT_STATUSES.include?(http_status(error))
+  end
 
-    error.is_a?(SafeFetch::FetchError) || RETRYABLE_AGENT_BOT_STATUSES.include?(http_status(error))
+  # Only for a customer's message, which a bot can still answer two minutes later. Other events would arrive after the
+  # conversation has moved on, such as "resolved" for one that's open again.
+  def unreachable_agent_bot_error?(error)
+    return false unless @webhook_type == :agent_bot_webhook
+    return false unless @payload[:event] == 'message_created' && @payload[:message_type] == 'incoming'
+
+    error.is_a?(SafeFetch::FetchError) || UNREACHABLE_AGENT_BOT_STATUSES.include?(http_status(error))
   end
 
   def http_status(error)

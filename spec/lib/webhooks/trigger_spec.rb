@@ -103,21 +103,32 @@ describe Webhooks::Trigger do
       end
 
       [404, 502, 503, 504].each do |status|
-        it "raises #{status} errors for retry, because the bot's service may be restarting" do
+        it "keeps a customer's message for the long retry on #{status}, because the bot's service may be restarting" do
+          payload = { event: 'message_created', message_type: 'incoming', id: pending_message.id }
           allow(SafeFetch).to receive(:fetch).and_raise(SafeFetch::HttpError.new("#{status} Error"))
 
-          expect { trigger.execute(url, { event: 'message_created', id: pending_message.id }, webhook_type) }
-            .to(raise_error { |error| expect([error.class.name, error.status]).to eq(['Webhooks::Trigger::RetryableError', status]) })
+          expect { trigger.execute(url, payload, webhook_type) }
+            .to(raise_error { |error| expect([error.class.name, error.status]).to eq(['Webhooks::Trigger::UnreachableError', status]) })
           expect(pending_conversation.reload.status).to eq('pending')
         end
       end
 
-      it 'raises for retry when the bot cannot be reached' do
+      it "keeps a customer's message for the long retry when the bot cannot be reached" do
+        payload = { event: 'message_created', message_type: 'incoming', id: pending_message.id }
         allow(SafeFetch).to receive(:fetch).and_raise(SafeFetch::FetchError.new('execution expired'))
 
-        expect { trigger.execute(url, { event: 'message_created', id: pending_message.id }, webhook_type) }
-          .to(raise_error { |error| expect(error.class.name).to eq('Webhooks::Trigger::RetryableError') })
+        expect { trigger.execute(url, payload, webhook_type) }
+          .to(raise_error { |error| expect(error.class.name).to eq('Webhooks::Trigger::UnreachableError') })
         expect(pending_conversation.reload.status).to eq('pending')
+      end
+
+      it 'does not send other events late, because the conversation may have moved on' do
+        allow(SafeFetch).to receive(:fetch).and_raise(SafeFetch::HttpError.new('502 Bad Gateway'))
+
+        [{ event: 'conversation_resolved', id: pending_conversation.id },
+         { event: 'message_created', message_type: 'outgoing', id: nil }].each do |payload|
+          expect { trigger.execute(url, payload, webhook_type) }.not_to raise_error
+        end
       end
 
       it 'reopens conversation and enqueues activity message if pending' do

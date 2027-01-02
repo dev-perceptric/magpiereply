@@ -1,4 +1,4 @@
-# lib/ isn't autoloaded yet while initializers run.
+# Code in lib/ isn't autoloaded yet while initializers run.
 require Rails.root.join('lib/redis/config')
 require Rails.root.join('lib/redis/throttle_store')
 
