@@ -19,6 +19,13 @@ end
 Sidekiq.configure_server do |config|
   config.redis = Redis::Config.app
 
+  # Threads that only run live updates, so new messages reach open chats while slow jobs fill the other threads.
+  # database.yml counts them in the connection pool.
+  config.capsule('live') do |capsule|
+    capsule.concurrency = ENV.fetch('SIDEKIQ_LIVE_CONCURRENCY', 2).to_i
+    capsule.queues = %w[critical]
+  end
+
   config.server_middleware do |chain|
     chain.add CaptainResponseDequeuedLogger
 
