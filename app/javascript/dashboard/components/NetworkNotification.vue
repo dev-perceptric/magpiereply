@@ -16,12 +16,15 @@ const { t } = useI18n();
 const route = useRoute();
 
 const RECONNECTED_BANNER_TIMEOUT = 2000;
+// Browsers drop the connection of a tab nobody uses, and it comes back within a few seconds
+const OFFLINE_BANNER_DELAY = 5000;
 
 const showNotification = ref(!navigator.onLine);
 const isDisconnected = ref(false);
 const isReconnecting = ref(false);
 const isReconnected = ref(false);
 let reconnectTimeout = null;
+let offlineTimeout = null;
 
 const bannerText = computed(() => {
   if (isReconnecting.value) return t('NETWORK.NOTIFICATION.RECONNECTING');
@@ -50,24 +53,37 @@ const isInAnyOfTheRoutes = routeName => {
   );
 };
 
+const showOfflineAfterDelay = () => {
+  clearTimeout(offlineTimeout);
+  if (document.hidden) return;
+
+  offlineTimeout = setTimeout(() => {
+    isReconnected.value = false;
+    clearTimeout(reconnectTimeout);
+    showNotification.value = true;
+  }, OFFLINE_BANNER_DELAY);
+};
+
 const updateWebsocketStatus = () => {
   isDisconnected.value = true;
-  showNotification.value = true;
+  showOfflineAfterDelay();
 };
 
 const handleReconnectionCompleted = () => {
+  clearTimeout(offlineTimeout);
   isDisconnected.value = false;
   isReconnecting.value = false;
+  if (!showNotification.value) return;
+
   isReconnected.value = true;
-  showNotification.value = true;
+  clearTimeout(reconnectTimeout);
   reconnectTimeout = setTimeout(closeNotification, RECONNECTED_BANNER_TIMEOUT);
 };
 
 const handleReconnecting = () => {
-  if (isInAnyOfTheRoutes(route.name)) {
+  if (showNotification.value && isInAnyOfTheRoutes(route.name)) {
     isReconnecting.value = true;
     isReconnected.value = false;
-    showNotification.value = true;
   } else {
     handleReconnectionCompleted();
   }
@@ -75,21 +91,31 @@ const handleReconnecting = () => {
 
 const updateOnlineStatus = event => {
   // Case: Websocket is not disconnected
-  // If the app goes offline, show the notification
+  // If the app goes offline, show the notification after a delay
   // If the app goes online, close the notification
 
   // Case: Websocket is disconnected
-  // If the app goes offline, show the notification
+  // If the app goes offline, show the notification after a delay
   // If the app goes online but the websocket is disconnected, don't close the notification
   // If the app goes online and the websocket is not disconnected, close the notification
 
   if (event.type === 'offline') {
-    showNotification.value = true;
+    showOfflineAfterDelay();
   } else if (event.type === 'online' && !isDisconnected.value) {
     handleReconnectionCompleted();
   }
 };
 
+// The delay starts again when the person comes back to the tab
+const handleVisibilityChange = () => {
+  if (document.hidden) {
+    clearTimeout(offlineTimeout);
+  } else if (isDisconnected.value || !navigator.onLine) {
+    showOfflineAfterDelay();
+  }
+};
+
+useEventListener(document, 'visibilitychange', handleVisibilityChange);
 useEventListener('online', updateOnlineStatus);
 useEventListener('offline', updateOnlineStatus);
 useEmitter(BUS_EVENTS.WEBSOCKET_DISCONNECT, updateWebsocketStatus);
@@ -101,6 +127,7 @@ useEmitter(BUS_EVENTS.WEBSOCKET_RECONNECT, handleReconnecting);
 
 onBeforeUnmount(() => {
   clearTimeout(reconnectTimeout);
+  clearTimeout(offlineTimeout);
 });
 </script>
 
