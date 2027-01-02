@@ -34,6 +34,22 @@ describe OnlineStatusTracker do
     end
   end
 
+  context 'when a teammate works in another browser tab' do
+    # Browsers run timers in hidden tabs about once a minute.
+    it 'stays online between check-ins a minute apart and goes offline after that' do
+      freeze_time
+      described_class.update_presence(account.id, 'User', user1.id)
+
+      travel 65.seconds
+      expect(described_class.get_presence(account.id, 'User', user1.id)).to be true
+      expect(described_class.get_available_users(account.id).keys).to eq([user1.id.to_s])
+
+      travel 30.seconds
+      expect(described_class.get_presence(account.id, 'User', user1.id)).to be false
+      expect(described_class.get_available_users(account.id)).to eq({})
+    end
+  end
+
   context 'when get_available_contacts' do
     let(:online_contact) { create(:contact, account: account) }
     let(:offline_contact) { create(:contact, account: account) }
