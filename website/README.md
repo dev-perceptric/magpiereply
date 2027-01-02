@@ -73,7 +73,7 @@ Features carry a state tag that matches the build plan in `docs/ai-agent-plan.md
 
 When a phase ships, change its tags in the page files and rebuild. The 14-day trial is described in the pricing questions, the closing on most pages (`sections.mjs`), the comparison pages and many blog posts, so change them all if the trial changes (`docs/billing.md`).
 
-The homepage's price calculator repeats the plan prices (`PLANS` in `assets/home.js`), and the plan prices are in the comparison pages, `/ai-agent/` and many blog posts too, so change them there when `/pricing/` changes.
+The homepage's price calculator repeats the plan prices (`PLANS` in `assets/home.js`), and so does the calculator on the comparison pages (`OUR_PLANS` in `assets/compare.js`). The plan prices are also in the comparison pages, `/ai-agent/` and many blog posts too, so change them there when `/pricing/` changes.
 
 ## Preview
 

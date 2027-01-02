@@ -1,93 +1,80 @@
-import { LINKS } from '../../layout.mjs';
-import { compare, cta, faq, features, hero, pair, stage, stats } from '../../sections.mjs';
-import { magpieSideBySide, switching } from './_compare.mjs';
-import { billing, brand, exampleMonth, scrollable } from './_visuals.mjs';
+import { comparePage, OURS, TRIAL_ANSWER } from './_compare.mjs';
 
-const NOT_STATED = 'Not stated on the pricing pages';
-
-export default {
-  path: '/compare/zendesk/',
-  title: 'MagpieReply vs Zendesk',
-  description: 'Compare MagpieReply and Zendesk: AI conversations included in one flat plan versus paying per automated resolution, plus a fact check on every reply.',
-  sections: [
-    hero({
-      layout: 'split',
-      crumbs: [['Home', '/'], ['Compare'], ['Zendesk']],
-      title: 'MagpieReply vs <em>Zendesk</em>',
-      lead: 'Both give you a help desk and an AI agent. MagpieReply includes AI conversations in one flat plan and checks every reply against your sources.',
-      ctas: [['Get started', LINKS.SIGNUP], ['See pricing', '/pricing/', 'link']],
-      visual: stage({
-        tone: 'feathers',
-        content: pair(
-          exampleMonth({
-            label: '5 agents, 1,000 AI answers',
-            rows: [
-              ['Zendesk Suite Team', '5 agents at $55, billed yearly', '$275', 'dark'],
-              ['Automated resolutions', '975 beyond the 25 included, at $1.50', '$1,462.50', 'amber'],
-              ['MagpieReply Growth', 'Unlimited teammates, 1,000 AI conversations', '$149', 'green'],
-            ],
-          }),
-          billing({ ai: [1000, 1000] }),
-        ),
-      }),
-    }),
-    scrollable(compare({
-      title: 'The short <em>version</em>',
-      lead: 'Facts about Zendesk come from zendesk.com/pricing and its AI agents page, read on November 16, 2026.',
-      head: ['', `${brand('zendesk')}Zendesk`, 'MagpieReply'],
-      rows: [
-        ['How the AI is priced', 'Per automated resolution: $1.50 committed, $2.00 pay as you go', 'One flat plan, AI conversations included'],
-        ['Included AI', '5 automated resolutions per agent a month (Team plans)', '300, 1,000 or 3,000 AI conversations a month'],
-        ['Seats', '$19 to $115 per agent a month, billed yearly', 'Unlimited teammates on every plan'],
-        ['Fact check on every reply', NOT_STATED, '✓'],
-        ['Sources listed on every reply', NOT_STATED, '✓'],
-        ['Test before going live', 'Tests against realistic scenarios', 'Replay tests on past conversations'],
-        ['See the steps behind a reply', 'Reasoning controls', 'Traces, with time and cost per reply'],
-      ],
-    }), 600),
-    stats({
-      items: [
-        ['$1.50', 'Zendesk: per committed automated resolution'],
-        ['$2.00', 'Zendesk: per pay-as-you-go resolution'],
-        ['$149', 'MagpieReply Growth: 1,000 AI conversations'],
-        ['$399', 'MagpieReply Business: 3,000 AI conversations'],
-      ],
-      note: 'Example only: Zendesk counts automated resolutions, MagpieReply counts conversations where Magpie replies, so the two units differ.',
-    }),
-    magpieSideBySide({
-      name: 'Zendesk',
-      logoName: 'zendesk',
-      readFrom: "Zendesk's pricing and AI agents pages",
-      their: {
-        sources: NOT_STATED.toLowerCase(),
-        factCheck: NOT_STATED.toLowerCase(),
-        traces: 'reasoning controls',
-        tests: 'tests against realistic scenarios',
-      },
-    }),
-    features({
-      title: 'Where Zendesk is <em>ahead</em> today',
-      lead: "We'd rather you hear it from us.",
-      items: [
-        { title: 'A long track record', text: 'Zendesk has run help desks for big teams for years, with a deep feature list.' },
-        { title: 'Quality assurance', text: "Zendesk sells AI quality checks for your team's replies. MagpieReply checks Magpie's replies only." },
-        { title: 'A huge app marketplace', text: 'Zendesk connects to a long list of apps. MagpieReply reads Stripe and Linear today, with more on the way.' },
-      ],
-    }),
-    switching({ name: 'Zendesk', site: 'help.tidewellcoffee.com' }),
-    faq({
-      title: 'Questions about switching from <em>Zendesk</em>',
-      items: [
-        ['Is MagpieReply cheaper than Zendesk?', "It depends on your team and your volume. Zendesk's pricing page lists $1.50 per committed automated resolution beyond the ones included, plus a price per agent. MagpieReply Growth is $149 a month with 1,000 AI conversations and unlimited teammates. For one or two agents who don't need AI answers, Zendesk's $19 plan costs less than ours."],
-        ['Can we keep our Zendesk help center?', 'Yes, while you move. Add it in Settings, AI agent, Knowledge as a website, and Magpie reads it again every day.'],
-        ['Can we bring our support email?', 'Yes. Sign in with Google or Microsoft, connect any mail server, or forward your support address to a MagpieReply inbox.'],
-        ['Can we try it before we switch?', `Yes. You get 14 days free, with no card. <a href="${LINKS.SIGNUP}">Sign up</a>, connect one channel and run a replay test.`],
-      ],
-    }),
-    cta({
-      title: 'Try MagpieReply <em>next to Zendesk</em>',
-      lead: 'Connect one channel, point Magpie at your help center and run a replay test.',
-      ctas: [['Get started', LINKS.SIGNUP], ['See pricing', '/pricing/', 'link']],
-    }),
+export default comparePage({
+  id: 'zendesk',
+  description: 'MagpieReply vs Zendesk: a bill calculator, every feature line by line, what moves over, and where Zendesk is the better choice.',
+  lead: 'Zendesk is a deep help desk for large teams, priced by the agent. MagpieReply is a simpler inbox with AI conversations included in one flat price.',
+  month: { people: 5, answered: 1000 },
+  billNote: 'Zendesk is on Suite Team, its cheapest plan with chat, at the yearly-billed price. AI resolutions are at the committed rate of $1.50. Without a commitment they cost $2.00.',
+  teams: [
+    { who: 'A small local business', people: 2, answered: 200 },
+    { who: 'A growing online service', people: 5, answered: 1000 },
+    { who: 'A busy support team', people: 12, answered: 2500 },
   ],
-};
+  pickUs: [
+    '<b>You want one bill you can predict.</b> Teammates and AI conversations are both in the plan price.',
+    "<b>Nobody's job is running the help desk.</b> You get one list of conversations and a few rules.",
+    '<b>You want to see why the AI said something.</b> Each reply shows its sources, its fact check and its steps.',
+  ],
+  pickThem: [
+    '<b>You have 15 or more agents.</b> Routing by skill, detailed roles and deep reports start to pay off.',
+    '<b>You promise reply times.</b> Suite Professional has SLAs and a portal where customers follow their tickets.',
+    '<b>You depend on certain apps.</b> The marketplace has more than 1,000 of them.',
+  ],
+  rows: [
+    { group: 'Price' },
+    ['What you pay', '$19, $55 or $115 per agent a month, billed yearly', OURS.price],
+    ['Adding a teammate', 'Another paid agent', OURS.team],
+    ['AI answers', '$1.50 per resolution if you commit, or $2.00 as you go', OURS.aiPrice],
+    ['AI included', '5 resolutions per agent a month, or 10 on Suite Professional', '300, 1,000 or 3,000 AI conversations a month'],
+    ['What counts', 'A request the AI resolves without a person', OURS.aiUnit],
+    ['Free trial', '14 days', OURS.trial],
+    { group: 'AI agent' },
+    ['Check before a reply goes out', "We didn't find one on its AI or pricing pages", OURS.check],
+    ['Sources behind a reply', "We didn't find this on its AI or pricing pages", OURS.sources],
+    ['Testing', 'Automatic tests against realistic scenarios, and A/B tests', OURS.tests],
+    ['Steps behind a reply', 'Reasoning controls show the steps to a resolution', OURS.steps],
+    ['Taking action', 'Yes, with actions you build yourself', OURS.actions],
+    ['Phone calls answered by AI', "Listed on its plans, with Zendesk's own phone service", OURS.voice],
+    ['AI help for your team', 'Copilot, $50 per agent on Suite Professional', 'Included: 300, 1,000 or 3,000 uses a month'],
+    { group: 'Help desk' },
+    ['Channels', 'Email on Support Team. Chat, social messages and phone from Suite Team', OURS.channels],
+    ['Help center', 'From Suite Team in one language, and 40 or more on Suite Professional', OURS.helpCenter],
+    ['Reply deadlines (SLAs)', 'Suite Professional, $115', OURS.deadlines],
+    ['Customer portal', 'Suite Professional, $115', OURS.portal],
+    ['Apps', 'More than 1,000', OURS.apps],
+    { group: 'Before you commit' },
+    ['HIPAA support', 'From Suite Professional', OURS.hipaa],
+    ['Changing your mind', 'On a yearly term, you can drop agents only at renewal', 'Monthly plans can be canceled any time'],
+    ['Track record', 'Years in use, with many large customers', OURS.stage],
+  ],
+  sources: [['Zendesk pricing', 'https://www.zendesk.com/pricing/'], ['Zendesk AI agents', 'https://www.zendesk.com/service/ai/ai-agents/'], ['Zendesk customer agreement', 'https://www.zendesk.com/company/agreements-and-terms/zendesk-customer-agreement/']],
+  their: {
+    tests: 'AI agents can be tested against realistic scenarios before they go live.',
+    traces: 'Reasoning controls show the steps the AI took, and you can give feedback on each.',
+  },
+  ahead: [
+    { title: 'Built for large teams', text: 'Skill-based routing, custom roles and up to 100 light agents make sense once you have several departments.' },
+    { title: 'Reply deadlines and a portal', text: 'Suite Professional has both, so customers can follow a request and managers can see what is running late.' },
+    { title: 'A huge app marketplace', text: 'More than 1,000 apps connect to it. We connect to a handful, plus your own API.' },
+    { title: 'Quality checks on your team', text: "Zendesk sells tools that review your teammates' replies. Our fact check only reads Magpie's." },
+    { title: 'Real phone support', text: 'Your team can take calls in Zendesk. Our voice agent answers and transfers calls, and there is no call center for your staff.' },
+    { title: 'A long track record', text: "Big companies have relied on it for years. We're new, and still in early access." },
+  ],
+  moves: {
+    over: 'Customers, through a CSV file. Magpie can also read up to 500 of your published help articles, and it only needs the address of your help center.',
+    byHand: 'Macros, triggers, tags, groups and your public help center. Start with the macros your team used this month.',
+    stays: "Ticket history, SLA settings, apps and reports. We don't have a Zendesk ticket importer, so export your tickets and keep them as an archive.",
+  },
+  readHelp: 'Type the address of your Zendesk help center and Magpie reads the published articles, then checks them every day. No password needed.',
+  site: 'help.tidewellcoffee.com',
+  questions: [
+    ['Is MagpieReply cheaper than Zendesk?', "For most small teams that use AI, yes. Five agents on Suite Team with 600 AI resolutions come to $1,137.50 a month, and MagpieReply Growth is $149 for the same month. For one or two people who only answer email and don't need AI, Zendesk's $19 plan costs less than ours."],
+    ['What is the difference between a resolution and an AI conversation?', "Zendesk charges when the AI solves a request without a person. We count each conversation where Magpie answers, solved or not, and one covers 7 days. If Magpie joins 1,000 conversations to solve 600, that's 1,000 on our side and 600 on theirs."],
+    ['Can we bring our old tickets?', "Not into the inbox. You can export them from Zendesk as JSON, CSV or XML and keep them as a searchable archive. Check early that your plan has the export button, since Zendesk sometimes has to turn it on."],
+    ['Can we keep our Zendesk help center?', 'Yes, while you move. Magpie reads it every day. Before you close Zendesk, copy the articles to your MagpieReply help center, because the source goes away with it.'],
+    ['Does MagpieReply have tickets?', 'It has conversations. Each one has an owner, a status, labels and a priority, and private notes for your team. Customers write in as usual and never see a ticket number.'],
+    ['Can we try it before we switch?', TRIAL_ANSWER],
+    ['What else could we look at?', 'We compared nine tools in <a class="accent" href="/blog/zendesk-alternatives-for-small-businesses/">Zendesk alternatives for small businesses</a>, and it starts with a way to pay less and stay.'],
+  ],
+});

@@ -1,98 +1,82 @@
-import { LINKS } from '../../layout.mjs';
-import { compare, cta, faq, features, hero, pair, stage, stats } from '../../sections.mjs';
-import * as V from '../../visuals.mjs';
-import { magpieSideBySide, switching } from './_compare.mjs';
-import { brand, exampleMonth, scrollable } from './_visuals.mjs';
+import { comparePage, OURS, TRIAL_ANSWER } from './_compare.mjs';
 
-const NOT_STATED = 'Not stated on the pricing pages';
-
-export default {
-  path: '/compare/intercom/',
-  title: 'MagpieReply vs Intercom',
-  description: 'Compare MagpieReply and Intercom with Fin: flat pricing versus $0.99 per outcome, plus a fact check on every reply.',
-  sections: [
-    hero({
-      layout: 'split',
-      crumbs: [['Home', '/'], ['Compare'], ['Intercom']],
-      title: 'MagpieReply vs <em>Intercom</em>',
-      lead: 'Both give you an AI agent and a shared inbox. MagpieReply charges one flat price and checks every reply against your sources.',
-      ctas: [['Get started', LINKS.SIGNUP], ['See pricing', '/pricing/', 'link']],
-      visual: stage({
-        tone: 'feathers',
-        content: pair(
-          exampleMonth({
-            label: '1,000 AI answers',
-            rows: [
-              ['Fin, per outcome', 'Intercom, 1,000 outcomes', '$0.99 each', 'amber'],
-              ['Fin cost', 'Before seats', '$990', 'dark'],
-              ['MagpieReply Growth', 'Unlimited teammates', '1,000 included', 'blue'],
-              ['MagpieReply cost', 'Flat price', '$149', 'green'],
-            ],
-          }),
-          V.draft({
-            text: 'Standard orders arrive in 4 to 7 business days. We roast fresh Monday to Thursday, and orders before noon Pacific ship the next business day.',
-            sources: [{ icon: 'book', name: 'Shipping and delivery' }, { icon: 'globe', name: 'tidewellcoffee.com/faq' }],
-          }),
-        ),
-      }),
-    }),
-    scrollable(compare({
-      title: 'The short <em>version</em>',
-      lead: 'Facts about Intercom come from intercom.com/pricing and fin.ai/pricing, read on November 16, 2026.',
-      head: ['', `${brand('intercom')}Intercom with Fin`, 'MagpieReply'],
-      rows: [
-        ['How the AI is priced', '$0.99 per Fin outcome', 'One flat plan, AI conversations included'],
-        ['What you pay for', 'Each outcome, such as a resolution or a handoff', 'A monthly plan, sized by the conversations Magpie answers'],
-        ['Seats', 'Paid per seat, on top of Fin', 'Unlimited teammates on every plan'],
-        ['Fact check on every reply', NOT_STATED, '✓'],
-        ['Sources listed on every reply', NOT_STATED, '✓'],
-        ['Test on past conversations', 'Simulations and regression tests', 'Replay tests on past conversations'],
-        ['Every step and its cost in one view', NOT_STATED, 'Traces, with time and cost per reply'],
-      ],
-    }), 600),
-    stats({
-      items: [
-        ['$0.99', 'Intercom: per Fin outcome'],
-        ['50', 'Intercom: minimum outcomes a month, standalone Fin'],
-        ['$149', 'MagpieReply Growth: 1,000 AI conversations'],
-        ['$399', 'MagpieReply Business: 3,000 AI conversations'],
-      ],
-      note: 'Example only: Intercom counts outcomes, MagpieReply counts conversations where Magpie replies, so the two units differ. Seats are extra on Intercom.',
-    }),
-    magpieSideBySide({
-      name: 'Intercom',
-      logoName: 'intercom',
-      readFrom: "Intercom's pricing pages",
-      their: {
-        sources: NOT_STATED.toLowerCase(),
-        factCheck: NOT_STATED.toLowerCase(),
-        traces: NOT_STATED.toLowerCase(),
-        tests: 'simulations and regression tests',
-      },
-    }),
-    features({
-      title: 'Where Intercom is <em>ahead</em> today',
-      lead: "We'd rather you hear it from us.",
-      items: [
-        { title: 'Steps that take action', text: 'Fin can finish a task inside a step-by-step workflow. Magpie can ask for a change through your own API, and an admin approves each one first.' },
-        { title: 'A longer track record with staff help', text: 'Intercom sells Copilot as an add-on for agents. MagpieReply includes help for staff in every plan, but it is newer.' },
-        { title: 'A bigger app list', text: 'Fin connects to many help desks and apps. MagpieReply connects to Stripe, Linear, Cal.com, status pages and your own API today, with more on the way.' },
-      ],
-    }),
-    switching({ name: 'Intercom', site: 'help.tidewellcoffee.com' }),
-    faq({
-      title: 'Questions about switching from <em>Intercom</em>',
-      items: [
-        ['Is MagpieReply cheaper than Intercom?', "It depends on your volume. Fin costs $0.99 per outcome on Intercom's own pricing page, plus seats, so 1,000 outcomes come to $990. MagpieReply Growth is $149 a month with 1,000 AI conversations and unlimited teammates. Intercom can cost less if you're one person with a few AI answers a month, or if the AI answers a lot of conversations and solves few of them."],
-        ['Can we keep our Intercom help center?', 'Yes, while you move. Add it in Settings, AI agent, Knowledge as a website, and Magpie reads it again every day. You can then rebuild it in the MagpieReply help center on your own domain.'],
-        ['Does Magpie make things up?', "Every reply is checked against the sources it used before anyone sees it. If Magpie can't back up an answer, it hands the chat to your team with a note."],
-        ['Can we try it before we switch?', `Yes. You get 14 days free, with no card. <a href="${LINKS.SIGNUP}">Sign up</a>, connect one channel and run a replay test.`],
-      ],
-    }),
-    cta({
-      title: 'Try MagpieReply <em>next to Intercom</em>',
-      lead: 'Connect one channel, point Magpie at your help center and run a replay test.',
-      ctas: [['Get started', LINKS.SIGNUP], ['See pricing', '/pricing/', 'link']],
-    }),
+export default comparePage({
+  id: 'intercom',
+  description: 'MagpieReply vs Intercom with Fin: a bill calculator, every feature line by line, what moves over, and where Intercom is the better choice.',
+  lead: 'Both give you an AI agent and a shared inbox. Intercom charges for each seat and each outcome. MagpieReply has one flat price for your whole team.',
+  month: { people: 5, answered: 1000 },
+  billNote: "Intercom is on Essential at its yearly-billed list price. New customers were offered $19 a seat when we looked, which takes $10 off for each person.",
+  teams: [
+    { who: 'A two-person app', people: 2, answered: 200 },
+    { who: 'A growing online service', people: 5, answered: 1000 },
+    { who: 'A busy support team', people: 12, answered: 2500 },
   ],
-};
+  pickUs: [
+    '<b>The bill keeps growing.</b> Your price stays put when a new teammate joins, and extra AI answers are never added by themselves.',
+    '<b>You want to approve AI replies first.</b> Magpie starts by writing drafts, and your team presses send.',
+    '<b>Most questions repeat.</b> The answers are already on your website or in your help articles.',
+  ],
+  pickThem: [
+    '<b>You talk to people inside your product.</b> Product tours, in-app messages and chat all share one customer record.',
+    '<b>The AI has to finish tasks alone.</b> Fin can complete steps in other systems by itself.',
+    '<b>You need reply deadlines or HIPAA support.</b> Both are on the Expert plan, and we have neither.',
+  ],
+  rows: [
+    { group: 'Price' },
+    ['What you pay', '$29, $85 or $132 per seat a month, billed yearly', OURS.price],
+    ['Adding a teammate', 'Another paid seat. Advanced has 20 free Lite seats for people who only read and leave notes', OURS.team],
+    ['AI answers', '$0.99 per outcome in chat and email', OURS.aiPrice],
+    ['What counts', 'An outcome: the customer is helped, asks nothing more, or a set of steps is finished', OURS.aiUnit],
+    ['In a busy month', 'Each extra outcome is $0.99, up to a limit you can set', OURS.over],
+    ['Free trial', '14 days, no card', OURS.trial],
+    { group: 'AI agent' },
+    ['Check before a reply goes out', 'Yes. Fin validates that an answer is grounded in your content', OURS.check],
+    ['Sources behind a reply', 'Answer inspection shows the sources and settings used', OURS.sources],
+    ['Testing', 'Batch tests with imported conversations, simulations and a preview', OURS.tests],
+    ['Steps behind a reply', 'Answer inspection', OURS.steps],
+    ['Taking action', 'Fin can complete tasks in other systems', OURS.actions],
+    ['Phone calls answered by AI', '$1.99 per outcome, plus phone fees', OURS.voice],
+    ['AI help for your team', '10 conversations a month free, then $29 per person', 'Included: 300, 1,000 or 3,000 uses a month'],
+    { group: 'Help desk' },
+    ['Channels', 'Chat, email, phone, WhatsApp, Instagram, Facebook, SMS, Slack and Discord. Some are charged by use', OURS.channels],
+    ['Help center', 'Every plan', OURS.helpCenter],
+    ['Automatic routing', 'From Advanced, $85', 'Every plan'],
+    ['Reply deadlines (SLAs)', 'Expert, $132', OURS.deadlines],
+    ['Product tours', 'Add-on, from $99 a month', 'Not available'],
+    ['Apps', 'More than 450', OURS.apps],
+    { group: 'Before you commit' },
+    ['HIPAA support', 'Expert', OURS.hipaa],
+    ['Track record', 'Years in use, with many large customers', OURS.stage],
+  ],
+  sources: [['Intercom pricing', 'https://www.intercom.com/pricing'], ['Fin pricing', 'https://fin.ai/pricing'], ['how Fin works', 'https://www.intercom.com/help/en/articles/9929230-the-fin-ai-engine'], ['what counts as an outcome', 'https://www.intercom.com/help/en/articles/8205718-fin-ai-agent-outcomes'], ['seats', 'https://www.intercom.com/help/en/articles/8205716-seats']],
+  their: {
+    factCheck: "Fin also validates its answer against your content before it replies.",
+    sources: 'Answer inspection shows which sources and settings shaped a reply.',
+    tests: 'You can import past conversations for batch tests, and run simulations.',
+    traces: "its help pages describe answer inspection. We didn't find a step-by-step view with costs.",
+  },
+  ahead: [
+    { title: 'Tasks finished without a person', text: 'Fin can complete a task in another system by itself. Magpie can ask for a change through your own API, and an admin approves each one first.' },
+    { title: 'Messages inside your product', text: 'Product tours, posts and in-app campaigns live next to the chat. We have website campaigns and nothing like tours.' },
+    { title: 'Reply deadlines and HIPAA', text: 'Expert has both. If a contract or a health privacy rule asks for them, Intercom is the right call.' },
+    { title: 'Hundreds of apps', text: 'Intercom lists more than 450. Our list is short, so check that the apps you use every day are on it.' },
+    { title: 'Fin works on other help desks', text: 'You can add Fin to Salesforce or HubSpot and skip the seats. Magpie only works in our own inbox.' },
+    { title: 'A longer track record', text: "Intercom has done this for years. We're new, and we don't have customer results to show you yet." },
+  ],
+  moves: {
+    over: 'Contacts, past conversations and private notes, through the built-in Intercom importer. Magpie can also read up to 500 of your published articles.',
+    byHand: 'Macros, workflows, tags, teams and your public help center. Most teams only need their 20 most-used saved replies and a few rules.',
+    stays: "Attachments, reports and Fin's settings. Export your reports and any files you need before you cancel.",
+  },
+  readHelp: 'Connect Intercom and Magpie reads your published articles, then checks them again every day. Copy them to your new help center before you close Intercom.',
+  site: 'help.tidewellcoffee.com',
+  questions: [
+    ['Is MagpieReply cheaper than Intercom?', "Usually, once the AI answers a few hundred conversations a month. With five people and 1,000 AI conversations, of which 600 are settled, Intercom comes to $739 and MagpieReply to $149. Intercom can cost less if you're one person with only a few AI answers. The calculator above shows where your team lands."],
+    ['What is the difference between an outcome and an AI conversation?', "Intercom charges when Fin settles something, or when the customer goes quiet after an answer. It's free when someone asks for a person. We count each conversation where Magpie answers, even if your team finishes it, and one covers 7 days. So if your AI settles few of its conversations, Intercom's way of counting works in your favor."],
+    ['Does Fin check its answers too?', "Yes. Intercom says Fin validates each answer against your content before it replies. With Magpie, you can see the check itself: each claim, the source it matched, and the claim that stopped a reply."],
+    ['Can we import our Intercom conversations?', 'Yes. The importer in Settings brings in contacts, conversations and private notes with their dates. Attachments and tags stay behind.'],
+    ['Can we use Magpie inside Intercom?', 'No. Magpie works in the MagpieReply inbox. If you like Fin and want a different inbox, Fin can run on some other help desks.'],
+    ['Can we try it before we switch?', TRIAL_ANSWER],
+    ['What else could we look at?', 'We compared eight tools in <a class="accent" href="/blog/intercom-alternatives-for-small-support-teams/">Intercom alternatives for small support teams</a>, with the same four-person team priced on each.'],
+  ],
+});

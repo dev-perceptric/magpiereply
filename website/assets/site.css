@@ -133,6 +133,41 @@ h2 em, h3 em { font-style: normal; }
 .cmp .no { color: var(--text-3); }
 .cmp .us .state { background: #fff; }
 
+/* ---------- compare pages: who each tool suits, and the bill calculator ---------- */
+.fit { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+.fit > div { padding: 32px; border: 1px solid var(--line); border-radius: var(--bubble); background: var(--surface); }
+.fit > .us { background: var(--soft); border-color: var(--soft-line); }
+.fit .ticks { margin-top: 20px; }
+.fit .ticks li:last-child { border-bottom: 0; padding-bottom: 0; }
+.bill { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); border: 1px solid var(--line); border-radius: var(--bubble); background: var(--surface); overflow: hidden; }
+.bill > form { padding: 32px; border-right: 1px solid var(--line); }
+.bill label { display: flex; justify-content: space-between; gap: 12px; font-weight: 500; }
+.bill output { color: var(--accent-ink); font-weight: 500; }
+.bill input { width: 100%; height: 44px; margin: 0 0 12px; accent-color: var(--accent); }
+.bill [data-results] { display: flex; flex-direction: column; }
+.bills { flex: 1; display: grid; grid-template-columns: 1fr 1fr; }
+.bills > div { padding: 32px 28px; }
+.bills > .us { background: var(--soft); }
+.bills .sum { margin: 10px 0 14px; font: 400 42px/1.1 var(--display); letter-spacing: -0.04em; }
+.bills .sum small { margin-left: 8px; font: 400 14px var(--body); letter-spacing: 0; color: var(--text-2); }
+.bills > :not(.us) .ui-meter i { background: var(--text-3); }
+.bills ul { list-style: none; margin-top: 14px; font-size: 14.5px; }
+.bills li { display: flex; justify-content: space-between; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+.bills li:last-child { border-bottom: 0; }
+.bills li b { font-weight: 500; }
+.bills li small { display: block; color: var(--text-2); }
+.verdict { padding: 20px 28px; border-top: 1px solid var(--line); font-weight: 500; }
+.sources { margin-top: 24px; max-width: 75em; }
+#table tr:last-child td { background: var(--soft); }
+@media (max-width: 1000px) {
+  .bill { grid-template-columns: minmax(0, 1fr); }
+  .bill > form { border-right: 0; border-bottom: 1px solid var(--line); }
+}
+@media (max-width: 640px) {
+  .fit, .bills { grid-template-columns: minmax(0, 1fr); }
+  .fit > div, .bill > form, .bills > div { padding: 24px; }
+}
+
 /* ---------- plans ---------- */
 .toggle { display: flex; width: max-content; margin: 0 auto 36px; padding: 4px; border: 1px solid var(--line-2); border-radius: 28px; }
 .toggle button { min-height: 44px; padding: 0 20px; border-radius: 22px; font-size: 15px; color: var(--text-2); }

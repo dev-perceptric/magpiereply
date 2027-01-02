@@ -650,8 +650,8 @@ footer > div {
 }
 .fg {
   display: grid;
-  grid-template-columns: 1.5fr repeat(5, 1fr);
-  gap: 32px;
+  grid-template-columns: 1.5fr repeat(6, 1fr);
+  gap: 32px 24px;
 }
 footer .logo {
   color: var(--ink);

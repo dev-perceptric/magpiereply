@@ -22,12 +22,14 @@ cd website && node src/build.mjs && python3 -m http.server 8080
 | `src/pages/_home-build.mjs` | the homepage's agent cards and its four setup steps, plus the small white cards (`mini`) both use |
 | `src/pages/_home-features.mjs` | the homepage's card for every feature. A new feature gets a card here |
 | `src/pages/_home-demos.mjs` | the people on the homepage and its inbox list |
+| `src/pages/company/_compare.mjs` | the skeleton every compare page shares, our side of their tables, and the list of tools on `/compare/`. To add a tool, add it to `TOOLS`, its prices to `assets/compare.js`, a `compare-<tool>.mjs` page, a footer link and a sitemap line |
 | `src/updates.mjs` | the entries on `/changelog/`. The newest one also shows in the Resources menu |
 | `src/pages/resources/_api.mjs` | turns `swagger/swagger.json` into the API reference, and lists what it leaves out. Build again after you change the API docs |
 | `assets/docs.css`, `assets/docs.js` | code blocks with a Copy button, and the API reference's layout |
 | `src/call.mjs` | the phone call a voice agent answers, on the homepage and `/voice/` |
 | `assets/base.css`, `assets/base.js` | the look and motion every page shares |
 | `assets/site.css`, `assets/site.js` | every page except the homepage: sections, the screens kit (`.ui-*`) and the pricing period switch |
+| `assets/compare.js` | the bill calculator on the compare pages. The build runs the same sums for the example tables |
 | `assets/demo.js` | the live demo on `/ai-agent/` |
 | `assets/photos/` | real photos: `team`, `phone`, `shoppers` (`.webp`) |
 

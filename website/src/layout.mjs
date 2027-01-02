@@ -63,13 +63,15 @@ const COMPANY = [
 const COMPARE = [
   ['vs Intercom', '/compare/intercom/', 'swap', 'Pricing and features, compared'],
   ['vs Zendesk', '/compare/zendesk/', 'swap', 'Where each one fits best'],
+  ['All comparisons', '/compare/', 'list', 'Six tools, side by side'],
 ];
 
 const FOOTER = [
   ['Product', [['Product overview', '/product/'], ['Magpie AI agent', '/ai-agent/'], ['Voice agent', '/voice/'], ['Shared inbox', '/inbox/'], ['Help center', '/help-center/'], ['Channels', '/channels/'], ['Integrations', '/integrations/'], ['Pricing', '/pricing/']]],
   ['Features', [['Procedures', '/features/procedures/'], ['MCP', '/features/mcp/'], ['Fact check', '/features/fact-check/'], ['Draft and Auto', '/features/draft-and-auto/'], ['Knowledge', '/features/knowledge/'], ['Tests and Traces', '/features/tests-and-traces/'], ['Automations', '/features/automations/'], ['Contacts', '/features/contacts/'], ['Reports', '/features/reports/'], ['Surveys', '/features/surveys/'], ['Campaigns', '/features/campaigns/']]],
   ['Solutions', [...USE_CASES, ...INDUSTRIES].map(([name, href]) => [name, href])],
-  ['Resources', [...LEARN.slice(0, 2), ['API reference', '/developers/api/'], ...LEARN.slice(2), ['Blog', '/blog/'], ...COMPARE].map(([name, href]) => [name, href])],
+  ['Resources', [...LEARN.slice(0, 2), ['API reference', '/developers/api/'], ...LEARN.slice(2), ['Blog', '/blog/']].map(([name, href]) => [name, href])],
+  ['Compare', [['vs Intercom', '/compare/intercom/'], ['vs Zendesk', '/compare/zendesk/'], ['vs Freshdesk', '/compare/freshdesk/'], ['vs Gorgias', '/compare/gorgias/'], ['vs Tidio', '/compare/tidio/'], ['vs Help Scout', '/compare/help-scout/'], ['All comparisons', '/compare/']]],
   ['Company', [['About', '/about/'], ['Contact', '/contact/'], ['Security', '/security/'], ['Privacy', '/privacy/'], ['Terms', '/terms/']]],
 ];
 const footerLinks = FOOTER.map(([title, links]) => `<div><b>${title}</b>${links.map(([name, href]) => `<a href="${href}">${name}</a>`).join('')}</div>`).join('');
