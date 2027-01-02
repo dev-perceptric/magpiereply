@@ -108,6 +108,14 @@ export interface BrainArticle {
   url: string | null;
 }
 
+export interface BrainGradeRequest {
+  history: BrainTurnRequest['history'];
+  candidate: string;
+  reference: string;
+  // What the reply's fact check didn't find in the team's content. Null when the reply wasn't checked.
+  unsupported: string[] | null;
+}
+
 export interface BrainGrade {
   verdict: 'same' | 'fine' | 'wrong';
   reason: string;
@@ -304,7 +312,7 @@ export interface BrainClient {
   quiet(request: { history: BrainTurnRequest['history'] }): Promise<BrainQuietResult>;
   runTurn(request: BrainTurnRequest): Promise<BrainTurnReply>;
   // Replay tests: Magpie's reply now against the one a teammate sent.
-  grade(request: { history: BrainTurnRequest['history']; candidate: string; reference: string }): Promise<BrainGrade>;
+  grade(request: BrainGradeRequest): Promise<BrainGrade>;
   // One small call: the value of each of the team's attributes for this conversation.
   detect(request: BrainDetectRequest): Promise<BrainDetectResult>;
   // Replaces everything the brain knows for this team.

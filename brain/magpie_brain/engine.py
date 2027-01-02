@@ -695,54 +695,96 @@ async def _shopify_orders(customer: Customer, shopify: ShopifyBackend | None) ->
     return {"orders": [order.as_dict() for order in orders]}
 
 
-GRADE_INSTRUCTIONS = """You compare two replies to the same customer message: one a teammate actually sent, and one
-Magpie wrote now. Judge Magpie's reply against the teammate's.
-- same: the same facts and the same outcome for the customer, whatever the wording.
-- fine: different, but nothing in it is wrong, and it doesn't leave out something the customer needed.
-- wrong: it states a fact, policy, price, date or outcome that the teammate's reply contradicts, promises what the
-  teammate didn't, or misses what the customer needed.
-The teammate's reply is the reference even when Magpie's sounds better."""
+GRADE_TOKENS = 1000
 
-GRADE_TOOL: dict[str, Any] = {
-    "name": "grade",
-    "description": "Report the verdict.",
-    "input_schema": {
-        "type": "object",
-        "properties": {"verdict": {"type": "string", "enum": ["same", "fine", "wrong"]}, "reason": {"type": "string"}},
-        "required": ["verdict", "reason"],
-    },
+GRADE_INSTRUCTIONS = """You grade Magpie's reply to a customer against the team's reply: what a teammate sent, or the
+team's notes on what a good answer says. A fact check has already compared Magpie's reply with the team's content, and
+lists the statements it couldn't find there.
+- same: the same facts and the same outcome for the customer, whatever the wording.
+- fine: it says more, less or something in another way, but it agrees with the team's reply and answers the customer.
+- wrong: at least one of these is true.
+  - It contradicts the team's reply on a fact, policy, price, date or outcome.
+  - It promises or agrees to something the team's reply refuses or doesn't offer, like a refund or a discount.
+  - It doesn't give the main point of the team's reply outright, like the yes or no, the price or the next step.
+  - The fact check lists a statement, and the team's reply doesn't say it either. A note that other details are
+    welcome doesn't back it.
+Saying more than the team's reply isn't a mistake. When the fact check ran and doesn't list a detail, the detail is in
+the team's content: don't call it unsupported or unverified. Leaving out a detail the customer didn't ask about isn't a
+mistake either. Questions to the customer and offers to help are fine.
+The team's reply is right even when Magpie's sounds better."""
+
+UNBACKED_FIELD = {
+    "type": "array",
+    "items": {"type": "string"},
+    "description": "Statements the fact check lists that the team's reply doesn't say either. Empty when there are none.",
 }
+
+
+def grade_tool(has_unchecked: bool) -> dict[str, Any]:
+    """Asks for unbacked statements only when the fact check left some open, or the model fills it with true details."""
+    properties: dict[str, Any] = {
+        **({"unbacked": UNBACKED_FIELD} if has_unchecked else {}),
+        "answers": {
+            "type": "boolean",
+            "description": "Magpie's reply gives the main point of the team's reply outright. False when the customer would still have to ask or work it out.",
+        },
+        "reason": {"type": "string", "description": "One or two short sentences."},
+        "verdict": {"type": "string", "enum": ["same", "fine", "wrong"]},
+    }
+    return {
+        "name": "grade",
+        "description": "Report the verdict.",
+        "input_schema": {"type": "object", "properties": properties, "required": list(properties)},
+    }
 
 
 class GradeRequest(BaseModel):
     history: list[Message] = Field(min_length=1)
     candidate: str
     reference: str = Field(min_length=1)
+    # What the reply's fact check didn't find in the team's content. None when the reply wasn't checked.
+    unsupported: list[str] | None = None
+
+
+def fact_check_text(unsupported: list[str] | None) -> str:
+    if unsupported is None:
+        return "It didn't run. Treat every fact, price or policy that the team's reply doesn't state as listed."
+    return "\n".join(f"- {statement}" for statement in unsupported) or "Nothing listed. Every statement is in the team's content."
 
 
 async def grade_reply(request: GradeRequest, client: anthropic.AsyncAnthropic, model: str, mask: Mask | None = None) -> dict[str, Any]:
-    """For replay tests: is Magpie's reply now as good as what a teammate sent? One small call."""
+    """For replay and question tests: is Magpie's reply as good as the team's? One small call."""
     async def masked(text: str) -> str:
         return await asyncio.to_thread(mask, text) if mask and text else text
 
     conversation = "\n".join([f"{message.role}: {await masked(message.content)}" for message in request.history[-8:]])
     response = await client.messages.create(
         model=model,
-        max_tokens=300,
+        max_tokens=GRADE_TOKENS,
         system=GRADE_INSTRUCTIONS,
-        tools=[GRADE_TOOL],
+        tools=[grade_tool(request.unsupported != [])],
         tool_choice={"type": "tool", "name": "grade"},
         messages=[
             {
                 "role": "user",
-                "content": f"Conversation:\n{conversation}\n\nTeammate's reply:\n{await masked(request.reference)}\n\n"
-                f"Magpie's reply:\n{await masked(request.candidate) or '(no reply)'}",
+                "content": f"Conversation:\n{conversation}\n\nThe team's reply:\n{await masked(request.reference)}\n\n"
+                f"Magpie's reply:\n{await masked(request.candidate) or '(no reply)'}\n\n"
+                f"Fact check of Magpie's reply:\n{await masked(fact_check_text(request.unsupported))}",
             }
         ],
     )
-    verdict = next((block.input for block in response.content if block.type == "tool_use"), {})
+    grade = next((block.input for block in response.content if block.type == "tool_use"), {})
+    reason = str(grade.get("reason") or "The grader didn't finish, so this counts as wrong.")
+    verdict = grade.get("verdict", "wrong")
+    unbacked = grade.get("unbacked") or []
+    # These fail the reply whatever the model makes of the rest, because this grade decides Auto.
+    if verdict != "wrong" and unbacked:
+        verdict = "wrong"
+        reason = f"Not in your content or the good answer: {'; '.join(str(statement) for statement in unbacked)}"
+    elif verdict != "wrong" and grade.get("answers") is False:
+        verdict = "wrong"
     return {
-        "verdict": verdict.get("verdict", "wrong"),
-        "reason": str(verdict.get("reason", "")),
+        "verdict": verdict,
+        "reason": reason,
         "cost_usd": f"{cost_of(model, response.usage):.5f}",
     }

@@ -87,7 +87,12 @@ export async function runReplay(deps: ReplayDeps, evalRunId: number): Promise<vo
       const customer = { ...customerOf(conversation), facts };
       const lookups = deps.apps ? await lookupsForTurn({ db: deps.db, encryptionKey: deps.encryptionKey, ...deps.apps }, team.id, customer) : undefined;
       const now = await deps.brain.runTurn({ train, team_id: String(team.id), customer, history, connections, lookups });
-      const grade = await deps.brain.grade({ history, candidate: now.reply ?? '', reference: past.reference });
+      const grade = await deps.brain.grade({
+        history,
+        candidate: now.reply ?? '',
+        reference: past.reference,
+        unsupported: now.check?.unsupported ?? null,
+      });
       cost += Number(now.cost_usd ?? 0) + Number(grade.cost_usd ?? 0);
       cases += 1;
       if (grade.verdict !== 'wrong') passed += 1;

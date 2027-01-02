@@ -33,7 +33,12 @@ export async function runQuestions(deps: ReplayDeps, evalRunId: number): Promise
         train,
         preview: true,
       });
-      const grade = await deps.brain.grade({ history, candidate: now.reply ?? '', reference: item.expected });
+      const grade = await deps.brain.grade({
+        history,
+        candidate: now.reply ?? '',
+        reference: item.expected,
+        unsupported: now.check?.unsupported ?? null,
+      });
       cost += Number(now.cost_usd ?? 0) + Number(grade.cost_usd ?? 0);
       cases += 1;
       if (grade.verdict !== 'wrong') passed += 1;

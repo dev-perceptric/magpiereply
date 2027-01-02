@@ -47,9 +47,18 @@ describe('question sets', () => {
       history: [{ role: 'customer', content: 'How long do refunds take?' }],
       candidate: 'About five business days.',
       reference: 'Five business days.',
+      unsupported: null,
     });
     expect(await evalRun(runId)).toMatchObject({ kind: 'questions', status: 'done', cases: 1, passed: 1, cost_usd: '0.01030' });
     expect(await evalCases(db, teamId, runId)).toEqual([expect.objectContaining({ verdict: 'same', candidate: 'About five business days.', conversationId: null })]);
+  });
+
+  it('tells the grader what the fact check found', async () => {
+    await addQuestion(db, teamId, { question: 'Q', expected: 'A' });
+    brain.runTurn.mockResolvedValue({ ...RESULT, reply: 'x', check: { passed: false, unsupported: ['Free for life'] } });
+    brain.grade.mockResolvedValue({ verdict: 'wrong', reason: 'no', cost_usd: '0' });
+    await runQuestions(deps(), (await startQuestionRun(db, teamId)) as number);
+    expect(brain.grade.mock.calls[0]![0]).toMatchObject({ unsupported: ['Free for life'] });
   });
 
   it('counts wrong answers as not passed', async () => {

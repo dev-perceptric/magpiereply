@@ -209,7 +209,7 @@ async def test_grading_a_replayed_reply_against_what_a_teammate_sent():
         "claude-haiku-5-5",
     )
     assert out["verdict"] == "wrong" and "5 to 10" in out["reason"]
-    assert "Teammate's reply:\nIn 5 to 10 business days." in claude.calls[0]["messages"][0]["content"]
+    assert "The team's reply:\nIn 5 to 10 business days." in claude.calls[0]["messages"][0]["content"]
     assert out["cost_usd"] == "0.00015"
 
 
