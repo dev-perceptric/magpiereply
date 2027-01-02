@@ -131,6 +131,15 @@ describe Webhooks::Trigger do
         end
       end
 
+      it "keeps the conversation with the bot when news about the bot's own reply cannot be delivered" do
+        reply = create(:message, account: account, inbox: inbox, conversation: pending_conversation, message_type: :outgoing)
+        allow(SafeFetch).to receive(:fetch).and_raise(SafeFetch::HttpError.new('502 Bad Gateway'))
+
+        trigger.execute(url, { event: 'message_created', message_type: 'outgoing', id: reply.id }, webhook_type)
+
+        expect(pending_conversation.reload.status).to eq('pending')
+      end
+
       it 'reopens conversation and enqueues activity message if pending' do
         payload = { event: 'message_created', id: pending_message.id }
 

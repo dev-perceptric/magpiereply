@@ -80,6 +80,9 @@ class Webhooks::Trigger
   end
 
   def update_conversation_status(message)
+    # Only a customer's message leaves someone waiting for an answer.
+    return unless message.incoming?
+
     conversation = message.conversation
     return unless conversation&.pending?
     return if conversation&.account&.keep_pending_on_bot_failure
