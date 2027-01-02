@@ -94,7 +94,7 @@ These have to match, or nobody can connect:
 
 To do before you turn it on:
 
-- [ ] **Fix the Rack::Attack counters in Redis.** They never expire, because the call that sets their end (`EXPIRE`) misses the `velma:` prefix and lands on another key. The problem is older than sign-in, but every connection adds a counter for each minute it's used, so Redis would fill up faster. It needs a code fix and a deploy. It's done when `TTL` on a new `velma:rack::attack:*` key is above 0 in `redis-cli`. Today it's -1, and keys made before the fix stay that way until they're deleted.
+- [ ] **Check that request counters expire.** They used to stay in Redis forever. That's fixed, and the first deploy with the fix deletes the old ones. Look at a new `velma:rack::attack:*` key in `redis-cli`: its `TTL` should be above 0.
 - [ ] **Read Doorkeeper's older security advisories.** Go through the ones on its GitHub page and check that none of them applies to how we use version 6.0.1.
 - [ ] **Limit each connection in the agent too.** Rails stops a connection after 120 calls a minute, but the calls it refuses still count toward the 3,000 a minute that all the agent's calls share. One connected app sending thousands of calls could use that up, and then Magpie's drafts and replies would stop for every team. Limit each token in `agent/src/mcp/token-gate.ts`, and limit unknown tokens in total too, because one person can have many IPv6 addresses.
 - [ ] **Decide on billing.** Accounts made while billing is off have no credit limit, only a default of $50 a month that their administrators can raise. One person can make 10 accounts a day, so it's safer to turn billing on first (`docs/billing.md`).

@@ -117,7 +117,7 @@ At $0.16 per 1,000 emails, and about 500 emails a team each month, this comes to
 
 - **Voice:** built and part of every plan. It needs `CARTESIA_API_KEY` on the server, and `VOICE_ACCOUNTS` for chosen accounts while billing is off (`docs/voice.md`).
 - **Billing:** built but off until the MagpieReply Stripe account's keys are added (`docs/billing.md`).
-- **Sign-in for AI apps:** built but off until the Redis counters are fixed and it's turned on and tried for real (`docs/hostinger.md`, Turning on sign-in for AI apps). The website text about it waits for that test.
+- **Sign-in for AI apps:** built but off until the list in `docs/hostinger.md` is done and it's turned on and tried for real (Turning on sign-in for AI apps). The website text about it waits for that test.
 
 - **Domain and email:** `https://www.magpiereply.com` and `hello@magpiereply.com` are placeholders in `config/installation_config.yml` and `website/`. The domain is registered, but check that you own it before launch.
 - **Other languages:** only English was renamed. The other locale files still say Chatwoot in places.
