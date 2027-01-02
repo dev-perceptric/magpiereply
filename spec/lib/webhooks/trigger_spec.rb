@@ -102,10 +102,28 @@ describe Webhooks::Trigger do
         expect(Conversations::ActivityMessageJob).not_to have_been_enqueued
       end
 
+      [404, 502, 503, 504].each do |status|
+        it "raises #{status} errors for retry, because the bot's service may be restarting" do
+          allow(SafeFetch).to receive(:fetch).and_raise(SafeFetch::HttpError.new("#{status} Error"))
+
+          expect { trigger.execute(url, { event: 'message_created', id: pending_message.id }, webhook_type) }
+            .to(raise_error { |error| expect([error.class.name, error.status]).to eq(['Webhooks::Trigger::RetryableError', status]) })
+          expect(pending_conversation.reload.status).to eq('pending')
+        end
+      end
+
+      it 'raises for retry when the bot cannot be reached' do
+        allow(SafeFetch).to receive(:fetch).and_raise(SafeFetch::FetchError.new('execution expired'))
+
+        expect { trigger.execute(url, { event: 'message_created', id: pending_message.id }, webhook_type) }
+          .to(raise_error { |error| expect(error.class.name).to eq('Webhooks::Trigger::RetryableError') })
+        expect(pending_conversation.reload.status).to eq('pending')
+      end
+
       it 'reopens conversation and enqueues activity message if pending' do
         payload = { event: 'message_created', id: pending_message.id }
 
-        expect(SafeFetch).to receive(:fetch).and_raise(SafeFetch::HttpError.new('404 Not Found'))
+        expect(SafeFetch).to receive(:fetch).and_raise(SafeFetch::HttpError.new('403 Forbidden'))
 
         expect do
           perform_enqueued_jobs do
@@ -123,7 +141,7 @@ describe Webhooks::Trigger do
       it 'does not change message status or enqueue activity when conversation is not pending' do
         payload = { event: 'message_created', conversation: { id: conversation.id }, id: message.id }
 
-        expect(SafeFetch).to receive(:fetch).and_raise(SafeFetch::HttpError.new('404 Not Found'))
+        expect(SafeFetch).to receive(:fetch).and_raise(SafeFetch::HttpError.new('403 Forbidden'))
 
         expect do
           trigger.execute(url, payload, webhook_type)
@@ -137,7 +155,7 @@ describe Webhooks::Trigger do
         account.update(keep_pending_on_bot_failure: true)
         payload = { event: 'message_created', id: pending_message.id }
 
-        expect(SafeFetch).to receive(:fetch).and_raise(SafeFetch::HttpError.new('404 Not Found'))
+        expect(SafeFetch).to receive(:fetch).and_raise(SafeFetch::HttpError.new('403 Forbidden'))
 
         trigger.execute(url, payload, webhook_type)
 
@@ -149,7 +167,7 @@ describe Webhooks::Trigger do
         account.update(keep_pending_on_bot_failure: false)
         payload = { event: 'message_created', id: pending_message.id }
 
-        expect(SafeFetch).to receive(:fetch).and_raise(SafeFetch::HttpError.new('404 Not Found'))
+        expect(SafeFetch).to receive(:fetch).and_raise(SafeFetch::HttpError.new('403 Forbidden'))
 
         expect do
           perform_enqueued_jobs do
